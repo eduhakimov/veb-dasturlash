@@ -1,0 +1,822 @@
+<!--meta
+{
+  "lead": "Bugun sahifa sizning amallaringizga <b>javob beradigan</b> bo‘ladi: hisoblagich, tablar, modal oyna, jonli qidiruv, vazifalar ro‘yxati va savatcha. Hammasi uchta harakatdan iborat: elementni <b>topish</b>, <b>hodisani tinglash</b> va DOM’ni <b>o‘zgartirish</b>. Hodisa oqimi vizualizatorida bosish hodisasi DOM daraxti bo‘ylab qanday «sayohat» qilishini ko‘rasiz, so‘ng 8 ta avtomatik tekshiriladigan topshiriq va «Savatcha» boss level’ini bajarasiz.",
+  "goals": [
+    "querySelector/querySelectorAll bilan elementlarni topib, matni, klasslari, atributlari va data-* qiymatlarini o‘zgartira olasiz",
+    "createElement, append, remove bilan ro‘yxat elementlarini dinamik qo‘sha va o‘chira olasiz",
+    "click, input, submit, keydown hodisalarini addEventListener bilan boshqara olasiz",
+    "hodisa oqimini (capturing → target → bubbling), stopPropagation va preventDefault ta’sirini tushuntira olasiz",
+    "hodisa delegatsiyasi yordamida dinamik elementlar uchun bitta tinglovchi yoza olasiz",
+    "tablar, modal oyna, jonli filtr va savatcha kabi interfeys komponentlarini sof JavaScript bilan yarata olasiz"
+  ],
+  "z": "Topish → tinglash → o‘zgartirish",
+  "pyto": "Har bir komponentni uch savolga bo‘lib yozing: <b>1) Qaysi elementlar kerak?</b> (const bilan bir marta topib oling) <b>2) Qaysi hodisa?</b> (click, input, submit, keydown) <b>3) Nima o‘zgaradi?</b> (textContent, classList, append/remove). Ko‘rinishni JS’da emas, CSS klasslarida saqlang — JS faqat klassni almashtiradi."
+}
+-->
+<div class="hook"><b class="q">Trello, Telegram Web, Uzum savatchasi — ularning umumiy siri nimada?</b><p>Kartani sudrasangiz — u boshqa ustunga o‘tadi; xabar yozib Enter bossangiz — ro‘yxat oxirida yangi «pufakcha» paydo bo‘ladi; «Savatga» bosilsa — yuqoridagi raqam bittaga oshadi. Har safar bir xil uchlik ishlaydi: <b>hodisa</b> (bosish, yozish) → <b>tinglovchi funksiya</b> → <b>DOM o‘zgarishi</b>. Ko‘p zamonaviy freymvorklar (React, Vue) ham aslida shu ishni avtomatlashtiradi. Bugun uni qo‘lda, «yalang‘och» JavaScript bilan qilishni o‘rganamiz — shunda har qanday freymvork sizga tushunarli bo‘ladi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Element havolasi","d":"<code>const btn = document.querySelector(\"#btn\")</code> — DOM elementiga ishora. Bir marta topib, o‘zgaruvchida saqlash yaxshi odat."},
+   {"t":"classList","d":"Element klasslari bilan ishlash: <code>add</code>, <code>remove</code>, <code>toggle</code>, <code>contains</code>, <code>replace</code>."},
+   {"t":"data-* atributlari","d":"HTML elementga qo‘shimcha ma’lumot: <code>&lt;button data-id=\"7\" data-narx=\"12000\"&gt;</code> → JS’da <code>btn.dataset.id</code>, <code>btn.dataset.narx</code> (satr!)."},
+   {"t":"Hodisa oqimi (event flow)","d":"Hodisa uch bosqichdan o‘tadi: capturing (document → target), target (elementning o‘zida), bubbling (target → document)."},
+   {"t":"stopPropagation()","d":"Hodisaning keyingi elementlarga tarqalishini to‘xtatadi (masalan, modal ichidagi bosish fonga yetib bormasin)."},
+   {"t":"Hodisa delegatsiyasi","d":"Ko‘p bola elementlar uchun ota elementga bitta tinglovchi qo‘yish va <code>e.target.closest(…)</code> bilan qaysi bola bosilganini aniqlash."},
+   {"t":"closest(selektor)","d":"Elementning o‘zidan boshlab yuqoriga qarab selektorga mos birinchi ajdodni topadi: <code>e.target.closest(\"li\")</code>."},
+   {"t":"Holat (state)","d":"Interfeysning joriy ma’lumoti (savatchadagi mahsulotlar, tanlangan tab). Yaxshi uslub: holat JS o‘zgaruvchisida, DOM esa holatdan qayta chiziladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Ishning maqsadi</h4><p>DOM elementlarini JavaScript yordamida topish, o‘zgartirish, yaratish va o‘chirish; foydalanuvchi hodisalarini (click, input, submit, keydown) boshqarish va delegatsiyadan foydalanib interaktiv interfeys komponentlarini ishlab chiqish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Jihozlar va dasturlar</h4><p>Kompyuter, brauzer, DevTools: <b>Elements</b> paneli (DOM jonli o‘zgarishini kuzatish) va Console’dagi <code>$0</code> (Elements’da tanlangan element). Topshiriqlar shu sahifadagi jonli muharrirda.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>«Nazariy eslatma» shpargalkasini ko‘rib chiqing.</li>
+    <li>Hodisa oqimi vizualizatorida 3 xil sozlamani sinang va natijani yozib oling.</li>
+    <li>Namunaviy topshiriqlarni bajaring: layk hisoblagichi, tablar, modal oyna.</li>
+    <li>Sinov ishlarida natijani avval bashorat qiling.</li>
+    <li>8 ta mustaqil topshiriqni bajaring (🧪 Tekshirish tugmalaringizni o‘zi bosib, maydonlarga o‘zi yozadi).</li>
+    <li>Boss level «Savatcha»ni yeching va hisobot tayyorlang.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, laboratoriya ishi raqami va mavzusi, F.I.Sh., guruh</li>
+    <li data-pts="2">Hodisa oqimi tajribasi: 3 ta sozlama uchun jurnal ekran rasmi va izoh (capturing/bubbling tartibi)</li>
+    <li data-pts="3">Mustaqil topshiriqlar kodi va 🧪 Tekshirish natijalari (barcha talablar yashil)</li>
+    <li data-pts="2">Boss level: kod, ishlash jarayonining 3 kadri (bo‘sh savat → 2 mahsulot → o‘chirishdan keyin)</li>
+    <li data-pts="2">Xulosa: delegatsiya qaysi topshiriqlarda kodni qisqartirdi va nima uchun</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">11.1-jadval. DOM shpargalkasi</div>
+  <table><thead><tr><th>Maqsad</th><th>Kod</th></tr></thead><tbody>
+    <tr><td>Topish</td><td><code>document.querySelector("#id / .klass / teg")</code>, <code>document.querySelectorAll(".karta")</code>, <code>el.querySelector(…)</code> (ichidan)</td></tr>
+    <tr><td>Matn / HTML</td><td><code>el.textContent = "…"</code> (xavfsiz), <code>el.innerHTML = "&lt;b&gt;…&lt;/b&gt;"</code> (faqat ishonchli matn)</td></tr>
+    <tr><td>Klasslar</td><td><code>el.classList.add("faol")</code>, <code>.remove</code>, <code>.toggle("faol", shart)</code>, <code>.contains</code></td></tr>
+    <tr><td>Atribut va maydonlar</td><td><code>el.dataset.id</code>, <code>input.value</code>, <code>checkbox.checked</code>, <code>img.src</code>, <code>el.hidden = true</code></td></tr>
+    <tr><td>Stil</td><td><code>el.style.display = "none"</code> (kam ishlating — klass afzal)</td></tr>
+    <tr><td>Yaratish / qo‘shish</td><td><code>const li = document.createElement("li")</code>; <code>ul.append(li)</code>, <code>ul.prepend(li)</code></td></tr>
+    <tr><td>O‘chirish / tozalash</td><td><code>li.remove()</code>; <code>ul.innerHTML = ""</code> yoki <code>ul.replaceChildren()</code></td></tr>
+    <tr><td>Daraxt bo‘ylab</td><td><code>el.parentElement</code>, <code>el.children</code>, <code>el.closest("li")</code>, <code>el.nextElementSibling</code></td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">11.2-jadval. Hodisalar shpargalkasi</div>
+  <table><thead><tr><th>Vazifa</th><th>Kod</th></tr></thead><tbody>
+    <tr><td>Tinglash</td><td><code>el.addEventListener("click", e =&gt; { … })</code></td></tr>
+    <tr><td>Qaysi element?</td><td><code>e.target</code> (bosilgan), <code>e.currentTarget</code> (tinglovchi egasi), <code>e.target.closest(".karta")</code></td></tr>
+    <tr><td>Klaviatura</td><td><code>document.addEventListener("keydown", e =&gt; { if (e.key === "Escape") … })</code></td></tr>
+    <tr><td>Forma</td><td><code>form.addEventListener("submit", e =&gt; { e.preventDefault(); … })</code></td></tr>
+    <tr><td>Jonli kiritish</td><td><code>input.addEventListener("input", () =&gt; { … input.value … })</code></td></tr>
+    <tr><td>Tarqalishni to‘xtatish</td><td><code>e.stopPropagation()</code></td></tr>
+    <tr><td>Capturing bosqichida tinglash</td><td><code>el.addEventListener("click", fn, { capture: true })</code></td></tr>
+    <tr><td>Bir martalik tinglovchi</td><td><code>el.addEventListener("click", fn, { once: true })</code></td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"<code>btn.dataset.narx</code> qiymati son turida bo‘ladi, agar HTML’da <code>data-narx=\"12000\"</code> yozilgan bo‘lsa.","a":false,"e":"Atribut qiymatlari har doim satr. Hisoblashdan oldin Number()."},
+   {"s":"Sahifaga keyin qo‘shilgan elementlar uchun ham oldindan otaga qo‘yilgan delegatsiya tinglovchisi ishlaydi.","a":true,"e":"Hodisa bola elementdan otaga ko‘tariladi — bola qachon yaratilganining ahamiyati yo‘q."},
+   {"s":"Sukut bo‘yicha addEventListener hodisani capturing bosqichida ushlaydi.","a":false,"e":"Sukut bo‘yicha — bubbling bosqichida. Capturing uchun {capture: true}."},
+   {"s":"<code>el.classList.toggle(\"ochiq\")</code> klass bo‘lsa olib tashlaydi, bo‘lmasa qo‘shadi.","a":true,"e":"Ikkinchi argument bilan majburlash mumkin: toggle(\"ochiq\", true)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="DOM va hodisalar" data-sub="11.1-mavzu">
+  <h2>JavaScript DOM elementlarini manipulyatsiya qilish va hodisalarni boshqarish</h2>
+  <p class="lead-p">Avval hodisa DOM bo‘ylab qanday harakatlanishini ko‘ramiz, keyin uchta tayyor komponent: layk hisoblagichi, tablar va modal oyna.</p>
+
+  <h3>Studiya: hodisa oqimi vizualizatori</h3>
+  <p>Uchta ichma-ich element: <code>section.tashqi</code> → <code>div.orta</code> → <code>button.ichki</code>. Har biriga bubbling (va xohlasangiz capturing) tinglovchisi ulangan. Tugmani bosing — hodisaning yo‘li sekinlashtirilgan holda yonadi va jurnalga yoziladi. Keyin <code>stopPropagation</code> ni yoqib, oqim qayerda uzilishini kuzating.</p>
+  <div class="card" id="a11-oqim">
+    <style>
+      #a11-oqim .a11-g{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}
+      @media (max-width:700px){#a11-oqim .a11-g{grid-template-columns:1fr}}
+      #a11-oqim .a11-b{border:2px solid var(--line-2);border-radius:14px;padding:14px;transition:background .25s,border-color .25s;position:relative}
+      #a11-oqim .a11-b>span.t{position:absolute;top:4px;right:10px;font:600 .75rem var(--f-mono);color:var(--muted)}
+      #a11-oqim .a11-b.cap{background:rgba(96,165,250,.28);border-color:#60A5FA}
+      #a11-oqim .a11-b.bub{background:rgba(244,114,182,.28);border-color:#F472B6}
+      #a11-oqim .a11-b.tgt{background:rgba(251,191,36,.35);border-color:#FBBF24}
+      #a11-oqim .a11-ichki{margin-top:18px;padding:10px 18px;border-radius:10px;border:0;background:var(--accent);color:#fff;font-weight:800;cursor:pointer}
+      #a11-oqim .a11-log{background:#0B1020;color:#CBD5E1;border-radius:12px;padding:8px 12px;font:12.5px/1.7 var(--f-mono);min-height:200px}
+      #a11-oqim .a11-log .c{color:#93C5FD}#a11-oqim .a11-log .b{color:#F9A8D4}#a11-oqim .a11-log .s{color:#FB7185}#a11-oqim .a11-log .g{color:#FDE68A}
+      #a11-oqim .a11-opt{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px;font-size:.9rem}
+    </style>
+    <h4 style="margin-top:0">🌊 Hodisa oqimi vizualizatori</h4>
+    <div class="a11-opt">
+      <label><input type="checkbox" class="a11-cap"> capturing tinglovchilari ham</label>
+      <label><input type="checkbox" class="a11-stop"> <code>div.orta</code> da <code>e.stopPropagation()</code></label>
+    </div>
+    <div class="a11-g">
+      <div class="a11-b a11-t" data-n="section.tashqi"><span class="t">section.tashqi</span>
+        <div class="a11-b a11-o" data-n="div.orta" style="margin-top:14px"><span class="t">div.orta</span>
+          <button type="button" class="a11-ichki" data-n="button.ichki">Meni bosing</button>
+        </div>
+      </div>
+      <div class="a11-log">// jurnal</div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a11-oqim'); if(!w) return;
+    var T=w.querySelector('.a11-t'), O=w.querySelector('.a11-o'), B=w.querySelector('.a11-ichki'), log=w.querySelector('.a11-log'), busy=false;
+    B.addEventListener('click',function(){
+      if(busy) return; busy=true;
+      var cap=w.querySelector('.a11-cap').checked, stop=w.querySelector('.a11-stop').checked, seq=[], n=0;
+      if(cap){ seq.push([T,'cap','capturing','c']); seq.push([O,'cap','capturing','c']); }
+      seq.push([B,'tgt','target','g']);
+      seq.push([O,'bub','bubbling','b']);
+      if(stop) seq.push([O,'stop','stopPropagation() — oqim to‘xtadi','s']);
+      else seq.push([T,'bub','bubbling','b']);
+      log.innerHTML='';
+      function step(){
+        [T,O].forEach(function(x){ x.classList.remove('cap','bub','tgt'); });
+        if(n>=seq.length){ var d=document.createElement('div'); d.innerHTML=stop?'<span class="s">section.tashqi tinglovchisi chaqirilmadi.</span>':'<span class="g">✓ Hodisa document’gacha yetib bordi.</span>'; log.appendChild(d); busy=false; B.style.outline=''; return; }
+        var s=seq[n++], d2=document.createElement('div');
+        if(s[1]==='stop'){ d2.innerHTML='<span class="s">⛔ '+s[2]+'</span>'; log.appendChild(d2); setTimeout(step,700); return; }
+        if(s[0]===B){ B.style.outline='4px solid #FBBF24'; } else { B.style.outline=''; s[0].classList.add(s[1]); }
+        d2.innerHTML=n+'. <span class="'+s[3]+'">'+s[2]+'</span> → '+s[0].dataset.n; log.appendChild(d2);
+        setTimeout(step,700);
+      }
+      step();
+    });
+  })();
+  </script>
+  <div class="callout info"><span class="ct">Xulosa</span><p>Sukut bo‘yicha tinglovchilar <b>bubbling</b> bosqichida — ichkaridan tashqariga chaqiriladi. Shu sabab otaga qo‘yilgan bitta tinglovchi barcha bolalarning bosilishini «eshitadi» (delegatsiya). Modal oynada esa <code>stopPropagation</code> yoki <code>e.target === e.currentTarget</code> tekshiruvi oyna ichidagi bosish fonni yopib qo‘ymasligi uchun ishlatiladi.</p></div>
+
+  <h3>Namunaviy topshiriq 1. Layk hisoblagichi: holat + klass</h3>
+  <ol class="steps">
+    <li><div class="st-title">Holat o‘zgaruvchida</div><p><code>let yoqdi = false; let son = 128;</code> — haqiqat manbai — JS o‘zgaruvchilari.</p></li>
+    <li><div class="st-title">Bitta «chizish» funksiyasi</div><p><code>chiz()</code> holatga qarab DOM’ni yangilaydi: matn va <code>classList.toggle("faol", yoqdi)</code>.</p></li>
+    <li><div class="st-title">Hodisa holatni o‘zgartiradi, keyin chiz()</div><p>Bosilganda: <code>yoqdi = !yoqdi; son += yoqdi ? 1 : -1; chiz();</code> Rasmga ikki marta bosish (<code>dblclick</code>) ham layk qo‘ysin.</p></li>
+  </ol>
+  <div class="w-web" data-title="Namuna 1: layk tugmasi (holat → chiz)" data-height="250">
+  <script type="text/plain" class="html">
+<div class="post">
+  <div class="rasm" id="rasm">📸 2 marta bosing</div>
+  <button id="layk">🤍 <span id="son"></span></button>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.post{font-family:system-ui;width:260px;border:1px solid #E2E8F0;border-radius:14px;overflow:hidden}
+.rasm{height:140px;display:grid;place-items:center;background:linear-gradient(135deg,#FDE68A,#F9A8D4);user-select:none;cursor:pointer}
+#layk{margin:8px;padding:6px 12px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;cursor:pointer;transition:transform .15s}
+#layk.faol{border-color:#F43F5E;color:#F43F5E;transform:scale(1.08)}
+  </script>
+  <script type="text/plain" class="js">
+let yoqdi = false;
+let son = 128;
+const btn = document.querySelector("#layk");
+
+function chiz() {
+  btn.classList.toggle("faol", yoqdi);
+  btn.firstChild.textContent = yoqdi ? "❤️ " : "🤍 ";
+  document.querySelector("#son").textContent = son;
+}
+btn.addEventListener("click", () => {
+  yoqdi = !yoqdi;
+  son += yoqdi ? 1 : -1;
+  chiz();
+});
+document.querySelector("#rasm").addEventListener("dblclick", () => {
+  if (!yoqdi) { yoqdi = true; son++; chiz(); }
+});
+chiz();
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Tablar: data-* va classList</h3>
+  <ol class="steps">
+    <li><div class="st-title">HTML’da bog‘lanish</div><p>Har tab tugmasida <code>data-tab="kurs"</code>, mos panelda <code>id="kurs"</code>.</p></li>
+    <li><div class="st-title">Delegatsiya</div><p>Tugmalar konteyneriga bitta tinglovchi; <code>e.target.closest("[data-tab]")</code> — bosilgan tab.</p></li>
+    <li><div class="st-title">Hammasidan olib, bittasiga qo‘shish</div><p><code>querySelectorAll(".tab").forEach(t =&gt; t.classList.toggle("faol", t === tanlangan))</code> — xuddi shunday panellar uchun.</p></li>
+  </ol>
+  <div class="w-web" data-title="Namuna 2: tablar" data-height="220">
+  <script type="text/plain" class="html">
+<nav class="tablar">
+  <button class="tab faol" data-tab="kurs">Kurs</button>
+  <button class="tab" data-tab="jadval">Jadval</button>
+  <button class="tab" data-tab="baho">Baholar</button>
+</nav>
+<section class="panel faol" id="kurs">«Veb dasturlashga kirish» — 3-kurs, 6-semestr.</section>
+<section class="panel" id="jadval">Seshanba 2-para — ma’ruza, payshanba 3-para — laboratoriya.</section>
+<section class="panel" id="baho">JN: 26 · ON: 18 · YN: —</section>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+.tablar{display:flex;gap:4px;border-bottom:2px solid #E2E8F0}
+.tab{padding:8px 14px;border:0;background:none;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;font-weight:600;color:#64748B}
+.tab.faol{color:#2563EB;border-bottom-color:#2563EB}
+.panel{display:none;padding:14px 4px}
+.panel.faol{display:block}
+  </script>
+  <script type="text/plain" class="js">
+const tablar = document.querySelector(".tablar");
+tablar.addEventListener("click", e => {
+  const tanlangan = e.target.closest("[data-tab]");
+  if (!tanlangan) return;
+  document.querySelectorAll(".tab").forEach(t =>
+    t.classList.toggle("faol", t === tanlangan));
+  document.querySelectorAll(".panel").forEach(p =>
+    p.classList.toggle("faol", p.id === tanlangan.dataset.tab));
+});
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. Modal oyna: uch xil yopish usuli</h3>
+  <p>Yaxshi modal oyna uch usulda yopiladi: ✕ tugmasi, fonni bosish va <kbd>Escape</kbd> tugmasi. Fonni bosishni aniqlash uchun <code>e.target === fon</code> tekshiriladi — oyna ichidagi bosish (bubbling bo‘lsa ham) fonning o‘zi emas.</p>
+  <div class="w-web" data-title="Namuna 3: modal oyna" data-height="260">
+  <script type="text/plain" class="html">
+<button id="och">📝 Arizani ochish</button>
+<div class="fon" id="fon">
+  <div class="oyna">
+    <button class="yop" id="yop">✕</button>
+    <h3>Imtihonni qayta topshirish arizasi</h3>
+    <p>Oyna ichini bosing — u yopilmaydi. Fonni bosing yoki Escape’ni bosing — yopiladi.</p>
+  </div>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+#och{padding:9px 16px;border:0;border-radius:10px;background:#7C3AED;color:#fff;cursor:pointer}
+.fon{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;place-items:center}
+.fon.ochiq{display:grid}
+.oyna{position:relative;background:#fff;border-radius:16px;padding:18px 22px;max-width:320px}
+.yop{position:absolute;top:8px;right:8px;border:0;background:#F1F5F9;border-radius:8px;cursor:pointer}
+  </script>
+  <script type="text/plain" class="js">
+const fon = document.querySelector("#fon");
+const och = () => fon.classList.add("ochiq");
+const yop = () => fon.classList.remove("ochiq");
+
+document.querySelector("#och").addEventListener("click", och);
+document.querySelector("#yop").addEventListener("click", yop);
+fon.addEventListener("click", e => {
+  if (e.target === fon) yop();          // faqat fonning o‘zi bosilsa
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") yop();
+});
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"querySelectorAll va classList","task":"<pre class=\"code\">document.querySelectorAll(\".tab\").classList.add(\"x\");</pre>","predict":{"q":"Nima bo‘ladi?","o":["Hamma tabga x qo‘shiladi","Faqat birinchisiga","TypeError","Hech narsa, xatosiz"],"a":2},"result":"<b>TypeError</b>: Cannot read properties of undefined (reading 'add')","why":"querySelectorAll NodeList qaytaradi — unda classList yo‘q.","more":"<code>.forEach(t =&gt; t.classList.add(\"x\"))</code>"},
+   {"t":"e.target va e.currentTarget","task":"<pre class=\"code\">ul.addEventListener(\"click\", e =&gt; {\n  console.log(e.target.tagName, e.currentTarget.tagName);\n});\n// li ichidagi &lt;b&gt; bosildi</pre>","predict":{"q":"Konsolda nima chiqadi?","o":["LI UL","B UL","B LI","UL UL"],"a":1},"result":"<code>B UL</code>","why":"target — aynan bosilgan eng ichki element (b), currentTarget — tinglovchi ulangan element (ul).","more":"Shuning uchun delegatsiyada <code>e.target.closest(\"li\")</code> ishlatiladi."},
+   {"t":"innerHTML += va tinglovchilar","task":"<pre class=\"code\">btn.addEventListener(\"click\", salom);\ndocument.body.innerHTML += \"&lt;p&gt;Yangi&lt;/p&gt;\";\n// endi btn bosildi</pre>","predict":{"q":"salom() ishlaydimi?","o":["Ha","Yo‘q — body ichi qayta yaratildi","Ikki marta ishlaydi","Xato chiqadi"],"a":1},"result":"Ishlamaydi","why":"innerHTML += butun ichki HTML’ni qayta tahlil qilib, YANGI elementlar yaratadi; eski tugma va uning tinglovchisi yo‘q bo‘ladi (btn o‘zgaruvchisi eski elementga ishora qiladi).","more":"Qo‘shish uchun <code>append</code> yoki <code>insertAdjacentHTML</code>."},
+   {"t":"Forma va preventDefault","task":"<pre class=\"code\">form.addEventListener(\"submit\", () =&gt; {\n  ul.append(yangiLi());\n});</pre>","predict":{"q":"Yuborishdan keyin yangi li ko‘rinib qoladimi?","o":["Ha","Yo‘q — sahifa qayta yuklanadi","Faqat 1 soniya","Xato beradi"],"a":1},"result":"Ko‘rinmaydi (sahifa qayta yuklanadi)","why":"Formaning standart amali — sahifani yuborib qayta yuklash; DOM o‘zgarishlari yo‘qoladi.","more":"<code>e.preventDefault()</code> — birinchi qator."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">8 ta topshiriq, oson → qiyin. HTML va CSS tayyor — siz <b>JS</b> yorlig‘ida ishlaysiz. Id va klass nomlarini o‘zgartirmang: 🧪 Tekshirish aynan ular orqali tugmalarni bosadi va natijani o‘qiydi.</p>
+
+  <div class="w-web" data-title="1. Hisoblagich (0 dan past tushmaydi)" data-height="140" data-desc="#plus bosilganda #son 1 ga oshsin, #minus — kamaysin, lekin 0 dan pastga tushmasin. Son 10 yoki undan katta bo‘lsa, #son ga «max» klassi qo‘shilsin (kichik bo‘lsa olib tashlansin).">
+  <script type="text/plain" class="html">
+<button id="minus">−</button> <b id="son">0</b> <button id="plus">+</button>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui;font-size:1.4rem}
+button{width:40px;height:40px;font-size:1.3rem;border-radius:10px;border:1px solid #CBD5E1;cursor:pointer}
+#son.max{color:#DC2626}
+  </script>
+  <script type="text/plain" class="js">
+let son = 0;
+// tinglovchilarni yozing
+
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var p=document.getElementById('plus'),s=document.getElementById('son'); p.click();p.click();p.click(); return s.textContent==='3'","nom":"3 marta + → 3"},
+    {"js":"var m=document.getElementById('minus'),s=document.getElementById('son'); for(var i=0;i<6;i++) m.click(); return s.textContent==='0'","nom":"ko‘p marta − → 0 da to‘xtaydi"},
+    {"js":"var p=document.getElementById('plus'),s=document.getElementById('son'); for(var i=0;i<10;i++) p.click(); return s.textContent==='10' && s.classList.contains('max')","nom":"10 ga yetganda «max» klassi"},
+    {"js":"var m=document.getElementById('minus'),s=document.getElementById('son'); m.click(); return s.textContent==='9' && !s.classList.contains('max')","nom":"9 ga tushganda «max» olib tashlanadi"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+let son = 0;
+const s = document.getElementById("son");
+function chiz() {
+  s.textContent = son;
+  s.classList.toggle("max", son >= 10);
+}
+document.getElementById("plus").addEventListener("click", () => { son++; chiz(); });
+document.getElementById("minus").addEventListener("click", () => { son = Math.max(0, son - 1); chiz(); });
+-->
+<button id="minus">−</button> <b id="son">0</b> <button id="plus">+</button>
+  </script></div>
+
+  <div class="w-web" data-title="2. Belgilar sanog‘i (input hodisasi)" data-height="170" data-desc="#matn ga yozilganda #qoldi da «qolgan belgilar soni» = 140 − uzunlik chiqsin (har bir input hodisasida). Manfiy bo‘lsa #qoldi ga «xato» klassi qo‘shilsin, aks holda olib tashlansin. Sahifa ochilganda ham to‘g‘ri qiymat (140) ko‘rinsin.">
+  <script type="text/plain" class="html">
+<textarea id="matn" rows="3" cols="40" placeholder="Post matni…"></textarea>
+<p>Qoldi: <b id="qoldi"></b></p>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+#qoldi.xato{color:#DC2626}
+  </script>
+  <script type="text/plain" class="js">
+const matn = document.getElementById("matn");
+// davom ettiring
+
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return document.getElementById('qoldi').textContent.trim()==='140'","nom":"Boshida «140»"},
+    {"js":"var m=document.getElementById('matn'); m.value='Salom, ADU!'; m.dispatchEvent(new window.Event('input',{bubbles:true})); return document.getElementById('qoldi').textContent.trim()==='129'","nom":"«Salom, ADU!» (11 belgi) → 129"},
+    {"js":"var m=document.getElementById('matn'),q=document.getElementById('qoldi'); m.value='x'.repeat(150); m.dispatchEvent(new window.Event('input',{bubbles:true})); return q.textContent.trim()==='-10' && q.classList.contains('xato')","nom":"150 belgi → −10 va «xato» klassi"},
+    {"js":"var m=document.getElementById('matn'),q=document.getElementById('qoldi'); m.value='ok'; m.dispatchEvent(new window.Event('input',{bubbles:true})); return q.textContent.trim()==='138' && !q.classList.contains('xato')","nom":"qisqartirilganda «xato» olib tashlanadi"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+const matn = document.getElementById("matn");
+const qoldi = document.getElementById("qoldi");
+function yangila() {
+  const q = 140 - matn.value.length;
+  qoldi.textContent = q;
+  qoldi.classList.toggle("xato", q < 0);
+}
+matn.addEventListener("input", yangila);
+yangila();
+-->
+<textarea id="matn" rows="3" cols="40" placeholder="Post matni…"></textarea>
+<p>Qoldi: <b id="qoldi"></b></p>
+  </script></div>
+
+  <div class="w-web" data-title="3. Rang palitrasi (data-* atributlari)" data-height="170" data-desc="Har bir .rang tugmasida data-rang va data-nom bor. Bosilganda #quti fon rangi data-rang ga, #nom matni data-nom ga teng bo‘lsin, bosilgan tugmaga «tanlangan» klassi (faqat bittasida) qo‘yilsin. Delegatsiya ishlating (#palitra ga bitta tinglovchi).">
+  <script type="text/plain" class="html">
+<div id="palitra">
+  <button class="rang" data-rang="#2563EB" data-nom="Ko‘k">🔵</button>
+  <button class="rang" data-rang="#16A34A" data-nom="Yashil">🟢</button>
+  <button class="rang" data-rang="#DC2626" data-nom="Qizil">🔴</button>
+</div>
+<div id="quti"></div>
+<p>Tanlandi: <b id="nom">—</b></p>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+.rang{font-size:1.4rem;border:2px solid transparent;border-radius:10px;background:#F8FAFC;cursor:pointer}
+.rang.tanlangan{border-color:#0F172A}
+#quti{width:120px;height:60px;border-radius:12px;background:#E2E8F0;margin-top:8px}
+  </script>
+  <script type="text/plain" class="js">
+// #palitra ga bitta click tinglovchisi
+
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var b=document.querySelectorAll('.rang'); b[1].click(); return window.getComputedStyle(document.getElementById('quti')).backgroundColor==='rgb(22, 163, 74)' && document.getElementById('nom').textContent==='Yashil'","nom":"Yashil bosilganda — fon #16A34A, nom «Yashil»"},
+    {"js":"var b=document.querySelectorAll('.rang'); b[2].click(); return b[2].classList.contains('tanlangan') && !b[1].classList.contains('tanlangan') && !b[0].classList.contains('tanlangan')","nom":"«tanlangan» faqat bosilgan tugmada"},
+    {"js":"var p=document.getElementById('palitra'); var n=document.createElement('button'); n.className='rang'; n.dataset.rang='#F59E0B'; n.dataset.nom='Sariq'; n.textContent='🟡'; p.appendChild(n); n.click(); return document.getElementById('nom').textContent==='Sariq'","nom":"keyin qo‘shilgan tugma ham ishlaydi (delegatsiya)"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+document.getElementById("palitra").addEventListener("click", e => {
+  const b = e.target.closest(".rang");
+  if (!b) return;
+  document.getElementById("quti").style.backgroundColor = b.dataset.rang;
+  document.getElementById("nom").textContent = b.dataset.nom;
+  document.querySelectorAll(".rang").forEach(x => x.classList.toggle("tanlangan", x === b));
+});
+-->
+<div id="palitra">
+  <button class="rang" data-rang="#2563EB" data-nom="Ko‘k">🔵</button>
+  <button class="rang" data-rang="#16A34A" data-nom="Yashil">🟢</button>
+  <button class="rang" data-rang="#DC2626" data-nom="Qizil">🔴</button>
+</div>
+<div id="quti"></div>
+<p>Tanlandi: <b id="nom">—</b></p>
+  </script></div>
+
+  <div class="w-web" data-title="4. Vazifa qo‘shish (submit + createElement)" data-height="200" data-desc="Forma yuborilganda (#f, submit) #yangi maydonidagi matn (trim qilingan) #royxat ga yangi li bo‘lib qo‘shilsin, maydon tozalansin. Bo‘sh matn qo‘shilmasin. Sahifa qayta yuklanmasin. Matnni textContent orqali yozing.">
+  <script type="text/plain" class="html">
+<form id="f"><input id="yangi" placeholder="Vazifa…"> <button>Qo‘shish</button></form>
+<ul id="royxat"><li>Hisobot yozish</li></ul>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+li{padding:4px 0}
+  </script>
+  <script type="text/plain" class="js">
+const forma = document.getElementById("f");
+// submit tinglovchisi
+
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var f=document.getElementById('f'),i=document.getElementById('yangi'); i.value='  Lab 11 ni topshirish '; var ev=new window.Event('submit',{bubbles:true,cancelable:true}); f.dispatchEvent(ev); var l=document.querySelectorAll('#royxat li'); return l.length===2 && l[1].textContent==='Lab 11 ni topshirish'","nom":"yangi li qo‘shiladi (trim bilan)"},
+    {"js":"var f=document.getElementById('f'),i=document.getElementById('yangi'); i.value='Test'; var ev=new window.Event('submit',{bubbles:true,cancelable:true}); f.dispatchEvent(ev); return ev.defaultPrevented===true","nom":"preventDefault chaqirilgan"},
+    {"js":"return document.getElementById('yangi').value===''","nom":"qo‘shilgandan keyin maydon tozalanadi"},
+    {"js":"var f=document.getElementById('f'),i=document.getElementById('yangi'); var n=document.querySelectorAll('#royxat li').length; i.value='   '; f.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true})); return document.querySelectorAll('#royxat li').length===n","nom":"bo‘sh matn qo‘shilmaydi"},
+    {"js":"var f=document.getElementById('f'),i=document.getElementById('yangi'); i.value='<b>qalin</b>'; f.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true})); var l=document.querySelectorAll('#royxat li'); return l[l.length-1].textContent==='<b>qalin</b>' && !l[l.length-1].querySelector('b')","nom":"matn HTML sifatida talqin qilinmaydi (textContent)"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+const forma = document.getElementById("f");
+forma.addEventListener("submit", e => {
+  e.preventDefault();
+  const maydon = document.getElementById("yangi");
+  const matn = maydon.value.trim();
+  if (matn === "") return;
+  const li = document.createElement("li");
+  li.textContent = matn;
+  document.getElementById("royxat").append(li);
+  maydon.value = "";
+});
+-->
+<form id="f"><input id="yangi" placeholder="Vazifa…"> <button>Qo‘shish</button></form>
+<ul id="royxat"><li>Hisobot yozish</li></ul>
+  </script></div>
+
+  <div class="w-web" data-title="5. O‘chirish tugmalari (delegatsiya)" data-height="180" data-desc="#royxat dagi har bir li ichida .ochir tugmasi bor. #royxat ga BITTA tinglovchi yozing: .ochir bosilsa, uning li si o‘chsin; li ning o‘zi (matni) bosilsa — li ga «bajarildi» klassi toggle bo‘lsin. #soni da li lar soni doim to‘g‘ri tursin.">
+  <script type="text/plain" class="html">
+<ul id="royxat">
+  <li><span>Non olish</span> <button class="ochir">✕</button></li>
+  <li><span>Sut olish</span> <button class="ochir">✕</button></li>
+  <li><span>Choy olish</span> <button class="ochir">✕</button></li>
+</ul>
+<p>Jami: <b id="soni">3</b></p>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+li{cursor:pointer;padding:3px 0}
+li.bajarildi span{text-decoration:line-through;color:#94A3B8}
+.ochir{border:0;background:#FEE2E2;color:#DC2626;border-radius:6px;cursor:pointer}
+  </script>
+  <script type="text/plain" class="js">
+const royxat = document.getElementById("royxat");
+// bitta tinglovchi
+
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var b=document.querySelectorAll('#royxat .ochir'); b[1].click(); var l=document.querySelectorAll('#royxat li'); return l.length===2 && l[1].textContent.indexOf('Choy')>=0","nom":"2-li ning ✕ bosilsa — u o‘chadi"},
+    {"js":"return document.getElementById('soni').textContent.trim()==='2'","nom":"#soni yangilanadi (2)"},
+    {"js":"var s=document.querySelector('#royxat li span'); s.click(); return s.closest('li').classList.contains('bajarildi')","nom":"matn bosilsa — «bajarildi» klassi"},
+    {"js":"var r=document.getElementById('royxat'); var li=document.createElement('li'); li.innerHTML='<span>Yangi</span> <button class=\"ochir\">✕</button>'; r.append(li); li.querySelector('.ochir').click(); return document.querySelectorAll('#royxat li').length===2","nom":"keyin qo‘shilgan li ham o‘chadi (delegatsiya)"},
+    {"js":"var li=document.querySelector('#royxat li'); li.querySelector('span').click(); return li.isConnected && document.getElementById('soni').textContent.trim()===String(document.querySelectorAll('#royxat li').length)","nom":"matn bosilsa li o‘chmaydi; #soni doim li lar soniga teng"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+const royxat = document.getElementById("royxat");
+royxat.addEventListener("click", e => {
+  const li = e.target.closest("li");
+  if (!li) return;
+  if (e.target.closest(".ochir")) {
+    li.remove();
+  } else {
+    li.classList.toggle("bajarildi");
+  }
+  document.getElementById("soni").textContent = royxat.children.length;
+});
+-->
+<ul id="royxat">
+  <li><span>Non olish</span> <button class="ochir">✕</button></li>
+  <li><span>Sut olish</span> <button class="ochir">✕</button></li>
+  <li><span>Choy olish</span> <button class="ochir">✕</button></li>
+</ul>
+<p>Jami: <b id="soni">3</b></p>
+  </script></div>
+
+  <div class="w-web" data-title="6. Jonli qidiruv filtri" data-height="220" data-desc="#qidir maydoniga yozilganda (input) #shaharlar dagi li lardan matnida qidiruv so‘zi uchramaydiganlariga «yashirin» klassi qo‘yilsin (katta-kichik harf farqlanmasin), uchraydiganlaridan olib tashlansin. #topildi da ko‘rinib turgan li lar soni chiqsin.">
+  <script type="text/plain" class="html">
+<input id="qidir" placeholder="Shahar…">
+<ul id="shaharlar">
+  <li>Andijon</li><li>Asaka</li><li>Xonobod</li><li>Namangan</li><li>Farg‘ona</li><li>Qo‘qon</li>
+</ul>
+<p>Topildi: <b id="topildi">6</b></p>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+.yashirin{display:none}
+  </script>
+  <script type="text/plain" class="js">
+const qidir = document.getElementById("qidir");
+// input tinglovchisi
+
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var q=document.getElementById('qidir'); q.value='an'; q.dispatchEvent(new window.Event('input',{bubbles:true})); var v=[].filter.call(document.querySelectorAll('#shaharlar li'),function(l){return !l.classList.contains('yashirin');}).map(function(l){return l.textContent;}); return v.join(',')==='Andijon,Namangan'","nom":"«an» → Andijon, Namangan"},
+    {"js":"return document.getElementById('topildi').textContent.trim()==='2'","nom":"#topildi = 2"},
+    {"js":"var q=document.getElementById('qidir'); q.value='AS'; q.dispatchEvent(new window.Event('input',{bubbles:true})); var v=[].filter.call(document.querySelectorAll('#shaharlar li'),function(l){return !l.classList.contains('yashirin');}).map(function(l){return l.textContent;}); return v.join(',')==='Asaka'","nom":"«AS» → Asaka (harfga sezgir emas)"},
+    {"js":"var q=document.getElementById('qidir'); q.value=''; q.dispatchEvent(new window.Event('input',{bubbles:true})); return document.querySelectorAll('#shaharlar li.yashirin').length===0 && document.getElementById('topildi').textContent.trim()==='6'","nom":"bo‘sh qidiruv → hammasi ko‘rinadi, 6"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+const qidir = document.getElementById("qidir");
+qidir.addEventListener("input", () => {
+  const s = qidir.value.trim().toLowerCase();
+  let n = 0;
+  document.querySelectorAll("#shaharlar li").forEach(li => {
+    const mos = li.textContent.toLowerCase().includes(s);
+    li.classList.toggle("yashirin", !mos);
+    if (mos) n++;
+  });
+  document.getElementById("topildi").textContent = n;
+});
+-->
+<input id="qidir" placeholder="Shahar…">
+<ul id="shaharlar">
+  <li>Andijon</li><li>Asaka</li><li>Xonobod</li><li>Namangan</li><li>Farg‘ona</li><li>Qo‘qon</li>
+</ul>
+<p>Topildi: <b id="topildi">6</b></p>
+  </script></div>
+
+  <div class="w-web" data-title="7. Akkordeon (FAQ)" data-height="220" data-desc="Har bir .savol bosilganda uning keyingi .javob elementi ochilsin (ota .element ga «ochiq» klassi toggle). Bir vaqtda faqat BITTA element ochiq bo‘lsin: boshqasi ochilsa, oldingisi yopiladi. Ochiq elementni qayta bossangiz — yopiladi.">
+  <script type="text/plain" class="html">
+<div id="faq">
+  <div class="element"><button class="savol">Kontrakt qachon to‘lanadi?</button><div class="javob">Odatda semestr boshida, shartnoma bo‘yicha.</div></div>
+  <div class="element"><button class="savol">Qayta topshirish qanday?</button><div class="javob">Dekanatga ariza yoziladi.</div></div>
+  <div class="element"><button class="savol">Stipendiya qachon?</button><div class="javob">Har oy, belgilangan sanada.</div></div>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+.element{border-bottom:1px solid #E2E8F0}
+.savol{width:100%;text-align:left;padding:10px;border:0;background:none;font-weight:700;cursor:pointer}
+.javob{display:none;padding:0 10px 10px;color:#475569}
+.element.ochiq .javob{display:block}
+  </script>
+  <script type="text/plain" class="js">
+// #faq ga tinglovchi
+
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var s=document.querySelectorAll('.savol'),e=document.querySelectorAll('.element'); s[0].click(); return e[0].classList.contains('ochiq')","nom":"1-savol bosilsa — 1-element ochiladi"},
+    {"js":"var s=document.querySelectorAll('.savol'),e=document.querySelectorAll('.element'); s[2].click(); return e[2].classList.contains('ochiq') && !e[0].classList.contains('ochiq') && !e[1].classList.contains('ochiq')","nom":"3-si ochilsa, 1-si yopiladi (faqat bittasi ochiq)"},
+    {"js":"var s=document.querySelectorAll('.savol'),e=document.querySelectorAll('.element'); s[2].click(); return document.querySelectorAll('.element.ochiq').length===0","nom":"ochiq elementni qayta bosish — yopadi"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+document.getElementById("faq").addEventListener("click", e => {
+  const savol = e.target.closest(".savol");
+  if (!savol) return;
+  const el = savol.closest(".element");
+  const ochiqmi = el.classList.contains("ochiq");
+  document.querySelectorAll("#faq .element").forEach(x => x.classList.remove("ochiq"));
+  if (!ochiqmi) el.classList.add("ochiq");
+});
+-->
+<div id="faq">
+  <div class="element"><button class="savol">Kontrakt qachon to‘lanadi?</button><div class="javob">Odatda semestr boshida, shartnoma bo‘yicha.</div></div>
+  <div class="element"><button class="savol">Qayta topshirish qanday?</button><div class="javob">Dekanatga ariza yoziladi.</div></div>
+  <div class="element"><button class="savol">Stipendiya qachon?</button><div class="javob">Har oy, belgilangan sanada.</div></div>
+</div>
+  </script></div>
+
+  <div class="w-web" data-title="8. Klaviatura bilan boshqarish" data-height="170" data-desc="document ga keydown tinglovchisi: ArrowRight — #kub ning x koordinatasi 20 ga oshsin, ArrowLeft — 20 ga kamaysin (0 dan kichik bo‘lmasin); kub style.transform = «translateX(Npx)». #x da joriy N chiqsin. Escape — 0 ga qaytaradi.">
+  <script type="text/plain" class="html">
+<p>← → tugmalarini bosing (avval natija oynasini bosib, fokus bering)</p>
+<div id="kub"></div>
+<p>x = <b id="x">0</b></p>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+#kub{width:40px;height:40px;border-radius:10px;background:#7C3AED;transition:transform .15s}
+  </script>
+  <script type="text/plain" class="js">
+let x = 0;
+// keydown tinglovchisi
+
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"function k(key){document.dispatchEvent(new window.KeyboardEvent('keydown',{key:key,bubbles:true}));} k('ArrowRight');k('ArrowRight');k('ArrowRight'); return document.getElementById('x').textContent.trim()==='60' && document.getElementById('kub').style.transform==='translateX(60px)'","nom":"3 × ArrowRight → 60, translateX(60px)"},
+    {"js":"function k(key){document.dispatchEvent(new window.KeyboardEvent('keydown',{key:key,bubbles:true}));} k('ArrowLeft'); return document.getElementById('x').textContent.trim()==='40'","nom":"ArrowLeft → 40"},
+    {"js":"function k(key){document.dispatchEvent(new window.KeyboardEvent('keydown',{key:key,bubbles:true}));} for(var i=0;i<5;i++) k('ArrowLeft'); return document.getElementById('x').textContent.trim()==='0'","nom":"0 dan pastga tushmaydi"},
+    {"js":"function k(key){document.dispatchEvent(new window.KeyboardEvent('keydown',{key:key,bubbles:true}));} k('ArrowRight');k('ArrowRight');k('Escape'); return document.getElementById('x').textContent.trim()==='0' && document.getElementById('kub').style.transform==='translateX(0px)'","nom":"Escape → 0"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+let x = 0;
+const kub = document.getElementById("kub");
+function chiz() {
+  kub.style.transform = `translateX(${x}px)`;
+  document.getElementById("x").textContent = x;
+}
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") x += 20;
+  else if (e.key === "ArrowLeft") x = Math.max(0, x - 20);
+  else if (e.key === "Escape") x = 0;
+  else return;
+  chiz();
+});
+-->
+<p>← → tugmalarini bosing (avval natija oynasini bosib, fokus bering)</p>
+<div id="kub"></div>
+<p>x = <b id="x">0</b></p>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Tinglovchi har bir li ga alohida (sikl ichida)</td><td>keyin qo‘shilgan li larda ishlamaydi, kod uzun</td><td>delegatsiya: otaga bitta tinglovchi</td></tr>
+    <tr><td><code>e.target.classList.contains("ochir")</code></td><td>tugma ichidagi ikonka bosilsa ishlamaydi</td><td><code>e.target.closest(".ochir")</code></td></tr>
+    <tr><td><code>innerHTML +=</code> bilan qo‘shish</td><td>eski elementlar va tinglovchilar yo‘qoladi, sekin</td><td><code>createElement</code> + <code>append</code></td></tr>
+    <tr><td>Stil JS’da: <code>el.style.color = …</code> ko‘p joyda</td><td>dizaynni o‘zgartirish qiyin</td><td>CSS klass + <code>classList.toggle</code></td></tr>
+    <tr><td>Modal ichini bosganda ham yopiladi</td><td>bubbling — ichki bosish fonga yetadi</td><td><code>if (e.target === fon)</code></td></tr>
+    <tr><td><code>dataset.narx + 1</code></td><td>"12000" + 1 = "120001"</td><td><code>Number(btn.dataset.narx)</code></td></tr>
+    <tr><td>Holat DOM’dan o‘qiladi (<code>Number(span.textContent)</code>)</td><td>chalkash, xatoga moyil</td><td>holat — JS o‘zgaruvchida, DOM — undan chiziladi</td></tr>
+  </tbody></table></div>
+  <div class="w-web" data-title="Bug hunt 🐞: obuna tugmasi" data-height="140" data-desc="Tugma bosilganda «Obuna bo‘lish» ↔ «Obunasiz» matni va «obuna» klassi almashinsin, #obunachi soni 1 ga oshsin/kamaysin (1000 ↔ 1001). Kodda 3 ta xato bor.">
+  <script type="text/plain" class="html">
+<button id="obuna">Obuna bo‘lish</button> <span id="obunachi">1000</span> obunachi
+  </script>
+  <script type="text/plain" class="css">
+#obuna{padding:7px 14px;border-radius:999px;border:0;background:#2563EB;color:#fff;cursor:pointer}
+#obuna.obuna{background:#E2E8F0;color:#0F172A}
+  </script>
+  <script type="text/plain" class="js">
+const btn = document.querySelectorAll("#obuna");
+let obunachi = 1000;
+btn.addEventListener("click", () => {
+  btn.classList.toggle("obuna");
+  const bor = btn.classList.contains("obuna");
+  btn.textContent = bor ? "Obunasiz" : "Obuna bo‘lish";
+  obunachi += bor ? 1 : 1;
+  document.getElementById("obunachi").innerHtml = obunachi;
+});
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var b=document.getElementById('obuna'); b.click(); return b.classList.contains('obuna') && b.textContent==='Obunasiz' && document.getElementById('obunachi').textContent==='1001'","nom":"1-bosish: «Obunasiz», klass bor, 1001"},
+    {"js":"var b=document.getElementById('obuna'); b.click(); return !b.classList.contains('obuna') && b.textContent==='Obuna bo‘lish' && document.getElementById('obunachi').textContent==='1000'","nom":"2-bosish: «Obuna bo‘lish», klass yo‘q, 1000"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- To‘g‘ri JS:
+const btn = document.querySelector("#obuna");
+let obunachi = 1000;
+btn.addEventListener("click", () => {
+  btn.classList.toggle("obuna");
+  const bor = btn.classList.contains("obuna");
+  btn.textContent = bor ? "Obunasiz" : "Obuna bo‘lish";
+  obunachi += bor ? 1 : -1;
+  document.getElementById("obunachi").textContent = obunachi;
+});
+// Xatolar: 1) querySelectorAll → querySelector; 2) bor ? 1 : -1; 3) innerHtml emas — textContent (yoki innerHTML).
+-->
+<button id="obuna">Obuna bo‘lish</button> <span id="obunachi">1000</span> obunachi
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: «Savatcha» komponenti</h3>
+    <p>Mini-do‘kon: mahsulotlar kartalari va savatcha. Holat — <code>savat</code> obyekti (<code>{ id: soni }</code>), DOM undan <code>chiz()</code> funksiyasi bilan qayta chiziladi. Talablar: <span class="xp">+100 XP</span></p>
+    <ul>
+      <li><code>#tovarlar</code> dagi <code>.qosh</code> tugmalari (<code>data-id</code>, <code>data-nom</code>, <code>data-narx</code>) — delegatsiya bilan; bosilganda mahsulot savatga qo‘shiladi, bor bo‘lsa soni 1 ga oshadi;</li>
+      <li><code>#savat</code> ichida har mahsulot uchun bitta <code>li</code>: matni <code>«Nom × soni»</code> bilan boshlansin va ichida <code>.ayir</code> tugmasi bo‘lsin (soni 1 ga kamayadi, 0 bo‘lsa li o‘chadi);</li>
+      <li><code>#jami</code> — umumiy summa (son, masalan <code>36000</code>), <code>#belgi</code> — savatdagi jami dona soni;</li>
+      <li>Savat bo‘sh bo‘lsa <code>#bosh</code> elementi ko‘rinadi (<code>hidden = false</code>), aks holda yashirinadi.</li>
+    </ul>
+    <div class="w-web" data-title="Savatcha komponenti" data-height="300" data-rows="18">
+    <script type="text/plain" class="html">
+<header>🛒 <b id="belgi">0</b></header>
+<div id="tovarlar">
+  <div class="karta">Non <button class="qosh" data-id="non" data-nom="Non" data-narx="4000">+ Savatga</button></div>
+  <div class="karta">Sut <button class="qosh" data-id="sut" data-nom="Sut" data-narx="12000">+ Savatga</button></div>
+  <div class="karta">Choy <button class="qosh" data-id="choy" data-nom="Choy" data-narx="28000">+ Savatga</button></div>
+</div>
+<h4>Savat</h4>
+<p id="bosh">Savat bo‘sh</p>
+<ul id="savat"></ul>
+<p>Jami: <b id="jami">0</b> so‘m</p>
+    </script>
+    <script type="text/plain" class="css">
+body{font-family:system-ui}
+header{font-size:1.2rem}
+#belgi{background:#DB2777;color:#fff;border-radius:999px;padding:0 8px}
+#tovarlar{display:flex;gap:8px;margin:8px 0}
+.karta{border:1px solid #E2E8F0;border-radius:10px;padding:8px}
+.qosh,.ayir{border:0;border-radius:6px;padding:3px 8px;cursor:pointer;background:#EEF2FF}
+.ayir{background:#FEE2E2;margin-left:8px}
+    </script>
+    <script type="text/plain" class="js">
+const savat = {};          // { non: 2, sut: 1 }
+const narxlar = {}, nomlar = {};
+function chiz() {
+  // holatdan DOM’ni chizing
+}
+// tinglovchilar
+chiz();
+    </script>
+    <script type="application/json" class="talablar">[
+      {"js":"return document.getElementById('bosh').hidden===false","nom":"Boshida «Savat bo‘sh» ko‘rinadi"},
+      {"js":"var q=document.querySelectorAll('.qosh'); q[0].click(); q[1].click(); q[0].click(); var l=document.querySelectorAll('#savat li'); return l.length===2 && l[0].textContent.indexOf('Non × 2')===0 && l[1].textContent.indexOf('Sut × 1')===0","nom":"Non, Sut, Non → «Non × 2», «Sut × 1»"},
+      {"js":"return document.getElementById('jami').textContent.replace(/\\s/g,'')==='20000' && document.getElementById('belgi').textContent.trim()==='3'","nom":"#jami = 20000, #belgi = 3"},
+      {"js":"return document.getElementById('bosh').hidden===true","nom":"savat bo‘sh emas → #bosh yashirin"},
+      {"js":"var a=document.querySelectorAll('#savat .ayir'); a[1].click(); var l=document.querySelectorAll('#savat li'); return l.length===1 && document.getElementById('jami').textContent.replace(/\\s/g,'')==='8000'","nom":"Sut ayirilsa (0) — li o‘chadi, jami 8000"},
+      {"js":"var a=document.querySelector('#savat .ayir'); a.click(); a=document.querySelector('#savat .ayir'); if(a) a.click(); return document.querySelectorAll('#savat li').length===0 && document.getElementById('bosh').hidden===false && document.getElementById('belgi').textContent.trim()==='0'","nom":"hammasi ayirilsa — bo‘sh, #bosh ko‘rinadi, #belgi 0"}
+    ]</script>
+    <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+const savat = {};          // { non: 2, sut: 1 }
+const narxlar = {}, nomlar = {};
+function chiz() {
+  const ul = document.getElementById("savat");
+  ul.replaceChildren();
+  let jami = 0, dona = 0;
+  for (const [id, soni] of Object.entries(savat)) {
+    const li = document.createElement("li");
+    li.textContent = `${nomlar[id]} × ${soni}`;
+    const b = document.createElement("button");
+    b.className = "ayir"; b.dataset.id = id; b.textContent = "−";
+    li.append(b);
+    ul.append(li);
+    jami += narxlar[id] * soni;
+    dona += soni;
+  }
+  document.getElementById("jami").textContent = jami;
+  document.getElementById("belgi").textContent = dona;
+  document.getElementById("bosh").hidden = dona > 0;
+}
+document.getElementById("tovarlar").addEventListener("click", e => {
+  const b = e.target.closest(".qosh");
+  if (!b) return;
+  const id = b.dataset.id;
+  narxlar[id] = Number(b.dataset.narx);
+  nomlar[id] = b.dataset.nom;
+  savat[id] = (savat[id] || 0) + 1;
+  chiz();
+});
+document.getElementById("savat").addEventListener("click", e => {
+  const b = e.target.closest(".ayir");
+  if (!b) return;
+  const id = b.dataset.id;
+  savat[id]--;
+  if (savat[id] === 0) delete savat[id];
+  chiz();
+});
+chiz();
+-->
+<header>🛒 <b id="belgi">0</b></header>
+<div id="tovarlar">
+  <div class="karta">Non <button class="qosh" data-id="non" data-nom="Non" data-narx="4000">+ Savatga</button></div>
+  <div class="karta">Sut <button class="qosh" data-id="sut" data-nom="Sut" data-narx="12000">+ Savatga</button></div>
+  <div class="karta">Choy <button class="qosh" data-id="choy" data-nom="Choy" data-narx="28000">+ Savatga</button></div>
+</div>
+<h4>Savat</h4>
+<p id="bosh">Savat bo‘sh</p>
+<ul id="savat"></ul>
+<p>Jami: <b id="jami">0</b> so‘m</p>
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Ro‘yxatdagi istalgan li ning ✕ tugmasini, shu jumladan keyin qo‘shilganlarini ham ushlashning eng yaxshi usuli?","o":["ul ga bitta tinglovchi va e.target.closest(\".ochir\")","Har bir tugmaga sikl bilan tinglovchi","Har li ga onclick atributi","setInterval bilan tekshirish"],"a":0,"e":"Delegatsiya — bubbling’ga asoslangan, dinamik elementlar uchun ham ishlaydi."},
+   {"q":"Sukut bo‘yicha addEventListener hodisani qaysi bosqichda ushlaydi?","o":["bubbling","capturing","target dan oldin","faqat document da"],"a":0,"e":"capture: true berilmasa — bubbling."},
+   {"q":"<code>&lt;button data-narx=\"5000\"&gt;</code> uchun narxni son sifatida olish?","o":["Number(btn.dataset.narx)","btn.dataset.narx","btn.narx","btn.getAttribute(narx)"],"a":0,"e":"dataset qiymatlari — satr."},
+   {"q":"Modal fonini bosganda yopish, lekin oyna ichini bosganda yopmaslik uchun?","o":["if (e.target === fon) yop()","fon.addEventListener(\"click\", yop) — boshqa hech narsa","oynaga display:none","e.preventDefault()"],"a":0,"e":"Ichki bosishda target — ichki element, fonning o‘zi emas."},
+   {"q":"Elementni DOM’dan butunlay olib tashlash?","o":["el.remove()","el.hidden = true","el.style.display = \"none\"","el.textContent = \"\""],"a":0,"e":"Qolgan variantlar elementni faqat yashiradi yoki bo‘shatadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>DOM elementini topishning qanday usullari bor va ular nimani qaytaradi?</summary><p>getElementById — bitta element yoki null; querySelector — birinchi mos element yoki null; querySelectorAll — NodeList (bo‘sh bo‘lishi mumkin).</p></details>
+    <details class="qa"><summary>Ko‘rinishni o‘zgartirishda nega style emas, classList afzal?</summary><p>Dizayn CSS’da bir joyda qoladi, JS faqat holatni (klass) almashtiradi; o‘zgartirish va qayta ishlatish oson.</p></details>
+    <details class="qa"><summary>Hodisa oqimining uch bosqichini tushuntiring.</summary><p>Capturing (document dan target gacha pastga), target (elementning o‘zida), bubbling (target dan document gacha yuqoriga).</p></details>
+    <details class="qa"><summary>Delegatsiyaning afzalliklari nimada?</summary><p>Bitta tinglovchi, kam xotira, keyin qo‘shilgan elementlar ham ishlaydi, kod qisqa.</p></details>
+    <details class="qa"><summary>e.target va e.currentTarget farqi va closest() vazifasi?</summary><p>target — bosilgan eng ichki element, currentTarget — tinglovchi egasi; closest — target’dan yuqoriga qarab kerakli ajdodni topadi.</p></details>
+    <details class="qa"><summary>Formani JS bilan qayta ishlashda qanday qadamlar bo‘ladi?</summary><p>submit tinglovchisi → preventDefault → qiymatlarni o‘qish va trim → validatsiya → DOM’ni yangilash → maydonni tozalash.</p></details>
+    <details class="qa"><summary>«Holat → chiz()» yondashuvi nima?</summary><p>Ma’lumot JS o‘zgaruvchisida saqlanadi; har o‘zgarishdan keyin bitta funksiya DOM’ni holatdan qayta chizadi. React kabi freymvorklar shu g‘oyani avtomatlashtiradi.</p></details>
+    <details class="qa"><summary>Klaviatura hodisalarida qaysi xossa ishlatiladi va qayerga tinglovchi qo‘yiladi?</summary><p>e.key ("Escape", "ArrowLeft", "Enter"); umumiy tugmalar uchun document ga, maydonga xos bo‘lsa — o‘sha input ga.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Zamonaviy front-end freymvorklar (React, Vue, Angular) haqida tahliliy ma’lumot tayyorlash.»</b> (6 soat). Laboratoriyada «holat → chiz()» uslubida qo‘lda qilgan ishingiz — freymvorklarning asosiy g‘oyasi. Endi ularni solishtirasiz.</p>
+  <ol class="num-list">
+    <li>React, Vue va Angular bo‘yicha tahliliy jadval tuzing: yaratuvchi kompaniya/jamoa, til (JS/TS), komponent yondashuvi, holatni boshqarish, o‘rganish qiyinligi, mashhur foydalanuvchilar (rasmiy saytlardagi ma’lumotlar asosida).</li>
+    <li>Variantingizdagi komponentni avval <b>sof JavaScript</b>da (shu laboratoriya uslubida) yozing.</li>
+    <li>Xuddi shu komponentning React yoki Vue’dagi namunasini rasmiy hujjatlardagi misollar asosida topib, kod hajmi va o‘qilishini solishtiring (½ sahifa xulosa).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Yulduzcha reyting (1–5): hover’da yulduzlar yonadi, bosilganda tanlov saqlanadi, matnda «4 / 5».","Rasm galereyasi: kichik rasmlar bosilganda katta rasm almashadi, ← → tugmalari bilan aylantirish.","Parol maydoni: «ko‘rsatish/yashirish» tugmasi va parol kuchi indikatori (input hodisasi).","Dropdown menyu: bosilganda ochiladi, tashqarisi bosilsa yoki Escape’da yopiladi.","Toast bildirishnomalar: tugma bosilsa o‘ng burchakda xabar chiqadi va 3 soniyadan keyin o‘chadi; bir nechtasi ustma-ust.","Kanban (3 ustun): vazifa «→» tugmasi bilan keyingi ustunga o‘tadi, har ustunda sanoq.","Viktorina: 5 ta savol, variant bosilganda to‘g‘ri/noto‘g‘ri rang, oxirida natija va «Qayta boshlash».","Chat oynasi: Enter bilan xabar yuborish, xabarlar pastga qo‘shiladi, avtomatik pastga aylantirish.","Jadval saralash: ustun sarlavhasi bosilganda qatorlar shu ustun bo‘yicha saralanadi (o‘sish/kamayish).","Bosqichli forma (stepper): 3 qadam, «Keyingi/Orqaga», har qadamda maydon tekshiruvi.","Tun rejimi + til almashtirgich: tugmalar bilan body klassi va matnlar (data-uz, data-en) almashinadi.","Pomodoro taymer: Start/Pauza/Reset, qolgan vaqt MM:SS, tugaganda sahifa sarlavhasi o‘zgaradi."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Tahliliy jadval to‘liq va manbalarga asoslangan (React, Vue, Angular — kamida 6 mezon)</td><td>2</td></tr>
+    <tr><td>Komponent sof JS’da xatosiz ishlaydi, barcha holatlar hisobga olingan</td><td>1</td></tr>
+    <tr><td>Delegatsiya va classList ishlatilgan, holat → chiz() uslubi qo‘llangan</td><td>1</td></tr>
+    <tr><td>Freymvork namunasi bilan solishtirma xulosa asosli</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Uchlik</b>Topish (querySelector) → tinglash (addEventListener) → o‘zgartirish (textContent, classList, append/remove).</div>
+    <div><b>Klass — dizayn</b>Ko‘rinish CSS klasslarida; JS faqat classList bilan almashtiradi.</div>
+    <div><b>data-*</b>Elementga ma’lumot biriktirish; dataset qiymati — satr.</div>
+    <div><b>Hodisa oqimi</b>capturing → target → bubbling; stopPropagation oqimni uzadi.</div>
+    <div><b>Delegatsiya</b>Otaga bitta tinglovchi + closest() — dinamik ro‘yxatlar uchun.</div>
+    <div><b>Formalar</b>submit + preventDefault + trim + validatsiya + textContent.</div>
+    <div><b>Holat → chiz()</b>Ma’lumot JS’da, DOM undan qayta chiziladi — freymvorklarning asosiy g‘oyasi.</div>
+  </div>
+</section>

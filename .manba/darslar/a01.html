@@ -1,0 +1,769 @@
+<!--meta
+{
+  "lead": "Bugun brauzer ichidagi studiyada birinchi haqiqiy sahifalaringizni qurasiz: to‘g‘ri <b>hujjat skeleti</b>, mantiqiy <b>sarlavhalar ierarxiyasi</b>, paragraflar va har xil ro‘yxatlar — palov retseptidan fakultet tuzilmasigacha. Har bir topshiriqni <b>🧪 Tekshirish</b> tugmasi avtomatik baholaydi, oxirida esa «Andijon bo‘ylab» bir sahifali gid — boss topshiriq kutadi.",
+  "goals": [
+    "web-dizaynning asosiy tamoyillarini (ierarxiya, kontrast, yaqinlik, tekislash, izchillik, bo‘sh joy) amalda qo‘llay olasiz",
+    "HTML5 hujjat skeletini (doctype, html lang, head, meta, title, body) xatosiz yoza olasiz",
+    "sahifani header, main, footer qismlariga ajratib, DOM daraxtini o‘qiy olasiz",
+    "h1–h6 sarlavhalarni darajalarni sakratmasdan mantiqiy ierarxiyada joylashtira olasiz",
+    "paragraf va matnni formatlash teglaridan (strong, em, mark, sub, sup, abbr, blockquote) maqsadga mos foydalana olasiz",
+    "tartiblangan, tartiblanmagan, ichma-ich va ta’riflar ro‘yxatlarini yarata olasiz"
+  ],
+  "z": "Skeletdan sahifagacha",
+  "pyto": "Har bir topshiriqda avval <b>o‘zingiz</b> yozing, 🧪 Tekshirish bosing va qizil bandlarni birma-bir tuzating. «💡 Yechimni ko‘rish» — faqat oxirgi chora. Muharrir kodni brauzer xotirasida saqlaydi, sahifani yopsangiz ham yo‘qolmaydi."
+}
+-->
+<div class="hook"><b class="q">Nega ba’zi sahifalarni o‘qish yoqimli, ba’zilarini esa darhol yopgingiz keladi?</b><p>Ikkala sahifada ham matn bir xil bo‘lishi mumkin. Farq — <b>tuzilmada</b>: aniq sarlavha, qisqa paragraflar, ro‘yxatlar, «nafas oladigan» bo‘sh joy. Ko‘zingiz buni bir soniyada sezadi, Google qidiruv tizimi va ko‘zi ojizlar uchun ekran o‘quvchi dasturlar esa buni HTML teglaridan «o‘qiydi». Bugun ikkalasini ham — ko‘z uchun dizaynni va mashina uchun tuzilmani o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Teg (tag)","d":"Burchak qavsdagi belgi: <code>&lt;p&gt;</code> — ochuvchi, <code>&lt;/p&gt;</code> — yopuvchi. Ular orasidagi mazmun bilan birga <b>element</b> hosil qiladi."},
+   {"t":"Atribut (attribute)","d":"Ochuvchi tegdagi qo‘shimcha ma’lumot: <code>&lt;html lang=\"uz\"&gt;</code> — <code>lang</code> atributi, <code>\"uz\"</code> — qiymati."},
+   {"t":"DOCTYPE","d":"<code>&lt;!DOCTYPE html&gt;</code> — brauzerga «bu HTML5 hujjat, standart rejimda chiz» deydigan birinchi qator."},
+   {"t":"head va body","d":"<code>&lt;head&gt;</code> — ko‘rinmaydigan xizmat ma’lumotlari (title, meta, stil havolalari). <code>&lt;body&gt;</code> — ekranda ko‘rinadigan barcha mazmun."},
+   {"t":"DOM daraxti","d":"Brauzer HTML’dan quradigan elementlar daraxti: html → head, body → … Har bir teg — daraxt tuguni."},
+   {"t":"Blok va satr elementlari","d":"Blok element (<code>h1</code>, <code>p</code>, <code>ul</code>) yangi qatordan boshlanib, butun kenglikni egallaydi. Satr elementi (<code>strong</code>, <code>a</code>, <code>em</code>) matn ichida qoladi."},
+   {"t":"Sarlavhalar ierarxiyasi","d":"h1 — sahifaning bosh mavzusi (bitta), h2 — bo‘limlar, h3 — kichik bo‘limlar… Darajalar sakratilmaydi: h2 dan keyin to‘g‘ridan-to‘g‘ri h4 emas."},
+   {"t":"Mnemonika (entity)","d":"Maxsus belgilarni yozish usuli: <code>&amp;lt;</code> → &lt;, <code>&amp;copy;</code> → ©, <code>&amp;nbsp;</code> — uzilmas bo‘sh joy."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">🎯 Ishning maqsadi</h4><p style="margin:0">Web-dizayn tamoyillarini o‘rganish, HTML5 hujjatining to‘g‘ri tuzilmasini yaratish hamda sarlavhalar, paragraflar va ro‘yxatlar yordamida mazmunni mantiqiy tartiblash ko‘nikmalarini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0">🧰 Jihozlar va dasturlar</h4><ul style="margin:0"><li>Kompyuter, zamonaviy brauzer (Chrome / Firefox / Edge)</li><li>Visual Studio Code + <b>Live Server</b> kengaytmasi</li><li>Ushbu sahifadagi jonli muharrirlar (o‘rnatishsiz ishlaydi)</li><li>Tekshiruv uchun: validator.w3.org</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing va «Isinish» testini bajaring.</li>
+    <li>Har bir reja bandidagi namunaviy topshiriqni qadamma-qadam takrorlang (VS Code’da ham).</li>
+    <li>Sinov ishlarida avval natijani bashorat qiling, keyin tekshiring.</li>
+    <li>Mustaqil topshiriqlarni oson → qiyin tartibida bajaring, har birida 🧪 Tekshirish natijasi yashil bo‘lsin.</li>
+    <li>Boss topshiriqni VS Code’da <code>andijon.html</code> fayli sifatida ham yarating va validatorda tekshiring.</li>
+    <li>Hisobotni quyidagi shaklda tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, laboratoriya ishi raqami va mavzusi, F.I.Sh., guruh</li>
+    <li data-pts="2">Har bir mustaqil topshiriq: kod va 🧪 Tekshirish natijasining ekran rasmi (barcha talablar yashil)</li>
+    <li data-pts="1">Dizayn tamoyillari simulyatoridagi «oldin/keyin» holati va har bir tamoyilga bir gaplik izoh</li>
+    <li data-pts="2">Boss topshiriq: <code>andijon.html</code> fayli, brauzerdagi ko‘rinishi va validator.w3.org natijasi (0 xato)</li>
+    <li data-pts="1">Xulosa: nimani o‘rgandim, qayerda qiynaldim (3–5 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>Har qanday HTML5 sahifa bir xil skeletdan boshlanadi. Uni yod olish shart emas — VS Code’da <code>!</code> yozib <b>Tab</b> bosing, Emmet uni o‘zi yozib beradi. Lekin har bir qator nima uchun kerakligini bilishingiz shart.</p>
+  <pre class="code"><span class="code-cap">index.html — HTML5 skeleti</span><span class="tc">&lt;!DOCTYPE html&gt;</span>                    <span class="tc">&lt;!-- 1. HTML5 standart rejimi --&gt;</span>
+&lt;<span class="tk">html</span> lang=<span class="ts">"uz"</span>&gt;                    <span class="tc">&lt;!-- 2. hujjat tili: o‘zbek --&gt;</span>
+&lt;<span class="tk">head</span>&gt;
+  &lt;<span class="tk">meta</span> charset=<span class="ts">"UTF-8"</span>&gt;            <span class="tc">&lt;!-- 3. o‘, g‘, ’ to‘g‘ri chiqsin --&gt;</span>
+  &lt;<span class="tk">meta</span> name=<span class="ts">"viewport"</span> content=<span class="ts">"width=device-width, initial-scale=1.0"</span>&gt;  <span class="tc">&lt;!-- 4. telefon --&gt;</span>
+  &lt;<span class="tk">title</span>&gt;Andijon — mening shahrim&lt;/<span class="tk">title</span>&gt;   <span class="tc">&lt;!-- 5. brauzer yorlig‘idagi nom --&gt;</span>
+&lt;/<span class="tk">head</span>&gt;
+&lt;<span class="tk">body</span>&gt;
+  &lt;<span class="tk">h1</span>&gt;Salom, veb!&lt;/<span class="tk">h1</span>&gt;              <span class="tc">&lt;!-- 6. ko‘rinadigan mazmun shu yerda --&gt;</span>
+&lt;/<span class="tk">body</span>&gt;
+&lt;/<span class="tk">html</span>&gt;</pre>
+  <div class="table-wrap"><div class="cap">1.1-jadval. Bugungi asosiy teglar</div>
+  <table><thead><tr><th>Teg</th><th>Vazifasi</th><th>Turi</th></tr></thead><tbody>
+    <tr><td><code>h1</code> … <code>h6</code></td><td>Sarlavhalar (1 — eng muhim)</td><td>blok</td></tr>
+    <tr><td><code>p</code></td><td>Paragraf</td><td>blok</td></tr>
+    <tr><td><code>br</code>, <code>hr</code></td><td>Qator uzish; mavzu almashuvi chizig‘i (yopuvchi tegsiz)</td><td>—</td></tr>
+    <tr><td><code>ul</code>, <code>ol</code>, <code>li</code></td><td>Tartiblanmagan / tartiblangan ro‘yxat va uning bandi</td><td>blok</td></tr>
+    <tr><td><code>dl</code>, <code>dt</code>, <code>dd</code></td><td>Ta’riflar ro‘yxati: atama va uning izohi</td><td>blok</td></tr>
+    <tr><td><code>strong</code>, <code>em</code></td><td>Muhim matn (qalin); urg‘u (kursiv)</td><td>satr</td></tr>
+    <tr><td><code>mark</code>, <code>small</code>, <code>sub</code>, <code>sup</code></td><td>Belgilangan; mayda izoh; pastki indeks (H₂O); yuqori indeks (m²)</td><td>satr</td></tr>
+    <tr><td><code>abbr</code>, <code>blockquote</code>, <code>q</code></td><td>Qisqartma (title bilan); katta iqtibos; qisqa iqtibos</td><td>satr / blok</td></tr>
+    <tr><td><code>header</code>, <code>main</code>, <code>footer</code></td><td>Sahifa boshi, asosiy mazmun, oxiri</td><td>blok</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"<code>&lt;title&gt;</code> tegidagi matn sahifaning o‘zida katta harflar bilan ko‘rinadi.","a":false,"e":"U brauzer yorlig‘ida, xatcho‘plarda va qidiruv natijalarida ko‘rinadi. Sahifadagi sarlavha — <code>&lt;h1&gt;</code>."},
+   {"s":"<code>&lt;br&gt;</code> va <code>&lt;hr&gt;</code> teglarining yopuvchi jufti yo‘q.","a":true,"e":"Ular «bo‘sh» (void) elementlar: <code>&lt;img&gt;</code>, <code>&lt;meta&gt;</code>, <code>&lt;input&gt;</code> ham shunday."},
+   {"s":"Sahifada <code>&lt;h1&gt;</code> dan keyin to‘g‘ridan-to‘g‘ri <code>&lt;h4&gt;</code> ishlatish tavsiya etiladi, chunki u kichikroq.","a":false,"e":"Sarlavha darajasi o‘lcham uchun emas, tuzilma uchun tanlanadi. O‘lchamni CSS boshqaradi."},
+   {"s":"<code>&lt;meta charset=\"UTF-8\"&gt;</code> bo‘lmasa, o‘zbekcha «o‘» va «g‘» harflari buzilib chiqishi mumkin.","a":true,"e":"Brauzer kodlashni noto‘g‘ri taxmin qilsa, «Ð¾Ñ‘» kabi belgilar paydo bo‘ladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Dizayn va tuzilma" data-sub="1.1-mavzu">
+  <h2>Web-dizayn tamoyillari va HTML hujjat tuzilishi</h2>
+  <p class="lead-p">Yaxshi sahifa ikki qatlamda quriladi: <b>vizual</b> (ko‘z uchun — dizayn tamoyillari) va <b>tuzilmaviy</b> (mashina uchun — to‘g‘ri HTML). Avval dizaynning oltita «oltin qoidasi»ni simulyatorda sinab ko‘ramiz, keyin skeletni qo‘lda yozamiz.</p>
+
+  <h3>Web-dizaynning oltita tamoyili</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>Ierarxiya</h4><p>Eng muhim narsa eng ko‘zga tashlanadigan bo‘lsin: o‘lcham, qalinlik, joylashuv.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>Kontrast</h4><p>Matn va fon aniq farqlansin; asosiy tugma boshqalardan ajralib tursin.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>Yaqinlik</h4><p>Bog‘liq narsalar bir-biriga yaqin, bog‘liq bo‘lmaganlar uzoqroq turadi (guruhlash).</p></div>
+    <div class="feature"><div class="ic">4</div><h4>Tekislash</h4><p>Elementlar bitta ko‘rinmas chiziq bo‘ylab tekislanadi — sahifa tartibli ko‘rinadi.</p></div>
+    <div class="feature"><div class="ic">5</div><h4>Izchillik</h4><p>Bir xil vazifali elementlar bir xil ko‘rinadi: ranglar, shriftlar, tugmalar takrorlanadi.</p></div>
+    <div class="feature"><div class="ic">6</div><h4>Bo‘sh joy</h4><p>«Nafas» uchun joy: chekka va oraliqlar mazmunni o‘qishni osonlashtiradi.</p></div>
+  </div>
+
+  <h3>Simulyator: afishani tuzating</h3>
+  <p>Talabalar ittifoqi «IT-hakaton» afishasini tayyorladi, lekin u tartibsiz chiqdi. Har bir tamoyilni yoqing va afisha qanday o‘zgarishini kuzating. Oltitasini ham yoqib, «oldin/keyin» holatini hisobotingiz uchun saqlang.</p>
+  <div class="card" id="a01-dz">
+    <style>
+      #a01-dz .a01d-g{display:grid;grid-template-columns:1fr 1.2fr;gap:14px}
+      @media (max-width:720px){#a01-dz .a01d-g{grid-template-columns:1fr}}
+      #a01-dz label{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;cursor:pointer;font-weight:600}
+      #a01-dz label:hover{background:var(--surface-2)}
+      #a01-dz .a01d-tip{font-size:.9rem;color:var(--text-2);min-height:3em;padding:8px 10px;border-radius:10px;background:var(--surface-2);margin-top:6px}
+      #a01-dz .a01d-sc{font:800 1.1rem var(--f-mono);color:var(--accent);margin-top:8px}
+      #a01-dz .pst{background:#d9d9d9;color:#9a9a9a;font-family:Georgia,serif;padding:4px;border:1px solid #bbb;transition:all .35s;text-align:center}
+      #a01-dz .pst *{transition:all .35s}
+      #a01-dz .pst .t{font-size:15px;margin:0;font-weight:400}
+      #a01-dz .pst .s{font-size:15px;margin:22px 0 0;text-align:right}
+      #a01-dz .pst .d{font-size:15px;margin:2px 0 26px;text-align:left}
+      #a01-dz .pst .l{font-size:15px;margin:0 0 30px;text-align:right}
+      #a01-dz .pst .p{font-size:15px;margin:0}
+      #a01-dz .pst .bt{display:inline-block;margin-top:4px;padding:2px 6px;font-size:14px;background:#c8c8c8;color:#999;border:1px dashed #aaa}
+      #a01-dz .pst .bt2{display:inline-block;margin:4px 0 0 30px;padding:6px 10px;font-size:13px;background:#ff00aa;color:#0f0;border-radius:0;font-family:Impact,sans-serif}
+      #a01-dz .pst.h .t{font-size:30px;font-weight:800;line-height:1.1}
+      #a01-dz .pst.h .p{font-size:13px}
+      #a01-dz .pst.k{background:#0F172A;color:#E2E8F0;border-color:#0F172A}
+      #a01-dz .pst.k .bt{background:#F59E0B;color:#111;border:0;font-weight:800}
+      #a01-dz .pst.y .s{margin-top:16px}#a01-dz .pst.y .d{margin:2px 0 2px}#a01-dz .pst.y .l{margin:2px 0 18px}
+      #a01-dz .pst.t2,#a01-dz .pst.t2 .s,#a01-dz .pst.t2 .d,#a01-dz .pst.t2 .l{text-align:left}
+      #a01-dz .pst.t2 .bt2{margin-left:0}
+      #a01-dz .pst.i .bt2{background:inherit;color:inherit;font-family:inherit;border:1px solid currentColor;border-radius:8px;font-size:14px}
+      #a01-dz .pst.i .bt{border-radius:8px}#a01-dz .pst.i{font-family:system-ui,sans-serif}
+      #a01-dz .pst.k.i .bt2{color:#F59E0B;border-color:#F59E0B}
+      #a01-dz .pst.b{padding:28px 26px;border-radius:16px}
+    </style>
+    <h4 style="margin-top:0">🎨 Dizayn tamoyillari laboratoriyasi</h4>
+    <div class="a01d-g">
+      <div>
+        <label><input type="checkbox" data-c="h"> 1. Ierarxiya</label>
+        <label><input type="checkbox" data-c="k"> 2. Kontrast</label>
+        <label><input type="checkbox" data-c="y"> 3. Yaqinlik</label>
+        <label><input type="checkbox" data-c="t2"> 4. Tekislash</label>
+        <label><input type="checkbox" data-c="i"> 5. Izchillik</label>
+        <label><input type="checkbox" data-c="b"> 6. Bo‘sh joy</label>
+        <div class="a01d-tip">Tamoyilni yoqing — bu yerda tushuntirish chiqadi.</div>
+        <div class="a01d-sc">0 / 6</div>
+      </div>
+      <div class="pst">
+        <p class="t">IT-HAKATON 2026</p>
+        <p class="p">48 soat · 4 kishilik jamoa · sovrin jamg‘armasi</p>
+        <p class="s">12–14-dekabr</p>
+        <p class="d">ADU, 3-o‘quv bino, 210-xona</p>
+        <p class="l">Mavzu: «Aqlli shahar — Andijon»</p>
+        <span class="bt">Ro‘yxatdan o‘tish</span><br><span class="bt2">Batafsil</span>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a01-dz'); if(!w) return;
+    var P=w.querySelector('.pst'), tip=w.querySelector('.a01d-tip'), sc=w.querySelector('.a01d-sc');
+    var T={h:'<b>Ierarxiya:</b> nom katta va qalin bo‘ldi, ikkinchi darajali ma’lumot kichraydi. Ko‘z avval «nima?», keyin «qachon/qayerda?» ni o‘qiydi. HTML’da bu — bitta h1 va undan pastdagi darajalar.',
+           k:'<b>Kontrast:</b> och kulrang ustidagi kulrang matn o‘qilmasdi. Endi to‘q fon va yorug‘ matn; asosiy tugma esa yorqin rangda — u «meni bosing» deydi.',
+           y:'<b>Yaqinlik:</b> sana va joy bitta «qachon va qayerda» guruhiga yig‘ildi, boshqa bloklardan esa ajraldi. Bog‘liq narsalar yaqin turadi.',
+           t2:'<b>Tekislash:</b> chapga, o‘ngga va markazga «sochilgan» qatorlar bitta chap chiziqqa keldi. Ko‘z endi sakramaydi.',
+           i:'<b>Izchillik:</b> «Batafsil» tugmasi o‘zga sayyoradan kelganga o‘xshardi (boshqa shrift, rang). Endi ikkala tugma ham bir uslubda; shrift ham yagona.',
+           b:'<b>Bo‘sh joy:</b> chekkalarga ichki bo‘shliq berildi — mazmun devorga «yopishib» turmaydi, afisha qimmatroq ko‘rinadi.'};
+    [].forEach.call(w.querySelectorAll('input[data-c]'),function(c){
+      c.addEventListener('change',function(){ var k=c.getAttribute('data-c'); P.classList.toggle(k,c.checked); tip.innerHTML=c.checked?T[k]:'Tamoyil o‘chirildi — farqni solishtiring.';
+        var n=w.querySelectorAll('input[data-c]:checked').length; sc.textContent=n+' / 6'+(n===6?' — afisha tayyor! 🎉':''); });
+    });
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq. Birinchi sahifa: skelet va tuzilma</h3>
+  <p><b>Shart:</b> «Mening sahifam» nomli HTML5 hujjat yarating: tili o‘zbek, telefonga moslashgan, sahifa boshi (<code>header</code>) da sarlavha, asosiy qism (<code>main</code>) da ikki paragraf, oxirida (<code>footer</code>) mualliflik belgisi.</p>
+  <ol class="steps">
+    <li><div class="st-title">Papka va fayl</div><p>Ish stolida <code>lab01</code> papkasini yarating, uni VS Code’da oching (<b>File → Open Folder</b>) va <code>index.html</code> faylini qo‘shing. Fayl nomida bo‘sh joy va kirill harflari bo‘lmasin.</p></li>
+    <li><div class="st-title">Skelet: <code>!</code> + Tab</div><p>Emmet skeletni yozadi. <code>lang="en"</code> ni <code>lang="uz"</code> ga, <code>&lt;title&gt;</code> ni «Mening sahifam» ga almashtiring.</p></li>
+    <li><div class="st-title">Tuzilma</div><p><code>body</code> ichida <code>header&gt;h1+main&gt;p*2+footer</code>? Yo‘q — bu Emmet’da noto‘g‘ri bo‘ladi (<code>main</code> header ichiga tushadi). To‘g‘risi: <code>(header&gt;h1)+(main&gt;p*2)+footer</code> yoki uchta qatorni alohida yozing.</p></li>
+    <li><div class="st-title">Mualliflik belgisi</div><p>© belgisini klaviaturada qidirmang: <code>&amp;copy; 2026 Aziz Karimov</code> deb yozing — mnemonika.</p></li>
+    <li><div class="st-title">Ko‘rish</div><p>Faylni saqlang (<code>Ctrl+S</code>) va o‘ng tugma → <b>Open with Live Server</b>. Brauzer yorlig‘ida «Mening sahifam» chiqishi kerak.</p></li>
+  </ol>
+  <pre class="code"><span class="code-cap">body ichi — natija</span>&lt;<span class="tk">header</span>&gt;
+  &lt;<span class="tk">h1</span>&gt;Aziz Karimov&lt;/<span class="tk">h1</span>&gt;
+&lt;/<span class="tk">header</span>&gt;
+&lt;<span class="tk">main</span>&gt;
+  &lt;<span class="tk">p</span>&gt;Men ADU talabasiman, kompyuter injiniringi yo‘nalishida o‘qiyman.&lt;/<span class="tk">p</span>&gt;
+  &lt;<span class="tk">p</span>&gt;Bu sahifa — veb-dasturlashdagi birinchi ishim.&lt;/<span class="tk">p</span>&gt;
+&lt;/<span class="tk">main</span>&gt;
+&lt;<span class="tk">footer</span>&gt;&amp;copy; 2026 Aziz Karimov&lt;/<span class="tk">footer</span>&gt;</pre>
+
+  <h3>Simulyator: HTML rentgeni</h3>
+  <p>Brauzer kodingizni qanday «ko‘radi»? Chap tomonga HTML yozing yoki joylashtiring — o‘ngda <b>DOM daraxti</b> va <b>sarlavhalar xaritasi</b> chiqadi. Rentgen ierarxiya xatolarini (bir nechta h1, sakrab o‘tilgan daraja, ro‘yxatdan tashqaridagi <code>li</code>) qizil bilan belgilaydi. Topshiriqlarni tekshirishdan oldin kodingizni shu yerda «rentgen» qilib ko‘ring.</p>
+  <div class="card" id="a01-xr">
+    <style>
+      #a01-xr .a01x-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:760px){#a01-xr .a01x-g{grid-template-columns:1fr}}
+      #a01-xr textarea{width:100%;min-height:300px;padding:10px;border-radius:12px;border:1px solid var(--line-2);background:var(--code-bg);color:#E2E8F0;font:13px/1.5 var(--f-mono);resize:vertical}
+      #a01-xr .a01x-tabs{display:flex;gap:6px;margin-bottom:6px}
+      #a01-xr .a01x-tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+      #a01-xr .a01x-out{min-height:300px;max-height:380px;overflow:auto;padding:10px;border-radius:12px;background:var(--surface-2);font:13px/1.6 var(--f-mono)}
+      #a01-xr .a01x-out ul{list-style:none;margin:0;padding-left:16px;border-left:1px dashed var(--line-2)}
+      #a01-xr .a01x-out>ul{border:0;padding-left:0}
+      #a01-xr .tg{color:var(--accent);font-weight:700}
+      #a01-xr .tx{color:var(--muted)}
+      #a01-xr .bad{color:var(--bad);font-weight:700}
+      #a01-xr .ok{color:var(--ok);font-weight:700}
+      #a01-xr .hl{display:block;padding:2px 0}
+      #a01-xr .a01x-st{margin-top:8px;font-size:.92rem}
+    </style>
+    <h4 style="margin-top:0">🩻 HTML rentgeni</h4>
+    <div class="a01x-g">
+      <textarea spellcheck="false" aria-label="HTML kod"></textarea>
+      <div>
+        <div class="a01x-tabs"><button type="button" class="btn sm on" data-v="t">🌳 DOM daraxti</button><button type="button" class="btn sm" data-v="o">📑 Sarlavhalar xaritasi</button></div>
+        <div class="a01x-out"></div>
+        <div class="a01x-st"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a01-xr'); if(!w) return;
+    var ta=w.querySelector('textarea'); ta.value="<header>\n  <h1>Andijon<\/h1>\n<\/header>\n<main>\n  <h2>Tarix<\/h2>\n  <p>Andijon — Farg‘ona vodiysining qadimiy shaharlaridan biri.<\/p>\n  <h4>Bobur<\/h4>\n  <p>Zahiriddin Muhammad Bobur shu yerda tug‘ilgan.<\/p>\n  <h2>Taomlar<\/h2>\n  <ul>\n    <li>Andijon palovi<\/li>\n    <li>Somsa<\/li>\n  <\/ul>\n  <li>Norin<\/li>\n<\/main>\n<footer>© 2026<\/footer>"; var out=w.querySelector('.a01x-out'), st=w.querySelector('.a01x-st'), view='t', to;
+    function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+    function tree(n,depth){
+      var h='';
+      [].forEach.call(n.childNodes,function(c){
+        if(c.nodeType===3){ var t=c.textContent.trim(); if(t) h+='<li><span class="tx">"'+esc(t.length>40?t.slice(0,40)+'…':t)+'"</span></li>'; return; }
+        if(c.nodeType!==1) return;
+        var tag=c.tagName.toLowerCase(), bad=(tag==='li'&&!/^(ul|ol|menu)$/i.test(c.parentNode.tagName))||(/^h[7-9]$/.test(tag));
+        var at=[].map.call(c.attributes,function(a){return ' '+a.name+'="'+esc(a.value)+'"';}).join('');
+        h+='<li><span class="'+(bad?'bad':'tg')+'">&lt;'+tag+'&gt;</span><span class="tx">'+at+'</span>'+(bad?' <span class="bad">← xato joy</span>':'')+tree(c,depth+1)+'</li>';
+      });
+      return h?'<ul>'+h+'</ul>':'';
+    }
+    function run(){
+      var d=new DOMParser().parseFromString('<!DOCTYPE html><html><head></head><body>'+ta.value+'</body></html>','text/html');
+      var hs=d.querySelectorAll('h1,h2,h3,h4,h5,h6'), errs=[], prev=0, ol='';
+      var h1=d.querySelectorAll('h1').length;
+      if(h1===0) errs.push('h1 yo‘q — sahifaning bosh sarlavhasi kerak');
+      if(h1>1) errs.push(h1+' ta h1 bor — bitta bo‘lishi tavsiya etiladi');
+      [].forEach.call(hs,function(h,i){ var l=+h.tagName[1], skip=prev&&l-prev>1, first=(i===0&&l!==1);
+        if(skip) errs.push('«'+h.textContent.trim()+'»: h'+prev+' dan keyin h'+l+' — daraja sakratildi');
+        if(first) errs.push('birinchi sarlavha h1 emas');
+        ol+='<span class="hl" style="padding-left:'+((l-1)*18)+'px"><span class="'+(skip||first?'bad':'tg')+'">h'+l+'</span> '+esc(h.textContent.trim())+(skip?' <span class="bad">⚠ sakrash</span>':'')+'</span>'; prev=l; });
+      var lis=[].filter.call(d.querySelectorAll('li'),function(li){return !/^(UL|OL|MENU)$/.test(li.parentNode.tagName);}).length;
+      if(lis) errs.push(lis+' ta li ro‘yxat (ul/ol) tashqarisida');
+      var lst=[].filter.call(d.querySelectorAll('ul,ol'),function(l){return [].some.call(l.children,function(c){return c.tagName!=='LI';});}).length;
+      if(lst) errs.push(lst+' ta ro‘yxat ichida li’dan boshqa to‘g‘ridan-to‘g‘ri element bor');
+      out.innerHTML=view==='t'?tree(d.body,0).replace('<ul>','<ul><li><span class="tg">&lt;body&gt;</span><ul>')+'</ul></li></ul>':(ol||'<span class="tx">Sarlavhalar yo‘q</span>');
+      st.innerHTML=errs.length?'<span class="bad">✕ '+errs.length+' ta muammo:</span><br>• '+errs.map(esc).join('<br>• '):'<span class="ok">✓ Tuzilma toza: ierarxiya va ro‘yxatlar to‘g‘ri.</span>';
+    }
+    ta.addEventListener('input',function(){clearTimeout(to);to=setTimeout(run,250);});
+    [].forEach.call(w.querySelectorAll('[data-v]'),function(b){b.addEventListener('click',function(){view=b.getAttribute('data-v');[].forEach.call(w.querySelectorAll('[data-v]'),function(x){x.classList.toggle('on',x===b);});run();});});
+    run();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="HTML qanday «o‘ylaydi»?"><script type="application/json">
+  [{"t":"Bo‘sh joylar","task":"<p>Muharrirda yozing: <code>&lt;p&gt;Salom,          dunyo!&lt;/p&gt;</code> (orada 10 ta bo‘sh joy) va yana Enter bilan uch qatorga bo‘lingan matn.</p>","predict":{"q":"Brauzer nima ko‘rsatadi?","o":["Bo‘sh joylar va qatorlar aynan saqlanadi","Ketma-ket bo‘sh joylar va qator uzilishlari bitta bo‘sh joyga aylanadi","Xato chiqadi","Matn umuman ko‘rinmaydi"],"a":1},"result":"<code>Salom, dunyo!</code> — bitta bo‘sh joy bilan, bitta qatorda","why":"HTML’da ketma-ket «oq belgilar» (bo‘sh joy, tab, Enter) bitta bo‘sh joyga qisqaradi. Yangi qator kerak bo‘lsa — <code>&lt;br&gt;</code> yoki yangi <code>&lt;p&gt;</code>; aynan saqlash kerak bo‘lsa — <code>&lt;pre&gt;</code>.","more":"Shuning uchun HTML kodni chiroyli surilma (indent) bilan yozish natijaga ta’sir qilmaydi."},
+   {"t":"Mavjud bo‘lmagan teg","task":"<p>Yozing: <code>&lt;h7&gt;Juda kichik sarlavha&lt;/h7&gt;</code></p>","predict":{"q":"Nima bo‘ladi?","o":["h6 dan ham kichik sarlavha chiqadi","Oddiy matn kabi chiqadi — brauzer h7 ni tanimaydi","Sahifa ochilmaydi","Matn yashirinadi"],"a":1},"result":"Oddiy matn (noma’lum element)","why":"HTML’da faqat h1–h6 bor. Brauzer xato bermaydi — noma’lum tegni oddiy satr elementi kabi chizadi. HTML «kechirimli» til, lekin bu xatoni yashiradi!","more":"Bunday xatolarni validator.w3.org yoki yuqoridagi «HTML rentgeni» topadi."},
+   {"t":"Yopilmagan qalin matn","task":"<p>Yozing: <code>&lt;p&gt;Bu &lt;b&gt;muhim&lt;/p&gt;&lt;p&gt;Keyingi paragraf&lt;/p&gt;</code></p>","predict":{"q":"Ikkinchi paragraf qanday ko‘rinadi?","o":["Oddiy","Qalin — yopilmagan b keyingi paragrafga «oqib» o‘tadi","Ko‘rinmaydi","Qizil"],"a":1},"result":"Ikkinchi paragraf ham qalin","why":"Brauzer yopilmagan formatlash teglarini keyingi bloklarda «tiklaydi». Bitta unutilgan <code>&lt;/b&gt;</code> butun sahifani qalin qilib yuborishi mumkin.","more":"VS Code teg yopilmaganini rang bilan ko‘rsatadi; Prettier formatlaganda ham xato ko‘zga tashlanadi."},
+   {"t":"DOCTYPE’siz hujjat","task":"<p>VS Code’da faylning birinchi qatoridagi <code>&lt;!DOCTYPE html&gt;</code> ni o‘chirib, sahifani oching.</p>","predict":{"q":"Brauzer qaysi rejimga o‘tadi?","o":["Hech narsa o‘zgarmaydi","«Quirks mode» — eski brauzerlarga moslik rejimi; ba’zi o‘lchamlar boshqacha hisoblanadi","Sahifa bo‘sh chiqadi","Faqat matn chiqadi"],"a":1},"result":"Quirks mode (DevTools Console’da ogohlantirish chiqishi mumkin)","why":"DOCTYPE bo‘lmasa, brauzer 1990-yillar saytlarini buzmaslik uchun eski qoidalar bilan chizadi. Zamonaviy CSS kutilmagan natija beradi.","more":"<code>document.compatMode</code> Console’da <code>\"CSS1Compat\"</code> (standart) yoki <code>\"BackCompat\"</code> (quirks) qaytaradi."}]
+  </script></div>
+
+  <h3>Mustaqil topshiriqlar (1.1)</h3>
+  <p class="lead-p">Muharrir hujjatni avtomatik ravishda <code>&lt;!DOCTYPE html&gt;&lt;html&gt;…&lt;body&gt;</code> ichiga o‘raydi, shuning uchun HTML oynasiga <b>body ichidagi</b> mazmunni yozasiz. 1-topshiriqda esa skelet teglarini ham yozing — tekshiruvchi <code>lang</code>, <code>title</code> va <code>viewport</code> ni topa oladi.</p>
+
+  <div class="w-web" data-title="1. HTML5 skeleti" data-height="200" data-rows="12" data-desc="To‘liq HTML5 skeletini yozing: html lang=&quot;uz&quot;, head ichida meta viewport va kamida 5 belgili title, body ichida bitta h1 va bitta p."><script type="text/plain" class="html">
+<!-- Skeletni shu yerga yozing (Emmet: !) -->
+<h1>Sarlavha</h1>
+  </script><script type="application/json" class="talablar">
+  [{"js":"return document.documentElement.getAttribute('lang')==='uz'","nom":"<html lang=\"uz\"> — hujjat tili o‘zbekcha"},
+   {"sel":"meta[name=viewport]","nom":"<meta name=\"viewport\" …> bor (telefon uchun)"},
+   {"js":"return document.title.trim().length>=5","nom":"<title> kamida 5 belgidan iborat"},
+   {"js":"return document.querySelectorAll('h1').length===1","nom":"Aynan bitta <h1>"},
+   {"sel":"p","nom":"Kamida bitta <p> paragraf"}]
+  </script><script type="text/plain" class="yechim">
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mening sahifam</title>
+</head>
+<body>
+  <h1>Salom, veb!</h1>
+  <p>Bu mening birinchi HTML5 sahifam.</p>
+</body>
+</html>
+  </script></div>
+
+  <div class="w-web" data-title="2. Sahifa karkasi: header, main, footer" data-height="230" data-rows="12" data-desc="Talaba vizitkasi: header ichida h1 (ismingiz), main ichida kamida 2 ta paragraf, footer’da © belgisi (&amp;copy;) va yil. Har bir qism bittadan bo‘lsin."><script type="text/plain" class="html">
+<h1>Ismim</h1>
+<p>O‘zim haqimda...</p>
+  </script><script type="text/plain" class="css">
+header { border-bottom: 3px solid #2563EB; }
+footer { color: #777; font-size: 13px; margin-top: 16px; }
+  </script><script type="application/json" class="talablar">
+  [{"js":"return document.querySelectorAll('header').length===1 && document.querySelectorAll('main').length===1 && document.querySelectorAll('footer').length===1","nom":"header, main va footer — bittadan"},
+   {"sel":"header h1","nom":"h1 sarlavha header ichida"},
+   {"sel":"main p","min":2,"nom":"main ichida kamida 2 ta paragraf"},
+   {"js":"var f=document.querySelector('footer'); return !!f && f.textContent.indexOf('©')>=0 && /20\\d\\d/.test(f.textContent)","nom":"footer’da © belgisi va yil"},
+   {"js":"var b=document.body.children; for(var i=0;i<b.length;i++){ if(!/^(HEADER|MAIN|FOOTER|SCRIPT)$/.test(b[i].tagName)) return false; } return b.length>=3","nom":"body’da faqat shu uch qism (hech narsa tashqarida qolmagan)"}]
+  </script><script type="text/plain" class="yechim">
+<style>
+header { border-bottom: 3px solid #2563EB; }
+footer { color: #777; font-size: 13px; margin-top: 16px; }
+</style>
+<header>
+  <h1>Aziz Karimov</h1>
+</header>
+<main>
+  <p>Men Andijon davlat universiteti talabasiman, kompyuter injiniringi yo‘nalishida o‘qiyman.</p>
+  <p>Veb-dasturlash, futbol va fotografiyaga qiziqaman.</p>
+</main>
+<footer>&copy; 2026 Aziz Karimov</footer>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Sarlavha, paragraf, ro‘yxat" data-sub="1.2-mavzu">
+  <h2>Sarlavhalar, paragraflar, ro‘yxatlar</h2>
+  <p class="lead-p">Matnni «devor» qilib yozish — eng katta dizayn xatosi. Sarlavhalar o‘quvchiga «xarita» beradi, paragraflar fikrni bo‘laklarga ajratadi, ro‘yxatlar esa bir xil turdagi narsalarni tez ko‘rib chiqishga yordam beradi. Odamlar veb-sahifani o‘qimaydi, <b>ko‘z yugurtiradi</b> — tuzilma ularga shunda yordam beradi.</p>
+
+  <div class="grid c3">
+    <div class="card"><h4 style="margin-top:0">📑 Sarlavhalar</h4><p style="margin:0"><code>h1</code> — sahifa mavzusi (bitta). <code>h2</code> — asosiy bo‘limlar. <code>h3</code> — h2 ichidagi kichik bo‘limlar. Kitob mundarijasi kabi o‘ylang.</p></div>
+    <div class="card"><h4 style="margin-top:0">¶ Paragraflar</h4><p style="margin:0">Bitta fikr — bitta <code>p</code>. Vebda 3–4 gapdan oshmagan qisqa paragraflar yaxshi o‘qiladi. Qator uzish uchun <code>br</code>, mavzu almashuvi uchun <code>hr</code>.</p></div>
+    <div class="card"><h4 style="margin-top:0">☰ Ro‘yxatlar</h4><p style="margin:0"><code>ul</code> — tartib muhim emas (masalliqlar). <code>ol</code> — tartib muhim (qadamlar, reyting). <code>dl</code> — atama va izoh (lug‘at).</p></div>
+  </div>
+
+  <div class="table-wrap"><div class="cap">1.2-jadval. Tartiblangan ro‘yxat atributlari</div>
+  <table><thead><tr><th>Atribut</th><th>Misol</th><th>Natija</th></tr></thead><tbody>
+    <tr><td><code>type</code></td><td><code>&lt;ol type="I"&gt;</code></td><td>I, II, III… (yana: <code>1</code>, <code>a</code>, <code>A</code>, <code>i</code>)</td></tr>
+    <tr><td><code>start</code></td><td><code>&lt;ol start="5"&gt;</code></td><td>5, 6, 7…</td></tr>
+    <tr><td><code>reversed</code></td><td><code>&lt;ol reversed&gt;</code></td><td>…3, 2, 1 (reyting «top-5»)</td></tr>
+    <tr><td><code>value</code> (li’da)</td><td><code>&lt;li value="10"&gt;</code></td><td>shu banddan raqamlash 10 dan davom etadi</td></tr>
+  </tbody></table></div>
+
+  <h3>Namunaviy topshiriq. Palov retsepti</h3>
+  <p><b>Shart:</b> «Andijon palovi» sahifasini yarating: h1 — taom nomi; qisqa kirish paragrafi; h2 «Masalliqlar» va tartiblanmagan ro‘yxat; h2 «Tayyorlash» va tartiblangan ro‘yxat; oxirida maslahat iqtibos sifatida.</p>
+  <ol class="steps">
+    <li><div class="st-title">Tuzilmani rejalang</div><p>Avval «mundarija»ni yozing: h1 → h2 Masalliqlar → h2 Tayyorlash. Ierarxiya: bitta h1, ikki h2, sakrash yo‘q.</p></li>
+    <li><div class="st-title">Masalliqlar — ul</div><p>Masalliqlarni qaysi tartibda sanash muhim emas, shuning uchun <code>ul</code>. Emmet: <code>ul&gt;li*6</code>.</p></li>
+    <li><div class="st-title">Qadamlar — ol</div><p>Pishirish tartibi muhim — <code>ol</code>. Har bir qadam bitta <code>li</code>, qisqa va buyruq shaklida.</p></li>
+    <li><div class="st-title">Urg‘u va iqtibos</div><p>Eng muhim ogohlantirish — <code>strong</code>, oshpaz maslahati — <code>blockquote</code>.</p></li>
+  </ol>
+  <pre class="code"><span class="code-cap">palov.html — body qismi (parcha)</span>&lt;<span class="tk">h1</span>&gt;Andijon palovi&lt;/<span class="tk">h1</span>&gt;
+&lt;<span class="tk">p</span>&gt;Vodiy oshining o‘ziga xosligi — &lt;<span class="tk">em</span>&gt;devzira&lt;/<span class="tk">em</span>&gt; guruchi va sabr.&lt;/<span class="tk">p</span>&gt;
+&lt;<span class="tk">h2</span>&gt;Masalliqlar&lt;/<span class="tk">h2</span>&gt;
+&lt;<span class="tk">ul</span>&gt;
+  &lt;<span class="tk">li</span>&gt;1 kg devzira guruch&lt;/<span class="tk">li</span>&gt;
+  &lt;<span class="tk">li</span>&gt;1 kg qo‘y go‘shti&lt;/<span class="tk">li</span>&gt;
+  …
+&lt;/<span class="tk">ul</span>&gt;
+&lt;<span class="tk">h2</span>&gt;Tayyorlash&lt;/<span class="tk">h2</span>&gt;
+&lt;<span class="tk">ol</span>&gt;
+  &lt;<span class="tk">li</span>&gt;Qozonda yog‘ni qizdiring.&lt;/<span class="tk">li</span>&gt;
+  …
+&lt;/<span class="tk">ol</span>&gt;
+&lt;<span class="tk">blockquote</span>&gt;Guruchni &lt;<span class="tk">strong</span>&gt;kamida 1 soat&lt;/<span class="tk">strong</span>&gt; ivitib qo‘ying.&lt;/<span class="tk">blockquote</span>&gt;</pre>
+
+  <h3>Mustaqil topshiriqlar (1.2)</h3>
+  <p class="lead-p">Yettita topshiriq — oson → qiyin. Har birida talablar ro‘yxati 🧪 Tekshirish bosilganda chiqadi.</p>
+
+  <div class="w-web" data-title="3. Rezyume: sarlavha va paragraflar" data-height="260" data-rows="14" data-desc="O‘z rezyumengizni yozing: bitta h1 (ism-familiya), kamida 3 ta h2 bo‘lim (masalan: Ta’lim, Ko‘nikmalar, Qiziqishlar), kamida 3 ta paragraf va bo‘limlar orasida kamida 2 ta hr chizig‘i."><script type="text/plain" class="html">
+<h1>Ism Familiya</h1>
+<p>Qisqacha o‘zim haqimda.</p>
+  </script><script type="text/plain" class="css">
+h1 { color: #2563EB; margin-bottom: 4px; }
+h2 { font-size: 18px; color: #DB2777; }
+hr { border: 0; border-top: 1px solid #ddd; }
+  </script><script type="application/json" class="talablar">
+  [{"js":"return document.querySelectorAll('h1').length===1","nom":"Aynan bitta h1"},
+   {"sel":"h2","min":3,"nom":"Kamida 3 ta h2 bo‘lim"},
+   {"sel":"p","min":3,"nom":"Kamida 3 ta paragraf"},
+   {"sel":"hr","min":2,"nom":"Kamida 2 ta hr ajratuvchi"},
+   {"js":"var h=document.querySelectorAll('h1,h2,h3,h4,h5,h6'); for(var i=1;i<h.length;i++){ if(+h[i].tagName[1]-+h[i-1].tagName[1]>1) return false; } return h.length>0 && h[0].tagName==='H1'","nom":"Ierarxiya h1 dan boshlanadi va darajalar sakratilmagan"}]
+  </script><script type="text/plain" class="yechim">
+<style>
+h1 { color: #2563EB; margin-bottom: 4px; }
+h2 { font-size: 18px; color: #DB2777; }
+hr { border: 0; border-top: 1px solid #ddd; }
+</style>
+<h1>Malika Yusupova</h1>
+<p>Andijon davlat universiteti, kompyuter injiniringi yo‘nalishi, 3-kurs talabasi.</p>
+<hr>
+<h2>Ta’lim</h2>
+<p>2023-yildan ADU talabasiman. Oldin Andijon shahridagi 12-maktabni tamomlaganman.</p>
+<hr>
+<h2>Ko‘nikmalar</h2>
+<p>HTML, CSS, Python asoslari, Figma’da maket chizish.</p>
+<hr>
+<h2>Qiziqishlar</h2>
+<p>Veb-dizayn, shaxmat va sayohat.</p>
+  </script></div>
+
+  <div class="w-web" data-title="4. Bug hunt 🐞: sarlavhalar ierarxiyasini tuzating" data-height="240" data-rows="12" data-desc="Kimdir sarlavhalarni «chiroyli ko‘rinsin» deb o‘lchamiga qarab tanlagan. Darajalarni tuzating: bitta h1, birinchi sarlavha h1, hech qayerda daraja sakramasin. Sarlavhalarni o‘chirmang (6 ta qolsin) — faqat teglarini almashtiring."><script type="text/plain" class="html">
+<h3>Andijon davlat universiteti</h3>
+<h1>Fakultetlar</h1>
+<h4>Fizika-matematika fakulteti</h4>
+<h4>Filologiya fakulteti</h4>
+<h1>Talabalar hayoti</h1>
+<h5>Sport to‘garaklari</h5>
+  </script><script type="application/json" class="talablar">
+  [{"sel":"h1,h2,h3,h4,h5,h6","min":6,"nom":"6 ta sarlavha saqlangan"},
+   {"js":"return document.querySelectorAll('h1').length===1","nom":"Aynan bitta h1"},
+   {"js":"var h=document.querySelector('h1,h2,h3,h4,h5,h6'); return !!h && h.tagName==='H1'","nom":"Birinchi sarlavha — h1"},
+   {"js":"var h=document.querySelectorAll('h1,h2,h3,h4,h5,h6'); for(var i=1;i<h.length;i++){ if(+h[i].tagName[1]-+h[i-1].tagName[1]>1) return false; } return h.length>0","nom":"Hech qayerda daraja sakramagan"},
+   {"js":"var h=document.querySelectorAll('h1,h2,h3,h4,h5,h6'); return h.length>=6 && h[0].textContent.indexOf('universiteti')>=0","nom":"Universitet nomi — bosh sarlavha"}]
+  </script><script type="text/plain" class="yechim">
+<h1>Andijon davlat universiteti</h1>
+<h2>Fakultetlar</h2>
+<h3>Fizika-matematika fakulteti</h3>
+<h3>Filologiya fakulteti</h3>
+<h2>Talabalar hayoti</h2>
+<h3>Sport to‘garaklari</h3>
+  </script></div>
+
+  <div class="w-web" data-title="5. Palov retsepti: ul va ol" data-height="300" data-rows="14" data-desc="Namunaviy topshiriqni bajaring: h1 «Andijon palovi», h2 «Masalliqlar» va kamida 6 bandli ul, h2 «Tayyorlash» va kamida 5 qadamli ol, oxirida blockquote ichida strong bilan maslahat."><script type="text/plain" class="html">
+<h1>Andijon palovi</h1>
+<p>Vodiy oshining sirlari.</p>
+  </script><script type="text/plain" class="css">
+h1 { color: #B45309; }
+blockquote { border-left: 4px solid #B45309; margin: 12px 0; padding: 6px 12px; background: #FFF7ED; }
+  </script><script type="application/json" class="talablar">
+  [{"js":"var t=[].map.call(document.querySelectorAll('h2'),function(e){return e.textContent.toLowerCase();}).join('|'); return t.indexOf('masalliq')>=0 && t.indexOf('tayyorlash')>=0","nom":"h2 «Masalliqlar» va h2 «Tayyorlash» bor"},
+   {"sel":"ul > li","min":6,"nom":"Masalliqlar: ul ichida kamida 6 ta band"},
+   {"sel":"ol > li","min":5,"nom":"Tayyorlash: ol ichida kamida 5 ta qadam"},
+   {"js":"var u=document.querySelector('ul'), o=document.querySelector('ol'); return !!u && !!o && (u.compareDocumentPosition(o) & 4)>0","nom":"Avval masalliqlar (ul), keyin qadamlar (ol)"},
+   {"sel":"blockquote strong","nom":"Maslahat blockquote ichida, muhim qismi strong"}]
+  </script><script type="text/plain" class="yechim">
+<style>
+h1 { color: #B45309; }
+blockquote { border-left: 4px solid #B45309; margin: 12px 0; padding: 6px 12px; background: #FFF7ED; }
+</style>
+<h1>Andijon palovi</h1>
+<p>Vodiy oshining o‘ziga xosligi — <em>devzira</em> guruchi va sabr.</p>
+<h2>Masalliqlar</h2>
+<ul>
+  <li>1 kg devzira guruch</li>
+  <li>1 kg qo‘y go‘shti</li>
+  <li>1 kg sariq sabzi</li>
+  <li>300 ml paxta yog‘i</li>
+  <li>2 dona piyoz</li>
+  <li>Zira, tuz, bir bosh sarimsoq</li>
+</ul>
+<h2>Tayyorlash</h2>
+<ol>
+  <li>Qozonda yog‘ni qizdiring.</li>
+  <li>Piyozni qizartiring, keyin go‘shtni qovuring.</li>
+  <li>Sabzini somon qilib to‘g‘rab, qo‘shing.</li>
+  <li>Suv quyib, zirvakni 40 daqiqa qaynating.</li>
+  <li>Guruchni solib, suvini tortguncha pishiring va dimlang.</li>
+</ol>
+<blockquote>Guruchni <strong>kamida 1 soat</strong> iliq suvda ivitib qo‘ying.</blockquote>
+  </script></div>
+
+  <div class="w-web" data-title="6. Ichma-ich ro‘yxat: universitet tuzilmasi" data-height="260" data-rows="14" data-desc="Kamida 2 ta fakultetni ul bilan sanang; har bir fakultet bandining ichida (li ichida!) uning kamida 2 ta yo‘nalishi alohida ul ro‘yxatda bo‘lsin. Jami ichki bandlar kamida 4 ta."><script type="text/plain" class="html">
+<h2>ADU fakultetlari</h2>
+<ul>
+  <li>Fizika-matematika fakulteti</li>
+</ul>
+  </script><script type="application/json" class="talablar">
+  [{"js":"var u=document.querySelector('ul'); if(!u) return false; var n=0; for(var i=0;i<u.children.length;i++){ if(u.children[i].tagName==='LI') n++; } return n>=2","nom":"Tashqi ro‘yxatda kamida 2 ta fakultet"},
+   {"sel":"ul li ul li","min":4,"nom":"Ichki ro‘yxatlarda jami kamida 4 ta yo‘nalish"},
+   {"js":"return !document.querySelector('ul > ul, ul > ol, ol > ul, ol > ol')","nom":"Ichki ro‘yxat li ichida (ul ichida to‘g‘ridan-to‘g‘ri ul yo‘q)"},
+   {"js":"var l=document.querySelectorAll('li'); for(var i=0;i<l.length;i++){ if(!/^(UL|OL)$/.test(l[i].parentNode.tagName)) return false; } return l.length>0","nom":"Barcha li ro‘yxat ichida"}]
+  </script><script type="text/plain" class="yechim">
+<h2>ADU fakultetlari</h2>
+<ul>
+  <li>Fizika-matematika fakulteti
+    <ul>
+      <li>Kompyuter injiniringi</li>
+      <li>Matematika</li>
+    </ul>
+  </li>
+  <li>Filologiya fakulteti
+    <ul>
+      <li>O‘zbek tili va adabiyoti</li>
+      <li>Ingliz tili</li>
+    </ul>
+  </li>
+</ul>
+  </script></div>
+
+  <div class="w-web" data-title="7. IT lug‘ati: ta’riflar ro‘yxati" data-height="240" data-rows="12" data-desc="dl yordamida kamida 4 ta IT atamasi va ularning izohini yozing (har bir dt dan keyin dd). Atamalardan biri qisqartma bo‘lsin va abbr tegi title atributi bilan to‘liq nomini ko‘rsatsin."><script type="text/plain" class="html">
+<h2>Mini IT-lug‘at</h2>
+<dl>
+  <dt>Brauzer</dt>
+  <dd>Veb-sahifalarni ko‘rsatuvchi dastur.</dd>
+</dl>
+  </script><script type="text/plain" class="css">
+dt { font-weight: bold; color: #2563EB; margin-top: 8px; }
+dd { margin-left: 18px; }
+abbr { text-decoration: underline dotted; cursor: help; }
+  </script><script type="application/json" class="talablar">
+  [{"sel":"dl dt","min":4,"nom":"Kamida 4 ta atama (dt)"},
+   {"sel":"dl dd","min":4,"nom":"Kamida 4 ta izoh (dd)"},
+   {"js":"var t=document.querySelectorAll('dt'); for(var i=0;i<t.length;i++){ var n=t[i].nextElementSibling; if(!n || n.tagName!=='DD') return false; } return t.length>0","nom":"Har bir dt dan keyin dd keladi"},
+   {"sel":"abbr[title]","nom":"Qisqartma abbr title bilan berilgan"}]
+  </script><script type="text/plain" class="yechim">
+<style>
+dt { font-weight: bold; color: #2563EB; margin-top: 8px; }
+dd { margin-left: 18px; }
+abbr { text-decoration: underline dotted; cursor: help; }
+</style>
+<h2>Mini IT-lug‘at</h2>
+<dl>
+  <dt>Brauzer</dt>
+  <dd>Veb-sahifalarni ko‘rsatuvchi dastur.</dd>
+  <dt><abbr title="HyperText Markup Language">HTML</abbr></dt>
+  <dd>Veb-sahifa tuzilmasini belgilash tili.</dd>
+  <dt>Server</dt>
+  <dd>So‘rovlarga javob beruvchi kompyuter va dastur.</dd>
+  <dt>Domen</dt>
+  <dd>Saytning oson eslab qolinadigan nomi, masalan adu.uz.</dd>
+</dl>
+  </script></div>
+
+  <div class="w-web" data-title="8. Yangilik maqolasi: matnni formatlash" data-height="260" data-rows="12" data-desc="«ADU talabalari xakatonda g‘olib» yangiligini yozing. Unda: strong (muhim fakt), em (urg‘u), mark (belgilangan so‘z), sub (masalan H&lt;sub&gt;2&lt;/sub&gt;O), sup (masalan 100 m&lt;sup&gt;2&lt;/sup&gt;), small (izoh) va blockquote (g‘olib so‘zlari) ishlatilsin."><script type="text/plain" class="html">
+<h2>ADU talabalari xakatonda g‘olib</h2>
+<p>Matnni shu yerga yozing.</p>
+  </script><script type="text/plain" class="css">
+mark { background: #FDE68A; }
+blockquote { font-style: italic; color: #444; border-left: 3px solid #2563EB; padding-left: 10px; }
+  </script><script type="application/json" class="talablar">
+  [{"sel":"strong","nom":"strong — muhim fakt"},
+   {"sel":"em","nom":"em — urg‘u"},
+   {"sel":"mark","nom":"mark — belgilangan so‘z"},
+   {"js":"return !!document.querySelector('sub') && !!document.querySelector('sup')","nom":"sub va sup indekslari"},
+   {"sel":"small","nom":"small — mayda izoh"},
+   {"sel":"blockquote","nom":"blockquote — iqtibos"},
+   {"sel":"p","min":2,"nom":"Kamida 2 ta paragraf"}]
+  </script><script type="text/plain" class="yechim">
+<style>
+mark { background: #FDE68A; }
+blockquote { font-style: italic; color: #444; border-left: 3px solid #2563EB; padding-left: 10px; }
+</style>
+<h2>ADU talabalari xakatonda g‘olib</h2>
+<p>Andijon davlat universitetining <strong>«KodVodiy» jamoasi</strong> respublika xakatonida <em>birinchi o‘rinni</em> egalladi. Loyiha ichimlik suvi sifatini (H<sub>2</sub>O tarkibidagi tuzlarni) kuzatuvchi <mark>aqlli datchik</mark> haqida.</p>
+<p>Qurilma 100 m<sup>2</sup> gacha bo‘lgan issiqxonada ham ishlaydi. <small>Manba: universitet matbuot xizmati.</small></p>
+<blockquote>Biz 48 soat uxlamadik, lekin bunga arzidi! — jamoa sardori</blockquote>
+  </script></div>
+
+  <div class="w-web" data-title="9. Reyting va ro‘yxat atributlari" data-height="260" data-rows="12" data-desc="Ikki ro‘yxat yarating: (1) «Andijondagi top-5 dam olish maskani» — teskari tartibda (5 dan 1 gacha) raqamlangan ol; (2) «Imtihon savollari 11–14» — 11 dan boshlanadigan va rim raqamlari (type=&quot;I&quot;) bilan ko‘rsatiladigan ol."><script type="text/plain" class="html">
+<h2>Top-5 dam olish maskani</h2>
+<ol>
+  <li>...</li>
+</ol>
+  </script><script type="application/json" class="talablar">
+  [{"js":"var o=document.querySelector('ol[reversed]'); return !!o && o.querySelectorAll('li').length>=5","nom":"Teskari (reversed) ol, kamida 5 band"},
+   {"js":"var o=document.querySelector('ol[start=\"11\"]'); return !!o && o.querySelectorAll('li').length>=4","nom":"start=\"11\" bilan boshlanadigan ol, kamida 4 band"},
+   {"sel":"ol[type=\"I\"]","nom":"Rim raqamlari: type=\"I\""},
+   {"sel":"h2","min":2,"nom":"Har bir ro‘yxatning h2 sarlavhasi bor"}]
+  </script><script type="text/plain" class="yechim">
+<h2>Top-5 dam olish maskani</h2>
+<ol reversed>
+  <li>Bobur bog‘i</li>
+  <li>Andijon suv ombori sohili</li>
+  <li>Imom ota ziyoratgohi</li>
+  <li>Xonobod dam olish maskani</li>
+  <li>Markaziy istirohat bog‘i</li>
+</ol>
+<h2>Imtihon savollari 11–14</h2>
+<ol start="11" type="I">
+  <li>HTML hujjat tuzilishi</li>
+  <li>Sarlavhalar ierarxiyasi</li>
+  <li>Ro‘yxat turlari</li>
+  <li>Matnni formatlash teglari</li>
+</ol>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Sarlavha darajasini o‘lchamiga qarab tanlash</td><td>Ierarxiya buziladi, SEO va ekran o‘quvchilar adashadi</td><td>Daraja — tuzilma uchun, o‘lcham — CSS uchun</td></tr>
+    <tr><td><code>&lt;br&gt;&lt;br&gt;&lt;br&gt;</code> bilan bo‘shliq yasash</td><td>Kod tartibsiz, telefonlarda boshqacha ko‘rinadi</td><td>Yangi <code>p</code> va CSS <code>margin</code></td></tr>
+    <tr><td><code>&lt;li&gt;</code> ni <code>ul</code>/<code>ol</code> siz yozish</td><td>Noto‘g‘ri DOM, validator xatosi</td><td><code>li</code> faqat ro‘yxat ichida</td></tr>
+    <tr><td>Ichki ro‘yxatni <code>li</code> tashqarisiga, to‘g‘ridan-to‘g‘ri <code>ul</code> ichiga qo‘yish</td><td>Validator xatosi, ierarxiya buziladi</td><td><code>&lt;li&gt;Fakultet &lt;ul&gt;…&lt;/ul&gt;&lt;/li&gt;</code></td></tr>
+    <tr><td>Yopuvchi tegni unutish (<code>&lt;/b&gt;</code>, <code>&lt;/li&gt;</code>)</td><td>Formatlash keyingi bloklarga «oqadi»</td><td>Har bir ochilgan tegni darhol yoping; Prettier</td></tr>
+    <tr><td><code>lang</code> va <code>meta charset</code> ni tashlab ketish</td><td>Buzilgan harflar, noto‘g‘ri talaffuz (ekran o‘quvchi)</td><td>Skeletni Emmet bilan yarating</td></tr>
+    <tr><td>Fayl nomida bo‘sh joy, kirill harfi: <code>Mening sahifam.html</code></td><td>Havolalar va serverda muammo</td><td><code>mening-sahifam.html</code> — kichik lotin harf va defis</td></tr>
+  </tbody></table></div>
+  <div class="w-web" data-title="Bug hunt 🐞: kitoblar sahifasi" data-height="240" data-rows="12" data-desc="Sahifada 5 ta xato bor. HTML rentgeni yordamida toping va tuzating. To‘g‘ri sahifada: bitta b tegi (qalinlik ro‘yxatga o‘tmagan), birinchi ro‘yxatda 3 ta kitob, h7 yo‘q, barcha li ro‘yxat ichida, ro‘yxat ichida faqat li, rasmda alt matni."><script type="text/plain" class="html">
+<h1>Mening sevimli kitoblarim</h1>
+<p>Bu ro‘yxatda <b>eng yaxshi kitoblar.</p>
+<ul>
+  <li>O‘tkan kunlar</li>
+  <li>Mehrobdan chayon
+  Sariq devni minib</li>
+</ul>
+<img src="kitob.png">
+<h7>Muallif haqida</h7>
+<ol>
+  <p>Abdulla Qodiriy</p>
+</ol>
+<li>Cho‘lpon</li>
+  </script><script type="application/json" class="talablar">
+  [{"js":"return document.querySelectorAll('b').length===1","nom":"Faqat bitta b — qalinlik keyingi bloklarga o‘tmagan"},
+   {"js":"var u=document.querySelector('ul'); return !!u && u.querySelectorAll('li').length>=3","nom":"Birinchi ro‘yxatda 3 ta kitob (har biri alohida li)"},
+   {"js":"return !document.querySelector('h7') && document.querySelectorAll('h2').length>=1","nom":"h7 yo‘q — o‘rniga h2"},
+   {"js":"var l=document.querySelectorAll('li'); for(var i=0;i<l.length;i++){ if(!/^(UL|OL)$/.test(l[i].parentNode.tagName)) return false; } return l.length>=5","nom":"Barcha li ro‘yxat ichida"},
+   {"js":"var r=document.querySelectorAll('ul,ol'); for(var i=0;i<r.length;i++){ for(var j=0;j<r[i].children.length;j++){ if(r[i].children[j].tagName!=='LI') return false; } } return r.length>=2","nom":"Ro‘yxatlar ichida faqat li"},
+   {"js":"var i=document.querySelector('img'); return !!i && (i.getAttribute('alt')||'').trim().length>2","nom":"Rasmda mazmunli alt matni"}]
+  </script><script type="text/plain" class="yechim">
+<h1>Mening sevimli kitoblarim</h1>
+<p>Bu ro‘yxatda <b>eng yaxshi</b> kitoblar.</p>
+<ul>
+  <li>O‘tkan kunlar</li>
+  <li>Mehrobdan chayon</li>
+  <li>Sariq devni minib</li>
+</ul>
+<img src="kitob.png" alt="Kitob javoni">
+<h2>Mualliflar haqida</h2>
+<ol>
+  <li>Abdulla Qodiriy</li>
+  <li>Cho‘lpon</li>
+</ol>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: «Andijon bo‘ylab» bir sahifali gid</h3>
+    <p>Shahar mehmonlari uchun bir sahifali gid yarating. U to‘liq skeletga ega bo‘lsin, ko‘z uchun ham (dizayn tamoyillari), mashina uchun ham (to‘g‘ri tuzilma) toza bo‘lsin. Talablar: <code>lang="uz"</code>; title’da «Andijon»; header ichida yagona h1; main ichida kamida 3 ta h2 bo‘lim (ixtiyoriy h3 kichik bo‘limlar); kamida 5 ta paragraf; kamida 4 bandli ul va 3 bandli ol; kamida 2 atamali dl; strong va em; ierarxiyada sakrash yo‘q; footer’da ©. CSS bilan oltita dizayn tamoyilini qo‘llang. <span class="xp">+60 XP</span></p>
+    <div class="w-web" data-title="Andijon bo‘ylab gid" data-height="360" data-rows="18"><script type="text/plain" class="html">
+<!-- Skeletdan boshlang -->
+<header>
+  <h1>Andijon bo‘ylab</h1>
+</header>
+<main>
+
+</main>
+<footer></footer>
+    </script><script type="text/plain" class="css">
+body { max-width: 680px; margin: 0 auto; padding: 16px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1f2937; }
+header { border-bottom: 4px solid #2563EB; margin-bottom: 16px; }
+h1 { font-size: 34px; margin: 0 0 8px; }
+h2 { color: #2563EB; margin-top: 28px; }
+footer { margin-top: 32px; color: #6b7280; font-size: 14px; }
+    </script><script type="application/json" class="talablar">
+    [{"js":"return document.documentElement.getAttribute('lang')==='uz' && document.title.indexOf('Andijon')>=0","nom":"lang=\"uz\" va title’da «Andijon»"},
+     {"js":"return document.querySelectorAll('h1').length===1 && !!document.querySelector('header h1')","nom":"Yagona h1 header ichida"},
+     {"sel":"main h2","min":3,"nom":"main ichida kamida 3 ta h2 bo‘lim"},
+     {"sel":"main p","min":5,"nom":"Kamida 5 ta paragraf"},
+     {"js":"var u=document.querySelector('main ul'), o=document.querySelector('main ol'); return !!u && !!o && u.querySelectorAll('li').length>=4 && o.querySelectorAll('li').length>=3","nom":"ul (≥4 band) va ol (≥3 band)"},
+     {"sel":"main dl dt","min":2,"nom":"dl ichida kamida 2 atama"},
+     {"js":"return !!document.querySelector('main strong') && !!document.querySelector('main em')","nom":"strong va em ishlatilgan"},
+     {"js":"var h=document.querySelectorAll('h1,h2,h3,h4,h5,h6'); for(var i=1;i<h.length;i++){ if(+h[i].tagName[1]-+h[i-1].tagName[1]>1) return false; } return h.length>=4 && h[0].tagName==='H1'","nom":"Ierarxiyada sakrash yo‘q"},
+     {"js":"var f=document.querySelector('footer'); return !!f && f.textContent.indexOf('©')>=0","nom":"footer’da ©"},
+     {"js":"var l=document.querySelectorAll('li'); for(var i=0;i<l.length;i++){ if(!/^(UL|OL)$/.test(l[i].parentNode.tagName)) return false; } return !document.querySelector('ul > ul, ol > ol, ul > ol, ol > ul')","nom":"Ro‘yxatlar to‘g‘ri tuzilgan"}]
+    </script><script type="text/plain" class="yechim">
+<style>
+body { max-width: 680px; margin: 0 auto; padding: 16px; font-family: system-ui, sans-serif; line-height: 1.6; color: #1f2937; }
+header { border-bottom: 4px solid #2563EB; margin-bottom: 16px; }
+h1 { font-size: 34px; margin: 0 0 8px; }
+h2 { color: #2563EB; margin-top: 28px; }
+footer { margin-top: 32px; color: #6b7280; font-size: 14px; }
+dt { font-weight: bold; }
+</style>
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Andijon bo‘ylab — mehmonlar uchun gid</title>
+</head>
+<body>
+<header>
+  <h1>Andijon bo‘ylab</h1>
+  <p>Farg‘ona vodiysining sharqiy darvozasi — <em>bir kunlik</em> sayohat rejasi.</p>
+</header>
+<main>
+  <h2>Qisqacha tarix</h2>
+  <p>Andijon — vodiyning qadimiy shaharlaridan biri, Buyuk ipak yo‘lidagi savdo markazi bo‘lgan.</p>
+  <p>Bu yerda <strong>Zahiriddin Muhammad Bobur</strong> tug‘ilgan — «Boburnoma»da u shaharni <em>mehr bilan</em> tasvirlaydi.</p>
+  <p>Bugun Andijon — sanoat, ta’lim va savdo markazi.</p>
+  <h2>Nimani ko‘rish kerak</h2>
+  <ul>
+    <li>Bobur bog‘i va muzeyi</li>
+    <li>Jome masjidi majmuasi</li>
+    <li>Markaziy dehqon bozori</li>
+    <li>Andijon suv ombori</li>
+  </ul>
+  <h3>Bir kunlik marshrut</h3>
+  <ol>
+    <li>Ertalab — Bobur bog‘i</li>
+    <li>Tushlik — bozor yonida palov</li>
+    <li>Kechqurun — markaziy bog‘da sayr</li>
+  </ol>
+  <p>Marshrut taxminan 6–7 soat oladi.</p>
+  <h2>Mahalliy lug‘at</h2>
+  <dl>
+    <dt>Somsa</dt><dd>Tandirda pishiriladigan go‘shtli pishiriq.</dd>
+    <dt>Choyxona</dt><dd>Do‘stlar choy ichib suhbatlashadigan joy.</dd>
+  </dl>
+  <p>Mehmondo‘stlik — andijonliklarning asosiy fazilati.</p>
+</main>
+<footer>&copy; 2026 ADU talabalari</footer>
+</body>
+</html>
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Sahifada nechta <code>&lt;h1&gt;</code> bo‘lishi tavsiya etiladi?","o":["Bitta","Har bir bo‘limda bittadan","Kamida uchta","Umuman kerak emas"],"a":0,"e":"h1 — butun sahifaning bosh mavzusi."},
+   {"q":"Taom tayyorlash qadamlari uchun qaysi ro‘yxat to‘g‘ri?","o":["<code>ol</code>","<code>ul</code>","<code>dl</code>","<code>table</code>"],"a":0,"e":"Tartib muhim bo‘lsa — tartiblangan ro‘yxat."},
+   {"q":"Ichma-ich ro‘yxatning to‘g‘ri yozilishi qaysi?","o":["<code>&lt;li&gt;A &lt;ul&gt;&lt;li&gt;B&lt;/li&gt;&lt;/ul&gt;&lt;/li&gt;</code>","<code>&lt;ul&gt;&lt;ul&gt;&lt;li&gt;B&lt;/li&gt;&lt;/ul&gt;&lt;/ul&gt;</code>","<code>&lt;li&gt;&lt;li&gt;B&lt;/li&gt;&lt;/li&gt;</code>","<code>&lt;ul&gt;&lt;p&gt;B&lt;/p&gt;&lt;/ul&gt;</code>"],"a":0,"e":"Ichki ro‘yxat ota li’ning ichida bo‘ladi."},
+   {"q":"Ko‘p bo‘sh joy va Enter bilan yozilgan matn brauzerda qanday ko‘rinadi?","o":["Bitta bo‘sh joyga qisqaradi","Aynan saqlanadi","Xato beradi","Har bir bo‘sh joy yangi qator bo‘ladi"],"a":0,"e":"Aynan saqlash uchun <code>pre</code> kerak."},
+   {"q":"Qaysi dizayn tamoyili «bog‘liq narsalarni yaqin joylashtirish»ni bildiradi?","o":["Yaqinlik","Kontrast","Izchillik","Ierarxiya"],"a":0,"e":"Proximity — guruhlash orqali ma’noni ko‘rsatish."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Web-dizaynning asosiy tamoyillarini sanab, har biriga misol keltiring.</summary><p>Ierarxiya (katta sarlavha), kontrast (to‘q fonda yorug‘ matn, ajralib turuvchi tugma), yaqinlik (sana va joy bir guruhda), tekislash (bitta chap chiziq), izchillik (bir xil tugmalar), bo‘sh joy (chekka va oraliqlar).</p></details>
+    <details class="qa"><summary>HTML5 skeletidagi har bir qator nima uchun kerak?</summary><p>DOCTYPE — standart rejim; html lang — til; meta charset — kodlash (UTF-8); meta viewport — mobil moslashuv; title — yorliq nomi; body — ko‘rinadigan mazmun.</p></details>
+    <details class="qa"><summary>head va body bo‘limlarining farqi nimada?</summary><p>head — xizmat ma’lumotlari (ko‘rinmaydi): title, meta, CSS havolalari. body — foydalanuvchiga ko‘rinadigan mazmun.</p></details>
+    <details class="qa"><summary>DOM daraxti nima?</summary><p>Brauzer HTML’dan quradigan elementlar daraxti; har bir teg — tugun, ichidagi teglar — uning bolalari.</p></details>
+    <details class="qa"><summary>Sarlavhalar ierarxiyasining qoidalari qanday?</summary><p>Bitta h1; bo‘limlar h2, ularning ichidagilari h3…; daraja sakratilmaydi; sarlavha o‘lchami uchun emas, tuzilma uchun tanlanadi.</p></details>
+    <details class="qa"><summary>ul, ol va dl ro‘yxatlari qachon ishlatiladi?</summary><p>ul — tartib muhim emas; ol — tartib muhim (qadam, reyting); dl — atama va izoh juftliklari.</p></details>
+    <details class="qa"><summary>ol tegining qanday atributlari bor?</summary><p><code>type</code> (1, a, A, i, I), <code>start</code> (boshlang‘ich raqam), <code>reversed</code> (teskari); li’da <code>value</code>.</p></details>
+    <details class="qa"><summary>strong va b, em va i ning farqi nimada?</summary><p>strong/em — ma’no beradi (muhimlik/urg‘u), ekran o‘quvchilar buni sezadi; b/i — faqat ko‘rinish (stilistik ajratish).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«HTML5 ning yangi semantik elementlari va ularning SEO ga ta’sirini o‘rganish.»</b> (6 soat). Bu laboratoriyada boshlagan tuzilma ishini davom ettirasiz.</p>
+  <ol class="num-list">
+    <li>Variantingizdagi mavzu bo‘yicha VS Code’da 2 sahifali kichik sayt yarating (<code>index.html</code> va yana bitta sahifa): to‘liq skelet, header/main/footer, sarlavhalar ierarxiyasi, kamida 3 xil ro‘yxat.</li>
+    <li>Ikkala sahifani validator.w3.org da tekshiring va xatolarni nolga tushiring.</li>
+    <li>Sahifalardan birining «div’lardan iborat» versiyasini ham yasang (semantik teglarsiz) va DevTools → Lighthouse → <b>SEO</b> va <b>Accessibility</b> natijalarini solishtiring. Farqni 1 sahifada tahlil qiling.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (sayt mavzusi)"><script type="application/json">
+  ["Andijonning tarixiy obidalari","Mening sevimli o‘zbek taomlarim","ADU fakultetlari va yo‘nalishlari","Talabalar uchun vaqtni boshqarish bo‘yicha maslahatlar","O‘zbek futboli tarixi","Farg‘ona vodiysi hunarmandchiligi","Mobil ilovalar xavfsizligi bo‘yicha qo‘llanma","Abdulla Qodiriy ijodi","Kompyuter yig‘ish bo‘yicha yo‘riqnoma","Sog‘lom turmush tarzi: kun tartibi","Mening kasbim — dasturchi","O‘zbekistonning milliy bog‘lari va qo‘riqxonalari"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>To‘liq skelet, to‘g‘ri sarlavhalar ierarxiyasi va ro‘yxatlar</td><td>2</td></tr>
+    <tr><td>Validator: 0 xato (ekran rasmi)</td><td>1</td></tr>
+    <tr><td>Semantik va «div» versiyalarining Lighthouse taqqoslash tahlili</td><td>1</td></tr>
+    <tr><td>Dizayn tamoyillari qo‘llangan, kod toza va formatlangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Ikki qatlam</b>Ko‘z uchun dizayn, mashina uchun to‘g‘ri HTML tuzilmasi.</div>
+    <div><b>Oltita tamoyil</b>Ierarxiya, kontrast, yaqinlik, tekislash, izchillik, bo‘sh joy.</div>
+    <div><b>Skelet</b>DOCTYPE, html lang="uz", meta charset va viewport, title — har doim.</div>
+    <div><b>Karkas</b>header, main, footer — sahifaning asosiy qismlari.</div>
+    <div><b>Sarlavhalar</b>Bitta h1, darajalar sakramaydi; o‘lcham — CSS ishi.</div>
+    <div><b>Matn</b>Qisqa paragraflar; strong/em ma’no beradi; sub, sup, mark, abbr, blockquote.</div>
+    <div><b>Ro‘yxatlar</b>ul — tartibsiz, ol — tartibli (type, start, reversed), dl — lug‘at; ichki ro‘yxat li ichida.</div>
+  </div>
+</section>

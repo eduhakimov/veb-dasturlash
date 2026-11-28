@@ -1,0 +1,952 @@
+<!--meta
+{
+  "lead": "my.gov.uz’dagi ariza, HEMIS’dagi profil, Uzum’dagi buyurtma — hammasi forma. Foydalanuvchi «Yuborish»ni bosgan zahoti ma’lumot serverga keladi va PHP uni <b>qabul qiladi → tozalaydi → tekshiradi → javob beradi</b>. Bugun shu zanjirni to‘liq yig‘asiz: server qismini «Server javobi» simulyatorida kuzatasiz, mijoz qismini esa jonli muharrirda yozib, avtomatik tekshiruvdan o‘tkazasiz.",
+  "goals": [
+    "$_POST, $_GET va $_SERVER['REQUEST_METHOD'] yordamida forma ma’lumotlarini PHP’da xatosiz qabul qila olasiz",
+    "validatsiya (tekshirish) va sanitizatsiya (tozalash) farqini tushuntirib, trim(), filter_var(), preg_match() bilan qoidalar yoza olasiz",
+    "xatolar massivi ($xatolar) asosida xabarlarni maydon ostida chiqaradigan va kiritilgan qiymatlarni saqlab qoladigan «yopishqoq» (sticky) forma tuza olasiz",
+    "chiqishni htmlspecialchars() bilan himoyalab, XSS’ning eng oddiy yo‘lini yopa olasiz",
+    "Post/Redirect/Get (PRG) andozasi bilan formaning ikki marta yuborilishini oldini ola olasiz",
+    "HTML5 atributlari va JavaScript bilan mijoz tomonidagi tekshiruvni yozib, uni server qoidalari bilan moslashtira olasiz"
+  ],
+  "z": "Har bir maydonga shubha bilan",
+  "pyto": "Bu laboratoriyaning oltin qoidasi: <b>brauzerdagi tekshiruv — qulaylik uchun, serverdagi tekshiruv — xavfsizlik uchun</b>. Brauzer tekshiruvini DevTools’da bir zumda o‘chirib qo‘yish mumkin, server tekshiruvini esa hech kim chetlab o‘tolmaydi. Shuning uchun bugun ikkalasini ham yozamiz va ular <i>bir xil qoidalarga</i> amal qilsin."
+}
+-->
+<div class="hook"><b class="q">F5 bosdingiz — va buyurtma ikki marta rasmiylashdi?</b><p>Tasavvur qiling: onlayn do‘konda «Buyurtma berish» tugmasini bosdingiz, sahifa sekin yuklandi, siz esa sabrsizlanib <b>F5</b> ni bosdingiz. Brauzer: «Formani qayta yuborishni tasdiqlaysizmi?» — siz «Ha» deysiz… Natijada kartangizdan ikki marta pul yechildi. Yoki aksincha: ism maydoniga kimdir <code>&lt;script&gt;</code> yozdi va endi admin paneli ochilganda g‘alati oynalar chiqyapti. Ikkala muammo ham <b>formani qayta ishlash</b>dagi xatolardan. Bugun ularni qanday oldini olishni o‘rganasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"$_POST / $_GET","d":"PHP’ning superglobal massivlari. <code>method=\"post\"</code> formaning maydonlari <code>$_POST</code> ga, URL’dagi <code>?q=…</code> parametrlari <code>$_GET</code> ga tushadi. Kalit — maydonning <code>name</code> atributi."},
+   {"t":"$_SERVER['REQUEST_METHOD']","d":"So‘rov usuli: <code>'GET'</code> yoki <code>'POST'</code>. Forma birinchi marta ochilganda — GET, yuborilganda — POST. Qayta ishlash kodi faqat POST’da ishlashi kerak."},
+   {"t":"Validatsiya (validation)","d":"Ma’lumot qoidaga <b>mosmi</b>? (email to‘g‘ri formatdami, yosh 16–35 oralig‘idami). Mos bo‘lmasa — rad etiladi va xato xabari chiqadi."},
+   {"t":"Sanitizatsiya (sanitization)","d":"Ma’lumotni <b>tozalash</b>: boshidagi/oxiridagi bo‘shliqlarni olib tashlash (<code>trim</code>), telefondagi chiziqchalarni o‘chirish, HTML belgilarni zararsizlantirish."},
+   {"t":"filter_var()","d":"PHP’ning tayyor tekshiruvchisi: <code>FILTER_VALIDATE_EMAIL</code>, <code>FILTER_VALIDATE_INT</code> (oraliq bilan), <code>FILTER_VALIDATE_URL</code>… Mos kelmasa <code>false</code> qaytaradi."},
+   {"t":"htmlspecialchars()","d":"<code>&amp; &lt; &gt; \" '</code> belgilarini HTML-entitilarga aylantiradi. Foydalanuvchi matnini sahifaga chiqarishdan oldin <b>har doim</b> ishlatiladi — XSS’dan birinchi himoya."},
+   {"t":"Yopishqoq forma (sticky form)","d":"Xato bo‘lsa, forma foydalanuvchi kiritgan qiymatlar bilan qayta chiqadi — hamma narsani boshidan yozishga majbur qilmaydi."},
+   {"t":"PRG (Post/Redirect/Get)","d":"Muvaffaqiyatli POST’dan keyin server <code>303</code> yo‘naltirish qaytaradi, brauzer yangi sahifani GET bilan ochadi. Endi F5 formani qayta yubormaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Ishning maqsadi</h4><p>Forma ma’lumotlarini PHP’da qabul qilish, tozalash va tekshirish ko‘nikmasini shakllantirish: <code>$_POST</code> bilan ishlash, <code>filter_var()</code> va muntazam ifodalar bilan qoidalar yozish, xato xabarlarini maydon ostida chiqarish, chiqishni <code>htmlspecialchars()</code> bilan himoyalash va PRG andozasini qo‘llash. Mijoz tomonida xuddi shu qoidalarni HTML5 va JavaScript bilan takrorlash.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Jihozlar va dasturlar</h4><p>Kompyuter yoki smartfon, zamonaviy brauzer (Chrome, Edge, Firefox). HTML/CSS/JS topshiriqlari shu sahifada ishlaydi. PHP qismini uyda sinash uchun: <b>XAMPP</b> yoki <b>OpenServer</b> (Apache + PHP 8.x), VS Code. Loyiha papkasi: <code>C:\xampp\htdocs\lab17\</code>, ochish manzili: <code>http://localhost/lab17/ariza.php</code>.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>«Nazariy eslatma»ni o‘qing: forma ma’lumoti brauzerdan PHP’gacha qanday yo‘l bosishini sxemada kuzating.</li>
+    <li>«Server javobi» simulyatorida formani to‘g‘ri va noto‘g‘ri ma’lumot bilan yuboring; PRG’ni yoqib-o‘chirib F5 ni bosing.</li>
+    <li>Namunaviy topshiriqni qadamma-qadam bajaring: <code>ariza.php</code> va <code>rahmat.php</code> fayllarini XAMPP’da yozing.</li>
+    <li>Sinov ishlarida natijani avval bashorat qiling, keyin tekshiring; <code>filter_var</code> maydonchasida o‘zingiz tajriba qiling.</li>
+    <li>8 ta mustaqil topshiriqni bajaring va har birida <b>🧪 Tekshirish</b> tugmasini bosing — barcha talablar yashil bo‘lsin.</li>
+    <li>Boss level’ni yeching va hisobotni tayyorlang.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, laboratoriya ishi raqami va mavzusi, F.I.Sh., guruh</li>
+    <li data-pts="2"><code>ariza.php</code> va <code>rahmat.php</code> kodi izohlari bilan; har bir qoida yonida u nimani to‘xtatishi yozilgan</li>
+    <li data-pts="2">XAMPP’dagi sinov: to‘g‘ri ariza va kamida 4 xil xato holatining ekran rasmlari (xato xabari maydon ostida, qiymatlar saqlangan)</li>
+    <li data-pts="2">Mustaqil topshiriqlarning 🧪 Tekshirish natijalari (barcha talablar yashil) ekran rasmlari</li>
+    <li data-pts="2">Boss level: forma kodi va ishlash rasmi (xatolar ro‘yxati va muvaffaqiyat holati)</li>
+    <li data-pts="1">Xulosa: mijoz va server tekshiruvlari jadvali — qaysi qoida qayerda yozilgan</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p class="lead-p">Forma — foydalanuvchi va server o‘rtasidagi «pochta konverti». Brauzer maydonlarni <code>name=qiymat</code> juftliklariga aylantirib yuboradi, PHP esa ularni tayyor massivga joylab beradi. Qolgan hamma ish — <b>sizning kodingiz</b>.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 760 230" role="img" aria-label="Formani qayta ishlash zanjiri">
+      <defs><marker id="a17ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#60A5FA"/></marker></defs>
+      <g font-family="DM Sans, Segoe UI, sans-serif" font-size="13" fill="currentColor">
+        <rect x="10" y="20" width="130" height="80" rx="14" fill="#60A5FA" fill-opacity=".12" stroke="#60A5FA"/>
+        <text x="75" y="52" text-anchor="middle" font-weight="700">🌐 GET</text><text x="75" y="74" text-anchor="middle">bo‘sh forma</text>
+        <rect x="185" y="20" width="140" height="80" rx="14" fill="#F472B6" fill-opacity=".12" stroke="#F472B6"/>
+        <text x="255" y="52" text-anchor="middle" font-weight="700">📨 POST</text><text x="255" y="74" text-anchor="middle">ism=Aziza&amp;…</text>
+        <rect x="370" y="20" width="150" height="80" rx="14" fill="#FBBF24" fill-opacity=".14" stroke="#FBBF24"/>
+        <text x="445" y="46" text-anchor="middle" font-weight="700">🧹 trim + 🔍 tekshir</text><text x="445" y="68" text-anchor="middle">$xatolar = [...]</text><text x="445" y="88" text-anchor="middle">bo‘shmi?</text>
+        <rect x="570" y="10" width="180" height="60" rx="12" fill="#FB7185" fill-opacity=".12" stroke="#FB7185"/>
+        <text x="660" y="36" text-anchor="middle" font-weight="700">❌ xato bor</text><text x="660" y="56" text-anchor="middle">forma + xabarlar + qiymatlar</text>
+        <rect x="570" y="95" width="180" height="60" rx="12" fill="#34D399" fill-opacity=".12" stroke="#34D399"/>
+        <text x="660" y="121" text-anchor="middle" font-weight="700">✅ xato yo‘q</text><text x="660" y="141" text-anchor="middle">saqlash → 303 Location</text>
+        <rect x="570" y="170" width="180" height="50" rx="12" fill="#60A5FA" fill-opacity=".12" stroke="#60A5FA"/>
+        <text x="660" y="200" text-anchor="middle" font-weight="700">GET rahmat.php</text>
+        <line x1="140" y1="60" x2="181" y2="60" stroke="#60A5FA" stroke-width="2" marker-end="url(#a17ar)"/>
+        <line x1="325" y1="60" x2="366" y2="60" stroke="#60A5FA" stroke-width="2" marker-end="url(#a17ar)"/>
+        <line x1="520" y1="50" x2="566" y2="40" stroke="#FB7185" stroke-width="2" marker-end="url(#a17ar)"/>
+        <line x1="520" y1="80" x2="566" y2="120" stroke="#34D399" stroke-width="2" marker-end="url(#a17ar)"/>
+        <line x1="660" y1="155" x2="660" y2="166" stroke="#60A5FA" stroke-width="2" marker-end="url(#a17ar)"/>
+        <path d="M570 40 C 520 -10, 200 -10, 190 18" fill="none" stroke="#FB7185" stroke-dasharray="5 4" stroke-width="1.5" marker-end="url(#a17ar)"/>
+        <text x="300" y="130" text-anchor="middle" fill="#FB7185">xato bo‘lsa — foydalanuvchi tuzatib qayta yuboradi</text>
+      </g>
+    </svg>
+    <figcaption><b>17.1-rasm.</b> Formani qayta ishlash zanjiri: GET → POST → tozalash va tekshirish → xato bo‘lsa qayta forma, bo‘lmasa PRG</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">17.1-jadval. Formani qayta ishlashning asosiy vositalari</div>
+  <table><thead><tr><th>Vosita</th><th>Nima qiladi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td><code>$_SERVER['REQUEST_METHOD']</code></td><td>So‘rov usulini aniqlaydi</td><td><code>if ($_SERVER['REQUEST_METHOD'] === 'POST') { … }</code></td></tr>
+    <tr><td><code>??</code> (null birlashtirish)</td><td>Kalit bo‘lmasa standart qiymat beradi</td><td><code>$ism = $_POST['ism'] ?? '';</code></td></tr>
+    <tr><td><code>trim()</code></td><td>Boshidagi/oxiridagi bo‘shliqlarni olib tashlaydi</td><td><code>trim('  Aziza ')</code> → <code>'Aziza'</code></td></tr>
+    <tr><td><code>mb_strlen()</code></td><td>Satr uzunligi (UTF-8 belgilar bo‘yicha)</td><td><code>mb_strlen('Oydin')</code> → 5</td></tr>
+    <tr><td><code>filter_var()</code></td><td>Formatni tekshiradi, mos kelmasa <code>false</code></td><td><code>filter_var($e, FILTER_VALIDATE_EMAIL)</code></td></tr>
+    <tr><td><code>preg_match()</code></td><td>Muntazam ifodaga moslik (1 yoki 0)</td><td><code>preg_match('/^\+998\d{9}$/', $tel)</code></td></tr>
+    <tr><td><code>htmlspecialchars()</code></td><td>Chiqishni XSS’dan himoyalaydi</td><td><code>&lt;?= htmlspecialchars($ism) ?&gt;</code></td></tr>
+    <tr><td><code>header('Location: …', true, 303)</code> + <code>exit</code></td><td>PRG: boshqa sahifaga yo‘naltiradi</td><td><code>header('Location: rahmat.php', true, 303); exit;</code></td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Diqqat</span><p><code>header()</code> faqat sahifaga <b>hech narsa chiqarilmasdan oldin</b> ishlaydi. Fayl boshidagi bitta bo‘sh qator yoki <code>&lt;?php</code> dan oldingi bo‘shliq ham «chiqish» hisoblanadi va «Cannot modify header information — headers already sent» ogohlantirishiga olib keladi.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Brauzerda <code>required</code> atributi bo‘lsa, serverda shu maydonni tekshirish shart emas.","a":false,"e":"<code>required</code> ni DevTools’da o‘chirish yoki so‘rovni <code>curl</code> bilan to‘g‘ridan-to‘g‘ri yuborish mumkin. Server har doim o‘zi tekshiradi."},
+   {"s":"Belgilanmagan checkbox serverga umuman yuborilmaydi.","a":true,"e":"Shuning uchun <code>isset($_POST['rozilik'])</code> bilan tekshiriladi. Belgilangan bo‘lsa, sukut bo‘yicha qiymati <code>on</code>."},
+   {"s":"<code>filter_var('0', FILTER_VALIDATE_INT)</code> natijasi <code>false</code>.","a":false,"e":"Natija — butun son <code>0</code>. Lekin <code>if (!$yosh)</code> deb tekshirsangiz, 0 ham «xato» bo‘lib qoladi. To‘g‘risi: <code>=== false</code>."},
+   {"s":"PRG andozasida muvaffaqiyatli POST’dan keyin server darhol HTML sahifa qaytaradi.","a":false,"e":"PRG’da server <code>303 See Other</code> va <code>Location</code> sarlavhasini qaytaradi; sahifani brauzer alohida GET so‘rovi bilan oladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Formani qayta ishlash" data-sub="17-lab">
+  <h2>PHP formalarni qayta ishlash va ma’lumotlarni tekshirish</h2>
+  <p class="lead-p">Avval simulyatorda butun zanjirni «ichkaridan» ko‘ramiz, keyin xuddi shu mantiqni PHP’da yozamiz.</p>
+
+  <h3>Laboratoriya: «Server javobi» simulyatori</h3>
+  <p>Chapda — talabalar turar joyi (TTJ) saytining mock-brauzeri. Formani to‘ldirib yuboring: o‘ngda server nimani ko‘rishi — <b>xom HTTP so‘rov</b>, <code>$_POST</code> massivi, har bir PHP qoidasining natijasi va server javobi — qadamma-qadam chiqadi. Formada <code>novalidate</code> bor, ya’ni brauzer hech narsani to‘xtatmaydi — hamma tekshiruv serverda. Keyin <b>⟳ F5</b> tugmasini PRG yoqilgan va o‘chirilgan holatda sinab ko‘ring.</p>
+  <div class="card" id="a17-srv">
+    <style>
+      #a17-srv .a17-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+      @media (max-width:760px){#a17-srv .a17-g{grid-template-columns:1fr}}
+      #a17-srv .a17-win{border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:var(--surface)}
+      #a17-srv .a17-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+      #a17-srv .a17-bar i{width:10px;height:10px;border-radius:50%;background:#FF5F57;flex:none}
+      #a17-srv .a17-bar i:nth-child(2){background:#FEBC2E}#a17-srv .a17-bar i:nth-child(3){background:#28C840}
+      #a17-srv .a17-url{flex:1;min-width:0;font:12px var(--f-mono);padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #a17-srv .a17-page{padding:14px;min-height:300px;font-size:.93rem}
+      #a17-srv .a17-page label{display:block;font-weight:600;margin:8px 0 2px;font-size:.85rem}
+      #a17-srv .a17-page input[type=text],#a17-srv .a17-page select{width:100%;padding:6px 9px;border-radius:8px;border:1px solid var(--line-2);background:var(--bg);color:var(--text);font:inherit}
+      #a17-srv .a17-page input.a17-bad,#a17-srv .a17-page select.a17-bad{border-color:#F43F5E;box-shadow:0 0 0 2px rgba(244,63,94,.15)}
+      #a17-srv .a17-err{display:block;color:#F43F5E;font-size:.78rem;margin-top:2px}
+      #a17-srv .a17-ok{padding:18px;border-radius:12px;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.5)}
+      #a17-srv .a17-side{display:flex;flex-direction:column;gap:8px;min-width:0}
+      #a17-srv .a17-tabs{display:flex;flex-wrap:wrap;gap:6px}
+      #a17-srv .a17-tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+      #a17-srv pre.a17-out{margin:0;min-height:230px;max-height:330px;overflow:auto;padding:12px;border-radius:12px;background:#0B1020;color:#CFE3FF;font:12.5px/1.55 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+      #a17-srv .a17-log{font:12px/1.5 var(--f-mono);padding:8px 10px;border-radius:10px;background:var(--surface-2);max-height:120px;overflow:auto}
+      #a17-srv .a17-log div.w{color:#F59E0B}#a17-srv .a17-log div.b{color:#F43F5E}#a17-srv .a17-log div.g{color:#10B981}
+      #a17-srv .a17-dlg{margin-top:10px;padding:12px;border-radius:12px;border:1px solid #F59E0B;background:rgba(245,158,11,.1)}
+      #a17-srv .a17-cnt{font:700 .85rem var(--f-mono)}
+    </style>
+    <h4 style="margin-top:0">🖥 Server javobi — formani ichkaridan ko‘ring</h4>
+    <div class="row" style="flex-wrap:wrap;gap:10px;margin-bottom:10px">
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="a17-prg" checked> PRG (muvaffaqiyatdan keyin 303 yo‘naltirish)</label>
+      <button class="btn sm a17-demo" type="button">🎲 Xatoli namunani to‘ldirish</button>
+      <button class="btn sm a17-demo2" type="button">✅ To‘g‘ri namunani to‘ldirish</button>
+      <span class="a17-cnt">Bazadagi arizalar: <span class="a17-n">0</span></span>
+    </div>
+    <div class="a17-g">
+      <div class="a17-win">
+        <div class="a17-bar"><i></i><i></i><i></i><span class="a17-url">https://ttj.adu.uz/ariza.php</span><button class="btn sm a17-f5" type="button" title="Sahifani yangilash">⟳ F5</button></div>
+        <div class="a17-page"></div>
+      </div>
+      <div class="a17-side">
+        <div class="a17-tabs"><button class="btn sm on" type="button" data-t="req">1. HTTP so‘rov</button><button class="btn sm" type="button" data-t="post">2. $_POST</button><button class="btn sm" type="button" data-t="val">3. Tekshiruv</button><button class="btn sm" type="button" data-t="res">4. Javob</button></div>
+        <pre class="a17-out">Formani to‘ldirib «Yuborish» ni bosing…</pre>
+        <div class="a17-log"><div>GET /ariza.php → 200 OK (bo‘sh forma)</div></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a17-srv'); if(!w) return;
+    var page=w.querySelector('.a17-page'), out=w.querySelector('pre.a17-out'), log=w.querySelector('.a17-log'), url=w.querySelector('.a17-url');
+    var prg=w.querySelector('.a17-prg'), nEl=w.querySelector('.a17-n');
+    var FAK=[['','— tanlang —'],['kif','Kompyuter injiniringi'],['mat','Matematika'],['fil','Filologiya'],['tar','Tarix']];
+    var st={vals:{ism:'',email:'',telefon:'',yosh:'',fakultet:'',rozilik:false},xato:{},last:'GET',view:'form',tab:'req',panel:{req:'',post:'',val:'',res:''},n:0,lastBody:null};
+    function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c];});}
+    function enc(v){return encodeURIComponent(v).replace(/[!'()~]/g,function(c){return '%'+c.charCodeAt(0).toString(16).toUpperCase();}).replace(/%20/g,'+');}
+    function addLog(t,c){var d=document.createElement('div'); if(c) d.className=c; d.textContent=t; log.appendChild(d); log.scrollTop=log.scrollHeight;}
+    function show(t){st.tab=t; w.querySelectorAll('.a17-tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);}); out.textContent=st.panel[t]||'(hali bo‘sh)';}
+    w.querySelectorAll('.a17-tabs button').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.t);});});
+    function field(lbl,name,ph){
+      var v=st.vals[name], e=st.xato[name];
+      return '<label>'+lbl+'</label><input type="text" name="'+name+'" placeholder="'+ph+'" value="'+esc(v)+'"'+(e?' class="a17-bad"':'')+'>'+(e?'<span class="a17-err">'+esc(e)+'</span>':'');
+    }
+    function renderForm(){
+      st.view='form';
+      var opts=FAK.map(function(f){return '<option value="'+f[0]+'"'+(st.vals.fakultet===f[0]?' selected':'')+'>'+f[1]+'</option>';}).join('');
+      page.innerHTML='<b style="font-size:1.05rem">🏠 TTJ’ga joy olish uchun ariza</b>'+
+        '<form novalidate>'+field('Ism familiya','ism','Aziza Karimova')+field('Email','email','aziza@mail.uz')+field('Telefon','telefon','+998 90 123 45 67')+field('Yosh','yosh','19')+
+        '<label>Fakultet</label><select name="fakultet"'+(st.xato.fakultet?' class="a17-bad"':'')+'>'+opts+'</select>'+(st.xato.fakultet?'<span class="a17-err">'+esc(st.xato.fakultet)+'</span>':'')+
+        '<label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" name="rozilik"'+(st.vals.rozilik?' checked':'')+'> TTJ qoidalari bilan tanishdim</label>'+(st.xato.rozilik?'<span class="a17-err">'+esc(st.xato.rozilik)+'</span>':'')+
+        '<div style="margin-top:12px"><button class="btn sm primary" type="submit">Yuborish</button></div></form>';
+      page.querySelector('form').addEventListener('submit',function(ev){ev.preventDefault(); read(); send(false);});
+    }
+    function read(){
+      var f=page.querySelector('form'); if(!f) return;
+      ['ism','email','telefon','yosh'].forEach(function(k){st.vals[k]=f.querySelector('[name='+k+']').value;});
+      st.vals.fakultet=f.querySelector('[name=fakultet]').value; st.vals.rozilik=f.querySelector('[name=rozilik]').checked;
+    }
+    function rules(v){
+      var r=[], ism=v.ism.trim(), em=v.email.trim(), tel=v.telefon.replace(/[\s\-()]/g,''), y=v.yosh.trim();
+      var yi=/^[+-]?(0|[1-9]\d*)$/.test(y)?parseInt(y,10):false;
+      r.push(['ism',"mb_strlen(trim($_POST['ism'])) >= 3",Array.from(ism).length>=3,'Ism kamida 3 harfdan iborat bo‘lsin']);
+      r.push(['email',"filter_var($email, FILTER_VALIDATE_EMAIL) !== false",/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(em)&&em.indexOf('..')<0,'Email manzil noto‘g‘ri']);
+      r.push(['telefon',"preg_match('/^\\+998\\d{9}$/', $telefon) === 1",/^\+998\d{9}$/.test(tel),'Telefon +998XXXXXXXXX ko‘rinishida bo‘lsin']);
+      r.push(['yosh',"filter_var($yosh, FILTER_VALIDATE_INT, [16..35]) !== false",yi!==false&&yi>=16&&yi<=35,'Yosh 16 dan 35 gacha butun son']);
+      r.push(['fakultet',"in_array($fakultet, ['kif','mat','fil','tar'], true)",['kif','mat','fil','tar'].indexOf(v.fakultet)>=0,'Fakultetni tanlang']);
+      r.push(['rozilik',"isset($_POST['rozilik'])",v.rozilik,'Qoidalar bilan tanishganingizni belgilang']);
+      return r;
+    }
+    function send(resend){
+      var v=st.vals, pairs=[['ism',v.ism],['email',v.email],['telefon',v.telefon],['yosh',v.yosh],['fakultet',v.fakultet]];
+      if(v.rozilik) pairs.push(['rozilik','on']);
+      var body=pairs.map(function(p){return p[0]+'='+enc(p[1]);}).join('&');
+      st.panel.req='POST /ariza.php HTTP/1.1\nHost: ttj.adu.uz\nContent-Type: application/x-www-form-urlencoded\nContent-Length: '+body.length+'\nCookie: PHPSESSID=7f3a…\n\n'+body+'\n\n// E’tibor bering: bo‘sh joy → «+», o‘zbekcha ‘ belgisi → %E2%80%98\n// Belgilanmagan checkbox so‘rovda umuman yo‘q.';
+      st.panel.post='print_r($_POST);\n\nArray\n(\n'+pairs.map(function(p){return '    ['+p[0]+'] => '+p[1];}).join('\n')+'\n)'+(v.rozilik?'':'\n\n// [rozilik] yo‘q — isset($_POST[\'rozilik\']) === false');
+      var r=rules(v), x={};
+      st.panel.val=r.map(function(q){ if(!q[2]) x[q[0]]=q[3]; return (q[2]?'✓ ':'✕ ')+q[1]+(q[2]?'':'\n    → $xatolar[\''+q[0]+'\'] = \''+q[3]+'\';'); }).join('\n')+'\n\ncount($xatolar) = '+Object.keys(x).length;
+      st.xato=x; st.last='POST';
+      addLog((resend?'⟳ QAYTA ':'')+'POST /ariza.php ('+body.length+' bayt)',resend?'w':'');
+      if(Object.keys(x).length){
+        st.panel.res='HTTP/1.1 200 OK\nContent-Type: text/html; charset=UTF-8\n\n<!-- forma QAYTA chiqarildi: -->\n<!-- • xato xabarlari maydonlar ostida -->\n<!-- • kiritilgan qiymatlar saqlangan (sticky) -->\n<!-- • har bir qiymat htmlspecialchars() dan o‘tgan -->\n<input name="ism" value="'+esc(v.ism)+'">';
+        addLog('← 200 OK: '+Object.keys(x).length+' ta xato, forma qayta chiqdi','b');
+        renderForm(); url.textContent='https://ttj.adu.uz/ariza.php';
+      } else {
+        st.n++; nEl.textContent=st.n;
+        if(resend) addLog('⚠ Bazaga '+st.n+'-yozuv qo‘shildi — bir xil ariza takrorlandi!','b'); else addLog('INSERT INTO arizalar … → id = '+st.n,'g');
+        if(prg.checked){
+          st.panel.res='HTTP/1.1 303 See Other\nLocation: /rahmat.php\n\n// brauzer o‘zi yangi so‘rov yuboradi:\nGET /rahmat.php HTTP/1.1\nHost: ttj.adu.uz\n\nHTTP/1.1 200 OK\n<h2>Arizangiz qabul qilindi</h2>';
+          addLog('← 303 See Other → Location: /rahmat.php','g'); addLog('GET /rahmat.php → 200 OK','g');
+          st.last='GET'; url.textContent='https://ttj.adu.uz/rahmat.php';
+        } else {
+          st.panel.res='HTTP/1.1 200 OK\n\n<h2>Arizangiz qabul qilindi</h2>\n\n// ⚠ Sahifa POST javobi sifatida ko‘rsatildi.\n// Manzil satrida hali ham /ariza.php, brauzer tarixida — POST.\n// F5 bosilsa, brauzer formani QAYTA yuborishni taklif qiladi.';
+          addLog('← 200 OK (PRG yo‘q): sahifa POST javobi','w'); url.textContent='https://ttj.adu.uz/ariza.php';
+        }
+        st.view='ok';
+        page.innerHTML='<div class="a17-ok"><b>✅ Arizangiz qabul qilindi</b><p style="margin:6px 0 0">Rahmat, '+esc(v.ism.trim())+'! Natija Telegram orqali yuboriladi.</p></div><p style="margin-top:12px"><button class="btn sm a17-new" type="button">📝 Yangi ariza</button></p>';
+        page.querySelector('.a17-new').addEventListener('click',function(){ st.vals={ism:'',email:'',telefon:'',yosh:'',fakultet:'',rozilik:false}; st.xato={}; st.last='GET'; url.textContent='https://ttj.adu.uz/ariza.php'; addLog('GET /ariza.php → 200 OK (bo‘sh forma)'); renderForm(); });
+      }
+      show(st.tab);
+    }
+    w.querySelector('.a17-f5').addEventListener('click',function(){
+      var old=page.querySelector('.a17-dlg'); if(old) return;
+      if(st.last==='POST'){
+        var d=document.createElement('div'); d.className='a17-dlg';
+        d.innerHTML='<b>Formani qayta yuborishni tasdiqlang</b><p style="margin:6px 0">Siz kiritgan ma’lumotlar qayta yuboriladi. Bu amal (masalan, to‘lov yoki ariza) takrorlanishi mumkin.</p><button class="btn sm a17-yes" type="button">Davom etish</button> <button class="btn sm a17-no" type="button">Bekor qilish</button>';
+        page.appendChild(d);
+        d.querySelector('.a17-yes').addEventListener('click',function(){ d.remove(); send(true); });
+        d.querySelector('.a17-no').addEventListener('click',function(){ d.remove(); addLog('F5 bekor qilindi'); });
+      } else {
+        addLog('⟳ GET '+url.textContent.replace('https://ttj.adu.uz','')+' → 200 OK (xavfsiz yangilandi, hech narsa takrorlanmadi)','g');
+      }
+    });
+    w.querySelector('.a17-demo').addEventListener('click',function(){ st.vals={ism:' Al ',email:'aziza@mail',telefon:'90 123 45 67',yosh:'15',fakultet:'',rozilik:false}; st.xato={}; renderForm(); addLog('(namuna to‘ldirildi — endi «Yuborish» ni bosing)'); });
+    w.querySelector('.a17-demo2').addEventListener('click',function(){ st.vals={ism:'Aziza Karimova',email:'aziza.karimova@mail.uz',telefon:'+998 (90) 123-45-67',yosh:'19',fakultet:'kif',rozilik:true}; st.xato={}; renderForm(); addLog('(namuna to‘ldirildi — endi «Yuborish» ni bosing)'); });
+    renderForm();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Kuzating</span><p>Xatoli namunada telefon <code>90 123 45 67</code> — server bo‘shliqlarni olib tashlagandan keyin ham <code>+998</code> yo‘q, shuning uchun rad etiladi. To‘g‘ri namunada esa <code>+998 (90) 123-45-67</code> — qavs, chiziqcha va bo‘shliqlar tozalangach, <code>+998901234567</code> qoladi. Bu — <b>avval sanitizatsiya, keyin validatsiya</b> tamoyili.</p></div>
+
+  <h3>Namunaviy topshiriq. TTJ’ga ariza: <code>ariza.php</code></h3>
+  <p><b>Shart:</b> forma ism, email, telefon va yoshni qabul qiladi. Qoidalar: ism — kamida 3 harf; email — to‘g‘ri format; telefon — <code>+998XXXXXXXXX</code> (bo‘shliq, qavs va chiziqcha ruxsat, ular tozalanadi); yosh — 16–35 oralig‘idagi butun son. Xato bo‘lsa — forma qiymatlari bilan qayta chiqadi va har bir xato o‘z maydoni ostida; xato bo‘lmasa — <code>rahmat.php</code> ga 303 bilan yo‘naltiriladi.</p>
+  <ol class="steps">
+    <li><div class="st-title">Faylni yarating va usulni tekshiring</div><p><code>C:\xampp\htdocs\lab17\ariza.php</code>. Barcha qayta ishlash kodi <code>if ($_SERVER['REQUEST_METHOD'] === 'POST')</code> ichida bo‘ladi: sahifa birinchi marta (GET) ochilganda hech narsa tekshirilmaydi va xato chiqmaydi.</p></li>
+    <li><div class="st-title">Qiymatlarni xavfsiz oling va tozalang</div><p><code>$_POST['ism'] ?? ''</code> — maydon umuman kelmasa ham ogohlantirish chiqmaydi. Keyin <code>trim()</code>, telefon uchun esa <code>preg_replace('/[\s\-()]/', '', …)</code>.</p></li>
+    <li><div class="st-title">Qoidalarni tekshirib, xatolarni yig‘ing</div><p>Har bir buzilgan qoida <code>$xatolar['maydon'] = 'xabar'</code> ko‘rinishida yoziladi. Birinchi xatoda to‘xtamang — foydalanuvchi <b>barcha</b> xatolarini bir yo‘la ko‘rsin.</p></li>
+    <li><div class="st-title">Xato yo‘q bo‘lsa — saqlang va PRG</div><p><code>header('Location: rahmat.php', true, 303); exit;</code> — <code>exit</code> ni unutmang, aks holda skript davom etib, pastdagi HTML’ni ham chiqaradi.</p></li>
+    <li><div class="st-title">Formani «yopishqoq» qilib chiqaring</div><p>Har bir <code>value</code> va xabar <code>htmlspecialchars()</code> orqali: <code>value="&lt;?= e($ism) ?&gt;"</code>. Shunda foydalanuvchi <code>"&gt;&lt;script&gt;</code> yozsa ham sahifa buzilmaydi.</p></li>
+    <li><div class="st-title">Sinov to‘plami</div><p>Bo‘sh forma (4 ta xato); faqat email xato; telefon <code>+998 90 123-45-67</code> (o‘tishi kerak); yosh 15, 16, 35, 36, <code>0</code>, <code>20a</code>; ism <code>&lt;b&gt;Ali&lt;/b&gt;</code> (sahifada qalin bo‘lib chiqmasligi kerak).</p></li>
+  </ol>
+  <pre class="code"><span class="code-cap">ariza.php</span><span class="tk">&lt;?php</span>
+<span class="tk">declare</span>(strict_types=<span class="tn">1</span>);
+
+<span class="tk">function</span> <span class="tb">e</span>(?<span class="tk">string</span> $s): <span class="tk">string</span> {          <span class="tc">// chiqish uchun qisqa yordamchi</span>
+    <span class="tk">return</span> <span class="tb">htmlspecialchars</span>($s ?? <span class="ts">''</span>, ENT_QUOTES, <span class="ts">'UTF-8'</span>);
+}
+
+$xatolar = [];
+$ism = $email = $telefon = $yosh = <span class="ts">''</span>;
+
+<span class="tk">if</span> ($_SERVER[<span class="ts">'REQUEST_METHOD'</span>] === <span class="ts">'POST'</span>) {
+    <span class="tc">// 1) olish + sanitizatsiya</span>
+    $ism     = <span class="tb">trim</span>($_POST[<span class="ts">'ism'</span>] ?? <span class="ts">''</span>);
+    $email   = <span class="tb">trim</span>($_POST[<span class="ts">'email'</span>] ?? <span class="ts">''</span>);
+    $telefon = <span class="tb">preg_replace</span>(<span class="ts">'/[\s\-()]/'</span>, <span class="ts">''</span>, $_POST[<span class="ts">'telefon'</span>] ?? <span class="ts">''</span>);
+    $yosh    = <span class="tb">trim</span>($_POST[<span class="ts">'yosh'</span>] ?? <span class="ts">''</span>);
+
+    <span class="tc">// 2) validatsiya — xatolarni yig‘amiz</span>
+    <span class="tk">if</span> (<span class="tb">mb_strlen</span>($ism) &lt; <span class="tn">3</span>) {
+        $xatolar[<span class="ts">'ism'</span>] = <span class="ts">'Ism kamida 3 harfdan iborat bo‘lsin'</span>;
+    }
+    <span class="tk">if</span> (<span class="tb">filter_var</span>($email, FILTER_VALIDATE_EMAIL) === <span class="tk">false</span>) {
+        $xatolar[<span class="ts">'email'</span>] = <span class="ts">'Email manzil noto‘g‘ri'</span>;
+    }
+    <span class="tk">if</span> (!<span class="tb">preg_match</span>(<span class="ts">'/^\+998\d{9}$/'</span>, $telefon)) {
+        $xatolar[<span class="ts">'telefon'</span>] = <span class="ts">'Telefon +998XXXXXXXXX ko‘rinishida bo‘lsin'</span>;
+    }
+    $y = <span class="tb">filter_var</span>($yosh, FILTER_VALIDATE_INT,
+                    [<span class="ts">'options'</span> =&gt; [<span class="ts">'min_range'</span> =&gt; <span class="tn">16</span>, <span class="ts">'max_range'</span> =&gt; <span class="tn">35</span>]]);
+    <span class="tk">if</span> ($y === <span class="tk">false</span>) {                  <span class="tc">// !$y emas — 0 ham «false» bo‘lib qolardi</span>
+        $xatolar[<span class="ts">'yosh'</span>] = <span class="ts">'Yosh 16 dan 35 gacha butun son'</span>;
+    }
+
+    <span class="tc">// 3) xato yo‘q — saqlash va PRG</span>
+    <span class="tk">if</span> (!$xatolar) {
+        <span class="tc">// bu yerda bazaga yozish bo‘ladi (19-laboratoriya ishi)</span>
+        <span class="tb">header</span>(<span class="ts">'Location: rahmat.php'</span>, <span class="tk">true</span>, <span class="tn">303</span>);
+        <span class="tk">exit</span>;
+    }
+}
+<span class="tk">?&gt;</span>
+&lt;!doctype html&gt;
+&lt;html lang="uz"&gt;&lt;meta charset="utf-8"&gt;&lt;title&gt;TTJ arizasi&lt;/title&gt;
+&lt;form method="post" action="ariza.php" novalidate&gt;
+  &lt;label for="ism"&gt;Ism&lt;/label&gt;
+  &lt;input id="ism" name="ism" value="<span class="tk">&lt;?=</span> e($ism) <span class="tk">?&gt;</span>"&gt;
+  <span class="tk">&lt;?php if</span> (<span class="tb">isset</span>($xatolar[<span class="ts">'ism'</span>])): <span class="tk">?&gt;</span>
+    &lt;small class="xato"&gt;<span class="tk">&lt;?=</span> e($xatolar[<span class="ts">'ism'</span>]) <span class="tk">?&gt;</span>&lt;/small&gt;
+  <span class="tk">&lt;?php endif; ?&gt;</span>
+  <span class="tc">&lt;!-- email, telefon, yosh — xuddi shunday --&gt;</span>
+  &lt;button type="submit"&gt;Yuborish&lt;/button&gt;
+&lt;/form&gt;</pre>
+  <pre class="code"><span class="code-cap">rahmat.php</span><span class="tk">&lt;?php</span> <span class="tc">// GET bilan ochiladi — F5 xavfsiz</span> <span class="tk">?&gt;</span>
+&lt;h2&gt;✅ Arizangiz qabul qilindi&lt;/h2&gt;
+&lt;p&gt;Natija 3 ish kuni ichida e’lon qilinadi.&lt;/p&gt;
+&lt;a href="ariza.php"&gt;Yana ariza yuborish&lt;/a&gt;</pre>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Nega aynan <b>303</b>? <code>302 Found</code> ham ishlaydi, lekin HTTP standarti bo‘yicha <code>303 See Other</code> aynan «POST natijasini boshqa manzildan <b>GET</b> bilan oling» degan ma’noni bildiradi. PHP’da <code>header('Location: …')</code> ni uchinchi parametrsiz yozsangiz, PHP o‘zi <code>302</code> qo‘yadi. Muvaffaqiyat xabarini keyingi sahifaga «olib o‘tish» uchun sessiya (flash xabar) ishlatiladi — buni 18-laboratoriya ishida qilasiz.</p></div>
+
+  <h3>Laboratoriya: filter_var() maydonchasi</h3>
+  <p><code>filter_var()</code> ning xatti-harakati ba’zan kutilmagan bo‘ladi. Filtrni tanlang, qiymat yozing va PHP <code>var_dump()</code> nima chiqarishini ko‘ring. Bu — PHP qoidalarining soddalashtirilgan JS modeli (asosiy holatlar uchun aniq).</p>
+  <div class="card" id="a17-flt">
+    <style>
+      #a17-flt .a17-fr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;align-items:end}
+      @media (max-width:640px){#a17-flt .a17-fr{grid-template-columns:1fr}}
+      #a17-flt select,#a17-flt input{width:100%;padding:7px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg);color:var(--text);font:14px var(--f-mono)}
+      #a17-flt .a17-code{margin-top:10px;padding:10px 12px;border-radius:12px;background:#0B1020;color:#CFE3FF;font:13px/1.6 var(--f-mono);white-space:pre-wrap;word-break:break-all}
+      #a17-flt .a17-code b{color:#FDE68A}
+      #a17-flt .a17-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+      #a17-flt .a17-chips button{font-family:var(--f-mono)}
+      #a17-flt .a17-why{margin-top:8px;font-size:.9rem;color:var(--text-2)}
+    </style>
+    <h4 style="margin-top:0">🧪 filter_var() maydonchasi</h4>
+    <div class="a17-fr">
+      <label>Filtr<select class="a17-f">
+        <option value="int">FILTER_VALIDATE_INT</option>
+        <option value="intr">FILTER_VALIDATE_INT (16..35 oraliq)</option>
+        <option value="float">FILTER_VALIDATE_FLOAT</option>
+        <option value="email">FILTER_VALIDATE_EMAIL</option>
+        <option value="url">FILTER_VALIDATE_URL</option>
+        <option value="bool">FILTER_VALIDATE_BOOLEAN</option>
+      </select></label>
+      <label>Qiymat ($_POST dan keldi — har doim satr)<input class="a17-v" value="12abc"></label>
+    </div>
+    <div class="a17-chips"></div>
+    <div class="a17-code"></div>
+    <div class="a17-why"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a17-flt'); if(!w) return;
+    var sel=w.querySelector('.a17-f'), inp=w.querySelector('.a17-v'), code=w.querySelector('.a17-code'), why=w.querySelector('.a17-why'), chips=w.querySelector('.a17-chips');
+    var NAMUNA={int:['12','12abc',' 42 ','012','0','-7','+5','3.0'],intr:['16','35','36','15','20','0'],float:['3.5','3,5','1e3','.5','abc'],email:['aziza@mail.uz','aziza@@mail.uz',' aziza@mail.uz','ali.vali@adu.uz','ali@mail..uz'],url:['https://my.gov.uz','my.gov.uz','http://localhost/lab17','javascript:alert(1)'],bool:['yes','on','1','true','no','0','','salom']};
+    function tr(s){return s.replace(/^[ \t\n\r\v\f]+|[ \t\n\r\v\f]+$/g,'');}
+    function vd(v){ if(v===false) return 'bool(false)'; if(v===true) return 'bool(true)'; if(v&&typeof v==='object') return (v.isInt?'int(':'float(')+v.n+')'; return 'string('+new TextEncoder().encode(v).length+') "'+v+'"'; }
+    function run(f,s){
+      var t=tr(s);
+      if(f==='int'||f==='intr'){
+        if(!/^[+-]?(0|[1-9][0-9]*)$/.test(t)) return [false, t===''?'Bo‘sh satr — butun son emas.':(/^[+-]?0[0-9]+$/.test(t)?'Boshida 0 bo‘lgan son (012) butun son sifatida qabul qilinmaydi (sakkizlik uchun alohida bayroq kerak).':(/^[+-]?[0-9]*[.,eE]/.test(t)?'Butun son kutilgan: nuqta, vergul yoki daraja belgisi bor.':'Son bo‘lmagan belgilar bor — PHP «12abc» ni 12 deb kesmaydi, butunlay rad etadi.'))];
+        var n=parseInt(t,10);
+        if(f==='intr'&&(n<16||n>35)) return [false,'Son to‘g‘ri, lekin min_range=16 / max_range=35 oralig‘idan tashqarida.'];
+        return [{n:n,isInt:true}, n===0?'Diqqat: natija int(0). «if (!$y)» deb yozsangiz, bu to‘g‘ri qiymat xato deb topiladi! Har doim «=== false» bilan solishtiring.':(s!==t?'Boshidagi/oxiridagi bo‘shliqlar e’tiborga olinmadi.':'Butun son.')];
+      }
+      if(f==='float'){
+        if(!/^[+-]?((\d+(\.\d*)?)|(\.\d+))([eE][+-]?\d+)?$/.test(t)) return [false, t.indexOf(',')>=0?'Kasr qism vergul bilan yozilgan — PHP nuqta kutadi (yoki FILTER_FLAG_ALLOW_THOUSAND va decimal opsiyasi).':'Haqiqiy son emas.'];
+        var x=parseFloat(t); return [{n:(Number.isInteger(x)?String(x):String(x)),isInt:false},'Haqiqiy son.'];
+      }
+      if(f==='email'){
+        var ok=/^[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+(\.[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+)*@[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(s);
+        return ok?[s,'Email formati to‘g‘ri — natija asl satrning o‘zi.']:[false, s!==t?'Email filtri bo‘shliqlarni o‘zi olib tashlamaydi — avval trim() qiling.':'Email formati buzilgan (ikkita @, ketma-ket nuqtalar, domen yo‘q va h.k.).'];
+      }
+      if(f==='url'){
+        var m=/^([a-z][a-z0-9+.-]*):\/\/([^\s\/?#]+)([^\s]*)$/i.exec(s);
+        return m?[s,'URL tuzilishi to‘g‘ri (sxema + host). Eslatma: filtr «https» ekanini tekshirmaydi — kerak bo‘lsa alohida tekshiring.']:[false, /^javascript:/i.test(s)?'«javascript:» da host yo‘q — rad etildi. Lekin har qanday sxema bilan kelgan URL’ni havolaga qo‘yishdan oldin sxemani o‘zingiz tekshiring!':'Sxema (https://) yoki host yo‘q.'];
+      }
+      if(f==='bool'){
+        var l=t.toLowerCase();
+        if(['1','true','on','yes'].indexOf(l)>=0) return [true,'«1, true, on, yes» → true.'];
+        if(['0','false','off','no',''].indexOf(l)>=0) return [false,'«0, false, off, no» va bo‘sh satr → false.'];
+        return [false,'Mantiqiy qiymat emas → false. FILTER_NULL_ON_FAILURE bayrog‘i bilan esa NULL qaytadi va «false» bilan «noto‘g‘ri qiymat»ni ajrata olasiz.'];
+      }
+    }
+    var NOM={int:'FILTER_VALIDATE_INT',intr:"FILTER_VALIDATE_INT, ['options' => ['min_range' => 16, 'max_range' => 35]]",float:'FILTER_VALIDATE_FLOAT',email:'FILTER_VALIDATE_EMAIL',url:'FILTER_VALIDATE_URL',bool:'FILTER_VALIDATE_BOOLEAN'};
+    function upd(){
+      var f=sel.value, s=inp.value, r=run(f,s);
+      code.innerHTML='';
+      var a=document.createElement('div'); a.textContent='var_dump(filter_var("'+s+'", '+NOM[f]+'));';
+      var b=document.createElement('b'); b.textContent=vd(r[0]);
+      code.appendChild(a); code.appendChild(b);
+      why.textContent=r[1]||'';
+    }
+    function chipsUpd(){
+      chips.innerHTML='';
+      NAMUNA[sel.value].forEach(function(v){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=v===''?'(bo‘sh)':'"'+v+'"'; b.addEventListener('click',function(){inp.value=v; upd();}); chips.appendChild(b); });
+    }
+    sel.addEventListener('change',function(){chipsUpd(); inp.value=NAMUNA[sel.value][0]; upd();});
+    inp.addEventListener('input',upd);
+    chipsUpd(); upd();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="PHP nima qiladi?"><script type="application/json">
+  [{"t":"Yo‘q kalit","task":"<p>Formada <code>telefon</code> maydoni umuman yo‘q edi. Kod:</p><pre class=\"code\">$tel = $_POST['telefon'];\necho strlen($tel);</pre>","predict":{"q":"PHP 8 da nima bo‘ladi?","o":["0 chiqadi, hech qanday xabarsiz","Warning: Undefined array key \"telefon\", keyin 0","Fatal error, skript to‘xtaydi","null chiqadi"],"a":1},"result":"<b>Warning: Undefined array key \"telefon\"</b>, so‘ng <code>0</code>","why":"PHP 8 da mavjud bo‘lmagan kalitga murojaat — ogohlantirish (Warning). Qiymat <code>null</code> bo‘ladi, <code>strlen(null)</code> esa 0 (PHP 8.1+ da yana «Deprecated» ham chiqadi).","more":"Har doim <code>$_POST['telefon'] ?? ''</code> yozing."},
+   {"t":"empty() tuzog‘i","task":"<pre class=\"code\">$_POST['bolalar'] = '0';   // «nechta farzandingiz bor?»\nif (empty($_POST['bolalar'])) {\n    echo 'Maydon to‘ldirilmagan!';\n}</pre>","predict":{"q":"Ekranga nima chiqadi?","o":["Hech narsa","Maydon to‘ldirilmagan!","0","Xato"],"a":1},"result":"<code>Maydon to‘ldirilmagan!</code>","why":"<code>empty()</code> uchun <code>'0'</code> satri ham «bo‘sh» hisoblanadi. Foydalanuvchi to‘g‘ri javob (0) bergan bo‘lsa ham, xato chiqadi.","more":"To‘ldirilganlikni <code>trim($x) === ''</code> bilan tekshiring."},
+   {"t":"Chiqishni himoyalash","task":"<pre class=\"code\">$ism = '&lt;b&gt;Ali&lt;/b&gt; \"Vali\"';\necho htmlspecialchars($ism);</pre>","predict":{"q":"Sahifa kodida (View Source) nima ko‘rinadi?","o":["<code>&lt;b&gt;Ali&lt;/b&gt; \"Vali\"</code>","<code>&amp;lt;b&amp;gt;Ali&amp;lt;/b&amp;gt; &amp;quot;Vali&amp;quot;</code>","<code>Ali Vali</code>","Bo‘sh satr"],"a":1},"result":"<code>&amp;lt;b&amp;gt;Ali&amp;lt;/b&amp;gt; &amp;quot;Vali&amp;quot;</code> — brauzerda esa matn sifatida <code>&lt;b&gt;Ali&lt;/b&gt; \"Vali\"</code>","why":"Belgilar entitilarga aylandi: brauzer ularni teg deb emas, oddiy matn deb ko‘rsatadi. Qalin harf ham, skript ham ishlamaydi."},
+   {"t":"Belgilanmagan checkbox","task":"<pre class=\"code\">&lt;input type=\"checkbox\" name=\"obuna\" value=\"ha\"&gt;\n// foydalanuvchi belgilamadi va yubordi\nvar_dump(isset($_POST['obuna']));</pre>","predict":{"q":"Natija?","o":["bool(true)","bool(false)","string(0) \"\"","string(2) \"ha\""],"a":1},"result":"<code>bool(false)</code>","why":"Belgilanmagan checkbox so‘rovda umuman yo‘q — kalit mavjud emas.","more":"Shuning uchun «roziman» kabi maydonlar <code>isset()</code> bilan tekshiriladi."},
+   {"t":"exit unutilsa","task":"<pre class=\"code\">if (!$xatolar) {\n    header('Location: rahmat.php', true, 303);\n}\necho 'Forma: …';\n// pastda yana 200 qator HTML</pre>","predict":{"q":"Nima bo‘ladi?","o":["Hech narsa — header() skriptni to‘xtatadi","Brauzer yo‘naltiriladi, lekin server baribir pastdagi kodni bajaradi","Xato: Location noto‘g‘ri","Sahifa ikki marta ochiladi"],"a":1},"result":"Skript oxirigacha bajariladi","why":"<code>header()</code> faqat sarlavhani qo‘shadi, skriptni to‘xtatmaydi. Pastda bazaga yozish yoki maxfiy ma’lumot chiqarish bo‘lsa, u ham bajariladi.","more":"<code>header('Location: …'); exit;</code> — doim juft."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">8 ta topshiriq oson → qiyin tartibida. PHP qoidalarining <b>mijoz tomonidagi egizagini</b> yozasiz: HTML5 atributlari, JS tekshiruvchilar, xato xabarlari va «yopishqoq» maydonlar. Har birida <b>🧪 Tekshirish</b> ni bosing. Formalar bu yerda serverga ketmaydi — JS bo‘limidagi «server simulyatori» ularni ushlab qoladi.</p>
+
+  <div class="w-web" data-title="1. TTJ ariza formasining tuzilishi" data-desc="Formani PHP uchun tayyorlang: method=&quot;post&quot;, action=&quot;ariza.php&quot;. To‘rtta maydon: name=&quot;ism&quot; (text), name=&quot;email&quot; (type=email), name=&quot;telefon&quot; (type=tel), name=&quot;yosh&quot; (type=number). Har bir maydonga id bering va uni label for bilan bog‘lang. Tugma — type=&quot;submit&quot;." data-height="300">
+  <script type="text/plain" class="html">
+<h3>🏠 TTJ’ga ariza</h3>
+<form>
+  Ism: <input>
+  Email: <input>
+  Telefon: <input>
+  Yosh: <input>
+  <button>Yuborish</button>
+</form>
+<pre id="javob"></pre>
+  </script>
+  <script type="text/plain" class="js">
+// ⚙ Server simulyatori: forma yuborilmaydi, faqat nima ketishi ko‘rsatiladi
+document.addEventListener('submit', function (e) {
+  e.preventDefault();
+  var f = e.target;
+  document.getElementById('javob').textContent =
+    (f.getAttribute('method') || 'get').toUpperCase() + ' ' + (f.getAttribute('action') || '(action yo‘q)') + '\n' +
+    new URLSearchParams(new FormData(f)).toString();
+});
+  </script>
+  <script type="application/json" class="talablar">[
+   {"sel":"form[method=post i]","nom":"method=\"post\""},
+   {"sel":"form[action='ariza.php']","nom":"action=\"ariza.php\""},
+   {"js":"return ['ism','email','telefon','yosh'].every(function(n){return !!document.querySelector('form input[name='+n+']');});","nom":"To‘rtta maydonda name: ism, email, telefon, yosh"},
+   {"js":"return !!document.querySelector('input[name=email][type=email]') && !!document.querySelector('input[name=telefon][type=tel]') && !!document.querySelector('input[name=yosh][type=number]');","nom":"Mos turlar: email, tel, number"},
+   {"js":"var ins=document.querySelectorAll('form input'); if(ins.length<4) return false; for(var i=0;i<ins.length;i++){ if(!ins[i].id || !document.querySelector('label[for=\"'+ins[i].id+'\"]')) return false; } return true;","nom":"Har bir maydonning id si va unga bog‘langan label for bor"},
+   {"js":"var b=document.querySelector('form button'); return !!b && b.getAttribute('type')==='submit';","nom":"Tugmada aniq type=\"submit\""}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<h3>🏠 TTJ’ga ariza</h3>
+<form method="post" action="ariza.php">
+  <label for="ism">Ism:</label> <input id="ism" name="ism" type="text">
+  <label for="email">Email:</label> <input id="email" name="email" type="email">
+  <label for="telefon">Telefon:</label> <input id="telefon" name="telefon" type="tel">
+  <label for="yosh">Yosh:</label> <input id="yosh" name="yosh" type="number">
+  <button type="submit">Yuborish</button>
+</form>
+<pre id="javob"></pre>
+  </script></div>
+
+  <div class="w-web" data-title="2. HTML5 tekshiruv atributlari" data-desc="Brauzer tekshiruvini server qoidalariga moslang: ism — required va minlength=&quot;3&quot;; email — required; telefon — pattern bilan aynan +998 va 9 ta raqam (masalan, \+998[0-9]{9}), placeholder=&quot;+998901234567&quot; va formatni tushuntiruvchi title; yosh — min=&quot;16&quot;, max=&quot;35&quot;. Formaga novalidate qo‘ymang. Yuborishni sinab ko‘ring: brauzer xato maydonni o‘zi ko‘rsatadi." data-height="300">
+  <script type="text/plain" class="html">
+<h3>🏠 TTJ’ga ariza</h3>
+<form method="post" action="ariza.php">
+  <label for="ism">Ism:</label> <input id="ism" name="ism" type="text"><br>
+  <label for="email">Email:</label> <input id="email" name="email" type="email"><br>
+  <label for="telefon">Telefon:</label> <input id="telefon" name="telefon" type="tel"><br>
+  <label for="yosh">Yosh:</label> <input id="yosh" name="yosh" type="number"><br>
+  <button type="submit">Yuborish</button>
+</form>
+<p id="javob"></p>
+  </script>
+  <script type="text/plain" class="js">
+// ⚙ Server simulyatori: brauzer tekshiruvidan o‘tgan forma shu yerga keladi
+document.addEventListener('submit', function (e) {
+  e.preventDefault();
+  document.getElementById('javob').textContent = '✅ Brauzer tekshiruvidan o‘tdi → serverga ketdi (simulyatsiya)';
+});
+  </script>
+  <script type="application/json" class="talablar">[
+   {"sel":"input[name=ism][required][minlength='3']","nom":"ism: required va minlength=\"3\""},
+   {"sel":"input[name=email][type=email][required]","nom":"email: type=email va required"},
+   {"js":"var t=document.querySelector('input[name=telefon]'); if(!t||!t.getAttribute('pattern')) return false; var r=[]; ['901234567','+998901234567','+99890123456','+9989012345678','+998 90 123 45 67'].forEach(function(v){t.value=v; r.push(t.checkValidity());}); t.value=''; return !r[0]&&r[1]&&!r[2]&&!r[3]&&!r[4];","nom":"telefon pattern: faqat +998 va aynan 9 raqam"},
+   {"js":"var t=document.querySelector('input[name=telefon]'); return !!t && (t.getAttribute('placeholder')||'').indexOf('+998')===0 && (t.getAttribute('title')||'').length>5;","nom":"telefon: placeholder «+998…» va tushuntiruvchi title"},
+   {"js":"var y=document.querySelector('input[name=yosh]'); if(!y) return false; var r=[]; ['15','16','35','36'].forEach(function(v){y.value=v; r.push(y.checkValidity());}); y.value=''; return !r[0]&&r[1]&&r[2]&&!r[3];","nom":"yosh: 16 va 35 qabul, 15 va 36 rad (min/max)"},
+   {"js":"var f=document.querySelector('form'); return !!f && !f.noValidate;","nom":"Formada novalidate yo‘q (brauzer tekshiruvi yoqilgan)"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<h3>🏠 TTJ’ga ariza</h3>
+<form method="post" action="ariza.php">
+  <label for="ism">Ism:</label> <input id="ism" name="ism" type="text" required minlength="3"><br>
+  <label for="email">Email:</label> <input id="email" name="email" type="email" required><br>
+  <label for="telefon">Telefon:</label> <input id="telefon" name="telefon" type="tel" required pattern="\+998[0-9]{9}" placeholder="+998901234567" title="+998 va 9 ta raqam, bo‘shliqsiz"><br>
+  <label for="yosh">Yosh:</label> <input id="yosh" name="yosh" type="number" min="16" max="35"><br>
+  <button type="submit">Yuborish</button>
+</form>
+<p id="javob"></p>
+  </script></div>
+  <div class="callout note"><span class="ct">Eslatma</span><p>HTML’dagi <code>pattern</code> avtomatik ravishda butun qiymatga qo‘llanadi — <code>^…$</code> yozish shart emas. PHP’dagi <code>preg_match()</code> da esa <code>^</code> va <code>$</code> ni <b>o‘zingiz</b> yozasiz, aks holda <code>abc+998901234567xyz</code> ham o‘tib ketadi.</p></div>
+
+  <div class="w-web" data-title="3. tozala(): htmlspecialchars() ning JS egizagi" data-desc="JS bo‘limida tozala(s) funksiyasini yozing. U PHP’dagi htmlspecialchars($s, ENT_QUOTES) kabi ishlasin: &amp; → &amp;amp;, &lt; → &amp;lt;, &gt; → &amp;gt;, &quot; → &amp;quot;, ' → &amp;#039;. Boshqa belgilar (o‘zbekcha ‘ ham) o‘zgarmasin. Pastdagi maydonda sinab ko‘ring." data-height="210">
+  <script type="text/plain" class="html">
+<label>Kiriting: <input id="kirit" value="<b>Ali</b> & 'Vali'" style="width:70%"></label>
+<p>tozala() natijasi: <code id="chiqish"></code></p>
+<p>Sahifada ko‘rinishi: <span id="jonli"></span></p>
+  </script>
+  <script type="text/plain" class="js">
+function tozala(s) {
+  // shu yerga yozing
+  return s;
+}
+
+function yangila() {
+  var v = document.getElementById('kirit').value;
+  document.getElementById('chiqish').textContent = tozala(v);
+  document.getElementById('jonli').innerHTML = tozala(v);   // xavfsizmi? tozala() to‘g‘ri bo‘lsa — ha
+}
+document.getElementById('kirit').addEventListener('input', yangila);
+yangila();
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"return typeof window.tozala==='function';","nom":"tozala funksiyasi mavjud"},
+   {"js":"return window.tozala('<b>Ali</b>')==='&lt;b&gt;Ali&lt;/b&gt;';","nom":"< va > → &lt; va &gt;"},
+   {"js":"return window.tozala('Tom & Jerry')==='Tom &amp; Jerry';","nom":"& → &amp;"},
+   {"js":"return window.tozala('\"salom\"')==='&quot;salom&quot;' && window.tozala(\"O'Brien\")==='O&#039;Brien';","nom":"Qo‘shtirnoqlar: \" → &quot;, ' → &#039;"},
+   {"js":"return window.tozala('&lt;')==='&amp;lt;';","nom":"& birinchi almashtiriladi (&lt; → &amp;lt;, PHP kabi)"},
+   {"js":"return window.tozala('Oydin ko‘li, 2026-yil')==='Oydin ko‘li, 2026-yil';","nom":"Oddiy matn va o‘zbekcha ‘ o‘zgarmaydi"},
+   {"js":"var j=document.getElementById('jonli'); return !!j && j.querySelector('b')===null;","nom":"#jonli da <b> teg sifatida ishlamaydi"}
+  ]</script></div>
+  <details class="qa"><summary>💡 Yechim (JS) — avval o‘zingiz urinib ko‘ring</summary>
+<pre class="code"><span class="tk">function</span> <span class="tb">tozala</span>(s) {
+  <span class="tk">return</span> String(s)
+    .replace(<span class="ts">/&amp;/g</span>, <span class="ts">'&amp;amp;'</span>)      <span class="tc">// birinchi! aks holda &amp;lt; dagi &amp; qayta o‘zgaradi</span>
+    .replace(<span class="ts">/&lt;/g</span>, <span class="ts">'&amp;lt;'</span>)
+    .replace(<span class="ts">/&gt;/g</span>, <span class="ts">'&amp;gt;'</span>)
+    .replace(<span class="ts">/"/g</span>, <span class="ts">'&amp;quot;'</span>)
+    .replace(<span class="ts">/'/g</span>, <span class="ts">'&amp;#039;'</span>);
+}</pre></details>
+
+  <div class="w-web" data-title="4. emailTogri() va telefonTogri()" data-desc="Ikki funksiya yozing. emailTogri(s): avval trim; keyin bo‘shliqsiz «nimadir@nimadir.zona» ko‘rinishi, @ aynan bitta, zona (oxirgi nuqtadan keyin) kamida 2 lotin harf → true, aks holda false. telefonTogri(s): bo‘shliq, «-», «(» va «)» olib tashlangach aynan +998 va 9 raqam bo‘lsa → true (PHP’dagi preg_replace + preg_match kabi)." data-height="200">
+  <script type="text/plain" class="html">
+<p>Email: <input id="e" value="aziza@mail.uz"> <b id="eh"></b></p>
+<p>Telefon: <input id="t" value="+998 (90) 123-45-67"> <b id="th"></b></p>
+  </script>
+  <script type="text/plain" class="js">
+function emailTogri(s) {
+  // shu yerga yozing
+  return false;
+}
+function telefonTogri(s) {
+  // shu yerga yozing
+  return false;
+}
+
+function holat() {
+  document.getElementById('eh').textContent = emailTogri(document.getElementById('e').value) ? '✓' : '✕';
+  document.getElementById('th').textContent = telefonTogri(document.getElementById('t').value) ? '✓' : '✕';
+}
+document.addEventListener('input', holat);
+holat();
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"return typeof window.emailTogri==='function' && typeof window.telefonTogri==='function';","nom":"Ikkala funksiya mavjud"},
+   {"js":"return window.emailTogri('aziza@mail.uz')===true && window.emailTogri('  ali.vali@adu.uz ')===true;","nom":"To‘g‘ri emaillar (chetdagi bo‘shliq bilan ham) → true"},
+   {"js":"return ['aziza@mail','aziza.mail.uz','a b@mail.uz','a@@mail.uz','@mail.uz','aziza@mail.u'].every(function(x){return window.emailTogri(x)===false;});","nom":"Noto‘g‘ri emaillar → false (zonasiz, @ siz, bo‘shliq, ikki @, ...)"},
+   {"js":"return window.telefonTogri('+998901234567')===true && window.telefonTogri('+998 (90) 123-45-67')===true && window.telefonTogri(' +998 90 123 45 67 ')===true;","nom":"To‘g‘ri telefonlar (bo‘shliq, qavs, chiziqcha bilan) → true"},
+   {"js":"return ['901234567','+99890123456','+9989012345678','+998 90 123 45 6a','998901234567'].every(function(x){return window.telefonTogri(x)===false;});","nom":"Noto‘g‘ri telefonlar → false"},
+   {"js":"return window.emailTogri('ALI@MAIL.UZ')===true;","nom":"Katta harfli email ham qabul qilinadi"}
+  ]</script></div>
+  <details class="qa"><summary>💡 Yechim (JS)</summary>
+<pre class="code"><span class="tk">function</span> <span class="tb">emailTogri</span>(s) {
+  <span class="tk">return</span> <span class="ts">/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/</span>.test(String(s).trim());
+}
+<span class="tk">function</span> <span class="tb">telefonTogri</span>(s) {
+  <span class="tk">var</span> t = String(s).replace(<span class="ts">/[\s\-()]/g</span>, <span class="ts">''</span>);   <span class="tc">// PHP: preg_replace('/[\s\-()]/', '', $s)</span>
+  <span class="tk">return</span> <span class="ts">/^\+998\d{9}$/</span>.test(t);
+}</pre></details>
+
+  <div class="w-web" data-title="5. tekshirForma(): $xatolar massivining egizagi" data-desc="tekshirForma(d) yozing. d — {ism, email, telefon, yosh, fakultet} obyekti (ba’zi kalitlar umuman bo‘lmasligi mumkin — PHP’dagi ?? '' kabi bo‘sh satr deb oling). Faqat buzilgan qoidalar kalit bo‘lgan obyekt qaytarsin: ism (trim’dan keyin 3 belgidan kam) → «Ism kamida 3 harf»; email → «Email noto‘g‘ri»; telefon → «Telefon formati: +998XXXXXXXXX»; yosh (trim’dan keyin faqat raqamlar va 16–35) → «Yosh 16–35 oralig‘ida»; fakultet bo‘sh → «Fakultetni tanlang». emailTogri va telefonTogri tayyor." data-height="190">
+  <script type="text/plain" class="html">
+<pre id="sinov"></pre>
+  </script>
+  <script type="text/plain" class="js">
+function emailTogri(s) { return /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(String(s).trim()); }
+function telefonTogri(s) { return /^\+998\d{9}$/.test(String(s).replace(/[\s\-()]/g, '')); }
+
+function tekshirForma(d) {
+  var xatolar = {};
+  // shu yerga yozing
+  return xatolar;
+}
+
+document.getElementById('sinov').textContent = JSON.stringify(
+  tekshirForma({ ism: ' Al ', email: 'x@y', telefon: '+998901234567', yosh: '15', fakultet: '' }), null, 2);
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"var r=window.tekshirForma({ism:'Aziza',email:'aziza@mail.uz',telefon:'+998 90 123 45 67',yosh:'19',fakultet:'kif'}); return !!r && typeof r==='object' && Object.keys(r).length===0;","nom":"To‘g‘ri ma’lumot → bo‘sh obyekt"},
+   {"js":"var r=window.tekshirForma({}); return Object.keys(r).length===5;","nom":"Bo‘sh obyekt (kalitlar yo‘q) → 5 ta xato, dastur buzilmaydi"},
+   {"js":"var r=window.tekshirForma({ism:'  Al  ',email:'aziza@mail.uz',telefon:'+998901234567',yosh:'20',fakultet:'mat'}); return r.ism==='Ism kamida 3 harf' && Object.keys(r).length===1;","nom":"ism: trim’dan keyin tekshiriladi, xabar aniq"},
+   {"js":"var r=window.tekshirForma({ism:'Aziza',email:'aziza@mail',telefon:'90 123',yosh:'20',fakultet:'mat'}); return r.email==='Email noto‘g‘ri' && r.telefon==='Telefon formati: +998XXXXXXXXX';","nom":"email va telefon xabarlari aniq"},
+   {"js":"var b={ism:'Aziza',email:'a@b.uz',telefon:'+998901234567',fakultet:'mat'}; function y(v){b.yosh=v; return !window.tekshirForma(b).yosh;} return y('16')&&y('35')&&y(' 20 ')&&!y('15')&&!y('36')&&!y('20a')&&!y('')&&!y('2.5');","nom":"yosh: 16 va 35 — to‘g‘ri; 15, 36, 20a, 2.5, bo‘sh — xato"},
+   {"js":"var r=window.tekshirForma({ism:'Aziza',email:'a@b.uz',telefon:'+998901234567',yosh:'20',fakultet:''}); return r.fakultet==='Fakultetni tanlang';","nom":"Fakultet tanlanmasa — xabar"}
+  ]</script></div>
+  <details class="qa"><summary>💡 Yechim (JS)</summary>
+<pre class="code"><span class="tk">function</span> <span class="tb">tekshirForma</span>(d) {
+  <span class="tk">var</span> x = {};
+  <span class="tk">var</span> ism = String(d.ism || <span class="ts">''</span>).trim();
+  <span class="tk">var</span> yosh = String(d.yosh || <span class="ts">''</span>).trim();
+  <span class="tk">if</span> (ism.length &lt; <span class="tn">3</span>) x.ism = <span class="ts">'Ism kamida 3 harf'</span>;
+  <span class="tk">if</span> (!emailTogri(d.email || <span class="ts">''</span>)) x.email = <span class="ts">'Email noto‘g‘ri'</span>;
+  <span class="tk">if</span> (!telefonTogri(d.telefon || <span class="ts">''</span>)) x.telefon = <span class="ts">'Telefon formati: +998XXXXXXXXX'</span>;
+  <span class="tk">if</span> (!<span class="ts">/^\d+$/</span>.test(yosh) || +yosh &lt; <span class="tn">16</span> || +yosh &gt; <span class="tn">35</span>) x.yosh = <span class="ts">'Yosh 16–35 oralig‘ida'</span>;
+  <span class="tk">if</span> (!d.fakultet) x.fakultet = <span class="ts">'Fakultetni tanlang'</span>;
+  <span class="tk">return</span> x;
+}</pre></details>
+
+  <div class="w-web" data-title="6. Xatolarni maydon ostida ko‘rsatish" data-desc="Submit hodisasida (preventDefault allaqachon bor): qiymatlarni yig‘ib tekshirForma() ni chaqiring. Har bir small.xato[data-for=…] ga o‘z xabarini yozing (xato bo‘lmasa — bo‘sh satr). Xatoli maydonga notogri klassini qo‘shing, tuzatilganidan olib tashlang. Xato bo‘lmasa: formani yashiring (hidden), #muvaffaqiyat ni ko‘rsating va unga textContent bilan «Rahmat, ISM! Arizangiz qabul qilindi.» yozing (ISM — trim qilingan)." data-height="330" data-rows="12">
+  <script type="text/plain" class="html">
+<form id="ariza" novalidate>
+  <label>Ism <input name="ism"></label> <small class="xato" data-for="ism"></small><br>
+  <label>Email <input name="email"></label> <small class="xato" data-for="email"></small><br>
+  <label>Telefon <input name="telefon"></label> <small class="xato" data-for="telefon"></small><br>
+  <label>Yosh <input name="yosh"></label> <small class="xato" data-for="yosh"></small><br>
+  <label>Fakultet <select name="fakultet">
+    <option value="">— tanlang —</option><option value="kif">Kompyuter injiniringi</option><option value="mat">Matematika</option>
+  </select></label> <small class="xato" data-for="fakultet"></small><br>
+  <button type="submit">Yuborish</button>
+</form>
+<div id="muvaffaqiyat" hidden></div>
+  </script>
+  <script type="text/plain" class="css">
+.xato { color: #dc2626; }
+.notogri { border: 2px solid #dc2626; }
+#muvaffaqiyat { padding: 12px; background: #dcfce7; border-radius: 10px; }
+  </script>
+  <script type="text/plain" class="js">
+function emailTogri(s) { return /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(String(s).trim()); }
+function telefonTogri(s) { return /^\+998\d{9}$/.test(String(s).replace(/[\s\-()]/g, '')); }
+function tekshirForma(d) {
+  var x = {}, ism = String(d.ism || '').trim(), yosh = String(d.yosh || '').trim();
+  if (ism.length < 3) x.ism = 'Ism kamida 3 harf';
+  if (!emailTogri(d.email || '')) x.email = 'Email noto‘g‘ri';
+  if (!telefonTogri(d.telefon || '')) x.telefon = 'Telefon formati: +998XXXXXXXXX';
+  if (!/^\d+$/.test(yosh) || +yosh < 16 || +yosh > 35) x.yosh = 'Yosh 16–35 oralig‘ida';
+  if (!d.fakultet) x.fakultet = 'Fakultetni tanlang';
+  return x;
+}
+
+var forma = document.getElementById('ariza');
+forma.addEventListener('submit', function (e) {
+  e.preventDefault();
+  // 1) qiymatlarni yig‘ing: forma.elements.ism.value ...
+  // 2) var xatolar = tekshirForma(d);
+  // 3) xabarlarni small.xato larga yozing, notogri klassini boshqaring
+  // 4) xato yo‘q bo‘lsa — muvaffaqiyat
+});
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"var f=document.getElementById('ariza'); var ev=new window.Event('submit',{cancelable:true,bubbles:true}); f.dispatchEvent(ev); return ev.defaultPrevented;","nom":"Forma sahifani qayta yuklamaydi (preventDefault)"},
+   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','Al'); s('email','x'); s('telefon','123'); s('yosh','40'); s('fakultet',''); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelector('.xato[data-for=email]').textContent==='Email noto‘g‘ri' && document.querySelector('.xato[data-for=fakultet]').textContent==='Fakultetni tanlang';","nom":"Xato xabarlari o‘z maydoni ostida chiqadi"},
+   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','Al'); s('email','x'); s('telefon','123'); s('yosh','40'); s('fakultet',''); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return f.elements.ism.classList.contains('notogri') && f.elements.yosh.classList.contains('notogri');","nom":"Xatoli maydonlarda notogri klassi"},
+   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','Al'); s('email','x'); s('telefon','1'); s('yosh','1'); s('fakultet',''); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); s('ism','Aziza'); s('email','aziza@mail.uz'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelector('.xato[data-for=ism]').textContent==='' && !f.elements.ism.classList.contains('notogri') && !f.elements.email.classList.contains('notogri') && f.elements.telefon.classList.contains('notogri') && !f.hidden;","nom":"Tuzatilgan maydonning xabari va klassi o‘chadi, forma hali ko‘rinadi"},
+   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','<b>Aziza</b>'); s('email','aziza@mail.uz'); s('telefon','+998 90 123 45 67'); s('yosh','19'); s('fakultet','kif'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var m=document.getElementById('muvaffaqiyat'); return m.querySelector('b')===null && m.textContent.indexOf('<b>Aziza</b>')>=0;","nom":"Muvaffaqiyat xabari textContent bilan (HTML ishlamaydi)"},
+   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','  Aziza '); s('email','aziza@mail.uz'); s('telefon','+998901234567'); s('yosh','19'); s('fakultet','kif'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var m=document.getElementById('muvaffaqiyat'); return f.hidden===true && m.hidden===false && m.textContent==='Rahmat, Aziza! Arizangiz qabul qilindi.';","nom":"To‘g‘ri ma’lumotda: forma yashirinadi, «Rahmat, Aziza! …» chiqadi"}
+  ]</script></div>
+  <details class="qa"><summary>💡 Yechim (JS, submit ichi)</summary>
+<pre class="code">forma.addEventListener(<span class="ts">'submit'</span>, <span class="tk">function</span> (e) {
+  e.preventDefault();
+  <span class="tk">var</span> el = forma.elements;
+  <span class="tk">var</span> d = { ism: el.ism.value, email: el.email.value, telefon: el.telefon.value,
+            yosh: el.yosh.value, fakultet: el.fakultet.value };
+  <span class="tk">var</span> xatolar = tekshirForma(d);
+  document.querySelectorAll(<span class="ts">'.xato'</span>).forEach(<span class="tk">function</span> (s) {
+    <span class="tk">var</span> k = s.dataset.for;
+    s.textContent = xatolar[k] || <span class="ts">''</span>;
+    el[k].classList.toggle(<span class="ts">'notogri'</span>, !!xatolar[k]);
+  });
+  <span class="tk">if</span> (Object.keys(xatolar).length === <span class="tn">0</span>) {
+    forma.hidden = <span class="tk">true</span>;
+    <span class="tk">var</span> m = document.getElementById(<span class="ts">'muvaffaqiyat'</span>);
+    m.hidden = <span class="tk">false</span>;
+    m.textContent = <span class="ts">'Rahmat, '</span> + d.ism.trim() + <span class="ts">'! Arizangiz qabul qilindi.'</span>;
+  }
+});</pre></details>
+
+  <div class="w-web" data-title="7. maydon(): «yopishqoq» maydon shabloni" data-desc="PHP shablondagi value=&quot;&lt;?= e($ism) ?&gt;&quot; ning JS egizagini yozing: maydon(nom, qiymat, xato) satr qaytarsin: &lt;input name=&quot;NOM&quot; value=&quot;Q&quot;&gt; — bu yerda Q = tozala(qiymat), qiymat undefined/null bo‘lsa bo‘sh satr. Agar xato bo‘sh bo‘lmasa, darhol (bo‘shliqsiz) &lt;small class=&quot;xato&quot;&gt;XATO&lt;/small&gt; qo‘shilsin (XATO ham tozala dan o‘tsin). tozala() tayyor." data-height="220">
+  <script type="text/plain" class="html">
+<form id="f"></form>
+<pre id="kod"></pre>
+  </script>
+  <script type="text/plain" class="js">
+function tozala(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                  .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+}
+
+function maydon(nom, qiymat, xato) {
+  // shu yerga yozing
+  return '';
+}
+
+// «server» qaytargan sahifa: $_POST va $xatolar
+var post = { ism: 'Al"><b>hack</b>', email: 'aziza@mail.uz' };
+var xatolar = { ism: 'Ism kamida 3 harf' };
+var html = maydon('ism', post.ism, xatolar.ism) + '<br>' + maydon('email', post.email, xatolar.email);
+document.getElementById('f').innerHTML = html;
+document.getElementById('kod').textContent = html;
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"return typeof window.maydon==='function';","nom":"maydon funksiyasi mavjud"},
+   {"js":"return window.maydon('ism','Aziza','')==='<input name=\"ism\" value=\"Aziza\">';","nom":"Oddiy qiymat: <input name=\"ism\" value=\"Aziza\">"},
+   {"js":"return window.maydon('yosh',undefined,'')==='<input name=\"yosh\" value=\"\">' && window.maydon('yosh',null)==='<input name=\"yosh\" value=\"\">';","nom":"undefined/null qiymat → value=\"\""},
+   {"js":"return window.maydon('ism','\"><b>x</b>','')==='<input name=\"ism\" value=\"&quot;&gt;&lt;b&gt;x&lt;/b&gt;\">';","nom":"Qiymat tozalanadi: atributdan «qochib» bo‘lmaydi"},
+   {"js":"return window.maydon('email','a@b','Email noto‘g‘ri')==='<input name=\"email\" value=\"a@b\"><small class=\"xato\">Email noto‘g‘ri</small>';","nom":"Xato bo‘lsa — small.xato darhol qo‘shiladi"},
+   {"js":"var f=document.getElementById('f'); return !!f.querySelector('input[name=ism]') && f.querySelector('b')===null && f.querySelector('input[name=ism]').value==='Al\"><b>hack</b>';","nom":"Sahifada hujum matni teg emas, qiymat sifatida turibdi"}
+  ]</script></div>
+  <details class="qa"><summary>💡 Yechim (JS)</summary>
+<pre class="code"><span class="tk">function</span> <span class="tb">maydon</span>(nom, qiymat, xato) {
+  <span class="tk">var</span> s = <span class="ts">'&lt;input name="'</span> + nom + <span class="ts">'" value="'</span> + tozala(qiymat == <span class="tk">null</span> ? <span class="ts">''</span> : qiymat) + <span class="ts">'"&gt;'</span>;
+  <span class="tk">if</span> (xato) s += <span class="ts">'&lt;small class="xato"&gt;'</span> + tozala(xato) + <span class="ts">'&lt;/small&gt;'</span>;
+  <span class="tk">return</span> s;
+}
+<span class="tc">// PHP’dagi aynan shu narsa:</span>
+<span class="tc">// &lt;input name="ism" value="&lt;?= e($ism) ?&gt;"&gt;&lt;?php if(isset($x['ism'])): ?&gt;&lt;small class="xato"&gt;…</span></pre></details>
+
+  <div class="w-web" data-title="8. Xato va muvaffaqiyat holatlari dizayni" data-desc="CSS yozing: label — display:block; input.notogri — qalinligi kamida 2px qizil chegara (r &gt; 180, g va b &lt; 100); input.togri — yashil chegara (g &gt; 120, r &lt; 100); .xato — qizil rang, display:block, shrift 14px dan kichik; tugma — fon rangi berilgan va cursor:pointer." data-height="300">
+  <script type="text/plain" class="html">
+<form>
+  <label for="i">Ism</label>
+  <input id="i" class="togri" value="Aziza Karimova">
+  <label for="e">Email</label>
+  <input id="e" class="notogri" value="aziza@mail">
+  <small class="xato">Email noto‘g‘ri</small>
+  <button type="button">Yuborish</button>
+</form>
+  </script>
+  <script type="text/plain" class="css">
+/* shu yerga yozing */
+input { padding: 6px 10px; border-radius: 8px; }
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"return window.getComputedStyle(document.querySelector('label')).display==='block';","nom":"label — display:block"},
+   {"js":"var s=window.getComputedStyle(document.querySelector('input.notogri')); var m=s.borderTopColor.match(/\\d+/g).map(Number); return parseFloat(s.borderTopWidth)>=1.5 && m[0]>180 && m[1]<100 && m[2]<100 && s.borderTopStyle!=='none';","nom":"input.notogri — ≥2px qizil chegara"},
+   {"js":"var s=window.getComputedStyle(document.querySelector('input.togri')); var m=s.borderTopColor.match(/\\d+/g).map(Number); return m[1]>120 && m[0]<100 && s.borderTopStyle!=='none';","nom":"input.togri — yashil chegara"},
+   {"js":"var s=window.getComputedStyle(document.querySelector('.xato')); var m=s.color.match(/\\d+/g).map(Number); return m[0]>180 && m[1]<100 && m[2]<100;","nom":".xato — qizil matn"},
+   {"js":"var s=window.getComputedStyle(document.querySelector('.xato')); return s.display==='block' && parseFloat(s.fontSize)<14;","nom":".xato — display:block va shrift 14px dan kichik"},
+   {"js":"var s=window.getComputedStyle(document.querySelector('button')); return s.cursor==='pointer' && s.backgroundColor!=='rgba(0, 0, 0, 0)';","nom":"Tugma: fon rangi va cursor:pointer"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<style>
+label { display: block; margin-top: 8px; font-weight: 600; }
+input { padding: 6px 10px; border-radius: 8px; border: 1px solid #94a3b8; }
+input.notogri { border: 2px solid #dc2626; background: #fef2f2; }
+input.togri { border: 2px solid #16a34a; }
+.xato { display: block; color: #dc2626; font-size: 12px; margin-top: 2px; }
+button { margin-top: 12px; padding: 8px 16px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; cursor: pointer; }
+</style>
+<form>
+  <label for="i">Ism</label>
+  <input id="i" class="togri" value="Aziza Karimova">
+  <label for="e">Email</label>
+  <input id="e" class="notogri" value="aziza@mail">
+  <small class="xato">Email noto‘g‘ri</small>
+  <button type="button">Yuborish</button>
+</form>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato kod</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>$ism = $_POST['ism'];</code></td><td>Maydon kelmasa — «Undefined array key» ogohlantirishi</td><td><code>$ism = trim($_POST['ism'] ?? '');</code></td></tr>
+    <tr><td>Tekshiruv faqat JavaScript’da</td><td>DevTools yoki <code>curl</code> bilan har qanday ma’lumot yuboriladi</td><td>Server har doim o‘zi tekshiradi; JS — faqat qulaylik</td></tr>
+    <tr><td><code>if (!filter_var($y, FILTER_VALIDATE_INT))</code></td><td>To‘g‘ri qiymat <code>0</code> xato deb topiladi</td><td><code>if (filter_var(…) === false)</code></td></tr>
+    <tr><td><code>if (empty($_POST['soni']))</code></td><td><code>'0'</code> ham bo‘sh hisoblanadi</td><td><code>trim($x) === ''</code></td></tr>
+    <tr><td><code>value="&lt;?= $ism ?&gt;"</code></td><td><code>"&gt;&lt;script&gt;</code> kiritilsa — XSS, sahifa buziladi</td><td><code>value="&lt;?= htmlspecialchars($ism) ?&gt;"</code></td></tr>
+    <tr><td><code>preg_match('/\+998\d{9}/', $t)</code></td><td><code>^</code> va <code>$</code> yo‘q — atrofida ortiqcha matn bo‘lsa ham o‘tadi</td><td><code>'/^\+998\d{9}$/'</code></td></tr>
+    <tr><td><code>header('Location: …')</code> dan keyin <code>exit</code> yo‘q</td><td>Skript davom etadi, pastdagi kod bajariladi</td><td><code>header(…); exit;</code></td></tr>
+    <tr><td>Muvaffaqiyatdan keyin sahifani POST javobida ko‘rsatish</td><td>F5 — formani qayta yuborish, ikki marta yozuv</td><td>PRG: <code>303</code> + <code>Location</code></td></tr>
+    <tr><td>Birinchi xatoda <code>return</code>/<code>die</code></td><td>Foydalanuvchi xatolarni bittalab topadi</td><td>Barcha xatolarni <code>$xatolar</code> ga yig‘ing</td></tr>
+  </tbody></table></div>
+  <div class="w-match" data-title="Qoida va u to‘xtatadigan muammo"><script type="application/json">
+  [["<code>?? ''</code>","«Undefined array key» ogohlantirishi"],["<code>trim()</code>","«  Aziza  » kabi tasodifiy bo‘shliqlar"],["<code>htmlspecialchars()</code>","Sahifaga skript yoki teg «kirib qolishi» (XSS)"],["<code>=== false</code>","0 qiymatini xato deb hisoblash"],["PRG (303)","F5 da formani qayta yuborish"],["<code>isset($_POST['rozilik'])</code>","Belgilanmagan checkbox’ni aniqlash"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: «Talabalar turar joyiga ariza» — to‘liq mijoz qismi</h3>
+    <p>Forma HTML’i tayyor. Siz JS’da serverdagi qoidalarning to‘liq egizagini yozasiz <span class="xp">+60 XP</span></p>
+    <ol>
+      <li>Formaga <code>method="post"</code> va <code>action="ttj.php"</code> qo‘shing (HTML). Fakultet ro‘yxatida bo‘sh qiymatli birinchi variantdan tashqari kamida 3 ta fakultet bo‘lsin.</li>
+      <li>Submit’da (preventDefault): qoidalar — ism trim’dan keyin ≥ 3 belgi; telefon (<code>+998</code> va 9 raqam, bo‘shliq/qavs/chiziqcha ruxsat); fakultet tanlangan; xona turi (radio <code>name="xona"</code>) tanlangan; <code>rozilik</code> belgilangan. Har bir xato <code>#xatolar</code> ro‘yxatiga alohida <code>&lt;li&gt;</code> bo‘lib tushsin (har yuborishda ro‘yxat yangidan tuziladi).</li>
+      <li>Xato bo‘lmasa: <code>#xatolar</code> bo‘shatiladi, <code>#natija</code> ga «Ariza qabul qilindi: ISM» yoziladi (<b>textContent</b> bilan), tugma <code>disabled</code> bo‘ladi (ikki marta yuborishdan himoya).</li>
+      <li><code>#sorov</code> ga serverga ketadigan tanani yozing: <code>new URLSearchParams(new FormData(forma)).toString()</code> — xuddi brauzer yuboradigandek (xato bo‘lsa ham, bo‘lmasa ham).</li>
+    </ol>
+    <div class="w-web" data-title="TTJ arizasi" data-height="380" data-rows="14">
+    <script type="text/plain" class="html">
+<h3>🏠 TTJ’ga ariza — 2026/2027 o‘quv yili</h3>
+<form id="forma" novalidate>
+  <label>Ism familiya <input name="ism"></label><br>
+  <label>Telefon <input name="telefon" placeholder="+998 90 123 45 67"></label><br>
+  <label>Fakultet
+    <select name="fakultet">
+      <option value="">— tanlang —</option>
+      <option value="kif">Kompyuter injiniringi</option>
+    </select>
+  </label><br>
+  Xona turi:
+  <label><input type="radio" name="xona" value="2"> 2 kishilik</label>
+  <label><input type="radio" name="xona" value="4"> 4 kishilik</label><br>
+  <label><input type="checkbox" name="rozilik"> TTJ ichki tartib qoidalari bilan tanishdim</label><br>
+  <button type="submit">Ariza yuborish</button>
+</form>
+<ul id="xatolar"></ul>
+<p id="natija"></p>
+<pre id="sorov"></pre>
+    </script>
+    <script type="text/plain" class="css">
+#xatolar { color: #dc2626; }
+#natija { color: #15803d; font-weight: bold; }
+#sorov { background: #0f172a; color: #e2e8f0; padding: 8px; border-radius: 8px; white-space: pre-wrap; }
+    </script>
+    <script type="text/plain" class="js">
+var forma = document.getElementById('forma');
+forma.addEventListener('submit', function (e) {
+  e.preventDefault();
+  // shu yerga yozing
+});
+    </script>
+    <script type="application/json" class="talablar">[
+     {"sel":"form#forma[method=post i][action='ttj.php']","nom":"Forma: method=\"post\", action=\"ttj.php\""},
+     {"js":"var o=document.querySelectorAll('select[name=fakultet] option'); return o.length>=4 && o[0].value==='';","nom":"Fakultet: bo‘sh birinchi variant + kamida 3 ta fakultet"},
+     {"js":"var f=document.getElementById('forma'); f.reset(); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===5 && document.getElementById('natija').textContent==='';","nom":"Bo‘sh forma → #xatolar da aynan 5 ta li"},
+     {"js":"var f=document.getElementById('forma'); f.reset(); for(var i=0;i<3;i++) f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===5;","nom":"Qayta yuborishda ro‘yxat ko‘paymaydi (yangidan tuziladi)"},
+     {"js":"var f=document.getElementById('forma'); f.reset(); f.elements.ism.value='  Al '; f.elements.telefon.value='+998 (90) 123-45-67'; f.elements.fakultet.selectedIndex=1; f.querySelector('input[name=xona]').checked=true; f.elements.rozilik.checked=true; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===1;","nom":"Faqat ism qisqa → 1 ta xato (telefon formati to‘g‘ri tozalanadi)"},
+     {"js":"var f=document.getElementById('forma'); f.reset(); f.elements.ism.value='Oydin'; f.elements.telefon.value='901234567'; f.elements.fakultet.selectedIndex=1; f.querySelector('input[name=xona]').checked=true; f.elements.rozilik.checked=true; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===1 && document.getElementById('natija').textContent==='';","nom":"+998 siz telefon → xato, natija bo‘sh"},
+     {"js":"var f=document.getElementById('forma'); f.reset(); f.elements.ism.value='<i>Oydin</i>'; f.elements.telefon.value='+998901234567'; f.elements.fakultet.selectedIndex=1; f.querySelector('input[name=xona]').checked=true; f.elements.rozilik.checked=true; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var n=document.getElementById('natija'); return document.querySelectorAll('#xatolar li').length===0 && n.querySelector('i')===null && n.textContent==='Ariza qabul qilindi: <i>Oydin</i>';","nom":"To‘g‘ri ariza → «Ariza qabul qilindi: …» textContent bilan"},
+     {"js":"var b=document.querySelector('#forma button'); return b.disabled===true;","nom":"Muvaffaqiyatdan keyin tugma disabled"},
+     {"js":"var s=document.getElementById('sorov').textContent; return s.indexOf('ism=')>=0 && s.indexOf('rozilik=on')>=0 && s.indexOf('xona=')>=0 && s.indexOf('telefon=%2B998')>=0;","nom":"#sorov: urlencoded tana (telefon=%2B998…, rozilik=on)"}
+    ]</script></div>
+    <details class="qa"><summary>💡 Boss yechimi (JS) — faqat o‘zingiz yechgandan keyin</summary>
+<pre class="code"><span class="tk">var</span> forma = document.getElementById(<span class="ts">'forma'</span>);
+forma.addEventListener(<span class="ts">'submit'</span>, <span class="tk">function</span> (e) {
+  e.preventDefault();
+  <span class="tk">var</span> el = forma.elements, xatolar = [];
+  <span class="tk">var</span> ism = el.ism.value.trim();
+  <span class="tk">var</span> tel = el.telefon.value.replace(<span class="ts">/[\s\-()]/g</span>, <span class="ts">''</span>);
+  <span class="tk">if</span> (ism.length &lt; <span class="tn">3</span>) xatolar.push(<span class="ts">'Ism kamida 3 harf'</span>);
+  <span class="tk">if</span> (!<span class="ts">/^\+998\d{9}$/</span>.test(tel)) xatolar.push(<span class="ts">'Telefon: +998XXXXXXXXX'</span>);
+  <span class="tk">if</span> (!el.fakultet.value) xatolar.push(<span class="ts">'Fakultetni tanlang'</span>);
+  <span class="tk">if</span> (!forma.querySelector(<span class="ts">'input[name=xona]:checked'</span>)) xatolar.push(<span class="ts">'Xona turini tanlang'</span>);
+  <span class="tk">if</span> (!el.rozilik.checked) xatolar.push(<span class="ts">'Qoidalar bilan tanishganingizni belgilang'</span>);
+
+  <span class="tk">var</span> ul = document.getElementById(<span class="ts">'xatolar'</span>);
+  ul.innerHTML = <span class="ts">''</span>;
+  xatolar.forEach(<span class="tk">function</span> (t) { <span class="tk">var</span> li = document.createElement(<span class="ts">'li'</span>); li.textContent = t; ul.appendChild(li); });
+  document.getElementById(<span class="ts">'sorov'</span>).textContent = <span class="tk">new</span> URLSearchParams(<span class="tk">new</span> FormData(forma)).toString();
+  <span class="tk">if</span> (xatolar.length === <span class="tn">0</span>) {
+    document.getElementById(<span class="ts">'natija'</span>).textContent = <span class="ts">'Ariza qabul qilindi: '</span> + ism;
+    forma.querySelector(<span class="ts">'button'</span>).disabled = <span class="tk">true</span>;
+  } <span class="tk">else</span> {
+    document.getElementById(<span class="ts">'natija'</span>).textContent = <span class="ts">''</span>;
+  }
+});
+<span class="tc">// HTML: &lt;form id="forma" method="post" action="ttj.php" novalidate&gt; + yana 2–3 ta &lt;option&gt;</span></pre></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Forma ma’lumotini qayta ishlash kodi qaysi shart ichida bo‘lishi kerak?","o":["<code>if ($_SERVER['REQUEST_METHOD'] === 'POST')</code>","<code>if (isset($_GET))</code>","<code>if ($_POST == true)</code>","Hech qanday shartsiz, fayl boshida"],"a":0,"e":"Sahifa birinchi marta GET bilan ochiladi — u paytda tekshirib, xato chiqarish kerak emas."},
+   {"q":"<code>filter_var('012', FILTER_VALIDATE_INT)</code> natijasi?","o":["<code>false</code>","<code>12</code>","<code>10</code> (sakkizlik)","<code>'012'</code>"],"a":0,"e":"Boshida nol bo‘lgan satr butun son sifatida qabul qilinmaydi (sakkizlik uchun alohida bayroq kerak)."},
+   {"q":"Xato bo‘lsa, forma kiritilgan qiymatlar bilan qayta chiqishi qanday ataladi?","o":["Yopishqoq (sticky) forma","PRG","Sanitizatsiya","Sessiya"],"a":0,"e":"<code>value=\"&lt;?= e($ism) ?&gt;\"</code> — foydalanuvchi hammasini qayta yozmaydi."},
+   {"q":"PRG andozasida muvaffaqiyatli POST’dan keyin server nima qaytaradi?","o":["<code>303 See Other</code> va <code>Location</code> sarlavhasi","<code>200 OK</code> va rahmat sahifasi","<code>404 Not Found</code>","<code>500</code> xato"],"a":0,"e":"Brauzer Location’dagi sahifani GET bilan ochadi — F5 endi xavfsiz."},
+   {"q":"Nega JS tekshiruvi bo‘lsa ham, PHP’da qayta tekshirish shart?","o":["JS’ni o‘chirish yoki so‘rovni to‘g‘ridan-to‘g‘ri yuborish mumkin","PHP tezroq ishlaydi","JS email’ni tekshira olmaydi","Brauzer qoidalari PHP’dan farq qiladi"],"a":0,"e":"Mijoz tomoni foydalanuvchi nazoratida. Ishonchli tekshiruv faqat serverda."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>$_GET va $_POST qachon ishlatiladi? Misol keltiring.</summary><p><code>$_GET</code> — ma’lumotni o‘zgartirmaydigan so‘rovlar uchun (qidiruv, filtr, sahifa raqami: <code>?q=noutbuk&amp;page=2</code>); manzilda ko‘rinadi va xatcho‘pga saqlanadi. <code>$_POST</code> — ma’lumot yuborish/o‘zgartirish uchun (ro‘yxatdan o‘tish, ariza, buyurtma); tanada ketadi.</p></details>
+    <details class="qa"><summary>Validatsiya va sanitizatsiyaning farqi nimada?</summary><p>Validatsiya — qiymat qoidaga mosligini tekshiradi va mos kelmasa rad etadi. Sanitizatsiya — qiymatni tozalaydi (bo‘shliq, ortiqcha belgilar). Odatda avval sanitizatsiya (<code>trim</code>, <code>preg_replace</code>), keyin validatsiya.</p></details>
+    <details class="qa"><summary>Nega <code>$_POST['x'] ?? ''</code> yoziladi?</summary><p>Maydon so‘rovda bo‘lmasa (masalan, belgilanmagan checkbox yoki soxta so‘rov) «Undefined array key» ogohlantirishining oldini oladi va standart qiymat beradi.</p></details>
+    <details class="qa"><summary><code>filter_var()</code> bilan butun son oralig‘ini qanday tekshirasiz?</summary><p><code>filter_var($y, FILTER_VALIDATE_INT, ['options' =&gt; ['min_range' =&gt; 16, 'max_range' =&gt; 35]])</code>; natijani <code>=== false</code> bilan solishtirasiz.</p></details>
+    <details class="qa"><summary>Yopishqoq forma qanday yoziladi va unda nimaga e’tibor beriladi?</summary><p>Har bir maydonning <code>value</code> atributiga POST’dan kelgan qiymat qo‘yiladi. Qiymat albatta <code>htmlspecialchars()</code> dan o‘tadi, aks holda <code>"&gt;</code> bilan atributdan chiqib, kod qo‘shish mumkin.</p></details>
+    <details class="qa"><summary>htmlspecialchars() qaysi belgilarni o‘zgartiradi?</summary><p><code>&amp;</code> → <code>&amp;amp;</code>, <code>&lt;</code> → <code>&amp;lt;</code>, <code>&gt;</code> → <code>&amp;gt;</code>, <code>"</code> → <code>&amp;quot;</code>, <code>'</code> → <code>&amp;#039;</code> (ENT_QUOTES; PHP 8.1 dan standart bayroqlar shular).</p></details>
+    <details class="qa"><summary>PRG andozasi qaysi muammoni hal qiladi?</summary><p>Muvaffaqiyatli POST’dan keyin 303 bilan GET sahifaga yo‘naltirish F5/«Orqaga» bosilganda formaning qayta yuborilishini va takroriy yozuv (ikki marta buyurtma/to‘lov) paydo bo‘lishini oldini oladi.</p></details>
+    <details class="qa"><summary>Belgilanmagan checkbox va bo‘sh matn maydoni serverga qanday keladi?</summary><p>Belgilanmagan checkbox umuman yuborilmaydi (kalit yo‘q). Bo‘sh matn maydoni esa bo‘sh satr <code>''</code> sifatida keladi.</p></details>
+    <details class="qa"><summary>Nega mijoz va server qoidalari bir xil bo‘lishi kerak?</summary><p>Aks holda brauzer qabul qilgan ma’lumotni server rad etadi (yoki aksincha) va foydalanuvchi chalkashadi. Mijoz tekshiruvi — tezkor maslahat, server tekshiruvi — yakuniy hakam; ular bir xil qoidalarga tayanishi kerak.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«PHP da ob’ektga yo‘naltirilgan dasturlash asoslari (sinf, obyekt, meros) ni o‘rganish.»</b> (6 soat).</p>
+  <p>Bu mavzuni bugungi laboratoriya bilan bog‘laymiz: formani tekshirish kodini <b>sinflar</b> yordamida qayta yozasiz. Abstrakt <code>Qoida</code> sinfi va undan meros oluvchi <code>MajburiyQoida</code>, <code>EmailQoida</code>, <code>OraliqQoida</code>, <code>RegexQoida</code> sinflari; <code>Tekshiruvchi</code> sinfi esa maydonlarga qoidalar biriktirib, <code>xatolar()</code> massivini qaytaradi.</p>
+  <pre class="code"><span class="code-cap">namuna (boshlang‘ich skelet)</span><span class="tk">abstract class</span> Qoida {
+    <span class="tk">public function</span> <span class="tb">__construct</span>(<span class="tk">protected string</span> $xabar) {}
+    <span class="tk">abstract public function</span> <span class="tb">otdimi</span>(<span class="tk">string</span> $qiymat): <span class="tk">bool</span>;
+    <span class="tk">public function</span> <span class="tb">xabar</span>(): <span class="tk">string</span> { <span class="tk">return</span> $this-&gt;xabar; }
+}
+<span class="tk">class</span> EmailQoida <span class="tk">extends</span> Qoida {                     <span class="tc">// meros</span>
+    <span class="tk">public function</span> <span class="tb">otdimi</span>(<span class="tk">string</span> $q): <span class="tk">bool</span> {
+        <span class="tk">return</span> <span class="tb">filter_var</span>($q, FILTER_VALIDATE_EMAIL) !== <span class="tk">false</span>;
+    }
+}
+$t = <span class="tk">new</span> Tekshiruvchi($_POST);                       <span class="tc">// obyekt</span>
+$t-&gt;qoida(<span class="ts">'email'</span>, <span class="tk">new</span> EmailQoida(<span class="ts">'Email noto‘g‘ri'</span>));
+<span class="tk">if</span> ($t-&gt;xatolar()) { <span class="tc">/* forma qayta */</span> }</pre>
+  <ol class="num-list">
+    <li>Variantingizdagi forma uchun HTML + <code>ishlov.php</code> yozing; tekshiruv faqat sinflar orqali bo‘lsin (kamida 4 ta qoida sinfi, abstrakt sinf va meros).</li>
+    <li>Yopishqoq forma, <code>htmlspecialchars()</code> va PRG’ni qo‘llang; muvaffaqiyat sahifasini alohida faylda yozing.</li>
+    <li>Mijoz tomonida xuddi shu qoidalarni HTML5 atributlari va JS bilan takrorlang.</li>
+    <li>Sinov jadvali: har bir qoida uchun kamida bitta to‘g‘ri va bitta noto‘g‘ri qiymat, kutilgan va olingan natija.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Uzum buyurtma formasi: ism, telefon (+998), manzil (≥ 10 belgi), mahsulot soni (1–20), yetkazish usuli (radio).",
+   "Kutubxonaga a’zolik: F.I.Sh., talaba ID (AA1234567 ko‘rinishi), email, guruh (masalan, 721-23), rozilik checkbox.",
+   "Sport to‘garagi: ism, yosh (14–30), sport turi (select), bo‘yi sm (120–230), vazni kg (30–150).",
+   "Olimpiadaga ro‘yxat: F.I.Sh., fan (select), kurs (1–4), email, telefon, «qoidalarga roziman».",
+   "IT-hakaton jamoasi: jamoa nomi (3–20 belgi, faqat harf/raqam/-), sardor emaili, a’zolar soni (2–5), GitHub URL.",
+   "Avtomaktab: ism, tug‘ilgan sana (18 yoshdan katta), toifa (A, B, C), telefon, pasport seriyasi (AA1234567).",
+   "Kafe stol bron qilish: ism, telefon, sana (bugundan oldin emas), vaqt (10:00–22:00), mehmonlar soni (1–12).",
+   "Volontyorlar ro‘yxati: F.I.Sh., yosh (16–60), shahar (select), qiziqishlar (kamida 1 ta checkbox), izoh (≤ 300 belgi).",
+   "Stipendiya arizasi: F.I.Sh., guruh, GPA (0–5, kasr), ijtimoiy holat (select), ma’lumotnoma raqami (6 raqam).",
+   "Kursga yozilish: ism, email, kurs (select), dars vaqti (radio: ertalab/kechqurun), promo-kod (bo‘sh yoki 8 ta katta harf/raqam).",
+   "Shikoyat va taklif: ism (ixtiyoriy), email, mavzu (select), matn (20–1000 belgi), anonim (checkbox).",
+   "Ijaraga uy e’loni: sarlavha (10–80 belgi), narx (100 000 – 50 000 000 so‘m), xonalar (1–6), tuman (select), telefon."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Server tekshiruvi to‘liq: barcha qoidalar, xatolar massivi, yopishqoq forma, <code>htmlspecialchars()</code></td><td>2</td></tr>
+    <tr><td>OOP: abstrakt sinf, kamida 4 ta merosxo‘r qoida sinfi, <code>Tekshiruvchi</code> obyekti</td><td>1</td></tr>
+    <tr><td>PRG va alohida muvaffaqiyat sahifasi; mijoz tomonida mos HTML5/JS tekshiruv</td><td>1</td></tr>
+    <tr><td>Sinov jadvali va XAMPP’dagi ekran rasmlari, kod izohlangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Faqat POST’da</b>Qayta ishlash kodi <code>REQUEST_METHOD === 'POST'</code> sharti ichida.</div>
+    <div><b>?? '' va trim()</b>Kalit bo‘lmasa ham xatosiz; chetdagi bo‘shliqlar tozalanadi.</div>
+    <div><b>Avval tozala, keyin tekshir</b>Telefondagi qavs/chiziqcha olib tashlanadi, keyin <code>preg_match('/^…$/')</code>.</div>
+    <div><b>filter_var === false</b>Email, butun son (oraliq bilan), URL — tayyor filtrlar; 0 ni unutmang.</div>
+    <div><b>Barcha xatolar bir yo‘la</b><code>$xatolar['maydon']</code> massivi va maydon ostidagi xabarlar.</div>
+    <div><b>Yopishqoq + xavfsiz</b>Qiymatlar formada qoladi, lekin har doim <code>htmlspecialchars()</code> orqali.</div>
+    <div><b>PRG</b>Muvaffaqiyatdan keyin <code>303</code> + <code>Location</code> + <code>exit</code> — F5 xavfsiz.</div>
+    <div><b>Ikki qavat himoya</b>HTML5/JS — qulaylik, PHP — xavfsizlik; qoidalar bir xil.</div>
+  </div>
+</section>

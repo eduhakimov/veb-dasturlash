@@ -1,0 +1,852 @@
+<!--meta
+{
+  "lead": "Siz HEMIS’ga bir marta kirasiz — keyin baholar, jadval, to‘lov sahifalari parolni qayta so‘ramaydi. Uzum’da savatga mahsulot tashlaysiz — u sahifadan sahifaga «ergashib» yuradi. my.gov.uz ariza formasini to‘ldirasiz, pasport nusxasini yuklaysiz. Bularning hammasi server tomonida to‘rtta g‘ishtdan quriladi: <b>sessiya</b>, <b>forma</b>, <b>fayl yuklash</b> va <b>xavfsizlik</b>. Bu darsda PHP’da ularni qanday yozishni o‘rganasiz, brauzer qismini esa shu sahifadagi jonli muharrirda o‘zingiz yasaysiz.",
+  "goals": [
+    "HTTP holatsizligini tushuntirib, cookie va sessiya farqini misol bilan ko‘rsata olasiz",
+    "session_start(), $_SESSION, session_regenerate_id() va to‘g‘ri chiqish (logout) kodini yoza olasiz",
+    "GET va POST farqini, $_GET/$_POST massivlarini, tekshirish (validatsiya) va PRG naqshini qo‘llay olasiz",
+    "fayl yuklash formasi (enctype) va $_FILES massivini tahlil qilib, xavfsiz saqlash kodini yoza olasiz",
+    "xavfsizlikning 6 ta asosiy qoidasini (kirishni tekshirish, chiqishni ekranlash, parol xeshi, tayyorlangan so‘rov, xato xabarlarini yashirish, fayllarni ajratish) qo‘llay olasiz",
+    "brauzer tomonidagi formalarni jonli muharrirda yaratib, avtomatik tekshiruvdan o‘tkaza olasiz"
+  ],
+  "z": "Server sizni eslab qoladi",
+  "pyto": "Bu darsdagi PHP kodlari serverda ishlaydi, shuning uchun ularni <b>o‘qiymiz va simulyatorda kuzatamiz</b>. Brauzer qismi (forma, tekshiruv, ekranlash) esa jonli muharrirda — xohlagancha o‘zgartiring, ↺ tugmasi hammasini qaytaradi. 🧩"
+}
+-->
+<div class="hook"><b class="q">Nega HEMIS sizni har sahifada «taniydi», lekin HTTP hech kimni eslab qolmaydi?</b><p>HTTP protokoli — «xotirasiz» (stateless): har bir so‘rov serverga butunlay yangi mehmon kabi keladi. Ammo siz «Kirish» tugmasini bir marta bosasiz, keyingi 20 ta sahifa sizni ism bilan kutib oladi. Sir oddiy: brauzer har so‘rovda kichkina «chipta» — <b>sessiya identifikatori</b>ni ko‘rsatadi, server esa shu chipta bo‘yicha o‘z «shkafi»dan ma’lumotlaringizni oladi. Bugun shu shkafni ochamiz, forma va fayllar serverga qanday yetib borishini ko‘ramiz va bularning barchasini xakerlardan qanday himoyalashni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Holatsizlik (stateless)","d":"HTTP har bir so‘rovni oldingilaridan mustaqil ko‘radi: server «bu foydalanuvchi oldin kelganmi?» degan savolga o‘zicha javob bera olmaydi."},
+   {"t":"Cookie (kuki)","d":"Server <code>Set-Cookie</code> sarlavhasi bilan brauzerga yozib qo‘yadigan kichik matn (odatda ≤ 4 KB). Brauzer uni har so‘rovda <code>Cookie</code> sarlavhasida qaytarib yuboradi."},
+   {"t":"Sessiya (session)","d":"Foydalanuvchi haqidagi ma’lumotni <b>serverda</b> saqlash mexanizmi. Brauzerda faqat uning identifikatori (PHPSESSID) turadi."},
+   {"t":"$_SESSION","d":"PHP’dagi superglobal massiv: <code>session_start()</code> dan keyin unga yozilgan qiymatlar keyingi so‘rovlarda ham saqlanib qoladi."},
+   {"t":"Superglobal","d":"PHP’ning istalgan joyda ko‘rinadigan maxsus massivlari: <code>$_GET</code>, <code>$_POST</code>, <code>$_FILES</code>, <code>$_SESSION</code>, <code>$_COOKIE</code>, <code>$_SERVER</code>."},
+   {"t":"Validatsiya (validation)","d":"Kelgan ma’lumot qoidaga mosligini tekshirish: email to‘g‘rimi, yosh 16–60 oralig‘idami, maydon bo‘sh emasmi."},
+   {"t":"Ekranlash (escaping)","d":"Maxsus belgilarni xavfsiz ko‘rinishga o‘tkazish: <code>&lt;</code> → <code>&amp;lt;</code>. PHP’da <code>htmlspecialchars()</code>."},
+   {"t":"multipart/form-data","d":"Formani fayllar bilan birga yuborish uchun kodlash turi. <code>enctype</code> atributida ko‘rsatilmasa, fayl serverga yetib bormaydi."},
+   {"t":"Xesh (hash)","d":"Ma’lumotdan olinadigan bir tomonlama «barmoq izi». Parollar ochiq emas, <code>password_hash()</code> bilan xesh ko‘rinishida saqlanadi."},
+   {"t":"PRG naqshi","d":"Post/Redirect/Get: POST’ni qayta ishlagach, boshqa sahifaga yo‘naltirish. F5 bosilganda forma ikkinchi marta yuborilmaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Sessiyalar" data-sub="14.1-mavzu">
+  <h2>Sessiyalarni boshqarish</h2>
+  <p class="lead-p">Tasavvur qiling: Andijon markaziy bozoridagi saqlash kamerasi. Sumkangizni topshirasiz, sizga raqamli <b>jeton</b> berishadi. Sumka kamerada (serverda), jeton cho‘ntagingizda (brauzerda). Qaytib kelganingizda jetonni ko‘rsatasiz — sumkangizni olasiz. Sessiya aynan shunday ishlaydi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Sessiya</strong> — bitta foydalanuvchining saytdagi ketma-ket so‘rovlarini bog‘lab turuvchi, ma’lumotlari <b>serverda</b> saqlanadigan mexanizm. Brauzerga faqat tasodifiy identifikator (sukut bo‘yicha <code>PHPSESSID</code> nomli cookie) beriladi.</p></div>
+
+  <h3>Cookie va sessiya: kim nimani saqlaydi?</h3>
+  <div class="table-wrap"><div class="cap">14.1-jadval. Cookie va sessiyani taqqoslash</div>
+  <table><thead><tr><th>Belgi</th><th>Cookie</th><th>Sessiya</th></tr></thead><tbody>
+    <tr><td>Qayerda saqlanadi</td><td>Brauzerda</td><td>Serverda (fayl, Redis yoki ma’lumotlar bazasi)</td></tr>
+    <tr><td>Hajmi</td><td>Odatda bitta cookie ≤ 4 KB</td><td>Server resursi bilan cheklangan</td></tr>
+    <tr><td>Foydalanuvchi o‘zgartira oladimi?</td><td><b>Ha</b> — DevTools’da bemalol</td><td>Yo‘q — faqat identifikatorni ko‘radi</td></tr>
+    <tr><td>Muddati</td><td><code>expires</code> / <code>max-age</code> bo‘yicha</td><td>Faollik bo‘lmasa, GC o‘chiradi (sukut: 1440 s = 24 daqiqa)</td></tr>
+    <tr><td>Nimaga mos</td><td>Til, mavzu (qorong‘i/yorug‘), «meni eslab qol»</td><td>Kim kirgani, rol, savat, CSRF tokeni</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Diqqat</span><p>Cookie’da hech qachon <code>rol=admin</code> yoki <code>user_id=5</code> kabi «ishonch» ma’lumotini saqlamang: foydalanuvchi uni DevTools’da <code>rol=admin</code> qilib qo‘yadi. Bunday ma’lumot faqat <code>$_SESSION</code>’da turadi.</p></div>
+
+  <h3>Sessiyaning hayot sikli</h3>
+  <pre class="code"><span class="code-cap">login.php</span><span class="tk">&lt;?php</span>
+<span class="tb">session_start</span>();                       <span class="tc">// 1. HAR QANDAY chiqishdan (echo, HTML, bo‘sh joy) OLDIN!</span>
+
+<span class="tk">if</span> ($_SERVER[<span class="ts">'REQUEST_METHOD'</span>] === <span class="ts">'POST'</span>) {
+    $user = <span class="tb">topFoydalanuvchi</span>($_POST[<span class="ts">'login'</span>] ?? <span class="ts">''</span>);
+    <span class="tk">if</span> ($user &amp;&amp; <span class="tb">password_verify</span>($_POST[<span class="ts">'parol'</span>] ?? <span class="ts">''</span>, $user[<span class="ts">'parol_xesh'</span>])) {
+        <span class="tb">session_regenerate_id</span>(<span class="tk">true</span>);      <span class="tc">// 2. kirishda ID ni yangilaymiz</span>
+        $_SESSION[<span class="ts">'user_id'</span>] = $user[<span class="ts">'id'</span>];  <span class="tc">// 3. serverdagi «shkaf»ga yozamiz</span>
+        $_SESSION[<span class="ts">'rol'</span>]     = $user[<span class="ts">'rol'</span>];
+        <span class="tb">header</span>(<span class="ts">'Location: profil.php'</span>);
+        <span class="tk">exit</span>;
+    }
+    $xato = <span class="ts">'Login yoki parol noto‘g‘ri'</span>;
+}</pre>
+  <pre class="code"><span class="code-cap">profil.php — himoyalangan sahifa</span><span class="tk">&lt;?php</span>
+<span class="tb">session_start</span>();
+<span class="tk">if</span> (!<span class="tb">isset</span>($_SESSION[<span class="ts">'user_id'</span>])) {        <span class="tc">// kirmagan bo‘lsa — kirish sahifasiga</span>
+    <span class="tb">header</span>(<span class="ts">'Location: login.php'</span>);
+    <span class="tk">exit</span>;
+}
+<span class="tk">echo</span> <span class="ts">'Xush kelibsiz! Sizning rolingiz: '</span> . <span class="tb">htmlspecialchars</span>($_SESSION[<span class="ts">'rol'</span>]);</pre>
+  <pre class="code"><span class="code-cap">logout.php — to‘liq chiqish</span><span class="tk">&lt;?php</span>
+<span class="tb">session_start</span>();
+$_SESSION = [];                                   <span class="tc">// 1. massivni bo‘shatish</span>
+$p = <span class="tb">session_get_cookie_params</span>();
+<span class="tb">setcookie</span>(<span class="tb">session_name</span>(), <span class="ts">''</span>, <span class="tb">time</span>() - <span class="tn">42000</span>,       <span class="tc">// 2. brauzerdagi cookie’ni o‘chirish</span>
+          $p[<span class="ts">'path'</span>], $p[<span class="ts">'domain'</span>], $p[<span class="ts">'secure'</span>], $p[<span class="ts">'httponly'</span>]);
+<span class="tb">session_destroy</span>();                                <span class="tc">// 3. serverdagi faylni o‘chirish</span>
+<span class="tb">header</span>(<span class="ts">'Location: index.php'</span>);</pre>
+
+  <p>Endi buni «jonli» kuzatamiz. Quyidagi studiyada chapda — <b>brauzer</b> (manzil satri, sahifa va DevTools’dagi cookie’lar), o‘ngda — <b>server</b> (sessiya fayllari papkasi). Tugmalarni ketma-ket bosing va har so‘rovda qaysi sarlavha ketib, qaysi biri qaytishini kuzating.</p>
+
+  <div class="card" id="m14-ses">
+    <style>
+      .m14-br{border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:var(--surface)}
+      .m14-top{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+      .m14-top i{width:10px;height:10px;border-radius:50%;background:#FF5F57;flex:none}.m14-top i:nth-child(2){background:#FEBC2E}.m14-top i:nth-child(3){background:#28C840}
+      .m14-url{flex:1;min-width:0;padding:5px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font:13px var(--f-mono);color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .m14-page{padding:14px;min-height:70px}
+      .m14-dev{border-top:1px solid var(--line);background:var(--code-bg);color:#CFD6F5;font:12.5px/1.5 var(--f-mono);padding:8px 10px;overflow-x:auto}
+      .m14-dev b{color:#93C5FD}
+      .m14-dev table{border-collapse:collapse;width:100%}.m14-dev td,.m14-dev th{border:1px solid #24304F;padding:3px 6px;text-align:left;white-space:nowrap}
+      .m14-srv{border:1px solid var(--line-2);border-radius:14px;background:var(--code-bg);color:#CFFFE3;font:12.5px/1.55 var(--f-mono);padding:10px 12px;min-height:180px;overflow-x:auto}
+      .m14-srv .f{margin:6px 0;padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid #24304F;word-break:break-all}
+      .m14-srv .f.yangi{border-color:#34D399}
+      .m14-g2{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}
+      @media (max-width:760px){.m14-g2{grid-template-columns:1fr}}
+      .m14-btns{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+      .m14-log{margin-top:10px;max-height:190px;overflow:auto;padding:8px 10px;border-radius:12px;background:var(--surface-2);font:12.5px/1.5 var(--f-mono);white-space:pre-wrap}
+      .m14-log .rq{color:var(--accent)}.m14-log .rs{color:var(--ok)}.m14-log .wr{color:var(--warn)}
+      .m14-pill{display:inline-block;padding:2px 9px;border-radius:999px;font:600 12px var(--f-mono);background:rgba(var(--accent-rgb),.12);color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">🧪 Sessiya studiyasi: brauzer ⇄ server</h4>
+    <div class="m14-btns">
+      <button class="btn sm primary" type="button" data-a="login">POST login.php (aziza)</button>
+      <button class="btn sm" type="button" data-a="profil">GET profil.php</button>
+      <button class="btn sm" type="button" data-a="savat">GET savat.php?add=…</button>
+      <button class="btn sm" type="button" data-a="logout">GET logout.php</button>
+    </div>
+    <div class="m14-btns">
+      <button class="btn sm" type="button" data-a="yop">🗙 Brauzerni yopib-ochish</button>
+      <button class="btn sm" type="button" data-a="gc">⏱ 24 daqiqa o‘tdi (GC)</button>
+      <label style="display:inline-flex;align-items:center;gap:6px;font-size:.9rem"><input type="checkbox" class="m14-regen" checked> kirishda <code>session_regenerate_id(true)</code></label>
+    </div>
+    <div class="m14-g2">
+      <div class="m14-br">
+        <div class="m14-top"><i></i><i></i><i></i><div class="m14-url">https://hemis.univer.uz/</div></div>
+        <div class="m14-page">Sahifa hali ochilmadi. Yuqoridagi tugmalardan birini bosing.</div>
+        <div class="m14-dev"><b>DevTools › Application › Cookies</b><div class="m14-ck"></div></div>
+      </div>
+      <div class="m14-srv"><b style="color:#93C5FD">server: /var/lib/php/sessions/</b><div class="m14-files"></div></div>
+    </div>
+    <div class="m14-log">HTTP jurnali shu yerda paydo bo‘ladi…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m14-ses'); if(!w) return;
+    var cookie=null, store={}, yangiId=null, mahsulot=['Kitob','Quloqchin','Flesh-karta','Daftar'], mi=0;
+    var url=w.querySelector('.m14-url'), page=w.querySelector('.m14-page'), ck=w.querySelector('.m14-ck'), fl=w.querySelector('.m14-files'), lg=w.querySelector('.m14-log'), first=true;
+    function bayt(s){ try{ return new TextEncoder().encode(s).length; }catch(e){ return s.length; } }
+    function ser(v){
+      if(typeof v==='number') return 'i:'+v+';';
+      if(Array.isArray(v)){ var s='a:'+v.length+':{'; v.forEach(function(x,i){ s+='i:'+i+';'+ser(x); }); return s+'}'; }
+      return 's:'+bayt(String(v))+':"'+v+'";';
+    }
+    function enc(d){ var s=''; Object.keys(d).forEach(function(k){ s+=k+'|'+ser(d[k]); }); return s; }
+    function yangiID(){ var a='0123456789abcdefghijklmnopqrstuv', s=''; for(var i=0;i<26;i++) s+=a[Math.floor(Math.random()*32)]; return s; }
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function log(cls,t){ if(first){ lg.innerHTML=''; first=false; } lg.innerHTML+='<span class="'+cls+'">'+esc(t)+'</span>\n'; lg.scrollTop=lg.scrollHeight; }
+    function chiz(){
+      ck.innerHTML = cookie ? '<table><tr><th>Name</th><th>Value</th><th>HttpOnly</th><th>SameSite</th><th>Expires</th></tr><tr><td>PHPSESSID</td><td>'+cookie+'</td><td>✓</td><td>Lax</td><td>Session</td></tr></table>' : '<i style="color:#7C82A8">cookie yo‘q</i>';
+      var ks=Object.keys(store);
+      fl.innerHTML = ks.length ? ks.map(function(id){ return '<div class="f'+(id===yangiId?' yangi':'')+'"><span style="color:#FDE68A">sess_'+id+'</span>'+(id===cookie?' <span style="color:#34D399">← brauzer shu faylni ko‘rsatyapti</span>':'')+'<br>'+(esc(enc(store[id]))||'<i style="color:#7C82A8">(bo‘sh)</i>')+'</div>'; }).join('') : '<div style="color:#7C82A8;margin-top:6px">(bo‘sh papka)</div>';
+      yangiId=null;
+    }
+    // session_start() ning soddalashtirilgan modeli (use_strict_mode = 1)
+    function sessionStart(){
+      if(cookie && store[cookie]) return false;
+      if(cookie && !store[cookie]) log('wr','  ⚠ server sess_'+cookie+' faylini topmadi → strict mode: yangi ID beriladi');
+      cookie=yangiID(); store[cookie]={}; yangiId=cookie; return true;
+    }
+    function sorov(metod,yol,tana){
+      url.textContent='https://hemis.univer.uz/'+yol;
+      log('rq','→ '+metod+' /'+yol+' HTTP/1.1'+(cookie?'\n  Cookie: PHPSESSID='+cookie:'\n  (Cookie sarlavhasi yo‘q)')+(tana?'\n  '+tana:''));
+    }
+    function setc(){ log('rs','← Set-Cookie: PHPSESSID='+cookie+'; path=/; HttpOnly; SameSite=Lax'); }
+    var amal={
+      login:function(){
+        sorov('POST','login.php','login=aziza&parol=••••••');
+        var yangi=sessionStart();
+        if(w.querySelector('.m14-regen').checked && !yangi){ var eski=cookie, d=store[eski]; delete store[eski]; cookie=yangiID(); store[cookie]=d; yangiId=cookie; log('wr','  session_regenerate_id(true): sess_'+eski+' o‘chirildi'); yangi=true; }
+        else if(w.querySelector('.m14-regen').checked && yangi){ /* yangi sessiya baribir yangi ID */ }
+        var d=store[cookie]; d.user_id=7; d.login='aziza'; d.rol='talaba'; d.vaqt=Math.floor(Date.now()/1000);
+        if(yangi) setc();
+        log('rs','← 302 Found, Location: profil.php');
+        page.innerHTML='✅ Kirish muvaffaqiyatli. Brauzer <code>profil.php</code> ga yo‘naltirilmoqda…';
+        chiz();
+      },
+      profil:function(){
+        sorov('GET','profil.php');
+        var yangi=sessionStart(); if(yangi) setc();
+        var d=store[cookie];
+        if(d.user_id){ log('rs','← 200 OK'); page.innerHTML='👋 Xush kelibsiz, <b>'+d.login+'</b>! Rol: <span class="m14-pill">'+d.rol+'</span><br>Savatda: '+(d.savat?d.savat.length:0)+' ta mahsulot'; }
+        else { log('rs','← 302 Found, Location: login.php  ($_SESSION[\'user_id\'] yo‘q)'); page.innerHTML='🔒 Bu sahifa faqat kirganlar uchun. Siz <code>login.php</code> ga qaytarildingiz.'; url.textContent='https://hemis.univer.uz/login.php'; }
+        chiz();
+      },
+      savat:function(){
+        var m=mahsulot[mi++%mahsulot.length];
+        sorov('GET','savat.php?add='+encodeURIComponent(m));
+        var yangi=sessionStart(); if(yangi) setc();
+        var d=store[cookie]; if(!d.savat) d.savat=[]; d.savat.push(m);
+        log('rs','← 200 OK'); page.innerHTML='🛒 «'+m+'» savatga qo‘shildi. Savatda: '+d.savat.join(', ');
+        chiz();
+      },
+      logout:function(){
+        sorov('GET','logout.php');
+        if(cookie && store[cookie]){ delete store[cookie]; log('rs','  session_destroy(): fayl o‘chirildi'); }
+        log('rs','← Set-Cookie: PHPSESSID=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT');
+        cookie=null; page.innerHTML='👋 Siz tizimdan chiqdingiz.'; chiz();
+      },
+      yop:function(){
+        log('wr','🗙 Brauzer yopildi: muddatsiz (session) cookie o‘chdi, lekin serverdagi fayl hali turibdi!');
+        cookie=null; url.textContent='about:blank'; page.textContent='Yangi oyna. Endi profil.php ni ochib ko‘ring.'; chiz();
+      },
+      gc:function(){
+        var n=Object.keys(store).length; store={};
+        log('wr','⏱ 1440 soniya faollik bo‘lmadi → axlat yig‘uvchi (GC) '+n+' ta eski faylni o‘chirdi');
+        chiz();
+      }
+    };
+    w.querySelectorAll('[data-a]').forEach(function(b){ b.addEventListener('click',function(){ amal[b.getAttribute('data-a')](); }); });
+    chiz();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Tajriba</span><p>1) «login» → «profil» → «savat» ni bir necha marta bosing: o‘ng tomondagi fayl qanday o‘sayotganini ko‘ring (<code>savat|a:2:{…}</code> — bu PHP’ning <code>serialize</code> formati). 2) «Brauzerni yopib-ochish» va «profil»: cookie yo‘qolgani uchun server sizni tanimadi, garchi eski fayl hali serverda tursa ham. 3) Galochkani olib tashlab, ikki marta «login» bosing: ID o‘zgarmaydi — bu <b>sessiya fiksatsiyasi</b> hujumiga yo‘l ochadi.</p></div>
+
+  <h3>Sessiya xavfsizligi uchun sozlamalar</h3>
+  <div class="table-wrap"><div class="cap">14.2-jadval. php.ini dagi muhim session.* sozlamalari</div>
+  <table><thead><tr><th>Sozlama</th><th>Tavsiya</th><th>Nima uchun</th></tr></thead><tbody>
+    <tr><td><code>session.cookie_httponly</code></td><td><code>1</code></td><td>JavaScript (<code>document.cookie</code>) PHPSESSID ni o‘qiy olmaydi — XSS orqali o‘g‘irlash qiyinlashadi</td></tr>
+    <tr><td><code>session.cookie_secure</code></td><td><code>1</code> (HTTPS saytda)</td><td>Cookie faqat shifrlangan ulanishda yuboriladi</td></tr>
+    <tr><td><code>session.cookie_samesite</code></td><td><code>Lax</code> yoki <code>Strict</code></td><td>Boshqa saytdan kelgan so‘rovlarga cookie qo‘shilmaydi (CSRF’ga qarshi, 15-ma’ruzada batafsil)</td></tr>
+    <tr><td><code>session.use_strict_mode</code></td><td><code>1</code></td><td>Server o‘zi yaratmagan ID’ni qabul qilmaydi</td></tr>
+    <tr><td><code>session.gc_maxlifetime</code></td><td>sukut <code>1440</code> (s)</td><td>Shuncha vaqt faollik bo‘lmasa, sessiya «eskirgan» hisoblanadi</td></tr>
+    <tr><td><code>session.cookie_lifetime</code></td><td>sukut <code>0</code></td><td>Cookie brauzer yopilguncha yashaydi</td></tr>
+  </tbody></table></div>
+  <p>Bu sozlamalarni kod ichida ham berish mumkin: <code>session_set_cookie_params(['httponly' =&gt; true, 'secure' =&gt; true, 'samesite' =&gt; 'Lax']);</code> — albatta <code>session_start()</code> dan <b>oldin</b>.</p>
+
+  <div class="w-order" data-title="Xavfsiz kirish jarayonini tartiblang" data-desc="login.php dagi qadamlarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["<code>session_start()</code> — hech qanday chiqishdan oldin","<code>$_SERVER['REQUEST_METHOD'] === 'POST'</code> ekanini tekshirish","Login bo‘yicha foydalanuvchini bazadan topish (tayyorlangan so‘rov)","<code>password_verify()</code> bilan parolni tekshirish","<code>session_regenerate_id(true)</code> — ID’ni yangilash","<code>$_SESSION['user_id']</code> ga yozish","<code>header('Location: profil.php'); exit;</code>"]
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 14.1-mavzu"><script type="application/json">
+  [{"s":"<code>echo \"Salom\";</code> dan keyin <code>session_start()</code> chaqirsa ham har doim muammosiz ishlaydi.","a":false,"e":"session_start() Set-Cookie sarlavhasini yuboradi. Chiqish boshlangan bo‘lsa, «headers already sent» ogohlantirishi chiqadi (chiqish buferlanmagan bo‘lsa)."},
+   {"s":"Sessiya ma’lumotlari (<code>$_SESSION</code>) brauzerda saqlanadi.","a":false,"e":"Ular serverda saqlanadi. Brauzerda faqat identifikator (PHPSESSID cookie) bo‘ladi."},
+   {"s":"<code>session_destroy()</code> brauzerdagi cookie’ni ham avtomatik o‘chiradi.","a":false,"e":"Yo‘q, u faqat serverdagi ma’lumotni yo‘q qiladi. Cookie’ni setcookie() bilan o‘tgan vaqtga qo‘yib o‘chirish kerak."},
+   {"s":"Kirish (login) muvaffaqiyatli bo‘lgach <code>session_regenerate_id(true)</code> chaqirish sessiya fiksatsiyasidan himoyalaydi.","a":true,"e":"Hujumchi oldindan «tiqishtirgan» ID kirishdan keyin yaroqsiz bo‘lib qoladi."},
+   {"s":"Foydalanuvchi rolini cookie’da saqlash xavfsiz, chunki u shifrlangan.","a":false,"e":"Oddiy cookie shifrlanmaydi va foydalanuvchi uni o‘zgartira oladi. Rol $_SESSION’da saqlanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Formalar" data-sub="14.2-mavzu">
+  <h2>Formalarni qayta ishlash</h2>
+  <p class="lead-p">my.gov.uz’da ariza, Uzum’da buyurtma, univer saytida qabul so‘rovnomasi — hammasi HTML forma. Brauzer forma maydonlarini <b>nom=qiymat</b> juftliklariga aylantirib serverga yuboradi, PHP esa ularni tayyor massivlarda — <code>$_GET</code> va <code>$_POST</code> — kutib oladi.</p>
+
+  <h3>GET yoki POST?</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">GET — «ko‘rsat»</h4><ul><li>Ma’lumot <b>URL’da</b>: <code>qidiruv.php?q=noutbuk&amp;narx=5000000</code></li><li>Xatcho‘pga qo‘shish, ulashish mumkin</li><li>Brauzer tarixi va server jurnallarida qoladi</li><li>Hajmi cheklangan (Apache’da so‘rov qatori sukut bo‘yicha ~8 KB)</li><li><b>Qidiruv, filtr, sahifalash</b> uchun</li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">POST — «o‘zgartir»</h4><ul><li>Ma’lumot so‘rov <b>tanasida</b> (body)</li><li>URL’da ko‘rinmaydi (lekin shifrlanmaydi — HTTPS kerak!)</li><li>Katta hajm va fayllarni yuborsa bo‘ladi</li><li>F5 bosilsa, brauzer «qayta yuborasizmi?» deb so‘raydi</li><li><b>Kirish, ro‘yxatdan o‘tish, to‘lov, ariza</b> uchun</li></ul></div>
+  </div>
+
+  <p>Quyidagi «so‘rov inspektori»da formani to‘ldirib, usulni almashtirib ko‘ring. Brauzer serverga aynan qanday matn yuborayotgani va PHP qanday massiv olayotgani ko‘rinadi.</p>
+
+  <div class="card" id="m14-http">
+    <style>
+      #m14-http .m14-f{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+      @media (max-width:640px){#m14-http .m14-f{grid-template-columns:1fr}}
+      #m14-http label{font-size:.85rem;color:var(--text-2)}
+      #m14-http input[type=text],#m14-http input[type=password]{width:100%;padding:7px 9px;border-radius:9px;border:1px solid var(--line-2);background:var(--bg);color:var(--text);font:inherit}
+      #m14-http pre{margin:0;padding:10px 12px;border-radius:12px;background:var(--code-bg);color:#CFD6F5;font:12.5px/1.5 var(--f-mono);white-space:pre-wrap;word-break:break-all;min-height:90px}
+      #m14-http .m14-warn{margin-top:8px;padding:8px 12px;border-radius:10px;border:1px solid var(--bad);color:var(--bad);display:none}
+    </style>
+    <h4 style="margin-top:0">🔍 HTTP so‘rov inspektori</h4>
+    <div class="m14-f">
+      <div><label>ism</label><input type="text" class="m14-i" value="Aziz Karimov"></div>
+      <div><label>guruh</label><input type="text" class="m14-g" value="KI-21"></div>
+      <div><label>parol</label><input type="password" class="m14-p" value="Qovun2026!"></div>
+    </div>
+    <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap">
+      <label><input type="radio" name="m14-met" value="GET" checked> method="get"</label>
+      <label><input type="radio" name="m14-met" value="POST"> method="post"</label>
+      <button class="btn sm primary m14-yub" type="button">📤 Yuborish</button>
+    </div>
+    <div class="m14-br" style="margin-top:10px"><div class="m14-top"><i></i><i></i><i></i><div class="m14-url m14-u">https://univer.uz/ariza.php</div></div></div>
+    <div class="m14-g2" style="margin-top:10px">
+      <div><b>Brauzer yuborgan so‘rov (raw)</b><pre class="m14-raw"></pre></div>
+      <div><b>PHP ko‘radigan massiv</b><pre class="m14-arr"></pre></div>
+    </div>
+    <div class="m14-warn">⚠ Parol manzil satrida ochiq turibdi! U brauzer tarixida, server jurnallarida va «Referer» sarlavhasida qoladi. Parollar faqat POST bilan (va HTTPS orqali) yuboriladi.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m14-http'); if(!w) return;
+    function bayt(s){ try{ return new TextEncoder().encode(s).length; }catch(e){ return s.length; } }
+    function yub(){
+      var m=w.querySelector('input[name=m14-met]:checked').value;
+      var q=new URLSearchParams(); q.append('ism',w.querySelector('.m14-i').value); q.append('guruh',w.querySelector('.m14-g').value); q.append('parol',w.querySelector('.m14-p').value);
+      var s=q.toString(), raw, arr='$_SERVER[\'REQUEST_METHOD\'] = "'+m+'"\n\n$_'+m+' = Array\n(\n';
+      q.forEach(function(v,k){ arr+='    ['+k+'] => '+v+'\n'; });
+      arr+=')\n\n$_'+(m==='GET'?'POST':'GET')+' = Array\n(\n)';
+      if(m==='GET'){
+        w.querySelector('.m14-u').textContent='https://univer.uz/ariza.php?'+s;
+        raw='GET /ariza.php?'+s+' HTTP/1.1\nHost: univer.uz\nUser-Agent: Mozilla/5.0 …\nAccept: text/html\n\n(tana yo‘q)';
+      } else {
+        w.querySelector('.m14-u').textContent='https://univer.uz/ariza.php';
+        raw='POST /ariza.php HTTP/1.1\nHost: univer.uz\nContent-Type: application/x-www-form-urlencoded\nContent-Length: '+bayt(s)+'\n\n'+s;
+      }
+      w.querySelector('.m14-raw').textContent=raw; w.querySelector('.m14-arr').textContent=arr;
+      w.querySelector('.m14-warn').style.display=(m==='GET'&&w.querySelector('.m14-p').value)?'block':'none';
+    }
+    w.querySelector('.m14-yub').addEventListener('click',yub);
+    w.querySelectorAll('input').forEach(function(i){ i.addEventListener('change',yub); });
+    yub();
+  })();
+  </script>
+  <div class="callout info"><span class="ct">Kuzating</span><p>Probel <code>+</code> ga, «‘» kabi belgilar esa <code>%E2%80%98</code> ko‘rinishiga aylandi — bu <b>URL-kodlash</b> (percent-encoding). PHP massivni to‘ldirishdan oldin buni avtomatik dekodlaydi. Shuningdek, maydon serverga uning <b><code>name</code></b> atributi bilan boradi: <code>name</code>siz maydon umuman yuborilmaydi!</p></div>
+
+  <h3>Formani qayta ishlashning 5 qadami</h3>
+  <ol class="steps">
+    <li><div class="st-title">Usulni tekshiring</div><p><code>if ($_SERVER['REQUEST_METHOD'] === 'POST')</code> — forma birinchi ochilganda (GET) xato xabarlari chiqib ketmasin.</p></li>
+    <li><div class="st-title">Ma’lumotni xavfsiz oling</div><p><code>$ism = trim($_POST['ism'] ?? '');</code> — <code>??</code> (null birlashtirish) maydon kelmagan bo‘lsa ham «Undefined array key» ogohlantirishini oldini oladi.</p></li>
+    <li><div class="st-title">Tekshiring (validatsiya)</div><p>Har bir maydon uchun qoida: bo‘sh emasmi, uzunligi, formati (<code>filter_var</code>, <code>preg_match</code>). Xatolarni <code>$xatolar</code> massiviga yig‘ing.</p></li>
+    <li><div class="st-title">Xato bo‘lsa — formani qayta ko‘rsating</div><p>Kiritilgan qiymatlarni saqlab («yopishqoq forma», sticky form) va xatolarni maydon yonida chiqaring. Foydalanuvchi hammasini qaytadan yozmasin.</p></li>
+    <li><div class="st-title">Xato bo‘lmasa — saqlang va yo‘naltiring (PRG)</div><p>Bazaga yozing, so‘ng <code>header('Location: rahmat.php', true, 303); exit;</code>. Shunda F5 arizani ikkinchi marta yubormaydi.</p></li>
+  </ol>
+  <pre class="code"><span class="code-cap">ariza.php — to‘liq namuna</span><span class="tk">&lt;?php</span>
+$xatolar = [];
+$ism = $email = <span class="ts">''</span>;
+<span class="tk">if</span> ($_SERVER[<span class="ts">'REQUEST_METHOD'</span>] === <span class="ts">'POST'</span>) {
+    $ism   = <span class="tb">trim</span>($_POST[<span class="ts">'ism'</span>] ?? <span class="ts">''</span>);
+    $email = <span class="tb">trim</span>($_POST[<span class="ts">'email'</span>] ?? <span class="ts">''</span>);
+    $yosh  = <span class="tb">filter_input</span>(INPUT_POST, <span class="ts">'yosh'</span>, FILTER_VALIDATE_INT,
+                          [<span class="ts">'options'</span> =&gt; [<span class="ts">'min_range'</span> =&gt; <span class="tn">16</span>, <span class="ts">'max_range'</span> =&gt; <span class="tn">60</span>]]);
+
+    <span class="tk">if</span> (<span class="tb">mb_strlen</span>($ism) &lt; <span class="tn">3</span>)                          $xatolar[<span class="ts">'ism'</span>]   = <span class="ts">'Ism kamida 3 harf'</span>;
+    <span class="tk">if</span> (!<span class="tb">filter_var</span>($email, FILTER_VALIDATE_EMAIL))   $xatolar[<span class="ts">'email'</span>] = <span class="ts">'Email noto‘g‘ri'</span>;
+    <span class="tk">if</span> ($yosh === <span class="tk">false</span> || $yosh === <span class="tk">null</span>)          $xatolar[<span class="ts">'yosh'</span>]  = <span class="ts">'Yosh 16–60 oralig‘ida'</span>;
+
+    <span class="tk">if</span> (!$xatolar) {
+        <span class="tb">saqla</span>($ism, $email, $yosh);                <span class="tc">// PDO + tayyorlangan so‘rov</span>
+        <span class="tb">header</span>(<span class="ts">'Location: rahmat.php'</span>, <span class="tk">true</span>, <span class="tn">303</span>);
+        <span class="tk">exit</span>;
+    }
+}
+<span class="tk">?&gt;</span>
+&lt;form method="post" action="ariza.php" novalidate&gt;
+  &lt;input name="ism" value="<span class="tk">&lt;?=</span> <span class="tb">htmlspecialchars</span>($ism) <span class="tk">?&gt;</span>"&gt;   <span class="tc">&lt;!-- yopishqoq forma --&gt;</span>
+  <span class="tk">&lt;?php if</span> (<span class="tb">isset</span>($xatolar[<span class="ts">'ism'</span>])): <span class="tk">?&gt;</span>&lt;small&gt;<span class="tk">&lt;?=</span> $xatolar[<span class="ts">'ism'</span>] <span class="tk">?&gt;</span>&lt;/small&gt;<span class="tk">&lt;?php endif; ?&gt;</span>
+  …
+&lt;/form&gt;</pre>
+  <div class="callout warn"><span class="ct">Muhim qoida</span><p>Brauzerdagi <code>required</code>, <code>type="email"</code>, <code>pattern</code> — faqat <b>qulaylik</b> uchun. Ularni DevTools’da bir soniyada o‘chirib tashlash yoki so‘rovni <code>curl</code> bilan to‘g‘ridan-to‘g‘ri yuborish mumkin. Shuning uchun <b>server tomonidagi tekshiruv majburiy</b>, brauzerdagisi — qo‘shimcha.</p></div>
+
+  <div class="w-trials" data-title="Bashorat qiling: isset, empty va forma maydonlari"><script type="application/json">
+  [{"t":"Bo‘sh maydon","task":"<p>Foydalanuvchi «ism» maydonini bo‘sh qoldirib yubordi. PHP’da:</p><pre class=\"code\">var_dump(isset($_POST['ism']));</pre>","predict":{"q":"Nima chiqadi?","o":["bool(true)","bool(false)","NULL","Xato"],"a":0},"result":"<code>bool(true)</code>","why":"Matn maydoni bo‘sh bo‘lsa ham yuboriladi: <code>ism=</code>. Kalit bor, qiymati bo‘sh satr <code>''</code>. isset() faqat kalit yo‘q yoki null bo‘lsa false.","more":"Bo‘shlikni tekshirish uchun <code>trim($_POST['ism'] ?? '') === ''</code> yozing."},
+   {"t":"Belgilanmagan checkbox","task":"<p>Formada <code>&lt;input type=\"checkbox\" name=\"rozi\"&gt;</code> bor, foydalanuvchi belgilamadi.</p><pre class=\"code\">var_dump(isset($_POST['rozi']));</pre>","predict":{"q":"Nima chiqadi?","o":["bool(true)","bool(false)","string(0) \"\"","string(3) \"off\""],"a":1},"result":"<code>bool(false)</code>","why":"Belgilanmagan checkbox brauzer tomonidan <b>umuman yuborilmaydi</b>. Belgilangan bo‘lsa, value bo‘lmasa <code>on</code> keladi."},
+   {"t":"«0» ham bo‘shmi?","task":"<p>Talaba «Farzandlar soni» maydoniga <code>0</code> yozdi.</p><pre class=\"code\">if (empty($_POST['farzand'])) { echo 'Maydon to‘ldirilmagan'; }</pre>","predict":{"q":"Nima bo‘ladi?","o":["Hech narsa chiqmaydi","«Maydon to‘ldirilmagan» chiqadi","Xato","0 chiqadi"],"a":1},"result":"<code>Maydon to‘ldirilmagan</code>","why":"<code>empty(\"0\")</code> — true! PHP «0» satrini ham «bo‘sh» deb hisoblaydi. Bu ko‘p uchraydigan mantiqiy xato.","more":"Sonlarni <code>filter_input(..., FILTER_VALIDATE_INT)</code> bilan tekshiring va natijani <code>=== false</code> bilan solishtiring."},
+   {"t":"Bir xil nomdagi maydonlar","task":"<p>Formada ikkita maydon: <code>&lt;input name=\"til\" value=\"uz\"&gt;</code> va <code>&lt;input name=\"til\" value=\"en\"&gt;</code>.</p><pre class=\"code\">echo $_POST['til'];</pre>","predict":{"q":"Nima chiqadi?","o":["uz","en","Array","uz,en"],"a":1},"result":"<code>en</code>","why":"Oxirgisi oldingisini ustidan yozadi. Bir nechta qiymat olish uchun nomga <code>[]</code> qo‘shiladi: <code>name=\"til[]\"</code> → <code>$_POST['til']</code> massiv bo‘ladi."}]
+  </script></div>
+
+  <h3>Jonli muharrir: ariza formasini yasang</h3>
+  <p>Endi brauzer qismini o‘zingiz qurasiz. JS bo‘limidagi kichik «server simulyatori» forma yuborilganda sahifadan chiqib ketmaydi — o‘rniga PHP qabul qiladigan massivni ko‘rsatadi.</p>
+  <div class="w-web" data-title="1. Stipendiya arizasi formasi" data-height="330" data-desc="Formani yakunlang: POST usuli, action=ariza.php, majburiy ism, email maydoni, kamida 3 ta guruhli ro‘yxat (select), izoh (textarea) va yuborish tugmasi. Keyin to‘ldirib, «Yuborish»ni bosing va $_POST ni ko‘ring.">
+  <script type="text/plain" class="html">
+<form>
+  <label>Ism-familiya
+    <input type="text">
+  </label>
+  <!-- email, guruh (select), izoh (textarea) va tugmani qo‘shing -->
+</form>
+<pre id="javob"></pre>
+  </script>
+  <script type="text/plain" class="css">
+form{display:grid;gap:10px;max-width:420px}
+label{display:grid;gap:4px;font-size:14px}
+input,select,textarea,button{padding:8px;font:inherit;border:1px solid #c7cbe0;border-radius:8px}
+button{background:#2563EB;color:#fff;border:0;cursor:pointer}
+#javob{background:#0F172A;color:#A7F3D0;padding:10px;border-radius:8px;white-space:pre-wrap}
+  </script>
+  <script type="text/plain" class="js">
+// ⚙ Server simulyatori — tegmang. Forma yuborilganda sahifa chiqib ketmaydi.
+document.addEventListener('submit', function (e) {
+  e.preventDefault();
+  var f = e.target, met = (f.getAttribute('method') || 'get').toUpperCase(), s = '';
+  new FormData(f).forEach(function (v, k) { s += '    [' + k + '] => ' + v + '\n'; });
+  document.getElementById('javob').textContent = '⚙ Simulyatsiya: ' + met + ' ' + (f.getAttribute('action') || '(action yo‘q)') + '\n$_' + met + ' = Array\n(\n' + s + ')';
+});
+  </script>
+  <script type="application/json" class="talablar">[
+   {"sel":"form[method=post i]","nom":"Forma POST usulida yuboriladi"},
+   {"sel":"form[action='ariza.php']","nom":"action=\"ariza.php\""},
+   {"sel":"input[name=ism][required]","nom":"Ism maydonida name=\"ism\" va required bor"},
+   {"sel":"input[type=email][name=email]","nom":"type=\"email\", name=\"email\" maydoni bor"},
+   {"sel":"select[name=guruh] option","min":3,"nom":"name=\"guruh\" ro‘yxatida kamida 3 ta variant"},
+   {"sel":"textarea[name=izoh]","nom":"name=\"izoh\" textarea bor"},
+   {"js":"var b=document.querySelector('form button, form input[type=submit]'); return !!b && (b.type==='submit');","nom":"Formada yuborish (submit) tugmasi bor"},
+   {"js":"return Array.prototype.every.call(document.querySelectorAll('form input, form select, form textarea'), function(x){ return x.type==='submit' || !!x.name; });","nom":"Har bir maydonda name atributi bor"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<form method="post" action="ariza.php">
+  <label>Ism-familiya
+    <input type="text" name="ism" required minlength="3">
+  </label>
+  <label>Email
+    <input type="email" name="email" required>
+  </label>
+  <label>Guruh
+    <select name="guruh">
+      <option>KI-21</option>
+      <option>KI-22</option>
+      <option>MT-21</option>
+    </select>
+  </label>
+  <label>Izoh
+    <textarea name="izoh" rows="3"></textarea>
+  </label>
+  <button type="submit">Yuborish</button>
+</form>
+<pre id="javob"></pre>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Fayl yuklash" data-sub="14.3-mavzu">
+  <h2>Fayllarni yuklash</h2>
+  <p class="lead-p">Rezyume PDF’ini HH.uz’ga, avatarni Telegram’ga, pasport nusxasini my.gov.uz’ga — fayl yuklash har kuni ishlatiladigan funksiya. Ammo u eng xavfli funksiyalardan biri ham: noto‘g‘ri yozilgan yuklash skripti orqali xaker serverga o‘z PHP faylini joylab, butun saytni egallab olishi mumkin.</p>
+
+  <h3>1-qadam: to‘g‘ri forma</h3>
+  <pre class="code"><span class="code-cap">HTML</span>&lt;form method="<span class="ts">post</span>" action="<span class="ts">yukla.php</span>" enctype="<span class="ts">multipart/form-data</span>"&gt;
+  &lt;input type="<span class="ts">hidden</span>" name="<span class="ts">MAX_FILE_SIZE</span>" value="<span class="ts">2097152</span>"&gt;   <span class="tc">&lt;!-- 2 MB; fayl maydonidan OLDIN --&gt;</span>
+  &lt;input type="<span class="ts">file</span>" name="<span class="ts">rasm</span>" accept="<span class="ts">image/png,image/jpeg,image/webp</span>"&gt;
+  &lt;button&gt;Yuklash&lt;/button&gt;
+&lt;/form&gt;</pre>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1</div><h4>method="post"</h4><p>GET bilan fayl yuborib bo‘lmaydi — URL’ga sig‘maydi.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>enctype</h4><p><code>multipart/form-data</code> bo‘lmasa, serverga faqat fayl <b>nomi</b> boradi, <code>$_FILES</code> bo‘sh qoladi.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>accept</h4><p>Faqat tanlash oynasidagi filtr — xavfsizlik emas! Server baribir tekshiradi.</p></div>
+  </div>
+
+  <h3>2-qadam: $_FILES massivi</h3>
+  <p>Fayl yetib kelgach, PHP uni vaqtinchalik papkaga (masalan, <code>/tmp/phpA1b2C3</code>) saqlaydi va u haqidagi ma’lumotni <code>$_FILES['rasm']</code> ga yozadi. So‘rov tugaguncha faylni ko‘chirmasangiz, PHP uni <b>o‘chirib yuboradi</b>.</p>
+  <div class="table-wrap"><div class="cap">14.3-jadval. $_FILES['rasm'] kalitlari</div>
+  <table><thead><tr><th>Kalit</th><th>Misol</th><th>Ishonsa bo‘ladimi?</th></tr></thead><tbody>
+    <tr><td><code>name</code></td><td><code>avatar.png</code></td><td>✕ — foydalanuvchi bergan nom; <code>../../index.php</code> ham bo‘lishi mumkin</td></tr>
+    <tr><td><code>full_path</code></td><td><code>rasmlar/avatar.png</code></td><td>✕ — PHP 8.1+ dan, papka yuklanganda nisbiy yo‘l</td></tr>
+    <tr><td><code>type</code></td><td><code>image/png</code></td><td>✕ — brauzer yozgan, soxtalashtirish oson</td></tr>
+    <tr><td><code>tmp_name</code></td><td><code>/tmp/phpA1b2C3</code></td><td>✓ — server yaratgan vaqtinchalik fayl</td></tr>
+    <tr><td><code>error</code></td><td><code>0</code></td><td>✓ — PHP’ning o‘zi qo‘ygan kod</td></tr>
+    <tr><td><code>size</code></td><td><code>48213</code></td><td>✓ — baytlarda, server o‘lchagan</td></tr>
+  </tbody></table></div>
+
+  <div class="table-wrap"><div class="cap">14.4-jadval. Yuklash xato kodlari (error)</div>
+  <table><thead><tr><th>Kod</th><th>Konstanta</th><th>Ma’nosi</th></tr></thead><tbody>
+    <tr><td>0</td><td><code>UPLOAD_ERR_OK</code></td><td>Xato yo‘q</td></tr>
+    <tr><td>1</td><td><code>UPLOAD_ERR_INI_SIZE</code></td><td>php.ini dagi <code>upload_max_filesize</code> (sukut: 2M) dan katta</td></tr>
+    <tr><td>2</td><td><code>UPLOAD_ERR_FORM_SIZE</code></td><td>Formadagi <code>MAX_FILE_SIZE</code> dan katta</td></tr>
+    <tr><td>3</td><td><code>UPLOAD_ERR_PARTIAL</code></td><td>Fayl qisman yuklandi (aloqa uzildi)</td></tr>
+    <tr><td>4</td><td><code>UPLOAD_ERR_NO_FILE</code></td><td>Fayl tanlanmagan</td></tr>
+    <tr><td>6</td><td><code>UPLOAD_ERR_NO_TMP_DIR</code></td><td>Vaqtinchalik papka yo‘q</td></tr>
+    <tr><td>7</td><td><code>UPLOAD_ERR_CANT_WRITE</code></td><td>Diskka yozib bo‘lmadi</td></tr>
+    <tr><td>8</td><td><code>UPLOAD_ERR_EXTENSION</code></td><td>PHP kengaytmasi yuklashni to‘xtatdi</td></tr>
+  </tbody></table></div>
+  <div class="callout note"><span class="ct">Bilasizmi?</span><p>5-kod yo‘q — bu raqam ishlatilmaydi. Yana bir tuzoq: butun so‘rov <code>post_max_size</code> (sukut: 8M) dan katta bo‘lsa, PHP <code>$_POST</code> va <code>$_FILES</code> ni <b>butunlay bo‘sh</b> qoldiradi — hatto xato kodi ham bo‘lmaydi. Bitta so‘rovdagi fayllar soni esa <code>max_file_uploads</code> (sukut: 20) bilan cheklanadi.</p></div>
+
+  <p>Quyidagi vizualizatorga kompyuteringizdan istalgan faylni tanlang (fayl hech qayerga yuborilmaydi — hammasi brauzer ichida). Studiya <code>$_FILES</code> qanday ko‘rinishini va server tekshiruvi nima deyishini ko‘rsatadi. Nomi <code>.png</code> ga o‘zgartirilgan matnli fayl bilan ham sinab ko‘ring!</p>
+
+  <div class="card" id="m14-fay">
+    <style>
+      #m14-fay pre{margin:0;padding:10px 12px;border-radius:12px;background:var(--code-bg);color:#CFD6F5;font:12.5px/1.5 var(--f-mono);white-space:pre-wrap;word-break:break-all;min-height:150px}
+      #m14-fay .m14-v{margin-top:10px;display:grid;gap:6px}
+      #m14-fay .m14-v div{padding:7px 12px;border-radius:10px;background:var(--surface-2);font-size:.92rem}
+      #m14-fay .m14-v .ok{border-left:4px solid var(--ok)}#m14-fay .m14-v .no{border-left:4px solid var(--bad)}
+      #m14-fay select{padding:5px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--bg);color:var(--text)}
+    </style>
+    <h4 style="margin-top:0">📎 $_FILES vizualizatori</h4>
+    <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">
+      <input type="file" class="m14-file" aria-label="Fayl tanlash">
+      <button class="btn sm m14-bosh" type="button">Faylsiz yuborish</button>
+      <label style="font-size:.9rem">upload_max_filesize =
+        <select class="m14-lim"><option value="1048576">1M</option><option value="2097152" selected>2M</option><option value="8388608">8M</option></select></label>
+    </div>
+    <div class="m14-g2" style="margin-top:10px">
+      <div><b>print_r($_FILES['rasm'])</b><pre class="m14-dump">Fayl tanlang…</pre></div>
+      <div><b>Faylning birinchi baytlari (finfo shularni o‘qiydi)</b><pre class="m14-hex">—</pre></div>
+    </div>
+    <div class="m14-v"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m14-fay'); if(!w) return;
+    var inp=w.querySelector('.m14-file'), dump=w.querySelector('.m14-dump'), hex=w.querySelector('.m14-hex'), ver=w.querySelector('.m14-v'), lim=w.querySelector('.m14-lim');
+    var RUX={'image/jpeg':['jpg','jpeg'],'image/png':['png'],'image/webp':['webp']};
+    function tmp(){ var a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789',s=''; for(var i=0;i<6;i++) s+=a[Math.floor(Math.random()*a.length)]; return '/tmp/php'+s; }
+    function rhex(n){ var s=''; for(var i=0;i<n;i++) s+='0123456789abcdef'[Math.floor(Math.random()*16)]; return s; }
+    function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+    function aniqla(b){
+      function m(arr,o){ o=o||0; for(var i=0;i<arr.length;i++){ if(b[o+i]!==arr[i]) return false; } return true; }
+      if(m([0x89,0x50,0x4E,0x47])) return 'image/png';
+      if(m([0xFF,0xD8,0xFF])) return 'image/jpeg';
+      if(m([0x47,0x49,0x46,0x38])) return 'image/gif';
+      if(m([0x52,0x49,0x46,0x46]) && m([0x57,0x45,0x42,0x50],8)) return 'image/webp';
+      if(m([0x25,0x50,0x44,0x46])) return 'application/pdf';
+      if(m([0x50,0x4B,0x03,0x04])) return 'application/zip';
+      if(m([0x3C,0x3F,0x70,0x68,0x70])) return 'text/x-php';
+      if(m([0x4D,0x5A])) return 'application/x-dosexec';
+      if(b.length && Array.prototype.every.call(b,function(x){ return x===9||x===10||x===13||(x>=32&&x<127)||x>=128; })) return 'text/plain';
+      return 'application/octet-stream';
+    }
+    function qator(ok,t){ return '<div class="'+(ok?'ok':'no')+'">'+(ok?'✓ ':'✕ ')+t+'</div>'; }
+    function chiqar(f,bytes){
+      var L=+lim.value, err=!f?4:(f.size>L?1:0);
+      dump.textContent='Array\n(\n    [name] => '+(f?f.name:'')+'\n    [full_path] => '+(f?f.name:'')+'\n    [type] => '+(f&&err===0?(f.type||'application/octet-stream'):'')+'\n    [tmp_name] => '+(err===0?tmp():'')+'\n    [error] => '+err+'\n    [size] => '+(err===0?f.size:0)+'\n)';
+      if(err===4){ hex.textContent='—'; ver.innerHTML=qator(false,'error = 4 (UPLOAD_ERR_NO_FILE): fayl tanlanmagan.'); return; }
+      if(err===1){ hex.textContent='(fayl serverga qabul qilinmadi)'; ver.innerHTML=qator(false,'error = 1 (UPLOAD_ERR_INI_SIZE): fayl '+(f.size/1048576).toFixed(2)+' MB, chegara '+lim.options[lim.selectedIndex].text+'. tmp_name bo‘sh, size = 0.'); return; }
+      var h=''; for(var i=0;i<bytes.length;i++){ h+=('0'+bytes[i].toString(16)).slice(-2).toUpperCase()+' '; }
+      var mime=aniqla(bytes), qism=f.name.split('.'), ext=(qism.length>1?qism.pop().toLowerCase():'');
+      hex.textContent=h+'\n\nfinfo → '+mime;
+      var v=qator(true,'error = 0 (UPLOAD_ERR_OK)');
+      var hajmOk=f.size<=2097152; v+=qator(hajmOk,'Ilova chegarasi 2 MB: '+(f.size/1024).toFixed(1)+' KB');
+      var mimeOk=!!RUX[mime]; v+=qator(mimeOk,'Haqiqiy MIME (baytlar bo‘yicha): '+mime+(mimeOk?'':' — ruxsat etilmagan'));
+      if(f.type && f.type!==mime) v+=qator(false,'Diqqat: brauzer «'+esc(f.type)+'» deb yozgan, lekin fayl ichi boshqacha. $_FILES[\'rasm\'][\'type\'] ga ishonib bo‘lmasligi shu!');
+      var extOk=mimeOk && RUX[mime].indexOf(ext)>=0; v+=qator(extOk,'Kengaytma «.'+esc(ext)+'» MIME’ga '+(extOk?'mos':'mos emas'));
+      if(hajmOk&&mimeOk&&extOk){ v+=qator(true,'move_uploaded_file() → <code>/var/www/storage/uploads/'+rhex(32)+'.'+RUX[mime][0]+'</code> (yangi tasodifiy nom, veb-ildizdan tashqarida)'); }
+      else v+=qator(false,'Fayl RAD ETILDI — vaqtinchalik fayl so‘rov oxirida o‘chiriladi.');
+      ver.innerHTML=v;
+    }
+    function oqi(){
+      var f=inp.files&&inp.files[0]; if(!f){ chiqar(null,[]); return; }
+      if(f.size>+lim.value){ chiqar(f,[]); return; }
+      var r=new FileReader(); r.onload=function(){ chiqar(f,new Uint8Array(r.result)); }; r.readAsArrayBuffer(f.slice(0,16));
+    }
+    inp.addEventListener('change',oqi); lim.addEventListener('change',oqi);
+    w.querySelector('.m14-bosh').addEventListener('click',function(){ inp.value=''; chiqar(null,[]); });
+  })();
+  </script>
+
+  <h3>3-qadam: xavfsiz saqlash kodi</h3>
+  <pre class="code"><span class="code-cap">yukla.php</span><span class="tk">&lt;?php</span>
+$f = $_FILES[<span class="ts">'rasm'</span>] ?? <span class="tk">null</span>;
+<span class="tk">if</span> (!$f || $f[<span class="ts">'error'</span>] !== UPLOAD_ERR_OK) {
+    <span class="tk">exit</span>(<span class="ts">'Yuklashda xato, kod: '</span> . ($f[<span class="ts">'error'</span>] ?? <span class="ts">'fayl yo‘q'</span>));
+}
+<span class="tk">if</span> ($f[<span class="ts">'size'</span>] &gt; <span class="tn">2</span> * <span class="tn">1024</span> * <span class="tn">1024</span>) {                 <span class="tc">// 1. hajm</span>
+    <span class="tk">exit</span>(<span class="ts">'Fayl 2 MB dan katta'</span>);
+}
+$ruxsat = [<span class="ts">'image/jpeg'</span> =&gt; <span class="ts">'jpg'</span>, <span class="ts">'image/png'</span> =&gt; <span class="ts">'png'</span>, <span class="ts">'image/webp'</span> =&gt; <span class="ts">'webp'</span>];
+$mime = (<span class="tk">new</span> <span class="tb">finfo</span>(FILEINFO_MIME_TYPE))-&gt;<span class="tb">file</span>($f[<span class="ts">'tmp_name'</span>]);   <span class="tc">// 2. haqiqiy tur — fayl ICHIDAN</span>
+<span class="tk">if</span> (!<span class="tb">isset</span>($ruxsat[$mime])) {
+    <span class="tk">exit</span>(<span class="ts">'Faqat JPG, PNG yoki WEBP'</span>);
+}
+$yangiNom = <span class="tb">bin2hex</span>(<span class="tb">random_bytes</span>(<span class="tn">16</span>)) . <span class="ts">'.'</span> . $ruxsat[$mime];   <span class="tc">// 3. nomni O‘ZIMIZ beramiz</span>
+$manzil   = <span class="ts">'/var/www/storage/uploads/'</span> . $yangiNom;          <span class="tc">// 4. veb-ildizdan tashqarida</span>
+<span class="tk">if</span> (!<span class="tb">move_uploaded_file</span>($f[<span class="ts">'tmp_name'</span>], $manzil)) {        <span class="tc">// 5. faqat shu funksiya bilan</span>
+    <span class="tk">exit</span>(<span class="ts">'Saqlab bo‘lmadi'</span>);
+}
+<span class="tk">echo</span> <span class="ts">'Yuklandi ✅'</span>;</pre>
+  <div class="callout tip"><span class="ct">Nega aynan move_uploaded_file()?</span><p>U ko‘chirishdan oldin faylning haqiqatan ham <b>HTTP POST orqali yuklangan</b>ligini tekshiradi (xuddi <code>is_uploaded_file()</code> kabi). Oddiy <code>rename()</code> yoki <code>copy()</code> esa hujumchi <code>tmp_name</code> o‘rniga boshqa tizim faylining yo‘lini «sirg‘antirsa» ham ishlayveradi.</p></div>
+  <div class="callout info"><span class="ct">Bir nechta fayl</span><p><code>&lt;input type="file" name="rasmlar[]" multiple&gt;</code> bo‘lsa, <code>$_FILES</code> «ag‘darilgan» tuzilishda keladi: <code>$_FILES['rasmlar']['name'][0]</code>, <code>$_FILES['rasmlar']['name'][1]</code>, <code>$_FILES['rasmlar']['tmp_name'][0]</code>… Shuning uchun <code>foreach ($_FILES['rasmlar']['tmp_name'] as $i =&gt; $tmp)</code> ko‘rinishidagi sikl yoziladi. Batafsil — 16-laboratoriya ishida.</p></div>
+
+  <div class="w-match" data-title="Xato kodi va vaziyat"><script type="application/json">
+  [["<code>error = 0</code>","Hammasi joyida, fayl tmp papkada kutmoqda"],["<code>error = 1</code>","Fayl upload_max_filesize dan katta"],["<code>error = 2</code>","Fayl formadagi MAX_FILE_SIZE dan katta"],["<code>error = 3</code>","Metroda internet uzildi — fayl yarim keldi"],["<code>error = 4</code>","Foydalanuvchi faylni tanlamay «Yuklash»ni bosdi"]]
+  </script></div>
+
+  <div class="w-web" data-title="2. Avatar yuklash formasi" data-height="300" data-desc="Profil uchun avatar yuklash formasini yozing: POST, enctype=multipart/form-data, action=yukla.php; fayl maydonidan OLDIN MAX_FILE_SIZE (2 MB = 2097152); name=avatar va faqat rasmlarni ko‘rsatadigan accept; fayl maydoniga bog‘langan label (for ↔ id).">
+  <script type="text/plain" class="html">
+<h3>Profil rasmi</h3>
+<form>
+  <input type="file">
+  <button>Yuklash</button>
+</form>
+<pre id="javob"></pre>
+  </script>
+  <script type="text/plain" class="css">
+form{display:grid;gap:10px;max-width:380px;padding:14px;border:2px dashed #93C5FD;border-radius:12px}
+button{padding:8px;border:0;border-radius:8px;background:#DB2777;color:#fff}
+#javob{background:#0F172A;color:#A7F3D0;padding:10px;border-radius:8px;white-space:pre-wrap}
+  </script>
+  <script type="text/plain" class="js">
+// ⚙ Server simulyatori — tegmang
+document.addEventListener('submit', function (e) {
+  e.preventDefault();
+  var f = e.target, s = '';
+  if ((f.getAttribute('enctype') || '').toLowerCase() !== 'multipart/form-data') {
+    document.getElementById('javob').textContent = '⚙ Simulyatsiya: enctype yo‘q → $_FILES = Array ( ) — bo‘sh!';
+    return;
+  }
+  new FormData(f).forEach(function (v, k) {
+    s += typeof v === 'string' ? '$_POST[' + k + '] = ' + v + '\n' : '$_FILES[' + k + '][name] = ' + v.name + ', [size] = ' + v.size + ', [error] = ' + (v.name ? 0 : 4) + '\n';
+  });
+  document.getElementById('javob').textContent = '⚙ Simulyatsiya: POST ' + (f.getAttribute('action') || '') + '\n' + s;
+});
+  </script>
+  <script type="application/json" class="talablar">[
+   {"sel":"form[method=post i]","nom":"method=\"post\""},
+   {"sel":"form[enctype='multipart/form-data']","nom":"enctype=\"multipart/form-data\""},
+   {"sel":"form[action='yukla.php']","nom":"action=\"yukla.php\""},
+   {"sel":"input[type=file][name=avatar]","nom":"Fayl maydoni name=\"avatar\""},
+   {"js":"var a=(document.querySelector('input[type=file]')||{}).accept||''; return /image\\//.test(a);","nom":"accept faqat rasmlarni ko‘rsatadi (image/…)"},
+   {"js":"var h=document.querySelector('input[type=hidden][name=MAX_FILE_SIZE]'), f=document.querySelector('input[type=file]'); return !!h && !!f && h.value==='2097152' && !!(h.compareDocumentPosition(f) & 4);","nom":"MAX_FILE_SIZE=2097152 fayl maydonidan oldin turibdi"},
+   {"js":"var f=document.querySelector('input[type=file]'); if(!f||!f.id) return false; var l=document.querySelector('label[for=\"'+f.id+'\"]'); return !!l && l.textContent.trim().length>0;","nom":"label for=… fayl maydonining id siga bog‘langan"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<h3>Profil rasmi</h3>
+<form method="post" action="yukla.php" enctype="multipart/form-data">
+  <input type="hidden" name="MAX_FILE_SIZE" value="2097152">
+  <label for="avatar">Rasm tanlang (JPG, PNG, WEBP, 2 MB gacha)</label>
+  <input type="file" id="avatar" name="avatar" accept="image/png,image/jpeg,image/webp">
+  <button type="submit">Yuklash</button>
+</form>
+<pre id="javob"></pre>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Xavfsizlik asoslari" data-sub="14.4-mavzu">
+  <h2>Xavfsizlik asoslari</h2>
+  <p class="lead-p">Veb-xavfsizlikning oltin qoidasi bitta jumla: <b>«Foydalanuvchidan kelgan hech narsaga ishonma»</b>. Forma maydonlari, URL parametrlari, cookie’lar, fayl nomlari, hatto <code>$_SERVER['HTTP_USER_AGENT']</code> — barchasini hujumchi o‘zi yozib yuborishi mumkin. Bu bo‘limda har bir PHP dasturchi bilishi shart bo‘lgan 6 ta asosiy himoya qoidasini ko‘ramiz; hujumlarning o‘zi (XSS, SQL injection, CSRF) 15-ma’ruzada batafsil tahlil qilinadi.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 190" role="img" aria-label="Kirishni filtrla, chiqishni ekranla">
+      <defs><marker id="m14-ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#B3B8DA"/></marker></defs>
+      <g font-family="DM Sans, sans-serif" font-size="14">
+        <text x="340" y="30" text-anchor="middle" fill="#8B91B8" font-size="13">«Filter input — escape output» (kirishni filtrla, chiqishni ekranla)</text>
+        <rect x="10" y="50" width="130" height="90" rx="14" fill="rgba(244,114,182,.15)" stroke="#F472B6" stroke-width="2"/>
+        <text x="75" y="88" text-anchor="middle" fill="#F472B6" font-weight="700">Kirish</text><text x="75" y="108" text-anchor="middle" fill="#8B91B8" font-size="12">$_POST, $_GET,</text><text x="75" y="124" text-anchor="middle" fill="#8B91B8" font-size="12">$_FILES, cookie</text>
+        <rect x="190" y="50" width="130" height="90" rx="14" fill="rgba(251,191,36,.12)" stroke="#FBBF24" stroke-width="2"/>
+        <text x="255" y="85" text-anchor="middle" fill="#D69E1A" font-weight="700">Tekshir</text><text x="255" y="105" text-anchor="middle" fill="#8B91B8" font-size="12">filter_var, preg_match</text><text x="255" y="122" text-anchor="middle" fill="#8B91B8" font-size="12">uzunlik, oraliq</text>
+        <rect x="370" y="50" width="130" height="90" rx="14" fill="rgba(96,165,250,.12)" stroke="#60A5FA" stroke-width="2"/>
+        <text x="435" y="85" text-anchor="middle" fill="#60A5FA" font-weight="700">Ishlov</text><text x="435" y="105" text-anchor="middle" fill="#8B91B8" font-size="12">PDO prepare()</text><text x="435" y="122" text-anchor="middle" fill="#8B91B8" font-size="12">password_hash()</text>
+        <rect x="550" y="50" width="120" height="90" rx="14" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-width="2"/>
+        <text x="610" y="85" text-anchor="middle" fill="#1FB386" font-weight="700">Chiqish</text><text x="610" y="105" text-anchor="middle" fill="#8B91B8" font-size="12">htmlspecialchars()</text><text x="610" y="122" text-anchor="middle" fill="#8B91B8" font-size="12">HTML’ga xavfsiz</text>
+        <path d="M140 95h45M320 95h45M500 95h45" stroke="#B3B8DA" stroke-width="2" marker-end="url(#m14-ar)"/>
+        <text x="340" y="175" text-anchor="middle" fill="#8B91B8" font-size="12">har bir chegarada (brauzer → PHP → baza → HTML) ma’lumot o‘sha joyning «tiliga» moslab ishlanadi</text>
+      </g>
+    </svg>
+    <figcaption><b>14.1-rasm.</b> Ma’lumotning server ichidagi xavfsiz yo‘li</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">14.5-jadval. PHP ilovaning 6 ta asosiy himoya qoidasi</div>
+  <table><thead><tr><th>#</th><th>Qoida</th><th>PHP’da qanday</th><th>Nimadan himoya qiladi</th></tr></thead><tbody>
+    <tr><td>1</td><td>Kirishni tekshir</td><td><code>filter_var()</code>, <code>filter_input()</code>, <code>preg_match()</code>, oq ro‘yxat (whitelist)</td><td>Noto‘g‘ri, zararli ma’lumot</td></tr>
+    <tr><td>2</td><td>Chiqishni ekranla</td><td><code>htmlspecialchars($s)</code> — HTML’ga chiqarishda doim</td><td>XSS (begona skript)</td></tr>
+    <tr><td>3</td><td>SQL’ni ma’lumotdan ajrat</td><td>PDO/mysqli <b>tayyorlangan so‘rovlari</b> (<code>prepare</code> + <code>execute</code>)</td><td>SQL injection</td></tr>
+    <tr><td>4</td><td>Parolni xeshla</td><td><code>password_hash()</code> / <code>password_verify()</code>; <b>md5/sha1 emas!</b></td><td>Baza o‘g‘irlanganda parollar ochilishi</td></tr>
+    <tr><td>5</td><td>Xatolarni yashir</td><td>Ishchi serverda <code>display_errors = Off</code>, <code>log_errors = On</code></td><td>Yo‘l, SQL, versiya sizib chiqishi</td></tr>
+    <tr><td>6</td><td>Fayllarni ajrat</td><td>Yuklanganlar veb-ildizdan tashqarida, nomi tasodifiy, turi finfo bilan</td><td>Serverga PHP «tiqishtirish»</td></tr>
+  </tbody></table></div>
+
+  <h3>Chiqishni ekranlash: htmlspecialchars()</h3>
+  <p>Talaba izoh maydoniga <code>&lt;script&gt;…</code> yozdi. Agar uni <code>echo $izoh;</code> bilan chiqarsangiz, brauzer bu matnni <b>kod</b> deb tushunadi va izohni ochgan har bir kishida ishga tushiradi. <code>htmlspecialchars()</code> beshta belgini «zararsiz» ko‘rinishga o‘tkazadi:</p>
+  <div class="table-wrap"><div class="cap">14.6-jadval. htmlspecialchars() almashtirishlari (PHP 8.1+ sukut bayroqlari: ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401)</div>
+  <table><thead><tr><th>Belgi</th><th>&amp;</th><th>&lt;</th><th>&gt;</th><th>"</th><th>'</th></tr></thead><tbody>
+    <tr><td>Natija</td><td><code>&amp;amp;</code></td><td><code>&amp;lt;</code></td><td><code>&amp;gt;</code></td><td><code>&amp;quot;</code></td><td><code>&amp;#039;</code></td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">PHP</span>$izoh = <span class="ts">'&lt;b&gt;Zo‘r&lt;/b&gt; &amp; "foydali"'</span>;
+<span class="tk">echo</span> <span class="tb">htmlspecialchars</span>($izoh);
+<span class="tc">// &amp;lt;b&amp;gt;Zo‘r&amp;lt;/b&amp;gt; &amp;amp; &amp;quot;foydali&amp;quot;   → ekranda matn sifatida ko‘rinadi</span>
+
+<span class="tc">// qisqa yordamchi — shablonlarda qulay</span>
+<span class="tk">function</span> <span class="tb">e</span>(<span class="tk">string</span> $s): <span class="tk">string</span> { <span class="tk">return</span> <span class="tb">htmlspecialchars</span>($s, ENT_QUOTES, <span class="ts">'UTF-8'</span>); }</pre>
+  <p>Brauzerda ham xuddi shu tamoyil: JavaScript’da foydalanuvchi matnini <code>innerHTML</code> ga emas, <code>textContent</code> ga yozing yoki avval ekranlang. Quyidagi topshiriqda xavfli izohlar devorini tuzatasiz.</p>
+
+  <div class="w-web" data-title="3. Izohlar devori: ekranlashni yozing" data-height="300" data-desc="JS bo‘limida: 1) function xavfsiz(s) — htmlspecialchars kabi &amp; &lt; &gt; &quot; ' belgilarini almashtiradi (&amp; — birinchi!); 2) «Qo‘shish» tugmasi izohni ro‘yxatga xavfsiz qo‘shsin (teg bo‘lib emas, matn bo‘lib ko‘rinsin); bo‘sh yoki faqat probelli izoh qo‘shilmasin. Sinash uchun &amp;lt;b&amp;gt;Salom&amp;lt;/b&amp;gt; deb yozib ko‘ring.">
+  <script type="text/plain" class="html">
+<h3>💬 Izohlar</h3>
+<input id="izoh" placeholder="Izohingiz…">
+<button id="qosh">Qo‘shish</button>
+<ul id="royxat"></ul>
+  </script>
+  <script type="text/plain" class="css">
+input{padding:8px;width:60%;border:1px solid #c7cbe0;border-radius:8px}
+button{padding:8px 12px;border:0;border-radius:8px;background:#2563EB;color:#fff}
+li{margin:6px 0;padding:6px 10px;background:#F0F1FB;border-radius:8px;list-style:none}
+  </script>
+  <script type="text/plain" class="js">
+function xavfsiz(s) {
+  // TODO: & → &amp;  < → &lt;  > → &gt;  " → &quot;  ' → &#039;
+  return s;
+}
+
+document.getElementById('qosh').addEventListener('click', function () {
+  var matn = document.getElementById('izoh').value;
+  // ⚠ ZAIF KOD: foydalanuvchi matni to‘g‘ridan-to‘g‘ri HTML bo‘lib ketmoqda
+  document.getElementById('royxat').innerHTML += '<li>' + matn + '</li>';
+});
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"return typeof window.xavfsiz==='function' && window.xavfsiz('<b>')==='&lt;b&gt;';","nom":"xavfsiz('<b>') → &lt;b&gt;"},
+   {"js":"return window.xavfsiz('a & b')==='a &amp; b' && window.xavfsiz('&lt;')==='&amp;lt;';","nom":"& to‘g‘ri va birinchi almashtiriladi"},
+   {"js":"return window.xavfsiz('\"salom\"')==='&quot;salom&quot;' && window.xavfsiz(\"it's\")==='it&#039;s';","nom":"Qo‘shtirnoq va apostrof ekranlanadi"},
+   {"js":"var i=document.querySelector('#izoh'); i.value='<b>salom</b>'; document.querySelector('#qosh').click(); var li=document.querySelector('#royxat li:last-child'); return !!li && !document.querySelector('#royxat b') && li.textContent.indexOf('<b>salom</b>')>=0;","nom":"Teg ishlamaydi — izoh matn sifatida ko‘rinadi"},
+   {"js":"var i=document.querySelector('#izoh'), n=document.querySelectorAll('#royxat li').length; i.value='   '; document.querySelector('#qosh').click(); return document.querySelectorAll('#royxat li').length===n;","nom":"Bo‘sh yoki faqat probelli izoh qo‘shilmaydi"},
+   {"js":"var i=document.querySelector('#izoh'); i.value='Zo‘r dars!'; document.querySelector('#qosh').click(); var li=document.querySelector('#royxat li:last-child'); return !!li && li.textContent.trim()==='Zo‘r dars!';","nom":"Oddiy izoh ro‘yxatga qo‘shiladi"}
+  ]</script></div>
+  <details class="qa"><summary>💡 Yechim (JS)</summary><pre class="code"><span class="tk">function</span> <span class="tb">xavfsiz</span>(s) {
+  <span class="tk">return</span> String(s)
+    .replace(<span class="ts">/&amp;/g</span>, <span class="ts">'&amp;amp;'</span>)      <span class="tc">// birinchi! aks holda &amp;lt; ham ikki marta ekranlanadi</span>
+    .replace(<span class="ts">/&lt;/g</span>, <span class="ts">'&amp;lt;'</span>)
+    .replace(<span class="ts">/&gt;/g</span>, <span class="ts">'&amp;gt;'</span>)
+    .replace(<span class="ts">/"/g</span>, <span class="ts">'&amp;quot;'</span>)
+    .replace(<span class="ts">/'/g</span>, <span class="ts">'&amp;#039;'</span>);
+}
+
+document.getElementById(<span class="ts">'qosh'</span>).addEventListener(<span class="ts">'click'</span>, <span class="tk">function</span> () {
+  <span class="tk">var</span> matn = document.getElementById(<span class="ts">'izoh'</span>).value.trim();
+  <span class="tk">if</span> (!matn) <span class="tk">return</span>;
+  document.getElementById(<span class="ts">'royxat'</span>).innerHTML += <span class="ts">'&lt;li&gt;'</span> + xavfsiz(matn) + <span class="ts">'&lt;/li&gt;'</span>;
+  <span class="tc">// muqobil: var li = document.createElement('li'); li.textContent = matn; royxat.appendChild(li);</span>
+});</pre></details>
+
+  <h3>Parollar: faqat password_hash()</h3>
+  <p>Dunyoda bir qancha mashhur xizmatlarning bazalari o‘g‘irlanib, millionlab parollar ochilib ketgan — sabab ko‘pincha parollar ochiq yoki «tezkor» xesh (md5, sha1) bilan saqlangani edi. Bunday xeshlarni zamonaviy videokarta soniyasiga milliardlab tekshira oladi. PHP’da to‘g‘ri yo‘l bitta:</p>
+  <pre class="code"><span class="code-cap">ro‘yxatdan o‘tish va kirish</span><span class="tc">// ro‘yxatdan o‘tishda</span>
+$xesh = <span class="tb">password_hash</span>($_POST[<span class="ts">'parol'</span>], PASSWORD_DEFAULT);
+<span class="tc">// → "$2y$..." (bcrypt, 60 belgi; ichida tasodifiy «tuz» — salt — va murakkablik darajasi bor)</span>
+<span class="tc">// bazada ustun: VARCHAR(255) — kelajakda algoritm o‘zgarsa ham sig‘sin</span>
+
+<span class="tc">// kirishda</span>
+<span class="tk">if</span> (<span class="tb">password_verify</span>($_POST[<span class="ts">'parol'</span>], $user[<span class="ts">'parol_xesh'</span>])) {
+    <span class="tc">// parol to‘g‘ri</span>
+    <span class="tk">if</span> (<span class="tb">password_needs_rehash</span>($user[<span class="ts">'parol_xesh'</span>], PASSWORD_DEFAULT)) { <span class="tc">/* yangi xeshni yozib qo‘yish */</span> }
+}</pre>
+  <div class="callout info"><span class="ct">Nega bir xil parolning xeshi har safar boshqacha?</span><p><code>password_hash("12345", PASSWORD_DEFAULT)</code> ni ikki marta chaqirsangiz, ikki xil natija olasiz — har safar yangi tasodifiy tuz qo‘shiladi va u xeshning ichida saqlanadi. Shuning uchun xeshlarni <code>==</code> bilan solishtirib bo‘lmaydi, faqat <code>password_verify()</code> bilan.</p></div>
+
+  <h3>SQL: tayyorlangan so‘rovlar</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">✕ Xavfli</h4><pre class="code">$sql = <span class="ts">"SELECT * FROM talaba
+        WHERE login = '$login'"</span>;
+$db-&gt;<span class="tb">query</span>($sql);</pre><p style="margin:0">Login o‘rniga <code>' OR '1'='1</code> yozilsa, so‘rov mazmuni o‘zgaradi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Xavfsiz</h4><pre class="code">$st = $db-&gt;<span class="tb">prepare</span>(<span class="ts">'SELECT * FROM talaba
+        WHERE login = ?'</span>);
+$st-&gt;<span class="tb">execute</span>([$login]);</pre><p style="margin:0">Ma’lumot SQL matniga emas, alohida «qopda» boradi (13-ma’ruzada ko‘rgansiz).</p></div>
+  </div>
+
+  <h3>Xato xabarlari va sozlamalar</h3>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>php.ini (ishchi server)</span></div><pre>display_errors = Off        ; foydalanuvchi xato matnini ko‘rmaydi
+log_errors     = On         ; xatolar jurnalga yoziladi
+error_log      = /var/log/php/xato.log
+expose_php     = Off        ; "X-Powered-By: PHP/8.x" sarlavhasini yashirish
+session.cookie_httponly = 1
+session.cookie_secure   = 1
+session.use_strict_mode = 1</pre></div>
+  <p>Ishlab chiqish (dev) kompyuteringizda esa aksincha: <code>display_errors = On</code> va <code>error_reporting = E_ALL</code> — xatoni darhol ko‘rish uchun. «Access denied for user 'root'@'localhost'» kabi xabar ishchi saytda chiqsa, hujumchiga foydalanuvchi nomi va server tuzilishi haqida bepul ma’lumot berasiz.</p>
+
+  <div class="w-quiz" data-title="Qaysi qoida himoya qiladi?"><script type="application/json">
+  [{"q":"Izohdagi <code>&lt;script&gt;</code> boshqa foydalanuvchilarda ishga tushmasligi uchun nima qilinadi?","o":["Chiqarishda <code>htmlspecialchars()</code>","Parolni <code>password_hash()</code> qilish","<code>display_errors = Off</code>","<code>session_regenerate_id()</code>"],"a":0,"e":"Bu chiqishni ekranlash — XSS’ga qarshi asosiy chora."},
+   {"q":"Parollarni saqlashning to‘g‘ri usuli qaysi?","o":["<code>password_hash($p, PASSWORD_DEFAULT)</code>","<code>md5($p)</code>","<code>sha1($p . 'tuz')</code>","<code>base64_encode($p)</code>"],"a":0,"e":"md5/sha1 juda tez, base64 esa umuman xesh emas — oson qaytariladi."},
+   {"q":"Yuklangan rasm uchun eng xavfsiz joy qaysi?","o":["Veb-ildizdan tashqaridagi papka, tasodifiy nom bilan","<code>public_html/uploads/</code> asl nomi bilan","Sessiya ichida","Brauzer cookie’sida"],"a":0,"e":"Ildizdan tashqaridagi fayl URL orqali to‘g‘ridan-to‘g‘ri ishga tushirilmaydi; nomni ham hujumchi tanlay olmaydi."},
+   {"q":"Ishchi serverda foydalanuvchi PHP xato matnini ko‘rmasligi uchun qaysi sozlama?","o":["<code>display_errors = Off</code>","<code>log_errors = Off</code>","<code>error_reporting = E_ALL</code>","<code>file_uploads = Off</code>"],"a":0,"e":"Xatolar yashiriladi, log_errors = On bo‘lsa esa jurnalga yoziladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>session_start()</code> HTML yoki <code>echo</code> dan keyin</td><td>«Cannot send session cookie — headers already sent»</td><td>Faylning eng boshida; <code>&lt;?php</code> dan oldin hatto bo‘sh joy ham bo‘lmasin</td></tr>
+    <tr><td><code>header('Location: …');</code> dan keyin <code>exit</code> yo‘q</td><td>Yo‘naltirishdan keyingi kod baribir bajariladi (masalan, maxfiy sahifa mazmuni chiqib ketadi)</td><td><code>header(…); exit;</code></td></tr>
+    <tr><td>Formada <code>enctype</code> unutilgan</td><td><code>$_FILES</code> bo‘sh, faqat fayl nomi keladi</td><td><code>enctype="multipart/form-data"</code> + <code>method="post"</code></td></tr>
+    <tr><td><code>$_FILES['f']['type']</code> ga ishonish</td><td><code>shell.php</code> ni <code>image/png</code> deb yuborish mumkin</td><td><code>finfo</code> bilan fayl ichidan aniqlash, oq ro‘yxat</td></tr>
+    <tr><td><code>move_uploaded_file($tmp, 'uploads/' . $_FILES['f']['name'])</code></td><td>Nom bilan <code>../</code> yoki <code>.php</code> kirib keladi</td><td><code>bin2hex(random_bytes(16))</code> + ruxsat etilgan kengaytma</td></tr>
+    <tr><td><code>echo $_GET['q'];</code></td><td>XSS</td><td><code>echo htmlspecialchars($_GET['q'] ?? '');</code></td></tr>
+    <tr><td><code>if (empty($_POST['soni']))</code> — 0 kiritilganda</td><td>«0» bo‘sh deb hisoblanadi</td><td><code>filter_input(…, FILTER_VALIDATE_INT)</code> va <code>=== false</code></td></tr>
+    <tr><td>Faqat <code>session_destroy()</code> bilan chiqish</td><td>Joriy so‘rovda <code>$_SESSION</code> hali to‘la, cookie brauzerda qoladi</td><td><code>$_SESSION = []</code> + cookie’ni o‘chirish + <code>session_destroy()</code></td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>HTTP xotirasiz → sessiya: ma’lumot <b>serverda</b>, brauzerda faqat <code>PHPSESSID</code>.</li>
+    <li><code>session_start()</code> — har qanday chiqishdan oldin; kirishda <code>session_regenerate_id(true)</code>.</li>
+    <li>GET — ko‘rsatish (URL’da), POST — o‘zgartirish (tanada). Maydon <code>name</code>siz yuborilmaydi.</li>
+    <li>Forma: usulni tekshir → <code>trim</code> + <code>??</code> → validatsiya → xato bo‘lsa yopishqoq forma → aks holda PRG.</li>
+    <li>Fayl: <code>enctype</code>, <code>error</code> kodi, finfo, tasodifiy nom, <code>move_uploaded_file</code>, ildizdan tashqarida.</li>
+    <li>Xavfsizlik: tekshir · ekranla · prepare · password_hash · display_errors Off · fayllarni ajrat.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">🎓</span><b>HEMIS</b>Kirgach har sahifada tanishingiz — sessiya; uzoq jim tursangiz «qayta kiring» deydi — sessiya muddati tugadi.</div>
+    <div><span class="e">🛒</span><b>Uzum Market</b>Mehmon foydalanuvchining savati ham sessiyada (yoki cookie’da) saqlanadi; buyurtma esa POST + PRG bilan rasmiylashtiriladi.</div>
+    <div><span class="e">🏛</span><b>my.gov.uz</b>Hujjat skanini yuklash — <code>multipart/form-data</code>, hajm va format tekshiruvi (odatda PDF/JPG, cheklangan hajmda).</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"<code>accept=\"image/*\"</code> atributi serverni zararli fayllardan to‘liq himoya qiladi.","a":false,"e":"U faqat fayl tanlash oynasini filtrlaydi. Server baribir tekshirishi shart."},
+   {"s":"Butun so‘rov <code>post_max_size</code> dan oshsa, <code>$_POST</code> va <code>$_FILES</code> bo‘sh bo‘lib qoladi.","a":true,"e":"Shuning uchun juda katta fayl yuborilganda forma «hech narsa kelmagan»dek ko‘rinadi."},
+   {"s":"<code>password_hash()</code> bir xil parol uchun har safar bir xil natija beradi.","a":false,"e":"Har safar yangi tasodifiy tuz ishlatiladi — natija har xil. Tekshirish faqat password_verify() bilan."},
+   {"s":"PRG naqshida POST’dan keyin <code>header('Location: …')</code> bilan GET sahifaga yo‘naltiriladi.","a":true,"e":"F5 bosilganda faqat oxirgi GET so‘rov takrorlanadi, forma qayta yuborilmaydi."},
+   {"s":"Brauzerdagi <code>required</code> bo‘lsa, serverda bo‘sh maydonni tekshirish shart emas.","a":false,"e":"Brauzer tekshiruvini chetlab o‘tish oson (DevTools, curl). Server tekshiruvi majburiy."}]
+  </script></div>
+  <div class="w-match" data-title="Funksiya va vazifasi"><script type="application/json">
+  [["<code>session_start()</code>","Sessiyani boshlaydi yoki davom ettiradi"],["<code>session_regenerate_id(true)</code>","Sessiya ID’sini yangilab, eskisini o‘chiradi"],["<code>move_uploaded_file()</code>","Yuklangan faylni tmp’dan doimiy joyga ko‘chiradi"],["<code>htmlspecialchars()</code>","Matnni HTML’ga xavfsiz chiqarish uchun ekranlaydi"],["<code>password_verify()</code>","Parolni saqlangan xesh bilan solishtiradi"],["<code>filter_var($e, FILTER_VALIDATE_EMAIL)</code>","Email formatini tekshiradi"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="14-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"PHP sessiyasining ma’lumotlari (<code>$_SESSION</code>) qayerda saqlanadi?","o":["Serverda (sukut bo‘yicha fayllarda)","Brauzer cookie’sida","URL manzilida","localStorage’da"],"a":0,"e":"Brauzerda faqat sessiya identifikatori bo‘ladi."},
+   {"q":"PHP sessiya cookie’sining sukut bo‘yicha nomi qanday?","o":["PHPSESSID","SESSION_ID","PHP_COOKIE","SID_TOKEN"],"a":0,"e":"Uni session_name() yoki session.name sozlamasi bilan o‘zgartirish mumkin."},
+   {"q":"<code>session.gc_maxlifetime</code> ning sukut qiymati?","o":["1440 soniya (24 daqiqa)","3600 soniya","0 — cheksiz","86400 soniya"],"a":0,"e":"Faollik bo‘lmasa, shu vaqtdan keyin sessiya fayli GC tomonidan o‘chirilishi mumkin."},
+   {"q":"Parol formasi uchun qaysi usul to‘g‘ri?","o":["POST (HTTPS orqali)","GET","Ikkalasi bir xil xavfsiz","Farqi yo‘q, faqat action muhim"],"a":0,"e":"GET’da parol URL, tarix va jurnallarda qoladi."},
+   {"q":"Fayl yuklash formasida qaysi atribut majburiy?","o":["<code>enctype=\"multipart/form-data\"</code>","<code>accept=\"*/*\"</code>","<code>novalidate</code>","<code>autocomplete=\"off\"</code>"],"a":0,"e":"Busiz brauzer faylning o‘zini yubormaydi."},
+   {"q":"<code>$_FILES['rasm']['error']</code> 4 ga teng. Bu nimani bildiradi?","o":["Fayl tanlanmagan","Fayl juda katta","Fayl qisman yuklangan","Diskka yozib bo‘lmadi"],"a":0,"e":"UPLOAD_ERR_NO_FILE."},
+   {"q":"<code>$_FILES</code> dagi qaysi qiymatlarga ishonish mumkin emas?","o":["<code>type</code> va <code>name</code>","<code>tmp_name</code>","<code>error</code>","<code>size</code>"],"a":0,"e":"type va name ni brauzer (ya’ni foydalanuvchi) beradi."},
+   {"q":"<code>htmlspecialchars(\"a&lt;b\")</code> natijasi?","o":["<code>a&amp;lt;b</code>","<code>a&lt;b</code>","<code>a%3Cb</code>","<code>a\\&lt;b</code>"],"a":0,"e":"&lt; belgisi &amp;lt; ga aylanadi va brauzerda oddiy «&lt;» bo‘lib ko‘rinadi."},
+   {"q":"PRG naqshi nimaga xizmat qiladi?","o":["F5 bosilganda forma qayta yuborilmasligiga","Parolni shifrlashga","Faylni siqishga","Sessiyani uzaytirishga"],"a":0,"e":"Post → Redirect → Get: oxirgi so‘rov GET bo‘ladi."},
+   {"q":"SQL injection’ga qarshi asosiy chora qaysi?","o":["Tayyorlangan so‘rovlar (prepare + execute)","htmlspecialchars()","session_start()","display_errors = On"],"a":0,"e":"Ma’lumot SQL matnidan alohida yuboriladi va kod sifatida talqin qilinmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Nima uchun HTTP «holatsiz» deyiladi va sessiya bu muammoni qanday hal qiladi?</summary><p>Har bir so‘rov avvalgilaridan mustaqil qayta ishlanadi. Sessiya foydalanuvchiga tasodifiy ID beradi (cookie), ma’lumotni serverda shu ID bo‘yicha saqlaydi; brauzer har so‘rovda ID’ni qaytaradi.</p></details>
+    <details class="qa"><summary>Cookie va sessiyaning 3 ta farqini ayting.</summary><p>Saqlash joyi (brauzer / server), foydalanuvchi o‘zgartira olishi (ha / yo‘q), hajm va muddat (cookie ~4 KB va expires; sessiya — server resursi va gc_maxlifetime).</p></details>
+    <details class="qa"><summary>Nega <code>session_start()</code> har qanday chiqishdan oldin chaqiriladi?</summary><p>U HTTP sarlavhasi (Set-Cookie) yuboradi, sarlavhalar esa javob tanasidan oldin ketishi kerak. Chiqish boshlangach sarlavha yuborib bo‘lmaydi.</p></details>
+    <details class="qa"><summary>To‘g‘ri «chiqish» (logout) qanday 3 qadamdan iborat?</summary><p><code>$_SESSION = []</code>; sessiya cookie’sini o‘tgan vaqt bilan <code>setcookie()</code> orqali o‘chirish; <code>session_destroy()</code>.</p></details>
+    <details class="qa"><summary>Sessiya fiksatsiyasi nima va undan qanday himoyalanamiz?</summary><p>Hujumchi qurbonga oldindan o‘zi bilgan sessiya ID’sini «tiqishtiradi»; qurbon kirgach, shu ID bilan uning nomidan ishlaydi. Himoya: kirishdan keyin <code>session_regenerate_id(true)</code> va <code>session.use_strict_mode = 1</code>.</p></details>
+    <details class="qa"><summary>GET va POST qachon ishlatiladi?</summary><p>GET — ma’lumotni o‘qish/ko‘rsatish (qidiruv, filtr, sahifalash), natijani ulashsa bo‘ladi. POST — holatni o‘zgartiruvchi amallar (kirish, ariza, to‘lov, fayl yuklash).</p></details>
+    <details class="qa"><summary>Yopishqoq (sticky) forma nima va u qanday yoziladi?</summary><p>Xato bo‘lganda forma kiritilgan qiymatlar bilan qayta ko‘rsatiladi: <code>value="&lt;?= htmlspecialchars($ism) ?&gt;"</code>. Foydalanuvchi hammasini qaytadan yozmaydi.</p></details>
+    <details class="qa"><summary><code>$_FILES['x']</code> qanday kalitlardan iborat?</summary><p><code>name</code>, <code>full_path</code> (PHP 8.1+), <code>type</code>, <code>tmp_name</code>, <code>error</code>, <code>size</code>.</p></details>
+    <details class="qa"><summary>Yuklangan faylni xavfsiz saqlashning 5 qoidasini sanang.</summary><p>error === 0 va hajmni tekshirish; finfo bilan haqiqiy MIME + oq ro‘yxat; nomni tasodifiy yaratish; veb-ildizdan tashqarida saqlash; faqat <code>move_uploaded_file()</code> bilan ko‘chirish.</p></details>
+    <details class="qa"><summary>Nega parollarni md5 bilan saqlash xavfli va «filter input, escape output» nimani anglatadi?</summary><p>md5 juda tez va tuzsiz — o‘g‘irlangan xeshlar lug‘at va GPU yordamida tez «sindiriladi»; <code>password_hash()</code> sekin algoritm va tasodifiy tuz ishlatadi. Tamoyil: kelayotgan ma’lumot qabul qilinishidan oldin tekshiriladi, chiqayotgani esa borayotgan joyining «tiliga» moslab ekranlanadi (HTML — htmlspecialchars, SQL — tayyorlangan so‘rov).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Veb-ilovalarda keng tarqalgan xavfsizlik zaifliklari (OWASP Top 10) ni o‘rganish.»</b> (6 soat).</p>
+  <p>OWASP (Open Worldwide Application Security Project) — veb-xavfsizlik bo‘yicha ochiq hamjamiyat; uning «Top 10» ro‘yxati eng xavfli zaiflik toifalarini sanaydi. Quyidagi variantlar 2021-yil nashri toifalari asosida berilgan (yangiroq nashr chiqqan bo‘lsa, owasp.org saytida solishtirib, farqini hisobotda qayd eting).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi toifani OWASP rasmiy saytidan o‘qing: ta’rifi, sabablari, oldini olish choralari (1 sahifa konspekt).</li>
+    <li>Shu zaiflikka ega <b>kichik PHP kod</b> namunasini yozing va uni tuzatilgan varianti bilan yonma-yon keltiring (izohlar bilan).</li>
+    <li>O‘zbekistondagi tanish xizmat turi (universitet portali, onlayn do‘kon, davlat xizmati) misolida bu zaiflik qanday zarar keltirishi mumkinligini hayotiy ssenariy sifatida tasvirlang. <b>Real saytlarni sinamang</b> — bu qonunga zid; faqat o‘z mahalliy serveringizda.</li>
+    <li>10 bandli tekshiruv ro‘yxati (checklist) tuzing: dasturchi o‘z loyihasida bu zaiflik yo‘qligini qanday tekshiradi.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["A01 Broken Access Control: talaba URL’dagi ?id= ni o‘zgartirib boshqa talabaning baholarini ko‘radi. Zaif va tuzatilgan profil.php ni yozing (sessiyadagi user_id bilan tekshiruv).",
+   "A02 Cryptographic Failures: parollar md5 bilan saqlangan bazani password_hash() ga o‘tkazish rejasi va kodini (kirish paytida qayta xeshlash) yozing.",
+   "A03 Injection: kutubxona sayti kitob qidiruvida SQL injection. Zaif so‘rovni va PDO prepare() bilan tuzatilganini yozing, 3 ta hujum satrini tahlil qiling.",
+   "A04 Insecure Design: SMS-kod bilan parol tiklash funksiyasi urinishlar soni cheklanmagan holda loyihalangan. Xavfni hisoblang (4 xonali kod) va to‘g‘ri dizaynni taklif qiling.",
+   "A05 Security Misconfiguration: ishchi serverda display_errors = On, papka ro‘yxati ochiq, phpinfo.php qolib ketgan. Xavfsiz php.ini va .htaccess sozlamalarini yozing.",
+   "A06 Vulnerable and Outdated Components: Composer loyihasidagi eskirgan kutubxonalarni aniqlash (composer outdated, composer audit) bo‘yicha yo‘riqnoma tuzing.",
+   "A07 Identification and Authentication Failures: kirish sahifasini sessiya fiksatsiyasi va parol tanlash (brute force) dan himoyalang: regenerate_id, urinishlar hisoblagichi, vaqtinchalik bloklash.",
+   "A08 Software and Data Integrity Failures: unserialize() ni foydalanuvchi cookie’si bilan ishlatish xavfi. Uni json_decode() ga almashtirilgan variantini yozing.",
+   "A09 Security Logging and Monitoring Failures: muvaffaqiyatsiz kirishlarni jurnalga yozuvchi (vaqt, IP, login) PHP funksiyasini va jurnal formatini ishlab chiqing.",
+   "A10 Server-Side Request Forgery: «URL bo‘yicha rasm yuklash» funksiyasida SSRF xavfi. Ichki manzillarni (127.0.0.1, 10.x, 192.168.x) bloklovchi tekshiruv yozing.",
+   "Fayl yuklash zaifliklari (A04/A05 bilan bog‘liq): shell.php.jpg, ikki kengaytma va MIME soxtalashtirish. Ushbu darsdagi yukla.php ni kengaytirib himoyalang.",
+   "Sessiya xavfsizligi: HttpOnly, Secure, SameSite, use_strict_mode sozlamalarining har biri qaysi hujumga qarshi ekanini jadvalda tushuntiring va namunaviy session_set_cookie_params() kodini yozing."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Zaiflik toifasi to‘g‘ri va aniq tushuntirilgan, manba ko‘rsatilgan</td><td>1</td></tr>
+    <tr><td>Zaif va tuzatilgan PHP kod juftligi to‘g‘ri va izohlangan</td><td>2</td></tr>
+    <tr><td>Hayotiy ssenariy va zarar tahlili mantiqli</td><td>1</td></tr>
+    <tr><td>Tekshiruv ro‘yxati (10 band) amaliy va to‘liq</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Sessiya</b>HTTP xotirasiz; ma’lumot serverda, brauzerda faqat PHPSESSID cookie.</div>
+    <div><b>session_start()</b>Har qanday chiqishdan oldin; kirishda regenerate_id(true), chiqishda 3 qadam.</div>
+    <div><b>GET / POST</b>GET — URL’da, ko‘rsatish uchun; POST — tanada, o‘zgartirish uchun. name’siz maydon ketmaydi.</div>
+    <div><b>Forma oqimi</b>Usul → trim/?? → validatsiya → yopishqoq forma yoki PRG (303 redirect).</div>
+    <div><b>Fayl yuklash</b>enctype + $_FILES + error kodi + finfo + tasodifiy nom + move_uploaded_file.</div>
+    <div><b>Ishonma</b>name, type, cookie, URL — hammasi foydalanuvchi qo‘lida. Brauzer tekshiruvi — faqat qulaylik.</div>
+    <div><b>Ekranla</b>HTML’ga chiqarishda htmlspecialchars; SQL’da prepare + execute.</div>
+    <div><b>Parol va xatolar</b>password_hash/verify; ishchi serverda display_errors = Off.</div>
+  </div>
+</section>

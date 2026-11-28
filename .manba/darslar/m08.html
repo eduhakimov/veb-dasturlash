@@ -1,0 +1,594 @@
+<!--meta
+{
+  "lead": "Uzum’dagi minglab mahsulotlar, Telegram’dagi xabarlar tarixi, universitet tizimidagi talabalar ro‘yxati — veb-ilovadagi deyarli har bir ma’lumot <b>massiv</b>, <b>obyekt</b> yoki <b>satr</b> ko‘rinishida yashaydi. Bu darsda ularni yaratish, saralash, filtrlash va qayta shakllantirishni, matnni bo‘lib-ulashni hamda <b>muntazam ifodalar</b> yordamida telefon raqami, email yoki avtomobil raqamini bir qatorda tekshirishni o‘rganasiz.",
+  "goals": [
+    "massiv yaratib, push, pop, slice, splice, sort, includes kabi metodlar bilan boshqara olasiz",
+    "map, filter, reduce, find metodlari bilan ma’lumotni qayta ishlab, natijadan HTML yasay olasiz",
+    "obyekt yaratib, xossalarga nuqta va kvadrat qavs orqali murojaat qila olasiz; obyektlar massivini qayta ishlay olasiz",
+    "JSON.stringify va JSON.parse bilan ma’lumotni satrga aylantirib, qayta tiklay olasiz",
+    "satr metodlari (split, join, trim, replace, slice, includes, padStart) bilan matnni qayta ishlay olasiz",
+    "muntazam ifoda tuzib, test, match va replace metodlari bilan matnni tekshira va o‘zgartira olasiz"
+  ],
+  "z": "Ma’lumot — veb-ilovaning yoqilg‘isi",
+  "pyto": "Bu darsning sehrli formulasi: <b>ma’lumot → filter → map → join → innerHTML</b>. Uzum, OLX, Telegram — hammasi ekranga ro‘yxat chiqarishda aynan shu konveyerdan foydalanadi. Konveyer studiyasida har bir bosqichni yoqib-o‘chirib ko‘ring."
+}
+-->
+<div class="hook"><b class="q">Uzum 10 000 ta mahsulot ichidan «300 000 so‘mgacha, reytingi 4.5 dan yuqori quloqchin»ni qanday bir zumda topadi?</b><p>Filtr tugmasini bosganingizda brauzer serverdan yangi sahifa so‘ramasligi ham mumkin: mahsulotlar allaqachon JavaScript <b>massivida</b> turgan bo‘lsa, ular uch qatorlik kod bilan filtrlanadi, saralanadi va qayta chiziladi. Har bir mahsulot esa — nomi, narxi, reytingi bor <b>obyekt</b>. Qidiruv maydoniga yozgan matningiz <b>satr</b> metodlari bilan tozalanadi, telefon raqamingiz esa <b>muntazam ifoda</b> bilan tekshiriladi. Bugun shu to‘rt vositani egallaymiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Atamani eslab ko‘ring, keyin kartani bosing.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Massiv (array)","d":"Tartiblangan qiymatlar ro‘yxati: <code>[\"olma\", \"nok\", 42]</code>. Elementlar 0 dan boshlab raqamlanadi (indeks)."},
+   {"t":"Indeks","d":"Elementning massivdagi o‘rni. Birinchi element — <code>a[0]</code>, oxirgisi — <code>a[a.length - 1]</code> yoki <code>a.at(-1)</code>."},
+   {"t":"Obyekt (object)","d":"«Kalit: qiymat» juftliklari to‘plami: <code>{ism: \"Aziz\", kurs: 3}</code>. Real narsaning ma’lumotli modeli."},
+   {"t":"Xossa (property)","d":"Obyektdagi bitta kalit-qiymat juftligi. Murojaat: <code>talaba.ism</code> yoki <code>talaba[\"ism\"]</code>."},
+   {"t":"Metod","d":"Obyektga tegishli funksiya: <code>massiv.push(5)</code>, <code>satr.toUpperCase()</code>."},
+   {"t":"map / filter / reduce","d":"Massivni qayta ishlovchi uch asosiy metod: har elementni o‘zgartirish, shart bo‘yicha saralab olish, bitta qiymatga yig‘ish."},
+   {"t":"JSON","d":"JavaScript Object Notation — ma’lumot almashish uchun matn formati. <code>JSON.stringify()</code> obyektni satrga, <code>JSON.parse()</code> satrni obyektga aylantiradi."},
+   {"t":"Destrukturizatsiya","d":"Obyekt yoki massivdan qiymatlarni o‘zgaruvchilarga «yechib olish»: <code>const {ism, kurs} = talaba;</code>"},
+   {"t":"Muntazam ifoda (regular expression, RegExp)","d":"Matndagi naqsh (pattern) tavsifi: <code>/\\d{2}/</code> — ketma-ket ikki raqam. Qidirish, tekshirish va almashtirish uchun."},
+   {"t":"Bayroq (flag)","d":"Muntazam ifoda rejimi: <code>g</code> — hammasini topish, <code>i</code> — katta-kichik harfni farqlamaslik, <code>m</code> — ko‘p qatorli, <code>u</code> — Unicode."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Massivlar va obyektlar" data-sub="8.1-mavzu">
+  <h2>Massivlar, obyektlar</h2>
+  <p class="lead-p">Agar o‘zgaruvchi — bitta quti bo‘lsa, massiv — raqamlangan qutilar <b>tokchasi</b>, obyekt esa yorliqli tortmalari bor <b>shkaf</b>. Massivda tartib muhim (1-o‘rin, 2-o‘rin…), obyektda — nom (ism, narx, reyting).</p>
+
+  <h3>Massiv yaratish va elementlarga murojaat</h3>
+  <pre class="code"><span class="code-cap">massiv asoslari</span><span class="tk">const</span> shaharlar = [<span class="ts">"Andijon"</span>, <span class="ts">"Toshkent"</span>, <span class="ts">"Samarqand"</span>];
+shaharlar[<span class="tn">0</span>];            <span class="tc">// "Andijon" — indeks 0 dan</span>
+shaharlar.length;         <span class="tc">// 3</span>
+shaharlar.at(-<span class="tn">1</span>);        <span class="tc">// "Samarqand" — oxiridan</span>
+shaharlar[<span class="tn">1</span>] = <span class="ts">"Namangan"</span>; <span class="tc">// const bo‘lsa ham ichini o‘zgartirish mumkin</span>
+shaharlar.push(<span class="ts">"Buxoro"</span>);  <span class="tc">// oxiriga qo‘shish → length 4</span></pre>
+  <div class="callout info"><span class="ct">const va massiv</span><p><code>const</code> o‘zgaruvchini boshqa massivga <b>qayta bog‘lashni</b> taqiqlaydi (<code>shaharlar = []</code> — xato), lekin massiv <b>ichini</b> o‘zgartirishni emas. Bu obyektlarga ham tegishli.</p></div>
+
+  <div class="table-wrap"><div class="cap">8.1-jadval. Massivning eng ko‘p ishlatiladigan metodlari</div>
+  <table><thead><tr><th>Metod</th><th>Nima qiladi</th><th>Misol (<code>a = [3, 1, 2]</code>)</th><th>Asl massiv o‘zgaradimi?</th></tr></thead><tbody>
+    <tr><td><code>push / pop</code></td><td>oxiriga qo‘shish / oxirgisini olish</td><td><code>a.push(9)</code> → [3,1,2,9]</td><td>✓ ha</td></tr>
+    <tr><td><code>unshift / shift</code></td><td>boshiga qo‘shish / birinchisini olish</td><td><code>a.shift()</code> → 3, a = [1,2]</td><td>✓ ha</td></tr>
+    <tr><td><code>splice(i, n, …)</code></td><td>i-o‘rindan n ta o‘chirish (va qo‘shish)</td><td><code>a.splice(1, 1)</code> → a = [3,2]</td><td>✓ ha</td></tr>
+    <tr><td><code>sort / reverse</code></td><td>saralash / teskari aylantirish</td><td><code>a.sort((x, y) =&gt; x - y)</code> → [1,2,3]</td><td>✓ ha</td></tr>
+    <tr><td><code>slice(i, j)</code></td><td>i dan j gacha (j kirmaydi) nusxa</td><td><code>a.slice(0, 2)</code> → [3,1]</td><td>✕ yo‘q</td></tr>
+    <tr><td><code>includes / indexOf</code></td><td>bormi? / qayerda?</td><td><code>a.includes(2)</code> → true, <code>a.indexOf(7)</code> → -1</td><td>✕ yo‘q</td></tr>
+    <tr><td><code>concat / ...spread</code></td><td>massivlarni birlashtirish</td><td><code>[...a, 4, 5]</code> → [3,1,2,4,5]</td><td>✕ yo‘q</td></tr>
+    <tr><td><code>join(sep)</code></td><td>satrga yig‘ish</td><td><code>a.join(" - ")</code> → "3 - 1 - 2"</td><td>✕ yo‘q</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">sort() tuzog‘i</span><p>Argumentsiz <code>sort()</code> elementlarni <b>satr sifatida</b> saralaydi: <code>[10, 9, 1, 100].sort()</code> → <code>[1, 10, 100, 9]</code>. Sonlar uchun doim taqqoslash funksiyasini bering: <code>sort((a, b) =&gt; a - b)</code> — o‘sish, <code>(a, b) =&gt; b - a</code> — kamayish.</p></div>
+
+  <h3>Obyektlar</h3>
+  <pre class="code"><span class="code-cap">obyekt — kalit: qiymat</span><span class="tk">const</span> talaba = {
+  ism: <span class="ts">"Aziza"</span>,
+  kurs: <span class="tn">3</span>,
+  guruh: <span class="ts">"KI-21"</span>,
+  baholar: [<span class="tn">5</span>, <span class="tn">4</span>, <span class="tn">5</span>],            <span class="tc">// ichida massiv</span>
+  manzil: { shahar: <span class="ts">"Andijon"</span> },     <span class="tc">// ichida obyekt</span>
+  salom() { <span class="tk">return</span> <span class="ts">`Salom, men ${this.ism}`</span>; }   <span class="tc">// metod</span>
+};
+talaba.ism;                 <span class="tc">// "Aziza" — nuqta orqali</span>
+talaba[<span class="ts">"guruh"</span>];            <span class="tc">// "KI-21" — kvadrat qavs (kalit o‘zgaruvchida bo‘lsa ham ishlaydi)</span>
+talaba.manzil.shahar;       <span class="tc">// "Andijon"</span>
+talaba.telefon = <span class="ts">"+998 90 123-45-67"</span>;   <span class="tc">// yangi xossa qo‘shish</span>
+<span class="tk">delete</span> talaba.kurs;          <span class="tc">// xossani o‘chirish</span>
+Object.keys(talaba);        <span class="tc">// ["ism", "guruh", "baholar", …]</span>
+<span class="tk">const</span> { ism, guruh } = talaba;   <span class="tc">// destrukturizatsiya</span></pre>
+  <p>Mavjud bo‘lmagan xossaga murojaat xato emas, <code>undefined</code> beradi. Lekin <code>undefined</code> ning ichiga kirishga urinish — xato: <code>talaba.pasport.seriya</code> → TypeError. Xavfsiz murojaat uchun <b>optional chaining</b> bor: <code>talaba.pasport?.seriya</code> → <code>undefined</code>.</p>
+
+  <h3>Havola (reference) va nusxa</h3>
+  <p>Primitivlar (son, satr) nusxalanadi, obyekt va massivlar esa <b>havola bo‘yicha</b> uzatiladi: ikki o‘zgaruvchi bitta massivga «ishora» qilishi mumkin.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">Kutilmagan o‘zgarish</h4><pre class="code"><span class="tk">const</span> a = [<span class="tn">1</span>, <span class="tn">2</span>];
+<span class="tk">const</span> b = a;       <span class="tc">// nusxa EMAS!</span>
+b.push(<span class="tn">3</span>);
+<span class="tb">console</span>.log(a);   <span class="tc">// [1, 2, 3] 😱</span></pre></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">Haqiqiy nusxa</h4><pre class="code"><span class="tk">const</span> a = [<span class="tn">1</span>, <span class="tn">2</span>];
+<span class="tk">const</span> b = [...a];  <span class="tc">// spread — yangi massiv</span>
+b.push(<span class="tn">3</span>);
+<span class="tb">console</span>.log(a);   <span class="tc">// [1, 2] ✓</span></pre></div>
+  </div>
+  <p>Shu sabab <code>[1, 2] === [1, 2]</code> natijasi <code>false</code>: bu ikki xil obyekt, ularning havolalari solishtiriladi.</p>
+
+  <h3>map, filter, reduce — ma’lumot konveyeri</h3>
+  <div class="table-wrap"><div class="cap">8.2-jadval. Yuqori tartibli massiv metodlari (callback oladi)</div>
+  <table><thead><tr><th>Metod</th><th>Qaytaradi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td><code>forEach(fn)</code></td><td>hech narsa (undefined)</td><td>har bir elementga amal: <code>a.forEach(x =&gt; …)</code></td></tr>
+    <tr><td><code>map(fn)</code></td><td>yangi massiv, xuddi shu uzunlikda</td><td><code>narxlar.map(n =&gt; n * 0.9)</code> — 10% chegirma</td></tr>
+    <tr><td><code>filter(fn)</code></td><td>shartga mos elementlar massivi</td><td><code>tovarlar.filter(t =&gt; t.narx &lt; 300000)</code></td></tr>
+    <tr><td><code>reduce(fn, boshl)</code></td><td>bitta qiymat</td><td><code>narxlar.reduce((s, n) =&gt; s + n, 0)</code> — yig‘indi</td></tr>
+    <tr><td><code>find(fn)</code> / <code>findIndex</code></td><td>birinchi mos element / uning indeksi</td><td><code>talabalar.find(t =&gt; t.id === 7)</code></td></tr>
+    <tr><td><code>some(fn)</code> / <code>every(fn)</code></td><td>true/false: birortasi / hammasi mosmi</td><td><code>baholar.every(b =&gt; b &gt;= 3)</code> — qarzi yo‘qmi?</td></tr>
+  </tbody></table></div>
+  <p>Bu metodlarni bir-biriga ulab, <b>zanjir</b> (chaining) qilish mumkin. Quyidagi studiyada Uzum mahsulotlari massivi ustida bosqichlarni yoqib-o‘chiring: kod ham, natija ham darhol o‘zgaradi.</p>
+
+  <div class="card" id="m08-kon">
+    <style>
+      #m08-kon .m08-st{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+      #m08-kon .m08-st label{display:flex;gap:6px;align-items:center;padding:6px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);font:600 .82rem var(--f-mono);cursor:pointer;user-select:none}
+      #m08-kon .m08-st label.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.14)}
+      #m08-kon pre{margin:0 0 10px}
+      #m08-kon .m08-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+      #m08-kon .m08-c{padding:10px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:.88rem;transition:transform .25s}
+      #m08-kon .m08-c b{display:block;font-size:.92rem}
+      #m08-kon .m08-c .p{font:700 .95rem var(--f-mono);color:var(--accent)}
+      #m08-kon .m08-sum{margin-top:10px;padding:10px 14px;border-radius:12px;background:rgba(52,211,153,.14);font:700 1rem var(--f-mono)}
+      #m08-kon .m08-n{font-size:.85rem;color:var(--muted);margin:6px 0}
+    </style>
+    <h4 style="margin-top:0">🏭 Massiv konveyeri studiyasi</h4>
+    <div class="m08-st"></div>
+    <pre class="code m08-code"></pre>
+    <div class="m08-n"></div>
+    <div class="m08-cards"></div>
+    <div class="m08-sum" hidden></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m08-kon'); if(!w) return;
+    var D=[{nom:'Simsiz quloqchin',tur:'audio',narx:249000,reyting:4.7},{nom:'Smart soat',tur:'gadjet',narx:520000,reyting:4.4},{nom:'Powerbank 20000',tur:'gadjet',narx:185000,reyting:4.8},{nom:'Kolonka mini',tur:'audio',narx:315000,reyting:4.6},{nom:'Simli quloqchin',tur:'audio',narx:59000,reyting:4.1},{nom:'USB-C kabel',tur:'aksessuar',narx:35000,reyting:4.9},{nom:'Klaviatura',tur:'aksessuar',narx:290000,reyting:4.3},{nom:'Sichqoncha',tur:'aksessuar',narx:99000,reyting:4.5}];
+    var S=[
+      {k:'f1',t:'filter(narx < 300000)',c:".filter(t => t.narx < 300000)",f:function(a){return a.filter(function(t){return t.narx<300000;});}},
+      {k:'f2',t:'filter(reyting >= 4.5)',c:".filter(t => t.reyting >= 4.5)",f:function(a){return a.filter(function(t){return t.reyting>=4.5;});}},
+      {k:'m1',t:'map(narx × 0.9)',c:".map(t => ({ ...t, narx: t.narx * 0.9 }))",f:function(a){return a.map(function(t){var o={};for(var k in t)o[k]=t[k];o.narx=Math.round(t.narx*0.9);return o;});}},
+      {k:'s1',t:'sort(arzon → qimmat)',c:".sort((a, b) => a.narx - b.narx)",f:function(a){return a.slice().sort(function(x,y){return x.narx-y.narx;});}},
+      {k:'r1',t:'reduce(jami narx)',c:".reduce((s, t) => s + t.narx, 0)",f:null}
+    ], on={f1:true};
+    var st=w.querySelector('.m08-st');
+    S.forEach(function(s){ var l=document.createElement('label'); l.innerHTML='<input type="checkbox"'+(on[s.k]?' checked':'')+'> '+s.t; if(on[s.k]) l.classList.add('on');
+      l.querySelector('input').onchange=function(){ on[s.k]=this.checked; l.classList.toggle('on',this.checked); draw(); }; st.appendChild(l); });
+    function f(n){ return n.toLocaleString('ru-RU')+' so‘m'; }
+    function draw(){
+      var a=D.slice(), code='const natija = tovarlar';
+      S.forEach(function(s){ if(on[s.k]){ code+='\n  '+s.c; if(s.f) a=s.f(a); } });
+      code+=';';
+      w.querySelector('.m08-code').textContent=code;
+      var sum=w.querySelector('.m08-sum');
+      w.querySelector('.m08-n').textContent='Massivda: '+a.length+' ta element (asl massivda '+D.length+' ta — u o‘zgarmadi)';
+      w.querySelector('.m08-cards').innerHTML=a.map(function(t){ return '<div class="m08-c"><b>'+t.nom+'</b><span class="p">'+f(t.narx)+'</span><br>⭐ '+t.reyting+' · '+t.tur+'</div>'; }).join('');
+      if(on.r1){ var s=a.reduce(function(x,t){return x+t.narx;},0); sum.hidden=false; sum.textContent='reduce natijasi (massiv emas, bitta son!): '+f(s); } else sum.hidden=true;
+    }
+    draw();
+  })();
+  </script>
+
+  <p>Endi xuddi shu g‘oyani o‘zingiz yozing. Quyida mahsulotlar massivi <code>map</code> bilan HTML kartalarga aylantiriladi va <code>join("")</code> bilan bitta satrga yig‘iladi. Narx chegarasini o‘zgartiring yoki yangi mahsulot qo‘shing.</p>
+  <div class="w-web" data-title="Massivdan HTML: mahsulot kartalari" data-height="300">
+  <script type="text/plain" class="html">
+<h3>🛍 Tavsiya etilgan mahsulotlar</h3>
+<div id="royxat" class="grid"></div>
+<p id="info"></p>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.karta{border:1px solid #E2E8F0;border-radius:12px;padding:10px;background:#F8FAFC}
+.karta b{display:block}
+.narx{color:#7C3AED;font-weight:700}
+  </script>
+  <script type="text/plain" class="js">
+const tovarlar = [
+  { nom: "Simsiz quloqchin", narx: 249000, reyting: 4.7 },
+  { nom: "Smart soat",       narx: 520000, reyting: 4.4 },
+  { nom: "Powerbank",        narx: 185000, reyting: 4.8 },
+  { nom: "Kolonka mini",     narx: 315000, reyting: 4.6 }
+];
+const chegara = 400000;
+
+const html = tovarlar
+  .filter(t => t.narx <= chegara)
+  .map(t => `<div class="karta"><b>${t.nom}</b>
+     <span class="narx">${t.narx.toLocaleString("ru-RU")} so‘m</span> ⭐${t.reyting}</div>`)
+  .join("");
+
+document.getElementById("royxat").innerHTML = html;
+const jami = tovarlar.reduce((s, t) => s + t.narx, 0);
+document.getElementById("info").textContent = `Barcha mahsulotlar narxi: ${jami} so‘m`;
+  </script></div>
+
+  <h3>JSON — obyektning «sayohat kiyimi»</h3>
+  <p>Server bilan ma’lumot almashilganda obyekt to‘g‘ridan-to‘g‘ri yuborilmaydi — u <b>JSON</b> matniga aylantiriladi. JSON JS obyektiga juda o‘xshaydi, lekin qat’iyroq: kalitlar <b>faqat qo‘sh qo‘shtirnoqda</b>, funksiya va <code>undefined</code> bo‘lmaydi, oxirgi elementdan keyin vergul qo‘yilmaydi.</p>
+  <pre class="code"><span class="code-cap">JSON.stringify / JSON.parse</span><span class="tk">const</span> buyurtma = { id: <span class="tn">1042</span>, taom: <span class="ts">"Osh"</span>, soni: <span class="tn">2</span> };
+<span class="tk">const</span> matn = JSON.stringify(buyurtma);   <span class="tc">// '{"id":1042,"taom":"Osh","soni":2}'</span>
+<span class="tk">const</span> qayta = JSON.parse(matn);         <span class="tc">// yana obyekt</span>
+localStorage.setItem(<span class="ts">"savat"</span>, JSON.stringify(savat));   <span class="tc">// brauzerda saqlash</span></pre>
+
+  <div class="w-trials" data-title="Bashorat qiling"><script type="application/json">
+  [{"t":"Saralash tuzog‘i","task":"<pre class=\"code\">[25, 100, 3].sort()</pre>","predict":{"q":"Natija?","o":["[3, 25, 100]","[25, 100, 3]","[100, 25, 3]","Xato beradi"],"a":2},"result":"<code>[100, 25, 3]</code>","why":"Sukut bo‘yicha satr sifatida solishtiriladi: \"100\" &lt; \"25\" &lt; \"3\" (birinchi belgilar 1 &lt; 2 &lt; 3).","more":"To‘g‘risi: <code>.sort((a, b) =&gt; a - b)</code> → [3, 25, 100]."},
+   {"t":"map nimani qaytaradi?","task":"<pre class=\"code\">[1, 2, 3].map(x =&gt; { x * 2 })</pre>","predict":{"q":"Natija?","o":["[2, 4, 6]","[undefined, undefined, undefined]","[1, 2, 3]","Xato"],"a":1},"result":"<code>[undefined, undefined, undefined]</code>","why":"Figurali qavs ochilsa — bu funksiya tanasi, <code>return</code> kerak. Yo‘q bo‘lsa, undefined qaytadi.","more":"<code>x =&gt; x * 2</code> yoki <code>x =&gt; { return x * 2; }</code>"},
+   {"t":"Obyektlar tengligi","task":"<pre class=\"code\">const a = {n: 1};\nconst b = {n: 1};\na === b</pre>","predict":{"q":"Natija?","o":["true","false","undefined","Xato"],"a":1},"result":"<code>false</code>","why":"Ikki alohida obyekt — xotirada ikki xil joy. === havolalarni solishtiradi.","more":"Mazmunini solishtirish: <code>JSON.stringify(a) === JSON.stringify(b)</code> (oddiy holatlar uchun)."},
+   {"t":"reduce boshlang‘ich qiymati","task":"<pre class=\"code\">[].reduce((s, x) =&gt; s + x)</pre>","predict":{"q":"Nima bo‘ladi?","o":["0","undefined","TypeError","NaN"],"a":2},"result":"<b>TypeError</b>: Reduce of empty array with no initial value","why":"Bo‘sh massivda boshlang‘ich qiymat bo‘lmasa, reduce nimadan boshlashni bilmaydi.","more":"Doim boshlang‘ich qiymat bering: <code>.reduce((s, x) =&gt; s + x, 0)</code>."}]
+  </script></div>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: savatcha hisobi</h3>
+    <p>JS’dagi <code>savat</code> massivida mahsulotlar bor (narx va soni). <code>reduce</code> yordamida umumiy summani hisoblang va <code>#jami</code> ga yozing; <code>filter</code> bilan 2 donadan ko‘p olingan mahsulotlar sonini <code>#kop</code> ga yozing. <span class="xp">+30 XP</span></p>
+    <div class="w-web" data-title="Savatcha: reduce va filter" data-height="150">
+    <script type="text/plain" class="html">
+<p>Umumiy summa: <b id="jami">?</b> so‘m</p>
+<p>2 donadan ko‘p olinganlar: <b id="kop">?</b> ta</p>
+    </script>
+    <script type="text/plain" class="js">
+const savat = [
+  { nom: "Non",    narx: 4000,  soni: 3 },
+  { nom: "Sut",    narx: 12000, soni: 2 },
+  { nom: "Olma",   narx: 15000, soni: 4 },
+  { nom: "Choy",   narx: 28000, soni: 1 }
+];
+// shu yerdan davom ettiring
+
+    </script>
+    <script type="application/json" class="talablar">[
+      {"js":"return document.getElementById('jami').textContent.replace(/\\s/g,'') === '124000'","nom":"#jami = 124000 (3·4000 + 2·12000 + 4·15000 + 1·28000)"},
+      {"js":"return document.getElementById('kop').textContent.trim() === '2'","nom":"#kop = 2 (Non va Olma)"}
+    ]</script>
+    <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+const savat = [
+  { nom: "Non",    narx: 4000,  soni: 3 },
+  { nom: "Sut",    narx: 12000, soni: 2 },
+  { nom: "Olma",   narx: 15000, soni: 4 },
+  { nom: "Choy",   narx: 28000, soni: 1 }
+];
+const jami = savat.reduce((s, t) => s + t.narx * t.soni, 0);
+document.getElementById("jami").textContent = jami;
+document.getElementById("kop").textContent = savat.filter(t => t.soni > 2).length;
+-->
+<p>Umumiy summa: <b id="jami">?</b> so‘m</p>
+<p>2 donadan ko‘p olinganlar: <b id="kop">?</b> ta</p>
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Satrlar" data-sub="8.2-mavzu">
+  <h2>Satrlar bilan ishlash</h2>
+  <p class="lead-p">Veb-ilovada matn hamma joyda: qidiruv so‘rovi, login, izoh, manzil, xabar. Satr — belgilar ketma-ketligi; unga massiv kabi indeks bilan murojaat qilish mumkin (<code>s[0]</code>, <code>s.length</code>), lekin satr <b>o‘zgarmas</b> (immutable): har bir metod <b>yangi satr</b> qaytaradi, asl satr o‘zgarmaydi.</p>
+
+  <div class="table-wrap"><div class="cap">8.3-jadval. Satr metodlari (<code>s = "  Andijon davlat universiteti  "</code>)</div>
+  <table><thead><tr><th>Metod</th><th>Vazifa</th><th>Misol → natija</th></tr></thead><tbody>
+    <tr><td><code>trim()</code></td><td>chetdagi bo‘sh joylarni olib tashlash</td><td><code>s.trim()</code> → "Andijon davlat universiteti"</td></tr>
+    <tr><td><code>toUpperCase() / toLowerCase()</code></td><td>katta / kichik harf</td><td><code>"adu".toUpperCase()</code> → "ADU"</td></tr>
+    <tr><td><code>includes / startsWith / endsWith</code></td><td>ichida bormi / bilan boshlanadimi / tugaydimi</td><td><code>"+998901234567".startsWith("+998")</code> → true</td></tr>
+    <tr><td><code>indexOf(x)</code></td><td>birinchi uchragan o‘rni (yo‘q bo‘lsa -1)</td><td><code>"banan".indexOf("n")</code> → 2</td></tr>
+    <tr><td><code>slice(i, j)</code></td><td>i dan j gacha bo‘lak (manfiy indeks ham)</td><td><code>"Toshkent".slice(0, 4)</code> → "Tosh", <code>.slice(-4)</code> → "kent"</td></tr>
+    <tr><td><code>split(sep)</code></td><td>satrni massivga bo‘lish</td><td><code>"a,b,c".split(",")</code> → ["a","b","c"]</td></tr>
+    <tr><td><code>replace / replaceAll</code></td><td>almashtirish (birinchisini / hammasini)</td><td><code>"1-2-3".replaceAll("-", "/")</code> → "1/2/3"</td></tr>
+    <tr><td><code>padStart(n, b)</code></td><td>chapdan to‘ldirish</td><td><code>"7".padStart(2, "0")</code> → "07" (soat, sana)</td></tr>
+    <tr><td><code>repeat(n)</code></td><td>takrorlash</td><td><code>"⭐".repeat(4)</code> → "⭐⭐⭐⭐"</td></tr>
+  </tbody></table></div>
+
+  <h3>split → massiv metodlari → join</h3>
+  <p>Matnni qayta ishlashning eng kuchli usuli: satrni <code>split</code> bilan massivga aylantirish, massiv metodlarini qo‘llash va <code>join</code> bilan qaytarish. Masalan, «aziza karimova» → «Aziza Karimova»:</p>
+  <pre class="code"><span class="code-cap">har so‘zni bosh harf bilan</span><span class="tk">const</span> fio = <span class="ts">"aziza karimova"</span>
+  .split(<span class="ts">" "</span>)                                   <span class="tc">// ["aziza", "karimova"]</span>
+  .map(soz =&gt; soz[<span class="tn">0</span>].toUpperCase() + soz.slice(<span class="tn">1</span>))  <span class="tc">// ["Aziza", "Karimova"]</span>
+  .join(<span class="ts">" "</span>);                                   <span class="tc">// "Aziza Karimova"</span></pre>
+
+  <div class="callout warn"><span class="ct">O‘zbek apostrofi tuzog‘i</span><p>O‘zbek lotin yozuvida «o‘» va «g‘» uchun klaviaturada turli belgilar ishlatiladi: <code>‘</code> (U+2018), <code>ʻ</code> (U+02BB), <code>'</code> (oddiy apostrof), hatto <code>`</code>. Kompyuter uchun bular <b>har xil</b> belgilar — «o‘quvchi» deb qidirilsa, «oʻquvchi» topilmaydi! Qidiruvdan oldin matnni bir xil ko‘rinishga keltiring: <code>matn.replace(/[ʻ'`’]/g, "‘")</code>. Yana bir nozik joy: <code>"o‘".length</code> — 2, chunki apostrof alohida belgi.</p></div>
+
+  <p>Quyidagi «matn tahlilchisi»ga istalgan matnni yozing — u <code>input</code> hodisasida har safar qayta hisoblaydi.</p>
+  <div class="w-web" data-title="Matn tahlilchisi (satr metodlari)" data-height="290">
+  <script type="text/plain" class="html">
+<textarea id="matn" rows="4" style="width:100%">  Andijon — Farg‘ona vodiysidagi qadimiy shahar. Andijon universiteti 1931-yilda tashkil topgan.  </textarea>
+<ul id="hisobot"></ul>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+textarea{font:inherit;padding:8px;border-radius:8px;border:1px solid #CBD5E1;box-sizing:border-box}
+li b{color:#2563EB}
+  </script>
+  <script type="text/plain" class="js">
+const maydon = document.getElementById("matn");
+function tahlil() {
+  const s = maydon.value.trim();
+  const sozlar = s.split(/\s+/).filter(x => x !== "");
+  const eng = sozlar.reduce((a, b) => (b.length > a.length ? b : a), "");
+  document.getElementById("hisobot").innerHTML = `
+    <li>Belgilar: <b>${s.length}</b></li>
+    <li>So‘zlar: <b>${sozlar.length}</b></li>
+    <li>«Andijon» necha marta: <b>${s.split("Andijon").length - 1}</b></li>
+    <li>Eng uzun so‘z: <b>${eng}</b></li>
+    <li>KATTA HARFDA: <b>${s.toUpperCase().slice(0, 30)}…</b></li>`;
+}
+maydon.addEventListener("input", tahlil);
+tahlil();
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: satrlar"><script type="application/json">
+  [{"s":"<code>s.toUpperCase()</code> chaqirilgandan keyin <code>s</code> ning o‘zi katta harfli bo‘lib qoladi.","a":false,"e":"Satr o‘zgarmas: metod yangi satr qaytaradi. Saqlash uchun: <code>s = s.toUpperCase()</code>."},
+   {"s":"<code>\"Toshkent\".slice(-4)</code> → <code>\"kent\"</code>.","a":true,"e":"Manfiy indeks oxiridan sanaydi."},
+   {"s":"<code>\"a-b-c\".replace(\"-\", \"+\")</code> barcha chiziqchalarni almashtiradi.","a":false,"e":"replace (satr argument bilan) faqat birinchisini almashtiradi: \"a+b-c\". Hammasi uchun replaceAll yoki /-/g."},
+   {"s":"<code>\"5\".padStart(3, \"0\")</code> → <code>\"005\"</code>.","a":true,"e":"Uzunlik 3 ga yetguncha chapdan \"0\" qo‘shiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Muntazam ifodalar" data-sub="8.3-mavzu">
+  <h2>Muntazam ifodalar</h2>
+  <p class="lead-p">my.gov.uz’da telefon raqamni noto‘g‘ri yozsangiz, forma darhol qizil bo‘ladi. Raqam qanday tekshiriladi? <code>if</code> lar bilan har bir belgini tekshirish — 30 qatorlik kod. <b>Muntazam ifoda</b> bilan esa — bir qator.</p>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Muntazam ifoda</strong> (regular expression, regex) — matndagi belgilar naqshini (pattern) ifodalovchi maxsus mini-til. JS’da ikki xil yaratiladi: literal <code>/naqsh/bayroqlar</code> yoki konstruktor <code>new RegExp("naqsh", "bayroqlar")</code>.</p></div>
+
+  <div class="table-wrap"><div class="cap">8.4-jadval. Muntazam ifodalarning asosiy «g‘ishtlari»</div>
+  <table><thead><tr><th>Belgi</th><th>Ma’nosi</th><th>Misol</th><th>Mos keladi</th></tr></thead><tbody>
+    <tr><td><code>\d</code> / <code>\D</code></td><td>raqam / raqam emas</td><td><code>/\d\d/</code></td><td>"<b>25</b>-xona"</td></tr>
+    <tr><td><code>\w</code> / <code>\s</code></td><td>lotin harf, raqam, _ / bo‘sh joy</td><td><code>/\w+/</code></td><td>"<b>KI_21</b> guruh"</td></tr>
+    <tr><td><code>.</code></td><td>istalgan bitta belgi (yangi qatordan tashqari)</td><td><code>/k.t/</code></td><td>"<b>kit</b>", "<b>kat</b>"</td></tr>
+    <tr><td><code>[abc]</code> / <code>[^abc]</code></td><td>to‘plamdagi biri / to‘plamda yo‘q</td><td><code>/[A-Z]{2}/</code></td><td>"<b>AB</b>1234567"</td></tr>
+    <tr><td><code>* + ?</code></td><td>0+ marta / 1+ marta / 0 yoki 1 marta</td><td><code>/\+?998/</code></td><td>"<b>+998</b>", "<b>998</b>"</td></tr>
+    <tr><td><code>{n}</code>, <code>{n,m}</code></td><td>aniq n marta / n dan m gacha</td><td><code>/\d{3}/</code></td><td>"<b>123</b>"</td></tr>
+    <tr><td><code>^ $</code></td><td>satr boshi / oxiri</td><td><code>/^\d+$/</code></td><td>faqat raqamdan iborat satr</td></tr>
+    <tr><td><code>( )</code>, <code>|</code></td><td>guruh / yoki</td><td><code>/(90|91|93|94)/</code></td><td>operator kodi</td></tr>
+    <tr><td><code>\b</code></td><td>so‘z chegarasi</td><td><code>/\bjs\b/i</code></td><td>"I love <b>JS</b>" (lekin "jsx" emas)</td></tr>
+    <tr><td><code>\</code></td><td>maxsus belgini oddiy qilish</td><td><code>/\./</code>, <code>/\+/</code></td><td>nuqta, plyus belgisi</td></tr>
+  </tbody></table></div>
+
+  <div class="table-wrap"><div class="cap">8.5-jadval. Muntazam ifoda bilan ishlovchi metodlar</div>
+  <table><thead><tr><th>Metod</th><th>Natija</th><th>Misol</th></tr></thead><tbody>
+    <tr><td><code>regex.test(s)</code></td><td>true / false</td><td><code>/^\d{9}$/.test("901234567")</code> → true</td></tr>
+    <tr><td><code>s.match(regex)</code></td><td>topilganlar massivi (g bilan — hammasi) yoki null</td><td><code>"a1b22c333".match(/\d+/g)</code> → ["1","22","333"]</td></tr>
+    <tr><td><code>s.replace(regex, x)</code></td><td>yangi satr</td><td><code>"90 123 45 67".replace(/\s/g, "")</code> → "901234567"</td></tr>
+    <tr><td><code>s.split(regex)</code></td><td>massiv</td><td><code>"a, b;c".split(/[,;]\s*/)</code> → ["a","b","c"]</td></tr>
+    <tr><td><code>s.matchAll(regex)</code></td><td>guruhlari bilan barcha moslar</td><td><code>[...s.matchAll(/(\d+)-(\d+)/g)]</code></td></tr>
+  </tbody></table></div>
+
+  <h3>Hayotiy naqshlar</h3>
+  <div class="table-wrap"><div class="cap">8.6-jadval. O‘zbekistonga xos tekshiruv naqshlari (soddalashtirilgan)</div>
+  <table><thead><tr><th>Nima</th><th>Naqsh</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Mobil raqam</td><td><code>/^\+998 ?\d{2} ?\d{3}-?\d{2}-?\d{2}$/</code></td><td>+998 90 123-45-67, +998901234567</td></tr>
+    <tr><td>Avtomobil raqami (jismoniy shaxs)</td><td><code>/^\d{2} ?[A-Z] ?\d{3} ?[A-Z]{2}$/</code></td><td>01 A 777 AA</td></tr>
+    <tr><td>Pasport seriya-raqami</td><td><code>/^[A-Z]{2}\d{7}$/</code></td><td>AB1234567</td></tr>
+    <tr><td>Email (sodda)</td><td><code>/^[\w.+-]+@[\w-]+\.[\w.]+$/</code></td><td>talaba@adu.uz</td></tr>
+    <tr><td>Sana (KK.OO.YYYY)</td><td><code>/^\d{2}\.\d{2}\.\d{4}$/</code></td><td>28.11.2026</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Maslahat</span><p>Email uchun «mukammal» muntazam ifoda yo‘q — standart juda murakkab. Amalda sodda naqsh + tasdiqlash xati yuborish ishlatiladi. Shuningdek, HTML5’ning <code>&lt;input type="email"&gt;</code> va <code>pattern</code> atributi ham ichida muntazam ifoda ishlatadi (4-ma’ruza).</p></div>
+
+  <h3>Studiya: RegExp laboratoriyasi</h3>
+  <p>Naqsh yozing — mos kelgan joylar matnda darhol bo‘yaladi. Tayyor naqshlardan birini tanlang, keyin uni o‘zgartirib ko‘ring: <code>{2}</code> ni <code>{3}</code> ga, <code>g</code> bayrog‘ini o‘chiring, <code>^</code> qo‘shing.</p>
+  <div class="card" id="m08-rx">
+    <style>
+      #m08-rx .m08-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+      #m08-rx .m08-pat{flex:1;min-width:220px;display:flex;align-items:center;gap:2px;font:15px var(--f-mono);background:#0B1020;color:#E2E8F0;border-radius:10px;padding:4px 10px}
+      #m08-rx .m08-pat input{flex:1;background:transparent;border:0;color:#FDE68A;font:inherit;padding:6px 2px;outline:none}
+      #m08-rx .m08-flags label{font:600 .85rem var(--f-mono);margin-right:8px;cursor:pointer}
+      #m08-rx textarea{width:100%;box-sizing:border-box;margin-top:10px;font:14px/1.6 var(--f-mono);padding:10px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #m08-rx .m08-out{margin-top:10px;padding:12px;border-radius:12px;background:var(--surface-2);font:14px/1.8 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+      #m08-rx mark{background:rgba(250,204,21,.55);color:inherit;border-radius:4px;padding:1px 2px}
+      #m08-rx mark:nth-of-type(2n){background:rgba(96,165,250,.5)}
+      #m08-rx .m08-st{margin-top:8px;font-weight:700}
+      #m08-rx .m08-pre{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+      #m08-rx .m08-pre button{font:600 .8rem var(--f-body);padding:5px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);cursor:pointer}
+    </style>
+    <h4 style="margin-top:0">🔬 RegExp laboratoriyasi</h4>
+    <div class="m08-pre"></div>
+    <div class="m08-row"><div class="m08-pat">/<input type="text" spellcheck="false" aria-label="naqsh" value="\+998 ?\d{2} ?\d{3}-?\d{2}-?\d{2}">/</div>
+      <span class="m08-flags"><label><input type="checkbox" value="g" checked> g</label><label><input type="checkbox" value="i"> i</label><label><input type="checkbox" value="m"> m</label></span></div>
+    <textarea rows="5" spellcheck="false" aria-label="matn">Dekanat: +998 74 223-88-10, qabulxona +998901234567.
+Email: dekanat@adu.uz, info@my.gov.uz
+Avto: 60 A 123 BC va 01 X 777 AA, pasport AB1234567
+Sana: 28.11.2026, xona 205, guruh KI-21</textarea>
+    <div class="m08-out"></div>
+    <div class="m08-st"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m08-rx'); if(!w) return;
+    var pi=w.querySelector('.m08-pat input'), ta=w.querySelector('textarea'), out=w.querySelector('.m08-out'), st=w.querySelector('.m08-st');
+    var P=[['📱 Telefon','\\+998 ?\\d{2} ?\\d{3}-?\\d{2}-?\\d{2}'],['✉️ Email','[\\w.+-]+@[\\w-]+\\.[\\w.]+'],['🚗 Avto raqam','\\d{2} ?[A-Z] ?\\d{3} ?[A-Z]{2}'],['🛂 Pasport','\\b[A-Z]{2}\\d{7}\\b'],['📅 Sana','\\d{2}\\.\\d{2}\\.\\d{4}'],['🔢 Barcha sonlar','\\d+'],['🔤 Katta harfli so‘z','\\b[A-Z][a-z]+\\b']];
+    P.forEach(function(p){ var b=document.createElement('button'); b.type='button'; b.textContent=p[0]; b.onclick=function(){ pi.value=p[1]; run(); }; w.querySelector('.m08-pre').appendChild(b); });
+    function esc(s){ return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
+    function run(){
+      var fl=[].map.call(w.querySelectorAll('.m08-flags input:checked'),function(c){return c.value;}).join(''), re, t=ta.value;
+      try{ re=new RegExp(pi.value, fl.indexOf('g')<0?fl+'g':fl); }catch(e){ out.textContent=t; st.style.color='var(--bad)'; st.textContent='⚠ Naqshda xato: '+e.message; return; }
+      if(pi.value===''){ out.textContent=t; st.textContent='Naqsh bo‘sh.'; st.style.color=''; return; }
+      var h='', last=0, n=0, list=[], m;
+      while((m=re.exec(t))!==null){ if(m[0]===''){ re.lastIndex++; continue; } if(fl.indexOf('g')<0 && n>0) break; h+=esc(t.slice(last,m.index))+'<mark>'+esc(m[0])+'</mark>'; last=m.index+m[0].length; n++; list.push(m[0]); }
+      h+=esc(t.slice(last)); out.innerHTML=h;
+      st.style.color=n?'var(--ok)':'var(--warn)';
+      st.textContent=n?('✓ Topildi: '+n+' ta'+(fl.indexOf('g')<0?' (g bayrog‘isiz — faqat birinchisi)':'')+' → '+JSON.stringify(list)):'Mos kelgan joy yo‘q';
+    }
+    pi.addEventListener('input',run); ta.addEventListener('input',run);
+    [].forEach.call(w.querySelectorAll('.m08-flags input'),function(c){ c.addEventListener('change',run); });
+    run();
+  })();
+  </script>
+
+  <p>Endi forma validatsiyasi. JS’dagi <code>tekshir(raqam)</code> funksiyasi <code>test()</code> bilan raqamni tekshiradi; tugmani bosib, turli raqamlarni sinang.</p>
+  <div class="w-web" data-title="Telefon raqamini tekshirish (test)" data-height="170">
+  <script type="text/plain" class="html">
+<label>Telefon: <input id="tel" value="+998 90 123-45-67"></label>
+<button id="b">Tekshirish</button>
+<p id="javob"></p>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+input{padding:6px;width:200px}
+.ok{color:#059669;font-weight:700}.no{color:#DC2626;font-weight:700}
+  </script>
+  <script type="text/plain" class="js">
+const naqsh = /^\+998 ?\d{2} ?\d{3}-?\d{2}-?\d{2}$/;
+function tekshir(raqam) {
+  return naqsh.test(raqam.trim());
+}
+document.getElementById("b").onclick = () => {
+  const r = document.getElementById("tel").value;
+  const p = document.getElementById("javob");
+  p.textContent = tekshir(r) ? "✓ To‘g‘ri format" : "✕ Format: +998 XX XXX-XX-XX";
+  p.className = tekshir(r) ? "ok" : "no";
+};
+  </script></div>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: pasport tekshiruvchisi</h3>
+    <p><code>function pasport(s)</code> yozing: satr <b>2 ta katta lotin harfi + 7 ta raqam</b> bo‘lsa (masalan, <code>AB1234567</code>) — <code>true</code>, aks holda <code>false</code> qaytarsin. Bo‘sh joylar chetida bo‘lsa, <code>trim()</code> qiling. Muntazam ifoda ishlating. <span class="xp">+30 XP</span></p>
+    <div class="w-web" data-title="Pasport seriyasi: test()" data-height="110">
+    <script type="text/plain" class="html">
+<p>Funksiya JS yorlig‘ida yoziladi. Natija sahifada: <b id="n">?</b></p>
+    </script>
+    <script type="text/plain" class="js">
+function pasport(s) {
+  // muntazam ifoda bilan tekshiring
+}
+document.getElementById("n").textContent = pasport("AA7654321");
+    </script>
+    <script type="application/json" class="talablar">[
+      {"js":"return window.pasport('AB1234567') === true","nom":"pasport('AB1234567') → true"},
+      {"js":"return window.pasport('  KA0011223 ') === true","nom":"chetdagi bo‘sh joy bilan → true"},
+      {"js":"return window.pasport('ab1234567') === false","nom":"kichik harflar → false"},
+      {"js":"return window.pasport('AB123456') === false && window.pasport('AB12345678') === false","nom":"6 yoki 8 ta raqam → false"},
+      {"js":"return window.pasport('A1B234567') === false","nom":"aralash tartib → false"}
+    ]</script>
+    <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+function pasport(s) {
+  return /^[A-Z]{2}\d{7}$/.test(s.trim());
+}
+document.getElementById("n").textContent = pasport("AA7654321");
+-->
+<p>Funksiya JS yorlig‘ida yoziladi. Natija sahifada: <b id="n">?</b></p>
+    </script></div>
+  </div>
+
+  <div class="w-match" data-title="Naqsh va unga mos matn"><script type="application/json">
+  [["<code>/^\\d+$/</code>","\"20261128\""],["<code>/^[A-Z]{2}\\d{7}$/</code>","\"AB1234567\""],["<code>/\\.uz$/</code>","\"adu.uz\""],["<code>/^\\+998/</code>","\"+998901234567\""],["<code>/^\\d{2}:\\d{2}$/</code>","\"08:30\""]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>a[a.length]</code></td><td><code>undefined</code> — oxirgi indeks <code>length - 1</code></td><td><code>a[a.length - 1]</code> yoki <code>a.at(-1)</code></td></tr>
+    <tr><td><code>[10, 9, 1].sort()</code></td><td>[1, 10, 9] — satr kabi saralandi</td><td><code>.sort((x, y) =&gt; x - y)</code></td></tr>
+    <tr><td><code>arr.map(x =&gt; { x * 2 })</code></td><td>undefined’lar massivi</td><td><code>x =&gt; x * 2</code> yoki <code>return</code></td></tr>
+    <tr><td><code>const b = a;</code> va b ni o‘zgartirish</td><td>a ham o‘zgaradi (havola)</td><td><code>const b = [...a]</code> yoki <code>{...obj}</code></td></tr>
+    <tr><td><code>s.toUpperCase();</code> natija saqlanmadi</td><td>s o‘zgarmaydi</td><td><code>s = s.toUpperCase();</code></td></tr>
+    <tr><td><code>/\d{9}/.test("9012345678")</code></td><td>true — 10 raqam ichida 9 tasi bor!</td><td>Chegaralang: <code>/^\d{9}$/</code></td></tr>
+    <tr><td><code>/./</code> bilan nuqtani qidirish</td><td>istalgan belgiga mos keladi</td><td><code>/\./</code> — ekranlash</td></tr>
+    <tr><td><code>JSON.parse("{ism: 'Aziz'}")</code></td><td>SyntaxError — JSON’da kalit va satr qo‘sh qo‘shtirnoqda</td><td><code>'{"ism": "Aziz"}'</code></td></tr>
+  </tbody></table></div>
+  <div class="w-web" data-title="Bug hunt 🐞: guruh reytingi" data-height="200" data-desc="Kod talabalarni ball bo‘yicha kamayish tartibida saralab, har birini «1. Ism — ball» ko‘rinishida ro‘yxatga chiqarishi kerak. Birinchi qator «1. Bekzod — 92» bo‘lishi kerak. 3 ta xatoni toping.">
+  <script type="text/plain" class="html">
+<ul id="reyting" style="list-style:none;padding:0"></ul>
+  </script>
+  <script type="text/plain" class="js">
+const talabalar = [
+  { ism: "Aziza", ball: 87 },
+  { ism: "Bekzod", ball: 92 },
+  { ism: "Dilnoza", ball: 9 },
+  { ism: "Sardor", ball: 100 - 25 }
+];
+const saralangan = talabalar.sort((a, b) => a.ball - b.ball);
+const html = saralangan.map((t, i) => { `<li>${i + 1}. ${t.ism} — ${t.ball}</li>` });
+document.getElementById("reyting").innerHTML = html;
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var l=document.querySelectorAll('#reyting li'); return l.length===4","nom":"Ro‘yxatda 4 ta li"},
+    {"js":"var l=document.querySelectorAll('#reyting li'); return l.length>0 && l[0].textContent.trim()==='1. Bekzod — 92'","nom":"Birinchi qator: «1. Bekzod — 92»"},
+    {"js":"var l=document.querySelectorAll('#reyting li'); return l.length===4 && l[3].textContent.includes('Dilnoza')","nom":"Oxirgi — Dilnoza"},
+    {"js":"return !document.getElementById('reyting').textContent.includes(',')","nom":"Orada vergul yo‘q (join ishlatilgan)"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- To‘g‘ri JS:
+const talabalar = [
+  { ism: "Aziza", ball: 87 },
+  { ism: "Bekzod", ball: 92 },
+  { ism: "Dilnoza", ball: 9 },
+  { ism: "Sardor", ball: 100 - 25 }
+];
+const saralangan = talabalar.sort((a, b) => b.ball - a.ball);
+const html = saralangan.map((t, i) => `<li>${i + 1}. ${t.ism} — ${t.ball}</li>`).join("");
+document.getElementById("reyting").innerHTML = html;
+// Xatolar: 1) a - b o‘sish tartibi, kerak b - a; 2) map ichida { } bor, return yo‘q; 3) join("") yo‘q — massiv vergul bilan satrga aylanadi.
+-->
+<ul id="reyting" style="list-style:none;padding:0"></ul>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Massiv: <code>[ ]</code>, indeks 0 dan, <code>length</code>; push/pop/shift/unshift/splice/sort asl massivni o‘zgartiradi.</li>
+    <li><code>map</code> — o‘zgartirish, <code>filter</code> — saralab olish, <code>reduce</code> — bitta qiymatga yig‘ish (boshlang‘ich qiymat bilan!).</li>
+    <li>Obyekt: <code>{kalit: qiymat}</code>; <code>obj.k</code> yoki <code>obj["k"]</code>; obyektlar havola bo‘yicha uzatiladi.</li>
+    <li>JSON — ma’lumot almashish matni: stringify ↔ parse.</li>
+    <li>Satr o‘zgarmas; split → massiv metodlari → join — matn qayta ishlash formulasi.</li>
+    <li>RegExp: <code>/naqsh/gi</code>; <code>^…$</code> butun satrni tekshiradi; test, match, replace.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">💬</span><b>Telegram chat</b>Xabarlar — obyektlar massivi; qidiruv — filter + includes; @mention — muntazam ifoda.</div>
+    <div><span class="e">🛒</span><b>OLX / Uzum</b>Filtr — filter, saralash — sort, kartalar — map + join, savatcha summasi — reduce.</div>
+    <div><span class="e">🏛</span><b>my.gov.uz</b>Pasport, JShShIR, telefon maydonlari — muntazam ifodalar bilan tekshiriladi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"<code>filter</code> asl massivni o‘zgartiradi.","a":false,"e":"filter, map, slice — yangi massiv qaytaradi; asl massiv o‘zgarmaydi."},
+   {"s":"<code>obj[\"ism\"]</code> va <code>obj.ism</code> bir xil xossaga murojaat qiladi.","a":true,"e":"Kvadrat qavs kalit o‘zgaruvchida yoki bo‘sh joyli bo‘lganda kerak."},
+   {"s":"<code>/^\\d{3}$/.test(\"1234\")</code> → true.","a":false,"e":"^ va $ butun satr aynan 3 ta raqam bo‘lishini talab qiladi."},
+   {"s":"<code>\"a,b,c\".split(\",\").join(\"-\")</code> → <code>\"a-b-c\"</code>.","a":true,"e":"split massiv beradi, join uni yangi ajratuvchi bilan yig‘adi."},
+   {"s":"JSON’da kalitlar bitta qo‘shtirnoqda ham yozilishi mumkin.","a":false,"e":"JSON faqat qo‘sh qo‘shtirnoqni qabul qiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="8-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"<code>const a = [5, 8, 2];</code> uchun <code>a[a.length - 1]</code> natijasi?","o":["2","8","undefined","3"],"a":0,"e":"Oxirgi element indeksi length - 1 = 2."},
+   {"q":"Qaysi metod massivning oxiriga element qo‘shadi?","o":["push","pop","shift","slice"],"a":0,"e":"push — oxiriga qo‘shadi, pop — oxirgisini oladi."},
+   {"q":"<code>[1, 2, 3, 4].filter(x =&gt; x % 2 === 0)</code> natijasi?","o":["[2, 4]","[1, 3]","[false, true, false, true]","2"],"a":0,"e":"Juft sonlar saralab olinadi."},
+   {"q":"<code>[1, 2, 3].map(x =&gt; x * 10)</code> natijasi?","o":["[10, 20, 30]","60","[1, 2, 3]","[10]"],"a":0,"e":"map har elementni o‘zgartirib, yangi massiv qaytaradi."},
+   {"q":"<code>[4, 5, 6].reduce((s, x) =&gt; s + x, 0)</code> natijasi?","o":["15","[4, 5, 6]","456","0"],"a":0,"e":"0 + 4 + 5 + 6 = 15."},
+   {"q":"Obyektni JSON satrga aylantiruvchi metod?","o":["JSON.stringify()","JSON.parse()","obj.toJSON","String.json()"],"a":0,"e":"stringify — obyekt → satr, parse — satr → obyekt."},
+   {"q":"<code>\"  salom  \".trim().length</code> natijasi?","o":["5","9","7","0"],"a":0,"e":"trim chetdagi bo‘sh joylarni olib tashlaydi: \"salom\" — 5 belgi."},
+   {"q":"<code>\"2026-11-28\".split(\"-\")</code> natijasi?","o":["[\"2026\", \"11\", \"28\"]","\"2026 11 28\"","[2026, 11, 28] (sonlar)","[\"2026-11-28\"]"],"a":0,"e":"split satrlar massivini qaytaradi."},
+   {"q":"Muntazam ifodada <code>i</code> bayrog‘i nimani bildiradi?","o":["katta-kichik harfni farqlamaslik","barcha moslarni topish","ko‘p qatorli rejim","Unicode rejimi"],"a":0,"e":"i — ignore case."},
+   {"q":"Faqat 4 xonali son (masalan, PIN-kod) ga mos naqsh qaysi?","o":["<code>/^\\d{4}$/</code>","<code>/\\d{4}/</code>","<code>/^\\d+$/</code>","<code>/[0-4]/</code>"],"a":0,"e":"^ va $ bo‘lmasa, uzunroq satr ichidagi 4 raqam ham mos keladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Massiv va obyekt o‘rtasidagi asosiy farq nima? Har biriga hayotiy misol keltiring.</summary><p>Massiv — tartiblangan, indeks bilan murojaat qilinadigan ro‘yxat (xabarlar tarixi); obyekt — nomlangan xossalar to‘plami (bitta talaba profili).</p></details>
+    <details class="qa"><summary>Qaysi massiv metodlari asl massivni o‘zgartiradi, qaysilari o‘zgartirmaydi?</summary><p>O‘zgartiradi: push, pop, shift, unshift, splice, sort, reverse. O‘zgartirmaydi (yangi qiymat qaytaradi): slice, concat, map, filter, reduce, join, includes.</p></details>
+    <details class="qa"><summary>map, filter va reduce ning farqini tushuntiring.</summary><p>map — har elementni o‘zgartirib, shu uzunlikdagi yangi massiv; filter — shartga mos elementlar; reduce — barcha elementlarni bitta qiymatga yig‘ish.</p></details>
+    <details class="qa"><summary>Nega sonlarni saralashda sort() ga funksiya beriladi?</summary><p>Sukut bo‘yicha sort elementlarni satr sifatida solishtiradi ("10" &lt; "9"). <code>(a, b) =&gt; a - b</code> sonli solishtirishni ta’minlaydi.</p></details>
+    <details class="qa"><summary>Obyekt xossasiga murojaatning ikki usuli qaysi? Qachon kvadrat qavs zarur?</summary><p>Nuqta (<code>obj.ism</code>) va kvadrat qavs (<code>obj["ism"]</code>). Kalit o‘zgaruvchida saqlangan, bo‘sh joy yoki maxsus belgi bo‘lsa — kvadrat qavs.</p></details>
+    <details class="qa"><summary>«Havola bo‘yicha uzatish» nimani anglatadi?</summary><p>Obyekt yoki massiv o‘zgaruvchiga yozilganda nusxa emas, xotiradagi joyga havola saqlanadi; ikki o‘zgaruvchi bitta obyektni o‘zgartirishi mumkin. Nusxa uchun spread <code>[...a]</code>, <code>{...o}</code>.</p></details>
+    <details class="qa"><summary>JSON nima va u JS obyektidan qanday farq qiladi?</summary><p>Ma’lumot almashish matn formati. Kalitlar qo‘sh qo‘shtirnoqda, funksiya, undefined, izoh va oxirgi vergul bo‘lmaydi.</p></details>
+    <details class="qa"><summary>Satr nima uchun «o‘zgarmas» deyiladi?</summary><p>Uning belgilarini joyida o‘zgartirib bo‘lmaydi; barcha metodlar yangi satr qaytaradi.</p></details>
+    <details class="qa"><summary>Muntazam ifodada ^ va $ nima uchun kerak?</summary><p>Ular naqshni satr boshi va oxiriga bog‘laydi — butun satr naqshga mos bo‘lishini talab qiladi. Ularsiz satrning bir qismi mos kelsa ham test() true beradi.</p></details>
+    <details class="qa"><summary>test(), match() va replace() metodlarining vazifasi nima?</summary><p>test — mos keladimi (true/false); match — topilganlarni qaytaradi; replace — topilgan qismni almashtirib, yangi satr qaytaradi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«XML va JSON formatlarini taqqoslash, ularning veb xizmatlardagi o‘rnini o‘rganish.»</b> (6 soat). Bu darsda JSON bilan tanishdingiz — endi uni XML bilan solishtirasiz.</p>
+  <ol class="num-list">
+    <li>Bitta ma’lumotni (masalan, 3 ta talabadan iborat guruh) ham JSON, ham XML ko‘rinishida yozing; hajmi (belgilar soni) va o‘qilishini solishtiring.</li>
+    <li>JSON va XML’ni 6 mezon bo‘yicha taqqoslovchi jadval tuzing: sintaksis, ma’lumot turlari, izoh, atributlar, JS bilan ishlash qulayligi, qaysi xizmatlarda ishlatiladi (REST API, RSS, SOAP, ofis hujjatlari).</li>
+    <li>Variantingiz bo‘yicha massiv/obyekt ma’lumotini JSON satr sifatida yozing, sahifada <code>JSON.parse</code> qilib, <code>map + join</code> bilan HTML ko‘rinishida chiqaring va bitta muntazam ifoda bilan tekshiruv qo‘shing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Kutubxona: 6 ta kitob (nom, muallif, yil, mavjud). Faqat mavjudlarini yil bo‘yicha saralab chiqaring; ISBN formatini RegExp bilan tekshiring.","Avtobus jadvali: 6 ta reys (raqam, yo‘nalish, vaqt «HH:MM»). Vaqtni RegExp bilan tekshiring, eng ertasini toping.","Telefon kitobchasi: 8 ta kontakt; +998 raqam formatini tekshiring, noto‘g‘rilarini qizil rangda ko‘rsating.","Futbol jadvali: 6 ta jamoa (nom, g‘alaba, durang, mag‘lubiyat). Ochkoni map bilan hisoblang (3/1/0) va saralang.","Oshxona menyusi: 8 ta taom (nom, narx, kategoriya). Kategoriya bo‘yicha guruhlang (reduce) va har guruh narxlari yig‘indisini chiqaring.","Talabalar bazasi: 8 ta talaba (ism, guruh, email). Email’larni RegExp bilan tekshiring, guruhlar ro‘yxatini noyob qilib chiqaring.","Ob-havo: 7 kunlik harorat obyektlari. O‘rtacha, eng issiq va eng sovuq kunni toping, kunlarni «⬆/⬇» belgilari bilan chiqaring.","Avtoturargoh: 6 ta mashina (raqam, kirgan vaqt). O‘zbekiston avto raqam formatini tekshiring, raqamlarni bir xil ko‘rinishga keltiring.","Kino afisha: 6 ta film (nom, janr, reyting, seanslar massivi). Reytingi 7 dan yuqorilarini janr bo‘yicha chiqaring.","Internet-do‘kon: 8 ta mahsulot; qidiruv maydoni (includes, katta-kichik harfni farqlamay) va narx bo‘yicha filtr.","Imtihon natijalari: 10 ta talaba balli; baho taqsimotini (5/4/3/2 nechtadan) reduce bilan hisoblang.","Matn tozalagich: foydalanuvchi matnidagi apostroflarni (ʻ ' ` ’) bitta ‘ ga keltiring, ortiqcha bo‘sh joylarni olib tashlang, so‘zlar sonini chiqaring."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>JSON va XML taqqoslash jadvali to‘liq va aniq (6 mezon, misollar bilan)</td><td>2</td></tr>
+    <tr><td>Variant sahifasi ishlaydi: JSON.parse + map/filter/reduce to‘g‘ri qo‘llangan</td><td>1</td></tr>
+    <tr><td>Muntazam ifoda bilan tekshiruv to‘g‘ri (^…$ bilan chegaralangan)</td><td>1</td></tr>
+    <tr><td>Kod toza, izohli; natija sahifada tushunarli bezatilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Massiv</b>Tartiblangan ro‘yxat, indeks 0 dan; push/pop/splice/sort asl massivni o‘zgartiradi.</div>
+    <div><b>Konveyer</b>filter → map → join → innerHTML: ma’lumotdan sahifa yasash formulasi.</div>
+    <div><b>reduce</b>Massivni bitta qiymatga yig‘adi; boshlang‘ich qiymatni unutmang.</div>
+    <div><b>Obyekt</b>Kalit-qiymat juftliklari; nuqta va kvadrat qavs; ?. xavfsiz murojaat.</div>
+    <div><b>Havola</b>Obyekt va massivlar nusxalanmaydi — spread bilan nusxa oling.</div>
+    <div><b>JSON</b>stringify / parse — server va localStorage bilan ma’lumot almashish.</div>
+    <div><b>Satrlar</b>O‘zgarmas; trim, split, join, slice, replace, padStart; apostroflarni bir xillashtiring.</div>
+    <div><b>RegExp</b>/naqsh/bayroqlar; \d \w [ ] { } ^ $; test, match, replace — validatsiyaning asosi.</div>
+  </div>
+</section>

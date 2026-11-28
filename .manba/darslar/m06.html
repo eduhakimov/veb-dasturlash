@@ -1,0 +1,648 @@
+<!--meta
+{
+  "lead": "Nega Click ilovasi ko‘k-moviy, Uzum esa binafsha? Nega bir sayt o‘qishga yoqimli, boshqasida ko‘z charchaydi? Nega Telegram’dagi «yurakcha» bosilganda sakraydi? Javob — CSS xususiyatlari: <b>ranglar, shriftlar, o‘lchov birliklari</b> va <b>transformatsiya, o‘tish, animatsiya</b>. Bu darsda rang studiyasi, birliklar laboratoriyasi va harakat studiyasida sinab ko‘rib, sahifangizga «xarakter» va «jon» berasiz.",
+  "goals": [
+    "ranglarni nomi, HEX, rgb(), hsl() va shaffoflik (alpha) bilan yoza olasiz, ular orasida o‘tkaza olasiz",
+    "matn va fon kontrastini WCAG talablari (4.5:1) bo‘yicha baholay olasiz",
+    "shrift oilasi zanjiri, veb-shriftlar (Google Fonts, @font-face) va shrift xossalarini to‘g‘ri qo‘llay olasiz",
+    "px, %, em, rem, vw, vh, ch birliklarining farqini tushuntirib, vaziyatga mosini va clamp() ni tanlay olasiz",
+    "translate, rotate, scale, skew transformatsiyalarini va transform-origin’ni qo‘llay olasiz",
+    "transition va @keyframes animatsiyalarini xossalari bilan yozib, vaqt funksiyalarini farqlay olasiz",
+    "unumdor (transform/opacity) va qulay (prefers-reduced-motion) animatsiya qoidalariga amal qila olasiz"
+  ],
+  "z": "Rang, shrift va harakat",
+  "pyto": "Bu darsda raqamlar ko‘p: #2563EB, 1.5rem, 300ms… Ularni yodlamang — studiyalardagi slayderlarni surib, <b>ko‘z bilan his qiling</b>. Keyin jonli muharrirda o‘zingiz yozing."
+}
+-->
+<div class="hook"><b class="q">Bir xil HTML — ikki xil taassurot. Nima farq qiladi?</b><p>Ikki do‘kon sayti bir xil tuzilishga ega: logo, menyu, mahsulot kartalari. Birida kulrang fonda och-kulrang matn, mayda shrift va «qotib qolgan» tugmalar. Ikkinchisida o‘ylab tanlangan rang palitrasi, o‘qishga qulay shrift, tugma ustiga kelganda yumshoq ko‘tarilish effekti. Foydalanuvchi ikkinchisidan xarid qiladi. Dizayn — bu «chiroyli» emas, balki <b>ishonch va qulaylik</b>. Bugun shu «ko‘rinmas» ustunlikni CSS bilan qurishni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval o‘zingiz eslang, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"HEX rang","d":"O‘n oltilik yozuv: <code>#RRGGBB</code>. Har juft — qizil, yashil, ko‘k kanal (00–FF, ya’ni 0–255). <code>#2563EB</code> — ko‘k."},
+   {"t":"HSL","d":"Hue (ton, 0–360°), Saturation (to‘yinganlik, %), Lightness (yorug‘lik, %). Odam uchun eng tushunarli model: «tonni olib, ochroq qil»."},
+   {"t":"Alpha (shaffoflik)","d":"Rangning shaffoflik darajasi 0–1: <code>rgb(0 0 0 / 0.5)</code> — yarim shaffof qora. <code>opacity</code> esa butun elementni shaffof qiladi."},
+   {"t":"Kontrast nisbati","d":"Matn va fon yorug‘ligi orasidagi nisbat (1:1 dan 21:1 gacha). WCAG AA: oddiy matn uchun kamida 4.5:1."},
+   {"t":"Shrift zanjiri (font stack)","d":"<code>font-family: Inter, Arial, sans-serif</code> — birinchisi bo‘lmasa, keyingisi. Oxirida doim umumiy oila."},
+   {"t":"rem","d":"Root em — ildiz (<code>html</code>) shrift o‘lchamiga nisbatan birlik. Odatda 1rem = 16px."},
+   {"t":"vw / vh","d":"Viewport (ko‘rinish oynasi) kengligi/balandligining 1%. 100vw — butun ekran kengligi."},
+   {"t":"transform","d":"Elementni joyidan siljitish, burish, kattalashtirish yoki qiyshaytirish. Boshqa elementlar joylashuviga ta’sir qilmaydi."},
+   {"t":"transition","d":"Xossa qiymati o‘zgarganda sakrab emas, berilgan vaqt davomida silliq o‘tishi: <code>transition: transform .3s ease</code>."},
+   {"t":"@keyframes","d":"Animatsiyaning «kadrlar ssenariysi»: 0% dan 100% gacha qaysi paytda qanday ko‘rinish bo‘lishi. <code>animation</code> xossasi uni ishga tushiradi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Rang, shrift, birlik" data-sub="6.1-mavzu">
+  <h2>Ranglar, shriftlar, o‘lchov birliklari</h2>
+  <p class="lead-p">Brend nima bilan esda qoladi? Rang bilan (Payme — ko‘k-yashil, Uzum — binafsha), shrift bilan va o‘lchamlar ritmi bilan. CSS’da bu uchtasining har biri uchun bir nechta yozuv usuli bor — keling, qaysi biri qachon qulay ekanini ko‘ramiz.</p>
+
+  <h3>Rang yozishning usullari</h3>
+  <div class="table-wrap"><div class="cap">6.1-jadval. Bitta ko‘k rang — besh xil yozuv</div>
+  <table><thead><tr><th>Usul</th><th>Yozuv</th><th>Qachon qulay</th></tr></thead><tbody>
+    <tr><td>Nom (keyword)</td><td><code>royalblue</code>, <code>tomato</code>, <code>transparent</code></td><td>Tez sinash; 140 dan ortiq nomli rang bor</td></tr>
+    <tr><td>HEX</td><td><code>#2563EB</code>, qisqa: <code>#36F</code>, alpha bilan: <code>#2563EB80</code></td><td>Dizaynerdan (Figma) olingan aniq ranglar</td></tr>
+    <tr><td>rgb()</td><td><code>rgb(37 99 235)</code>, <code>rgb(37 99 235 / 0.5)</code>, eski: <code>rgba(37,99,235,.5)</code></td><td>Kanallar bilan ishlash, shaffoflik</td></tr>
+    <tr><td>hsl()</td><td><code>hsl(221 83% 53%)</code>, <code>hsl(221 83% 53% / 0.5)</code></td><td>Palitra yaratish: tonni saqlab, yorug‘likni o‘zgartirish (hover, fon)</td></tr>
+    <tr><td>currentColor</td><td><code>border: 2px solid currentColor</code></td><td>Chegara/ikonka matn rangiga «ergashadi»</td></tr>
+  </tbody></table></div>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>RGB modeli</strong> ekran piksellari kabi ishlaydi: qizil, yashil va ko‘k nurlar 0–255 kuchda aralashadi (255, 255, 255 — oq). <strong>HSL modeli</strong> esa inson tafakkuriga yaqin: «qaysi rang (ton) → qanchalik yorqin (to‘yinganlik) → qanchalik och (yorug‘lik)».</p></div>
+
+  <h3>Laboratoriya: rang studiyasi 🎨</h3>
+  <p>Slayderlarni suring: ton (H), to‘yinganlik (S), yorug‘lik (L) va shaffoflik (A). Studiya rangni barcha formatlarda ko‘rsatadi va <b>kontrast nisbatini</b> hisoblaydi — bu ko‘rish qobiliyati past foydalanuvchilar matnni o‘qiy olishini kafolatlovchi xalqaro WCAG mezoni.</p>
+  <div class="card" id="m06-rang">
+    <style>
+      #m06-rang .m06-g{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+      @media (max-width:700px){#m06-rang .m06-g{grid-template-columns:1fr}}
+      #m06-rang .m06-sl{display:grid;grid-template-columns:28px 1fr 64px;gap:8px;align-items:center;margin:6px 0;font:600 13px var(--f-mono)}
+      #m06-rang input[type=range]{width:100%}
+      #m06-rang .m06-chk{background-image:linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%),linear-gradient(45deg,#ccc 25%,#fff 25%,#fff 75%,#ccc 75%);background-size:16px 16px;background-position:0 0,8px 8px;border-radius:14px;overflow:hidden}
+      #m06-rang .m06-pv{padding:18px;min-height:120px}
+      #m06-rang .m06-pv b{display:block;font-size:1.3rem;margin-bottom:4px}
+      #m06-rang .m06-out{font:12.5px/1.7 var(--f-mono);margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2)}
+      #m06-rang .m06-ct{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+      #m06-rang .m06-ct div{padding:8px 10px;border-radius:10px;border:1px solid var(--line);font-size:.88rem}
+      #m06-rang .m06-ct b{font:700 1.15rem var(--f-mono)}
+      #m06-rang .ok{color:var(--ok)}#m06-rang .no{color:var(--bad)}
+      #m06-rang .m06-pal{display:flex;gap:4px;margin-top:10px}
+      #m06-rang .m06-pal span{flex:1;height:34px;border-radius:8px;font:10px var(--f-mono);display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px}
+    </style>
+    <h4 style="margin-top:0">🎨 Rang studiyasi</h4>
+    <div class="m06-g">
+      <div>
+        <div class="m06-sl"><span>H</span><input type="range" min="0" max="360" value="221" data-c="h"><span class="m06-v" data-v="h"></span></div>
+        <div class="m06-sl"><span>S</span><input type="range" min="0" max="100" value="83" data-c="s"><span class="m06-v" data-v="s"></span></div>
+        <div class="m06-sl"><span>L</span><input type="range" min="0" max="100" value="53" data-c="l"><span class="m06-v" data-v="l"></span></div>
+        <div class="m06-sl"><span>A</span><input type="range" min="0" max="100" value="100" data-c="a"><span class="m06-v" data-v="a"></span></div>
+        <div class="m06-out"></div>
+        <div class="m06-pal" title="Shu tonning yorug‘lik bo‘yicha palitrasi"></div>
+      </div>
+      <div>
+        <div class="m06-chk"><div class="m06-pv"><b>Uzum Market</b>Yangi yil chegirmalari — 50% gacha!</div></div>
+        <div class="m06-ct"></div>
+        <p style="font-size:.85rem;color:var(--text-2);margin:8px 0 0">WCAG AA: oddiy matn ≥ 4.5, katta matn (24px yoki 18.66px qalin) ≥ 3. AAA: ≥ 7.</p>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m06-rang'); if(!w) return;
+    function v(k){return +w.querySelector('[data-c="'+k+'"]').value;}
+    function hsl2rgb(h,s,l){ s/=100; l/=100; var k=function(n){return (n+h/30)%12;}, a=s*Math.min(l,1-l), f=function(n){return l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));}; return [Math.round(255*f(0)),Math.round(255*f(8)),Math.round(255*f(4))]; }
+    function hx(n){return ('0'+n.toString(16)).slice(-2).toUpperCase();}
+    function lum(c){ var x=c.map(function(u){u/=255;return u<=0.03928?u/12.92:Math.pow((u+0.055)/1.055,2.4);}); return 0.2126*x[0]+0.7152*x[1]+0.0722*x[2]; }
+    function ratio(a,b){ var l1=lum(a),l2=lum(b); return (Math.max(l1,l2)+0.05)/(Math.min(l1,l2)+0.05); }
+    function upd(){
+      var h=v('h'),s=v('s'),l=v('l'),a=v('a')/100, c=hsl2rgb(h,s,l);
+      ['h','s','l','a'].forEach(function(k){ w.querySelector('[data-v="'+k+'"]').textContent=k==='h'?v(k)+'°':k==='a'?(v(k)/100).toFixed(2):v(k)+'%'; });
+      var hex='#'+hx(c[0])+hx(c[1])+hx(c[2])+(a<1?hx(Math.round(a*255)):'');
+      var css='rgb('+c[0]+' '+c[1]+' '+c[2]+(a<1?' / '+a.toFixed(2):'')+')';
+      var pv=w.querySelector('.m06-pv'); pv.style.background=css;
+      var rw=ratio(c,[255,255,255]), rb=ratio(c,[0,0,0]), txt=rw>=rb?'#FFFFFF':'#000000'; pv.style.color=txt;
+      w.querySelector('.m06-out').innerHTML='HEX: <b>'+hex+'</b><br>RGB: <b>'+css+'</b><br>HSL: <b>hsl('+h+' '+s+'% '+l+'%'+(a<1?' / '+a.toFixed(2):'')+')</b>'+(a<1?'<br><span style="color:var(--warn)">⚠ Shaffof fonda kontrast orqa fonga bog‘liq — hisob to‘liq shaffof emas deb olingan.</span>':'');
+      function cell(t,r){ var g=r>=7?'AAA ✓':r>=4.5?'AA ✓':r>=3?'faqat katta matn':'✕ yaroqsiz'; return '<div>'+t+'<br><b class="'+(r>=4.5?'ok':'no')+'">'+r.toFixed(2)+':1</b><br>'+g+'</div>'; }
+      w.querySelector('.m06-ct').innerHTML=cell('Oq matn bilan',rw)+cell('Qora matn bilan',rb);
+      var p=''; [95,85,70,53,40,25,12].forEach(function(L){ var q=hsl2rgb(h,s,L); p+='<span style="background:rgb('+q.join(' ')+');color:'+(L>55?'#000':'#fff')+'">'+L+'%</span>'; });
+      w.querySelector('.m06-pal').innerHTML=p;
+    }
+    w.querySelectorAll('input').forEach(function(i){ i.addEventListener('input',upd); });
+    upd();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">HSL bilan palitra — 1 daqiqada</span><p>Brend rangi <code>hsl(221 83% 53%)</code>. Hover uchun — yorug‘likni 8% kamaytiring: <code>hsl(221 83% 45%)</code>. Och fon uchun — <code>hsl(221 83% 96%)</code>. Ton o‘zgarmagani uchun ranglar bir-biriga «qarindosh» bo‘lib turadi. Yuqoridagi palitra qatori aynan shunday tuzilgan.</p></div>
+
+  <h3>CSS o‘zgaruvchilari bilan rang tizimi</h3>
+  <p>Katta loyihada bir rang yuzlab joyda takrorlanadi. Uni <b>maxsus xossa</b> (custom property, «CSS o‘zgaruvchisi») ga joylang: <code>--asosiy: #2563EB;</code> va <code>var(--asosiy)</code> bilan ishlating. Shu darslikning o‘zidagi qorong‘i/yorug‘ rejim ham aynan shunday ishlaydi. Pastdagi muharrirda <code>--asosiy</code> qiymatini o‘zgartiring — butun sahifa bir zumda «qayta bo‘yaladi».</p>
+  <div class="w-web" data-title="CSS o‘zgaruvchilari: bitta qator — yangi brend" data-height="250">
+  <script type="text/plain" class="html">
+<div class="karta">
+  <span class="teg">Yangi</span>
+  <h3>Simsiz quloqchin</h3>
+  <p>Shovqinni bostiruvchi, 30 soat ishlaydi.</p>
+  <button>Savatga qo‘shish</button>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+:root {
+  --asosiy: hsl(262 83% 58%);      /* Uzum uslubidagi binafsha — o‘zgartiring! */
+  --asosiy-och: hsl(262 83% 95%);
+  --matn: #1F2937;
+}
+.karta { max-width: 280px; padding: 16px; border-radius: 16px;
+         border: 2px solid var(--asosiy); background: var(--asosiy-och); color: var(--matn); }
+.teg { background: var(--asosiy); color: #fff; padding: 2px 10px; border-radius: 99px; font-size: 12px; }
+h3 { color: var(--asosiy); margin: 10px 0 4px; }
+button { background: var(--asosiy); color: #fff; border: 0; padding: 10px 16px; border-radius: 10px; font-weight: 700; }
+  </script></div>
+
+  <h3>Shriftlar: oila, zanjir va veb-shriftlar</h3>
+  <p>Brauzer faqat <b>foydalanuvchi kompyuterida bor</b> shriftni chiza oladi. Shuning uchun shrift zanjir bilan yoziladi: avval xohlagan shriftingiz, keyin zaxiralar, oxirida umumiy oila (generic family).</p>
+  <div class="table-wrap"><div class="cap">6.2-jadval. Umumiy shrift oilalari</div>
+  <table><thead><tr><th>Oila</th><th>Ko‘rinishi</th><th>Misollar</th><th>Qayerda</th></tr></thead><tbody>
+    <tr><td><code>serif</code></td><td><span style="font-family:serif;font-size:1.1rem">Andijon o‘g‘il</span></td><td>Times New Roman, Georgia, Merriweather</td><td>Gazeta, kitob, rasmiy matn</td></tr>
+    <tr><td><code>sans-serif</code></td><td><span style="font-family:sans-serif;font-size:1.1rem">Andijon o‘g‘il</span></td><td>Arial, Roboto, Inter, Montserrat</td><td>Interfeyslar, saytlar, ilovalar</td></tr>
+    <tr><td><code>monospace</code></td><td><span style="font-family:monospace;font-size:1.1rem">Andijon o‘g‘il</span></td><td>Consolas, Fira Code, JetBrains Mono</td><td>Kod, jadvaldagi raqamlar</td></tr>
+    <tr><td><code>cursive</code></td><td><span style="font-family:cursive;font-size:1.1rem">Andijon o‘g‘il</span></td><td>Comic Sans, Pacifico</td><td>Taklifnoma, bezak (ehtiyotkorlik bilan!)</td></tr>
+    <tr><td><code>system-ui</code></td><td><span style="font-family:system-ui;font-size:1.1rem">Andijon o‘g‘il</span></td><td>Segoe UI (Windows), San Francisco (Apple), Roboto (Android)</td><td>«Tabiiy» ilova ko‘rinishi</td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">veb-shrift ulash — 2 usul</span><span class="tc">/* 1-usul: Google Fonts (HTML head’da link) */</span>
+&lt;link href=<span class="ts">"https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&amp;display=swap"</span> rel=<span class="ts">"stylesheet"</span>&gt;
+
+<span class="tc">/* 2-usul: o‘z serveringizdagi fayl — @font-face */</span>
+<span class="tk">@font-face</span> {
+  font-family: <span class="ts">"Brend"</span>;
+  src: url(<span class="ts">"fonts/brend.woff2"</span>) format(<span class="ts">"woff2"</span>);
+  font-weight: <span class="tn">400</span>;
+  font-display: swap;          <span class="tc">/* shrift yuklanguncha zaxira shrift ko‘rinadi */</span>
+}
+body { font-family: <span class="ts">"Brend"</span>, Montserrat, Arial, sans-serif; }</pre>
+  <div class="table-wrap"><div class="cap">6.3-jadval. Shrift xossalari</div>
+  <table><thead><tr><th>Xossa</th><th>Qiymatlar</th><th>Maslahat</th></tr></thead><tbody>
+    <tr><td><code>font-size</code></td><td><code>16px</code>, <code>1rem</code>, <code>clamp(…)</code></td><td>Asosiy matn — kamida 16px; rem bilan yozing</td></tr>
+    <tr><td><code>font-weight</code></td><td>100…900, <code>normal</code> (400), <code>bold</code> (700)</td><td>Faqat ulangan qalinliklar haqiqiy ko‘rinadi</td></tr>
+    <tr><td><code>font-style</code></td><td><code>normal</code>, <code>italic</code></td><td>Kursiv — ta’kid, iqtibos uchun</td></tr>
+    <tr><td><code>line-height</code></td><td><code>1.5</code> (birliksiz!)</td><td>Asosiy matnda 1.4–1.7; birliksiz qiymat meros bo‘lganda to‘g‘ri hisoblanadi</td></tr>
+    <tr><td><code>letter-spacing</code></td><td><code>0.05em</code></td><td>BOSH HARFLI sarlavhalarda biroz oching</td></tr>
+    <tr><td><code>font</code> (qisqa)</td><td><code>font: italic 700 1.25rem/1.4 Georgia, serif</code></td><td>Tartib: style weight size/line-height family</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">O‘zbek harflari va shriftlar</span><p>O‘zbek lotin alifbosidagi <b>o‘</b> va <b>g‘</b> uchun to‘g‘ri belgi — ‘ (U+2018) yoki ʻ (U+02BB). Ba’zi bezakli veb-shriftlarda ʻ belgisi yo‘q va brauzer uni boshqa shriftdan oladi — so‘z «ola-bula» ko‘rinadi. Google Fonts’da shrift tanlayotganda «Latin Extended» to‘plami borligiga va o‘zbekcha namunani ko‘rib chiqishga e’tibor bering.</p></div>
+
+  <h3>O‘lchov birliklari: mutlaq va nisbiy</h3>
+  <p>«16px» har doim 16px. «1em» esa — ota elementning shrift o‘lchami, «1rem» — <code>html</code>ning shrift o‘lchami, «1vw» — ekran kengligining 1%. Nisbiy birliklar sahifani foydalanuvchi sozlamalari va qurilmaga <b>moslashuvchan</b> qiladi: ko‘zi zaif foydalanuvchi brauzerda shriftni kattalashtirsa, rem’da yozilgan sayt butunlay kattalashadi, px’dagisi esa yo‘q.</p>
+  <div class="table-wrap"><div class="cap">6.4-jadval. Asosiy birliklar</div>
+  <table><thead><tr><th>Birlik</th><th>Nimaga nisbatan</th><th>Odatiy ishlatilishi</th></tr></thead><tbody>
+    <tr><td><code>px</code></td><td>Mutlaq (CSS piksel)</td><td>Chegara qalinligi, soya, kichik detallar</td></tr>
+    <tr><td><code>%</code></td><td>Ota elementning tegishli o‘lchami</td><td>Kengliklar: <code>width: 50%</code></td></tr>
+    <tr><td><code>em</code></td><td>Elementning o‘z (yoki ota) shrift o‘lchami</td><td>Tugma ichki bo‘shlig‘i — matn bilan birga kattalashadi</td></tr>
+    <tr><td><code>rem</code></td><td>Ildiz (<code>html</code>) shrift o‘lchami</td><td>Shrift o‘lchamlari, oraliqlar — eng xavfsiz tanlov</td></tr>
+    <tr><td><code>vw</code> / <code>vh</code></td><td>Ko‘rinish oynasi kengligi / balandligi</td><td>To‘liq ekranli bannerlar: <code>min-height: 100vh</code></td></tr>
+    <tr><td><code>ch</code></td><td>«0» belgisining kengligi</td><td>Matn ustuni: <code>max-width: 65ch</code> (qulay qator uzunligi)</td></tr>
+  </tbody></table></div>
+
+  <h3>Laboratoriya: birliklar o‘lchagichi 📏</h3>
+  <p>Uchta «dastak» bor: <code>html</code> shrift o‘lchami (brauzer sozlamasi), ota element shrift o‘lchami va ekran kengligi. Ularni o‘zgartiring va har bir birlik necha pikselga aylanishini kuzating. Oxirgi qatordagi <code>clamp()</code> — «suyuq» sarlavha: u ekran bilan birga o‘sadi, lekin minimal va maksimal chegaradan chiqmaydi.</p>
+  <div class="card" id="m06-birlik">
+    <style>
+      #m06-birlik .m06-sl{display:grid;grid-template-columns:170px 1fr 70px;gap:8px;align-items:center;margin:5px 0;font-size:.9rem}
+      @media (max-width:600px){#m06-birlik .m06-sl{grid-template-columns:1fr 70px}#m06-birlik .m06-sl input{grid-column:1/3;grid-row:2}}
+      #m06-birlik .m06-sl b{font:700 13px var(--f-mono);text-align:right}
+      #m06-birlik table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.9rem}
+      #m06-birlik td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+      #m06-birlik td.px{font:700 13px var(--f-mono);text-align:right;white-space:nowrap}
+      #m06-birlik .bar{height:10px;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .2s}
+      #m06-birlik .m06-fl{margin-top:12px;padding:12px;border-radius:12px;border:1px dashed var(--line-2);overflow:hidden}
+    </style>
+    <h4 style="margin-top:0">📏 Birliklar o‘lchagichi</h4>
+    <div class="m06-sl"><span>html font-size</span><input type="range" min="12" max="24" value="16" data-k="root"><b data-o="root"></b></div>
+    <div class="m06-sl"><span>ota element font-size</span><input type="range" min="10" max="32" value="20" data-k="par"><b data-o="par"></b></div>
+    <div class="m06-sl"><span>ekran kengligi (vw uchun)</span><input type="range" min="320" max="1600" step="10" value="1280" data-k="vw"><b data-o="vw"></b></div>
+    <table><tbody class="m06-tb"></tbody></table>
+    <div class="m06-fl"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m06-birlik'); if(!w) return;
+    function v(k){return +w.querySelector('[data-k="'+k+'"]').value;}
+    function upd(){
+      var r=v('root'),p=v('par'),vw=v('vw');
+      w.querySelector('[data-o="root"]').textContent=r+'px'; w.querySelector('[data-o="par"]').textContent=p+'px'; w.querySelector('[data-o="vw"]').textContent=vw+'px';
+      var rows=[['24px','har doim',24],['1.5em','ota shrift × 1.5',1.5*p],['1.5rem','html shrift × 1.5',1.5*r],['150%','(font-size uchun) ota × 1.5',1.5*p],['4vw','ekran kengligi × 0.04',0.04*vw],['20ch','«0» kengligi × 20 (taxminan 0.5em)',20*0.5*p]];
+      var mx=0; rows.forEach(function(x){ if(x[2]>mx) mx=x[2]; });
+      w.querySelector('.m06-tb').innerHTML=rows.map(function(x){ return '<tr><td><code>'+x[0]+'</code></td><td style="color:var(--text-2)">'+x[1]+'</td><td style="width:35%"><div class="bar" style="width:'+Math.max(2,x[2]/Math.max(mx,1)*100)+'%"></div></td><td class="px">'+(Math.round(x[2]*10)/10)+'px</td></tr>'; }).join('');
+      var mn=1.5*r, mxv=3*r, pref=r+0.04*vw, fs=Math.min(mxv,Math.max(mn,pref));
+      var st=fs===mn?'minimumga yopishdi':fs===mxv?'maksimumga yopishdi':'ekran bilan birga o‘smoqda';
+      w.querySelector('.m06-fl').innerHTML='<code>font-size: clamp(1.5rem, 1rem + 4vw, 3rem)</code> → <b>'+Math.round(fs)+'px</b> ('+st+')<div style="font:800 '+fs+'px var(--f-display);line-height:1.15;margin-top:6px;white-space:nowrap">Andijon IT</div>';
+    }
+    w.querySelectorAll('input').forEach(function(i){ i.addEventListener('input',upd); });
+    upd();
+  })();
+  </script>
+  <div class="callout info"><span class="ct">em’ning «qor ko‘chkisi»</span><p><code>li { font-size: 1.2em }</code> va ro‘yxat ichida ro‘yxat bo‘lsa, ichki li 1.2 × 1.2 = 1.44 marta, undan ichkarisi 1.73 marta kattalashadi — chunki em har safar <b>ota</b> elementdan hisoblanadi. rem esa doim <code>html</code>dan — shuning uchun shrift o‘lchamlari uchun rem afzal.</p></div>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: «Choyxona» menyu kartasi</h3>
+    <p>CSS tabida quyidagilarni bajaring: <code>:root</code>da <code>--brend</code> o‘zgaruvchisini <code>hsl(25 90% 45%)</code> qilib e’lon qiling; <code>h2</code> rangi <code>var(--brend)</code> bo‘lsin va o‘lchami <code>2rem</code>; <code>body</code> shrifti <code>Georgia</code> (zaxira <code>serif</code>); <code>.narx</code> fonida <code>--brend</code>ning 20% shaffof varianti — <code>hsl(25 90% 45% / 0.2)</code>; <code>.tavsif</code>ning maksimal kengligi <code>40ch</code>. <span class="xp">+40 XP</span></p>
+    <div class="w-web" data-title="Choyxona menyu kartasi" data-height="260">
+    <script type="text/plain" class="html">
+<h2>Andijon palovi</h2>
+<p class="tavsif">Devzira guruch, qo‘y go‘shti, sariq sabzi va bedana tuxumi bilan — qozonda, o‘tinda tayyorlanadi.</p>
+<span class="narx">45 000 so‘m</span>
+    </script>
+    <script type="text/plain" class="css">
+/* shu yerga yozing */
+    </script>
+    <script type="application/json" class="talablar">[
+      {"js":"return window.getComputedStyle(document.documentElement).getPropertyValue('--brend').replace(/\\s/g,'')==='hsl(2590%45%)'","nom":":root’da --brend: hsl(25 90% 45%)"},
+      {"js":"var z=document.createElement('i');z.style.color='hsl(25 90% 45%)';document.body.appendChild(z);var c=window.getComputedStyle(z).color;z.remove();return window.getComputedStyle(document.querySelector('h2')).color===c","nom":"h2 rangi var(--brend)"},
+      {"js":"var s=window.getComputedStyle(document.querySelector('h2'));return Math.abs(parseFloat(s.fontSize)-2*parseFloat(window.getComputedStyle(document.documentElement).fontSize))<0.5","nom":"h2 o‘lchami 2rem"},
+      {"js":"var f=window.getComputedStyle(document.body).fontFamily;return /georgia/i.test(f)&&/serif/.test(f)","nom":"body shrifti Georgia, serif"},
+      {"js":"var z=document.createElement('i');z.style.backgroundColor='hsl(25 90% 45% / 0.2)';document.body.appendChild(z);var c=window.getComputedStyle(z).backgroundColor;z.remove();return window.getComputedStyle(document.querySelector('.narx')).backgroundColor===c","nom":".narx foni — 20% shaffof brend rangi"},
+      {"js":"var t=document.querySelector('.tavsif'),s=window.getComputedStyle(t);var z=document.createElement('span');z.textContent='0';z.style.fontFamily=s.fontFamily;z.style.fontSize=s.fontSize;document.body.appendChild(z);var ch=z.getBoundingClientRect().width;z.remove();return Math.abs(parseFloat(s.maxWidth)-40*ch)<2","nom":".tavsif max-width: 40ch"}
+    ]</script>
+    <script type="text/plain" class="yechim">
+<style>
+:root { --brend: hsl(25 90% 45%); }
+body { font-family: Georgia, serif; }
+h2 { color: var(--brend); font-size: 2rem; }
+.tavsif { max-width: 40ch; }
+.narx { background: hsl(25 90% 45% / 0.2); padding: 4px 10px; border-radius: 8px; }
+</style>
+<h2>Andijon palovi</h2>
+<p class="tavsif">Devzira guruch, qo‘y go‘shti, sariq sabzi va bedana tuxumi bilan — qozonda, o‘tinda tayyorlanadi.</p>
+<span class="narx">45 000 so‘m</span>
+    </script></div>
+  </div>
+
+  <div class="w-match" data-title="Birlik va uning «tayanchi»"><script type="application/json">
+  [["<code>rem</code>","html elementining shrift o‘lchami"],["<code>em</code>","ota (yoki o‘z) elementning shrift o‘lchami"],["<code>vw</code>","ko‘rinish oynasi kengligining 1%"],["<code>%</code> (width uchun)","ota element kengligi"],["<code>ch</code>","«0» belgisining kengligi"],["<code>px</code>","mutlaq — hech narsaga bog‘liq emas"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Transform va animatsiya" data-sub="6.2-mavzu">
+  <h2>Transformatsiyalar, o‘tishlar (transition) va animatsiyalar</h2>
+  <p class="lead-p">Instagram’da «yurakcha» bosilganda kattalashib sakraydi, Telegram’da xabar yuborilganda pastdan suzib chiqadi, Click ilovasida yuklanish halqasi aylanadi. Bu harakatlarning barchasi uchta CSS vositasiga tayanadi: <b>transform</b> (holat), <b>transition</b> (holatlar orasidagi silliq o‘tish) va <b>animation</b> (kadrlar ssenariysi).</p>
+
+  <h3>transform: siljitish, burish, kattalashtirish, qiyshaytirish</h3>
+  <div class="table-wrap"><div class="cap">6.5-jadval. Asosiy transformatsiya funksiyalari</div>
+  <table><thead><tr><th>Funksiya</th><th>Misol</th><th>Natija</th></tr></thead><tbody>
+    <tr><td><code>translate(x, y)</code></td><td><code>translate(20px, -10px)</code>, <code>translateY(-4px)</code></td><td>Siljitish (o‘ngga/pastga musbat)</td></tr>
+    <tr><td><code>rotate(a)</code></td><td><code>rotate(45deg)</code>, <code>rotate(-0.25turn)</code></td><td>Burish (soat strelkasi bo‘yicha musbat)</td></tr>
+    <tr><td><code>scale(k)</code></td><td><code>scale(1.1)</code>, <code>scaleX(-1)</code></td><td>Kattalashtirish; −1 — ko‘zgudagi aks</td></tr>
+    <tr><td><code>skew(a)</code></td><td><code>skewX(-10deg)</code></td><td>Qiyshaytirish (parallelogramm)</td></tr>
+    <tr><td><code>transform-origin</code></td><td><code>top left</code>, <code>50% 100%</code></td><td>Burish/kattalashtirish markazi (standart — o‘rtasi)</td></tr>
+    <tr><td>3D</td><td><code>perspective(600px) rotateY(180deg)</code></td><td>Uch o‘lchamli aylanish (kartani ag‘darish)</td></tr>
+  </tbody></table></div>
+  <div class="callout def"><span class="ct">Muhim xususiyat</span><p><strong>transform</strong> elementni faqat <b>vizual</b> o‘zgartiradi: u egallagan joy (layout) o‘zgarmaydi, qo‘shni elementlar surilmaydi. Shuning uchun transform tez ishlaydi — brauzer sahifani qayta «o‘lchamaydi», faqat tayyor qatlamni (layer) siljitadi.</p></div>
+
+  <h3>Laboratoriya: harakat studiyasi 🎛</h3>
+  <p>Slayderlar bilan transformatsiyalarni birlashtiring. Kulrang «sharpa» — elementning asl joyi: transform qanchalik kuchli bo‘lmasin, u joy bo‘sh qolmaydi. Keyin <b>transform-origin</b>ni almashtirib, burilish markazini ko‘ring. Pastdagi «poyga»da esa bir xil davomiylikdagi oltita vaqt funksiyasini solishtiring.</p>
+  <div class="card" id="m06-harakat">
+    <style>
+      #m06-harakat .m06-g{display:grid;grid-template-columns:1fr 1.1fr;gap:16px}
+      @media (max-width:700px){#m06-harakat .m06-g{grid-template-columns:1fr}}
+      #m06-harakat .m06-sl{display:grid;grid-template-columns:96px 1fr 64px;gap:8px;align-items:center;margin:4px 0;font:600 12.5px var(--f-mono)}
+      #m06-harakat .m06-stage{position:relative;height:220px;border-radius:14px;background:repeating-linear-gradient(0deg,transparent 0 19px,var(--line) 19px 20px),repeating-linear-gradient(90deg,transparent 0 19px,var(--line) 19px 20px);overflow:hidden}
+      #m06-harakat .m06-ghost,#m06-harakat .m06-box{position:absolute;left:calc(50% - 50px);top:60px;width:100px;height:100px;border-radius:14px}
+      #m06-harakat .m06-ghost{border:2px dashed var(--muted)}
+      #m06-harakat .m06-box{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;display:flex;align-items:center;justify-content:center;font:800 1.6rem var(--f-display)}
+      #m06-harakat .m06-dot{position:absolute;width:10px;height:10px;border-radius:50%;background:#FBBF24;border:2px solid #fff;box-shadow:0 0 0 1px #0003;margin:-5px 0 0 -5px;z-index:2}
+      #m06-harakat pre{margin:8px 0 0;white-space:pre-wrap}
+      #m06-harakat .m06-race{margin-top:16px}
+      #m06-harakat .m06-lane{display:grid;grid-template-columns:200px 1fr;gap:10px;align-items:center;margin:5px 0;font:12px var(--f-mono)}
+      @media (max-width:600px){#m06-harakat .m06-lane{grid-template-columns:1fr}}
+      #m06-harakat .m06-track{position:relative;height:22px;border-radius:11px;background:var(--surface-2)}
+      #m06-harakat .m06-ball{position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:var(--accent)}
+      #m06-harakat .m06-track.go .m06-ball{left:calc(100% - 20px)}
+    </style>
+    <h4 style="margin-top:0">🎛 Harakat studiyasi</h4>
+    <div class="m06-g">
+      <div>
+        <div class="m06-sl"><span>translateX</span><input type="range" min="-120" max="120" value="0" data-t="tx"><b data-o="tx"></b></div>
+        <div class="m06-sl"><span>translateY</span><input type="range" min="-60" max="60" value="0" data-t="ty"><b data-o="ty"></b></div>
+        <div class="m06-sl"><span>rotate</span><input type="range" min="-180" max="180" value="0" data-t="r"><b data-o="r"></b></div>
+        <div class="m06-sl"><span>scale</span><input type="range" min="30" max="160" value="100" data-t="s"><b data-o="s"></b></div>
+        <div class="m06-sl"><span>skewX</span><input type="range" min="-40" max="40" value="0" data-t="k"><b data-o="k"></b></div>
+        <div class="m06-sl"><span>origin</span><select data-t="o"><option value="50% 50%">center</option><option value="0% 0%">top left</option><option value="100% 100%">bottom right</option><option value="50% 100%">bottom</option></select><span></span></div>
+        <div class="row" style="margin-top:6px"><button class="btn sm" type="button" data-b="reset">↺ Nolga</button><button class="btn sm" type="button" data-b="heart">💜 «Yurakcha»</button><button class="btn sm" type="button" data-b="order">🔀 Tartib sinovi</button></div>
+      </div>
+      <div>
+        <div class="m06-stage"><div class="m06-ghost"></div><div class="m06-box">CSS</div><div class="m06-dot"></div></div>
+        <pre class="code m06-code"></pre>
+      </div>
+    </div>
+    <div class="m06-race">
+      <div class="row"><b>🏁 Vaqt funksiyalari poygasi (1.6 s)</b> <button class="btn sm primary" type="button" data-b="race">▶ Start</button></div>
+      <div class="m06-lanes"></div>
+      <p style="font-size:.86rem;color:var(--text-2);margin:6px 0 0">Hammasi bir vaqtda boshlanib, bir vaqtda tugaydi — farq faqat <b>yo‘l davomidagi tezlikda</b>. Oxirgisi «orqaga tortilib, oshib ketadi» — cubic-bezier’da y qiymati 0–1 dan chiqqan.</p>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m06-harakat'); if(!w) return;
+    var box=w.querySelector('.m06-box'), dot=w.querySelector('.m06-dot'), code=w.querySelector('.m06-code'), order=false;
+    function g(k){ return w.querySelector('[data-t="'+k+'"]'); }
+    function upd(anim){
+      var tx=+g('tx').value, ty=+g('ty').value, r=+g('r').value, s=+g('s').value/100, k=+g('k').value, o=g('o').value;
+      w.querySelector('[data-o="tx"]').textContent=tx+'px'; w.querySelector('[data-o="ty"]').textContent=ty+'px'; w.querySelector('[data-o="r"]').textContent=r+'°'; w.querySelector('[data-o="s"]').textContent=s.toFixed(2); w.querySelector('[data-o="k"]').textContent=k+'°';
+      var parts=[]; if(tx||ty) parts.push('translate('+tx+'px, '+ty+'px)'); if(r) parts.push('rotate('+r+'deg)'); if(s!==1) parts.push('scale('+s.toFixed(2)+')'); if(k) parts.push('skewX('+k+'deg)');
+      if(order) parts.reverse();
+      var t=parts.length?parts.join(' '):'none';
+      box.style.transition=anim?'transform .45s cubic-bezier(.34,1.56,.64,1)':'none';
+      box.style.transformOrigin=o; box.style.transform=t;
+      var op=o.split(' '); dot.style.left='calc(50% - 50px + '+parseFloat(op[0])+'px)';
+      dot.style.top=(60+parseFloat(op[1]))+'px';
+      code.textContent='.box {\n  transform: '+t+';\n  transform-origin: '+(w.querySelector('[data-t="o"] option:checked').textContent)+';\n}'+(order?'\n/* ⚠ tartib teskari! translate endi burilgan o‘qlar bo‘yicha ishlaydi */':'');
+    }
+    w.querySelectorAll('input,select').forEach(function(i){ i.addEventListener('input',function(){upd(false);}); i.addEventListener('change',function(){upd(false);}); });
+    w.querySelector('[data-b="reset"]').addEventListener('click',function(){ g('tx').value=0;g('ty').value=0;g('r').value=0;g('s').value=100;g('k').value=0;g('o').value='50% 50%';order=false;upd(true); });
+    w.querySelector('[data-b="heart"]').addEventListener('click',function(){ g('s').value=140; g('r').value=-12; order=false; upd(true); setTimeout(function(){ g('s').value=100; g('r').value=0; upd(true); },450); });
+    w.querySelector('[data-b="order"]').addEventListener('click',function(){ if(!+g('tx').value) g('tx').value=90; if(!+g('r').value) g('r').value=90; order=!order; upd(true); });
+    var tf=[['linear','linear'],['ease','ease (standart)'],['ease-in','ease-in'],['ease-out','ease-out'],['ease-in-out','ease-in-out'],['cubic-bezier(.68,-.55,.27,1.55)','cubic-bezier(.68,-.55,.27,1.55)']];
+    var L=w.querySelector('.m06-lanes');
+    L.innerHTML=tf.map(function(x){ return '<div class="m06-lane"><span>'+x[1]+'</span><div class="m06-track"><div class="m06-ball" style="transition:left 1.6s '+x[0]+'"></div></div></div>'; }).join('');
+    w.querySelector('[data-b="race"]').addEventListener('click',function(){ L.querySelectorAll('.m06-track').forEach(function(t){ t.classList.toggle('go'); }); });
+    upd(false);
+  })();
+  </script>
+  <div class="callout warn"><span class="ct">Tartib muhim!</span><p><code>transform: translateX(90px) rotate(90deg)</code> va <code>transform: rotate(90deg) translateX(90px)</code> — turli natija. Funksiyalar <b>o‘ngdan chapga</b> qo‘llanadi deb tasavvur qiling: ikkinchi holatda avval siljitib, keyin koordinata o‘qlari bilan birga burasiz, ya’ni element pastga «ketib qoladi». Studiyadagi «🔀 Tartib sinovi» tugmasini bosib ko‘ring.</p></div>
+
+  <h3>transition: holatlar orasidagi silliq ko‘prik</h3>
+  <p>Transition «qachon» emas, «qanday» o‘zgarishni aytadi. O‘zgarishning o‘zini boshqa narsa qo‘zg‘atadi: <code>:hover</code>, <code>:focus</code>, yoki JavaScript class qo‘shishi.</p>
+  <pre class="code"><span class="code-cap">transition anatomiyasi</span>.tugma {
+  transition: <span class="ts">transform</span> <span class="tn">200ms</span> <span class="tk">ease-out</span> <span class="tn">0s</span>;
+  <span class="tc">/*          ↑ xossa    ↑ davomiylik ↑ vaqt funksiyasi ↑ kechikish */</span>
+}
+.tugma:hover { transform: translateY(-3px) scale(1.03); }
+
+<span class="tc">/* bir nechta xossa — vergul bilan */</span>
+.karta { transition: transform .3s ease, box-shadow .3s ease; }</pre>
+  <div class="w-web" data-title="Hover effektlari: kursor bilan ustiga keling" data-height="230">
+  <script type="text/plain" class="html">
+<button class="t1">Oddiy (transition yo‘q)</button>
+<button class="t2">Silliq ko‘tarilish</button>
+<button class="t3">Rang o‘tishi</button>
+<div class="karta">🛒 Mahsulot kartasi — ustiga keling</div>
+  </script>
+  <script type="text/plain" class="css">
+button { padding: 12px 18px; margin: 6px; border: 0; border-radius: 10px;
+         background: #2563EB; color: #fff; font-weight: 700; cursor: pointer; }
+.t1:hover { transform: translateY(-4px); }
+.t2 { transition: transform 200ms ease-out; }
+.t2:hover { transform: translateY(-4px) scale(1.04); }
+.t3 { transition: background-color .4s ease; }
+.t3:hover { background-color: #DB2777; }
+.karta { margin-top: 14px; padding: 18px; border-radius: 14px; background: #fff;
+         border: 1px solid #E2E8F0; transition: transform .3s ease, box-shadow .3s ease; }
+.karta:hover { transform: translateY(-6px); box-shadow: 0 14px 30px rgba(37,99,235,.25); }
+  </script></div>
+  <div class="table-wrap"><div class="cap">6.6-jadval. Vaqt funksiyalari (timing functions)</div>
+  <table><thead><tr><th>Qiymat</th><th>Harakat xarakteri</th><th>Qayerda yaxshi</th></tr></thead><tbody>
+    <tr><td><code>linear</code></td><td>Bir xil tezlik — «robot»</td><td>Aylanuvchi yuklanish halqasi, progress</td></tr>
+    <tr><td><code>ease</code></td><td>Tez boshlanib, sekin tugaydi (standart)</td><td>Umumiy holatlar</td></tr>
+    <tr><td><code>ease-in</code></td><td>Sekin boshlanib, tezlashadi</td><td>Ekrandan chiqib ketish</td></tr>
+    <tr><td><code>ease-out</code></td><td>Tez boshlanib, sekinlashib to‘xtaydi</td><td>Ekranga kirish, hover — eng «tabiiy»</td></tr>
+    <tr><td><code>ease-in-out</code></td><td>Sekin–tez–sekin</td><td>Joydan joyga ko‘chish</td></tr>
+    <tr><td><code>cubic-bezier(…)</code></td><td>O‘z egri chizig‘ingiz, «prujina» effekti ham mumkin</td><td>Brendga xos, o‘ynoqi harakatlar</td></tr>
+    <tr><td><code>steps(n)</code></td><td>Zinapoyasimon, n ta sakrash</td><td>Sprite-animatsiya, yozuv mashinkasi effekti</td></tr>
+  </tbody></table></div>
+
+  <h3>@keyframes va animation: o‘zi ishlaydigan ssenariy</h3>
+  <p>Transition faqat ikki holat (A → B) orasida va faqat qo‘zg‘atilganda ishlaydi. <b>Animatsiya</b> esa ko‘p kadrli, o‘zi boshlanadi, takrorlanishi, orqaga qaytishi mumkin.</p>
+  <pre class="code"><span class="code-cap">@keyframes + animation</span><span class="tk">@keyframes</span> pulsar {
+  0%   { transform: scale(1);    opacity: 1; }
+  50%  { transform: scale(1.15); opacity: .7; }
+  100% { transform: scale(1);    opacity: 1; }
+}
+.yurak {
+  animation-name: pulsar;
+  animation-duration: 1.2s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;     <span class="tc">/* yoki 3 */</span>
+  <span class="tc">/* qisqa yozuv: animation: pulsar 1.2s ease-in-out infinite; */</span>
+}</pre>
+  <div class="table-wrap"><div class="cap">6.7-jadval. animation xossalari</div>
+  <table><thead><tr><th>Xossa</th><th>Qiymatlar</th><th>Ma’nosi</th></tr></thead><tbody>
+    <tr><td><code>animation-name</code></td><td>@keyframes nomi</td><td>Qaysi ssenariy</td></tr>
+    <tr><td><code>animation-duration</code></td><td><code>1s</code>, <code>400ms</code></td><td>Bir aylanish davomiyligi (0 bo‘lsa — animatsiya ko‘rinmaydi)</td></tr>
+    <tr><td><code>animation-timing-function</code></td><td>ease, linear, steps(4)…</td><td>Kadrlar orasidagi tezlik</td></tr>
+    <tr><td><code>animation-delay</code></td><td><code>0.5s</code></td><td>Boshlanishdan oldingi kutish</td></tr>
+    <tr><td><code>animation-iteration-count</code></td><td><code>3</code>, <code>infinite</code></td><td>Necha marta</td></tr>
+    <tr><td><code>animation-direction</code></td><td>normal, reverse, alternate</td><td><code>alternate</code> — borib-qaytish</td></tr>
+    <tr><td><code>animation-fill-mode</code></td><td>none, forwards, backwards, both</td><td><code>forwards</code> — oxirgi kadrda qotib qoladi</td></tr>
+    <tr><td><code>animation-play-state</code></td><td>running, paused</td><td>To‘xtatish (masalan, hover’da)</td></tr>
+  </tbody></table></div>
+  <div class="w-web" data-title="Animatsiyalar galereyasi" data-height="250">
+  <script type="text/plain" class="html">
+<div class="sahna">
+  <div class="halqa" title="linear, infinite"></div>
+  <div class="yurak" title="pulsar">💜</div>
+  <div class="koptok" title="alternate"></div>
+  <div class="xabar" title="forwards">Xabar yuborildi ✓</div>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.sahna { display:flex; gap:28px; align-items:center; flex-wrap:wrap; padding:20px }
+@keyframes aylan { to { transform: rotate(360deg); } }
+.halqa { width:40px; height:40px; border-radius:50%; border:5px solid #DBEAFE;
+         border-top-color:#2563EB; animation: aylan 0.9s linear infinite; }
+@keyframes pulsar { 50% { transform: scale(1.25); } }
+.yurak { font-size:40px; animation: pulsar 1.2s ease-in-out infinite; }
+@keyframes sakra { from { transform: translateY(0); } to { transform: translateY(-40px); } }
+.koptok { width:30px; height:30px; border-radius:50%; background:#F59E0B;
+          animation: sakra .5s ease-out infinite alternate; }
+@keyframes kir { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform:none; } }
+.xabar { background:#2563EB; color:#fff; padding:10px 14px; border-radius:14px 14px 4px 14px;
+         animation: kir .6s ease-out 0.5s both; }
+  </script></div>
+
+  <h3>Unumdorlik va qulaylik: «yaxshi» animatsiya qoidalari</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Arzon (silliq, 60 kadr/s)</h4><p style="margin:0"><code>transform</code> va <code>opacity</code> — brauzer ularni alohida qatlamda, ko‘pincha videokarta yordamida o‘zgartiradi. Sahifa qayta o‘lchanmaydi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">✕ Qimmat (qotishi mumkin)</h4><p style="margin:0"><code>width</code>, <code>height</code>, <code>top</code>, <code>left</code>, <code>margin</code> — har kadrda butun sahifa joylashuvi qayta hisoblanadi (layout/reflow). Arzon telefonlarda «qotish» seziladi.</p></div>
+  </div>
+  <div class="callout note"><span class="ct">prefers-reduced-motion</span><p>Ba’zi odamlarda kuchli harakat bosh aylanishi yoki ko‘ngil aynishini keltirib chiqaradi. Operatsion tizimda «Animatsiyalarni kamaytirish» sozlamasi bor, CSS uni media so‘rov orqali «eshitadi»:</p>
+  <pre class="code">@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}</pre></div>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: «Obuna bo‘lish» tugmasi</h3>
+    <p>CSS’da: <code>.obuna</code> tugmasiga <code>transform</code> uchun <code>250ms</code> lik <code>ease-out</code> transition bering; <code>:hover</code> holatida u <code>translateY(-3px)</code> va <code>scale(1.05)</code> bo‘lsin; <code>@keyframes chaqnash</code> nomli animatsiya yarating va <code>.qongiroq</code>ga 1s davomiylik, cheksiz takror bilan ulang; harakatni kamaytirishni xohlovchilar uchun <code>prefers-reduced-motion</code> media so‘rovi bo‘lsin. <span class="xp">+50 XP</span></p>
+    <div class="w-web" data-title="Obuna tugmasi" data-height="200">
+    <script type="text/plain" class="html">
+<button class="obuna"><span class="qongiroq">🔔</span> Kanalga obuna bo‘lish</button>
+    </script>
+    <script type="text/plain" class="css">
+.obuna { padding: 12px 20px; border: 0; border-radius: 12px; background: #DC2626;
+         color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+.qongiroq { display: inline-block; }
+/* davom ettiring */
+    </script>
+    <script type="application/json" class="talablar">[
+      {"js":"var s=window.getComputedStyle(document.querySelector('.obuna'));return /transform|all/.test(s.transitionProperty)&&s.transitionDuration.split(',').some(function(d){return Math.abs(parseFloat(d)-0.25)<0.001})","nom":".obuna: transform uchun 250ms transition"},
+      {"js":"var s=window.getComputedStyle(document.querySelector('.obuna'));return /ease-out|cubic-bezier\\(0, 0, 0.58, 1\\)/.test(s.transitionTimingFunction)","nom":"Vaqt funksiyasi ease-out"},
+      {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/\\.obuna:hover/.test(r.selectorText)){var t=r.style.transform;if(/translateY\\(-3px\\)/.test(t)&&/scale\\(1\\.05\\)/.test(t))ok=true}})});return ok","nom":".obuna:hover — translateY(-3px) scale(1.05)"},
+      {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.type===7&&r.name==='chaqnash')ok=true})});return ok","nom":"@keyframes chaqnash mavjud"},
+      {"js":"var s=window.getComputedStyle(document.querySelector('.qongiroq'));return s.animationName==='chaqnash'&&s.animationDuration==='1s'&&s.animationIterationCount==='infinite'","nom":".qongiroq: chaqnash 1s infinite"},
+      {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.media&&/prefers-reduced-motion/.test(r.media.mediaText))ok=true})});return ok","nom":"prefers-reduced-motion media so‘rovi bor"}
+    ]</script>
+    <script type="text/plain" class="yechim">
+<style>
+.obuna { padding: 12px 20px; border: 0; border-radius: 12px; background: #DC2626;
+         color: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
+         transition: transform 250ms ease-out; }
+.obuna:hover { transform: translateY(-3px) scale(1.05); }
+.qongiroq { display: inline-block; animation: chaqnash 1s ease-in-out infinite; }
+@keyframes chaqnash {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-15deg); }
+  75% { transform: rotate(15deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qongiroq { animation: none; }
+  .obuna { transition: none; }
+}
+</style>
+<button class="obuna"><span class="qongiroq">🔔</span> Kanalga obuna bo‘lish</button>
+    </script></div>
+  </div>
+
+  <div class="w-trials" data-title="Bashorat qiling, keyin tekshiring"><script type="application/json">
+  [{"t":"transform va qo‘shnilar","task":"<p>Uchta ketma-ket tugma bor. O‘rtadagisiga <code>transform: translateX(100px)</code> berildi.</p>","predict":{"q":"Uchinchi tugma nima bo‘ladi?","o":["O‘ngga suriladi","Joyida qoladi, o‘rtadagisi uning ustiga chiqishi mumkin","Yangi qatorga tushadi","Yo‘qoladi"],"a":1},"result":"Uchinchi tugma <b>joyida qoladi</b>","why":"transform elementning layout’dagi joyini o‘zgartirmaydi — qo‘shnilar uchun u hali ham eski joyda turibdi.","more":"Qo‘shnilarni ham surish kerak bo‘lsa — margin yoki Flexbox ishlatiladi (lekin ular animatsiyada qimmatroq)."},
+   {"t":"display va transition","task":"<pre class=\"code\">.menyu { display: none; transition: opacity .3s; opacity: 0 }\n.menyu.ochiq { display: block; opacity: 1 }</pre>","predict":{"q":"Menyu silliq paydo bo‘ladimi?","o":["Ha, 0.3 s davomida","Yo‘q, birdan paydo bo‘ladi"],"a":1},"result":"Odatda <b>birdan</b> paydo bo‘ladi","why":"<code>display</code> klassik transition bilan animatsiya qilinmaydi: element bir kadrda yo‘qdan bor bo‘ladi va brauzer «boshlang‘ich» opacity’ni ko‘rishga ulgurmaydi.","more":"Odatiy yechim: <code>visibility</code> + <code>opacity</code>, yoki transform bilan ekrandan tashqariga chiqarish."},
+   {"t":"animation-duration yo‘q","task":"<pre class=\"code\">.logo { animation-name: aylan; animation-iteration-count: infinite; }</pre>","predict":{"q":"Logo aylanadimi?","o":["Ha, 1 soniyada bir marta","Yo‘q — davomiylik 0s","Ha, lekin juda tez","Xato chiqadi"],"a":1},"result":"Hech narsa ko‘rinmaydi","why":"<code>animation-duration</code> standarti — <code>0s</code>. Nol soniyalik animatsiya darhol tugaydi.","more":"Qisqa yozuvda davomiylikni unutmang: <code>animation: aylan 2s linear infinite</code>."},
+   {"t":"Shaffof rang va opacity","task":"<p>A: <code>background: rgb(0 0 0 / 0.5)</code>. B: <code>background: black; opacity: 0.5</code>. Ikkala blok ichida oq matn bor.</p>","predict":{"q":"Qaysi blokdagi matn ham xiralashadi?","o":["Faqat A","Faqat B","Ikkalasi ham","Hech biri"],"a":1},"result":"Faqat <b>B</b>","why":"<code>opacity</code> butun elementni (ichidagi matn bilan) shaffof qiladi; alpha esa faqat shu rangga tegishli.","more":"Yarim shaffof fon ustida aniq matn kerak bo‘lsa — alpha’li rang ishlating."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>color: #2563E</code> (5 ta belgi)</td><td>Noto‘g‘ri HEX — qoida e’tiborsiz qoladi</td><td>3, 4, 6 yoki 8 ta belgi: <code>#2563EB</code></td></tr>
+    <tr><td><code>font-family: Open Sans, Arial</code></td><td>Ishlaydi, lekin bo‘sh joyli nomni qo‘shtirnoqqa olish tavsiya etiladi; generic oila yo‘q</td><td><code>"Open Sans", Arial, sans-serif</code></td></tr>
+    <tr><td>Och kulrang fonda och kulrang matn</td><td>Kontrast &lt; 4.5:1 — o‘qib bo‘lmaydi</td><td>Kontrastni tekshiring (rang studiyasi)</td></tr>
+    <tr><td><code>line-height: 24px</code> umumiy body’da</td><td>Katta sarlavhalarda qatorlar bir-biriga kirib ketadi</td><td>Birliksiz: <code>line-height: 1.5</code></td></tr>
+    <tr><td><code>transform: rotate(45)</code></td><td>Birliksiz burchak — xato</td><td><code>rotate(45deg)</code></td></tr>
+    <tr><td><code>transform: scale(1.1)</code> va keyin alohida <code>transform: rotate(5deg)</code></td><td>Ikkinchisi birinchisini almashtiradi — ular qo‘shilmaydi</td><td>Bitta qatorda: <code>transform: scale(1.1) rotate(5deg)</code></td></tr>
+    <tr><td>transition’ni faqat <code>:hover</code>ga yozish</td><td>Kirishda silliq, chiqishda — sakrab qaytadi</td><td>transition asosiy holatga yoziladi</td></tr>
+    <tr><td><code>transition: all 1s</code> hamma joyda</td><td>Keraksiz xossalar ham animatsiya bo‘ladi, sekin</td><td>Aniq xossani yozing: <code>transform .2s</code></td></tr>
+    <tr><td><code>left</code>/<code>width</code>ni animatsiya qilish</td><td>Arzon telefonlarda qotish</td><td><code>transform</code> va <code>opacity</code></td></tr>
+  </tbody></table></div>
+  <div class="w-web" data-title="Bug hunt 🐞: 5 ta xato" data-desc="Karta ustiga kelganda silliq ko‘tarilishi va burchakdagi «Yangi» belgisi aylanib turishi kerak edi. 5 ta xatoni tuzating: rang HEX’i, burchak birligi, transition joyi, ikki transform to‘qnashuvi va animatsiya davomiyligi." data-height="230">
+  <script type="text/plain" class="html">
+<div class="karta">
+  <span class="yangi">Yangi</span>
+  <h3>Smart-soat</h3>
+  <p>899 000 so‘m</p>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.karta { position: relative; width: 200px; padding: 16px; border-radius: 14px;
+         background: #fff; border: 1px solid #E2E8F0; color: #1E3A8; }
+.karta:hover { transform: translateY(-6px); transition: transform .3s ease; }
+.karta:hover { transform: scale(1.03); }
+.yangi { position: absolute; top: -10px; right: -10px; background: #DB2777; color: #fff;
+         padding: 4px 8px; border-radius: 8px; transform: rotate(12);
+         animation-name: tebran; animation-iteration-count: infinite; }
+@keyframes tebran { 50% { transform: rotate(-12deg); } }
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return window.getComputedStyle(document.querySelector('.karta')).color==='rgb(30, 58, 138)'","nom":"Karta matn rangi #1E3A8A (6 belgili HEX)"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.karta'));return /transform|all/.test(s.transitionProperty)&&parseFloat(s.transitionDuration)>0","nom":"transition asosiy .karta holatida (hover’da emas)"},
+    {"js":"var t='';[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText==='.karta:hover'&&r.style.transform)t=r.style.transform})});return /translateY\\(-6px\\)/.test(t)&&/scale\\(1\\.03\\)/.test(t)","nom":"hover: translateY(-6px) va scale(1.03) bitta transform’da"},
+    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText==='.yangi'&&/rotate\\(12deg\\)/.test(r.style.transform))ok=true})});return ok","nom":".yangi: rotate(12deg) — birlik bilan"},
+    {"js":"return parseFloat(window.getComputedStyle(document.querySelector('.yangi')).animationDuration)>0","nom":".yangi animatsiyasi davomiyligi berilgan"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<style>
+.karta { position: relative; width: 200px; padding: 16px; border-radius: 14px;
+         background: #fff; border: 1px solid #E2E8F0; color: #1E3A8A;
+         transition: transform .3s ease; }
+.karta:hover { transform: translateY(-6px) scale(1.03); }
+.yangi { position: absolute; top: -10px; right: -10px; background: #DB2777; color: #fff;
+         padding: 4px 8px; border-radius: 8px; transform: rotate(12deg);
+         animation-name: tebran; animation-duration: 1.5s; animation-iteration-count: infinite; }
+@keyframes tebran { 50% { transform: rotate(-12deg); } }
+</style>
+<div class="karta">
+  <span class="yangi">Yangi</span>
+  <h3>Smart-soat</h3>
+  <p>899 000 so‘m</p>
+</div>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Rang: nom, <code>#RRGGBB</code>, <code>rgb(r g b / a)</code>, <code>hsl(h s% l% / a)</code>; palitra uchun HSL qulay.</li>
+    <li>Kontrast: oddiy matn ≥ 4.5:1, katta matn ≥ 3:1 (WCAG AA).</li>
+    <li>Shrift: zanjir + generic oila; veb-shrift — Google Fonts yoki <code>@font-face</code> + <code>font-display: swap</code>.</li>
+    <li>Birliklar: shrift — rem, ichki bo‘shliq — em, kenglik — %, ekran — vw/vh, matn ustuni — ch; <code>clamp()</code>.</li>
+    <li>transform layout’ni o‘zgartirmaydi; funksiyalar tartibi muhim.</li>
+    <li>transition — A→B (qo‘zg‘atuvchi kerak); animation + @keyframes — ko‘p kadr, o‘zi ishlaydi.</li>
+    <li>Animatsiya qiling: transform, opacity. Hurmat qiling: <code>prefers-reduced-motion</code>.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">💳</span><b>Click / Payme</b>Brend rangi CSS o‘zgaruvchisida; tugma bosilganda <code>scale(.97)</code> — «bosildi» hissi.</div>
+    <div><span class="e">💜</span><b>Instagram</b>«Yurakcha» — @keyframes bilan kattalashib-kichrayish (scale) animatsiyasi.</div>
+    <div><span class="e">⏳</span><b>Yuklanish halqasi</b><code>rotate(360deg)</code>, <code>linear</code>, <code>infinite</code> — deyarli har bir ilovada.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"<code>#FFF</code> va <code>#FFFFFF</code> bir xil rang.","a":true,"e":"Qisqa yozuvda har bir raqam ikkilanadi: F → FF."},
+   {"s":"<code>1rem</code> har doim ota elementning shrift o‘lchamiga teng.","a":false,"e":"rem — ildiz (html) elementga nisbatan. Otaga nisbatan — em."},
+   {"s":"<code>transform: translateX(50px)</code> qo‘shni elementlarni suradi.","a":false,"e":"transform faqat vizual; layout’dagi joy o‘zgarmaydi."},
+   {"s":"<code>opacity: 0.5</code> elementning ichidagi matnni ham shaffof qiladi.","a":true,"e":"opacity butun elementga (bolalari bilan) ta’sir qiladi."},
+   {"s":"<code>animation-iteration-count: infinite</code> animatsiyani cheksiz takrorlaydi.","a":true,"e":"Raqam berilsa — shuncha marta."},
+   {"s":"Animatsiya uchun <code>left</code> xossasi <code>transform</code>dan unumliroq.","a":false,"e":"left har kadrda layout’ni qayta hisoblatadi; transform — yo‘q."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="6-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"<code>#2563EB</code> yozuvida <code>63</code> juftligi nimani bildiradi?","o":["Yashil kanal qiymatini (o‘n oltilikda)","Qizil kanal qiymatini","Shaffoflikni","Ko‘k kanal qiymatini"],"a":0,"e":"#RR GG BB: 25 — qizil, 63 — yashil, EB — ko‘k."},
+   {"q":"Ton (hue) saqlangan holda tugmaning hover rangini to‘q qilish uchun eng qulay model qaysi?","o":["HSL — faqat L (yorug‘lik)ni kamaytirish","HEX — raqamlarni taxminan o‘zgartirish","Rang nomlari","RGB — uchala kanalni teng kamaytirish"],"a":0,"e":"HSL’da ton va to‘yinganlik o‘zgarmaydi, faqat yorug‘lik."},
+   {"q":"WCAG AA bo‘yicha oddiy matn uchun minimal kontrast nisbati qancha?","o":["4.5:1","3:1","7:1","2:1"],"a":0,"e":"Katta matn uchun 3:1, AAA darajasi — 7:1."},
+   {"q":"<code>font-family: Montserrat, Arial, sans-serif</code> da Montserrat ham, Arial ham bo‘lmasa nima bo‘ladi?","o":["Tizimning standart sans-serif shrifti ishlatiladi","Matn ko‘rinmaydi","Times New Roman ishlatiladi","Xato chiqadi"],"a":0,"e":"Zanjir oxiridagi generic oila — kafolatlangan zaxira."},
+   {"q":"html font-size 16px, ota element 20px. <code>1.5em</code> va <code>1.5rem</code> necha piksel?","o":["30px va 24px","24px va 30px","24px va 24px","30px va 30px"],"a":0,"e":"em — otadan (20×1.5), rem — html’dan (16×1.5)."},
+   {"q":"<code>clamp(1rem, 4vw, 2rem)</code> nimani anglatadi?","o":["4vw, lekin kamida 1rem va ko‘pi bilan 2rem","Har doim 4vw","1rem va 2rem ning o‘rtachasi","Faqat mobil ekranda 4vw"],"a":0,"e":"clamp(min, afzal, max)."},
+   {"q":"Qaysi transform elementni ko‘zgudagidek gorizontal aks ettiradi?","o":["scaleX(-1)","rotate(180deg)","skewX(180deg)","translateX(-100%)"],"a":0,"e":"Manfiy masshtab — aks ettirish."},
+   {"q":"Transition hover’dan chiqishda ham silliq bo‘lishi uchun u qayerga yoziladi?","o":["Elementning asosiy (hover’siz) qoidasiga","Faqat :hover qoidasiga","@keyframes ichiga","body’ga"],"a":0,"e":"Asosiy holatdagi transition har ikki yo‘nalishda ishlaydi."},
+   {"q":"Animatsiya tugagach element oxirgi kadrda qolishi uchun qaysi xossa?","o":["animation-fill-mode: forwards","animation-direction: reverse","animation-play-state: paused","animation-delay: 0"],"a":0,"e":"forwards — oxirgi kadr uslubi saqlanadi."},
+   {"q":"Qaysi juftlikni animatsiya qilish eng unumli?","o":["transform va opacity","width va height","top va left","margin va padding"],"a":0,"e":"Ular layout’ni qayta hisoblatmaydi va alohida qatlamda bajariladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>CSS’da rangni qanday usullarda yozish mumkin?</summary><p>Nomi (tomato), HEX (#RRGGBB, #RGB, #RRGGBBAA), rgb()/rgba(), hsl()/hsla(), maxsus qiymatlar: transparent, currentColor.</p></details>
+    <details class="qa"><summary>RGB va HSL modellarining farqi nimada?</summary><p>RGB — qizil, yashil, ko‘k nur miqdori (ekran texnikasiga yaqin). HSL — ton, to‘yinganlik, yorug‘lik (inson idrokiga yaqin, palitra tuzishda qulay).</p></details>
+    <details class="qa"><summary>Kontrast nisbati nima va nima uchun muhim?</summary><p>Matn va fon nisbiy yorug‘liklari nisbati (1:1–21:1). Ko‘rishi zaif foydalanuvchilar va quyosh ostidagi ekranlar uchun o‘qiluvchanlikni kafolatlaydi; WCAG AA — 4.5:1.</p></details>
+    <details class="qa"><summary>opacity va alpha kanal farqini tushuntiring.</summary><p>opacity butun elementni (bolalari bilan) shaffof qiladi; alpha faqat bitta rang qiymatining shaffofligi (masalan, faqat fon).</p></details>
+    <details class="qa"><summary>Shrift zanjiri nima uchun kerak va oxirida nima turadi?</summary><p>Birinchi shrift foydalanuvchida bo‘lmasa, keyingisi olinadi. Oxirida generic oila (serif, sans-serif, monospace…) — kafolatlangan zaxira.</p></details>
+    <details class="qa"><summary>Veb-shriftlarni ulashning qanday usullari bor? font-display: swap nima qiladi?</summary><p>Google Fonts (link) yoki o‘z serverda @font-face (woff2). swap — shrift yuklanguncha zaxira shrift bilan matnni darhol ko‘rsatadi.</p></details>
+    <details class="qa"><summary>em va rem farqi nimada? Qaysi biri shrift o‘lchamlari uchun afzal va nega?</summary><p>em — ota/o‘z shrift o‘lchamiga, rem — html’ga nisbatan. rem afzal: ichma-ich elementlarda «qor ko‘chkisi» bo‘lmaydi va foydalanuvchi sozlamasini hurmat qiladi.</p></details>
+    <details class="qa"><summary>Asosiy transform funksiyalarini sanang. transform-origin nima qiladi?</summary><p>translate, rotate, scale, skew (va 3D variantlari). transform-origin burish/kattalashtirish markazini belgilaydi.</p></details>
+    <details class="qa"><summary>transition va animation farqi nimada?</summary><p>transition — ikki holat orasidagi o‘tish, qo‘zg‘atuvchi (hover, class) kerak. animation — @keyframes asosida ko‘p kadrli, o‘zi boshlanadi, takrorlanishi, yo‘nalishini o‘zgartirishi mumkin.</p></details>
+    <details class="qa"><summary>Animatsiyani unumdor va qulay qilish uchun qanday qoidalar bor?</summary><p>Faqat transform va opacity’ni animatsiya qiling; aniq xossalarni yozing (all emas); qisqa davomiylik (150–400 ms interfeysda); prefers-reduced-motion’ni hurmat qiling.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Yakuniy mustaqil loyiha: tanlangan mavzu bo‘yicha to‘liq veb-sayt yaratish va himoya qilish.»</b> (6 soat). Ushbu ma’ruzadan keyingi bosqich — loyihangizning <b>vizual identifikatsiyasi va harakat tizimi</b>: rang palitrasi, tipografiya, o‘lcham shkalasi va mikro-animatsiyalar.</p>
+  <ol class="num-list">
+    <li>Variantingizdagi brend uchun HSL asosida 5–7 rangli palitra tuzing va <code>:root</code>da CSS o‘zgaruvchilari sifatida yozing; har bir matn/fon juftligining kontrastini (≥ 4.5:1) jadvalda ko‘rsating.</li>
+    <li>Ikkita veb-shrift tanlang (sarlavha + asosiy matn), o‘zbekcha o‘, g‘ harflarini to‘g‘ri ko‘rsatishini tekshiring; shrift o‘lchamlarini rem va <code>clamp()</code> bilan bering.</li>
+    <li>Kamida 3 ta mikro-animatsiya yarating: tugma hover (transition), yuklanish yoki diqqat jalb qiluvchi element (@keyframes), sahifaga kirish effekti; <code>prefers-reduced-motion</code>ni qo‘shing.</li>
+    <li>«Stil qo‘llanmasi» sahifasini (style guide) tayyorlang: palitra, shriftlar, tugma holatlari va animatsiyalar namunasi bilan.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Andijondagi milliy taomlar restorani — iliq (qizg‘ish-jigarrang) palitra, serif sarlavha, «bug‘» animatsiyasi.","IT-kurs markazi — ko‘k-binafsha texnologik palitra, monospace aksentlar, yozuv mashinkasi (steps) effekti.","Sport-fitnes klubi — energik qizil-to‘q sariq palitra, qalin sans-serif, pulsatsiyalanuvchi CTA tugmasi.","Bolalar bog‘chasi sayti — yumshoq pastel palitra, yumaloq shrift, sakrovchi elementlar (alternate).","Ekologik do‘kon — yashil tonlar (HSL bitta ton), tabiiy shrift, barg tebranishi animatsiyasi.","Tibbiyot klinikasi — tinch ko‘k-firuza palitra, yuqori kontrast (AAA), minimal harakat.","Kitob do‘koni — qog‘oz rangidagi fon, Merriweather/serif, kitob ag‘darilishi (3D rotateY).","Musiqa festivali — qorong‘i fon, neon aksentlar, ritmik scale animatsiyasi.","Turistik agentlik — osmon va qum ranglari, katta clamp() sarlavhalar, parallaks-sifat kirish effektlari.","Universitet kafedrasi — rasmiy palitra (brend ko‘k), o‘qilishi qulay sans-serif, nozik hover effektlari.","Qahvaxona — jigarrang-krem palitra, qo‘lyozma aksent shrift (ehtiyotkorlik bilan), «bug‘» va tebranish animatsiyasi.","Kiberxavfsizlik startapi — qora-yashil «terminal» uslubi, monospace, miltillovchi kursor (steps) animatsiyasi."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Palitra CSS o‘zgaruvchilarida, kontrast jadvali bilan (barcha juftliklar ≥ 4.5:1)</td><td>2</td></tr>
+    <tr><td>Tipografiya: veb-shriftlar, zanjir, rem/clamp(), o‘zbek harflari tekshirilgan</td><td>1</td></tr>
+    <tr><td>Kamida 3 ta mikro-animatsiya, faqat transform/opacity, prefers-reduced-motion bor</td><td>1</td></tr>
+    <tr><td>Stil qo‘llanmasi sahifasi tartibli va loyihaga mos</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Rang modellari</b>HEX — aniqlik, RGB — kanallar, HSL — palitra; alpha — shaffoflik.</div>
+    <div><b>Kontrast</b>Oddiy matn ≥ 4.5:1 — chiroyli emas, o‘qiladigan dizayn.</div>
+    <div><b>CSS o‘zgaruvchilari</b>--brend bir joyda — butun sayt bir zumda qayta bo‘yaladi.</div>
+    <div><b>Shriftlar</b>Zanjir + generic oila; veb-shriftlar va font-display: swap.</div>
+    <div><b>Birliklar</b>rem — shrift, em — ichki bo‘shliq, % — kenglik, vw/vh — ekran, ch — matn ustuni, clamp() — suyuq o‘lcham.</div>
+    <div><b>transform</b>translate, rotate, scale, skew — layout’ga ta’sirsiz; tartib muhim.</div>
+    <div><b>transition va animation</b>A→B silliq o‘tish yoki @keyframes ssenariysi.</div>
+    <div><b>Mas’uliyatli harakat</b>transform/opacity + prefers-reduced-motion.</div>
+  </div>
+</section>

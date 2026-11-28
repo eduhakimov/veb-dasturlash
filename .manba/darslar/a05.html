@@ -1,0 +1,693 @@
+<!--meta
+{
+  "lead": "Bugun siz — sahifa me’mori. Avval bitta qutini millimetrigacha o‘lchaysiz (box model), keyin qutilarni Flexbox bilan qatorga terasiz va oxirida Grid bilan butun sahifa «chizmasini» chizasiz. Laboratoriya oxirida «Andijon Coffee» kofexonasi uchun to‘liq maketli bosh sahifani yig‘asiz — barcha topshiriqlar jonli muharrirda avtomatik tekshiriladi.",
+  "goals": [
+    "elementning ekrandagi haqiqiy o‘lchamini box model va box-sizing bo‘yicha hisoblay va DevTools’da tekshira olasiz",
+    "margin: 0 auto, Flexbox va Grid yordamida elementlarni gorizontal va vertikal markazlay olasiz",
+    "Flexbox bilan navigatsiya paneli va o‘ralib tushadigan (wrap) kartalar qatorini qura olasiz",
+    "Grid bilan galereya, grid-template-areas bilan butun sahifa maketini tuza olasiz",
+    "repeat(auto-fit, minmax()) yordamida media so‘rovsiz moslashuvchan to‘r yarata olasiz",
+    "tayyor maketni ko‘rib, qaysi qismi Flexbox, qaysi qismi Grid bilan qurilganini aniqlay olasiz"
+  ],
+  "z": "Chizma → quti → maket",
+  "pyto": "Laboratoriya qoidasi: maketni kod yozishdan oldin <b>qog‘ozga chizing</b> — to‘rtburchaklar va strelkalar bilan. Bir o‘q bo‘ylab tizilgan narsa — Flexbox, qator-ustunli to‘r — Grid. Chizma tayyor bo‘lsa, kod 5 daqiqalik ish."
+}
+-->
+<div class="hook"><b class="q">Uzum Market sahifasi nechta qutidan iborat?</b><p>Istalgan saytni oching, <b>F12</b> ni bosing va «Elements» panelida biror elementni tanlang — brauzer uning atrofida rangli to‘rtburchaklarni chizadi: ko‘k (content), yashil (padding), sariq (border), to‘q sariq (margin). Mahsulot kartasi, narx, «Savatga» tugmasi, hatto yulduzchali reyting — hammasi qutilar ichidagi qutilar. Bugun aynan shu qutilarni o‘lchash va joylashtirishni qo‘lda mashq qilamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Maket (layout)","d":"Sahifa bloklarining joylashuv sxemasi: header, menyu, asosiy qism, yon panel, footer qayerda turadi."},
+   {"t":"Konteyner va element","d":"<code>display: flex</code> yoki <code>grid</code> yozilgan ota — konteyner; uning bevosita farzandlari — flex/grid elementlari (items)."},
+   {"t":"offsetWidth","d":"Elementning brauzer o‘lchagan haqiqiy kengligi (border’gacha, margin’siz). DevTools → Computed panelida ham ko‘rinadi."},
+   {"t":"margin: 0 auto","d":"Kengligi berilgan blok elementni gorizontal markazlash: chap va o‘ng marginlar bo‘sh joyni teng bo‘lishadi."},
+   {"t":"flex-wrap","d":"Joy yetmasa flex elementlarini keyingi qatorga o‘tkazish: <code>flex-wrap: wrap</code>."},
+   {"t":"grid-template-areas","d":"Grid maketini «rasm» qilib chizish: <code>\"header header\" \"aside main\"</code>; elementlar <code>grid-area</code> nomi bilan joylashadi."},
+   {"t":"auto-fit + minmax()","d":"<code>repeat(auto-fit, minmax(160px, 1fr))</code> — kenglikka qarab ustunlar soni o‘zi o‘zgaradi, media so‘rovsiz."},
+   {"t":"DevTools (F12)","d":"Brauzer ichidagi dasturchi asboblari: Elements, Computed, Flexbox/Grid nishonlari (badge) maketni chizib ko‘rsatadi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Ish maqsadi</h4><p style="margin:0">CSS box model, Flexbox va Grid tizimlarini qo‘llab, real hayotdagi veb-sahifa maketlarini (karta, navigatsiya paneli, galereya, to‘liq sahifa) qurish va ularni brauzer asboblari bilan tekshirish ko‘nikmasini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter yoki noutbuk, zamonaviy brauzer (Chrome, Edge yoki Firefox) va uning DevTools paneli, shu sahifadagi jonli muharrir. Ixtiyoriy: VS Code + «Live Server» kengaytmasi.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing va «Isinish» testini bajaring (5 daqiqa).</li>
+    <li>Uchta namunaviy topshiriqni qadamma-qadam takrorlang: har birida kodni o‘zgartirib, natijani kuzating.</li>
+    <li>«Maket konstruktori»da kamida ikkita maket chizib, tayyor CSS’ni ko‘chirib oling.</li>
+    <li>Sinov ishlarida natijani oldindan ayting, keyin tekshiring.</li>
+    <li>8 ta mustaqil topshiriqni bajaring — har birini <b>🧪 Tekshirish</b> orqali o‘tkazing.</li>
+    <li>Boss level: «Andijon Coffee» bosh sahifasini yig‘ing.</li>
+    <li>Hisobotni tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Har bir mustaqil topshiriq uchun: yakuniy CSS kodi va «Barcha talablar bajarildi» ekran rasmi</li>
+    <li data-pts="1">DevTools’da Grid yoki Flexbox nishoni yoqilgan holatdagi ekran rasmi (o‘z maketingiz)</li>
+    <li data-pts="1">Boss level sahifasining ekran rasmi va to‘liq kodi</li>
+    <li data-pts="1">Xulosa: qaysi bloklarni Flexbox, qaysilarini Grid bilan qurdingiz va nega (3–5 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">5.1-jadval. Maket uchun kerakli xususiyatlar «shpargalkasi»</div>
+  <table><thead><tr><th>Vazifa</th><th>Yozuv</th><th>Eslatma</th></tr></thead><tbody>
+    <tr><td>O‘lchamni oldindan bilish</td><td><code>* { box-sizing: border-box; }</code></td><td>width = to‘liq kenglik (padding va border ichida)</td></tr>
+    <tr><td>Blokni gorizontal markazlash</td><td><code>max-width: 960px; margin: 0 auto;</code></td><td>kenglik berilishi shart</td></tr>
+    <tr><td>Elementlarni qatorga terish</td><td><code>display: flex; gap: 16px;</code></td><td>konteynerga yoziladi</td></tr>
+    <tr><td>Ikki chetga tarqatish</td><td><code>justify-content: space-between;</code></td><td>logotip ← → menyu</td></tr>
+    <tr><td>Vertikal markazlash</td><td><code>align-items: center;</code></td><td>flex qatorida</td></tr>
+    <tr><td>To‘liq markazlash</td><td><code>display: grid; place-items: center;</code></td><td>eng qisqa usul</td></tr>
+    <tr><td>Qatorga sig‘masa o‘tkazish</td><td><code>flex-wrap: wrap;</code> + <code>flex: 1 1 200px;</code></td><td>moslashuvchan kartalar</td></tr>
+    <tr><td>To‘r (ustunlar)</td><td><code>grid-template-columns: repeat(3, 1fr);</code></td><td><code>fr</code> — bo‘sh joy ulushi</td></tr>
+    <tr><td>Kengayuvchi katak</td><td><code>grid-column: span 2;</code></td><td>2 ustunni egallaydi</td></tr>
+    <tr><td>Sahifa chizmasi</td><td><code>grid-template-areas</code> + <code>grid-area</code></td><td>har bir nom to‘rtburchak bo‘lishi kerak</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"<code>justify-content</code> farzand elementga yozilsa ham ishlaydi.","a":false,"e":"U konteyner (ota) xususiyati. Farzand uchun bitta element tekislashda <code>align-self</code> yoki <code>margin-left: auto</code> bor."},
+   {"s":"<code>margin: 0 auto</code> kengligi berilmagan blokni markazlamaydi.","a":true,"e":"Blok sukut bo‘yicha butun kenglikni egallaydi — markazlash uchun bo‘sh joy qolmaydi."},
+   {"s":"<code>grid-template-areas</code> da bitta nom «G» harfi shaklida joylashishi mumkin.","a":false,"e":"Har bir maydon to‘rtburchak bo‘lishi shart, aks holda butun qoida bekor qilinadi."},
+   {"s":"<code>gap</code> xususiyati Flexbox’da ham, Grid’da ham ishlaydi.","a":true,"e":"Zamonaviy brauzerlarning barchasi flex uchun ham gap’ni qo‘llab-quvvatlaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Maket qurish" data-sub="5.1-mavzu">
+  <h2>CSS Box model, Flexbox va Grid tizimlari yordamida sahifa maketini tuzish</h2>
+  <p class="lead-p">Uchta namunaviy topshiriq — uchta asbob: quti (box model), qator (Flexbox) va to‘r (Grid). Har birida avval reja, keyin kod, oxirida DevTools bilan tekshiruv.</p>
+
+  <h3>Namunaviy topshiriq 1 (box model). Talaba profili kartasi</h3>
+  <p><b>Shart:</b> HEMIS’dagi kabi profil kartasi aynan <b>300px</b> kenglikda bo‘lsin, ichida 24px bo‘shliq va 2px ko‘k chegara bo‘lsin; kartalar orasida 16px masofa.</p>
+  <ol class="steps">
+    <li><div class="st-title">Avval hisoblang</div><p>content-box bilan <code>width: 300px</code> yozsak: 300 + 2×24 + 2×2 = <b>352px</b> — talab bajarilmaydi. Ikki yo‘l: <code>width: 248px</code> (qo‘lda ayirish) yoki <code>box-sizing: border-box</code>.</p></li>
+    <li><div class="st-title">border-box’ni tanlang</div><p>Loyihaning eng boshiga <code>*, *::before, *::after { box-sizing: border-box; }</code> yoziladi — endi har bir <code>width</code> «halol».</p></li>
+    <li><div class="st-title">Ichki va tashqi bo‘shliq</div><p><code>padding: 24px</code> — matn chegaraga yopishmasin; <code>margin-bottom: 16px</code> — kartalar bir-biriga tegmasin.</p></li>
+    <li><div class="st-title">DevTools bilan tekshiring</div><p>F12 → kartani tanlang → <b>Computed</b>: box model diagrammasida 300 × … ko‘rinishi kerak.</p></li>
+  </ol>
+  <div class="w-web" data-title="Namuna 1: profil kartasi" data-height="300">
+  <script type="text/plain" class="html">
+<div class="karta">
+  <div class="avatar">MA</div>
+  <h3>Malika Aliyeva</h3>
+  <p>Kompyuter injiniringi · 3-kurs</p>
+  <p class="gpa">GPA: 4.6 ⭐</p>
+</div>
+<div class="karta">
+  <div class="avatar">JT</div>
+  <h3>Jasur Tursunov</h3>
+  <p>Multimedia texnologiyalari · 3-kurs</p>
+  <p class="gpa">GPA: 4.2</p>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+*, *::before, *::after { box-sizing: border-box; }
+.karta {
+  width: 300px;          /* tajriba: box-sizing qatorini o‘chirib ko‘ring */
+  padding: 24px;
+  border: 2px solid #2563EB;
+  border-radius: 16px;
+  margin-bottom: 16px;
+  background: #F8FAFF;
+}
+.avatar { width: 48px; height: 48px; border-radius: 50%; background: #DB2777;
+  color: #fff; display: grid; place-items: center; font-weight: bold; }
+.karta h3 { margin: 10px 0 4px; }
+.karta p { margin: 0; color: #555; }
+.gpa { margin-top: 8px !important; font-weight: bold; color: #059669 !important; }
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2 (Flexbox). Sayt sarlavhasi va menyu</h3>
+  <p><b>Shart:</b> chapda logotip, o‘ngda menyu havolalari va «Kirish» tugmasi; hammasi bir chiziqda va vertikal markazda. Ekran torayganda havolalar keyingi qatorga o‘tsin.</p>
+  <ol class="steps">
+    <li><div class="st-title">Chizmani o‘qing</div><p>Elementlar bitta gorizontal o‘q bo‘ylab tizilgan → <b>Flexbox</b>. Konteyner — <code>header</code>.</p></li>
+    <li><div class="st-title">Ikki chetga tarqatish</div><p><code>justify-content: space-between</code> logotipni chapga, menyuni o‘ngga suradi; <code>align-items: center</code> balandliklari har xil elementlarni bir chiziqqa keltiradi.</p></li>
+    <li><div class="st-title">Ichki flex</div><p>Menyuning o‘zi ham flex konteyner: <code>nav { display: flex; gap: 16px; }</code>. Flex ichida flex — bu normal holat.</p></li>
+    <li><div class="st-title">Torayganda</div><p><code>flex-wrap: wrap</code> va <code>gap</code> — tor ekranda elementlar yangi qatorga chiroyli o‘tadi.</p></li>
+  </ol>
+  <div class="w-web" data-title="Namuna 2: flex header" data-height="200">
+  <script type="text/plain" class="html">
+<header class="sarlavha">
+  <a class="logo" href="#">🎓 ADU<span>.uz</span></a>
+  <nav>
+    <a href="#">Fakultetlar</a><a href="#">Qabul</a><a href="#">Yangiliklar</a><a href="#">Aloqa</a>
+  </nav>
+  <a class="kirish" href="#">Kirish</a>
+</header>
+  </script>
+  <script type="text/plain" class="css">
+.sarlavha {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 18px;
+  background: #11142A;
+  border-radius: 14px;
+}
+.sarlavha a { color: #fff; text-decoration: none; }
+.logo { font-size: 22px; font-weight: 800; }
+.logo span { color: #60A5FA; }
+nav { display: flex; gap: 16px; flex-wrap: wrap; }
+.kirish { background: #DB2777; padding: 8px 16px; border-radius: 99px; }
+/* tajriba: space-between ni center yoki flex-end ga almashtiring */
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3 (Grid). Blog sahifasi maketi</h3>
+  <p><b>Shart:</b> yuqorida butun kenglikdagi header, uning ostida chapda tor yon panel (aside) va o‘ngda keng asosiy qism (main), eng pastda footer.</p>
+  <ol class="steps">
+    <li><div class="st-title">To‘rni chizing</div><p>2 ustun (yon panel 200px, qolgani asosiy) va 3 qator: header, o‘rta, footer.</p></li>
+    <li><div class="st-title">Chizmani CSS’ga «ko‘chiring»</div><p><code>grid-template-areas</code> da har bir qator — qo‘shtirnoq ichidagi satr, har bir so‘z — bitta katak: <code>"header header" "aside main" "footer footer"</code>.</p></li>
+    <li><div class="st-title">Elementlarga nom bering</div><p><code>header { grid-area: header; }</code> va hokazo. HTML tartibi endi muhim emas — joylashuvni chizma belgilaydi.</p></li>
+    <li><div class="st-title">DevTools’da ko‘ring</div><p>Elements panelida konteyner yonidagi <b>grid</b> nishonini bosing — brauzer chiziqlar va maydon nomlarini ustiga chizadi.</p></li>
+  </ol>
+  <div class="w-web" data-title="Namuna 3: grid-template-areas" data-height="320">
+  <script type="text/plain" class="html">
+<div class="sahifa">
+  <header>📰 ADU blogi</header>
+  <aside>Rubrikalar<br>· Ilm-fan<br>· Sport<br>· Talabalar hayoti</aside>
+  <main><h3 style="margin-top:0">Hackathon g‘oliblari</h3>Kompyuter injiniringi kafedrasi talabalari mintaqaviy hackathonda birinchi o‘rinni egallashdi…</main>
+  <footer>© 2026 · Andijon davlat universiteti</footer>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.sahifa {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  grid-template-areas:
+    "header header"
+    "aside  main"
+    "footer footer";
+  gap: 10px;
+}
+header { grid-area: header; background: #2563EB; color: #fff; padding: 14px; font-weight: bold; }
+aside  { grid-area: aside;  background: #FCE7F3; padding: 12px; }
+main   { grid-area: main;   background: #F0F1FB; padding: 12px; min-height: 120px; }
+footer { grid-area: footer; background: #11142A; color: #ccc; padding: 10px; font-size: 13px; }
+/* tajriba: "aside main" ni "main aside" ga almashtiring — yon panel o‘ngga o‘tadi */
+  </script></div>
+
+  <h3>Laboratoriya: maket konstruktori 🧱</h3>
+  <p>Maydon nomini tanlang va to‘rdagi kataklarni bosing (sichqonchani bosib turib sudrash ham mumkin). Konstruktor tayyor CSS kodini yozadi va o‘ng tomonda <b>haqiqiy brauzer</b> bu kodni qanday tushunishini ko‘rsatadi. Maydon to‘rtburchak bo‘lmasa — brauzer qoidani butunlay rad etadi, buni ham sinab ko‘ring!</p>
+  <div class="card" id="a05-grid">
+    <style>
+      #a05-grid .a05-pal{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+      #a05-grid .a05-pal button{border:2px solid transparent;border-radius:99px;padding:5px 12px;font:700 .8rem var(--f-mono);cursor:pointer;color:#11142A}
+      #a05-grid .a05-pal button.on{border-color:var(--text);transform:scale(1.06)}
+      #a05-grid .a05-w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+      @media (max-width:700px){#a05-grid .a05-w{grid-template-columns:1fr}}
+      #a05-grid .a05-to{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;user-select:none;touch-action:none}
+      #a05-grid .a05-to div{aspect-ratio:1.6;border-radius:6px;border:1px dashed var(--line-2);display:grid;place-items:center;font:600 .7rem var(--f-mono);color:#11142A;cursor:crosshair}
+      #a05-grid .a05-kor{display:grid;gap:4px;height:100%;min-height:180px;border:1px solid var(--line);border-radius:10px;padding:4px;background:var(--surface-2)}
+      #a05-grid .a05-kor div{border-radius:6px;display:grid;place-items:center;font:700 .75rem var(--f-mono);color:#11142A}
+      #a05-grid .a05-msg{margin-top:10px;padding:8px 12px;border-radius:10px;font-weight:600}
+      #a05-grid .a05-msg.ok{background:rgba(52,211,153,.15);border:1px solid var(--ok)}
+      #a05-grid .a05-msg.no{background:rgba(251,113,133,.15);border:1px solid var(--bad)}
+      #a05-grid pre{margin:10px 0 0;white-space:pre-wrap}
+    </style>
+    <h4 style="margin-top:0">🧱 Maket konstruktori (4 × 4)</h4>
+    <div class="a05-pal"></div>
+    <div class="a05-w">
+      <div><div class="a05-to"></div><small style="color:var(--muted)">Siz chizgan chizma</small></div>
+      <div><div class="a05-kor"></div><small style="color:var(--muted)">Brauzer ko‘rgan maket (haqiqiy CSS Grid)</small></div>
+    </div>
+    <div class="a05-msg"></div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn sm" type="button" data-p="blog">Blog</button>
+      <button class="btn sm" type="button" data-p="dash">Dashboard</button>
+      <button class="btn sm" type="button" data-p="hg">Holy grail</button>
+      <button class="btn sm" type="button" data-p="g">Buzilgan (G shakl)</button>
+      <button class="btn sm" type="button" data-p="toza">Tozalash</button>
+    </div>
+    <pre class="code"><span class="code-cap">tayyor CSS</span><span class="a05-css"></span></pre>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a05-grid'); if(!w) return;
+    var R=4,C=4, rang={header:'#93C5FD',nav:'#FDE68A',main:'#86EFAC',aside:'#F9A8D4',footer:'#C4B5FD',hero:'#FDBA74','.':'transparent'};
+    var nomlar=['header','nav','hero','main','aside','footer','.'], joriy='header', k=[], bos=false;
+    var P={
+      blog:['header header header header','aside main main main','aside main main main','footer footer footer footer'],
+      dash:['nav header header header','nav main main aside','nav main main aside','nav footer footer footer'],
+      hg:['header header header header','nav main main aside','nav main main aside','footer footer footer footer'],
+      g:['header header header header','main main main aside','main aside aside aside','footer footer footer footer'],
+      toza:['. . . .','. . . .','. . . .','. . . .']
+    };
+    var pal=w.querySelector('.a05-pal'), to=w.querySelector('.a05-to'), kor=w.querySelector('.a05-kor'), msg=w.querySelector('.a05-msg'), css=w.querySelector('.a05-css');
+    nomlar.forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.textContent=n==='.'?'. (bo‘sh)':n; b.style.background=n==='.'?'var(--surface-2)':rang[n]; if(n==='.') b.style.color='var(--text)'; b.addEventListener('click',function(){joriy=n;belgi();}); b.setAttribute('data-n',n); pal.appendChild(b); });
+    function belgi(){ pal.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-n')===joriy); }); }
+    for(var i=0;i<R*C;i++){ (function(i){ var d=document.createElement('div'); d.addEventListener('mousedown',function(e){e.preventDefault();bos=true;bo(i);}); d.addEventListener('mouseenter',function(){ if(bos) bo(i); }); d.addEventListener('click',function(){ if(!bos) bo(i); }); to.appendChild(d); })(i); }
+    document.addEventListener('mouseup',function(){bos=false;});
+    function bo(i){ k[i]=joriy; chiz(); }
+    function yukla(p){ k=[]; P[p].forEach(function(r){ r.split(' ').forEach(function(x){k.push(x);}); }); chiz(); }
+    function tekshir(){
+      var xato=[];
+      nomlar.forEach(function(n){ if(n==='.') return; var r0=9,r1=-1,c0=9,c1=-1,s=0;
+        for(var i=0;i<R*C;i++){ if(k[i]===n){ var r=Math.floor(i/C),c=i%C; s++; r0=Math.min(r0,r); r1=Math.max(r1,r); c0=Math.min(c0,c); c1=Math.max(c1,c);} }
+        if(s && s!==(r1-r0+1)*(c1-c0+1)) xato.push(n); });
+      return xato;
+    }
+    function chiz(){
+      var tds=to.children; for(var i=0;i<R*C;i++){ tds[i].textContent=k[i]==='.'?'':k[i]; tds[i].style.background=rang[k[i]]; }
+      var qat=[]; for(var r=0;r<R;r++){ qat.push('"'+k.slice(r*C,r*C+C).join(' ')+'"'); }
+      var bor=nomlar.filter(function(n){ return n!=='.' && k.indexOf(n)>=0; });
+      var t='.sahifa {\n  display: grid;\n  grid-template-columns: repeat(4, 1fr);\n  grid-template-areas:\n    '+qat.join('\n    ')+';\n  gap: 8px;\n}\n';
+      bor.forEach(function(n){ t+=(n==='hero'?'.'+n:n)+' { grid-area: '+n+'; }\n'; });
+      css.textContent=t;
+      kor.innerHTML=''; kor.style.gridTemplateColumns='repeat(4,1fr)'; kor.style.gridTemplateAreas='none'; kor.style.gridTemplateAreas=qat.join(' ');
+      var qabul=kor.style.gridTemplateAreas!=='none' && kor.style.gridTemplateAreas!=='';
+      bor.forEach(function(n){ var d=document.createElement('div'); d.textContent=n; d.style.background=rang[n]; if(qabul) d.style.gridArea=n; kor.appendChild(d); });
+      var x=tekshir();
+      if(!bor.length){ msg.className='a05-msg no'; msg.textContent='Hali hech qanday maydon chizilmadi.'; }
+      else if(x.length||!qabul){ msg.className='a05-msg no'; msg.textContent='✕ Brauzer grid-template-areas ni rad etdi: «'+x.join(', ')+'» maydoni to‘rtburchak emas. Natijada elementlar oddiy ketma-ket kataklarga tushdi.'; }
+      else { msg.className='a05-msg ok'; msg.textContent='✓ Maket to‘g‘ri: '+bor.length+' ta maydon, hammasi to‘rtburchak. CSS’ni nusxalab, Namuna 3 muharririga qo‘yib ko‘ring.'; }
+    }
+    w.querySelectorAll('[data-p]').forEach(function(b){ b.addEventListener('click',function(){ yukla(b.getAttribute('data-p')); }); });
+    belgi(); yukla('blog');
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Qancha keng?","task":"<pre class=\"code\">.quti { width: 200px; padding: 20px; border: 5px solid; }</pre><p>box-sizing yozilmagan. Namuna 1 muharririda sinang.</p>","predict":{"q":"Quti ekranda necha piksel keng?","o":["200px","250px","245px","225px"],"a":1},"result":"<code>250px</code>","why":"Sukut — content-box: 200 + 2×20 + 2×5 = 250px.","more":"border-box bilan aynan 200px bo‘lardi, mazmun esa 150px ga qisqarardi."},
+   {"t":"Marginlar qo‘shiladimi?","task":"<pre class=\"code\">.a { margin-bottom: 20px; }\n.b { margin-top: 30px; }</pre><p>.a va .b — ketma-ket kelgan oddiy bloklar.</p>","predict":{"q":"Ular orasidagi masofa?","o":["50px","30px","20px","10px"],"a":1},"result":"<code>30px</code>","why":"Vertikal marginlar «qulab» tushadi (margin collapsing): kattasi olinadi.","more":"Flex yoki grid konteyner ichida bunday bo‘lmaydi — u yerda 50px."},
+   {"t":"Ustunda justify-content","task":"<pre class=\"code\">.k { display: flex; flex-direction: column;\n     height: 300px; justify-content: center; }</pre>","predict":{"q":"Elementlar qaysi yo‘nalishda markazlashadi?","o":["Gorizontal","Vertikal","Ikkala yo‘nalishda","Hech qaysi"],"a":1},"result":"<b>vertikal</b>","why":"column’da asosiy o‘q vertikal bo‘ladi, justify-content esa doim asosiy o‘qni boshqaradi.","more":"Gorizontal markazlash uchun bu holda <code>align-items: center</code>."},
+   {"t":"fr nima oladi?","task":"<pre class=\"code\">.g { display: grid; width: 600px;\n     grid-template-columns: 200px 1fr; }</pre>","predict":{"q":"Ikkinchi ustun kengligi?","o":["300px","400px","200px","600px"],"a":1},"result":"<code>400px</code>","why":"fr — qat’iy o‘lchamlar ajratilgandan keyin <b>qolgan</b> joy: 600 − 200 = 400px.","more":"<code>1fr 1fr</code> bo‘lganda esa 300px dan."},
+   {"t":"Inline elementga width","task":"<pre class=\"code\">span { width: 150px; background: gold; }</pre>","predict":{"q":"span kengligi qanday bo‘ladi?","o":["150px","Matn uzunligicha","0","Butun qator"],"a":1},"result":"<b>matn uzunligicha</b>","why":"inline elementlarga width va height ta’sir qilmaydi.","more":"<code>display: inline-block</code> yoki flex elementiga aylantirilsa — ishlaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 8 ta topshiriq. HTML’ni o‘zgartirmang, faqat <b>CSS</b> yorlig‘ida ishlang. <b>🧪 Tekshirish</b> brauzerning o‘zi o‘lchagan qiymatlarni talablar bilan solishtiradi.</p>
+
+  <div class="w-web" data-title="1. Aniq 280px karta" data-height="230" data-desc="Karta ekranda aynan 280px keng bo‘lsin (padding 20px va chegara saqlangan holda). Kartalar orasida 16px.">
+  <script type="text/plain" class="html">
+<div class="karta">💳 Payme · Balans: 1 250 000 so‘m</div>
+<div class="karta">💳 Click · Balans: 380 000 so‘m</div>
+  </script>
+  <script type="text/plain" class="css">
+.karta {
+  width: 280px;
+  padding: 20px;
+  border: 3px solid #2563EB;
+  border-radius: 12px;
+  /* shu yerdan davom ettiring */
+}
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return document.querySelector('.karta').offsetWidth===280;","nom":"Karta kengligi aynan 280px (offsetWidth)"},{"js":"return window.getComputedStyle(document.querySelector('.karta')).paddingLeft==='20px';","nom":"Ichki bo‘shliq 20px saqlangan"},{"js":"return window.getComputedStyle(document.querySelector('.karta')).boxSizing==='border-box';","nom":"box-sizing: border-box ishlatilgan"},{"js":"return window.getComputedStyle(document.querySelector('.karta')).marginBottom==='16px';","nom":"Kartalar orasida 16px (margin-bottom)"}]</script>
+  <script type="text/plain" class="yechim">
+<style>
+.karta {
+  width: 280px;
+  padding: 20px;
+  border: 3px solid #2563EB;
+  border-radius: 12px;
+  box-sizing: border-box;
+  margin-bottom: 16px;
+}
+</style>
+<div class="karta">💳 Payme · Balans: 1 250 000 so‘m</div>
+<div class="karta">💳 Click · Balans: 380 000 so‘m</div>
+  </script></div>
+
+  <div class="w-web" data-title="2. Markazdagi maqola" data-height="230" data-desc="Maqola konteyneri 420px dan kengaymasin va sahifaning gorizontal markazida tursin.">
+  <script type="text/plain" class="html">
+<article class="konteyner">
+  <h3>Andijon — Farg‘ona vodiysining marvaridi</h3>
+  <p>Andijon O‘zbekistonning eng qadimiy shaharlaridan biri. Bu yerda Bobur Mirzo tug‘ilgan, bugun esa shahar zamonaviy universitetlari bilan mashhur.</p>
+</article>
+  </script>
+  <script type="text/plain" class="css">
+.konteyner {
+  background: #F0F1FB;
+  padding: 16px;
+}
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.konteyner')).maxWidth==='420px';","nom":"max-width: 420px"},{"js":"var r=document.querySelector('.konteyner').getBoundingClientRect(),o=document.documentElement.clientWidth-r.right;return r.left>14&&Math.abs(r.left-o)<=1;","nom":"Konteyner gorizontal markazda (chap va o‘ng bo‘shliq teng)"}]</script>
+  <script type="text/plain" class="yechim">
+<style>
+.konteyner {
+  background: #F0F1FB;
+  padding: 16px;
+  max-width: 420px;
+  margin: 0 auto;
+}
+</style>
+<article class="konteyner">
+  <h3>Andijon — Farg‘ona vodiysining marvaridi</h3>
+  <p>Andijon O‘zbekistonning eng qadimiy shaharlaridan biri. Bu yerda Bobur Mirzo tug‘ilgan, bugun esa shahar zamonaviy universitetlari bilan mashhur.</p>
+</article>
+  </script></div>
+
+  <div class="w-web" data-title="3. Navigatsiya paneli" data-height="180" data-desc="header: logotip chapda, menyu o‘ngda, vertikal markazda. Menyu havolalari ham flex qatorda, orasi 16px.">
+  <script type="text/plain" class="html">
+<header>
+  <b class="logo">⚽ FutbolUZ</b>
+  <nav><a href="#">Natijalar</a><a href="#">Jadval</a><a href="#">Transferlar</a></nav>
+</header>
+  </script>
+  <script type="text/plain" class="css">
+header { background: #064E3B; padding: 12px 16px; border-radius: 12px; }
+.logo { color: #fff; font-size: 20px; }
+nav a { color: #A7F3D0; text-decoration: none; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('header')).display==='flex';","nom":"header — flex konteyner"},{"js":"return window.getComputedStyle(document.querySelector('header')).justifyContent==='space-between';","nom":"Logotip va menyu ikki chetda (space-between)"},{"js":"return window.getComputedStyle(document.querySelector('header')).alignItems==='center';","nom":"Vertikal markazlash (align-items: center)"},{"js":"var s=window.getComputedStyle(document.querySelector('nav'));return s.display==='flex'&&s.columnGap==='16px';","nom":"nav — flex, gap 16px"}]</script>
+  <script type="text/plain" class="yechim">
+<style>
+header { background: #064E3B; padding: 12px 16px; border-radius: 12px;
+  display: flex; justify-content: space-between; align-items: center; }
+.logo { color: #fff; font-size: 20px; }
+nav { display: flex; gap: 16px; }
+nav a { color: #A7F3D0; text-decoration: none; }
+</style>
+<header>
+  <b class="logo">⚽ FutbolUZ</b>
+  <nav><a href="#">Natijalar</a><a href="#">Jadval</a><a href="#">Transferlar</a></nav>
+</header>
+  </script></div>
+
+  <div class="w-web" data-title="4. O‘raluvchi kartalar" data-height="300" data-desc=".kartalar flex konteyner bo‘lsin, sig‘magan kartalar keyingi qatorga o‘tsin, orasi 12px. Har bir karta: flex: 1 1 180px.">
+  <script type="text/plain" class="html">
+<div class="kartalar">
+  <div class="karta">📚 Kutubxona</div><div class="karta">🍽 Oshxona</div><div class="karta">🏋 Sport zal</div>
+  <div class="karta">🏠 Yotoqxona</div><div class="karta">🩺 Tibbiy punkt</div>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.karta { background: #E0E7FF; padding: 18px; border-radius: 10px; text-align: center; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.kartalar')).display==='flex';","nom":".kartalar — flex"},{"js":"return window.getComputedStyle(document.querySelector('.kartalar')).flexWrap==='wrap';","nom":"flex-wrap: wrap"},{"js":"return window.getComputedStyle(document.querySelector('.kartalar')).rowGap==='12px';","nom":"Kartalar orasi 12px"},{"js":"var s=window.getComputedStyle(document.querySelector('.karta'));return s.flexGrow==='1'&&s.flexShrink==='1'&&s.flexBasis==='180px';","nom":"Karta: flex: 1 1 180px"}]</script>
+  <script type="text/plain" class="yechim">
+<style>
+.kartalar { display: flex; flex-wrap: wrap; gap: 12px; }
+.karta { background: #E0E7FF; padding: 18px; border-radius: 10px; text-align: center; flex: 1 1 180px; }
+</style>
+<div class="kartalar">
+  <div class="karta">📚 Kutubxona</div><div class="karta">🍽 Oshxona</div><div class="karta">🏋 Sport zal</div>
+  <div class="karta">🏠 Yotoqxona</div><div class="karta">🩺 Tibbiy punkt</div>
+</div>
+  </script></div>
+
+  <div class="w-web" data-title="5. Ekran markazidagi oyna" data-height="260" data-desc="«To‘lov muvaffaqiyatli» oynasi .ekran ning qoq o‘rtasida (gorizontal ham, vertikal ham) tursin. .oyna ga margin yoki position ishlatmang.">
+  <script type="text/plain" class="html">
+<div class="ekran">
+  <div class="oyna">✅ To‘lov muvaffaqiyatli!<br><small>Kontrakt: 1-chorak</small></div>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.ekran { height: 200px; background: #11142A; border-radius: 14px; }
+.oyna { background: #fff; padding: 16px 22px; border-radius: 12px; text-align: center; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var e=document.querySelector('.ekran').getBoundingClientRect(),o=document.querySelector('.oyna').getBoundingClientRect();return Math.abs((e.left+e.right)/2-(o.left+o.right)/2)<=1&&o.width<e.width-40;","nom":"Gorizontal markazda"},{"js":"var e=document.querySelector('.ekran').getBoundingClientRect(),o=document.querySelector('.oyna').getBoundingClientRect();return Math.abs((e.top+e.bottom)/2-(o.top+o.bottom)/2)<=1;","nom":"Vertikal markazda"},{"js":"var s=window.getComputedStyle(document.querySelector('.oyna'));return s.position==='static'&&s.marginTop==='0px'&&s.marginLeft==='0px';","nom":".oyna da margin/position ishlatilmagan"}]</script>
+  <script type="text/plain" class="yechim">
+<style>
+.ekran { height: 200px; background: #11142A; border-radius: 14px;
+  display: flex; justify-content: center; align-items: center; }
+.oyna { background: #fff; padding: 16px 22px; border-radius: 12px; text-align: center; }
+</style>
+<div class="ekran">
+  <div class="oyna">✅ To‘lov muvaffaqiyatli!<br><small>Kontrakt: 1-chorak</small></div>
+</div>
+  </script></div>
+
+  <div class="w-web" data-title="6. Instagram galereyasi" data-height="300" data-desc=".galereya — 4 ta teng ustunli grid, orasi 8px. .katta rasm 2 ustun va 2 qatorni egallasin.">
+  <script type="text/plain" class="html">
+<div class="galereya">
+  <div class="katta">🌄</div><div>🍉</div><div>🕌</div><div>🚇</div><div>🎓</div>
+  <div>⚽</div><div>🍞</div><div>🎨</div>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.galereya div { background: #FCE7F3; min-height: 60px; display: grid; place-items: center; font-size: 28px; border-radius: 8px; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var s=window.getComputedStyle(document.querySelector('.galereya'));return s.display==='grid'&&s.gridTemplateColumns.trim().split(/\\s+/).length===4;","nom":".galereya — 4 ustunli grid"},{"js":"var c=window.getComputedStyle(document.querySelector('.galereya')).gridTemplateColumns.trim().split(/\\s+/);return Math.abs(parseFloat(c[0])-parseFloat(c[3]))<1;","nom":"Ustunlar teng (1fr)"},{"js":"return window.getComputedStyle(document.querySelector('.galereya')).columnGap==='8px';","nom":"gap: 8px"},{"js":"var d=document.querySelectorAll('.galereya div'),k=d[0].getBoundingClientRect(),o=d[1].getBoundingClientRect();return k.width>o.width*1.8&&k.height>o.height*1.8;","nom":".katta 2×2 katakni egallaydi"}]</script>
+  <script type="text/plain" class="yechim">
+<style>
+.galereya { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.galereya div { background: #FCE7F3; min-height: 60px; display: grid; place-items: center; font-size: 28px; border-radius: 8px; }
+.galereya .katta { grid-column: span 2; grid-row: span 2; }
+</style>
+<div class="galereya">
+  <div class="katta">🌄</div><div>🍉</div><div>🕌</div><div>🚇</div><div>🎓</div>
+  <div>⚽</div><div>🍞</div><div>🎨</div>
+</div>
+  </script></div>
+
+  <div class="w-web" data-title="7. Sahifa chizmasi (grid-template-areas)" data-height="330" data-desc="grid-template-areas bilan: header yuqorida butun kenglikda, ostida chapda aside (180px), o‘ngda main, pastda butun kenglikdagi footer.">
+  <script type="text/plain" class="html">
+<div class="sahifa">
+  <header>🏛 my.gov.uz — Davlat xizmatlari</header>
+  <main>Pasport, ID-karta, ma’lumotnomalar va boshqa 400 dan ortiq xizmat…</main>
+  <aside>Kategoriyalar</aside>
+  <footer>Yagona interaktiv davlat xizmatlari portali</footer>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+header { background: #1E3A8A; color: #fff; padding: 12px; }
+aside { background: #DBEAFE; padding: 12px; }
+main { background: #F8FAFF; padding: 12px; min-height: 100px; }
+footer { background: #11142A; color: #ddd; padding: 10px; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var s=window.getComputedStyle(document.querySelector('.sahifa'));return s.display==='grid'&&s.gridTemplateAreas!=='none';","nom":".sahifa — grid, grid-template-areas berilgan"},{"js":"var s=document.querySelector('.sahifa').getBoundingClientRect(),h=document.querySelector('header').getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();return Math.abs(h.width-s.width)<2&&h.top<m.top;","nom":"header yuqorida, butun kenglikda"},{"js":"var a=document.querySelector('aside').getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();return Math.abs(a.top-m.top)<2&&a.left<m.left&&Math.abs(a.width-180)<2;","nom":"aside chapda (180px), main bilan yonma-yon"},{"js":"var s=document.querySelector('.sahifa').getBoundingClientRect(),f=document.querySelector('footer').getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();return Math.abs(f.width-s.width)<2&&f.top>=m.bottom;","nom":"footer pastda, butun kenglikda"}]</script>
+  <script type="text/plain" class="yechim">
+<style>
+.sahifa {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  grid-template-areas:
+    "header header"
+    "aside main"
+    "footer footer";
+  gap: 8px;
+}
+header { grid-area: header; background: #1E3A8A; color: #fff; padding: 12px; }
+aside { grid-area: aside; background: #DBEAFE; padding: 12px; }
+main { grid-area: main; background: #F8FAFF; padding: 12px; min-height: 100px; }
+footer { grid-area: footer; background: #11142A; color: #ddd; padding: 10px; }
+</style>
+<div class="sahifa">
+  <header>🏛 my.gov.uz — Davlat xizmatlari</header>
+  <main>Pasport, ID-karta, ma’lumotnomalar va boshqa 400 dan ortiq xizmat…</main>
+  <aside>Kategoriyalar</aside>
+  <footer>Yagona interaktiv davlat xizmatlari portali</footer>
+</div>
+  </script></div>
+
+  <div class="w-web" data-title="8. Media so‘rovsiz moslashuvchan to‘r" data-height="300" data-desc=".xizmatlar — grid; ustunlar soni kenglikka qarab o‘zi o‘zgarsin: repeat(auto-fit, minmax(150px, 1fr)). @media ishlatmang. gap 10px.">
+  <script type="text/plain" class="html">
+<div class="xizmatlar">
+  <div>🚕 Taksi</div><div>🍔 Yetkazib berish</div><div>🎟 Kino</div><div>✈ Aviachipta</div>
+  <div>🚆 Poyezd</div><div>💡 Kommunal</div><div>📱 Mobil aloqa</div>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.xizmatlar div { background: #ECFDF5; border: 1px solid #A7F3D0; padding: 16px; border-radius: 10px; text-align: center; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.xizmatlar')).display==='grid';","nom":".xizmatlar — grid"},{"js":"for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){var t=r[j].style&&r[j].style.gridTemplateColumns;if(t&&/auto-(fit|fill)/.test(t)&&/minmax\\(\\s*150px/.test(t))return true;}}return false;","nom":"repeat(auto-fit, minmax(150px, 1fr)) ishlatilgan"},{"js":"return window.getComputedStyle(document.querySelector('.xizmatlar')).columnGap==='10px';","nom":"gap: 10px"},{"js":"for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media)return false;}}return true;","nom":"@media ishlatilmagan"}]</script>
+  <script type="text/plain" class="yechim">
+<style>
+.xizmatlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.xizmatlar div { background: #ECFDF5; border: 1px solid #A7F3D0; padding: 16px; border-radius: 10px; text-align: center; }
+</style>
+<div class="xizmatlar">
+  <div>🚕 Taksi</div><div>🍔 Yetkazib berish</div><div>🎟 Kino</div><div>✈ Aviachipta</div>
+  <div>🚆 Poyezd</div><div>💡 Kommunal</div><div>📱 Mobil aloqa</div>
+</div>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>width: 100%; padding: 20px;</code> (content-box)</td><td>Element ota konteynerdan chiqib ketadi, gorizontal aylantirish paydo bo‘ladi</td><td><code>box-sizing: border-box</code></td></tr>
+    <tr><td><code>margin: 0 auto</code> kengliksiz blokda</td><td>Markazlashmaydi</td><td><code>max-width</code> yoki <code>width</code> bering</td></tr>
+    <tr><td><code>display: flex</code> farzandlarga yozilgan</td><td>Farzandlar yonma-yon turmaydi</td><td>Ota (konteyner)ga yozing</td></tr>
+    <tr><td><code>align-items: center</code> ishlamayapti</td><td>Konteyner balandligi mazmun balandligiga teng — markazlashga joy yo‘q</td><td>Konteynerga <code>height</code> / <code>min-height</code> bering</td></tr>
+    <tr><td><code>grid-template-areas</code> da qatorlardagi so‘zlar soni har xil</td><td>Butun qoida bekor bo‘ladi</td><td>Har satrda ustunlar soni bir xil, bo‘sh katak — <code>.</code></td></tr>
+    <tr><td><code>grid-area: "header";</code> (qo‘shtirnoqda)</td><td>Element maydonga tushmaydi</td><td><code>grid-area: header;</code> — qo‘shtirnoqsiz</td></tr>
+    <tr><td>Maketni <code>float</code> va <code>position: absolute</code> bilan qurish</td><td>Mo‘rt maket, ekran o‘zgarganda «sochilib» ketadi</td><td>Zamonaviy usul — Flexbox va Grid</td></tr>
+  </tbody></table></div>
+  <div class="w-web" data-title="Bug hunt 🐞: kofexona menyusi" data-height="240" data-desc="Menyu kartalari 3 ta teng ustunda, orasi 12px, sarlavha va «Buyurtma» tugmasi bir qatorda ikki chetda bo‘lishi kerak. CSS’da 4 ta xato bor.">
+  <script type="text/plain" class="html">
+<div class="tepa"><h3>☕ Menyu</h3><a class="btn" href="#">Buyurtma</a></div>
+<div class="menyu">
+  <div>Latte<br>22 000</div><div>Amerikano<br>18 000</div><div>Kakao<br>20 000</div>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.tepa div { display: flex; justify-content: space-between; align-items: center; }
+.menyu { display: grid; grid-template-columns: repeat(3 1fr); gap: 12 px; }
+.menyu div { background: #FEF3C7; padding: 14px; border-radius: 10px; }
+.btn { background: #B45309; color: #fff; padding: 8px 14px; border-radius: 99px; text-decoration: none }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var s=window.getComputedStyle(document.querySelector('.tepa'));return s.display==='flex'&&s.justifyContent==='space-between';","nom":".tepa — flex, ikki chetga tarqalgan"},{"js":"return window.getComputedStyle(document.querySelector('.menyu')).gridTemplateColumns.trim().split(/\\s+/).length===3;","nom":".menyu — 3 ustun"},{"js":"return window.getComputedStyle(document.querySelector('.menyu')).columnGap==='12px';","nom":"gap: 12px"},{"js":"return window.getComputedStyle(document.querySelector('.btn')).textDecorationLine==='none';","nom":"Tugmada tag chiziq yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+<style>
+.tepa { display: flex; justify-content: space-between; align-items: center; }
+.menyu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.menyu div { background: #FEF3C7; padding: 14px; border-radius: 10px; }
+.btn { background: #B45309; color: #fff; padding: 8px 14px; border-radius: 99px; text-decoration: none; }
+</style>
+<div class="tepa"><h3>☕ Menyu</h3><a class="btn" href="#">Buyurtma</a></div>
+<div class="menyu">
+  <div>Latte<br>22 000</div><div>Amerikano<br>18 000</div><div>Kakao<br>20 000</div>
+</div>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: «Andijon Coffee» bosh sahifasi</h3>
+    <p>Kofexona uchun bir sahifalik sayt maketini yig‘ing. HTML tayyor — faqat CSS yozasiz. Talablar: <span class="xp">+60 XP</span></p>
+    <ol class="num-list">
+      <li>Barcha elementlar uchun <code>box-sizing: border-box</code>.</li>
+      <li><code>.sahifa</code> — grid: <code>"header" "hero" "menyu" "footer"</code> maydonlari ustma-ust (bitta ustun), orasi 12px.</li>
+      <li><code>header</code> — flex: logotip chapda, menyu havolalari o‘ngda, vertikal markazda.</li>
+      <li><code>.hero</code> ichidagi matn bloki qoq markazda (flex yoki grid bilan), balandligi kamida 160px.</li>
+      <li><code>.menyu</code> — media so‘rovsiz moslashuvchan grid: <code>repeat(auto-fit, minmax(140px, 1fr))</code>.</li>
+      <li>Har bir <code>.taom</code> kartasi ichida nom tepada, narx eng pastda (flex, column, space-between).</li>
+    </ol>
+    <div class="w-web" data-title="Boss: Andijon Coffee" data-height="460" data-rows="14">
+    <script type="text/plain" class="html">
+<div class="sahifa">
+  <header>
+    <b class="logo">☕ Andijon Coffee</b>
+    <nav><a href="#">Menyu</a> <a href="#">Filiallar</a> <a href="#">Aloqa</a></nav>
+  </header>
+  <section class="hero">
+    <div class="shior"><h2>Kuningizni qahva bilan boshlang</h2><p>Bobur shoh ko‘chasi, 12 · har kuni 8:00–23:00</p></div>
+  </section>
+  <section class="menyu">
+    <div class="taom"><b>Latte</b><span>22 000 so‘m</span></div>
+    <div class="taom"><b>Kapuchino (katta)</b><span>25 000 so‘m</span></div>
+    <div class="taom"><b>Muzli choy</b><span>15 000 so‘m</span></div>
+    <div class="taom"><b>Chizkeyk «San-Sebastyan»</b><span>32 000 so‘m</span></div>
+  </section>
+  <footer>© 2026 Andijon Coffee · Instagram: @andijon.coffee</footer>
+</div>
+    </script>
+    <script type="text/plain" class="css">
+/* ranglar tayyor — maketni o‘zingiz quring */
+header { background: #3B2416; color: #FDE68A; padding: 12px 16px; border-radius: 12px; }
+header a { color: #FDE68A; text-decoration: none; margin-left: 12px; }
+.hero { background: linear-gradient(135deg, #B45309, #DB2777); color: #fff; border-radius: 16px; }
+.shior { text-align: center; }
+.taom { background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 12px; min-height: 110px; }
+.taom span { color: #B45309; font-weight: bold; }
+footer { text-align: center; color: #777; font-size: 13px; }
+    </script>
+    <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.taom')).boxSizing==='border-box'&&window.getComputedStyle(document.querySelector('header')).boxSizing==='border-box';","nom":"box-sizing: border-box (hamma elementlar)"},{"js":"var s=window.getComputedStyle(document.querySelector('.sahifa'));return s.display==='grid'&&s.gridTemplateAreas!=='none'&&s.rowGap==='12px';","nom":".sahifa — grid-template-areas, gap 12px"},{"js":"var s=window.getComputedStyle(document.querySelector('header'));return s.display==='flex'&&s.justifyContent==='space-between'&&s.alignItems==='center';","nom":"header — flex, space-between, center"},{"js":"var h=document.querySelector('.hero').getBoundingClientRect(),t=document.querySelector('.shior').getBoundingClientRect();return h.height>=160&&Math.abs((h.top+h.bottom)/2-(t.top+t.bottom)/2)<=2&&Math.abs((h.left+h.right)/2-(t.left+t.right)/2)<=2;","nom":".hero ≥ 160px, matn qoq markazda"},{"js":"var ok=false;for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media)return false;var t=r[j].style&&r[j].style.gridTemplateColumns;if(t&&/auto-(fit|fill)/.test(t)&&/minmax\\(\\s*140px/.test(t))ok=true;}}return ok&&window.getComputedStyle(document.querySelector('.menyu')).display==='grid';","nom":".menyu — auto-fit + minmax(140px, 1fr), @media’siz"},{"js":"var k=document.querySelector('.taom'),s=window.getComputedStyle(k),sp=k.querySelector('span').getBoundingClientRect(),r=k.getBoundingClientRect();return s.display==='flex'&&s.flexDirection==='column'&&r.bottom-sp.bottom<=parseFloat(s.paddingBottom)+3;","nom":".taom — flex column, narx eng pastda"}]</script>
+    <script type="text/plain" class="yechim">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+.sahifa {
+  display: grid;
+  grid-template-areas: "header" "hero" "menyu" "footer";
+  gap: 12px;
+}
+header { grid-area: header; background: #3B2416; color: #FDE68A; padding: 12px 16px; border-radius: 12px;
+  display: flex; justify-content: space-between; align-items: center; }
+header a { color: #FDE68A; text-decoration: none; margin-left: 12px; }
+.hero { grid-area: hero; background: linear-gradient(135deg, #B45309, #DB2777); color: #fff; border-radius: 16px;
+  min-height: 180px; display: flex; justify-content: center; align-items: center; }
+.shior { text-align: center; }
+.menyu { grid-area: menyu; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.taom { background: #FFF7ED; border: 1px solid #FED7AA; border-radius: 12px; padding: 12px; min-height: 110px;
+  display: flex; flex-direction: column; justify-content: space-between; }
+.taom span { color: #B45309; font-weight: bold; }
+footer { grid-area: footer; text-align: center; color: #777; font-size: 13px; }
+</style>
+<div class="sahifa">
+  <header>
+    <b class="logo">☕ Andijon Coffee</b>
+    <nav><a href="#">Menyu</a> <a href="#">Filiallar</a> <a href="#">Aloqa</a></nav>
+  </header>
+  <section class="hero">
+    <div class="shior"><h2>Kuningizni qahva bilan boshlang</h2><p>Bobur shoh ko‘chasi, 12 · har kuni 8:00–23:00</p></div>
+  </section>
+  <section class="menyu">
+    <div class="taom"><b>Latte</b><span>22 000 so‘m</span></div>
+    <div class="taom"><b>Kapuchino (katta)</b><span>25 000 so‘m</span></div>
+    <div class="taom"><b>Muzli choy</b><span>15 000 so‘m</span></div>
+    <div class="taom"><b>Chizkeyk «San-Sebastyan»</b><span>32 000 so‘m</span></div>
+  </section>
+  <footer>© 2026 Andijon Coffee · Instagram: @andijon.coffee</footer>
+</div>
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Ota konteynerdan chiqib ketmaydigan, padding’i bor 100% kenglikdagi blok uchun nima kerak?","o":["box-sizing: border-box","margin: 0 auto","display: inline","overflow: visible"],"a":0,"e":"border-box’da padding width ichiga kiradi."},
+   {"q":"Logotip chapda, menyu o‘ngda turishi uchun header’ga…","o":["display: flex; justify-content: space-between;","display: grid; place-items: center;","text-align: justify;","float: left;"],"a":0,"e":"Flex + space-between — klassik navigatsiya paneli."},
+   {"q":"<code>grid-template-columns: 250px 1fr 1fr</code>, konteyner 850px. 2-ustun kengligi?","o":["300px","425px","283px","250px"],"a":0,"e":"(850 − 250) / 2 = 300px."},
+   {"q":"Qaysi grid-template-areas to‘g‘ri?","o":["<code>\"a a\" \"b c\"</code>","<code>\"a a\" \"b\"</code>","<code>\"a b\" \"b a\"</code>","<code>\"a b a\"</code>"],"a":0,"e":"Har satrda ustunlar soni teng va har bir nom to‘rtburchak bo‘lishi kerak."},
+   {"q":"Media so‘rovsiz ustunlar soni o‘zi o‘zgaradigan to‘r:","o":["<code>repeat(auto-fit, minmax(160px, 1fr))</code>","<code>repeat(4, 1fr)</code>","<code>flex: 1</code>","<code>columns: auto</code>"],"a":0,"e":"auto-fit kenglikka sig‘adigan nechta 160px’lik ustun bo‘lsa, shuncha yaratadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Elementning ekrandagi kengligi content-box va border-box’da qanday hisoblanadi?</summary><p>content-box: width + chap/o‘ng padding + chap/o‘ng border; border-box: aynan width (padding va border ichida).</p></details>
+    <details class="qa"><summary>Blokni gorizontal markazlashning kamida uchta usulini ayting.</summary><p><code>max-width</code> + <code>margin: 0 auto</code>; ota’ga <code>display: flex; justify-content: center</code>; ota’ga <code>display: grid; place-items: center</code>.</p></details>
+    <details class="qa"><summary>Flex konteynerning asosiy va ko‘ndalang o‘qlari nima?</summary><p>Asosiy o‘q — flex-direction yo‘nalishi (row’da gorizontal), uni justify-content boshqaradi; ko‘ndalang o‘q unga perpendikulyar, uni align-items boshqaradi.</p></details>
+    <details class="qa"><summary><code>flex: 1 1 200px</code> nimani bildiradi?</summary><p>flex-grow: 1 (bo‘sh joydan ulush oladi), flex-shrink: 1 (joy yetmasa qisqaradi), flex-basis: 200px (boshlang‘ich o‘lcham).</p></details>
+    <details class="qa"><summary>grid-template-areas qanday ishlaydi va unga qanday cheklovlar bor?</summary><p>Har satr — to‘rning bir qatori, so‘zlar — kataklar; elementlar grid-area nomi bilan joylashadi. Har satrda kataklar soni bir xil, har bir maydon to‘rtburchak bo‘lishi shart, bo‘sh katak — nuqta.</p></details>
+    <details class="qa"><summary>auto-fit va minmax() birgalikda nima beradi?</summary><p>Ustunlar soni konteyner kengligiga qarab avtomatik o‘zgaradi: har ustun kamida minimal kenglikda, qolgan joy teng taqsimlanadi — media so‘rovsiz moslashuv.</p></details>
+    <details class="qa"><summary>Qachon Flexbox, qachon Grid tanlaysiz? Bitta sahifadan misol keltiring.</summary><p>Sahifaning umumiy skeleti (header/main/aside/footer) — Grid; header ichidagi logotip va menyu, karta ichidagi elementlar — Flexbox.</p></details>
+    <details class="qa"><summary>DevTools’da maketni qanday tekshirasiz?</summary><p>F12 → Elements’da elementni tanlash, Computed panelida box model diagrammasi; flex/grid konteyner yonidagi nishonni bosib, chiziqlar va maydon nomlarini ko‘rish.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«CSS Flexbox va Grid tizimlarini taqqoslash va amaliy misollar yaratish.»</b> (6 soat). Variantingiz bo‘yicha bitta sahifali maket yarating: sahifa skeleti — <b>Grid</b> (<code>grid-template-areas</code>), ichki komponentlar — <b>Flexbox</b>. Avval maketni qog‘ozga yoki «Maket konstruktori»da chizing, so‘ng VS Code’da <code>index.html</code> + <code>style.css</code> sifatida yozing.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Kutubxona sayti: header, kitob qidiruv paneli, kitoblar to‘ri (auto-fit), «Yangi kelgan kitoblar» yon paneli, footer.",
+   "Avtosalon: header, banner (hero), avtomobillar kartalari (rasm, narx, «Batafsil» tugmasi flex’da), filtrlar yon paneli.",
+   "Fitnes klub: tariflar uchun 3 ta karta (o‘rtadagisi kattaroq), murabbiylar galereyasi (4 ustun), aloqa bloki.",
+   "Fakultet sahifasi: dekan haqida blok (rasm + matn yonma-yon), kafedralar to‘ri, yangiliklar lentasi yon panelda.",
+   "Kino-afisha: postelar to‘ri (span bilan bitta «premyera» posteri 2×2), seans vaqtlari tugmalari flex-wrap’da.",
+   "Samarqand bo‘ylab sayohat: hero, diqqatga sazovor joylar galereyasi, marshrut bosqichlari (flex qator), footer.",
+   "Musiqa platformasi: chap yon menyu, markazda albomlar to‘ri, pastda butun kenglikdagi pleyer paneli (flex).",
+   "Ob-havo dashboardi: shahar va harorat katta blokda, soatlik prognoz flex qatorda, 7 kunlik prognoz grid’da.",
+   "Futbol klubi: header, so‘nggi o‘yin natijasi bloki (ikki jamoa logotipi flex’da), turnir jadvali, futbolchilar to‘ri.",
+   "Retseptlar sayti: retsept kartalari (rasm, nom, tayyorlash vaqti), kategoriyalar paneli, «Kun retsepti» katta bloki.",
+   "IT o‘quv markazi: kurslar kartalari (auto-fit), o‘qituvchilar bloki, narxlar jadvali, ro‘yxatdan o‘tish formasi yon panelda.",
+   "Gul do‘koni: mahsulot galereyasi (bitta karta 2 ustunli «Haftalik taklif»), savat yon paneli, yetkazib berish shartlari footerda."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Sahifa skeleti grid-template-areas bilan to‘g‘ri qurilgan, barcha bloklar joyida</td><td>2</td></tr>
+    <tr><td>Ichki komponentlar Flexbox bilan, elementlar tekislangan va markazlangan</td><td>1</td></tr>
+    <tr><td>Moslashuvchan to‘r (auto-fit/minmax yoki media so‘rov) — tor oynada maket buzilmaydi</td><td>1</td></tr>
+    <tr><td>box-sizing: border-box, kod toza va izohlangan, qo‘lda chizilgan chizma ilova qilingan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Avval chizma</b>Maketni qog‘ozda to‘rtburchaklar bilan chizing — keyin kod oson.</div>
+    <div><b>border-box</b>Loyiha boshida — width har doim siz yozgan qiymat.</div>
+    <div><b>Markazlash</b>margin: 0 auto, flex (justify + align) yoki grid + place-items.</div>
+    <div><b>Flexbox</b>Bir o‘q: navigatsiya, tugmalar, kartaning ichi; wrap + gap + flex: 1 1 X.</div>
+    <div><b>Grid</b>Ikki o‘q: galereya, sahifa skeleti; fr, repeat(), span.</div>
+    <div><b>Chizma = kod</b>grid-template-areas — maydonlar to‘rtburchak, satrlar teng.</div>
+    <div><b>auto-fit + minmax</b>Media so‘rovsiz moslashuvchan to‘r.</div>
+    <div><b>DevTools</b>Computed paneli va grid/flex nishonlari — maketning rentgeni.</div>
+  </div>
+</section>

@@ -1,0 +1,714 @@
+<!--meta
+{
+  "lead": "HTML sahifaning «skeleti» bo‘lsa, CSS — uning kiyimi, soch turmagi va kayfiyati. Bu darsda CSS qoidasi qanday yozilishini, brauzer qaysi qoidani tanlashini (kaskad va spetsifiklik), har bir element aslida «quti» ekanini (box model) va sahifani Flexbox hamda Grid bilan qanday terishni o‘rganasiz. Oxirida bitta sahifa telefonda ham, noutbukda ham chiroyli ko‘rinishi uchun <b>media so‘rovlar</b> va <b>mobil birinchi</b> yondashuvni ko‘rasiz.",
+  "goals": [
+    "CSS qoidasining tuzilishini (selektor, xususiyat, qiymat) tushuntira va xatosiz yoza olasiz",
+    "teg, klass, id, atribut, psevdoklass va kombinator selektorlarini to‘g‘ri tanlay olasiz",
+    "kaskad va spetsifiklik bo‘yicha qaysi qoida «yutishini» oldindan hisoblay olasiz",
+    "box model (content, padding, border, margin) va box-sizing farqini o‘lchab ko‘rsata olasiz",
+    "Flexbox bilan bir o‘lchamli, Grid bilan ikki o‘lchamli maketlar qura olasiz",
+    "media so‘rovlar yordamida mobil birinchi (mobile first) moslashuvchan sahifa yoza olasiz"
+  ],
+  "z": "Har element — quti",
+  "pyto": "Studiya qoidasi: har bir CSS xususiyatini <b>jonli muharrirda</b> o‘zgartirib ko‘ring — natija shu zahoti o‘ng tomonda chiqadi. Brauzeringizda <b>F12</b> (DevTools) ni ochib, istalgan saytdagi elementning qutisini ham xuddi shunday ko‘ra olasiz."
+}
+-->
+<div class="hook"><b class="q">Nega Instagram telefonda bir ustun, noutbukda esa uch ustun bo‘lib ko‘rinadi?</b><p>Instagram, Uzum Market yoki my.gov.uz — ularning HTML kodi barcha qurilmalar uchun <b>bitta</b>. Farqni CSS qiladi: brauzer ekran kengligini «so‘raydi» va unga mos qoidalarni qo‘llaydi. Bugun shu sehrning uchta kalitini olasiz: <b>selektorlar</b> (kimni bezaymiz?), <b>quti modeli va maket</b> (qayerga joylaymiz?) va <b>media so‘rovlar</b> (qaysi ekranda qanday?).</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Atamaning ma’nosini avval o‘zingiz eslang, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"CSS (Cascading Style Sheets)","d":"Kaskadli uslublar jadvali — HTML elementlarining ko‘rinishini (rang, shrift, joylashuv) tavsiflovchi til. HTML — mazmun, CSS — ko‘rinish."},
+   {"t":"Selektor (selector)","d":"Qoida qaysi elementlarga tegishli ekanini ko‘rsatadi: <code>p</code>, <code>.karta</code>, <code>#logo</code>, <code>nav a</code>."},
+   {"t":"Deklaratsiya (declaration)","d":"«xususiyat: qiymat;» jufti, masalan <code>color: red;</code>. Bir nechta deklaratsiya <code>{ }</code> ichida blok hosil qiladi."},
+   {"t":"Kaskad (cascade)","d":"Bitta elementga bir nechta qoida to‘qnashsa, brauzer g‘olibni tanlash algoritmi: muhimlik (!important), spetsifiklik, keyin tartib."},
+   {"t":"Spetsifiklik (specificity)","d":"Selektorning «og‘irligi» — (id, klass, teg) uchligi. <code>#menu a</code> = (1,0,1) <code>.nav a</code> = (0,1,1) dan kuchli."},
+   {"t":"Box model (quti modeli)","d":"Har bir element to‘rt qatlamli quti: content (mazmun), padding (ichki bo‘shliq), border (chegara), margin (tashqi bo‘shliq)."},
+   {"t":"box-sizing","d":"<code>content-box</code> — width faqat mazmunga; <code>border-box</code> — width padding va border’ni ham o‘z ichiga oladi."},
+   {"t":"Flexbox","d":"Bir o‘lchamli (qator yoki ustun) joylashtirish tizimi: <code>display: flex</code>, <code>justify-content</code>, <code>align-items</code>, <code>gap</code>."},
+   {"t":"Grid","d":"Ikki o‘lchamli (qatorlar va ustunlar) maket tizimi: <code>display: grid</code>, <code>grid-template-columns</code>, <code>fr</code> birligi."},
+   {"t":"Media so‘rov (media query)","d":"Shartli CSS bloki: <code>@media (min-width: 768px) { … }</code> — ichidagi qoidalar faqat shart bajarilganda ishlaydi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Sintaksis va selektorlar" data-sub="5.1-mavzu">
+  <h2>CSS sintaksisi va selektorlari</h2>
+  <p class="lead-p">Telegram kanalingiz uchun mini-sayt yasadingiz deylik: HTML tayyor, lekin sahifa 1995-yildagidek oq-qora. CSS bilan biz brauzerga «<b>kimni</b> bezash kerak» va «<b>qanday</b> bezash kerak» degan ikki savolga javob beramiz. Birinchisiga selektor, ikkinchisiga deklaratsiyalar javob beradi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>CSS qoidasi (rule)</strong> — selektor va figurali qavs ichidagi deklaratsiyalar blokidan iborat yozuv: <code>selektor { xususiyat: qiymat; xususiyat: qiymat; }</code>. Har bir deklaratsiya nuqtali vergul bilan tugaydi.</p></div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 210" role="img" aria-label="CSS qoidasining tuzilishi">
+      <g font-family="Fira Code, Consolas, monospace" font-size="20">
+        <rect x="20" y="70" width="640" height="70" rx="14" style="fill:var(--surface-2);stroke:var(--line-2)"/>
+        <text x="40" y="113" fill="#DB2777">.karta</text>
+        <text x="125" y="113" style="fill:var(--text)">{</text>
+        <text x="150" y="113" fill="#2563EB">color</text><text x="210" y="113" style="fill:var(--text)">:</text>
+        <text x="228" y="113" fill="#059669">tomato</text><text x="300" y="113" style="fill:var(--text)">;</text>
+        <text x="325" y="113" fill="#2563EB">padding</text><text x="410" y="113" style="fill:var(--text)">:</text>
+        <text x="428" y="113" fill="#059669">16px</text><text x="478" y="113" style="fill:var(--text)">;</text>
+        <text x="505" y="113" style="fill:var(--text)">}</text>
+      </g>
+      <g font-family="DM Sans, Segoe UI, sans-serif" font-size="14">
+        <path d="M40 60 L40 40 L110 40 L110 60" fill="none" stroke="#DB2777" stroke-width="2"/><text x="75" y="30" fill="#DB2777" text-anchor="middle">selektor</text>
+        <path d="M150 60 L150 40 L300 40 L300 60" fill="none" stroke="#B45309" stroke-width="2"/><text x="225" y="30" fill="#B45309" text-anchor="middle">deklaratsiya</text>
+        <path d="M150 150 L150 170 L205 170 L205 150" fill="none" stroke="#2563EB" stroke-width="2"/><text x="178" y="190" fill="#2563EB" text-anchor="middle">xususiyat</text>
+        <path d="M228 150 L228 170 L298 170 L298 150" fill="none" stroke="#059669" stroke-width="2"/><text x="263" y="190" fill="#059669" text-anchor="middle">qiymat</text>
+        <path d="M125 150 L125 200 L515 200 L515 150" fill="none" style="stroke:var(--muted)" stroke-dasharray="4 4"/><text x="560" y="190" style="fill:var(--muted)" text-anchor="middle">blok { }</text>
+      </g>
+    </svg>
+    <figcaption><b>5.1-rasm.</b> CSS qoidasining anatomiyasi: selektor + deklaratsiyalar bloki</figcaption>
+  </figure>
+
+  <p>Qoidani yozishdan avval uni HTML’ga ulash kerak. Uchta usul bor — inline (<code>style="…"</code> atributi), ichki (<code>&lt;style&gt;</code> tegi) va tashqi (<code>&lt;link rel="stylesheet" href="style.css"&gt;</code>). Ularni 4-laboratoriya ishida batafsil mashq qilasiz; bu darslikdagi jonli muharrirda <b>CSS</b> yorlig‘i — aynan tashqi <code>style.css</code> faylining o‘rnini bosadi.</p>
+
+  <h3>Selektorlar «xaritasi»</h3>
+  <div class="table-wrap"><div class="cap">5.1-jadval. Asosiy selektor turlari</div>
+  <table><thead><tr><th>Selektor</th><th>Misol</th><th>Kimni tanlaydi</th></tr></thead><tbody>
+    <tr><td>Universal</td><td><code>*</code></td><td>Barcha elementlarni</td></tr>
+    <tr><td>Teg (tur)</td><td><code>p</code>, <code>h1</code></td><td>Barcha <code>&lt;p&gt;</code> yoki <code>&lt;h1&gt;</code> larni</td></tr>
+    <tr><td>Klass</td><td><code>.karta</code></td><td><code>class="karta"</code> bo‘lgan barcha elementlarni (ko‘p marta ishlatiladi)</td></tr>
+    <tr><td>Identifikator (id)</td><td><code>#logo</code></td><td><code>id="logo"</code> bo‘lgan <b>yagona</b> elementni</td></tr>
+    <tr><td>Atribut</td><td><code>a[target="_blank"]</code>, <code>input[type="email"]</code></td><td>Atributi berilgan elementlarni</td></tr>
+    <tr><td>Guruhlash</td><td><code>h1, h2, h3</code></td><td>Vergul bilan ajratilgan har birini</td></tr>
+    <tr><td>Avlod (descendant)</td><td><code>nav a</code></td><td><code>nav</code> ichidagi istalgan chuqurlikdagi <code>a</code> ni</td></tr>
+    <tr><td>Bola (child)</td><td><code>ul &gt; li</code></td><td>Faqat to‘g‘ridan-to‘g‘ri farzand <code>li</code> ni</td></tr>
+    <tr><td>Qo‘shni (sibling)</td><td><code>h2 + p</code>, <code>h2 ~ p</code></td><td>Darhol keyingi / keyingi barcha aka-uka elementlarni</td></tr>
+    <tr><td>Psevdoklass</td><td><code>a:hover</code>, <code>li:first-child</code>, <code>li:nth-child(2n)</code>, <code>input:focus</code></td><td>Holat yoki o‘rin bo‘yicha</td></tr>
+    <tr><td>Psevdoelement</td><td><code>p::first-line</code>, <code>.narx::after</code></td><td>Elementning bir «qismi» yoki qo‘shimcha mazmun</td></tr>
+  </tbody></table></div>
+
+  <p>Quyidagi «studiya»da Telegram kanallar katalogi bor. CSS yorlig‘idagi qoidalarni birma-bir o‘chirib-yoqib (izohga olib) ko‘ring: qaysi selektor qaysi elementni bo‘yayotganini kuzating.</p>
+  <div class="w-web" data-title="Selektorlar studiyasi" data-height="300">
+  <script type="text/plain" class="html">
+<header>
+  <h1 id="logo">📢 Kanallar katalogi</h1>
+  <nav><a href="#">Yangiliklar</a> <a href="#">Ta’lim</a> <a href="#" target="_blank">Sport ↗</a></nav>
+</header>
+<ul class="royxat">
+  <li class="kanal">Kun.uz <span class="obuna">1,2 mln</span></li>
+  <li class="kanal vip">ADU rasmiy <span class="obuna">25 ming</span></li>
+  <li class="kanal">IT Park <span class="obuna">90 ming</span></li>
+  <li class="kanal">Futbol UZ <span class="obuna">300 ming</span></li>
+</ul>
+<p>Kanal qo‘shish uchun <a href="#">ariza</a> yuboring.</p>
+  </script>
+  <script type="text/plain" class="css">
+/* teg selektori */
+h1 { color: #2563EB; font-size: 24px; }
+/* avlod selektori: faqat nav ichidagi havolalar */
+nav a { margin-right: 10px; color: #DB2777; }
+/* atribut selektori */
+a[target="_blank"] { font-weight: bold; }
+/* klass selektori */
+.kanal { padding: 6px; list-style: none; }
+/* ikki klass birga: .kanal VA .vip */
+.kanal.vip { background: #FEF3C7; }
+/* psevdoklass: juft qatorlar */
+.kanal:nth-child(2n) { border-left: 4px solid #34D399; }
+/* bola selektori + psevdoelement */
+li > .obuna::before { content: " · 👥 "; }
+.kanal:hover { background: #E0E7FF; }
+  </script></div>
+
+  <h3>Kaskad: kim yutadi?</h3>
+  <p>Bir element bir nechta qoidaga tushib qolishi tabiiy. Masalan, «ADU rasmiy» qatori <code>.kanal</code>, <code>.kanal.vip</code> va <code>.kanal:hover</code> qoidalariga birdaniga mos. Xususiyatlar to‘qnashsa (ikkalasi ham <code>background</code> bersa), brauzer quyidagi tartibda hakamlik qiladi:</p>
+  <ol class="num-list">
+    <li><b>Muhimlik va manba:</b> <code>!important</code> belgilangan deklaratsiya oddiysidan kuchli (uni faqat favqulodda ishlating).</li>
+    <li><b>Spetsifiklik:</b> «og‘irroq» selektor yutadi. Inline <code>style</code> atributi har qanday selektordan kuchli.</li>
+    <li><b>Tartib:</b> spetsifiklik teng bo‘lsa — kodda <b>keyinroq</b> yozilgani yutadi.</li>
+    <li><b>Meros (inheritance):</b> agar elementga hech qanday qoida tushmasa, ba’zi xususiyatlar (<code>color</code>, <code>font-family</code>) ota elementdan meros olinadi; <code>padding</code>, <code>border</code> esa meros olinmaydi.</li>
+  </ol>
+  <div class="table-wrap"><div class="cap">5.2-jadval. Spetsifiklikni hisoblash: (A, B, C)</div>
+  <table><thead><tr><th>Ustun</th><th>Nimani sanaydi</th><th>Misol</th><th>Natija</th></tr></thead><tbody>
+    <tr><td><b>A</b></td><td>id selektorlari</td><td><code>#logo</code></td><td>(1, 0, 0)</td></tr>
+    <tr><td><b>B</b></td><td>klasslar, atributlar, psevdoklasslar</td><td><code>.kanal.vip:hover</code></td><td>(0, 3, 0)</td></tr>
+    <tr><td><b>C</b></td><td>teglar va psevdoelementlar</td><td><code>ul li::before</code></td><td>(0, 0, 3)</td></tr>
+    <tr><td colspan="2">Taqqoslash chapdan o‘ngga, xuddi lug‘atdagi so‘zlardek</td><td><code>#a</code> vs <code>.b.c.d.e.f</code></td><td>(1,0,0) &gt; (0,5,0)</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Maslahat</span><p>Spetsifiklik raqamlari <b>o‘nlik son emas</b>: 11 ta klass ham bitta id’ni yengolmaydi. Shu sabab professional jamoalar (masalan, BEM uslubida) deyarli faqat <b>klasslar</b> bilan ishlaydi — og‘irliklar bir xil, tartibni boshqarish oson.</p></div>
+
+  <h3>Laboratoriya: selektorlar jangi ⚔</h3>
+  <p>Ikki selektorni yozing — kalkulyator har birining spetsifikligini hisoblaydi va qaysi qoida yutishini aytadi. Tayyor jang misollarini ham sinab ko‘ring.</p>
+  <div class="card" id="m05-spec">
+    <style>
+      #m05-spec .m05-sg{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:start}
+      @media (max-width:640px){#m05-spec .m05-sg{grid-template-columns:1fr}#m05-spec .m05-vs{text-align:center}}
+      #m05-spec input[type=text]{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 1rem var(--f-mono)}
+      #m05-spec .m05-vs{font:800 1.4rem var(--f-display);color:var(--accent-2);padding-top:8px}
+      #m05-spec .m05-sc{display:flex;gap:6px;margin-top:8px}
+      #m05-spec .m05-sc span{flex:1;text-align:center;padding:8px 4px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font:700 1.2rem var(--f-mono)}
+      #m05-spec .m05-sc span small{display:block;font:500 .7rem var(--f-body);color:var(--muted)}
+      #m05-spec .m05-win{border-color:var(--ok)!important;box-shadow:0 0 0 2px var(--ok) inset}
+      #m05-spec .m05-out{margin-top:12px;padding:10px 14px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line)}
+      #m05-spec .m05-pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+    </style>
+    <h4 style="margin-top:0">⚔ Spetsifiklik kalkulyatori</h4>
+    <div class="m05-sg">
+      <div><label>1-selektor (kodda <b>oldin</b>)</label><input type="text" class="m05-a" value=".kanal.vip" aria-label="1-selektor"><div class="m05-sc m05-ca"></div></div>
+      <div class="m05-vs">VS</div>
+      <div><label>2-selektor (kodda <b>keyin</b>)</label><input type="text" class="m05-b" value="ul li.kanal" aria-label="2-selektor"><div class="m05-sc m05-cb"></div></div>
+    </div>
+    <div class="m05-out">…</div>
+    <div class="m05-pre">
+      <button class="btn sm" type="button" data-a="#logo" data-b=".header .title h1">id vs 3 qatlam</button>
+      <button class="btn sm" type="button" data-a="nav a" data-b="a">avlod vs teg</button>
+      <button class="btn sm" type="button" data-a=".btn" data-b="button.btn">klass vs teg+klass</button>
+      <button class="btn sm" type="button" data-a="li:nth-child(2)" data-b=".kanal">psevdoklass vs klass</button>
+      <button class="btn sm" type="button" data-a="a[target=_blank]" data-b="a.tashqi">atribut vs klass</button>
+      <button class="btn sm" type="button" data-a="p::first-line" data-b="p span">psevdoelement</button>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m05-spec'); if(!w) return;
+    var ia=w.querySelector('.m05-a'), ib=w.querySelector('.m05-b'), out=w.querySelector('.m05-out');
+    function hisob(s){
+      s=s.replace(/"[^"]*"|'[^']*'/g,'');
+      var a=0,b=0,c=0,m;
+      m=s.match(/#[\w-]+/g); if(m){a+=m.length; s=s.replace(/#[\w-]+/g,' ');}
+      m=s.match(/\[[^\]]*\]/g); if(m){b+=m.length; s=s.replace(/\[[^\]]*\]/g,' ');}
+      m=s.match(/::[\w-]+/g); if(m){c+=m.length; s=s.replace(/::[\w-]+/g,' ');}
+      m=s.match(/:[\w-]+(\([^)]*\))?/g); if(m){b+=m.length; s=s.replace(/:[\w-]+(\([^)]*\))?/g,' ');}
+      m=s.match(/\.[\w-]+/g); if(m){b+=m.length; s=s.replace(/\.[\w-]+/g,' ');}
+      s.split(/[\s>+~,]+/).forEach(function(t){ if(/^[a-zA-Z][\w-]*$/.test(t)) c++; });
+      return [a,b,c];
+    }
+    function chiz(el,v,win){
+      el.innerHTML='<span><small>id (A)</small>'+v[0]+'</span><span><small>klass (B)</small>'+v[1]+'</span><span><small>teg (C)</small>'+v[2]+'</span>';
+      if(win) el.querySelectorAll('span').forEach(function(x){x.classList.add('m05-win');});
+    }
+    function upd(){
+      var A=hisob(ia.value), B=hisob(ib.value), g=0;
+      for(var i=0;i<3;i++){ if(A[i]!==B[i]){ g=A[i]>B[i]?1:2; break; } }
+      chiz(w.querySelector('.m05-ca'),A,g===1); chiz(w.querySelector('.m05-cb'),B,g!==1);
+      var t='('+A.join(',')+') va ('+B.join(',')+'). ';
+      if(g===1) out.innerHTML='🏆 <b>1-selektor yutadi</b>: '+t+'Kodda oldin yozilgan bo‘lsa ham, og‘irroq selektor ustun.';
+      else if(g===2) out.innerHTML='🏆 <b>2-selektor yutadi</b>: '+t+'Og‘irligi katta.';
+      else out.innerHTML='🤝 <b>Durang</b>: '+t+'Spetsifiklik teng — <b>keyin yozilgan</b> (2-selektor) yutadi.';
+    }
+    ia.addEventListener('input',upd); ib.addEventListener('input',upd);
+    w.querySelectorAll('.m05-pre button').forEach(function(bt){ bt.addEventListener('click',function(){ ia.value=bt.getAttribute('data-a'); ib.value=bt.getAttribute('data-b'); upd(); }); });
+    upd();
+  })();
+  </script>
+  <div class="callout note"><span class="ct">Eslatma</span><p>Kalkulyator soddalashtirilgan: <code>:is()</code>, <code>:not()</code> va <code>:where()</code> ichidagi selektorlar maxsus qoida bilan sanaladi (<code>:where()</code> ning og‘irligi doim 0). Ularni keyinroq, MDN hujjatlarida o‘qiysiz.</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 5.1-mavzu"><script type="application/json">
+  [{"s":"<code>.narx</code> selektori sahifadagi barcha <code>class=\"narx\"</code> elementlarni tanlaydi.","a":true,"e":"Klass bir nechta elementda ishlatilishi mumkin, selektor hammasini topadi."},
+   {"s":"<code>ul &gt; li</code> ichma-ich ro‘yxatdagi nevara <code>li</code> larni ham tanlaydi.","a":false,"e":"<code>&gt;</code> — faqat to‘g‘ridan-to‘g‘ri farzandlar. Barcha avlodlar uchun bo‘sh joy: <code>ul li</code>."},
+   {"s":"Spetsifiklik teng bo‘lsa, kodda keyinroq yozilgan qoida yutadi.","a":true,"e":"Bu kaskadning oxirgi «hakami» — manba tartibi."},
+   {"s":"12 ta klassdan iborat selektor bitta id selektoridan kuchli.","a":false,"e":"(0,12,0) &lt; (1,0,0): ustunlar chapdan taqqoslanadi."},
+   {"s":"<code>padding</code> ota elementdan meros olinadi.","a":false,"e":"Meros asosan matn xususiyatlariga (color, font-*, line-height) tegishli."}]
+  </script></div>
+
+  <h3>Mini-topshiriq: katalogni bezang</h3>
+  <p>Uzum’dagi kabi mahsulot ro‘yxati berilgan. Faqat CSS yorlig‘ida ishlang, HTML’ni o‘zgartirmang. <span class="xp">+30 XP</span></p>
+  <div class="w-web" data-title="Selektorlar: mini-topshiriq" data-height="260">
+  <script type="text/plain" class="html">
+<nav><a href="#">Bosh sahifa</a> <a href="#">Savat</a></nav>
+<ul class="mahsulotlar">
+  <li>Simsiz quloqchin — <span class="narx">249 000 so‘m</span></li>
+  <li id="tanlangan">Smart soat — <span class="narx">399 000 so‘m</span></li>
+  <li>Powerbank — <span class="narx">185 000 so‘m</span></li>
+</ul>
+  </script>
+  <script type="text/plain" class="css">
+/* 1) Barcha narxlar rangi: #DC2626
+   2) #tanlangan elementiga 2px yoki qalinroq chegara (border)
+   3) nav ichidagi havolalarning tag chizig‘ini olib tashlang */
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var n=document.querySelectorAll('.narx');if(n.length<3)return false;for(var i=0;i<n.length;i++){if(window.getComputedStyle(n[i]).color!=='rgb(220, 38, 38)')return false;}return true;","nom":"Barcha .narx elementlari #DC2626 rangda"},{"js":"var e=document.getElementById('tanlangan');var c=window.getComputedStyle(e);return !!e&&c.borderTopStyle!=='none'&&parseFloat(c.borderTopWidth)>1;","nom":"#tanlangan elementida kamida 2px chegara"},{"js":"var a=document.querySelectorAll('nav a');if(!a.length)return false;for(var i=0;i<a.length;i++){if(window.getComputedStyle(a[i]).textDecorationLine!=='none')return false;}return true;","nom":"nav havolalarida tag chiziq yo‘q"}]</script>
+  <script type="text/plain" class="yechim">
+<style>
+.narx { color: #DC2626; }
+#tanlangan { border: 2px solid #2563EB; }
+nav a { text-decoration: none; }
+</style>
+<nav><a href="#">Bosh sahifa</a> <a href="#">Savat</a></nav>
+<ul class="mahsulotlar">
+  <li>Simsiz quloqchin — <span class="narx">249 000 so‘m</span></li>
+  <li id="tanlangan">Smart soat — <span class="narx">399 000 so‘m</span></li>
+  <li>Powerbank — <span class="narx">185 000 so‘m</span></li>
+</ul>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Box model, Flexbox, Grid" data-sub="5.2-mavzu">
+  <h2>Box model, Flexbox, Grid</h2>
+  <p class="lead-p">Brauzer uchun sahifadagi har bir element — to‘rtburchak quti. Hatto yumaloq avatar ham aslida kvadrat quti, faqat burchaklari <code>border-radius</code> bilan «yeyilgan». Maketni tushunish uchun avval bitta qutini, keyin qutilarni qatorga (Flexbox) va to‘rga (Grid) terishni o‘rganamiz.</p>
+
+  <h3>Box model: to‘rt qatlamli quti</h3>
+  <div class="grid c2">
+    <div class="feature"><div class="ic">1</div><h4>content</h4><p>Matn, rasm — elementning mazmuni. O‘lchami <code>width</code> / <code>height</code>.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>padding</h4><p>Mazmun bilan chegara orasidagi <b>ichki</b> bo‘shliq. Fon rangi shu yerga ham tarqaladi.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>border</h4><p>Chegara chizig‘i: <code>border: 2px solid #2563EB;</code></p></div>
+    <div class="feature"><div class="ic">4</div><h4>margin</h4><p>Qo‘shni elementlar bilan <b>tashqi</b> masofa. Doim shaffof.</p></div>
+  </div>
+  <p>Eng muhim savol: <code>width: 200px</code> yozsak, quti ekranda necha piksel bo‘ladi? Javob <code>box-sizing</code> ga bog‘liq. Pastdagi inspektor xuddi DevTools’dagi «Computed» paneli kabi ishlaydi — slayderlarni suring va brauzerning <b>o‘zi o‘lchagan</b> haqiqiy kenglikka qarang.</p>
+
+  <div class="card" id="m05-box">
+    <style>
+      #m05-box .m05-bg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:16px}
+      @media (max-width:700px){#m05-box .m05-bg{grid-template-columns:1fr}}
+      #m05-box label{display:flex;justify-content:space-between;font-size:.9rem;margin-top:6px}
+      #m05-box input[type=range]{width:100%;accent-color:var(--accent)}
+      #m05-box .m05-d{font:600 .78rem var(--f-mono);text-align:center;color:#11142A}
+      #m05-box .m05-d div{padding:6px 8px 8px;border-radius:6px}
+      #m05-box .m05-lm{background:#FDBA74}#m05-box .m05-lb{background:#FDE68A}#m05-box .m05-lp{background:#86EFAC}#m05-box .m05-lc{background:#93C5FD;padding:14px!important}
+      #m05-box .m05-d small{display:block;text-align:left;opacity:.8}
+      #m05-box .m05-stage{margin-top:12px;padding:6px 0;border:1px dashed var(--line-2);border-radius:10px;overflow:hidden;background:repeating-linear-gradient(90deg,transparent 0 9px,var(--line) 9px 10px)}
+      #m05-box .m05-el{border-style:solid;border-color:#B45309;color:#11142A;font:600 .85rem var(--f-mono);outline:2px dashed #FDBA74;outline-offset:0}
+      #m05-box .m05-res{margin-top:10px;font:700 1rem var(--f-mono)}
+      #m05-box .m05-res b{color:var(--accent-2)}
+    </style>
+    <h4 style="margin-top:0">🔍 Box model inspektori</h4>
+    <div class="m05-bg">
+      <div>
+        <label>width <b class="m05-vw">200px</b></label><input type="range" min="100" max="300" value="200" class="m05-w" aria-label="width">
+        <label>padding <b class="m05-vp">20px</b></label><input type="range" min="0" max="40" value="20" class="m05-p" aria-label="padding">
+        <label>border <b class="m05-vb">5px</b></label><input type="range" min="0" max="20" value="5" class="m05-b" aria-label="border">
+        <label>margin <b class="m05-vm">10px</b></label><input type="range" min="0" max="40" value="10" class="m05-m" aria-label="margin">
+        <div class="row" style="margin-top:10px"><button class="btn sm primary m05-cb" type="button">box-sizing: content-box</button><button class="btn sm m05-bb" type="button">box-sizing: border-box</button></div>
+      </div>
+      <div class="m05-d">
+        <div class="m05-lm"><small>margin <span class="m05-tm"></span></small>
+          <div class="m05-lb"><small>border <span class="m05-tb"></span></small>
+            <div class="m05-lp"><small>padding <span class="m05-tp"></span></small>
+              <div class="m05-lc"><span class="m05-tc"></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="m05-stage"><div class="m05-el">.karta</div></div>
+    <div class="m05-res"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m05-box'); if(!w) return;
+    var q=function(s){return w.querySelector(s);}, bs='content-box';
+    function upd(){
+      var W=+q('.m05-w').value,P=+q('.m05-p').value,B=+q('.m05-b').value,M=+q('.m05-m').value;
+      q('.m05-vw').textContent=W+'px'; q('.m05-vp').textContent=P+'px'; q('.m05-vb').textContent=B+'px'; q('.m05-vm').textContent=M+'px';
+      var c=bs==='content-box'?W:Math.max(0,W-2*P-2*B);
+      q('.m05-tm').textContent=M; q('.m05-tb').textContent=B; q('.m05-tp').textContent=P; q('.m05-tc').textContent=c+' × auto';
+      var el=q('.m05-el'); el.style.boxSizing=bs; el.style.width=W+'px'; el.style.padding=P+'px'; el.style.borderWidth=B+'px'; el.style.margin=M+'px';
+      el.style.background='linear-gradient(#93C5FD,#93C5FD) content-box, #BBF7D0';
+      var real=el.offsetWidth;
+      var f=bs==='content-box'?(W+' + 2×'+P+' + 2×'+B+' = '+(W+2*P+2*B)):('width o‘zi = '+W);
+      q('.m05-res').innerHTML='Brauzer o‘lchadi (offsetWidth): <b>'+real+'px</b> · formula: '+f+'px · margin bilan egallagan joy: '+(real+2*M)+'px';
+      q('.m05-cb').classList.toggle('primary',bs==='content-box'); q('.m05-bb').classList.toggle('primary',bs==='border-box');
+    }
+    w.querySelectorAll('input').forEach(function(i){i.addEventListener('input',upd);});
+    q('.m05-cb').addEventListener('click',function(){bs='content-box';upd();});
+    q('.m05-bb').addEventListener('click',function(){bs='border-box';upd();});
+    upd();
+  })();
+  </script>
+  <div class="callout warn"><span class="ct">Diqqat</span><p>Sukut bo‘yicha <code>box-sizing: content-box</code>: <code>width: 200px; padding: 20px; border: 5px</code> → ekrandagi kenglik <b>250px</b>. Shuning uchun deyarli barcha zamonaviy loyihalar CSS’ni <code>*, *::before, *::after { box-sizing: border-box; }</code> qatori bilan boshlaydi — shunda <code>width</code> aynan siz yozgan qiymat bo‘ladi.</p></div>
+  <p>Yana bir «tuzoq» — <b>marginlarning qo‘shilib ketishi</b> (margin collapsing): ustma-ust turgan ikki blokdan birining <code>margin-bottom: 20px</code>, ikkinchisining <code>margin-top: 30px</code> bo‘lsa, oradagi masofa 50 emas, <b>30px</b> (kattasi) bo‘ladi. Bu faqat vertikal marginlarda va oddiy blok oqimida yuz beradi — flex va grid ichida yo‘q.</p>
+
+  <h3>display: block, inline va inline-block</h3>
+  <div class="table-wrap"><div class="cap">5.3-jadval. Elementlarning oqimdagi xulqi</div>
+  <table><thead><tr><th>display</th><th>Misollar</th><th>Yangi qatordan?</th><th>width/height ishlaydimi?</th></tr></thead><tbody>
+    <tr><td><code>block</code></td><td><code>div</code>, <code>p</code>, <code>h1</code>, <code>section</code></td><td>Ha, butun kenglikni egallaydi</td><td>Ha</td></tr>
+    <tr><td><code>inline</code></td><td><code>span</code>, <code>a</code>, <code>strong</code></td><td>Yo‘q, matn ichida oqadi</td><td>Yo‘q (vertikal margin ham ta’sir qilmaydi)</td></tr>
+    <tr><td><code>inline-block</code></td><td>tugmalar, nishonlar (badge)</td><td>Yo‘q</td><td>Ha</td></tr>
+    <tr><td><code>flex</code> / <code>grid</code></td><td>konteynerlar</td><td>Ha (o‘zi blok)</td><td>Ha + farzandlarni boshqaradi</td></tr>
+    <tr><td><code>none</code></td><td>yashirilgan menyu</td><td colspan="2">Element umuman chizilmaydi va joy egallamaydi</td></tr>
+  </tbody></table></div>
+
+  <h3>Flexbox: qutilarni bir chiziqqa terish</h3>
+  <p>Flexbox <b>bir o‘lchamli</b>: elementlarni bitta o‘q bo‘ylab — qator (<code>row</code>) yoki ustun (<code>column</code>) — joylaydi. Konteynerga <code>display: flex</code> yozish kifoya: farzandlar darhol yonma-yon turadi. Ikki o‘qni eslab qoling: <b>asosiy o‘q</b> (main axis) — <code>justify-content</code> boshqaradi, <b>ko‘ndalang o‘q</b> (cross axis) — <code>align-items</code> boshqaradi.</p>
+  <div class="card" id="m05-flex">
+    <style>
+      #m05-flex .m05-fc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+      #m05-flex select{width:100%;padding:7px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .85rem var(--f-mono)}
+      #m05-flex label{font:600 .78rem var(--f-mono);color:var(--muted)}
+      #m05-flex .m05-fx{display:flex;height:220px;margin-top:12px;padding:8px;border-radius:12px;border:2px dashed var(--accent);background:rgba(var(--accent-rgb),.06);overflow:auto}
+      #m05-flex .m05-fx div{min-width:54px;padding:10px 12px;border-radius:10px;color:#fff;font:700 .95rem var(--f-mono);text-align:center}
+      #m05-flex pre{margin:10px 0 0}
+    </style>
+    <h4 style="margin-top:0">🧲 Flex o‘yingohi</h4>
+    <div class="m05-fc">
+      <div><label>flex-direction</label><select data-p="flexDirection" aria-label="flex-direction"><option>row</option><option>row-reverse</option><option>column</option><option>column-reverse</option></select></div>
+      <div><label>justify-content</label><select data-p="justifyContent" aria-label="justify-content"><option>flex-start</option><option>center</option><option>flex-end</option><option selected>space-between</option><option>space-around</option><option>space-evenly</option></select></div>
+      <div><label>align-items</label><select data-p="alignItems" aria-label="align-items"><option>stretch</option><option selected>center</option><option>flex-start</option><option>flex-end</option><option>baseline</option></select></div>
+      <div><label>flex-wrap</label><select data-p="flexWrap" aria-label="flex-wrap"><option>nowrap</option><option>wrap</option></select></div>
+      <div><label>gap</label><select data-p="gap" aria-label="gap"><option>0px</option><option selected>8px</option><option>16px</option><option>32px</option></select></div>
+    </div>
+    <div class="m05-fx">
+      <div style="background:#2563EB">1</div><div style="background:#DB2777;padding:22px 12px">2</div><div style="background:#059669">3</div><div style="background:#B45309;padding:16px 26px">4</div><div style="background:#7C3AED">5</div>
+    </div>
+    <pre class="code"><span class="code-cap">CSS</span><span class="m05-fcode"></span></pre>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m05-flex'); if(!w) return;
+    var box=w.querySelector('.m05-fx'), code=w.querySelector('.m05-fcode'), sels=w.querySelectorAll('select');
+    function kebab(s){return s.replace(/[A-Z]/g,function(c){return '-'+c.toLowerCase();});}
+    function upd(){
+      var t='.konteyner {\n  display: flex;\n';
+      sels.forEach(function(s){ box.style[s.getAttribute('data-p')]=s.value; t+='  '+kebab(s.getAttribute('data-p'))+': '+s.value+';\n'; });
+      code.textContent=t+'}';
+    }
+    sels.forEach(function(s){s.addEventListener('change',upd);});
+    upd();
+  })();
+  </script>
+  <div class="table-wrap"><div class="cap">5.4-jadval. Flex farzandlari (item) xususiyatlari</div>
+  <table><thead><tr><th>Xususiyat</th><th>Ma’nosi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td><code>flex-grow</code></td><td>Bo‘sh joydan qancha ulush oladi</td><td><code>flex-grow: 1</code> — bo‘sh joyni teng bo‘lishadi</td></tr>
+    <tr><td><code>flex-shrink</code></td><td>Joy yetmasa qancha qisqaradi</td><td><code>flex-shrink: 0</code> — logotip siqilmasin</td></tr>
+    <tr><td><code>flex-basis</code></td><td>Boshlang‘ich o‘lcham</td><td><code>flex-basis: 200px</code></td></tr>
+    <tr><td><code>flex</code></td><td>Uchalasining qisqa yozuvi</td><td><code>flex: 1 1 200px</code> — moslashuvchan karta</td></tr>
+    <tr><td><code>order</code></td><td>Ko‘rinish tartibi (HTML o‘zgarmaydi)</td><td><code>order: -1</code> — birinchiga chiqadi</td></tr>
+    <tr><td><code>align-self</code></td><td>Bitta element uchun align-items</td><td><code>align-self: flex-end</code></td></tr>
+  </tbody></table></div>
+
+  <h3>Grid: qutilarni to‘rga terish</h3>
+  <p>Grid <b>ikki o‘lchamli</b>: qatorlarni ham, ustunlarni ham bir vaqtda boshqaradi. Instagram profilidagi 3 ustunli rasm to‘ri, my.gov.uz’dagi xizmatlar kartalari — klassik grid. Yangi birlik — <code>fr</code> (fraction, ulush): <code>1fr 2fr</code> — bo‘sh joyning 1/3 va 2/3 qismi.</p>
+  <pre class="code"><span class="code-cap">grid asoslari</span>.galereya {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);   <span class="tc">/* 3 ta teng ustun */</span>
+  gap: 8px;                                <span class="tc">/* kataklar orasi */</span>
+}
+.katta { grid-column: span 2; }           <span class="tc">/* 2 ustunni egallaydi */</span>
+.kartalar { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }  <span class="tc">/* media so‘rovsiz moslashuv! */</span></pre>
+  <div class="w-web" data-title="Grid studiyasi: Instagram profili" data-height="320">
+  <script type="text/plain" class="html">
+<div class="profil">
+  <div class="avatar">AD</div>
+  <div><b>@adu_official</b><br>128 post · 25k obunachi</div>
+</div>
+<div class="galereya">
+  <div class="rasm katta">🎓</div><div class="rasm">📚</div><div class="rasm">⚽</div>
+  <div class="rasm">🎤</div><div class="rasm">🧪</div><div class="rasm">🏛</div>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+* { box-sizing: border-box; }
+.profil { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.avatar { width: 56px; height: 56px; border-radius: 50%; display: flex;
+  justify-content: center; align-items: center; color: #fff;
+  background: linear-gradient(135deg, #2563EB, #DB2777); font-weight: bold; }
+.galereya { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.rasm { background: #E0E7FF; aspect-ratio: 1; display: grid; place-items: center; font-size: 32px; border-radius: 6px; }
+/* tajriba: ustunlar sonini 4 ga, gap ni 12px ga o‘zgartiring */
+.katta { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+  </script></div>
+
+  <div class="table-wrap"><div class="cap">5.5-jadval. Flexbox yoki Grid?</div>
+  <table><thead><tr><th>Savol</th><th>Flexbox</th><th>Grid</th></tr></thead><tbody>
+    <tr><td>O‘lchamlar soni</td><td>1 (qator <b>yoki</b> ustun)</td><td>2 (qator <b>va</b> ustun)</td></tr>
+    <tr><td>Kim boshqaradi?</td><td>Mazmun: elementlar o‘lchamiga qarab joylashadi</td><td>Maket: avval to‘r chiziladi, elementlar kataklarga tushadi</td></tr>
+    <tr><td>Tipik misollar</td><td>navigatsiya paneli, tugmalar qatori, kartaning ichi, markazlash</td><td>butun sahifa maketi, galereya, dashboard, jadvalsimon kartalar</td></tr>
+    <tr><td>Bir-biriga xalaqit beradimi?</td><td colspan="2">Yo‘q! Odatda birgalikda: sahifa — grid, uning ichidagi header — flex</td></tr>
+  </tbody></table></div>
+
+  <h3>Mini-topshiriq: sahifa maketi</h3>
+  <p>Header’dagi logotip va menyu ikki chetga tarqalsin (Flexbox), kartalar esa 3 ta teng ustunda tursin (Grid). <span class="xp">+30 XP</span></p>
+  <div class="w-web" data-title="Flex + Grid: mini-topshiriq" data-height="280">
+  <script type="text/plain" class="html">
+<header>
+  <b>☕ Andijon Coffee</b>
+  <nav><a href="#">Menyu</a> · <a href="#">Aloqa</a></nav>
+</header>
+<div class="kartalar">
+  <div class="karta">Latte</div><div class="karta">Kapuchino</div><div class="karta">Choy</div>
+  <div class="karta">Somsa</div><div class="karta">Chizkeyk</div><div class="karta">Limonad</div>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+header { padding: 10px; background: #F0F1FB; margin-bottom: 10px; }
+.karta { padding: 16px; background: #FEF3C7; border-radius: 8px; text-align: center; }
+/* 1) header: display flex, justify-content space-between, align-items center
+   2) .kartalar: display grid, 3 ta teng ustun, gap 10px */
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var s=window.getComputedStyle(document.querySelector('header'));return s.display==='flex'&&s.justifyContent==='space-between';","nom":"header — flex va space-between"},{"js":"return window.getComputedStyle(document.querySelector('header')).alignItems==='center';","nom":"header elementlari vertikal markazda (align-items: center)"},{"js":"var s=window.getComputedStyle(document.querySelector('.kartalar'));return s.display==='grid'&&s.gridTemplateColumns.trim().split(/\\s+/).length===3;","nom":".kartalar — 3 ustunli grid"},{"js":"var s=window.getComputedStyle(document.querySelector('.kartalar'));return parseFloat(s.columnGap)===10;","nom":"kataklar orasi (gap) 10px"}]</script>
+  <script type="text/plain" class="yechim">
+<style>
+header { padding: 10px; background: #F0F1FB; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+.karta { padding: 16px; background: #FEF3C7; border-radius: 8px; text-align: center; }
+.kartalar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+</style>
+<header>
+  <b>☕ Andijon Coffee</b>
+  <nav><a href="#">Menyu</a> · <a href="#">Aloqa</a></nav>
+</header>
+<div class="kartalar">
+  <div class="karta">Latte</div><div class="karta">Kapuchino</div><div class="karta">Choy</div>
+  <div class="karta">Somsa</div><div class="karta">Chizkeyk</div><div class="karta">Limonad</div>
+</div>
+  </script></div>
+
+  <div class="w-quiz" data-title="Tez tekshiruv: 5.2-mavzu"><script type="application/json">
+  [{"q":"<code>width: 300px; padding: 10px; border: 2px solid;</code> (content-box). Ekrandagi kenglik?","o":["324px","300px","312px","320px"],"a":0,"e":"300 + 2×10 + 2×2 = 324px."},
+   {"q":"Xuddi shu qoida <code>box-sizing: border-box</code> bilan. Kenglik?","o":["300px","324px","276px","280px"],"a":0,"e":"border-box’da width padding va border’ni ham o‘z ichiga oladi."},
+   {"q":"Flex konteynerda elementlarni <b>gorizontal</b> markazlash uchun (flex-direction: row)…","o":["justify-content: center","align-items: center","text-align: center","margin: center"],"a":0,"e":"Asosiy o‘q gorizontal — uni justify-content boshqaradi."},
+   {"q":"<code>grid-template-columns: 1fr 2fr 1fr</code> — o‘rtadagi ustun bo‘sh joyning qancha qismi?","o":["yarmi","uchdan biri","to‘rtdan biri","hammasi"],"a":0,"e":"Jami 4 ulush, o‘rtadagisi 2 ulush = 2/4 = yarmi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Media so‘rovlar" data-sub="5.3-mavzu">
+  <h2>Media so‘rovlar va mobil birinchi yondashuv</h2>
+  <p class="lead-p">O‘zbekistonda internetga kiruvchilarning katta qismi buni smartfondan qiladi. Demak, saytingiz birinchi navbatda 360–414px kenglikdagi ekranda yaxshi ko‘rinishi kerak. <b>Responsive (moslashuvchan) veb-dizayn</b> — bitta HTML, bitta CSS, lekin har qanday ekranga moslashadigan sahifa.</p>
+
+  <h3>1-qadam: viewport meta tegi</h3>
+  <p>Telefon brauzerlari sukut bo‘yicha sahifani ~980px kenglikdagi «virtual ekranda» chizib, keyin kichraytirib ko‘rsatadi — natijada mayda-mayda harflar. Buni o‘chirish uchun <code>&lt;head&gt;</code> ga bitta qator yoziladi:</p>
+  <pre class="code"><span class="code-cap">index.html</span>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</pre>
+  <div class="callout warn"><span class="ct">Diqqat</span><p>Bu qatorsiz eng chiroyli media so‘rovlar ham telefonda ishlamaydi, chunki brauzer o‘zini «980px» deb hisoblayveradi. HTML shablonini yaratganda (VS Code’da <code>!</code> + Tab) bu teg avtomatik qo‘shiladi — o‘chirib yubormang.</p></div>
+
+  <h3>2-qadam: media so‘rov sintaksisi</h3>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Media so‘rov</strong> — <code>@media</code> qoidasi bo‘lib, ichidagi CSS faqat qurilma xususiyatlari (kenglik, yo‘nalish, rang sxemasi, chop etish) shartga mos kelgandagina qo‘llanadi: <code>@media media-turi and (shart) { qoidalar }</code>.</p></div>
+  <pre class="code"><span class="code-cap">misollar</span>@media (min-width: 768px) { … }            <span class="tc">/* 768px va undan keng ekranlar */</span>
+@media (max-width: 767px) { … }            <span class="tc">/* 767px va undan tor ekranlar */</span>
+@media (min-width: 600px) and (max-width: 1023px) { … }  <span class="tc">/* oraliq: planshet */</span>
+@media (orientation: landscape) { … }      <span class="tc">/* telefon yotqizilganda */</span>
+@media (prefers-color-scheme: dark) { … }  <span class="tc">/* tizimda tungi rejim yoqilgan */</span>
+@media print { nav, footer { display: none; } }  <span class="tc">/* chop etishda menyuni yashirish */</span></pre>
+  <div class="table-wrap"><div class="cap">5.6-jadval. Keng tarqalgan nazorat nuqtalari (breakpoints)</div>
+  <table><thead><tr><th>Qurilma</th><th>Taxminiy kenglik</th><th>Odatiy maket</th></tr></thead><tbody>
+    <tr><td>📱 Telefon</td><td>320–599px</td><td>1 ustun, «gamburger» menyu</td></tr>
+    <tr><td>📱 Katta telefon / kichik planshet</td><td>600–767px</td><td>2 ustunli kartalar</td></tr>
+    <tr><td>💻 Planshet</td><td>768–1023px</td><td>2–3 ustun, ochiq menyu</td></tr>
+    <tr><td>🖥 Noutbuk va kompyuter</td><td>1024px va undan keng</td><td>3–4 ustun, yon panel (sidebar)</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Maslahat</span><p>Nazorat nuqtalarini qurilmalarga emas, <b>mazmunga</b> qarab tanlang: brauzer oynasini asta toraytiring va maket «buzila» boshlagan joyga breakpoint qo‘ying. Qurilmalar har yili o‘zgaradi, mazmun esa qoladi.</p></div>
+
+  <h3>3-qadam: mobil birinchi (mobile first)</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">📱 Mobile First</h4><pre class="code"><span class="tc">/* asos — telefon uchun */</span>
+.kartalar { display: grid;
+  grid-template-columns: 1fr; }
+<span class="tk">@media</span> (min-width: 600px) {
+  .kartalar { grid-template-columns: 1fr 1fr; }
+}
+<span class="tk">@media</span> (min-width: 1024px) {
+  .kartalar { grid-template-columns: repeat(4, 1fr); }
+}</pre><p style="margin:0">Oddiydan murakkabga: <code>min-width</code> bilan <b>qo‘shib</b> boriladi. Telefon ortiqcha CSS’ni qayta yozib o‘tirmaydi.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--warn)">🖥 Desktop First</h4><pre class="code"><span class="tc">/* asos — katta ekran uchun */</span>
+.kartalar { display: grid;
+  grid-template-columns: repeat(4, 1fr); }
+<span class="tk">@media</span> (max-width: 1023px) {
+  .kartalar { grid-template-columns: 1fr 1fr; }
+}
+<span class="tk">@media</span> (max-width: 599px) {
+  .kartalar { grid-template-columns: 1fr; }
+}</pre><p style="margin:0">Murakkabdan oddiyga: <code>max-width</code> bilan <b>bekor qilib</b> boriladi. Eski saytlarni moslashtirishda uchraydi.</p></div>
+  </div>
+  <p>Nega mobil birinchi afzal? (1) Telefon foydalanuvchilari ko‘pchilikni tashkil qiladi; (2) kichik ekran sizni eng muhim mazmunni tanlashga majbur qiladi; (3) kod soddaroq — katta ekranda qo‘shimcha imkoniyat qo‘shiladi, kichigida esa olib tashlanmaydi; (4) Google sahifalarni asosan mobil versiyasi bo‘yicha baholaydi (mobile-first indexing).</p>
+
+  <p>Quyidagi studiyada sahifa mobil birinchi uslubda yozilgan. Natija oynasi — bu darslik ustunining kengligi. Brauzer oynangizni toraytirib-kengaytirib ko‘ring (yoki F12 → <b>Ctrl+Shift+M</b> qurilma rejimi): yuqoridagi yorliq qaysi media so‘rov ishlayotganini ko‘rsatadi.</p>
+  <div class="w-web" data-title="Responsive studiya" data-height="330">
+  <script type="text/plain" class="html">
+<div class="yorliq"></div>
+<header><b>🎓 ADU Talaba</b><nav><a href="#">Jadval</a> <a href="#">Baholar</a> <a href="#">Kutubxona</a></nav></header>
+<main class="kartalar">
+  <article>📅 Dars jadvali</article><article>📊 Reyting</article>
+  <article>💳 Kontrakt</article><article>📚 E-kutubxona</article>
+</main>
+  </script>
+  <script type="text/plain" class="css">
+* { box-sizing: border-box; }
+/* === ASOS: telefon === */
+.yorliq::after { content: "📱 Telefon: 1 ustun"; }
+.yorliq { padding: 4px 10px; background: #FDE68A; border-radius: 99px; display: inline-block; font-size: 13px; }
+header { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; }
+nav a { margin-right: 8px; }
+.kartalar { display: grid; grid-template-columns: 1fr; gap: 8px; }
+article { padding: 18px; background: #E0E7FF; border-radius: 10px; }
+
+/* === 480px dan keng === */
+@media (min-width: 480px) {
+  .yorliq::after { content: "📱 Katta ekran: 2 ustun"; }
+  header { flex-direction: row; justify-content: space-between; }
+  .kartalar { grid-template-columns: 1fr 1fr; }
+}
+/* === 760px dan keng === */
+@media (min-width: 760px) {
+  .yorliq::after { content: "🖥 Keng ekran: 4 ustun"; }
+  .kartalar { grid-template-columns: repeat(4, 1fr); }
+}
+  </script></div>
+
+  <h3>Mini-topshiriq: mobil birinchi galereya</h3>
+  <p>Asosiy CSS telefon uchun: 1 ustun. Kenglik <b>600px dan katta</b> bo‘lsa 2 ustun, <b>900px dan katta</b> bo‘lsa 3 ustun bo‘lsin. Faqat <code>min-width</code> ishlating (mobil birinchi!). <span class="xp">+30 XP</span></p>
+  <div class="w-web" data-title="Media so‘rovlar: mini-topshiriq" data-height="260">
+  <script type="text/plain" class="html">
+<div class="galereya">
+  <figure>🏔 Chimyon</figure><figure>🕌 Registon</figure><figure>🌊 Chorvoq</figure>
+  <figure>🏯 Xiva</figure><figure>🌳 Bog‘ishamol</figure><figure>🏙 Toshkent City</figure>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.galereya { display: grid; grid-template-columns: 1fr; gap: 8px; }
+figure { margin: 0; padding: 20px; background: #DBEAFE; border-radius: 10px; text-align: center; }
+/* media so‘rovlarni shu yerga yozing */
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var ok=false;for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media&&/min-width:\\s*600px/.test(r[j].media.mediaText)&&/grid-template-columns/.test(r[j].cssText))ok=true;}}return ok;","nom":"@media (min-width: 600px) ichida grid-template-columns bor"},{"js":"var ok=false;for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media&&/min-width:\\s*900px/.test(r[j].media.mediaText)&&/grid-template-columns/.test(r[j].cssText))ok=true;}}return ok;","nom":"@media (min-width: 900px) ichida grid-template-columns bor"},{"js":"for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media&&/max-width/.test(r[j].media.mediaText))return false;}}return true;","nom":"max-width ishlatilmagan (mobil birinchi)"},{"js":"var w=window.innerWidth,n=window.getComputedStyle(document.querySelector('.galereya')).gridTemplateColumns.trim().split(/\\s+/).length;return n===(w>=900?3:(w>=600?2:1));","nom":"Joriy kenglikda ustunlar soni to‘g‘ri"}]</script>
+  <script type="text/plain" class="yechim">
+<style>
+.galereya { display: grid; grid-template-columns: 1fr; gap: 8px; }
+figure { margin: 0; padding: 20px; background: #DBEAFE; border-radius: 10px; text-align: center; }
+@media (min-width: 600px) {
+  .galereya { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 900px) {
+  .galereya { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+<div class="galereya">
+  <figure>🏔 Chimyon</figure><figure>🕌 Registon</figure><figure>🌊 Chorvoq</figure>
+  <figure>🏯 Xiva</figure><figure>🌳 Bog‘ishamol</figure><figure>🏙 Toshkent City</figure>
+</div>
+  </script></div>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>«Responsive Web Design» atamasini 2010-yilda veb-dizayner Ethan Marcotte o‘z maqolasida ommalashtirgan. U uchta tarkibiy qismni ajratgan: <b>moslashuvchan to‘r</b> (foizlar, bugun — <code>fr</code>), <b>moslashuvchan rasmlar</b> (<code>max-width: 100%</code>) va <b>media so‘rovlar</b>. Bu uchlik hanuz asos bo‘lib qolmoqda.</p></div>
+  <pre class="code"><span class="code-cap">moslashuvchan rasm — bitta qoida</span>img { max-width: 100%; height: auto; }   <span class="tc">/* rasm hech qachon konteynerdan chiqib ketmaydi */</span></pre>
+
+  <div class="w-order" data-title="Mobil birinchi CSS faylini to‘g‘ri tartibda yig‘ing" data-desc="Qatorlarni kaskad mantiqiga mos tartibga keltiring: avval umumiy sozlama, keyin telefon, so‘ng kattaroq ekranlar."><script type="application/json">
+  ["<code>*, *::before, *::after { box-sizing: border-box; }</code>","<code>img { max-width: 100%; height: auto; }</code>","<code>.kartalar { display: grid; grid-template-columns: 1fr; }</code>","<code>@media (min-width: 600px) { .kartalar { grid-template-columns: 1fr 1fr; } }</code>","<code>@media (min-width: 1024px) { .kartalar { grid-template-columns: repeat(4, 1fr); } }</code>"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato kod</th><th>Nima bo‘ladi</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>karta { color: red; }</code></td><td>Hech narsa — <code>&lt;karta&gt;</code> degan teg yo‘q</td><td><code>.karta { … }</code> — klass oldidan nuqta</td></tr>
+    <tr><td><code>color: red</code> (oxirida <code>;</code> yo‘q) + keyingi qator</td><td>Keyingi deklaratsiya bilan «yopishib» ikkalasi ham bekor bo‘ladi</td><td>Har deklaratsiyadan keyin <code>;</code></td></tr>
+    <tr><td><code>padding: 20 px;</code> yoki <code>padding: 20;</code></td><td>Noto‘g‘ri qiymat — e’tiborsiz qoldiriladi</td><td><code>padding: 20px;</code> (0 dan boshqa sonlarga birlik shart)</td></tr>
+    <tr><td><code>.nav a</code> ishlamayapti, chunki HTML’da <code>id="nav"</code></td><td>Selektor elementni topmaydi</td><td><code>#nav a</code> yoki HTML’da <code>class="nav"</code></td></tr>
+    <tr><td><code>justify-content: center</code> flex’siz blokda</td><td>Ta’sir qilmaydi</td><td>Avval konteynerga <code>display: flex</code> (yoki grid)</td></tr>
+    <tr><td>Farzandga <code>display: flex</code> yozish</td><td>Elementlar yonma-yon turmaydi</td><td>flex — <b>ota</b> (konteyner)ga yoziladi</td></tr>
+    <tr><td><code>@media (min-width:600px) { .a { … }</code> (yopilmagan)</td><td>Keyingi barcha qoidalar media ichiga «tushib» qoladi</td><td>Har <code>{</code> uchun <code>}</code>; muharrir chekinishiga qarang</td></tr>
+    <tr><td>viewport meta tegi yo‘q</td><td>Telefonda media so‘rovlar ishlamaydi, sahifa mayda</td><td><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code></td></tr>
+  </tbody></table></div>
+  <div class="w-web" data-title="Bug hunt 🐞: 4 ta xatoni toping" data-height="240">
+  <script type="text/plain" class="html">
+<div class="menyu">
+  <a href="#">Asosiy</a><a href="#">Kurslar</a><a href="#">Aloqa</a>
+</div>
+<p class="izoh">Kartaning rangi ko‘k, menyu esa gorizontal va ikki chetga tarqalgan bo‘lishi kerak.</p>
+  </script>
+  <script type="text/plain" class="css">
+menyu { display: flex justify-content: space-between; }
+.menyu a { padding: 8 px; background: #E0E7FF }
+.izoh { color: blue
+  font-size: 18px; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var s=window.getComputedStyle(document.querySelector('.menyu'));return s.display==='flex'&&s.justifyContent==='space-between';","nom":".menyu — flex va space-between"},{"js":"return parseFloat(window.getComputedStyle(document.querySelector('.menyu a')).paddingTop)===8;","nom":"Havolalarda 8px padding"},{"js":"return window.getComputedStyle(document.querySelector('.izoh')).color==='rgb(0, 0, 255)';","nom":".izoh rangi ko‘k (blue)"},{"js":"return window.getComputedStyle(document.querySelector('.izoh')).fontSize==='18px';","nom":".izoh shrifti 18px"}]</script>
+  <script type="text/plain" class="yechim">
+<style>
+.menyu { display: flex; justify-content: space-between; }
+.menyu a { padding: 8px; background: #E0E7FF; }
+.izoh { color: blue;
+  font-size: 18px; }
+</style>
+<div class="menyu">
+  <a href="#">Asosiy</a><a href="#">Kurslar</a><a href="#">Aloqa</a>
+</div>
+<p class="izoh">Kartaning rangi ko‘k, menyu esa gorizontal va ikki chetga tarqalgan bo‘lishi kerak.</p>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Qoida = <code>selektor { xususiyat: qiymat; }</code>. Klass — <code>.</code>, id — <code>#</code>, avlod — bo‘sh joy, bola — <code>&gt;</code>.</li>
+    <li>Kaskad: <code>!important</code> → spetsifiklik (A, B, C) → tartib. Inline style eng kuchli selektordan ham kuchli.</li>
+    <li>Box model: content + padding + border (+ margin). <code>border-box</code> — width hammasini o‘z ichiga oladi.</li>
+    <li>Flexbox — bir o‘q: <code>justify-content</code> (asosiy), <code>align-items</code> (ko‘ndalang). Grid — ikki o‘q: <code>grid-template-columns</code>, <code>fr</code>, <code>gap</code>.</li>
+    <li>Responsive: viewport meta + moslashuvchan to‘r + <code>@media (min-width: …)</code> — mobil birinchi.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">🛒</span><b>Uzum Market</b>Mahsulot kartalari to‘ri — grid; har kartaning ichida rasm, narx va tugma — flex.</div>
+    <div><span class="e">📱</span><b>Instagram</b>Telefonda pastki menyu, kompyuterda yon panel — bitta HTML, media so‘rovlar bilan.</div>
+    <div><span class="e">🏛</span><b>my.gov.uz</b>Xizmatlar katalogi: ekran torayganda ustunlar 4 → 2 → 1 ga kamayadi.</div>
+  </div>
+  <div class="w-match" data-title="Xususiyat va uning vazifasi"><script type="application/json">
+  [["<code>justify-content</code>","Asosiy o‘q bo‘yicha taqsimlash"],["<code>align-items</code>","Ko‘ndalang o‘q bo‘yicha tekislash"],["<code>grid-template-columns</code>","Grid ustunlarini belgilash"],["<code>box-sizing: border-box</code>","width ichiga padding va border’ni qo‘shish"],["<code>@media (min-width: 768px)</code>","Faqat keng ekranlar uchun qoidalar"],["<code>margin: 0 auto</code>","Blokni gorizontal markazlash"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="5-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"<code>class=\"btn\"</code> bo‘lgan barcha elementlarni tanlovchi selektor qaysi?","o":["<code>.btn</code>","<code>#btn</code>","<code>btn</code>","<code>*btn</code>"],"a":0,"e":"Klass selektori nuqta bilan boshlanadi."},
+   {"q":"<code>#menu .link:hover</code> ning spetsifikligi qanday?","o":["(1, 2, 0)","(1, 1, 0)","(0, 2, 1)","(1, 1, 1)"],"a":0,"e":"1 ta id; .link va :hover — 2 ta B-ustun."},
+   {"q":"<code>p { color: red; }</code> va keyinroq <code>p { color: green; }</code>. Paragraf rangi?","o":["yashil","qizil","qora","xato chiqadi"],"a":0,"e":"Spetsifiklik teng — keyin yozilgani yutadi."},
+   {"q":"<code>article &gt; p</code> qaysi paragraflarni tanlaydi?","o":["article’ning bevosita farzandi bo‘lgan p larni","article ichidagi barcha p larni","article’dan keyingi p ni","article bilan bir darajadagi p larni"],"a":0,"e":"&gt; — bola (child) kombinatori."},
+   {"q":"Content-box: <code>width: 200px; padding: 15px; border: 5px; margin: 10px</code>. Element (margin’siz) kengligi?","o":["240px","200px","260px","220px"],"a":0,"e":"200 + 30 + 10 = 240px; margin kenglikka kirmaydi."},
+   {"q":"Ikki blokning vertikal marginlari 25px va 40px. Oradagi masofa (oddiy oqimda)?","o":["40px","65px","25px","15px"],"a":0,"e":"Margin collapsing: kattasi olinadi."},
+   {"q":"Elementni flex konteynerda ham gorizontal, ham vertikal markazlash:","o":["justify-content: center; align-items: center;","text-align: center; vertical-align: middle;","margin: center;","align-content: middle;"],"a":0,"e":"Ikkala o‘q bo‘yicha center."},
+   {"q":"Grid’da elementni ikki ustunga cho‘zish:","o":["grid-column: span 2;","colspan: 2;","flex: 2;","width: 2fr;"],"a":0,"e":"span — nechta trekni egallashini bildiradi."},
+   {"q":"Mobil birinchi yondashuvda qaysi shart asosan ishlatiladi?","o":["min-width","max-width","orientation","print"],"a":0,"e":"Asos — telefon, keyin kattaroq ekranlar min-width bilan qo‘shiladi."},
+   {"q":"Telefonda media so‘rovlar ishlamayapti va sahifa juda mayda. Ehtimoliy sabab?","o":["viewport meta tegi yo‘q","box-sizing yozilmagan","grid ishlatilgan","CSS tashqi faylda"],"a":0,"e":"viewport tegisiz brauzer ~980px virtual kenglikdan foydalanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>CSS qoidasi qanday qismlardan iborat?</summary><p>Selektor va <code>{ }</code> ichidagi deklaratsiyalar blokidan; har deklaratsiya «xususiyat: qiymat;» ko‘rinishida.</p></details>
+    <details class="qa"><summary>Klass va id selektorlarining farqi nimada?</summary><p>Klass (<code>.</code>) ko‘p elementga beriladi va spetsifikligi (0,1,0); id (<code>#</code>) sahifada yagona va spetsifikligi (1,0,0). Bezash uchun asosan klass ishlatiladi.</p></details>
+    <details class="qa"><summary>Avlod (<code>A B</code>) va bola (<code>A &gt; B</code>) kombinatorlari qanday farq qiladi?</summary><p>Avlod — A ichidagi istalgan chuqurlikdagi B; bola — faqat A ning bevosita farzandi bo‘lgan B.</p></details>
+    <details class="qa"><summary>Kaskad nima va g‘olib qoida qanday aniqlanadi?</summary><p>Qoidalar to‘qnashuvini hal qilish algoritmi: muhimlik (<code>!important</code>) va manba → spetsifiklik → manba tartibi (keyingisi yutadi); qoida bo‘lmasa — meros.</p></details>
+    <details class="qa"><summary>Box model qatlamlarini sanang.</summary><p>Ichkaridan tashqariga: content, padding, border, margin.</p></details>
+    <details class="qa"><summary>box-sizing: content-box va border-box farqi?</summary><p>content-box’da width faqat mazmun kengligi (padding va border qo‘shiladi); border-box’da width — chegaragacha bo‘lgan to‘liq kenglik.</p></details>
+    <details class="qa"><summary>Flexbox va Grid’ni qachon tanlaysiz?</summary><p>Bir o‘q bo‘yicha (menyu, tugmalar qatori, markazlash) — Flexbox; qator va ustunlar birga kerak bo‘lgan maket (sahifa, galereya) — Grid. Ko‘pincha birga ishlatiladi.</p></details>
+    <details class="qa"><summary><code>fr</code> birligi nima?</summary><p>Grid konteynerdagi bo‘sh joyning ulushi: <code>1fr 3fr</code> — 1/4 va 3/4 qism.</p></details>
+    <details class="qa"><summary>Media so‘rov nima? Ikkita misol keltiring.</summary><p>Shartli CSS bloki: <code>@media (min-width: 768px) { … }</code>, <code>@media print { … }</code>.</p></details>
+    <details class="qa"><summary>Mobile first va desktop first yondashuvlarini solishtiring.</summary><p>Mobile first: asos telefon uchun, min-width bilan kengaytiriladi — sodda kod, mobil foydalanuvchilarga tez. Desktop first: asos katta ekran uchun, max-width bilan soddalashtiriladi — eski loyihalarda uchraydi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«CSS Flexbox va Grid tizimlarini taqqoslash va amaliy misollar yaratish.»</b> (6 soat) va <b>«Responsive dizayn strategiyalari (Mobile First, Desktop First) ni amaliy o‘rganish.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi komponentni <b>ikki usulda</b> quring: avval faqat Flexbox, keyin faqat Grid bilan. Qaysi biri qisqaroq va tushunarliroq bo‘ldi — 5–7 gaplik xulosa yozing.</li>
+    <li>Xuddi shu komponentni <b>mobile first</b> (<code>min-width</code>) va <b>desktop first</b> (<code>max-width</code>) uslublarida yozing, qatorlar sonini solishtiring.</li>
+    <li>DevTools qurilma rejimida (Ctrl+Shift+M) 360px, 768px va 1280px kengliklarda ekran rasmlarini oling.</li>
+    <li>Natijani CodePen yoki GitHub Pages’ga joylab, havolani Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Telegram kanal kartalari: avatar, nom, obunachilar soni, «Qo‘shilish» tugmasi; telefonda 1, planshetda 2, kompyuterda 3 ustun.",
+   "Futbol turnir jadvali sahifasi: jamoa logotipi va ochkolar; telefonda ixcham ro‘yxat, kompyuterda yon panelda «eng yaxshi to‘purarlar».",
+   "Onlayn do‘kon (Uzum uslubida) mahsulot kartalari: rasm, narx, chegirma nishoni, «Savatga» tugmasi; 2 → 3 → 5 ustun.",
+   "Universitet yangiliklar lentasi: birinchi yangilik katta (2 ustun × 2 qator), qolganlari kichik kartalar.",
+   "Ob-havo dashboardi: bugungi kun katta blok, 7 kunlik prognoz kartalari; telefonda gorizontal aylantiriladigan qator.",
+   "Restoran menyusi: kategoriyalar paneli (flex) va taomlar to‘ri (grid); telefonda kategoriyalar yuqorida.",
+   "Portfolio sahifasi: «Men haqimda» bloki (rasm + matn) va loyihalar galereyasi; telefonda rasm matn ustida.",
+   "Musiqa pleyeri interfeysi: albom muqovasi, trek nomi, boshqaruv tugmalari qatori, pleylist; planshetda ikki ustun.",
+   "Avtosalon katalogi: filtrlar yon paneli va avtomobillar kartalari; telefonda filtrlar kartalar ustida.",
+   "Kino-afisha: film postelari to‘ri va seanslar vaqti tugmalari (flex-wrap); 2 → 4 → 6 ustun.",
+   "Fitnes zal narxlar jadvali: 3 ta tarif kartasi, o‘rtadagisi «Ommabop» sifatida ajratilgan; telefonda ustma-ust.",
+   "Bank ilovasi bosh ekrani (Payme/Click uslubida): balans kartasi, tezkor amallar tugmalari to‘ri (4×2), so‘nggi to‘lovlar ro‘yxati."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Komponent Flexbox va Grid variantlarida to‘g‘ri ishlaydi, taqqoslash xulosasi asosli</td><td>2</td></tr>
+    <tr><td>Mobile first va desktop first versiyalari bor, viewport meta tegi qo‘yilgan</td><td>1</td></tr>
+    <tr><td>3 xil kenglikdagi ekran rasmlari, maket hech qayerda «buzilmaydi»</td><td>1</td></tr>
+    <tr><td>Kod toza: klass nomlari ma’noli, box-sizing: border-box, izohlar bor</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Qoida</b>selektor { xususiyat: qiymat; } — har deklaratsiya nuqtali vergul bilan.</div>
+    <div><b>Selektorlar</b>teg, .klass, #id, [atribut], :psevdoklass, ::psevdoelement va kombinatorlar.</div>
+    <div><b>Kaskad</b>!important → spetsifiklik (A,B,C) → tartib → meros.</div>
+    <div><b>Box model</b>content + padding + border + margin; border-box hayotni osonlashtiradi.</div>
+    <div><b>Flexbox</b>Bir o‘q: menyu, tugmalar, markazlash — justify-content va align-items.</div>
+    <div><b>Grid</b>Ikki o‘q: sahifa maketi va galereyalar — grid-template-columns, fr, gap.</div>
+    <div><b>Media so‘rovlar</b>@media (min-width: …) — bitta sahifa, har xil ekran.</div>
+    <div><b>Mobil birinchi</b>Viewport meta + telefon uchun asos + min-width bilan kengaytirish.</div>
+  </div>
+</section>

@@ -1,0 +1,1080 @@
+<!--meta
+{
+  "lead": "Bugun sayt «xotira» oladi. PHP orqali MySQL bazasiga ulanib, guruh jurnali uchun to‘liq <b>CRUD</b> — qo‘shish, ko‘rish, tahrirlash, o‘chirish — ilovasini yozasiz. So‘rov brauzerdan PHP va PDO orqali MySQL’gacha qanday borishini jonli simulyatorda kuzatasiz va <b>SQL injection</b> bazani qanday «yeb qo‘yishini» o‘z ko‘zingiz bilan ko‘rasiz.",
+  "goals": [
+    "PDO orqali MySQL/MariaDB bazasiga ulanish faylini (DSN, utf8mb4, xatolik rejimi) yoza olasiz",
+    "CRUD amallari uchun INSERT, SELECT, UPDATE, DELETE so‘rovlarini tuzib, ularni sinab ko‘ra olasiz",
+    "prepare() va execute() bilan tayyorlangan so‘rovlar yozib, SQL injection’ning oldini ola olasiz",
+    "PHP qabul qiladigan va qaytaradigan HTML’ni — qo‘shish, tahrirlash, o‘chirish formalari va jadvalni — to‘g‘ri atributlar bilan tuza olasiz",
+    "chiqishni htmlspecialchars() bilan ekranlab, XSS hujumidan himoyalana olasiz",
+    "XAMPP’da «Guruh jurnali» mini-ilovasini ishga tushirib, laboratoriya hisobotini tayyorlay olasiz"
+  ],
+  "z": "Kirish — parametr, chiqish — ekran",
+  "pyto": "Ikki oltin qoida: <b>SQL’ga foydalanuvchi matnini hech qachon qo‘lda ulamang</b> — faqat <code>prepare</code> + <code>execute</code>. HTML’ga chiqarishda esa <b>har doim</b> <code>htmlspecialchars</code>. Shu ikkisini odat qilsangiz, eng xavfli ikki hujumning (SQL injection va XSS) yo‘li yopiladi."
+}
+-->
+<div class="hook"><b class="q">Uzum Market savatchangiz qayerda «yashaydi»?</b><p>Kompyuterda savatchaga krossovka qo‘shdingiz, brauzerni yopdingiz, keyin telefondan kirdingiz — krossovka joyida. Demak, u brauzerda emas, <b>serverdagi ma’lumotlar bazasida</b> saqlangan. Har bir «Savatchaga qo‘shish» — <code>INSERT</code>, savatchani ochish — <code>SELECT</code>, sonini o‘zgartirish — <code>UPDATE</code>, olib tashlash — <code>DELETE</code>. Bu to‘rt amal — <b>CRUD</b> — deyarli har qanday veb-ilovaning yuragi. Bugun shu yurakni PHP va MySQL bilan o‘zingiz yig‘asiz. 🐘🐬</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"CRUD","d":"Create, Read, Update, Delete — ma’lumot ustidagi 4 asosiy amal. SQL’da: INSERT, SELECT, UPDATE, DELETE."},
+   {"t":"PDO (PHP Data Objects)","d":"PHP’ning bazalar bilan ishlash uchun yagona interfeysi. Bir xil kod bilan MySQL, PostgreSQL, SQLite’ga ulanish mumkin."},
+   {"t":"DSN (Data Source Name)","d":"Ulanish satri: <code>mysql:host=localhost;dbname=jurnal;charset=utf8mb4</code> — qaysi server, qaysi baza, qaysi kodlash."},
+   {"t":"Tayyorlangan so‘rov (prepared statement)","d":"SQL shabloni (<code>?</code> yoki <code>:nom</code> o‘rinbosarlar bilan) alohida, qiymatlar alohida yuboriladi. Qiymat hech qachon SQL kodi bo‘lib qolmaydi."},
+   {"t":"SQL injection (SQL in’yeksiya)","d":"Foydalanuvchi kiritgan matn SQL so‘rov ichiga ulanib, so‘rov ma’nosini o‘zgartiradigan hujum. Masalan, <code>0 OR 1=1</code> butun jadvalni o‘chiradi."},
+   {"t":"htmlspecialchars()","d":"<code>&amp; &lt; &gt; \" '</code> belgilarini HTML-entitilarga almashtiradi. Bazadagi matn sahifada kod emas, matn bo‘lib chiqadi (XSS’dan himoya)."},
+   {"t":"PRG (Post/Redirect/Get)","d":"POST formani qayta ishlagach, <code>header('Location: …')</code> bilan GET sahifaga yo‘naltirish. F5 bosilganda forma qayta yuborilmaydi."},
+   {"t":"lastInsertId() va rowCount()","d":"lastInsertId() — oxirgi INSERT bergan AUTO_INCREMENT id. rowCount() — UPDATE/DELETE ta’sir qilgan qatorlar soni."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">🎯 Ish maqsadi</h4><p>PHP’ning PDO kengaytmasi yordamida MySQL (MariaDB) bazasiga xavfsiz ulanish va «Guruh jurnali» jadvali ustida to‘liq CRUD amallarini bajaruvchi veb-ilova yaratish: forma orqali qo‘shish, ro‘yxatni ko‘rish, tahrirlash, o‘chirish; tayyorlangan so‘rovlar va chiqishni ekranlash orqali SQL injection va XSS’dan himoyalanish.</p></div>
+    <div class="card"><h4 style="margin-top:0">🧰 Jihozlar va dasturlar</h4><ul class="clean"><li>XAMPP (Apache + PHP 8 + MariaDB) yoki OpenServer — 13-laboratoriyada o‘rnatilgan</li><li>phpMyAdmin (<code>http://localhost/phpmyadmin</code>)</li><li>VS Code yoki boshqa muharrir</li><li>Shu sahifadagi PDO simulyatori, SQL va veb muharrirlari</li><li>17–18-laboratoriyalardagi forma va sessiya kodlari (qayta ishlatamiz)</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Baza va jadval</div><p>phpMyAdmin’da <code>jurnal</code> bazasi va <code>talabalar</code> jadvalini yarating, 5–7 ta yozuv qo‘shing.</p></li>
+    <li><div class="st-title">So‘rovlarni «quruq» sinash</div><p>Quyidagi SQL muharrirlarida CRUD so‘rovlarini yozib, 🧪 Tekshirish’dan o‘tkazing.</p></li>
+    <li><div class="st-title">Ulanish va CRUD fayllari</div><p><code>db.php</code>, <code>index.php</code>, <code>saqlash.php</code>, <code>tahrir.php</code>, <code>yangila.php</code>, <code>ochir.php</code> fayllarini namuna asosida yozing.</p></li>
+    <li><div class="st-title">Front-end qismi</div><p>Veb muharrirlarda PHP qabul qiladigan formalar va PHP chiqaradigan jadvalni tuzing (7 ta topshiriq).</p></li>
+    <li><div class="st-title">Xavfsizlik tajribasi</div><p>Simulyatorda injection’ni ikkala rejimda sinab, natijani hisobotga yozing.</p></li>
+    <li><div class="st-title">Boss va hisobot</div><p>Mini-CRUD ilovasini yakunlang, XAMPP’dagi ishlayotgan ilova skrinshotlari bilan hisobot tayyorlang.</p></li>
+  </ol>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>13-ma’ruzada ko‘rganimizdek, PHP skript bazaga to‘g‘ridan-to‘g‘ri emas, <b>drayver</b> (PDO yoki mysqli) orqali murojaat qiladi. Bitta foydalanuvchi harakati quyidagi yo‘lni bosib o‘tadi:</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 170" role="img" aria-label="Brauzer, PHP, PDO va MySQL o‘rtasidagi so‘rov yo‘li">
+      <defs><marker id="a19-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"></path></marker></defs>
+      <g style="font:600 14px var(--f-body)" fill="currentColor">
+        <rect x="10" y="40" width="130" height="70" rx="12" fill="rgba(96,165,250,.15)" stroke="#60A5FA" stroke-width="2"></rect>
+        <text x="75" y="70" text-anchor="middle">🌐 Brauzer</text><text x="75" y="92" text-anchor="middle" style="font-size:12px">forma / havola</text>
+        <rect x="190" y="40" width="130" height="70" rx="12" fill="rgba(167,139,250,.15)" stroke="#A78BFA" stroke-width="2"></rect>
+        <text x="255" y="70" text-anchor="middle">🐘 PHP</text><text x="255" y="92" text-anchor="middle" style="font-size:12px">$_POST, tekshiruv</text>
+        <rect x="370" y="40" width="130" height="70" rx="12" fill="rgba(244,114,182,.15)" stroke="#F472B6" stroke-width="2"></rect>
+        <text x="435" y="70" text-anchor="middle">🔌 PDO</text><text x="435" y="92" text-anchor="middle" style="font-size:12px">prepare / execute</text>
+        <rect x="550" y="40" width="120" height="70" rx="12" fill="rgba(52,211,153,.15)" stroke="#34D399" stroke-width="2"></rect>
+        <text x="610" y="70" text-anchor="middle">🐬 MySQL</text><text x="610" y="92" text-anchor="middle" style="font-size:12px">talabalar jadvali</text>
+        <g stroke="currentColor" stroke-width="2" fill="none" opacity=".75"><path d="M142 62 H186" marker-end="url(#a19-ar)"></path><path d="M322 62 H366" marker-end="url(#a19-ar)"></path><path d="M502 62 H546" marker-end="url(#a19-ar)"></path>
+        <path d="M546 92 H502" marker-end="url(#a19-ar)"></path><path d="M366 92 H322" marker-end="url(#a19-ar)"></path><path d="M186 92 H142" marker-end="url(#a19-ar)"></path></g>
+        <text x="164" y="30" text-anchor="middle" style="font-size:11px">HTTP POST</text><text x="344" y="30" text-anchor="middle" style="font-size:11px">SQL + parametrlar</text><text x="524" y="30" text-anchor="middle" style="font-size:11px">TCP :3306</text>
+        <text x="164" y="132" text-anchor="middle" style="font-size:11px">HTML / 302</text><text x="344" y="132" text-anchor="middle" style="font-size:11px">massiv (fetch)</text><text x="524" y="132" text-anchor="middle" style="font-size:11px">natija qatorlari</text>
+      </g>
+    </svg>
+    <figcaption>19.1-rasm. So‘rov yo‘li: brauzer → PHP → PDO → MySQL va natija teskari yo‘nalishda.</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">19.1-jadval. CRUD amallari: SQL, HTTP va PHP fayllar</div>
+  <table><thead><tr><th>Amal</th><th>SQL</th><th>HTTP usuli</th><th>PHP fayl (bizning ilovada)</th><th>PDO natijasi</th></tr></thead><tbody>
+    <tr><td><b>C</b>reate — qo‘shish</td><td><code>INSERT INTO … VALUES (?, ?, ?)</code></td><td>POST</td><td><code>saqlash.php</code></td><td><code>lastInsertId()</code></td></tr>
+    <tr><td><b>R</b>ead — o‘qish</td><td><code>SELECT … FROM … WHERE …</code></td><td>GET</td><td><code>index.php</code>, <code>tahrir.php?id=7</code></td><td><code>fetchAll()</code> / <code>fetch()</code></td></tr>
+    <tr><td><b>U</b>pdate — yangilash</td><td><code>UPDATE … SET … WHERE id = ?</code></td><td>POST</td><td><code>yangila.php</code></td><td><code>rowCount()</code></td></tr>
+    <tr><td><b>D</b>elete — o‘chirish</td><td><code>DELETE FROM … WHERE id = ?</code></td><td>POST</td><td><code>ochir.php</code></td><td><code>rowCount()</code></td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><p><b>Nega o‘chirish GET havola emas?</b> GET so‘rovlar «xavfsiz» (ma’lumotni o‘zgartirmaydigan) bo‘lishi kerak. Brauzer, qidiruv roboti yoki havolani oldindan yuklovchi kengaytma <code>ochir.php?id=5</code> ni o‘zi ochib yuborishi mumkin — yozuv «sababsiz» yo‘qoladi. Ma’lumotni o‘zgartiruvchi amallar — faqat POST.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"PDO bilan yozilgan kodni kichik o‘zgarish bilan boshqa DBMS’ga (masalan, PostgreSQL) o‘tkazish mumkin.","a":true,"e":"Asosan DSN o‘zgaradi; SQL dialekt farqlarini alohida tekshirish kerak."},
+   {"s":"<code>$pdo-&gt;query(\"SELECT * FROM talabalar WHERE id = $id\")</code> — xavfsiz, chunki id son.","a":false,"e":"$id foydalanuvchidan kelgan bo‘lsa, unda <code>0 OR 1=1</code> kabi matn bo‘lishi mumkin. Faqat prepare + execute (yoki qat’iy (int) o‘girish)."},
+   {"s":"htmlspecialchars() SQL injection’dan himoya qiladi.","a":false,"e":"U HTML chiqishni (XSS) himoyalaydi. SQL uchun — tayyorlangan so‘rovlar. Har bir kontekstning o‘z himoyasi bor."},
+   {"s":"AUTO_INCREMENT o‘chirilgan yozuvning id sini odatda qayta ishlatmaydi.","a":true,"e":"Hisoblagich faqat oshib boradi: 1, 2, 3 dan 3 o‘chirilsa, keyingi yozuv baribir 4 oladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="CRUD ilovasi" data-sub="19.1-mavzu">
+  <h2>PHP bilan MySQL ma’lumotlar bazasiga ulanish va CRUD so‘rovlarini bajarish</h2>
+  <p class="lead-p">«Guruh jurnali» ilovasini qadamma-qadam quramiz: avval baza, keyin ulanish, so‘ng har bir CRUD amali alohida faylda. Har bir faylni XAMPP’ning <code>htdocs/jurnal/</code> papkasiga saqlang va <code>http://localhost/jurnal/</code> orqali oching.</p>
+
+  <h3>Namunaviy topshiriq 1. Baza, jadval va ulanish fayli</h3>
+  <ol class="steps">
+    <li><div class="st-title">Bazani yarating</div><p>phpMyAdmin → SQL bo‘limiga quyidagi skriptni qo‘ying. <code>utf8mb4</code> — o‘zbekcha ‘ ’ belgilar va emoji to‘g‘ri saqlanishi uchun shart.</p></li>
+    <li><div class="st-title">Ustun turlarini o‘ylab tanlang</div><p><code>ball</code> 0–100 — <code>TINYINT UNSIGNED</code> (0–255) yetadi; ism — <code>VARCHAR(100)</code>. Formadagi <code>maxlength</code> ham shu songa mos bo‘lishi kerak.</p></li>
+    <li><div class="st-title">Ulanishni bitta faylga chiqaring</div><p><code>db.php</code> har bir sahifada <code>require</code> qilinadi. Parol o‘zgarsa — bitta joyda tuzatasiz.</p></li>
+  </ol>
+  <pre class="code"><span class="code-cap">jurnal.sql — MySQL / MariaDB</span><span class="tk">CREATE DATABASE</span> jurnal <span class="tk">CHARACTER SET</span> utf8mb4 <span class="tk">COLLATE</span> utf8mb4_unicode_ci;
+<span class="tk">USE</span> jurnal;
+<span class="tk">CREATE TABLE</span> talabalar (
+  id         <span class="tb">INT UNSIGNED</span> <span class="tk">AUTO_INCREMENT PRIMARY KEY</span>,
+  ism        <span class="tb">VARCHAR</span>(<span class="tn">100</span>) <span class="tk">NOT NULL</span>,
+  guruh      <span class="tb">VARCHAR</span>(<span class="tn">10</span>)  <span class="tk">NOT NULL</span>,
+  ball       <span class="tb">TINYINT UNSIGNED</span> <span class="tk">NOT NULL DEFAULT</span> <span class="tn">0</span>,
+  yaratilgan <span class="tb">TIMESTAMP</span> <span class="tk">DEFAULT</span> CURRENT_TIMESTAMP
+);
+<span class="tk">INSERT INTO</span> talabalar (ism, guruh, ball) <span class="tk">VALUES</span>
+  (<span class="ts">'Aziza Karimova'</span>, <span class="ts">'KI-21'</span>, <span class="tn">87</span>), (<span class="ts">'Bobur Toshpo‘latov'</span>, <span class="ts">'KI-22'</span>, <span class="tn">64</span>),
+  (<span class="ts">'Dilnoza Ergasheva'</span>, <span class="ts">'KI-21'</span>, <span class="tn">92</span>), (<span class="ts">'Jasur Qodirov'</span>, <span class="ts">'MT-21'</span>, <span class="tn">48</span>);</pre>
+  <pre class="code"><span class="code-cap">db.php — ulanish (bitta joyda)</span>&lt;?php
+<span class="tc">// db.php — barcha sahifalar shu faylni require qiladi</span>
+$dsn   = <span class="ts">'mysql:host=localhost;dbname=jurnal;charset=utf8mb4'</span>;
+$user  = <span class="ts">'root'</span>;
+$parol = <span class="ts">''</span>;                       <span class="tc">// XAMPP’da standart holatda bo‘sh</span>
+$sozlama = [
+    PDO::ATTR_ERRMODE            =&gt; PDO::ERRMODE_EXCEPTION,  <span class="tc">// xato → istisno</span>
+    PDO::ATTR_DEFAULT_FETCH_MODE =&gt; PDO::FETCH_ASSOC,        <span class="tc">// ['ism' =&gt; …]</span>
+    PDO::ATTR_EMULATE_PREPARES   =&gt; <span class="tk">false</span>,                  <span class="tc">// haqiqiy prepare</span>
+];
+<span class="tk">try</span> {
+    $pdo = <span class="tk">new</span> <span class="tb">PDO</span>($dsn, $user, $parol, $sozlama);
+} <span class="tk">catch</span> (<span class="tb">PDOException</span> $e) {
+    <span class="tb">error_log</span>($e-&gt;getMessage());      <span class="tc">// tafsilot — server jurnaliga</span>
+    <span class="tb">http_response_code</span>(<span class="tn">500</span>);
+    <span class="tk">exit</span>(<span class="ts">'Bazaga ulanib bo‘lmadi'</span>);   <span class="tc">// foydalanuvchiga parol va xato matnini ko‘rsatmang!</span>
+}</pre>
+  <div class="callout info"><p><b>PDO yoki mysqli?</b> Ikkalasi ham tayyorlangan so‘rovlarni qo‘llab-quvvatlaydi. <b>mysqli</b> faqat MySQL uchun; <b>PDO</b> — 12 dan ortiq DBMS uchun yagona interfeys, nomli o‘rinbosarlar (<code>:ism</code>) va qulay <code>execute([...])</code>. Shu laboratoriyada PDO ishlatamiz; mysqli ekvivalentini Nazorat savollarida ko‘rasiz.</p></div>
+
+  <h3>Namunaviy topshiriq 2. Read — ro‘yxat sahifasi (index.php)</h3>
+  <ol class="steps">
+    <li><div class="st-title">So‘rov va natija</div><p>Foydalanuvchi qiymati yo‘q — <code>query()</code> yetarli. <code>fetchAll()</code> assotsiativ massivlar ro‘yxatini qaytaradi.</p></li>
+    <li><div class="st-title">Har bir chiqishni ekranlang</div><p>Bazada <code>&lt;script&gt;</code> yozilgan ism ham bo‘lishi mumkin (kimdir formadan kiritgan). <code>e()</code> yordamchi funksiyasi — <code>htmlspecialchars</code> ning qisqa nomi.</p></li>
+    <li><div class="st-title">Har bir qatorga amallar</div><p>Tahrirlash — GET havola (faqat ochadi), o‘chirish — POST forma + yashirin <code>id</code>.</p></li>
+  </ol>
+  <pre class="code"><span class="code-cap">index.php — Read</span>&lt;?php
+<span class="tk">require</span> <span class="ts">'db.php'</span>;
+<span class="tk">function</span> <span class="tb">e</span>($s) { <span class="tk">return</span> <span class="tb">htmlspecialchars</span>((<span class="tb">string</span>)$s, ENT_QUOTES, <span class="ts">'UTF-8'</span>); }
+$talabalar = $pdo-&gt;<span class="tb">query</span>(<span class="ts">'SELECT id, ism, guruh, ball FROM talabalar ORDER BY ism'</span>)-&gt;<span class="tb">fetchAll</span>();
+?&gt;
+&lt;table&gt;
+  &lt;tr&gt;&lt;th&gt;Ism&lt;/th&gt;&lt;th&gt;Guruh&lt;/th&gt;&lt;th&gt;Ball&lt;/th&gt;&lt;th&gt;Amallar&lt;/th&gt;&lt;/tr&gt;
+  &lt;?php <span class="tk">foreach</span> ($talabalar <span class="tk">as</span> $t): ?&gt;
+  &lt;tr&gt;
+    &lt;td&gt;&lt;?= <span class="tb">e</span>($t[<span class="ts">'ism'</span>]) ?&gt;&lt;/td&gt;
+    &lt;td&gt;&lt;?= <span class="tb">e</span>($t[<span class="ts">'guruh'</span>]) ?&gt;&lt;/td&gt;
+    &lt;td&gt;&lt;?= (<span class="tb">int</span>)$t[<span class="ts">'ball'</span>] ?&gt;&lt;/td&gt;
+    &lt;td&gt;
+      &lt;a href="tahrir.php?id=&lt;?= (<span class="tb">int</span>)$t[<span class="ts">'id'</span>] ?&gt;"&gt;✏️ Tahrirlash&lt;/a&gt;
+      &lt;form action="ochir.php" method="post" onsubmit="return confirm('O‘chirilsinmi?')"&gt;
+        &lt;input type="hidden" name="id" value="&lt;?= (<span class="tb">int</span>)$t[<span class="ts">'id'</span>] ?&gt;"&gt;
+        &lt;button type="submit"&gt;🗑 O‘chirish&lt;/button&gt;
+      &lt;/form&gt;
+    &lt;/td&gt;
+  &lt;/tr&gt;
+  &lt;?php <span class="tk">endforeach</span>; ?&gt;
+&lt;/table&gt;</pre>
+
+  <h3>Namunaviy topshiriq 3. Create — saqlash.php (tekshiruv + PRG)</h3>
+  <ol class="steps">
+    <li><div class="st-title">Faqat POST</div><p>Fayl to‘g‘ridan-to‘g‘ri ochilsa (GET), hech narsa qilmaymiz.</p></li>
+    <li><div class="st-title">Server tomonida tekshiruv</div><p>Brauzerdagi <code>required</code>, <code>min</code>, <code>max</code> — faqat qulaylik. Ularni DevTools’da 2 soniyada o‘chirish mumkin. <b>Haqiqiy</b> tekshiruv — PHP’da.</p></li>
+    <li><div class="st-title">prepare + execute</div><p>SQL shablonida faqat <code>?</code>. Qiymatlar massivda alohida ketadi — apostrofli «G'ulomov» ham, <code>' OR 1=1</code> ham oddiy matn bo‘lib saqlanadi.</p></li>
+    <li><div class="st-title">PRG</div><p>Muvaffaqiyatdan keyin <code>Location</code> sarlavhasi bilan ro‘yxatga qaytaramiz.</p></li>
+  </ol>
+  <pre class="code"><span class="code-cap">saqlash.php — Create</span>&lt;?php
+<span class="tk">require</span> <span class="ts">'db.php'</span>;
+<span class="tk">if</span> ($_SERVER[<span class="ts">'REQUEST_METHOD'</span>] !== <span class="ts">'POST'</span>) { <span class="tb">header</span>(<span class="ts">'Location: index.php'</span>); <span class="tk">exit</span>; }
+
+$ism   = <span class="tb">trim</span>($_POST[<span class="ts">'ism'</span>] ?? <span class="ts">''</span>);
+$guruh = $_POST[<span class="ts">'guruh'</span>] ?? <span class="ts">''</span>;
+$ball  = <span class="tb">filter_var</span>($_POST[<span class="ts">'ball'</span>] ?? <span class="ts">''</span>, FILTER_VALIDATE_INT,
+                    [<span class="ts">'options'</span> =&gt; [<span class="ts">'min_range'</span> =&gt; <span class="tn">0</span>, <span class="ts">'max_range'</span> =&gt; <span class="tn">100</span>]]);
+$xatolar = [];
+<span class="tk">if</span> (<span class="tb">mb_strlen</span>($ism) &lt; <span class="tn">3</span>)                         $xatolar[] = <span class="ts">'Ism kamida 3 belgi bo‘lsin'</span>;
+<span class="tk">if</span> (!<span class="tb">in_array</span>($guruh, [<span class="ts">'KI-21'</span>, <span class="ts">'KI-22'</span>, <span class="ts">'MT-21'</span>], <span class="tk">true</span>)) $xatolar[] = <span class="ts">'Guruhni tanlang'</span>;
+<span class="tk">if</span> ($ball === <span class="tk">false</span>)                             $xatolar[] = <span class="ts">'Ball 0–100 oralig‘idagi butun son bo‘lsin'</span>;
+
+<span class="tk">if</span> ($xatolar) {                          <span class="tc">// 17-laboratoriyadagidek: formani xatolar bilan qayta ko‘rsatish</span>
+    <span class="tb">http_response_code</span>(<span class="tn">422</span>);
+    <span class="tk">exit</span>(<span class="tb">implode</span>(<span class="ts">'&lt;br&gt;'</span>, $xatolar));
+}
+$stmt = $pdo-&gt;<span class="tb">prepare</span>(<span class="ts">'INSERT INTO talabalar (ism, guruh, ball) VALUES (?, ?, ?)'</span>);
+$stmt-&gt;<span class="tb">execute</span>([$ism, $guruh, $ball]);
+<span class="tb">header</span>(<span class="ts">'Location: index.php?yangi='</span> . $pdo-&gt;<span class="tb">lastInsertId</span>());   <span class="tc">// PRG</span>
+<span class="tk">exit</span>;</pre>
+
+  <h3>Namunaviy topshiriq 4. Update va Delete</h3>
+  <p><code>tahrir.php?id=7</code> bitta yozuvni <code>fetch()</code> bilan o‘qib, <b>oldindan to‘ldirilgan</b> forma chiqaradi; forma <code>yangila.php</code> ga POST qiladi. Nomli o‘rinbosarlar (<code>:ism</code>) ko‘p parametrli so‘rovni o‘qishni osonlashtiradi.</p>
+  <div class="tabs">
+    <div class="tab" data-label="tahrir.php">
+  <pre class="code">&lt;?php
+<span class="tk">require</span> <span class="ts">'db.php'</span>;
+$id = (<span class="tb">int</span>)($_GET[<span class="ts">'id'</span>] ?? <span class="tn">0</span>);
+$stmt = $pdo-&gt;<span class="tb">prepare</span>(<span class="ts">'SELECT * FROM talabalar WHERE id = ?'</span>);
+$stmt-&gt;<span class="tb">execute</span>([$id]);
+$t = $stmt-&gt;<span class="tb">fetch</span>();                 <span class="tc">// topilmasa — false</span>
+<span class="tk">if</span> (!$t) { <span class="tb">http_response_code</span>(<span class="tn">404</span>); <span class="tk">exit</span>(<span class="ts">'Talaba topilmadi'</span>); }
+?&gt;
+&lt;form action="yangila.php" method="post"&gt;
+  &lt;input type="hidden" name="id" value="&lt;?= $t[<span class="ts">'id'</span>] ?&gt;"&gt;
+  &lt;input name="ism" value="&lt;?= <span class="tb">e</span>($t[<span class="ts">'ism'</span>]) ?&gt;" required maxlength="100"&gt;
+  …
+&lt;/form&gt;</pre>
+    </div>
+    <div class="tab" data-label="yangila.php">
+  <pre class="code">&lt;?php
+<span class="tk">require</span> <span class="ts">'db.php'</span>;
+<span class="tc">// … saqlash.php dagi tekshiruvlar + $id = (int)$_POST['id'];</span>
+$stmt = $pdo-&gt;<span class="tb">prepare</span>(
+  <span class="ts">'UPDATE talabalar SET ism = :ism, guruh = :guruh, ball = :ball WHERE id = :id'</span>);
+$stmt-&gt;<span class="tb">execute</span>([<span class="ts">'ism'</span> =&gt; $ism, <span class="ts">'guruh'</span> =&gt; $guruh, <span class="ts">'ball'</span> =&gt; $ball, <span class="ts">'id'</span> =&gt; $id]);
+<span class="tc">// $stmt-&gt;rowCount(): 1 — o‘zgardi, 0 — id yo‘q YOKI qiymatlar avvalgidek edi</span>
+<span class="tb">header</span>(<span class="ts">'Location: index.php'</span>);
+<span class="tk">exit</span>;</pre>
+    </div>
+    <div class="tab" data-label="ochir.php">
+  <pre class="code">&lt;?php
+<span class="tk">require</span> <span class="ts">'db.php'</span>;
+<span class="tk">if</span> ($_SERVER[<span class="ts">'REQUEST_METHOD'</span>] === <span class="ts">'POST'</span>) {
+    $id = (<span class="tb">int</span>)($_POST[<span class="ts">'id'</span>] ?? <span class="tn">0</span>);   <span class="tc">// "5 OR 1=1" → 5, "abc" → 0</span>
+    $stmt = $pdo-&gt;<span class="tb">prepare</span>(<span class="ts">'DELETE FROM talabalar WHERE id = ?'</span>);
+    $stmt-&gt;<span class="tb">execute</span>([$id]);
+}
+<span class="tb">header</span>(<span class="ts">'Location: index.php'</span>);
+<span class="tk">exit</span>;</pre>
+    </div>
+  </div>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>XAMPP Shell — mysql -u root jurnal</span></div><pre>MariaDB [jurnal]&gt; SELECT id, ism, ball FROM talabalar WHERE guruh = 'KI-21';
++----+-------------------+------+
+| id | ism               | ball |
++----+-------------------+------+
+|  1 | Aziza Karimova    |   87 |
+|  3 | Dilnoza Ergasheva |   92 |
++----+-------------------+------+
+2 rows in set (0.001 sec)</pre></div>
+
+  <h3>Laboratoriya asbobi: PDO simulyatori 🧪</h3>
+  <p>Amalni (C, R, U, D) tanlang, maydonlarni to‘ldiring va «Yuborish»ni bosing. So‘rov qaysi bosqichdan o‘tayotganini, PHP nima qabul qilganini, MySQL’ga aynan qanday SQL ketganini va jadval qanday o‘zgarganini kuzating. Keyin rejimni <b>☠ satr ulash</b>ga o‘tkazib, xuddi shu ma’lumotlarni yuboring — tayyor «💉» tugmalarini ham sinang.</p>
+  <div class="card" id="a19-lab">
+    <style>
+      #a19-lab .a19-pipe{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+      #a19-lab .a19-st{padding:10px 6px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);text-align:center;font:600 .85rem var(--f-body);transition:.25s}
+      #a19-lab .a19-st small{display:block;font:400 .72rem var(--f-mono);color:var(--muted)}
+      #a19-lab .a19-st.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.25);transform:translateY(-2px)}
+      #a19-lab .a19-st.err{border-color:var(--bad);box-shadow:0 0 0 3px rgba(220,38,38,.25)}
+      #a19-lab .a19-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:10px 0}
+      #a19-lab .a19-f label{font-size:.8rem;color:var(--text-2)}
+      #a19-lab .a19-f input{width:100%;box-sizing:border-box;padding:7px 9px;border-radius:9px;border:1px solid var(--line-2);background:var(--bg);color:var(--text);font:.9rem var(--f-mono)}
+      #a19-lab .a19-log{font:.8rem/1.6 var(--f-mono);background:var(--code-bg);color:#DCE3FF;border-radius:12px;padding:10px 12px;white-space:pre-wrap;word-break:break-word;min-height:110px}
+      #a19-lab .a19-log .k{color:#7DD3FC}#a19-lab .a19-log .g{color:#86EFAC}#a19-lab .a19-log .x{color:#FCA5A5}#a19-lab .a19-log .w{color:#FDE68A}
+      #a19-lab table{width:100%;font-size:.85rem}
+      #a19-lab tr.new td{background:rgba(52,211,153,.2)}#a19-lab tr.upd td{background:rgba(251,191,36,.2)}#a19-lab tr.hit td{background:rgba(96,165,250,.18)}
+      #a19-lab .a19-hint{font-size:.82rem;color:var(--muted)}
+      @media (max-width:640px){#a19-lab .a19-pipe{grid-template-columns:1fr 1fr}}
+    </style>
+    <h4 style="margin-top:0">🐘 → 🔌 → 🐬 PDO laboratoriyasi</h4>
+    <div class="row">
+      <div class="seg a19-ops"><button type="button" data-op="C" class="on">C · qo‘shish</button><button type="button" data-op="R">R · o‘qish</button><button type="button" data-op="U">U · yangilash</button><button type="button" data-op="D">D · o‘chirish</button></div>
+      <div class="seg a19-mode"><button type="button" data-m="safe" class="on">🛡 prepare / execute</button><button type="button" data-m="bad">☠ satr ulash</button></div>
+    </div>
+    <div class="a19-f">
+      <label>ism<input class="a19-ism" value="Madina Yusupova"></label>
+      <label>guruh<input class="a19-guruh" value="KI-22"></label>
+      <label>ball<input class="a19-ball" value="75"></label>
+      <label>id<input class="a19-id" value="2"></label>
+    </div>
+    <div class="a19-hint">C: ism, guruh, ball · R: guruh (bo‘sh — hammasi) · U: id + ism, guruh, ball · D: id</div>
+    <div class="row" style="margin-top:8px">
+      <button type="button" class="btn sm primary a19-go">🚀 Yuborish</button>
+      <button type="button" class="btn sm a19-p1">G'ulomov (apostrof)</button>
+      <button type="button" class="btn sm a19-p2">💉 R: x' OR '1'='1</button>
+      <button type="button" class="btn sm a19-p3">💉 D: 0 OR 1=1</button>
+      <button type="button" class="btn sm a19-rs">↺ Bazani tiklash</button>
+    </div>
+    <div class="a19-pipe">
+      <div class="a19-st">🌐 Brauzer<small>HTTP so‘rov</small></div>
+      <div class="a19-st">🐘 PHP<small>$_POST / tekshiruv</small></div>
+      <div class="a19-st">🔌 PDO<small>SQL yuboriladi</small></div>
+      <div class="a19-st">🐬 MySQL<small>natija</small></div>
+    </div>
+    <div class="a19-log">Amalni tanlab, «Yuborish»ni bosing…</div>
+    <div class="table-wrap" style="margin-top:10px"><div class="cap">talabalar jadvali (MySQL ichida)</div><table><thead><tr><th>id</th><th>ism</th><th>guruh</th><th>ball</th></tr></thead><tbody class="a19-tb"></tbody></table></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a19-lab'); if(!w) return;
+    function q(s){return w.querySelector(s);}
+    var ASL=[[1,'Aziza Karimova','KI-21',87],[2,'Bobur Toshpo‘latov','KI-22',64],[3,'Dilnoza Ergasheva','KI-21',92],[4,'Jasur Qodirov','MT-21',48],[5,'Madina Yusupova','KI-22',75]];
+    var db, ai, op='C', mode='safe', busy=false;
+    function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c];});}
+    function S(c,t){return '<span class="'+c+'">'+esc(t)+'</span>';}
+    function reset(){db=ASL.map(function(r){return {id:r[0],ism:r[1],guruh:r[2],ball:r[3]};});ai=6;draw({});}
+    function draw(mark){
+      q('.a19-tb').innerHTML=db.length?db.map(function(r){return '<tr class="'+(mark[r.id]||'')+'"><td>'+r.id+'</td><td>'+esc(r.ism)+'</td><td>'+esc(r.guruh)+'</td><td>'+r.ball+'</td></tr>';}).join(''):'<tr><td colspan="4">∅ jadval bo‘sh — barcha yozuvlar yo‘qoldi</td></tr>';
+    }
+    function idP(t){t=String(t).trim();if(/^\d+$/.test(t))return {one:+t};if(/^\d+\s+or\s+1\s*=\s*1$/i.test(t))return {all:1};return null;}
+    function phpInt(t){var m=String(t).trim().match(/^[+-]?\d+/);return m?parseInt(m[0],10):0;}
+    function sqlErr(near){return S('x','✕ SQLSTATE[42000]: Syntax error or access violation: 1064 You have an error in your SQL syntax… near \''+near+'\'');}
+    function find(id){for(var i=0;i<db.length;i++)if(db[i].id===id)return i;return -1;}
+    function sim(v){
+      var r={mark:{},err:-1}, body;
+      var safe=mode==='safe';
+      if(op==='C') body='ism='+v.ism+'&guruh='+v.guruh+'&ball='+v.ball;
+      if(op==='U') body='id='+v.id+'&ism='+v.ism+'&guruh='+v.guruh+'&ball='+v.ball;
+      if(op==='D') body='id='+v.id;
+      r.req=op==='R'?S('k','GET')+' /index.php?guruh='+esc(encodeURIComponent(v.guruh)):S('k','POST')+' /'+({C:'saqlash',U:'yangila',D:'ochir'})[op]+'.php   '+S('w','body: '+body);
+      var ism=v.ism.trim(), ball=v.ball.trim(), g=v.guruh.trim();
+      if(safe&&(op==='C'||op==='U')){
+        var xs=[];
+        if(ism.length<3)xs.push('ism kamida 3 belgi');
+        if(!g)xs.push('guruh bo‘sh');
+        if(!/^\d+$/.test(ball)||+ball>100)xs.push('ball 0–100 butun son emas');
+        if(xs.length){r.php=S('x','✕ PHP tekshiruvi: '+xs.join('; ')+' → HTTP 422, bazaga hech narsa yuborilmadi');r.err=1;return r;}
+      }
+      if(op==='C'){
+        r.php='$ism = '+S('g',"'"+ism+"'")+', $guruh = '+S('g',"'"+g+"'")+', $ball = '+S('g',ball)+(safe?'  ✓ tekshiruvdan o‘tdi':S('w','  (tekshiruvsiz!)'));
+        if(safe){
+          r.sql='prepare('+S('g','"INSERT INTO talabalar (ism, guruh, ball) VALUES (?, ?, ?)"')+')\nexecute(['+S('w',"'"+ism+"', '"+g+"', "+ball)+'])';
+          db.push({id:ai,ism:ism,guruh:g,ball:+ball});r.mark[ai]='new';
+          r.res=S('g','✓ 1 qator qo‘shildi · lastInsertId() = '+ai)+'\n'+S('k','HTTP 302')+' → Location: index.php (PRG)';ai++;return r;
+        }
+        r.sql='query('+S('w','"INSERT INTO talabalar (ism, guruh, ball) VALUES (\''+ism+'\', \''+g+'\', '+ball+')"')+')';
+        if(ism.indexOf("'")>=0||g.indexOf("'")>=0){r.res=sqlErr((ism.indexOf("'")>=0?ism.slice(ism.indexOf("'")+1):g.slice(g.indexOf("'")+1))+"', …")+'\n'+S('w','Apostrof SQL satrini «yopib qo‘ydi». prepare rejimida bu ism muammosiz saqlanadi.');r.err=3;return r;}
+        if(ball===''){r.res=sqlErr(')');r.err=3;return r;}
+        if(/^[A-Za-z_]\w*$/.test(ball)){r.res=S('x',"✕ SQLSTATE[42S22]: Column not found: 1054 Unknown column '"+ball+"' in 'field list'");r.err=3;return r;}
+        if(!/^\d+$/.test(ball)){r.res=sqlErr(ball+')');r.err=3;return r;}
+        if(+ball>255){r.res=S('x',"✕ SQLSTATE[22003]: Numeric value out of range: 1264 Out of range value for column 'ball'");r.err=3;return r;}
+        db.push({id:ai,ism:ism,guruh:g,ball:+ball});r.mark[ai]='new';
+        r.res=S('g','✓ 1 qator qo‘shildi · id = '+ai)+(+ball>100||ism.length<3?'\n'+S('w','⚠ PHP tekshiruvi yo‘q — noto‘g‘ri ma’lumot ham bazaga tushdi!'):'')+'\n'+S('k','HTTP 302')+' → Location: index.php';ai++;return r;
+      }
+      if(op==='R'){
+        r.php='$guruh = $_GET[\'guruh\'] → '+S('g',"'"+v.guruh+"'");
+        var rows;
+        if(safe){
+          if(!v.guruh){r.sql='query('+S('g','"SELECT * FROM talabalar ORDER BY id"')+')';rows=db;}
+          else{r.sql='prepare('+S('g','"SELECT * FROM talabalar WHERE guruh = ?"')+')\nexecute(['+S('w',"'"+v.guruh+"'")+'])';rows=db.filter(function(x){return x.guruh===v.guruh;});}
+          rows.forEach(function(x){r.mark[x.id]='hit';});
+          r.res=S('g','✓ fetchAll() → '+rows.length+' ta qator')+(v.guruh.indexOf("'")>=0?'\n'+S('w','Injection ishlamadi: «'+v.guruh+'» oddiy matn sifatida qidirildi.'):'')+'\n'+S('k','HTTP 200')+' → jadval HTML’ga chiqarildi';return r;
+        }
+        r.sql='query('+S('w','"SELECT * FROM talabalar WHERE guruh = \''+v.guruh+'\'"')+')';
+        if(v.guruh.indexOf("'")<0){rows=db.filter(function(x){return x.guruh===v.guruh;});}
+        else if(/^[^']*'\s*or\s*'1'\s*=\s*'1$/i.test(v.guruh)){rows=db;rows.forEach(function(x){r.mark[x.id]='hit';});r.res=S('x','💉 WHERE sharti doim rost bo‘ldi: BARCHA '+rows.length+' ta yozuv sizib chiqdi!')+'\n'+S('k','HTTP 200');return r;}
+        else{r.res=sqlErr(v.guruh.slice(v.guruh.indexOf("'")+1)+"'");r.err=3;return r;}
+        rows.forEach(function(x){r.mark[x.id]='hit';});r.res=S('g','✓ '+rows.length+' ta qator')+'\n'+S('k','HTTP 200');return r;
+      }
+      var p, idx;
+      if(safe){
+        var n=phpInt(v.id);
+        r.php+='';
+        if(op==='U'){
+          r.php='$id = (int)$_POST[\'id\'] → '+S('g',String(n))+' · ism, guruh, ball ✓ tekshirildi';
+          r.sql='prepare('+S('g','"UPDATE talabalar SET ism = ?, guruh = ?, ball = ? WHERE id = ?"')+')\nexecute(['+S('w',"'"+ism+"', '"+g+"', "+ball+', '+n)+'])';
+          idx=find(n);
+          if(idx<0){r.res=S('w','rowCount() = 0 — id = '+n+' bo‘lgan yozuv yo‘q')+'\n'+S('k','HTTP 302')+' → index.php';return r;}
+          var o=db[idx];
+          if(o.ism===ism&&o.guruh===g&&o.ball===+ball){r.mark[n]='hit';r.res=S('w','rowCount() = 0 — qiymatlar avvalgidek, MySQL hech narsani o‘zgartirmadi')+'\n'+S('k','HTTP 302')+' → index.php';return r;}
+          o.ism=ism;o.guruh=g;o.ball=+ball;r.mark[n]='upd';
+          r.res=S('g','✓ rowCount() = 1')+'\n'+S('k','HTTP 302')+' → Location: index.php';return r;
+        }
+        r.php='$id = (int)$_POST[\'id\'] → '+S('g',String(n))+(String(v.id).trim()!==String(n)?S('w','  («'+v.id+'» butun songa o‘girildi)'):'');
+        r.sql='prepare('+S('g','"DELETE FROM talabalar WHERE id = ?"')+')\nexecute(['+S('w',String(n))+'])';
+        idx=find(n);
+        if(idx<0){r.res=S('w','rowCount() = 0 — o‘chiriladigan yozuv yo‘q. Jadval butun!')+'\n'+S('k','HTTP 302')+' → index.php';return r;}
+        db.splice(idx,1);r.res=S('g','✓ rowCount() = 1 — faqat id = '+n+' o‘chirildi')+'\n'+S('k','HTTP 302')+' → Location: index.php';return r;
+      }
+      r.php='$id = $_POST[\'id\'] → '+S('w',"'"+v.id+"'")+S('w','  (tekshiruvsiz, o‘girilmasdan!)');
+      p=idP(v.id);
+      if(op==='U'){
+        r.sql='query('+S('w','"UPDATE talabalar SET ism = \''+ism+'\', guruh = \''+g+'\', ball = '+ball+' WHERE id = '+v.id+'"')+')';
+        if(ism.indexOf("'")>=0||g.indexOf("'")>=0||!/^\d+$/.test(ball)||!p){r.res=sqlErr(v.id||ball);r.err=3;return r;}
+        if(p.all){db.forEach(function(x){x.ism=ism;x.guruh=g;x.ball=+ball;r.mark[x.id]='upd';});r.res=S('x','💉 rowCount() = '+db.length+' — BARCHA talabalar «'+ism+'» bo‘lib qoldi!');return r;}
+        idx=find(p.one);if(idx<0){r.res=S('w','rowCount() = 0');return r;}
+        db[idx].ism=ism;db[idx].guruh=g;db[idx].ball=+ball;r.mark[p.one]='upd';r.res=S('g','✓ rowCount() = 1');return r;
+      }
+      r.sql='query('+S('w','"DELETE FROM talabalar WHERE id = '+v.id+'"')+')';
+      if(!p){r.res=sqlErr(v.id);r.err=3;return r;}
+      if(p.all){var k=db.length;db=[];r.res=S('x','💉 rowCount() = '+k+' — WHERE id = 0 OR 1=1 har bir qator uchun rost. Jadval bo‘shab qoldi!');return r;}
+      idx=find(p.one);if(idx<0){r.res=S('w','rowCount() = 0');return r;}
+      db.splice(idx,1);r.res=S('g','✓ rowCount() = 1');return r;
+    }
+    function run(){
+      if(busy)return;busy=true;
+      var v={ism:q('.a19-ism').value,guruh:q('.a19-guruh').value,ball:q('.a19-ball').value,id:q('.a19-id').value};
+      var r=sim(v), st=w.querySelectorAll('.a19-st'), log=q('.a19-log'), steps=[r.req,r.php,r.sql,r.res], i=0, nom=['1) Brauzer: ','2) PHP: ','3) PDO → MySQL: ','4) MySQL → javob: '];
+      for(var j=0;j<4;j++)st[j].className='a19-st';
+      log.innerHTML='';
+      (function next(){
+        if(i>0&&r.err!==i-1)st[i-1].classList.remove('on');
+        if(i>=4||steps[i]==null){busy=false;draw(r.mark);return;}
+        st[i].classList.add(r.err===i?'err':'on');
+        log.innerHTML+='<b>'+nom[i]+'</b>'+steps[i]+'\n';
+        if(r.err===i){busy=false;draw({});return;}
+        i++;setTimeout(next,420);
+      })();
+    }
+    w.querySelectorAll('.a19-ops button').forEach(function(b){b.addEventListener('click',function(){op=b.dataset.op;w.querySelectorAll('.a19-ops button').forEach(function(x){x.classList.toggle('on',x===b);});});});
+    w.querySelectorAll('.a19-mode button').forEach(function(b){b.addEventListener('click',function(){mode=b.dataset.m;w.querySelectorAll('.a19-mode button').forEach(function(x){x.classList.toggle('on',x===b);});});});
+    function setOp(o){op=o;w.querySelectorAll('.a19-ops button').forEach(function(x){x.classList.toggle('on',x.dataset.op===o);});}
+    q('.a19-go').addEventListener('click',run);
+    q('.a19-p1').addEventListener('click',function(){setOp('C');q('.a19-ism').value="G'ulomov Anvar";q('.a19-guruh').value='KI-21';q('.a19-ball').value='70';});
+    q('.a19-p2').addEventListener('click',function(){setOp('R');q('.a19-guruh').value="x' OR '1'='1";});
+    q('.a19-p3').addEventListener('click',function(){setOp('D');q('.a19-id').value='0 OR 1=1';});
+    q('.a19-rs').addEventListener('click',function(){reset();q('.a19-log').textContent='Baza asl holiga qaytdi (5 ta yozuv, keyingi AUTO_INCREMENT = 6).';});
+    reset();
+  })();
+  </script>
+  <div class="callout tip"><p><b>Tajriba vazifasi (hisobotga):</b> uchta tayyor tugmani (apostrof, R-injection, D-injection) avval ☠, keyin 🛡 rejimda bosing. Har bir holat uchun MySQL’ga ketgan SQL va natijani jadvalga yozing. Qo‘shimcha savol: 🛡 rejimda <code>id = 5 OR 1=1</code> yuborilsa nima o‘chadi va nega?</p></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Topilmagan yozuv","task":"<pre class=\"code\">$stmt = $pdo-&gt;prepare('SELECT * FROM talabalar WHERE id = ?');\n$stmt-&gt;execute([999]);   // bunday id yo‘q\n$t = $stmt-&gt;fetch();\nvar_dump($t);</pre>","predict":{"q":"Nima chiqadi?","o":["bool(false)","NULL","array(0) {}","PDOException"],"a":0},"result":"<code>bool(false)</code>","why":"<code>fetch()</code> keyingi qator bo‘lmasa <b>false</b> qaytaradi. Xato emas — shunchaki natija bo‘sh.","more":"Shuning uchun tahrir.php da <code>if (!$t) { 404 }</code> tekshiruvi shart. <code>fetchAll()</code> esa bo‘sh massiv <code>[]</code> qaytaradi."},
+   {"t":"O‘zgarmagan UPDATE","task":"<pre class=\"code\">// id=1: ball hozir 87\n$stmt = $pdo-&gt;prepare('UPDATE talabalar SET ball = ? WHERE id = ?');\n$stmt-&gt;execute([87, 1]);\necho $stmt-&gt;rowCount();</pre>","predict":{"q":"Nima chiqadi?","o":["0","1","true","87"],"a":0},"result":"<code>0</code>","why":"MySQL standart holatda <b>haqiqatan o‘zgargan</b> qatorlarni sanaydi. Qiymat avvalgidek bo‘lgani uchun o‘zgarish yo‘q.","more":"Demak, «rowCount() = 0 → yozuv topilmadi» degan xulosa har doim ham to‘g‘ri emas. Aniq bilish kerak bo‘lsa, avval SELECT qiling."},
+   {"t":"Apostrofli ism va satr ulash","task":"<pre class=\"code\">$ism = \"G'ulomov\";\n$pdo-&gt;query(\"INSERT INTO talabalar (ism, guruh, ball)\n             VALUES ('$ism', 'KI-21', 70)\");</pre>","predict":{"q":"Nima bo‘ladi? (ERRMODE_EXCEPTION yoqilgan)","o":["PDOException: SQL sintaksis xatosi","Ism «G'ulomov» bo‘lib saqlanadi","Ism «G» bo‘lib saqlanadi","Hech narsa bo‘lmaydi"],"a":0},"result":"<b>PDOException</b>: SQLSTATE[42000] … 1064 syntax error near 'ulomov', 'KI-21', 70)'","why":"SQL ichida <code>'G'</code> satri tugab qoladi, qolgan <code>ulomov'</code> — tushunarsiz SQL. Bu — injection’ning «begunoh» ko‘rinishi.","more":"Yechim: <code>prepare('… VALUES (?, ?, ?)')</code> + <code>execute([$ism, 'KI-21', 70])</code>."},
+   {"t":"AUTO_INCREMENT xotirasi","task":"<pre class=\"code\">// jadval bo‘sh, AUTO_INCREMENT = 1\nINSERT … ('A') ;  INSERT … ('B') ;  INSERT … ('C');\nDELETE FROM talabalar WHERE id = 3;\nINSERT … ('D');\necho $pdo-&gt;lastInsertId();</pre>","predict":{"q":"Qaysi id chiqadi?","o":["4","3","1","0"],"a":0},"result":"<code>4</code>","why":"Hisoblagich faqat oldinga yuradi; o‘chirilgan 3 qayta berilmaydi. Shu sababli id’lar orasida «teshik» bo‘lishi normal.","more":"id — tartib raqami emas, <b>identifikator</b>. Jadvaldagi tartib raqamini PHP’da sanang (1, 2, 3…), id’ni o‘zgartirmang."},
+   {"t":"Ekranlangan chiqish","task":"<pre class=\"code\">$ism = '&lt;b&gt;Zo‘r&lt;/b&gt;';\necho htmlspecialchars($ism, ENT_QUOTES, 'UTF-8');</pre>","predict":{"q":"Brauzerda nima ko‘rinadi?","o":["&lt;b&gt;Zo‘r&lt;/b&gt; — teglar matn sifatida","<b>Zo‘r</b> — qalin yozuv","Zo‘r — oddiy yozuv","Bo‘sh joy"],"a":0},"result":"Sahifada aynan <code>&lt;b&gt;Zo‘r&lt;/b&gt;</code> matni ko‘rinadi","why":"PHP <code>&amp;lt;b&amp;gt;Zo‘r&amp;lt;/b&amp;gt;</code> chiqardi; brauzer entitilarni belgiga aylantirib, matn sifatida ko‘rsatadi.","more":"Xuddi shu yo‘l bilan <code>&lt;script&gt;</code> ham bajarilmaydi — XSS’ning oldi olinadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Ikki qism: <b>A</b> — CRUD so‘rovlarining o‘zi (SQL muharriri, brauzerdagi SQLite; MySQL’dan farqi: <code>AUTO_INCREMENT</code> o‘rniga <code>AUTOINCREMENT</code>). <b>B</b> — PHP bilan ishlaydigan front-end: formalar va jadval (veb muharriri). Har birida 🧪 Tekshirish.</p>
+  <h3>A qism. SQL: CRUD so‘rovlari</h3>
+
+  <div class="w-sql" data-title="A1. Read: guruh reytingi" data-desc="KI-21 guruhi talabalarining ism va ballini ball bo‘yicha kamayish tartibida chiqaring. (index.php?guruh=KI-21 ichidagi so‘rov)">
+  <script type="text/plain" class="baza">
+CREATE TABLE talabalar (id INTEGER PRIMARY KEY AUTOINCREMENT, ism TEXT NOT NULL, guruh TEXT NOT NULL, ball INTEGER NOT NULL DEFAULT 0);
+INSERT INTO talabalar (ism, guruh, ball) VALUES ('Aziza Karimova','KI-21',87),('Bobur Toshpo‘latov','KI-22',64),('Dilnoza Ergasheva','KI-21',92),('Jasur Qodirov','MT-21',48),('Madina Yusupova','KI-22',75),('Sardor Aliyev','MT-21',81),('Shahzoda Rahimova','KI-21',55),('test','XX-00',0);
+  </script>
+  <script type="text/plain" class="kod">
+SELECT * FROM talabalar;
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT ism, ball FROM talabalar WHERE guruh = 'KI-21' ORDER BY ball DESC;
+  </script></div>
+
+  <div class="w-sql" data-title="A2. Create: yangi talaba" data-desc="saqlash.php bajaradigan so‘rovni yozing: Nodira Saidova, MT-21 guruhi, 90 ball. id ni yozmang — u avtomatik beriladi." data-tekshir="SELECT id, ism, guruh, ball FROM talabalar ORDER BY id">
+  <script type="text/plain" class="baza">
+CREATE TABLE talabalar (id INTEGER PRIMARY KEY AUTOINCREMENT, ism TEXT NOT NULL, guruh TEXT NOT NULL, ball INTEGER NOT NULL DEFAULT 0);
+INSERT INTO talabalar (ism, guruh, ball) VALUES ('Aziza Karimova','KI-21',87),('Bobur Toshpo‘latov','KI-22',64),('Dilnoza Ergasheva','KI-21',92),('Jasur Qodirov','MT-21',48),('Madina Yusupova','KI-22',75),('Sardor Aliyev','MT-21',81),('Shahzoda Rahimova','KI-21',55),('test','XX-00',0);
+  </script>
+  <script type="text/plain" class="kod">
+INSERT INTO talabalar
+  </script>
+  <script type="text/plain" class="yechim">
+INSERT INTO talabalar (ism, guruh, ball) VALUES ('Nodira Saidova', 'MT-21', 90);
+SELECT * FROM talabalar;
+  </script></div>
+
+  <div class="w-sql" data-title="A3. Update: qayta topshirish" data-desc="Jasur Qodirov (id = 4) qayta topshirib, 63 ball oldi. Faqat shu talabaning ballini yangilang (WHERE’ni unutmang — u bo‘lmasa hamma 63 oladi!)." data-tekshir="SELECT id, ism, guruh, ball FROM talabalar ORDER BY id">
+  <script type="text/plain" class="baza">
+CREATE TABLE talabalar (id INTEGER PRIMARY KEY AUTOINCREMENT, ism TEXT NOT NULL, guruh TEXT NOT NULL, ball INTEGER NOT NULL DEFAULT 0);
+INSERT INTO talabalar (ism, guruh, ball) VALUES ('Aziza Karimova','KI-21',87),('Bobur Toshpo‘latov','KI-22',64),('Dilnoza Ergasheva','KI-21',92),('Jasur Qodirov','MT-21',48),('Madina Yusupova','KI-22',75),('Sardor Aliyev','MT-21',81),('Shahzoda Rahimova','KI-21',55),('test','XX-00',0);
+  </script>
+  <script type="text/plain" class="kod">
+UPDATE talabalar
+  </script>
+  <script type="text/plain" class="yechim">
+UPDATE talabalar SET ball = 63 WHERE id = 4;
+SELECT * FROM talabalar;
+  </script></div>
+
+  <div class="w-sql" data-title="A4. Delete: test yozuvini tozalash" data-desc="Kimdir sinov uchun «test» (guruhi XX-00) yozuvini qo‘shib qo‘ygan. Faqat XX-00 guruhidagi yozuv(lar)ni o‘chiring." data-tekshir="SELECT id, ism, guruh, ball FROM talabalar ORDER BY id">
+  <script type="text/plain" class="baza">
+CREATE TABLE talabalar (id INTEGER PRIMARY KEY AUTOINCREMENT, ism TEXT NOT NULL, guruh TEXT NOT NULL, ball INTEGER NOT NULL DEFAULT 0);
+INSERT INTO talabalar (ism, guruh, ball) VALUES ('Aziza Karimova','KI-21',87),('Bobur Toshpo‘latov','KI-22',64),('Dilnoza Ergasheva','KI-21',92),('Jasur Qodirov','MT-21',48),('Madina Yusupova','KI-22',75),('Sardor Aliyev','MT-21',81),('Shahzoda Rahimova','KI-21',55),('test','XX-00',0);
+  </script>
+  <script type="text/plain" class="kod">
+DELETE FROM talabalar
+  </script>
+  <script type="text/plain" class="yechim">
+DELETE FROM talabalar WHERE guruh = 'XX-00';
+SELECT * FROM talabalar;
+  </script></div>
+
+  <div class="w-sql" data-title="A5. Read: guruhlar statistikasi" data-desc="Bosh sahifadagi statistika bloki uchun: har bir guruh (XX-00 dan tashqari) bo‘yicha guruh nomi, talabalar soni (soni) va o‘rtacha ball (ortacha, 1 xona aniqlikda). Guruh nomi bo‘yicha tartiblang.">
+  <script type="text/plain" class="baza">
+CREATE TABLE talabalar (id INTEGER PRIMARY KEY AUTOINCREMENT, ism TEXT NOT NULL, guruh TEXT NOT NULL, ball INTEGER NOT NULL DEFAULT 0);
+INSERT INTO talabalar (ism, guruh, ball) VALUES ('Aziza Karimova','KI-21',87),('Bobur Toshpo‘latov','KI-22',64),('Dilnoza Ergasheva','KI-21',92),('Jasur Qodirov','MT-21',48),('Madina Yusupova','KI-22',75),('Sardor Aliyev','MT-21',81),('Shahzoda Rahimova','KI-21',55),('test','XX-00',0);
+  </script>
+  <script type="text/plain" class="kod">
+SELECT guruh FROM talabalar;
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT guruh, COUNT(*) AS soni, ROUND(AVG(ball), 1) AS ortacha
+FROM talabalar
+WHERE guruh <> 'XX-00'
+GROUP BY guruh
+ORDER BY guruh;
+  </script></div>
+
+  <h3>B qism. Front-end: PHP qabul qiladigan va chiqaradigan HTML</h3>
+  <p>PHP skriptlari ishlashi uchun HTML tomoni aniq bo‘lishi kerak: <code>name</code> atributi — <code>$_POST</code> dagi kalit, <code>action</code> — qaysi fayl, <code>method</code> — qaysi massiv (<code>$_GET</code> / <code>$_POST</code>). Bitta harf xato — va PHP «Undefined array key» deydi.</p>
+
+  <div class="w-web" data-title="B1. Create: qo‘shish formasi" data-desc="Formani saqlash.php ga POST bilan yuboradigan qiling. Maydon nomlari PHP’dagi $_POST kalitlariga mos bo‘lsin: ism, guruh, ball. Brauzer tekshiruvini bazadagi cheklovlarga moslang." data-height="270" data-rows="14">
+  <script type="text/plain" class="html">
+<h3>➕ Yangi talaba</h3>
+<form>
+  <label>Ism familiya <input></label>
+  <label>Guruh
+    <select>
+      <option value="">— tanlang —</option>
+    </select>
+  </label>
+  <label>Ball <input></label>
+  <button>Saqlash</button>
+</form>
+  </script>
+  <script type="text/plain" class="css">
+form { display: grid; gap: 10px; max-width: 340px; }
+label { display: grid; gap: 4px; font-size: 14px; }
+input, select { padding: 7px; border: 1px solid #c7cbe0; border-radius: 8px; }
+button { padding: 9px; border: 0; border-radius: 8px; background: #2563EB; color: #fff; }
+  </script>
+  <script type="application/json" class="talablar">[
+   {"sel":"form[action=\"saqlash.php\"][method=\"post\" i]","nom":"Forma saqlash.php ga POST usulida yuboriladi"},
+   {"sel":"form input[name=\"ism\"][required]","nom":"Ism maydoni: name=\"ism\" va required"},
+   {"sel":"form input[name=\"ism\"][maxlength=\"100\"]","nom":"Ism uzunligi VARCHAR(100) ga mos: maxlength=\"100\""},
+   {"sel":"form select[name=\"guruh\"][required] option:not([value=\"\"])","min":3,"nom":"Guruh: name=\"guruh\", required va kamida 3 ta guruh (KI-21, KI-22, MT-21)"},
+   {"sel":"form input[name=\"ball\"][type=\"number\"][min=\"0\"][max=\"100\"]","nom":"Ball: type=\"number\", min=\"0\", max=\"100\""},
+   {"sel":"form button[type=\"submit\"], form input[type=\"submit\"]","nom":"Yuborish tugmasi aniq type=\"submit\" bilan"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<style>
+form { display: grid; gap: 10px; max-width: 340px; }
+label { display: grid; gap: 4px; font-size: 14px; }
+input, select { padding: 7px; border: 1px solid #c7cbe0; border-radius: 8px; }
+button { padding: 9px; border: 0; border-radius: 8px; background: #2563EB; color: #fff; }
+</style>
+<h3>➕ Yangi talaba</h3>
+<form action="saqlash.php" method="post">
+  <label>Ism familiya <input name="ism" required maxlength="100"></label>
+  <label>Guruh
+    <select name="guruh" required>
+      <option value="">— tanlang —</option>
+      <option value="KI-21">KI-21</option>
+      <option value="KI-22">KI-22</option>
+      <option value="MT-21">MT-21</option>
+    </select>
+  </label>
+  <label>Ball <input type="number" name="ball" min="0" max="100" required></label>
+  <button type="submit">Saqlash</button>
+</form>
+  </script></div>
+
+  <div class="w-web" data-title="B2. Read: foreach va htmlspecialchars (JS ko‘zgusi)" data-desc="JS qismida talabalar massivi — PHP’dagi fetchAll() natijasi. 1) e() funksiyasini htmlspecialchars(…, ENT_QUOTES) kabi yozing: &amp; &lt; &gt; &quot; ' belgilarini &amp;amp; &amp;lt; &amp;gt; &amp;quot; &amp;#039; ga almashtirsin. 2) Har bir talaba uchun #jadval ga qator qo‘shing: ism, guruh, ball va «tahrir.php?id=ID» havolasi. 3-talabaning ismiga e’tibor bering!" data-height="230" data-rows="16">
+  <script type="text/plain" class="html">
+<table>
+  <thead><tr><th>Ism</th><th>Guruh</th><th>Ball</th><th>Amal</th></tr></thead>
+  <tbody id="jadval"></tbody>
+</table>
+  </script>
+  <script type="text/plain" class="css">
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { border: 1px solid #d5d8ea; padding: 6px 8px; text-align: left; }
+th { background: #eef1ff; }
+  </script>
+  <script type="text/plain" class="js">
+// PHP: $talabalar = $pdo->query('SELECT ...')->fetchAll();
+const talabalar = [
+  { id: 3, ism: 'Dilnoza Ergasheva', guruh: 'KI-21', ball: 92 },
+  { id: 1, ism: 'Aziza Karimova', guruh: 'KI-21', ball: 87 },
+  { id: 9, ism: '<b>Xaker</b><i>!</i>', guruh: 'KI-22', ball: 0 },
+  { id: 5, ism: 'Madina Yusupova', guruh: 'KI-22', ball: 75 }
+];
+
+// htmlspecialchars($s, ENT_QUOTES) ning JS ekvivalenti (function e(s) ko‘rinishida qoldiring)
+function e(s) {
+  return String(s);   // TODO
+}
+
+const tbody = document.querySelector('#jadval');
+// TODO: foreach ($talabalar as $t) — har bir talaba uchun <tr> qo‘shing
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"return document.querySelectorAll('#jadval tr').length===4","nom":"Jadvalda 4 ta qator — har bir talaba uchun bittadan"},
+   {"js":"return [...document.querySelectorAll('#jadval tr')].map(r=>r.cells[0]&&r.cells[0].textContent.trim()).join('|')==='Dilnoza Ergasheva|Aziza Karimova|<b>Xaker</b><i>!</i>|Madina Yusupova'","nom":"Ismlar massiv tartibida va aynan matn sifatida chiqqan"},
+   {"js":"return document.querySelectorAll('#jadval tr').length>0&&!document.querySelector('#jadval b, #jadval i')","nom":"XSS yo‘q: <b> va <i> teglar ishlamagan"},
+   {"js":"return [...document.querySelectorAll('#jadval a')].map(a=>a.getAttribute('href')).join()==='tahrir.php?id=3,tahrir.php?id=1,tahrir.php?id=9,tahrir.php?id=5'","nom":"Har bir qatorda tahrir.php?id=… havolasi (to‘g‘ri id bilan)"},
+   {"js":"return typeof window.e==='function'&&window.e('<a href=\"x\">&\\'')==='&lt;a href=&quot;x&quot;&gt;&amp;&#039;'","nom":"e() 5 ta belgini htmlspecialchars kabi almashtiradi"}
+  ]</script></div>
+  <details class="qa"><summary>💡 B2 yechimi (avval o‘zingiz urinib ko‘ring)</summary>
+  <pre class="code">function e(s) {
+  return String(s)
+    .replace(/&amp;/g, '&amp;amp;')      <span class="tc">// birinchi bo‘lib &amp; — aks holda &amp;lt; ham buziladi</span>
+    .replace(/&lt;/g, '&amp;lt;')
+    .replace(/&gt;/g, '&amp;gt;')
+    .replace(/"/g, '&amp;quot;')
+    .replace(/'/g, '&amp;#039;');
+}
+const tbody = document.querySelector('#jadval');
+for (const t of talabalar) {
+  tbody.insertAdjacentHTML('beforeend',
+    `&lt;tr&gt;&lt;td&gt;${e(t.ism)}&lt;/td&gt;&lt;td&gt;${e(t.guruh)}&lt;/td&gt;&lt;td&gt;${t.ball}&lt;/td&gt;
+     &lt;td&gt;&lt;a href="tahrir.php?id=${t.id}"&gt;✏️ Tahrirlash&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;`);
+}</pre></details>
+
+  <div class="w-web" data-title="B3. Update: oldindan to‘ldirilgan forma" data-desc="tahrir.php bazadan quyidagi yozuvni oldi: id = 7, ism = «Sardor Aliyev», guruh = «MT-21», ball = 81. PHP chiqaradigan formani yozing: yangila.php ga POST, yashirin id, qiymatlar oldindan to‘ldirilgan, MT-21 tanlangan, «Bekor qilish» havolasi index.php ga." data-height="260" data-rows="14">
+  <script type="text/plain" class="html">
+<h3>✏️ Tahrirlash</h3>
+<form>
+  <label>Ism <input name="ism"></label>
+  <label>Guruh
+    <select name="guruh">
+      <option value="KI-21">KI-21</option>
+      <option value="KI-22">KI-22</option>
+      <option value="MT-21">MT-21</option>
+    </select>
+  </label>
+  <label>Ball <input type="number" name="ball" min="0" max="100"></label>
+  <button type="submit">Yangilash</button>
+</form>
+  </script>
+  <script type="text/plain" class="css">
+form { display: grid; gap: 10px; max-width: 340px; }
+label { display: grid; gap: 4px; }
+input, select { padding: 7px; border-radius: 8px; border: 1px solid #c7cbe0; }
+  </script>
+  <script type="application/json" class="talablar">[
+   {"sel":"form[action=\"yangila.php\"][method=\"post\" i]","nom":"Forma yangila.php ga POST bilan"},
+   {"sel":"form input[type=\"hidden\"][name=\"id\"][value=\"7\"]","nom":"Yashirin maydon: name=\"id\", value=\"7\""},
+   {"js":"var i=document.querySelector('form input[name=ism]');return !!i&&i.value==='Sardor Aliyev'","nom":"Ism maydoni «Sardor Aliyev» bilan to‘ldirilgan"},
+   {"js":"var s=document.querySelector('form select[name=guruh]');return !!s&&s.value==='MT-21'","nom":"Guruh ro‘yxatida MT-21 tanlangan (selected)"},
+   {"js":"var b=document.querySelector('form input[name=ball]');return !!b&&b.value==='81'","nom":"Ball maydonida 81"},
+   {"sel":"a[href=\"index.php\"]","nom":"«Bekor qilish» havolasi index.php ga"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<style>
+form { display: grid; gap: 10px; max-width: 340px; }
+label { display: grid; gap: 4px; }
+input, select { padding: 7px; border-radius: 8px; border: 1px solid #c7cbe0; }
+</style>
+<h3>✏️ Tahrirlash</h3>
+<form action="yangila.php" method="post">
+  <input type="hidden" name="id" value="7">
+  <label>Ism <input name="ism" value="Sardor Aliyev" required maxlength="100"></label>
+  <label>Guruh
+    <select name="guruh">
+      <option value="KI-21">KI-21</option>
+      <option value="KI-22">KI-22</option>
+      <option value="MT-21" selected>MT-21</option>
+    </select>
+  </label>
+  <label>Ball <input type="number" name="ball" min="0" max="100" value="81"></label>
+  <button type="submit">Yangilash</button>
+  <a href="index.php">Bekor qilish</a>
+</form>
+  </script></div>
+
+  <div class="w-web" data-title="B4. Delete: GET havoladan POST formaga" data-desc="Oldingi dasturchi o‘chirishni GET havola bilan qilgan — bu xavfli. Har bir qatordagi havolani ochir.php ga POST qiladigan forma bilan almashtiring: yashirin id va confirm() bilan tasdiqlash (onsubmit=&quot;return confirm(...)&quot;)." data-height="210" data-rows="12">
+  <script type="text/plain" class="html">
+<table>
+  <tr><td>Aziza Karimova</td><td><a href="ochir.php?id=1">🗑 O‘chirish</a></td></tr>
+  <tr><td>Bobur Toshpo‘latov</td><td><a href="ochir.php?id=2">🗑 O‘chirish</a></td></tr>
+  <tr><td>Dilnoza Ergasheva</td><td><a href="ochir.php?id=3">🗑 O‘chirish</a></td></tr>
+</table>
+  </script>
+  <script type="text/plain" class="css">
+td { padding: 6px 10px; border-bottom: 1px solid #e0e3f0; }
+form { margin: 0; }
+button { border: 0; background: #fee2e2; color: #b91c1c; padding: 5px 10px; border-radius: 6px; }
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"return document.querySelectorAll('td').length>=3&&!document.querySelector('a[href*=\"ochir.php\"]')","nom":"ochir.php ga olib boruvchi GET havolalar qolmagan"},
+   {"sel":"form[action=\"ochir.php\"][method=\"post\" i]","min":3,"nom":"Har bir qatorda ochir.php ga POST qiluvchi forma (3 ta)"},
+   {"js":"return [...document.querySelectorAll('form[action=\"ochir.php\"] input[type=hidden][name=id]')].map(i=>i.value).join()==='1,2,3'","nom":"Har bir formada yashirin id (1, 2, 3)"},
+   {"js":"var f=[...document.querySelectorAll('form[action=\"ochir.php\"]')];return f.length>=3&&f.every(x=>/return\\s+confirm\\s*\\(/.test(x.getAttribute('onsubmit')||''))","nom":"Har bir forma onsubmit=\"return confirm(…)\" bilan tasdiq so‘raydi"},
+   {"sel":"form[action=\"ochir.php\"] button[type=\"submit\"]","min":3,"nom":"Formalarda type=\"submit\" tugma"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<style>
+td { padding: 6px 10px; border-bottom: 1px solid #e0e3f0; }
+form { margin: 0; }
+button { border: 0; background: #fee2e2; color: #b91c1c; padding: 5px 10px; border-radius: 6px; }
+</style>
+<table>
+  <tr><td>Aziza Karimova</td><td>
+    <form action="ochir.php" method="post" onsubmit="return confirm('O‘chirilsinmi?')">
+      <input type="hidden" name="id" value="1"><button type="submit">🗑 O‘chirish</button>
+    </form></td></tr>
+  <tr><td>Bobur Toshpo‘latov</td><td>
+    <form action="ochir.php" method="post" onsubmit="return confirm('O‘chirilsinmi?')">
+      <input type="hidden" name="id" value="2"><button type="submit">🗑 O‘chirish</button>
+    </form></td></tr>
+  <tr><td>Dilnoza Ergasheva</td><td>
+    <form action="ochir.php" method="post" onsubmit="return confirm('O‘chirilsinmi?')">
+      <input type="hidden" name="id" value="3"><button type="submit">🗑 O‘chirish</button>
+    </form></td></tr>
+</table>
+  </script></div>
+
+  <div class="w-web" data-title="B5. Read+: qidiruv, filtr va saralash" data-desc="index.php ning yuqori paneli: GET forma (action=index.php) — qidiruv maydoni q (type=search), guruh ro‘yxati (birinchi varianti value=&quot;&quot; — «Barchasi») va «Izlash» tugmasi. Forma ostida ikki saralash havolasi: index.php?saralash=ball&amp;tartib=desc va index.php?saralash=ism&amp;tartib=asc." data-height="200" data-rows="12">
+  <script type="text/plain" class="html">
+<form>
+  <input placeholder="Ism bo‘yicha qidirish">
+  <select>
+    <option>KI-21</option>
+  </select>
+  <button>Izlash</button>
+</form>
+<p>Saralash: </p>
+  </script>
+  <script type="text/plain" class="css">
+form { display: flex; gap: 8px; flex-wrap: wrap; }
+input, select, button { padding: 7px 10px; border-radius: 8px; border: 1px solid #c7cbe0; }
+  </script>
+  <script type="application/json" class="talablar">[
+   {"sel":"form[action=\"index.php\"][method=\"get\" i]","nom":"Forma index.php ga GET usulida (natijani havola qilib ulashish mumkin)"},
+   {"sel":"form input[type=\"search\"][name=\"q\"]","nom":"Qidiruv maydoni: type=\"search\", name=\"q\""},
+   {"sel":"form select[name=\"guruh\"] option[value=\"\"]:first-child","nom":"Guruh filtri: name=\"guruh\", birinchi varianti value=\"\" (Barchasi)"},
+   {"sel":"form select[name=\"guruh\"] option:not([value=\"\"])","min":3,"nom":"Filtrda kamida 3 ta guruh"},
+   {"sel":"a[href*=\"saralash=ball\"][href*=\"tartib=desc\"]","nom":"Ball bo‘yicha kamayish tartibida saralash havolasi"},
+   {"sel":"a[href*=\"saralash=ism\"][href*=\"tartib=asc\"]","nom":"Ism bo‘yicha o‘sish tartibida saralash havolasi"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<style>
+form { display: flex; gap: 8px; flex-wrap: wrap; }
+input, select, button { padding: 7px 10px; border-radius: 8px; border: 1px solid #c7cbe0; }
+</style>
+<form action="index.php" method="get">
+  <input type="search" name="q" placeholder="Ism bo‘yicha qidirish">
+  <select name="guruh">
+    <option value="">Barchasi</option>
+    <option value="KI-21">KI-21</option>
+    <option value="KI-22">KI-22</option>
+    <option value="MT-21">MT-21</option>
+  </select>
+  <button type="submit">Izlash</button>
+</form>
+<p>Saralash:
+  <a href="index.php?saralash=ball&amp;tartib=desc">ball ↓</a> ·
+  <a href="index.php?saralash=ism&amp;tartib=asc">ism A→Z</a></p>
+  </script></div>
+  <div class="callout warn"><p><b>PHP tomoni uchun muhim:</b> <code>q</code> va <code>guruh</code> — parametr bo‘ladi (<code>WHERE ism LIKE ?</code> + <code>"%$q%"</code>). Lekin ustun nomi va <code>ASC/DESC</code> ni <b>o‘rinbosar bilan berib bo‘lmaydi</b> — ular SQL’ning o‘zi. Ularni oq ro‘yxat (whitelist) bilan tekshiring: <code>$ustun = in_array($_GET['saralash'], ['ism','ball'], true) ? $_GET['saralash'] : 'ism';</code></p></div>
+
+  <div class="w-web" data-title="B6. Server tekshiruvining ko‘zgusi" data-desc="saqlash.php dagi tekshiruvlarni JS’da takrorlang (foydalanuvchiga tezkor javob uchun). Submit’da: 1) ism (trim qilingan) kamida 3 belgi; 2) guruh tanlangan; 3) ball — 0–100 oralig‘idagi butun son (bo‘sh yoki 7.5 — xato). Har bir xatoni #xatolar ichida alohida &lt;li&gt; qiling; xato bo‘lmasa #flash ga «Saqlandi ✅» yozing. Har yangi yuborishda eski xabarlar tozalansin." data-height="270" data-rows="16">
+  <script type="text/plain" class="html">
+<form id="forma" novalidate>
+  <input name="ism" placeholder="Ism familiya">
+  <select name="guruh">
+    <option value="">— guruh —</option>
+    <option value="KI-21">KI-21</option>
+    <option value="MT-21">MT-21</option>
+  </select>
+  <input name="ball" placeholder="Ball (0–100)">
+  <button type="submit">Saqlash</button>
+</form>
+<ul id="xatolar"></ul>
+<p id="flash"></p>
+  </script>
+  <script type="text/plain" class="css">
+form { display: grid; gap: 8px; max-width: 320px; }
+input, select { padding: 7px; border-radius: 8px; border: 1px solid #c7cbe0; }
+#xatolar { color: #b91c1c; }
+#flash { color: #047857; font-weight: 700; }
+  </script>
+  <script type="text/plain" class="js">
+const forma = document.querySelector('#forma');
+forma.addEventListener('submit', function (ev) {
+  ev.preventDefault();               // demo: serverga yubormaymiz
+  const xatolar = [];
+  const ism = forma.ism.value.trim();
+  // TODO: 3 ta tekshiruv (ism, guruh, ball)
+
+  // TODO: #xatolar va #flash ni yangilang
+});
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"var f=document.querySelector('#forma');f.ism.value='Al';f.guruh.value='';f.ball.value='120';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return document.querySelectorAll('#xatolar li').length===3","nom":"Uchala maydon noto‘g‘ri → 3 ta <li>"},
+   {"js":"var f=document.querySelector('#forma');f.ism.value='Aziza';f.guruh.value='KI-21';f.ball.value='7.5';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return document.querySelectorAll('#xatolar li').length===1","nom":"Kasr ball (7.5) — xato, eski xatolar tozalangan"},
+   {"js":"var f=document.querySelector('#forma');f.ism.value='  Al  ';f.guruh.value='KI-21';f.ball.value='50';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return document.querySelectorAll('#xatolar li').length===1","nom":"Ism trim qilinadi: «  Al  » — 2 belgi, xato"},
+   {"js":"var f=document.querySelector('#forma');f.ism.value='Aziza Karimova';f.guruh.value='KI-21';f.ball.value='';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return document.querySelectorAll('#xatolar li').length===1","nom":"Bo‘sh ball — xato"},
+   {"js":"var f=document.querySelector('#forma');f.ism.value='Aziza Karimova';f.guruh.value='KI-21';f.ball.value='87';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return document.querySelectorAll('#xatolar li').length===0&&/Saqlandi/.test(document.querySelector('#flash').textContent)","nom":"To‘g‘ri ma’lumot → xatolar yo‘q, #flash da «Saqlandi»"}
+  ]</script></div>
+  <details class="qa"><summary>💡 B6 yechimi</summary>
+  <pre class="code">forma.addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  const xatolar = [];
+  const ism = forma.ism.value.trim();
+  const ball = forma.ball.value.trim();
+  if (ism.length &lt; 3) xatolar.push('Ism kamida 3 belgi bo‘lsin');
+  if (!forma.guruh.value) xatolar.push('Guruhni tanlang');
+  if (!/^\d+$/.test(ball) || Number(ball) &gt; 100) xatolar.push('Ball 0–100 oralig‘idagi butun son bo‘lsin');
+  document.querySelector('#xatolar').innerHTML = xatolar.map(x =&gt; '&lt;li&gt;' + x + '&lt;/li&gt;').join('');
+  document.querySelector('#flash').textContent = xatolar.length ? '' : 'Saqlandi ✅';
+});</pre></details>
+
+  <div class="w-web" data-title="B7. Sahifalash: LIMIT va OFFSET" data-desc="Bazada 23 ta talaba, sahifada 5 ta. chiz() funksiyasini tugating: OFFSET = (sahifa − 1) × 5, ro‘yxat shu oraliqdan olinsin. #oldingi va #keyingi tugmalari sahifani 1 dan kichik va 5 dan katta qilmasin. #sql — PHP yuboradigan so‘rov matni, #sahifa — «3 / 5» ko‘rinishida." data-height="250" data-rows="18">
+  <script type="text/plain" class="html">
+<code id="sql"></code>
+<ol id="royxat"></ol>
+<button id="oldingi">← Oldingi</button>
+<span id="sahifa"></span>
+<button id="keyingi">Keyingi →</button>
+  </script>
+  <script type="text/plain" class="css">
+#sql { display: block; background: #0f172a; color: #86efac; padding: 6px 10px; border-radius: 6px; font-size: 13px; }
+  </script>
+  <script type="text/plain" class="js">
+// PHP: SELECT COUNT(*) → 23 ta yozuv
+const hammasi = Array.from({ length: 23 }, (_, i) => 'Talaba #' + (i + 1));
+const BET = 5;                                   // LIMIT
+const jamiSahifa = Math.ceil(hammasi.length / BET);
+let sahifa = 1;
+
+function chiz() {
+  const offset = 0;                              // TODO
+  const qism = hammasi.slice(0, 5);              // TODO
+  document.querySelector('#sql').textContent =
+    `SELECT * FROM talabalar ORDER BY id LIMIT ${BET} OFFSET ${offset}`;
+  document.querySelector('#royxat').innerHTML = qism.map(t => `<li>${t}</li>`).join('');
+  document.querySelector('#sahifa').textContent = `${sahifa} / ${jamiSahifa}`;
+}
+// TODO: #oldingi va #keyingi tugmalari
+chiz();
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"var P=document.querySelector('#oldingi');for(var i=0;i<8;i++)P.click();return document.querySelectorAll('#royxat li').length===5&&/LIMIT 5 OFFSET 0$/.test(document.querySelector('#sql').textContent.trim())","nom":"1-sahifa: 5 ta yozuv, LIMIT 5 OFFSET 0 (1 dan pastga tushmaydi)"},
+   {"js":"var P=document.querySelector('#oldingi'),N=document.querySelector('#keyingi');for(var i=0;i<8;i++)P.click();N.click();N.click();return /OFFSET 10$/.test(document.querySelector('#sql').textContent.trim())&&document.querySelector('#royxat li').textContent.trim()==='Talaba #11'","nom":"3-sahifa: OFFSET 10, ro‘yxat «Talaba #11» dan boshlanadi"},
+   {"js":"var N=document.querySelector('#keyingi');for(var i=0;i<8;i++)N.click();return document.querySelectorAll('#royxat li').length===3&&document.querySelector('#sahifa').textContent.trim()==='5 / 5'","nom":"Oxirgi sahifa: 3 ta yozuv, «5 / 5» (oshib ketmaydi)"},
+   {"js":"var P=document.querySelector('#oldingi');P.click();return document.querySelector('#sahifa').textContent.trim()==='4 / 5'&&/OFFSET 15$/.test(document.querySelector('#sql').textContent.trim())","nom":"Orqaga: «4 / 5», OFFSET 15"}
+  ]</script></div>
+  <details class="qa"><summary>💡 B7 yechimi</summary>
+  <pre class="code">function chiz() {
+  const offset = (sahifa - 1) * BET;
+  const qism = hammasi.slice(offset, offset + BET);
+  <span class="tc">// … qolgani o‘zgarmaydi</span>
+}
+document.querySelector('#oldingi').addEventListener('click', () =&gt; { if (sahifa &gt; 1) { sahifa--; chiz(); } });
+document.querySelector('#keyingi').addEventListener('click', () =&gt; { if (sahifa &lt; jamiSahifa) { sahifa++; chiz(); } });</pre>
+  <p>PHP’da xuddi shunday: <code>$offset = ($sahifa - 1) * 5;</code> va <code>$stmt = $pdo-&gt;prepare('SELECT * FROM talabalar ORDER BY id LIMIT ? OFFSET ?');</code> — <code>ATTR_EMULATE_PREPARES =&gt; false</code> bo‘lgani uchun butun sonlar to‘g‘ri bog‘lanadi.</p></details>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>"… WHERE id = $id"</code> — satrga ulash</td><td>SQL injection, apostrofli ismlarda sintaksis xatosi</td><td><code>prepare('… WHERE id = ?')</code> + <code>execute([$id])</code></td></tr>
+    <tr><td>DSN’da <code>charset</code> yo‘q</td><td>«Toshpo‘latov» → «Toshpo?latov» yoki «ToshpoÃ¢â‚¬Ëœlatov»</td><td><code>…;charset=utf8mb4</code> va jadval ham utf8mb4</td></tr>
+    <tr><td><code>echo $t['ism']</code> ekranlashsiz</td><td>Saqlangan XSS: har bir ochgan odamda begona skript ishlaydi</td><td><code>&lt;?= e($t['ism']) ?&gt;</code></td></tr>
+    <tr><td><code>UPDATE … SET ball = 63</code> (WHERE yo‘q)</td><td>Jadvaldagi <b>hamma</b> yozuv o‘zgaradi</td><td>Har doim <code>WHERE id = ?</code>; avval SELECT bilan sinang</td></tr>
+    <tr><td>O‘chirish GET havola bilan</td><td>Robot yoki oldindan yuklash yozuvlarni o‘chirib yuboradi</td><td>POST forma + yashirin id + confirm</td></tr>
+    <tr><td><code>value=Sardor Aliyev</code> (qo‘shtirnoqsiz)</td><td>Maydonda faqat «Sardor» qoladi, «Aliyev» — noma’lum atribut</td><td><code>value="&lt;?= e($t['ism']) ?&gt;"</code></td></tr>
+    <tr><td>POST’dan keyin redirect qilmaslik</td><td>F5 bosilsa yozuv ikki marta qo‘shiladi</td><td>PRG: <code>header('Location: index.php'); exit;</code></td></tr>
+    <tr><td>Xato matnini foydalanuvchiga chiqarish</td><td>Baza nomi, foydalanuvchi, fayl yo‘llari oshkor bo‘ladi</td><td><code>error_log()</code> ga yozib, foydalanuvchiga umumiy xabar</td></tr>
+  </tbody></table></div>
+  <div class="w-web" data-title="Bug hunt 🐞: tahrirlash formasi" data-desc="Bu forma tahrir.php chiqargan HTML. id = 7, ism = «Sardor Aliyev», guruh = «MT-21». Formada 4 ta xato bor — PHP yangila.php da ma’lumotni to‘g‘ri olishi uchun tuzating." data-height="230" data-rows="14">
+  <script type="text/plain" class="html">
+<form action="yangila.php" method="get">
+  <input type="hidden" name="ID" value="7">
+  <label>Ism <input name="ism" value=Sardor Aliyev></label>
+  <label>Guruh
+    <select name="guruh">
+      <option value="KI-21" selected>KI-21</option>
+      <option value="MT-21">MT-21</option>
+    </select>
+  </label>
+  <label>Ball <input type="number" name="ball" value="81" min="0" max="100"></label>
+  <button type="submit">Saqlash</button>
+</form>
+  </script>
+  <script type="text/plain" class="css">
+form { display: grid; gap: 8px; max-width: 320px; }
+label { display: grid; gap: 4px; }
+  </script>
+  <script type="application/json" class="talablar">[
+   {"sel":"form[action=\"yangila.php\"][method=\"post\" i]","nom":"Ma’lumot o‘zgartiriladi → method=\"post\""},
+   {"sel":"form input[type=\"hidden\"][name=\"id\"][value=\"7\"]","nom":"Yashirin maydon nomi aynan «id» ($_POST['id'] katta-kichik harfga sezgir)"},
+   {"js":"var i=document.querySelector('form input[name=ism]');return !!i&&i.value==='Sardor Aliyev'","nom":"Ism maydonida to‘liq «Sardor Aliyev» (qo‘shtirnoq!)"},
+   {"js":"var s=document.querySelector('form select[name=guruh]');return !!s&&s.value==='MT-21'","nom":"Talabaning guruhi (MT-21) tanlangan"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<style>
+form { display: grid; gap: 8px; max-width: 320px; }
+label { display: grid; gap: 4px; }
+</style>
+<form action="yangila.php" method="post">
+  <input type="hidden" name="id" value="7">
+  <label>Ism <input name="ism" value="Sardor Aliyev"></label>
+  <label>Guruh
+    <select name="guruh">
+      <option value="KI-21">KI-21</option>
+      <option value="MT-21" selected>MT-21</option>
+    </select>
+  </label>
+  <label>Ball <input type="number" name="ball" value="81" min="0" max="100"></label>
+  <button type="submit">Saqlash</button>
+</form>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: «Guruh jurnali» — to‘liq mini-CRUD 🏆</h3>
+    <p>Brauzerning o‘zida to‘liq CRUD ilova yozing. <code>baza</code> massivi — MySQL jadvali o‘rnida, <code>keyingiId</code> — AUTO_INCREMENT hisoblagichi. Talablar: <span class="xp">+80 XP</span></p>
+    <ul class="clean">
+      <li><b>Read:</b> <code>chiz()</code> har bir yozuvni <code>&lt;tr data-id="ID"&gt;</code> qilib chiqaradi: ism, guruh, ball va ikki tugma — <code>.tahrir</code>, <code>.ochir</code>. Ism va guruh <b>ekranlangan</b>. <code>#soni</code> — yozuvlar soni, <code>#ortacha</code> — o‘rtacha ball (1 xona: 81.0).</li>
+      <li><b>Create:</b> forma yuborilganda <code>#tid</code> bo‘sh bo‘lsa — yangi yozuv (id = keyingiId++).</li>
+      <li><b>Update:</b> <code>.tahrir</code> formani yozuv qiymatlari bilan to‘ldiradi (<code>#tid</code> ga id); yuborilganda shu yozuv yangilanadi, yangi qator qo‘shilmaydi; keyin forma va <code>#tid</code> tozalanadi.</li>
+      <li><b>Delete:</b> <code>.ochir</code> — <code>confirm()</code> dan keyin yozuvni o‘chiradi. O‘chirilgan id qayta ishlatilmaydi.</li>
+      <li><b>Qidiruv:</b> <code>#qidiruv</code> ga yozilganda (input hodisasi) ism bo‘yicha, katta-kichik harfga qaramay filtrlaydi.</li>
+    </ul>
+    <div class="w-web" data-title="Mini-CRUD: Guruh jurnali" data-height="380" data-rows="22">
+    <script type="text/plain" class="html">
+<form id="forma">
+  <input type="hidden" name="id" id="tid">
+  <input name="ism" placeholder="Ism familiya" required>
+  <select name="guruh" required>
+    <option value="">guruh</option>
+    <option>KI-21</option><option>KI-22</option><option>MT-21</option>
+  </select>
+  <input name="ball" type="number" min="0" max="100" placeholder="ball" required>
+  <button type="submit">💾 Saqlash</button>
+</form>
+<input id="qidiruv" type="search" placeholder="🔍 Ism bo‘yicha qidirish">
+<p>Yozuvlar: <b id="soni">0</b> · O‘rtacha ball: <b id="ortacha">0.0</b></p>
+<table>
+  <thead><tr><th>Ism</th><th>Guruh</th><th>Ball</th><th></th></tr></thead>
+  <tbody id="jadval"></tbody>
+</table>
+    </script>
+    <script type="text/plain" class="css">
+body { font-family: system-ui, sans-serif; }
+form { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+input, select, button { padding: 6px 9px; border-radius: 8px; border: 1px solid #c7cbe0; }
+button { cursor: pointer; }
+#qidiruv { width: 100%; box-sizing: border-box; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { border-bottom: 1px solid #e3e6f3; padding: 6px; text-align: left; }
+    </script>
+    <script type="text/plain" class="js">
+const baza = [
+  { id: 1, ism: 'Aziza Karimova', guruh: 'KI-21', ball: 87 },
+  { id: 2, ism: 'Bobur Toshpo‘latov', guruh: 'KI-22', ball: 64 },
+  { id: 3, ism: 'Dilnoza Ergasheva', guruh: 'KI-21', ball: 92 }
+];
+let keyingiId = 4;                       // AUTO_INCREMENT
+const f = document.querySelector('#forma');
+const tbody = document.querySelector('#jadval');
+
+function chiz() {
+  // TODO: Read — qatorlar, #soni, #ortacha (qidiruvni ham hisobga oling)
+}
+
+// TODO: submit — Create yoki Update
+// TODO: .tahrir va .ochir tugmalari (maslahat: tbody’ga bitta click tinglovchi)
+// TODO: #qidiruv
+
+chiz();
+    </script>
+    <script type="application/json" class="talablar">[
+     {"js":"return document.querySelectorAll('#jadval tr').length===3&&document.querySelector('#soni').textContent.trim()==='3'","nom":"Read: 3 ta boshlang‘ich yozuv, #soni = 3"},
+     {"js":"return document.querySelector('#ortacha').textContent.trim()==='81.0'","nom":"#ortacha = 81.0 (1 xona aniqlikda)"},
+     {"js":"var f=document.querySelector('#forma');document.querySelector('#tid').value='';f.ism.value='Jasur Qodirov';f.guruh.value='MT-21';f.ball.value='70';f.dispatchEvent(new window.Event('submit',{cancelable:true}));var r=document.querySelectorAll('#jadval tr');return r.length===4&&r[3].cells[0].textContent.trim()==='Jasur Qodirov'&&document.querySelector('#soni').textContent.trim()==='4'","nom":"Create: yangi yozuv oxiriga qo‘shiladi, #soni = 4"},
+     {"js":"var f=document.querySelector('#forma');document.querySelector('#tid').value='';f.ism.value='<i>Xaker</i>';f.guruh.value='KI-22';f.ball.value='50';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return document.querySelectorAll('#jadval tr').length===5&&!document.querySelector('#jadval i')","nom":"Ism ekranlanadi: <i> teg ishlamaydi (XSS yo‘q)"},
+     {"js":"window.confirm=function(){return true};var r=document.querySelectorAll('#jadval tr');r[r.length-1].querySelector('.ochir').click();return document.querySelectorAll('#jadval tr').length===4&&!document.querySelector('#jadval tr[data-id=\"5\"]')","nom":"Delete: .ochir tugmasi (confirm’dan keyin) qatorni o‘chiradi"},
+     {"js":"var tr=document.querySelector('#jadval tr[data-id=\"2\"]');tr.querySelector('.tahrir').click();var f=document.querySelector('#forma');if(document.querySelector('#tid').value!=='2'||f.ism.value!=='Bobur Toshpo‘latov')return false;f.ball.value='99';f.dispatchEvent(new window.Event('submit',{cancelable:true}));var t2=document.querySelector('#jadval tr[data-id=\"2\"]');return document.querySelectorAll('#jadval tr').length===4&&!!t2&&t2.cells[2].textContent.trim()==='99'&&document.querySelector('#tid').value===''","nom":"Update: .tahrir formani to‘ldiradi, saqlash qatorni yangilaydi, #tid tozalanadi"},
+     {"js":"var f=document.querySelector('#forma');f.ism.value='Nodira Saidova';f.guruh.value='KI-21';f.ball.value='90';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return !!document.querySelector('#jadval tr[data-id=\"6\"]')","nom":"AUTO_INCREMENT: o‘chirilgan 5 qayta berilmaydi, yangi id = 6"},
+     {"js":"var q=document.querySelector('#qidiruv');q.value='AZIZA';q.dispatchEvent(new window.Event('input'));var n=[...document.querySelectorAll('#jadval tr')].filter(function(r){return window.getComputedStyle(r).display!=='none'}).length;q.value='';q.dispatchEvent(new window.Event('input'));return n===1&&document.querySelectorAll('#jadval tr').length===5","nom":"Qidiruv: «AZIZA» → 1 ta qator; tozalansa — hammasi (5 ta)"}
+    ]</script></div>
+    <details class="qa"><summary>💡 Boss yechimi (faqat o‘zingiz yozib bo‘lgach)</summary>
+    <pre class="code">function e(s) { return String(s).replace(/[&amp;&lt;&gt;"']/g, c =&gt; ({ '&amp;': '&amp;amp;', '&lt;': '&amp;lt;', '&gt;': '&amp;gt;', '"': '&amp;quot;', "'": '&amp;#039;' }[c])); }
+const qidiruv = document.querySelector('#qidiruv');
+const tid = document.querySelector('#tid');
+
+function chiz() {
+  const q = qidiruv.value.trim().toLowerCase();                 <span class="tc">// WHERE ism LIKE ?</span>
+  tbody.innerHTML = baza.filter(t =&gt; t.ism.toLowerCase().includes(q)).map(t =&gt;
+    `&lt;tr data-id="${t.id}"&gt;&lt;td&gt;${e(t.ism)}&lt;/td&gt;&lt;td&gt;${e(t.guruh)}&lt;/td&gt;&lt;td&gt;${t.ball}&lt;/td&gt;
+     &lt;td&gt;&lt;button type="button" class="tahrir"&gt;✏️&lt;/button&gt; &lt;button type="button" class="ochir"&gt;🗑&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;`).join('');
+  document.querySelector('#soni').textContent = baza.length;
+  const ort = baza.length ? baza.reduce((s, t) =&gt; s + t.ball, 0) / baza.length : 0;   <span class="tc">// AVG(ball)</span>
+  document.querySelector('#ortacha').textContent = ort.toFixed(1);
+}
+f.addEventListener('submit', ev =&gt; {
+  ev.preventDefault();
+  const yozuv = { ism: f.ism.value.trim(), guruh: f.guruh.value, ball: Number(f.ball.value) };
+  const id = Number(tid.value);
+  if (id) Object.assign(baza.find(t =&gt; t.id === id), yozuv);    <span class="tc">// UPDATE … WHERE id = ?</span>
+  else baza.push({ id: keyingiId++, ...yozuv });                <span class="tc">// INSERT</span>
+  f.reset(); tid.value = '';
+  chiz();
+});
+tbody.addEventListener('click', ev =&gt; {
+  const tr = ev.target.closest('tr'); if (!tr) return;
+  const id = Number(tr.dataset.id);
+  if (ev.target.classList.contains('ochir') &amp;&amp; confirm('O‘chirilsinmi?')) {
+    baza.splice(baza.findIndex(t =&gt; t.id === id), 1);           <span class="tc">// DELETE</span>
+    chiz();
+  }
+  if (ev.target.classList.contains('tahrir')) {
+    const t = baza.find(t =&gt; t.id === id);                       <span class="tc">// SELECT … WHERE id = ?</span>
+    tid.value = t.id; f.ism.value = t.ism; f.guruh.value = t.guruh; f.ball.value = t.ball;
+  }
+});
+qidiruv.addEventListener('input', chiz);
+chiz();</pre></details>
+    <p><b>Ikkinchi bosqich (XAMPP):</b> xuddi shu ilovani namunaviy topshiriqlardagi 6 ta PHP fayl bilan haqiqiy bazada ishga tushiring. <code>baza</code> massivi o‘rnida — <code>talabalar</code> jadvali, <code>chiz()</code> o‘rnida — <code>index.php</code> dagi <code>foreach</code>, qidiruv — <code>WHERE ism LIKE ?</code>, o‘rtacha — <code>SELECT COUNT(*), AVG(ball)</code>.</p>
+  </div>
+</section>
+
+<section class="sec" data-toc="Hisobot" data-sub="Topshirish">
+  <h2>Laboratoriya hisoboti</h2>
+  <p>Hisobot PDF ko‘rinishida (yoki Discord’dagi dars postiga skrinshotlar bilan) topshiriladi. Baholash (100 ball):</p>
+  <ul class="checklist">
+    <li data-pts="10">Titul, ish maqsadi, <code>talabalar</code> jadvalining tuzilishi (phpMyAdmin skrinshoti yoki CREATE TABLE)</li>
+    <li data-pts="15">A qism: 5 ta SQL topshiriq kodi va 🧪 natijalari</li>
+    <li data-pts="20">B qism: 7 ta veb topshiriq va bug hunt — kod va «Barcha talablar bajarildi» skrinshotlari</li>
+    <li data-pts="15">PDO simulyatori tajribasi: 3 ta holat × 2 rejim — SQL matni va natija jadvali, xulosa</li>
+    <li data-pts="25">XAMPP’da ishlayotgan ilova: db.php, index.php, saqlash.php, tahrir.php, yangila.php, ochir.php kodi va 4 ta CRUD amalining skrinshotlari</li>
+    <li data-pts="15">Boss level va 3 ta nazorat savoliga yozma javob</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Qaysi kod SQL injection’dan to‘g‘ri himoyalangan?","o":["<code>$s = $pdo-&gt;prepare('DELETE FROM t WHERE id = ?'); $s-&gt;execute([$id]);</code>","<code>$pdo-&gt;query(\"DELETE FROM t WHERE id = $id\");</code>","<code>$pdo-&gt;query('DELETE FROM t WHERE id = ' . htmlspecialchars($id));</code>","<code>$pdo-&gt;exec(\"DELETE FROM t WHERE id = '$id'\");</code>"],"a":0,"e":"Faqat tayyorlangan so‘rovda qiymat SQL kodidan alohida yuboriladi. htmlspecialchars — HTML uchun, SQL uchun emas."},
+   {"q":"DSN’dagi <code>charset=utf8mb4</code> nima uchun kerak?","o":["Ulanish orqali o‘zbekcha belgilar va emoji buzilmasdan o‘tishi uchun","Ulanishni tezlashtirish uchun","Parolni shifrlash uchun","SQL injection’dan himoya uchun"],"a":0,"e":"Ulanish kodlashi jadval kodlashiga mos bo‘lmasa, ‘ ’ kabi belgilar «?» yoki «Ã¢â‚¬» ga aylanadi."},
+   {"q":"Forma <code>saqlash.php</code> ga POST qildi, yozuv qo‘shildi. Keyin nima qilish to‘g‘ri?","o":["<code>header('Location: index.php'); exit;</code> — PRG","Shu sahifada «Saqlandi» deb chiqarish","Formani qayta ko‘rsatish","<code>sleep(1)</code> va sahifani yangilash"],"a":0,"e":"Redirect’dan keyin F5 GET so‘rovni takrorlaydi, POST’ni emas — yozuv ikki marta qo‘shilmaydi."},
+   {"q":"<code>UPDATE … WHERE id = ?</code> dan keyin <code>rowCount()</code> = 0. Bu nimani anglatadi?","o":["id topilmadi YOKI yangi qiymatlar avvalgisi bilan bir xil","Albatta id topilmadi","SQL xatosi bo‘ldi","Jadval bo‘sh"],"a":0,"e":"MySQL standart holatda faqat haqiqatan o‘zgargan qatorlarni sanaydi."},
+   {"q":"Ro‘yxatni ism bo‘yicha saralash ustunini foydalanuvchi tanlaydi (<code>?saralash=ism</code>). Qanday xavfsiz qilinadi?","o":["Ustun nomini oq ro‘yxat (whitelist) bilan tekshirib, SQL’ga qo‘yish","<code>ORDER BY ?</code> va execute([$saralash])","htmlspecialchars bilan ekranlash","addslashes() bilan"],"a":0,"e":"O‘rinbosar faqat <b>qiymat</b> o‘rnida ishlaydi; ustun nomi — SQL tuzilmasi, uni ro‘yxatdan tanlash kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>CRUD nima va har bir amalga qaysi SQL operatori va HTTP usuli mos keladi?</summary><p>Create — INSERT (POST), Read — SELECT (GET), Update — UPDATE (POST, REST’da PUT/PATCH), Delete — DELETE (POST, REST’da DELETE). Ma’lumotni o‘zgartiruvchi amallar GET bilan bajarilmaydi.</p></details>
+    <details class="qa"><summary>DSN nima va uning tarkibiy qismlari qanday?</summary><p>Ulanish satri: drayver (<code>mysql:</code>), server (<code>host=localhost</code>, ixtiyoriy <code>port=3306</code>), baza nomi (<code>dbname=jurnal</code>) va kodlash (<code>charset=utf8mb4</code>). Foydalanuvchi va parol PDO konstruktoriga alohida beriladi.</p></details>
+    <details class="qa"><summary>PDO’ning ERRMODE_EXCEPTION, FETCH_ASSOC va EMULATE_PREPARES sozlamalari nima beradi?</summary><p>Xatolar istisno sifatida tashlanadi (jim o‘tib ketmaydi); natija qatorlari ustun nomli massiv bo‘ladi; so‘rov haqiqatan server tomonida tayyorlanadi va qiymatlar turlari to‘g‘ri bog‘lanadi.</p></details>
+    <details class="qa"><summary>Tayyorlangan so‘rov SQL injection’ni qanday to‘xtatadi?</summary><p>SQL shabloni avval serverga yuborilib tahlil qilinadi va bajarish rejasi tuziladi. Qiymatlar keyin alohida ma’lumot sifatida keladi — ular so‘rov tuzilmasini o‘zgartira olmaydi: <code>0 OR 1=1</code> shunchaki matn (yoki son) bo‘lib qoladi.</p></details>
+    <details class="qa"><summary>query(), prepare()/execute() va exec() farqi nimada?</summary><p><code>query()</code> — parametrsiz SELECT uchun (natija qaytaradi); <code>exec()</code> — parametrsiz o‘zgartirish so‘rovi, ta’sir qilgan qatorlar sonini qaytaradi; <code>prepare()</code>/<code>execute()</code> — foydalanuvchi qiymatlari bor har qanday so‘rov uchun.</p></details>
+    <details class="qa"><summary>fetch() va fetchAll() qachon ishlatiladi?</summary><p><code>fetch()</code> — bitta qator (masalan, tahrir.php da id bo‘yicha), topilmasa false. <code>fetchAll()</code> — barcha qatorlar massivi (ro‘yxat sahifasi), bo‘lsa ham bo‘sh massiv.</p></details>
+    <details class="qa"><summary>XSS nima va CRUD ilovada qayerda paydo bo‘ladi?</summary><p>Foydalanuvchi kiritgan HTML/JS kodining boshqa foydalanuvchi brauzerida bajarilishi. Bazaga saqlangan ism yoki izoh ekranlashsiz chiqarilsa (<code>echo $t['ism']</code>), u har bir ko‘ruvchida ishlaydi. Himoya — <code>htmlspecialchars(…, ENT_QUOTES, 'UTF-8')</code>.</p></details>
+    <details class="qa"><summary>PRG (Post/Redirect/Get) nima uchun kerak?</summary><p>POST’ni qayta ishlagach GET sahifaga yo‘naltirilsa, F5 yoki «Orqaga» tugmasi formani qayta yubormaydi — dublikat yozuvlar va ikki marta to‘lov kabi xatolarning oldi olinadi.</p></details>
+    <details class="qa"><summary>Xuddi shu INSERT mysqli bilan qanday yoziladi?</summary><p><code>$s = $mysqli-&gt;prepare('INSERT INTO talabalar (ism, guruh, ball) VALUES (?, ?, ?)'); $s-&gt;bind_param('ssi', $ism, $guruh, $ball); $s-&gt;execute();</code> — <code>'ssi'</code>: string, string, integer turlari. Yangi id: <code>$mysqli-&gt;insert_id</code>.</p></details>
+    <details class="qa"><summary>Nega ORDER BY ustunini o‘rinbosar bilan berib bo‘lmaydi va bu qanday hal qilinadi?</summary><p>O‘rinbosarlar faqat qiymat o‘rnini egallaydi; ustun va jadval nomlari so‘rov tuzilmasining qismi. Yechim — ruxsat etilgan nomlar ro‘yxati (whitelist) va <code>in_array(…, true)</code> tekshiruvi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«PHP va MySQL yordamida oddiy blog tizimi uchun ma’lumotlar bazasi sxemasini ishlab chiqish.»</b> (6 soat). Variantingiz bo‘yicha: 1) kamida 3 ta bog‘langan jadvaldan iborat sxemani (ER-diagramma + CREATE TABLE, utf8mb4, kalitlar) tuzing; 2) har bir jadval uchun 5–10 ta sinov yozuvi kiriting; 3) asosiy jadval uchun PDO’da to‘liq CRUD (prepare/execute, htmlspecialchars, PRG) yozing.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Blog: mualliflar, maqolalar, izohlar — maqola sahifasida izohlar soni va oxirgi 5 ta izoh.",
+   "Blog + teglar: maqolalar, teglar va «ko‘p-ko‘p» bog‘lovchi jadval (maqola_teg); teg bo‘yicha filtr.",
+   "Universitet yangiliklari: bo‘limlar (kafedra), yangiliklar, rasmlar; bo‘lim bo‘yicha sahifalash (LIMIT/OFFSET).",
+   "Retseptlar blogi: retseptlar, ingredientlar, retsept_ingredient (miqdori bilan); ingredient bo‘yicha qidiruv.",
+   "Sayohat blogi: shaharlar (Samarqand, Buxoro, Xiva…), postlar, baholar (1–5 yulduz); shahar reytingi AVG bilan.",
+   "Kitob sharhlari: kitoblar, mualliflar, sharhlar; eng ko‘p sharh olgan 5 ta kitob.",
+   "Texno-blog: kategoriyalar (daraxt — parent_id), maqolalar, ko‘rishlar soni; ko‘rishlar bo‘yicha saralash (whitelist).",
+   "Talabalar klubi blogi: klublar, a’zolar, e’lonlar; e’lon faqat klub a’zosi tomonidan qo‘shilishi (tashqi kalit).",
+   "Futbol yangiliklari: jamoalar (Paxtakor, Nasaf, Navbahor…), o‘yinlar, sharhlar; jamoa sahifasi.",
+   "Podkast blogi: epizodlar, mehmonlar, epizod_mehmon; davomiylik bo‘yicha filtr va qidiruv.",
+   "Kafe menyusi blogi: taomlar, kategoriyalar, sharhlar; narx oralig‘i bo‘yicha filtr (BETWEEN, parametrlar bilan).",
+   "Shaxsiy kundalik: foydalanuvchilar (parol — password_hash), yozuvlar, kayfiyat belgilari; faqat o‘z yozuvlarini ko‘rish."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Sxema: kamida 3 jadval, to‘g‘ri turlar, PRIMARY/FOREIGN KEY, utf8mb4; ER-diagramma</td><td>2</td></tr>
+    <tr><td>To‘liq CRUD faqat prepare/execute bilan, chiqish htmlspecialchars bilan</td><td>1</td></tr>
+    <tr><td>Server tomonida tekshiruv, PRG, POST orqali o‘chirish</td><td>1</td></tr>
+    <tr><td>Sinov ma’lumotlari, skrinshotlar va kod izohlari</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>CRUD</b>INSERT, SELECT, UPDATE, DELETE — har bir veb-ilovaning to‘rt asosiy amali.</div>
+    <div><b>Bitta ulanish fayli</b>db.php: DSN + utf8mb4 + ERRMODE_EXCEPTION + FETCH_ASSOC.</div>
+    <div><b>Kirish — parametr</b>Foydalanuvchi qiymati SQL’ga faqat prepare/execute orqali tushadi.</div>
+    <div><b>Chiqish — ekran</b>Bazadan olingan har bir matn htmlspecialchars bilan chiqariladi.</div>
+    <div><b>HTML — shartnoma</b>action, method va name atributlari PHP kodiga aynan mos bo‘lishi kerak.</div>
+    <div><b>O‘zgartirish — POST</b>O‘chirish va yangilash GET havola bilan qilinmaydi; keyin — PRG.</div>
+    <div><b>Natijani o‘qing</b>lastInsertId(), rowCount(), fetch() = false — har birining ma’nosini biling.</div>
+  </div>
+</section>

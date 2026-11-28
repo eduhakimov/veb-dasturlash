@@ -1,0 +1,565 @@
+<!--meta
+{
+  "lead": "Instagram, Uzum yoki Telegram Web’ni yaratgan jamoalar har bir tugma, menyu va ma’lumotlar bazasi so‘rovini noldan yozmagan. Ular <b>freymvorklar</b> — tayyor «karkas» ustida quradi va kodni <b>MVC</b> kabi andozalar bo‘yicha tartiblaydi. Bu darsda zamonaviy freymvorklar xaritasini, MVC arxitekturasini jonli ilovada va dasturchining ish joyi — ishlab chiqish muhitlarini o‘rganasiz.",
+  "goals": [
+    "freymvork va kutubxona farqini «boshqaruvni kim ushlaydi» tamoyili bilan tushuntira olasiz",
+    "front-end, back-end va CSS freymvorklarini (React, Vue, Angular, Laravel, Django, Bootstrap…) turkumlarga ajrata olasiz",
+    "MVC arxitekturasidagi Model, View va Controller vazifalarini va so‘rov oqimini sxemada ko‘rsata olasiz",
+    "berilgan kodda qaysi qism model, ko‘rinish yoki kontroller ekanini aniqlay olasiz",
+    "VS Code, DevTools, Node.js/npm, Git va mahalliy server to‘plamlaridan iborat ish muhitini tanlay olasiz",
+    "Emmet qisqartmalari bilan HTML kodni tez yoza olasiz"
+  ],
+  "z": "Karkas, tartib va qurollar",
+  "pyto": "Freymvorklar tez-tez o‘zgaradi: bugun «eng zo‘r» bo‘lgani besh yildan keyin eskirishi mumkin. Shuning uchun nomlarni yodlashdan ko‘ra, ular hal qiladigan <b>muammolarni</b> va MVC kabi umumiy g‘oyalarni tushunishga e’tibor bering — ular o‘zgarmaydi."
+}
+-->
+<div class="hook"><b class="q">Nega 10 kishilik jamoa 10 000 qatorli kodda adashmaydi?</b><p>Tasavvur qiling: onlayn do‘konning butun kodi bitta faylda — ma’lumotlar bazasi so‘rovlari, HTML, tugmalar mantig‘i aralash-quralash. Bitta narxni o‘zgartirish uchun 3 kun qidirasiz, bitta tuzatish esa boshqa joyni buzadi. Professional jamoalar buni ikki narsa bilan hal qiladi: <b>tayyor karkas</b> (freymvork) va <b>qat’iy tartib</b> (MVC kabi arxitektura). Bugun ikkalasini ham «qo‘lda ushlab» ko‘ramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval o‘zingiz ta’riflab ko‘ring, keyin kartani bosing.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Freymvork (framework)","d":"Ilova uchun tayyor «karkas»: tuzilma, qoidalar va tayyor modullar. Siz uning ichiga o‘z kodingizni joylaysiz, uni qachon chaqirishni freymvork hal qiladi."},
+   {"t":"Kutubxona (library)","d":"Kerak bo‘lganda <b>siz chaqiradigan</b> tayyor funksiyalar to‘plami. Boshqaruv sizda qoladi. Misol: Chart.js, Lodash."},
+   {"t":"MVC","d":"Model–View–Controller: ilovani ma’lumot (Model), ko‘rinish (View) va boshqaruv (Controller) qismlariga ajratuvchi arxitektura andozasi."},
+   {"t":"Model","d":"Ma’lumotlar va ular bilan ishlash qoidalari: bazadan o‘qish, saqlash, tekshirish. «Nima bor?» savoliga javob beradi."},
+   {"t":"View (ko‘rinish)","d":"Foydalanuvchiga ko‘rsatiladigan qism: HTML shablon, sahifa, komponent. «Qanday ko‘rinadi?»"},
+   {"t":"Controller (boshqaruvchi)","d":"Foydalanuvchi harakatini qabul qilib, Model’ga buyruq beradi va kerakli View’ni tanlaydi. «Nima qilish kerak?»"},
+   {"t":"Marshrutizator (router)","d":"URL’ni kerakli kontroller funksiyasiga bog‘lovchi mexanizm: <code>/kitoblar/5</code> → <code>KitobController@show</code>."},
+   {"t":"Shablon dvigateli (template engine)","d":"HTML ichiga ma’lumot qo‘yish vositasi: Blade (Laravel), Twig, Jinja (Django), JSX (React)."},
+   {"t":"IDE","d":"Integrated Development Environment — muharrir, terminal, sozlovchi (debugger), Git va kengaytmalarni bitta oynada birlashtirgan dastur."},
+   {"t":"Paket menejeri","d":"Tayyor kutubxonalarni bitta buyruq bilan o‘rnatuvchi va versiyalarini boshqaruvchi vosita: npm (JavaScript), Composer (PHP), pip (Python)."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Freymvorklar" data-sub="3.1-mavzu">
+  <h2>Freymvorklar haqida umumiy tavsif</h2>
+  <p class="lead-p">Uy qurayotganingizni tasavvur qiling. G‘isht, sement va eshiklarni o‘zingiz tanlab, hammasini noldan terishingiz mumkin. Yoki tayyor temir-beton <b>karkas</b> ustiga devor va bezakni o‘zingizga moslab qurasiz. Freymvork — dasturning ana shunday karkasi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Veb-freymvork</strong> — veb-ilovalarni ishlab chiqishni tezlashtiruvchi va standartlashtiruvchi dasturiy platforma: u loyiha tuzilmasini, marshrutlash, ma’lumotlar bazasi bilan ishlash, shablonlar, xavfsizlik kabi tez-tez uchraydigan vazifalar uchun tayyor yechimlarni beradi.</p></div>
+
+  <h3>Freymvork va kutubxona: kim kimni chaqiradi?</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">📚 Kutubxona</h4><p>Siz — bosh oshpaz. Kerak bo‘lganda kutubxonadan «pichoq» yoki «qozon» olasiz. <b>Siz uni chaqirasiz.</b></p><pre class="code">const sana = dayjs().format(<span class="ts">"DD.MM.YYYY"</span>);  <span class="tc">// men chaqirdim</span></pre></div>
+    <div class="card"><h4 style="margin-top:0">🏗️ Freymvork</h4><p>Siz — restoran zanjiridagi oshpaz. Ish tartibi, menyu formati, qachon nima qilish — tayyor qoidalar. <b>Freymvork sizni chaqiradi</b> («Gollivud tamoyili»: <i>bizga qo‘ng‘iroq qilmang, o‘zimiz qilamiz</i>).</p><pre class="code"><span class="tk">function</span> <span class="tb">Tugma</span>() {          <span class="tc">// React buni o‘zi chaqiradi</span>
+  <span class="tk">return</span> &lt;button&gt;Yoqdi&lt;/button&gt;;
+}</pre></div>
+  </div>
+
+  <h3>Freymvorklar xaritasi</h3>
+  <div class="table-wrap"><div class="cap">3.1-jadval. Mashhur veb-freymvorklar turkumlari</div>
+  <table><thead><tr><th>Turkum</th><th>Freymvork</th><th>Til</th><th>Kim yaratgan / yili</th><th>Qisqacha</th></tr></thead><tbody>
+    <tr><td rowspan="4"><b>Front-end</b> (brauzerda)</td><td>React</td><td>JavaScript (JSX)</td><td>Meta (Facebook), 2013</td><td>Komponentlar kutubxonasi; o‘zi «kutubxona» deydi, lekin atrofida butun ekotizim</td></tr>
+    <tr><td>Vue.js</td><td>JavaScript</td><td>Evan You, 2014</td><td>O‘rganish oson, bosqichma-bosqich joriy qilish mumkin</td></tr>
+    <tr><td>Angular</td><td>TypeScript</td><td>Google, 2016 (AngularJS — 2010)</td><td>«Hammasi ichida» — yirik korporativ ilovalar uchun</td></tr>
+    <tr><td>Svelte</td><td>JavaScript</td><td>Rich Harris, 2016</td><td>Kodni kompilyatsiya qiladi, natija juda yengil</td></tr>
+    <tr><td rowspan="5"><b>Back-end</b> (serverda)</td><td>Laravel</td><td>PHP</td><td>Taylor Otwell, 2011</td><td>MVC, Eloquent ORM, Blade shablonlari; PHP olamida eng ommabop</td></tr>
+    <tr><td>Django</td><td>Python</td><td>2005</td><td>«Batareyalar ichida»: admin panel, ORM, xavfsizlik tayyor</td></tr>
+    <tr><td>Express</td><td>JavaScript (Node.js)</td><td>2010</td><td>Minimalistik, API’lar uchun tez</td></tr>
+    <tr><td>Ruby on Rails</td><td>Ruby</td><td>2004</td><td>MVC’ni vebda ommalashtirgan; «konfiguratsiyadan ko‘ra kelishuv»</td></tr>
+    <tr><td>Spring Boot / ASP.NET Core</td><td>Java / C#</td><td>—</td><td>Bank va korporativ tizimlar</td></tr>
+    <tr><td rowspan="2"><b>CSS</b></td><td>Bootstrap</td><td>CSS + JS</td><td>Twitter, 2011</td><td>Tayyor tugma, menyu, setka (grid) komponentlari</td></tr>
+    <tr><td>Tailwind CSS</td><td>CSS</td><td>2017</td><td>«Utility» klasslar: <code>p-4 text-center bg-blue-600</code></td></tr>
+    <tr><td><b>Full-stack</b></td><td>Next.js, Nuxt</td><td>JavaScript</td><td>—</td><td>React/Vue + server tomonda sahifa yaratish (SEO uchun qulay)</td></tr>
+  </tbody></table></div>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Afzalliklari</h4><ul style="margin:0"><li>Tezlik: login, marshrutlash, baza — tayyor</li><li>Xavfsizlik: CSRF, XSS, SQL injection’dan himoya ichida</li><li>Yagona tuzilma: yangi dasturchi loyihaga tez kiradi</li><li>Katta hamjamiyat, hujjatlar, tayyor paketlar</li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">✕ Kamchiliklari</h4><ul style="margin:0"><li>O‘rganish uchun vaqt kerak</li><li>Kichik sayt uchun «ortiqcha og‘ir» bo‘lishi mumkin</li><li>Freymvork qoidalariga bog‘lanib qolasiz</li><li>Versiyalar tez yangilanadi — loyihani ham yangilash kerak</li></ul></div>
+  </div>
+
+  <h3>Bir vazifa — ikki yondashuv</h3>
+  <p>«Yoqdi» tugmasi: bosilganda hisoblagich oshadi. Toza JavaScript’da biz DOM’ni <b>qo‘lda</b> o‘zgartiramiz (imperativ uslub). React kabi freymvorkda esa faqat <b>holatni</b> (state) o‘zgartiramiz — sahifani freymvork o‘zi yangilaydi (deklarativ uslub).</p>
+  <div class="grid c2">
+    <pre class="code"><span class="code-cap">toza JavaScript (imperativ)</span><span class="tk">let</span> soni = <span class="tn">0</span>;
+<span class="tk">const</span> btn = document.querySelector(<span class="ts">"#like"</span>);
+btn.addEventListener(<span class="ts">"click"</span>, () =&gt; {
+  soni++;
+  btn.textContent = <span class="ts">`❤️ ${soni}`</span>;  <span class="tc">// DOM’ni o‘zim yangilayman</span>
+});</pre>
+    <pre class="code"><span class="code-cap">React (deklarativ)</span><span class="tk">function</span> <span class="tb">Like</span>() {
+  <span class="tk">const</span> [soni, setSoni] = useState(<span class="tn">0</span>);
+  <span class="tk">return</span> (
+    &lt;button onClick={() =&gt; setSoni(soni + <span class="tn">1</span>)}&gt;
+      ❤️ {soni}            <span class="tc">// qanday ko‘rinishini aytaman xolos</span>
+    &lt;/button&gt;
+  );
+}</pre>
+  </div>
+
+  <h3>Simulyator: loyihangiz uchun «stek» tanlang</h3>
+  <p>Freymvork tanlash — muhandislik qarori: loyiha talablari, jamoa bilimi va byudjetga bog‘liq. Loyihangiz shartlarini belgilang — maslahatchi mos keladigan variantlarni asoslab beradi. (Bu o‘quv vositasi: real hayotda qaror chuqurroq tahlil bilan qabul qilinadi.)</p>
+  <div class="card" id="m03-pick">
+    <style>
+      #m03-pick .m03p-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:700px){#m03-pick .m03p-g{grid-template-columns:1fr}}
+      #m03-pick label{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:10px;cursor:pointer}
+      #m03-pick label:hover{background:var(--surface-2)}
+      #m03-pick .m03p-r>div{margin-bottom:8px;padding:8px 12px;border-radius:12px;border:1px solid var(--line)}
+      #m03-pick .m03p-r>div.top{border:2px solid var(--accent);background:rgba(var(--accent-rgb),.08)}
+      #m03-pick .m03p-bar{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+    </style>
+    <h4 style="margin-top:0">🧭 Stek maslahatchisi</h4>
+    <div class="m03p-g"><div class="m03p-q"></div><div class="m03p-r"></div></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m03-pick'); if(!w) return;
+    var S=[
+      {n:'Statik sayt: HTML + CSS + JS',why:'Server dasturi va baza kerak emas; GitHub Pages’da bepul, tez va xavfsiz.'},
+      {n:'WordPress (CMS)',why:'Kod yozmasdan admin paneldan sahifa va yangilik qo‘shiladi; minglab tayyor mavzu va plaginlar.'},
+      {n:'Laravel (PHP) + MySQL',why:'MVC, tayyor autentifikatsiya, ORM va admin panel paketlari; PHP xostinglari arzon.'},
+      {n:'React / Next.js + Node.js API',why:'Murakkab interaktiv interfeys, komponentlar, mobil ilova bilan umumiy API; Next.js SEO uchun serverda sahifa yasaydi.'},
+      {n:'Vue + Laravel API',why:'Interaktiv front-end va PHP back-end; Vue o‘rganish uchun oson.'},
+      {n:'Django (Python)',why:'Admin panel tayyor; ma’lumot tahlili va mashinali o‘qitish kutubxonalari bilan bir tilda ishlash.'}
+    ];
+    var Q=[
+      ['3–5 sahifalik vizitka yoki portfolio',[5,1,0,0,0,0]],
+      ['Yangiliklar va blog, dasturchi deyarli yo‘q',[0,5,1,0,0,0]],
+      ['Jamoa PHP’ni yaxshi biladi',[0,2,4,0,3,0]],
+      ['Ma’lumotlar bazasi va admin panel kerak',[0,2,3,1,2,3]],
+      ['Juda interaktiv interfeys (dashboard, chat)',[0,0,0,5,3,0]],
+      ['Mobil ilova bilan umumiy API',[0,0,2,4,3,2]],
+      ['Qidiruv tizimlarida (SEO) yuqorida chiqish muhim',[3,3,2,2,0,1]],
+      ['Ma’lumot tahlili yoki mashinali o‘qitish',[0,0,0,1,0,5]],
+      ['Byudjet deyarli nol, xosting bepul bo‘lsin',[5,0,0,1,0,0]]
+    ];
+    var qd=w.querySelector('.m03p-q'), rd=w.querySelector('.m03p-r');
+    Q.forEach(function(q,i){ var l=document.createElement('label'); l.innerHTML='<input type="checkbox" data-i="'+i+'"> <span>'+q[0]+'</span>'; qd.appendChild(l); });
+    function upd(){
+      var sc=[0,0,0,0,0,0], any=false;
+      [].forEach.call(qd.querySelectorAll('input:checked'),function(c){ any=true; Q[+c.getAttribute('data-i')][1].forEach(function(v,j){sc[j]+=v;}); });
+      if(!any){ rd.innerHTML='<p style="color:var(--muted)">Chapdagi shartlardan kamida bittasini belgilang.</p>'; return; }
+      var mx=Math.max.apply(null,sc)||1, ord=sc.map(function(v,j){return [v,j];}).sort(function(a,b){return b[0]-a[0];}).slice(0,3);
+      rd.innerHTML=ord.map(function(o,k){ var s=S[o[1]]; return '<div class="'+(k===0?'top':'')+'"><b>'+(k===0?'🥇 ':k===1?'🥈 ':'🥉 ')+s.n+'</b> <small>('+o[0]+' ball)</small><div class="m03p-bar" style="width:'+Math.round(o[0]/mx*100)+'%"></div><small>'+s.why+'</small></div>'; }).join('');
+    }
+    qd.addEventListener('change',upd); upd();
+  })();
+  </script>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 3.1-mavzu"><script type="application/json">
+  [{"s":"Kutubxonani siz chaqirasiz, freymvork esa sizning kodingizni chaqiradi.","a":true,"e":"Bu «boshqaruvning inversiyasi» (Inversion of Control) deb ataladi."},
+   {"s":"Laravel — Python tilidagi freymvork.","a":false,"e":"Laravel — PHP freymvorki. Python’da Django va Flask mashhur."},
+   {"s":"Bootstrap — CSS freymvorki: tayyor setka va komponentlar beradi.","a":true,"e":"Masalan, <code>class=\"btn btn-primary\"</code> yozsangiz, tayyor ko‘k tugma hosil bo‘ladi."},
+   {"s":"Har qanday sayt, hatto bir sahifali vizitka ham, albatta freymvork bilan yozilishi kerak.","a":false,"e":"Kichik statik sayt uchun toza HTML/CSS ko‘pincha eng yaxshi tanlov."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="MVC arxitekturasi" data-sub="3.2-mavzu">
+  <h2>MVC arxitekturasi</h2>
+  <p class="lead-p">Restoranga qaytamiz: <b>ombor</b> (mahsulotlar va retseptlar) — Model, <b>zal va dasturxon</b> (mehmon ko‘radigan narsa) — View, <b>ofitsiant va bosh oshpaz</b> (buyurtmani qabul qilib, kim nima qilishini hal qiladi) — Controller. Har biri o‘z ishini qiladi va boshqasining ishiga aralashmaydi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>MVC (Model–View–Controller)</strong> — ilova kodini uch mas’uliyatga ajratuvchi arxitektura andozasi: <b>Model</b> ma’lumot va biznes-qoidalarni, <b>View</b> foydalanuvchi interfeysini, <b>Controller</b> esa kiruvchi so‘rov va harakatlarni boshqaradi. G‘oya 1970-yillar oxirida Smalltalk tilida ishlab chiqilgan; vebda Ruby on Rails, Laravel, Django (MVT nomi bilan) va ASP.NET MVC orqali ommalashgan.</p></div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 270" role="img" aria-label="MVC sxemasi">
+      <style>
+        .m03s-b{fill:var(--surface,#fff);stroke-width:2.5}
+        .m03s-t{font:800 16px var(--f-body,sans-serif);fill:var(--text,#111)}
+        .m03s-s{font:12px var(--f-body,sans-serif);fill:var(--muted,#667)}
+        .m03s-a{fill:none;stroke:#64748B;stroke-width:2;marker-end:url(#m03ar)}
+        .m03s-l{font:600 12px var(--f-mono,monospace);fill:var(--text-2,#445)}
+      </style>
+      <defs><marker id="m03ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748B"/></marker></defs>
+      <rect class="m03s-b" x="20" y="105" width="120" height="60" rx="14" style="stroke:#94A3B8"/><text class="m03s-t" x="80" y="132" text-anchor="middle">👤</text><text class="m03s-s" x="80" y="152" text-anchor="middle">foydalanuvchi</text>
+      <rect class="m03s-b" x="250" y="20" width="180" height="70" rx="14" style="stroke:#DB2777"/><text class="m03s-t" x="340" y="50" text-anchor="middle">Controller</text><text class="m03s-s" x="340" y="72" text-anchor="middle">so‘rovni qabul qiladi, boshqaradi</text>
+      <rect class="m03s-b" x="480" y="150" width="180" height="70" rx="14" style="stroke:#059669"/><text class="m03s-t" x="570" y="180" text-anchor="middle">Model</text><text class="m03s-s" x="570" y="202" text-anchor="middle">ma’lumot + qoidalar ↔ baza</text>
+      <rect class="m03s-b" x="250" y="185" width="180" height="70" rx="14" style="stroke:#2563EB"/><text class="m03s-t" x="340" y="215" text-anchor="middle">View</text><text class="m03s-s" x="340" y="237" text-anchor="middle">HTML shablon, ko‘rinish</text>
+      <path class="m03s-a" d="M120,105 C150,60 200,55 248,55"/><text class="m03s-l" x="150" y="62">1. so‘rov</text>
+      <path class="m03s-a" d="M430,60 C520,60 570,90 570,148"/><text class="m03s-l" x="520" y="84">2. ma’lumot so‘ra</text>
+      <path class="m03s-a" d="M520,150 C480,120 440,95 425,88"/><text class="m03s-l" x="430" y="128">3. natija</text>
+      <path class="m03s-a" d="M340,90 L340,183"/><text class="m03s-l" x="348" y="146">4. View’ga ber</text>
+      <path class="m03s-a" d="M250,220 C180,220 120,200 95,167"/><text class="m03s-l" x="118" y="232">5. HTML javob</text>
+    </svg>
+    <figcaption><b>3.1-rasm.</b> Veb-ilovadagi MVC oqimi: so‘rov → Controller → Model → Controller → View → javob</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">3.2-jadval. Kim nima qiladi va nima qilmaydi</div>
+  <table><thead><tr><th>Qism</th><th>Qiladi ✓</th><th>Qilmaydi ✕</th></tr></thead><tbody>
+    <tr><td><b>Model</b></td><td>Bazadan o‘qiydi/yozadi, ma’lumotni tekshiradi (narx manfiy bo‘lmasin), hisob-kitob qoidalari</td><td>HTML chiqarmaydi, tugma bosilganini bilmaydi</td></tr>
+    <tr><td><b>View</b></td><td>Berilgan ma’lumotni chiroyli ko‘rsatadi</td><td>Bazaga murojaat qilmaydi, qaror qabul qilmaydi</td></tr>
+    <tr><td><b>Controller</b></td><td>So‘rov/hodisani qabul qiladi, Model’ni chaqiradi, View tanlaydi</td><td>Murakkab biznes-mantiq va HTML’ni o‘zida saqlamaydi («yupqa kontroller»)</td></tr>
+  </tbody></table></div>
+
+  <h3>Laravel’da MVC qanday ko‘rinadi?</h3>
+  <p>Server tomonidagi MVC’ni PHP darslarida amalda yozasiz. Hozir faqat «xarita»ni ko‘ring: bitta so‘rov <code>GET /kitoblar</code> to‘rtta faylni bosib o‘tadi.</p>
+  <div class="tabs">
+    <div class="tab" data-label="1. Marshrut"><pre class="code"><span class="code-cap">routes/web.php</span>Route::get(<span class="ts">'/kitoblar'</span>, [KitobController::<span class="tk">class</span>, <span class="ts">'index'</span>]);</pre><p>URL’ni kontroller metodiga bog‘laydi.</p></div>
+    <div class="tab" data-label="2. Controller"><pre class="code"><span class="code-cap">app/Http/Controllers/KitobController.php</span><span class="tk">class</span> KitobController <span class="tk">extends</span> Controller {
+    <span class="tk">public function</span> <span class="tb">index</span>() {
+        $kitoblar = Kitob::orderBy(<span class="ts">'nomi'</span>)-&gt;get();      <span class="tc">// Model’dan so‘raymiz</span>
+        <span class="tk">return</span> view(<span class="ts">'kitoblar.index'</span>, [<span class="ts">'kitoblar'</span> =&gt; $kitoblar]); <span class="tc">// View’ga beramiz</span>
+    }
+}</pre></div>
+    <div class="tab" data-label="3. Model"><pre class="code"><span class="code-cap">app/Models/Kitob.php</span><span class="tk">class</span> Kitob <span class="tk">extends</span> Model {
+    <span class="tk">protected</span> $fillable = [<span class="ts">'nomi'</span>, <span class="ts">'muallif'</span>, <span class="ts">'yil'</span>];   <span class="tc">// «kitobs» jadvali bilan bog‘langan</span>
+}</pre></div>
+    <div class="tab" data-label="4. View"><pre class="code"><span class="code-cap">resources/views/kitoblar/index.blade.php</span>&lt;h1&gt;Kutubxona&lt;/h1&gt;
+&lt;ul&gt;
+  @foreach ($kitoblar as $k)
+    &lt;li&gt;{{ $k-&gt;nomi }} — {{ $k-&gt;muallif }}&lt;/li&gt;
+  @endforeach
+&lt;/ul&gt;</pre></div>
+  </div>
+
+  <h3>Simulyator: MVC «ichidan»</h3>
+  <p>Quyida kichik kutubxona ilovasi — u haqiqatan uchta alohida JavaScript obyektiga bo‘lingan. Har bir harakatda o‘ngdagi jurnal <b>qaysi qism nima qilganini</b> rang bilan ko‘rsatadi. Model’dagi ma’lumot (JSON) qanday o‘zgarishini ham kuzating: View hech qachon ma’lumotni o‘zi o‘zgartirmaydi.</p>
+  <div class="card" id="m03-mvc">
+    <style>
+      #m03-mvc .m03m-g{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}
+      @media (max-width:760px){#m03-mvc .m03m-g{grid-template-columns:1fr}}
+      #m03-mvc .m03m-app{border:2px solid #2563EB;border-radius:14px;padding:12px;background:var(--surface)}
+      #m03-mvc .m03m-app h5{margin:0 0 8px;font:800 1rem var(--f-display)}
+      #m03-mvc .m03m-form{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+      #m03-mvc .m03m-form input{flex:1 1 120px;padding:7px 9px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #m03-mvc ul{list-style:none;margin:0;padding:0}
+      #m03-mvc li{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);margin-bottom:5px}
+      #m03-mvc li.read span{text-decoration:line-through;opacity:.6}
+      #m03-mvc li span{flex:1}
+      #m03-mvc li button{border:0;background:transparent;cursor:pointer;font-size:15px}
+      #m03-mvc .m03m-log{height:210px;overflow:auto;padding:8px 10px;border-radius:12px;background:var(--code-bg);font:12.5px/1.55 var(--f-mono);color:#ddd}
+      #m03-mvc .m03m-log .C{color:#F472B6}#m03-mvc .m03m-log .M{color:#34D399}#m03-mvc .m03m-log .V{color:#60A5FA}#m03-mvc .m03m-log .X{color:#FBBF24}
+      #m03-mvc .m03m-json{margin-top:8px;max-height:150px;overflow:auto;padding:8px 10px;border-radius:12px;background:var(--surface-2);font:12px/1.45 var(--f-mono);white-space:pre}
+      #m03-mvc .m03m-cnt{font-size:.85rem;color:var(--muted);margin-top:6px}
+    </style>
+    <h4 style="margin-top:0">📚 Mini-kutubxona: Model · View · Controller</h4>
+    <div class="m03m-g">
+      <div>
+        <div class="m03m-app"><h5>VIEW — foydalanuvchi ko‘radigan qism</h5>
+          <div class="m03m-form"><input class="m03m-in" placeholder="Kitob nomi" value="O‘tkan kunlar"><button class="btn sm primary m03m-add" type="button">+ Qo‘shish</button></div>
+          <ul class="m03m-ul"></ul><div class="m03m-cnt"></div>
+        </div>
+        <div class="m03m-json"></div>
+      </div>
+      <div><div class="m03m-log"></div><p style="font-size:.85rem;margin:.4em 0 0"><span style="color:#F472B6">■ Controller</span> · <span style="color:#059669">■ Model</span> · <span style="color:#2563EB">■ View</span> · <span style="color:#B45309">■ xato/rad</span></p></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m03-mvc'); if(!w) return;
+    var logEl=w.querySelector('.m03m-log');
+    function log(c,t){ var d=document.createElement('div'); d.className=c; d.textContent=({C:'[C] ',M:'[M] ',V:'[V] ',X:'[!] '})[c]+t; logEl.appendChild(d); logEl.scrollTop=logEl.scrollHeight; }
+    /* ===== MODEL ===== */
+    var Model={ kitoblar:[{id:1,nomi:'Mehrobdan chayon',oqildi:false},{id:2,nomi:'Sariq devni minib',oqildi:true}], kuzatuvchilar:[], keyingi:3,
+      qosh:function(nomi){ nomi=nomi.trim(); if(nomi.length<2){ log('X','Model rad etdi: nom kamida 2 belgi bo‘lishi kerak'); return false; }
+        if(this.kitoblar.some(function(k){return k.nomi.toLowerCase()===nomi.toLowerCase();})){ log('X','Model rad etdi: «'+nomi+'» allaqachon bor'); return false; }
+        this.kitoblar.push({id:this.keyingi++,nomi:nomi,oqildi:false}); log('M','kitoblar.push({nomi:"'+nomi+'"}) — saqlandi'); this.xabar(); return true; },
+      almashtir:function(id){ var k=this.kitoblar.filter(function(x){return x.id===id;})[0]; k.oqildi=!k.oqildi; log('M','kitob #'+id+'.oqildi = '+k.oqildi); this.xabar(); },
+      ochir:function(id){ this.kitoblar=this.kitoblar.filter(function(x){return x.id!==id;}); log('M','kitob #'+id+' o‘chirildi'); this.xabar(); },
+      xabar:function(){ log('M','o‘zgarish haqida kuzatuvchilarga xabar berildi'); this.kuzatuvchilar.forEach(function(f){f();}); }
+    };
+    /* ===== VIEW ===== */
+    var View={ ul:w.querySelector('.m03m-ul'), cnt:w.querySelector('.m03m-cnt'), js:w.querySelector('.m03m-json'),
+      chiz:function(kitoblar){ var ul=this.ul; ul.innerHTML='';
+        kitoblar.forEach(function(k){ var li=document.createElement('li'); if(k.oqildi) li.className='read';
+          li.innerHTML='<button type="button" data-a="t" data-id="'+k.id+'" title="O‘qildi">'+(k.oqildi?'✅':'⬜')+'</button><span></span><button type="button" data-a="d" data-id="'+k.id+'" title="O‘chirish">🗑️</button>';
+          li.querySelector('span').textContent=k.nomi; ul.appendChild(li); });
+        var o=kitoblar.filter(function(k){return k.oqildi;}).length;
+        this.cnt.textContent='Jami: '+kitoblar.length+' ta · o‘qilgan: '+o+' ta';
+        this.js.textContent='Model.kitoblar = '+JSON.stringify(kitoblar,null,1);
+        log('V','render(): '+kitoblar.length+' ta kitob chizildi'); }
+    };
+    /* ===== CONTROLLER ===== */
+    var Controller={ init:function(){ var inp=w.querySelector('.m03m-in');
+        w.querySelector('.m03m-add').addEventListener('click',function(){ log('C','«Qo‘shish» bosildi → Model.qosh("'+inp.value+'")'); if(Model.qosh(inp.value)) inp.value=''; });
+        inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); w.querySelector('.m03m-add').click(); } });
+        View.ul.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; var id=+b.getAttribute('data-id');
+          if(b.getAttribute('data-a')==='t'){ log('C','belgi bosildi → Model.almashtir('+id+')'); Model.almashtir(id); }
+          else { log('C','🗑️ bosildi → Model.ochir('+id+')'); Model.ochir(id); } });
+        Model.kuzatuvchilar.push(function(){ View.chiz(Model.kitoblar); });
+        log('C','ilova ishga tushdi → View’ga boshlang‘ich ma’lumot berildi'); View.chiz(Model.kitoblar); } };
+    Controller.init();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Sinab ko‘ring</span><p>Bo‘sh nom yoki allaqachon bor kitobni qo‘shishga urinib ko‘ring. Kim rad etdi? <b>Model</b>! Chunki «nom kamida 2 belgi» — bu biznes-qoida, u ma’lumot bilan birga yashaydi. Ertaga mobil ilova ham shu Model’dan foydalansa, qoida avtomatik ishlaydi.</p></div>
+
+  <h3>MVC’ning «qarindoshlari»</h3>
+  <div class="table-wrap"><div class="cap">3.3-jadval. MVC va unga yaqin andozalar</div>
+  <table><thead><tr><th>Andoza</th><th>G‘oyasi</th><th>Qayerda</th></tr></thead><tbody>
+    <tr><td>MVC</td><td>Controller so‘rovni boshqaradi, View’ni tanlaydi</td><td>Laravel, Rails, ASP.NET MVC, Spring MVC</td></tr>
+    <tr><td>MVT</td><td>Django varianti: «View» — kontroller vazifasini, «Template» — ko‘rinishni bajaradi</td><td>Django</td></tr>
+    <tr><td>MVVM</td><td>ViewModel ko‘rinish bilan ikki tomonlama bog‘lanadi (data binding)</td><td>Vue, Angular, WPF</td></tr>
+    <tr><td>Komponentli arxitektura</td><td>Interfeys mustaqil komponentlarga bo‘linadi, har biri o‘z holati va ko‘rinishiga ega</td><td>React, Vue, Svelte</td></tr>
+  </tbody></table></div>
+
+  <h3>Mashq: faqat Model’ni o‘zgartiring</h3>
+  <p>Quyidagi kichik do‘kon ham MVC uslubida yozilgan. Vazifa: <b>View va Controller’ga tegmasdan</b>, faqat JS’dagi <code>model</code> massiviga yana ikkita mahsulot qo‘shing (jami kamida 4 ta) va bittasining narxini 0 dan katta qilib o‘zgartiring. Keyin <b>View</b> funksiyasida narx yoniga «so‘m» so‘zini qo‘shing. 🧪 Tekshirish tugmasini bosing.</p>
+  <div class="w-web" data-title="MVC: do‘kon vitrinasi" data-height="230" data-rows="14"><script type="text/plain" class="html">
+<h3>Vitrina</h3>
+<ul id="vitrina"></ul>
+<p id="jami"></p>
+  </script><script type="text/plain" class="css">
+#vitrina li { padding: 4px 0; }
+#jami { font-weight: bold; color: #2563EB; }
+  </script><script type="text/plain" class="js">
+// ===== MODEL: faqat ma’lumot =====
+const model = [
+  { nomi: "Daftar", narx: 5000 },
+  { nomi: "Ruchka", narx: 2000 }
+];
+// ===== VIEW: faqat ko‘rinish =====
+function view(mahsulotlar) {
+  document.getElementById("vitrina").innerHTML = mahsulotlar
+    .map(m => `<li>${m.nomi} — ${m.narx}</li>`).join("");
+}
+// ===== CONTROLLER: bog‘lovchi =====
+function controller() {
+  view(model);
+  const jami = model.reduce((s, m) => s + m.narx, 0);
+  document.getElementById("jami").textContent = "Jami: " + jami;
+}
+controller();
+  </script><script type="application/json" class="talablar">
+  [{"sel":"#vitrina li","min":4,"nom":"Vitrinada kamida 4 ta mahsulot (Model kengaytirilgan)"},
+   {"js":"var l=document.querySelectorAll('#vitrina li'); for(var i=0;i<l.length;i++){ if(l[i].textContent.indexOf('so‘m')<0) return false; } return l.length>0","nom":"Har bir narx yonida «so‘m» bor (View o‘zgartirilgan)"},
+   {"js":"return parseInt(document.getElementById('jami').textContent.replace(/\\D/g,''),10)>7000","nom":"Jami summa yangi mahsulotlar hisobiga oshgan"}]
+  </script></div>
+
+  <div class="w-match" data-title="Kod qismi qaysi qatlamga tegishli?"><script type="application/json">
+  [["<code>Kitob::where('yil', '&gt;', 2000)-&gt;get()</code>","Model"],["<code>&lt;li&gt;{{ $k-&gt;nomi }}&lt;/li&gt;</code>","View"],["<code>public function store(Request $r) { … }</code>","Controller"],["Narx manfiy bo‘lmasligi qoidasi","Model"],["Tugma rangi va joylashuvi","View"],["URL /kitoblar/5 ni qayta ishlash va javob tanlash","Controller"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ishlab chiqish muhitlari" data-sub="3.3-mavzu">
+  <h2>Ishlab chiqish muhitlari bilan tanishtirish</h2>
+  <p class="lead-p">Rassomga mo‘yqalam, musiqachiga studiya kerak bo‘lgani kabi, veb-dasturchiga ham «ustaxona» kerak: kod muharriri, brauzer asboblari, mahalliy server, paket menejeri va versiyalar nazorati. To‘g‘ri sozlangan muhit ish tezligini bir necha barobar oshiradi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Ishlab chiqish muhiti</strong> — dasturchi kod yozish, ishga tushirish, xatolarni topish va loyihani boshqarish uchun foydalanadigan vositalar majmuasi. <b>IDE</b> (integratsiyalashgan muhit) bu vositalarning ko‘pini bitta dasturda birlashtiradi.</p></div>
+
+  <div class="table-wrap"><div class="cap">3.4-jadval. Veb-dasturchining asboblar to‘plami</div>
+  <table><thead><tr><th>Vazifa</th><th>Vositalar</th><th>Izoh</th></tr></thead><tbody>
+    <tr><td>Kod muharriri / IDE</td><td>Visual Studio Code, WebStorm, PhpStorm, Sublime Text</td><td>VS Code — bepul, kengaytmalar bilan IDE darajasiga yetadi</td></tr>
+    <tr><td>Brauzer asboblari</td><td>Chrome/Firefox DevTools (F12)</td><td>Elements, Console, Network, Sources, Application, Lighthouse</td></tr>
+    <tr><td>Mahalliy server</td><td>VS Code Live Server, XAMPP, OpenServer, Laragon, Docker</td><td>XAMPP = Apache + MySQL/MariaDB + PHP bitta paketda</td></tr>
+    <tr><td>JS ish muhiti va paketlar</td><td>Node.js + npm (yoki pnpm, yarn), Vite</td><td><code>npm install</code> — kutubxonalarni o‘rnatish</td></tr>
+    <tr><td>PHP paketlari</td><td>Composer</td><td>Laravel loyihasi shu orqali yaratiladi</td></tr>
+    <tr><td>Versiyalar nazorati</td><td>Git + GitHub / GitLab</td><td>Har bir o‘zgarish tarixi, jamoaviy ish, bepul xosting (GitHub Pages)</td></tr>
+    <tr><td>Onlayn «qum qutilar»</td><td>CodePen, JSFiddle, StackBlitz, CodeSandbox</td><td>Brauzerda tezkor tajriba; bu darslikdagi muharrirlar ham shunga o‘xshash</td></tr>
+  </tbody></table></div>
+
+  <h3>VS Code: kerakli kengaytmalar va tezkor tugmalar</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">🧩 Kengaytmalar</h4><ul style="margin:0">
+      <li><b>Live Server</b> — saqlaganda sahifa avtomatik yangilanadi</li>
+      <li><b>Prettier</b> — kodni bir xil formatlaydi</li>
+      <li><b>ESLint</b> — JavaScript xatolarini oldindan ko‘rsatadi</li>
+      <li><b>PHP Intelephense</b> — PHP uchun avtoto‘ldirish</li>
+      <li><b>GitLens</b> — kim qaysi qatorni qachon yozganini ko‘rsatadi</li>
+      <li><b>Emmet</b> — VS Code’ga o‘rnatilgan, alohida o‘rnatish shart emas</li></ul></div>
+    <div class="table-wrap"><div class="cap">3.5-jadval. VS Code tezkor tugmalari (Windows)</div>
+    <table><thead><tr><th>Tugmalar</th><th>Vazifa</th></tr></thead><tbody>
+      <tr><td><code>Ctrl+P</code></td><td>Faylni nomi bo‘yicha tez ochish</td></tr>
+      <tr><td><code>Ctrl+Shift+P</code></td><td>Buyruqlar paneli</td></tr>
+      <tr><td><code>Ctrl+`</code></td><td>Ichki terminal</td></tr>
+      <tr><td><code>Ctrl+/</code></td><td>Qatorni izohga aylantirish</td></tr>
+      <tr><td><code>Alt+↑ / Alt+↓</code></td><td>Qatorni yuqoriga/pastga ko‘chirish</td></tr>
+      <tr><td><code>Ctrl+D</code></td><td>Keyingi bir xil so‘zni ham belgilash (ko‘p kursor)</td></tr>
+      <tr><td><code>Shift+Alt+F</code></td><td>Hujjatni formatlash</td></tr>
+    </tbody></table></div>
+  </div>
+
+  <h3>Terminalda loyiha yaratish</h3>
+  <p>Zamonaviy freymvorklar loyihasi bitta buyruq bilan «tug‘iladi». Quyida ikkita misol: front-end (Vite + React) va back-end (Laravel). Bu buyruqlarni hozir bajarish shart emas — 13-laboratoriyada mahalliy serverni o‘rnatganingizdan keyin sinab ko‘rasiz.</p>
+  <div class="grid c2">
+    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>terminal — front-end</span></div><pre>$ node -v
+v22.x
+$ npm create vite@latest mening-saytim -- --template react
+$ cd mening-saytim
+$ npm install
+$ npm run dev
+  ➜  Local:   http://localhost:5173/</pre></div>
+    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>terminal — back-end</span></div><pre>$ php -v
+PHP 8.x
+$ composer create-project laravel/laravel kutubxona
+$ cd kutubxona
+$ php artisan make:controller KitobController
+$ php artisan serve
+  Server running on http://127.0.0.1:8000</pre></div>
+  </div>
+
+  <h3>Simulyator: Emmet — HTML’ni «sehrli» qisqartmalar bilan yozish</h3>
+  <p>Emmet — VS Code’ga o‘rnatilgan vosita: qisqartma yozib <b>Tab</b> bosasiz va u to‘liq HTML’ga aylanadi. Quyidagi o‘quv versiyasida qisqartma yozing — kod va natija darhol paydo bo‘ladi. Belgilar: <code>&gt;</code> ichiga, <code>+</code> yoniga, <code>*3</code> takrorlash, <code>.klass</code>, <code>#id</code>, <code>{matn}</code>, <code>$</code> tartib raqami, <code>( )</code> guruh, <code>!</code> — HTML5 skeleti.</p>
+  <div class="card" id="m03-emmet">
+    <style>
+      #m03-emmet .m03e-in{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:15px var(--f-mono)}
+      #m03-emmet .m03e-ex{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+      #m03-emmet .m03e-ex button{font-family:var(--f-mono)}
+      #m03-emmet .m03e-g{display:grid;grid-template-columns:1.2fr 1fr;gap:10px}
+      @media (max-width:720px){#m03-emmet .m03e-g{grid-template-columns:1fr}}
+      #m03-emmet pre{margin:0;max-height:260px;overflow:auto}
+      #m03-emmet iframe{width:100%;height:260px;border:1px solid var(--line-2);border-radius:12px;background:#fff}
+      #m03-emmet .m03e-err{color:var(--bad);font-size:.9rem;min-height:1.2em}
+    </style>
+    <h4 style="margin-top:0">⚡ Emmet ustaxonasi</h4>
+    <input class="m03e-in" value="nav>ul>li.menu*4>a{Bo‘lim $}" aria-label="Emmet qisqartmasi" spellcheck="false">
+    <div class="m03e-ex"></div>
+    <div class="m03e-err"></div>
+    <div class="m03e-g"><pre class="code m03e-out"></pre><iframe class="m03e-fr" title="Natija"></iframe></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m03-emmet'); if(!w) return;
+    var inp=w.querySelector('.m03e-in'), out=w.querySelector('.m03e-out'), fr=w.querySelector('.m03e-fr'), er=w.querySelector('.m03e-err');
+    ['ul>li*5','div.karta>h3{Sarlavha}+p{Matn}','table>tr*3>td*4','(header>h1{Logo})+main+footer','form>input[type=email placeholder=Email]+button{Yuborish}','ol>li.qadam${$-qadam}*3','!'].forEach(function(e){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=e; b.addEventListener('click',function(){inp.value=e;run();}); w.querySelector('.m03e-ex').appendChild(b); });
+    var SELF={img:1,br:1,hr:1,input:1,meta:1,link:1}, IMPL={ul:'li',ol:'li',table:'tr',tbody:'tr',tr:'td',select:'option',nav:'a'}, DEF={a:' href=""',img:' src="" alt=""',input:' type="text"',link:' rel="stylesheet" href=""',form:' action=""'};
+    function parse(s){
+      var i=0;
+      function seq(parent){ var list=[];
+        while(i<s.length && s[i]!==')'){
+          var it;
+          if(s[i]==='('){ i++; it={group:seq(parent)}; if(s[i]!==')') throw 'Yopuvchi «)» yetishmayapti'; i++; }
+          else it=elem(parent);
+          if(s[i]==='*'){ i++; var m=/^\d+/.exec(s.slice(i)); if(!m) throw '«*» dan keyin son yozing'; it.mul=Math.min(+m[0],50); i+=m[0].length; }
+          list.push(it);
+          if(s[i]==='>'){ i++; it.ch=seq(it.tag||parent); break; }
+          else if(s[i]==='+'){ i++; continue; }
+          else if(i<s.length && s[i]!==')') throw 'Tushunarsiz belgi: «'+s[i]+'» ('+(i+1)+'-o‘rinda)';
+        }
+        return list; }
+      function elem(parent){ var m=/^[a-zA-Z][a-zA-Z0-9-]*/.exec(s.slice(i)), e={tag:'',cls:[],id:'',at:'',tx:''};
+        if(m){ e.tag=m[0]; i+=m[0].length; }
+        while(i<s.length){ var c=s[i], r;
+          if(c==='.'){ r=/^\.([\w$-]+)/.exec(s.slice(i)); if(!r) throw '«.» dan keyin klass nomi kerak'; e.cls.push(r[1]); i+=r[0].length; }
+          else if(c==='#'){ r=/^#([\w$-]+)/.exec(s.slice(i)); if(!r) throw '«#» dan keyin id kerak'; e.id=r[1]; i+=r[0].length; }
+          else if(c==='['){ var j=s.indexOf(']',i); if(j<0) throw '«]» yetishmayapti'; e.at+=' '+s.slice(i+1,j).replace(/(\w[\w-]*)=([^\s"]+)/g,'$1="$2"'); i=j+1; }
+          else if(c==='{'){ var k=s.indexOf('}',i); if(k<0) throw '«}» yetishmayapti'; e.tx=s.slice(i+1,k); i=k+1; }
+          else break; }
+        if(!e.tag) e.tag=IMPL[parent]||'div';
+        if(!m && !e.cls.length && !e.id && !e.at && !e.tx && s[i]!=='(' ) { if(i<s.length && '>+*'.indexOf(s[i])<0) throw 'Tushunarsiz belgi: «'+s[i]+'»'; }
+        return e; }
+      var r=seq(''); if(i<s.length) throw 'Ortiqcha «)»'; return r;
+    }
+    function num(t,n){ return t.replace(/\$+/g,function(d){ var x=String(n); while(x.length<d.length) x='0'+x; return x; }); }
+    function render(list,ind,n){ var o='';
+      list.forEach(function(it){ var k=it.mul||1;
+        for(var c=1;c<=k;c++){ var nn=it.mul?c:n;
+          if(it.group){ o+=render(it.group,ind,nn); continue; }
+          var a=(it.id?' id="'+num(it.id,nn)+'"':'')+(it.cls.length?' class="'+num(it.cls.join(' '),nn)+'"':'')+(it.at?num(it.at,nn):(DEF[it.tag]||''));
+          var pad=new Array(ind+1).join('  ');
+          if(SELF[it.tag]){ o+=pad+'<'+it.tag+a+'>\n'; continue; }
+          var tx=num(it.tx,nn);
+          if(it.ch&&it.ch.length){ o+=pad+'<'+it.tag+a+'>'+(tx?tx:'')+'\n'+render(it.ch,ind+1,nn)+pad+'</'+it.tag+'>\n'; }
+          else o+=pad+'<'+it.tag+a+'>'+tx+'</'+it.tag+'>\n';
+        } });
+      return o; }
+    var SKEL='<!DOCTYPE html>\n<html lang="uz">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>Hujjat</title>\n</head>\n<body>\n  \n</body>\n</html>\n';
+    function run(){ var s=inp.value.trim(), h;
+      try{ h=(s==='!')?SKEL:render(parse(s),0,1); er.textContent=''; }catch(e){ er.textContent='✕ '+e; return; }
+      out.textContent=h||'(bo‘sh)'; fr.srcdoc='<style>body{font-family:system-ui;margin:10px}table,td{border:1px solid #999;border-collapse:collapse;padding:4px 10px}.menu,.qadam,.karta{margin:3px 0}</style>'+(s==='!'?'<p><i>HTML5 skeleti — sahifa hozircha bo‘sh.</i></p>':h.replace(/<a href="">/g,'<a href="#">'));
+    }
+    inp.addEventListener('input',run); run();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Haqiqiy VS Code’da</span><p>Yangi <code>index.html</code> faylida <code>!</code> yozib <b>Tab</b> bosing — HTML5 skeleti paydo bo‘ladi. Keyingi laboratoriya ishlarida Emmet sizni yuzlab tugma bosishdan qutqaradi.</p></div>
+
+  <div class="w-quiz" data-title="Tez tekshiruv: 3.3-mavzu"><script type="application/json">
+  [{"q":"Emmet’da <code>ul>li*3</code> nimani hosil qiladi?","o":["Ichida 3 ta <code>&lt;li&gt;</code> bo‘lgan bitta <code>&lt;ul&gt;</code>","3 ta alohida <code>&lt;ul&gt;</code>","<code>&lt;ul&gt;&lt;/ul&gt;</code> va 3 soni","Xato"],"a":0,"e":"<code>&gt;</code> — ichiga, <code>*3</code> — uch marta takrorlash."},
+   {"q":"XAMPP to‘plamiga nimalar kiradi?","o":["Apache, MySQL/MariaDB, PHP","React, Vue, Angular","Git, GitHub, GitLab","Chrome, Firefox, Safari"],"a":0,"e":"Mahalliy kompyuterda PHP saytlarni ishga tushirish uchun."},
+   {"q":"<code>npm install</code> buyrug‘i nima qiladi?","o":["Loyihaga kerakli JavaScript paketlarini o‘rnatadi","Saytni Internetga joylaydi","Brauzerni yangilaydi","PHP’ni o‘rnatadi"],"a":0,"e":"npm — Node.js paket menejeri."},
+   {"q":"Kodning o‘zgarishlar tarixini saqlash va jamoada ishlash uchun qaysi vosita?","o":["Git","Emmet","Prettier","Live Server"],"a":0,"e":"Git — versiyalarni boshqarish tizimi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>HTML, CSS, JS’ni bilmasdan to‘g‘ridan-to‘g‘ri React’ni o‘rganish</td><td>Freymvork «sehr» bo‘lib ko‘rinadi, xatolarni tushunib bo‘lmaydi</td><td>Avval asoslar (4–9-ma’ruzalar), keyin freymvork</td></tr>
+    <tr><td>Controller’da SQL so‘rov, hisob-kitob va HTML — hammasi bitta metodda</td><td>«Semiz kontroller»: test qilish va qayta ishlatish qiyin</td><td>Mantiq — Model’da, HTML — View’da, Controller — yupqa</td></tr>
+    <tr><td>View ichida bazaga murojaat qilish</td><td>Qatlamlar aralashadi, sahifa sekinlashadi</td><td>Kerakli ma’lumotni Controller View’ga tayyor holda beradi</td></tr>
+    <tr><td>«Eng mashhur» freymvorkni har qanday loyihaga tanlash</td><td>Ortiqcha murakkablik, sekin ishga tushish</td><td>Talab, jamoa va byudjetdan kelib chiqib tanlash</td></tr>
+    <tr><td><code>node_modules</code> papkasini Git’ga yuklash</td><td>Repozitoriy yuzlab MB ga shishadi</td><td><code>.gitignore</code> ga qo‘shing; <code>package.json</code> yetarli</td></tr>
+    <tr><td>Kodni formatlamaslik, har kim o‘z uslubida yozishi</td><td>Jamoada keraksiz ziddiyatlar</td><td>Prettier va ESLint’ni loyiha boshida sozlang</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Kutubxonani siz chaqirasiz, freymvork sizni chaqiradi (Inversion of Control).</li>
+    <li>Front-end: React, Vue, Angular, Svelte. Back-end: Laravel, Django, Express, Rails. CSS: Bootstrap, Tailwind.</li>
+    <li>MVC: Model — ma’lumot va qoidalar, View — ko‘rinish, Controller — so‘rov va boshqaruv.</li>
+    <li>Oqim: so‘rov → router → Controller → Model → Controller → View → javob.</li>
+    <li>Yupqa kontroller, aqlli model, «soqov» ko‘rinish.</li>
+    <li>Asboblar: VS Code + kengaytmalar, DevTools, Node/npm, Composer, Git, XAMPP.</li>
+    <li>Emmet: <code>&gt;</code> ichiga, <code>+</code> yoniga, <code>*N</code>, <code>.klass</code>, <code>#id</code>, <code>{matn}</code>, <code>!</code>.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">🛒</span><b>Internet-do‘kon</b>Mahsulot jadvali — Model, katalog sahifasi — View, «Savatga qo‘shish» ishlovchisi — Controller.</div>
+    <div><span class="e">📱</span><b>Bitta Model — ko‘p View</b>Bir xil ma’lumot saytda jadval, mobil ilovada kartochka bo‘lib ko‘rinadi.</div>
+    <div><span class="e">👥</span><b>Jamoaviy ish</b>Dizayner View’da, back-end dasturchi Model’da bir-biriga xalaqit bermay ishlaydi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"MVC’da ma’lumotni tekshirish qoidalari (masalan, email formati) Model’da bo‘lgani ma’qul.","a":true,"e":"Shunda qoida qaysi interfeysdan murojaat qilinmasin, bir xil ishlaydi."},
+   {"s":"View to‘g‘ridan-to‘g‘ri ma’lumotlar bazasiga SQL yuborishi kerak.","a":false,"e":"View faqat unga berilgan ma’lumotni ko‘rsatadi."},
+   {"s":"Django’da MVC g‘oyasi MVT nomi bilan ishlatiladi.","a":true,"e":"Model–View–Template: Django’dagi «View» aslida kontroller vazifasini bajaradi."},
+   {"s":"VS Code — faqat pullik IDE.","a":false,"e":"VS Code bepul va ochiq kodli muharrir."},
+   {"s":"<code>npm</code> — PHP uchun paket menejeri.","a":false,"e":"npm — JavaScript (Node.js) uchun; PHP uchun Composer."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="3-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Freymvorkni kutubxonadan ajratib turadigan asosiy belgi?","o":["Freymvork sizning kodingizni o‘zi chaqiradi (boshqaruv unda)","Freymvork har doim bepul","Kutubxona faqat CSS uchun","Ular orasida farq yo‘q"],"a":0,"e":"Inversion of Control — «Gollivud tamoyili»."},
+   {"q":"Quyidagilardan qaysi biri back-end freymvork?","o":["Laravel","React","Bootstrap","Tailwind CSS"],"a":0,"e":"Laravel — PHP’dagi server tomoni freymvorki."},
+   {"q":"Vue.js asosan nima uchun ishlatiladi?","o":["Brauzerdagi interaktiv interfeyslar","Ma’lumotlar bazasini boshqarish","Operatsion tizim yozish","Server sertifikatlari"],"a":0,"e":"Vue — front-end freymvork."},
+   {"q":"MVC’da foydalanuvchi so‘rovini birinchi bo‘lib kim qabul qiladi (router’dan keyin)?","o":["Controller","Model","View","Ma’lumotlar bazasi"],"a":0,"e":"Controller so‘rovni qabul qilib, Model va View’ni boshqaradi."},
+   {"q":"«Mahsulot narxi manfiy bo‘lmasin» qoidasi MVC’ning qaysi qismida bo‘lishi to‘g‘ri?","o":["Model","View","Controller","CSS"],"a":0,"e":"Biznes-qoidalar ma’lumot bilan birga — Model’da."},
+   {"q":"Laravel’dagi Blade fayli MVC’ning qaysi qismi?","o":["View","Model","Controller","Router"],"a":0,"e":"Blade — shablon dvigateli."},
+   {"q":"MVVM andozasi qaysi freymvorklarda keng qo‘llaniladi?","o":["Vue, Angular","Laravel, Rails","Express, Flask","Bootstrap, Tailwind"],"a":0,"e":"ViewModel va ikki tomonlama bog‘lanish."},
+   {"q":"Saqlaganda sahifani avtomatik yangilaydigan VS Code kengaytmasi?","o":["Live Server","GitLens","Prettier","Intelephense"],"a":0,"e":"Live Server mahalliy server ochib, o‘zgarishlarni kuzatadi."},
+   {"q":"Emmet’da <code>div#asosiy.karta</code> natijasi?","o":["<code>&lt;div id=\"asosiy\" class=\"karta\"&gt;&lt;/div&gt;</code>","<code>&lt;asosiy class=\"div\"&gt;</code>","<code>&lt;div&gt;asosiy karta&lt;/div&gt;</code>","Xato"],"a":0,"e":"<code>#</code> — id, <code>.</code> — klass."},
+   {"q":"PHP loyihalari uchun paket menejeri qaysi?","o":["Composer","npm","pip","apt"],"a":0,"e":"<code>composer create-project laravel/laravel</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Veb-freymvork nima va u qanday muammolarni hal qiladi?</summary><p>Ilova uchun tayyor karkas: tuzilma, marshrutlash, baza bilan ishlash, shablonlar, xavfsizlik. Takrorlanuvchi ishni kamaytiradi, kodni standartlashtiradi.</p></details>
+    <details class="qa"><summary>Freymvork va kutubxonaning farqini misol bilan tushuntiring.</summary><p>Kutubxonani dasturchi kerak bo‘lganda chaqiradi (dayjs, Chart.js). Freymvork esa ish tartibini belgilaydi va dasturchining kodini o‘zi chaqiradi (React komponentni, Laravel kontrollerni).</p></details>
+    <details class="qa"><summary>Front-end, back-end va CSS freymvorklariga ikkitadan misol keltiring.</summary><p>Front-end: React, Vue; back-end: Laravel, Django; CSS: Bootstrap, Tailwind.</p></details>
+    <details class="qa"><summary>Freymvork ishlatishning afzallik va kamchiliklari qaysilar?</summary><p>Afzallik: tezlik, xavfsizlik, yagona tuzilma, hamjamiyat. Kamchilik: o‘rganish vaqti, kichik loyihada ortiqcha og‘irlik, freymvorkka bog‘lanib qolish, yangilanishlar.</p></details>
+    <details class="qa"><summary>MVC qismlarining har biri nima uchun javob beradi?</summary><p>Model — ma’lumot va biznes-qoidalar; View — ko‘rinish; Controller — so‘rov/hodisani qabul qilib, Model va View’ni muvofiqlashtirish.</p></details>
+    <details class="qa"><summary>Veb-ilovada <code>GET /kitoblar</code> so‘rovi MVC bo‘yicha qanday qayta ishlanadi?</summary><p>Router so‘rovni KitobController@index ga beradi; kontroller Kitob modelidan ro‘yxatni oladi; ro‘yxatni View (shablon) ga uzatadi; View HTML yasaydi va u javob sifatida qaytadi.</p></details>
+    <details class="qa"><summary>MVC, MVT va MVVM ning farqi nimada?</summary><p>MVT — Django’ning nomlanishi (View kontroller vazifasida, Template — ko‘rinish). MVVM’da ViewModel ko‘rinish bilan ikki tomonlama bog‘lanadi (Vue, Angular).</p></details>
+    <details class="qa"><summary>Veb-dasturchining ishlab chiqish muhiti qanday vositalardan iborat?</summary><p>Muharrir/IDE (VS Code), brauzer DevTools, mahalliy server (Live Server, XAMPP), paket menejerlari (npm, Composer), Git va GitHub, onlayn qum qutilar.</p></details>
+    <details class="qa"><summary>Emmet nima va undan qanday foydalaniladi?</summary><p>HTML/CSS’ni qisqartmalardan yoyuvchi vosita: <code>ul&gt;li*3</code> yozib Tab bosilsa, to‘liq ro‘yxat hosil bo‘ladi. VS Code’ga o‘rnatilgan.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«Zamonaviy front-end freymvorklar (React, Vue, Angular) haqida tahliliy ma’lumot tayyorlash.»</b> (6 soat) va <b>«CMS tizimlari (WordPress) va freymvorklar (Laravel) ning qiyosiy tahlili.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi juftlikni tanlang va rasmiy hujjatlar (docs) asosida 2–3 sahifalik tahliliy ma’lumot tayyorlang: yaratuvchi va yili, til, arxitektura (komponent/MVC/MVVM), o‘rganish qiyinligi, hamjamiyat, qaysi mashhur loyihalarda ishlatiladi.</li>
+    <li>Kamida 6 mezonli taqqoslash jadvalini tuzing va «qaysi holatda qaysi biri» degan xulosani yozing.</li>
+    <li>VS Code’ni o‘rnating, Live Server va Prettier kengaytmalarini qo‘shing, Emmet bilan bitta sahifa yarating va ekran rasmini ilova qiling.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (taqqoslash juftligi)"><script type="application/json">
+  ["React va Vue","React va Angular","Vue va Angular","React va Svelte","WordPress va Laravel (blog loyihasi misolida)","WordPress va Laravel (internet-do‘kon misolida)","Laravel va Django","Laravel va Express (Node.js)","Bootstrap va Tailwind CSS","Next.js va Nuxt","Angular va Svelte","WordPress va statik sayt generatori (Hugo yoki Jekyll)"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Har bir texnologiya bo‘yicha ma’lumot to‘g‘ri va manbalarga asoslangan</td><td>1</td></tr>
+    <tr><td>Taqqoslash jadvali (kamida 6 mezon) to‘liq</td><td>2</td></tr>
+    <tr><td>Xulosa asoslangan: qaysi loyiha uchun nimani tanlash kerak</td><td>1</td></tr>
+    <tr><td>Ish muhiti sozlangani (ekran rasmi), rasmiylashtirish</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Freymvork</b>Tayyor karkas: tuzilma va qoidalar; u sizning kodingizni chaqiradi.</div>
+    <div><b>Turkumlar</b>Front-end (React, Vue, Angular), back-end (Laravel, Django, Express), CSS (Bootstrap, Tailwind).</div>
+    <div><b>Tanlov</b>«Eng mashhur» emas, loyiha talabi, jamoa va byudjetga mosi.</div>
+    <div><b>MVC</b>Model — ma’lumot, View — ko‘rinish, Controller — boshqaruv.</div>
+    <div><b>Oqim</b>So‘rov → router → Controller → Model → View → javob.</div>
+    <div><b>Qarindoshlar</b>MVT (Django), MVVM (Vue, Angular), komponentlar (React).</div>
+    <div><b>Ustaxona</b>VS Code, DevTools, Node/npm, Composer, Git, XAMPP.</div>
+    <div><b>Emmet</b>Qisqartma + Tab = tayyor HTML; vaqtni tejaydi.</div>
+  </div>
+</section>

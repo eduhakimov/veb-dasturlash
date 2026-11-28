@@ -1,0 +1,793 @@
+<!--meta
+{
+  "lead": "HEMIS’ga ma’lumotnoma, my.gov.uz’ga ariza ilovasi, Uzum do‘koniga mahsulot rasmi, ish izlash saytiga rezyume PDF — bularning hammasi bitta mexanizm: <b>forma → multipart so‘rov → $_FILES → tekshiruv → move_uploaded_file()</b>. Bugun shu zanjirni boshidan oxirigacha yig‘asiz: mijoz qismini jonli muharrirda yozib, avtomatik tekshiruvdan o‘tkazasiz, server qismini esa «Fayl yuklash studiyasi» simulyatorida qadamma-qadam kuzatasiz.",
+  "goals": [
+    "fayl yuklovchi HTML formani (method=\"post\", enctype=\"multipart/form-data\", input type=\"file\") to‘g‘ri tuza olasiz",
+    "$_FILES massivining tuzilishini (name, full_path, type, tmp_name, error, size) va UPLOAD_ERR_* xato kodlarini tushuntira olasiz",
+    "upload.php skriptini yozib, faylni hajm, kengaytma va haqiqiy MIME turi bo‘yicha tekshirib, move_uploaded_file() bilan uploads/ papkasiga xavfsiz saqlay olasiz",
+    "php.ini dagi file_uploads, upload_max_filesize, post_max_size, max_file_uploads sozlamalarining ta’sirini oldindan ayta olasiz",
+    "brauzer tomonida JavaScript bilan oldindan tekshiruv, fayl nomini tozalash, hajmni formatlash, ko‘rib chiqish (preview) va drag&drop zonasini yarata olasiz",
+    "nega mijoz tomonidagi tekshiruv yetarli emasligini va server har doim qayta tekshirishi shartligini asoslay olasiz"
+  ],
+  "z": "Fayl keldi — avval tekshir",
+  "pyto": "Bu laboratoriyaning oltin qoidasi: <b>foydalanuvchidan kelgan faylga hech qachon ishonmang</b> — na nomiga, na kengaytmasiga, na <code>type</code> maydoniga. Brauzerdagi tekshiruv — qulaylik uchun, serverdagi tekshiruv — xavfsizlik uchun. Ikkalasini ham yozamiz."
+}
+-->
+<div class="hook"><b class="q">Avatar o‘rniga… butun saytni egallab olish mumkinmi?</b><p>Tasavvur qiling: talabalar portalida «Profil rasmini yuklang» tugmasi bor. Dasturchi shoshib, kelgan faylni asl nomi bilan <code>uploads/</code> papkasiga saqlab qo‘ydi. Bir «quvnoq» foydalanuvchi rasm o‘rniga <code>avatar.php</code> nomli, ichida PHP kodi bor faylni yukladi va brauzerda <code>sayt.uz/uploads/avatar.php</code> ni ochdi. Server bu faylni rasm sifatida emas, <b>dastur sifatida bajardi</b>… Fayl yuklash — veb-ilovalardagi eng xavfli eshiklardan biri. Bugun bu eshikni to‘g‘ri qurishni va to‘g‘ri qulflashni o‘rganasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval ma’nosini eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"multipart/form-data","d":"Formani «bo‘laklarga» bo‘lib yuboradigan kodlash turi (enctype). Fayl yuborish uchun <b>majburiy</b>: usiz serverga faqat fayl nomi boradi, tarkibi emas."},
+   {"t":"$_FILES","d":"PHP’ning superglobal massivi: yuklangan har bir fayl haqida <code>name</code>, <code>full_path</code>, <code>type</code>, <code>tmp_name</code>, <code>error</code>, <code>size</code> ma’lumotlarini saqlaydi."},
+   {"t":"tmp_name (vaqtinchalik fayl)","d":"Server faylni avval vaqtinchalik papkaga (masalan, <code>C:\\xampp\\tmp\\php3F2A.tmp</code>) yozadi. Skript tugashi bilan bu fayl <b>o‘chib ketadi</b> — uni ko‘chirib ulgurish kerak."},
+   {"t":"move_uploaded_file()","d":"Vaqtinchalik faylni doimiy joyga ko‘chiradi. Faqat HTTP POST orqali haqiqatan yuklangan faylni ko‘chiradi — bu qo‘shimcha himoya."},
+   {"t":"MIME turi (media type)","d":"Fayl tarkibi turini bildiruvchi yozuv: <code>image/png</code>, <code>application/pdf</code>. <code>$_FILES[…]['type']</code> ni brauzer yuboradi — unga ishonib bo‘lmaydi; haqiqiy turni <code>finfo</code> fayl ichidan aniqlaydi."},
+   {"t":"Sehrli baytlar (magic bytes)","d":"Fayl boshidagi imzo: PNG — <code>89 50 4E 47</code>, JPEG — <code>FF D8 FF</code>, PDF — <code>25 50 44 46</code> («%PDF»). Kengaytmani o‘zgartirish mumkin, imzoni emas."},
+   {"t":"UPLOAD_ERR_* kodlari","d":"<code>$_FILES[…]['error']</code> qiymati: 0 — OK, 1 — php.ini chegarasidan katta, 2 — MAX_FILE_SIZE dan katta, 3 — qisman, 4 — fayl tanlanmagan, 6 — tmp papka yo‘q, 7 — diskka yozib bo‘lmadi, 8 — kengaytma (extension) to‘xtatdi."},
+   {"t":"Oq ro‘yxat (whitelist)","d":"Faqat ruxsat etilganlarni qabul qilish tamoyili: «jpg, png, webp — bo‘ladi, qolgani yo‘q». Qora ro‘yxatdan («.php bo‘lmasin») ancha ishonchli."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Ishning maqsadi</h4><p>Fayl yuklash mexanizmini mijoz (HTML/JS) va server (PHP) tomonidan to‘liq o‘zlashtirish: forma yaratish, <code>$_FILES</code> ni tahlil qilish, faylni hajm, kengaytma va haqiqiy turi bo‘yicha tekshirish, xavfsiz nom bilan serverda saqlash hamda foydalanuvchiga qulay yuklash interfeysi (preview, drag&amp;drop, xato xabarlari) yaratish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Jihozlar va dasturlar</h4><p>Kompyuter yoki smartfon, zamonaviy brauzer (Chrome, Edge, Firefox). HTML/CSS/JS topshiriqlari shu sahifada ishlaydi. PHP qismini uyda sinash uchun: <b>XAMPP</b> yoki <b>OpenServer</b> (Apache + PHP 8.x), matn muharriri (VS Code). Loyiha papkasi: <code>C:\xampp\htdocs\lab16\</code>.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>«Nazariy eslatma»ni o‘qing: fayl brauzerdan serverga qanday yo‘l bosishini sxemada kuzating.</li>
+    <li>Namunaviy topshiriqni qadamma-qadam bajaring: <code>index.html</code> va <code>upload.php</code> ni yozing (XAMPP’da yoki daftarda).</li>
+    <li>«Fayl yuklash studiyasi»da turli fayllar va php.ini sozlamalari bilan tajriba qiling, har bir tekshiruv nimani ushlashini yozib boring.</li>
+    <li>Sinov ishlarida natijani avval bashorat qiling, keyin tekshiring.</li>
+    <li>8 ta mustaqil topshiriqni bajaring va har birida <b>🧪 Tekshirish</b> tugmasini bosing — barcha talablar yashil bo‘lsin.</li>
+    <li>Boss level’ni yeching va hisobotni tayyorlang.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, laboratoriya ishi raqami va mavzusi, F.I.Sh., guruh</li>
+    <li data-pts="2"><code>index.html</code> (forma) va <code>upload.php</code> kodi, izohlari bilan</li>
+    <li data-pts="2">XAMPP’da sinov: muvaffaqiyatli yuklash va kamida 3 xil xato (katta fayl, noto‘g‘ri tur, fayl tanlanmagan) ekran rasmlari</li>
+    <li data-pts="2">Mustaqil topshiriqlarning 🧪 Tekshirish natijalari (barcha talablar yashil) ekran rasmlari</li>
+    <li data-pts="2">Boss level: yuklash paneli kodi va ishlash rasmi</li>
+    <li data-pts="1">Xulosa: qaysi tekshiruv qaysi hujumni to‘xtatadi (jadval ko‘rinishida)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p class="lead-p">Fayl yuklash — oddiy forma yuborishning «og‘ir vazn toifasi». Matn maydonlari bir necha bayt bo‘lsa, fayl megabaytlab keladi va server uni boshqacha qabul qiladi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 760 210" role="img" aria-label="Fayl yuklash zanjiri">
+      <defs><marker id="a16ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#60A5FA"/></marker></defs>
+      <g font-family="DM Sans, Segoe UI, sans-serif" font-size="13" fill="currentColor">
+        <rect x="10" y="40" width="130" height="90" rx="14" fill="#60A5FA" fill-opacity=".12" stroke="#60A5FA"/>
+        <text x="75" y="70" text-anchor="middle" font-weight="700">🌐 Brauzer</text><text x="75" y="92" text-anchor="middle">forma +</text><text x="75" y="110" text-anchor="middle">input type=file</text>
+        <rect x="190" y="40" width="140" height="90" rx="14" fill="#F472B6" fill-opacity=".12" stroke="#F472B6"/>
+        <text x="260" y="70" text-anchor="middle" font-weight="700">📦 HTTP POST</text><text x="260" y="92" text-anchor="middle">multipart/</text><text x="260" y="110" text-anchor="middle">form-data</text>
+        <rect x="380" y="40" width="140" height="90" rx="14" fill="#FBBF24" fill-opacity=".14" stroke="#FBBF24"/>
+        <text x="450" y="70" text-anchor="middle" font-weight="700">⏳ tmp papka</text><text x="450" y="92" text-anchor="middle">php3F2A.tmp</text><text x="450" y="110" text-anchor="middle">+ $_FILES</text>
+        <rect x="570" y="40" width="180" height="90" rx="14" fill="#34D399" fill-opacity=".12" stroke="#34D399"/>
+        <text x="660" y="66" text-anchor="middle" font-weight="700">🛡 upload.php</text><text x="660" y="88" text-anchor="middle">tekshiruv → </text><text x="660" y="106" text-anchor="middle">move_uploaded_file()</text>
+        <line x1="140" y1="85" x2="186" y2="85" stroke="#60A5FA" stroke-width="2" marker-end="url(#a16ar)"/>
+        <line x1="330" y1="85" x2="376" y2="85" stroke="#60A5FA" stroke-width="2" marker-end="url(#a16ar)"/>
+        <line x1="520" y1="85" x2="566" y2="85" stroke="#60A5FA" stroke-width="2" marker-end="url(#a16ar)"/>
+        <rect x="570" y="160" width="180" height="40" rx="10" fill="#34D399" fill-opacity=".2" stroke="#34D399"/>
+        <text x="660" y="185" text-anchor="middle" font-family="Fira Code, monospace">uploads/9f3c…e1.png</text>
+        <line x1="660" y1="130" x2="660" y2="156" stroke="#34D399" stroke-width="2" marker-end="url(#a16ar)"/>
+        <text x="450" y="160" text-anchor="middle" fill="#FB7185">ko‘chirilmasa —</text><text x="450" y="178" text-anchor="middle" fill="#FB7185">skript oxirida o‘chadi 🗑</text>
+      </g>
+    </svg>
+    <figcaption><b>16.1-rasm.</b> Fayl yuklash zanjiri: brauzer → multipart so‘rov → vaqtinchalik fayl → tekshiruv → doimiy joy</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">16.1-jadval. $_FILES['rasm'] elementlari</div>
+  <table><thead><tr><th>Kalit</th><th>Misol</th><th>Kim beradi?</th><th>Ishonsa bo‘ladimi?</th></tr></thead><tbody>
+    <tr><td><code>name</code></td><td><code>avatar.png</code></td><td>brauzer (foydalanuvchi kompyuteridagi nom)</td><td>❌ — xohlagan nom yozilishi mumkin</td></tr>
+    <tr><td><code>full_path</code></td><td><code>rasmlar/avatar.png</code></td><td>brauzer (papka yuklashda; PHP 8.1+)</td><td>❌</td></tr>
+    <tr><td><code>type</code></td><td><code>image/png</code></td><td>brauzer (odatda kengaytmaga qarab)</td><td>❌ — soxtalashtirish oson</td></tr>
+    <tr><td><code>tmp_name</code></td><td><code>C:\xampp\tmp\php3F2A.tmp</code></td><td>server (PHP)</td><td>✅</td></tr>
+    <tr><td><code>error</code></td><td><code>0</code></td><td>server (PHP)</td><td>✅ — birinchi navbatda tekshiriladi</td></tr>
+    <tr><td><code>size</code></td><td><code>184320</code> (bayt)</td><td>server (PHP)</td><td>✅</td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">16.2-jadval. php.ini dagi fayl yuklash sozlamalari (standart qiymatlar)</div>
+  <table><thead><tr><th>Sozlama</th><th>Standart</th><th>Ma’nosi</th></tr></thead><tbody>
+    <tr><td><code>file_uploads</code></td><td><code>On</code></td><td>Fayl yuklashga umuman ruxsat bormi</td></tr>
+    <tr><td><code>upload_max_filesize</code></td><td><code>2M</code></td><td>Bitta faylning eng katta hajmi; oshsa — <code>error = 1</code></td></tr>
+    <tr><td><code>post_max_size</code></td><td><code>8M</code></td><td>Butun POST so‘rovning hajmi; oshsa — <code>$_POST</code> ham, <code>$_FILES</code> ham bo‘sh keladi!</td></tr>
+    <tr><td><code>max_file_uploads</code></td><td><code>20</code></td><td>Bitta so‘rovda nechta fayl yuklash mumkin</td></tr>
+    <tr><td><code>upload_tmp_dir</code></td><td>(tizimniki)</td><td>Vaqtinchalik fayllar papkasi</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Qoida</span><p><code>post_max_size</code> har doim <code>upload_max_filesize</code> dan <b>katta</b> bo‘lishi kerak — aks holda chegaradagi fayl bilan birga keladigan matn maydonlari ham «sig‘may» qoladi. php.ini o‘zgartirilgach, Apache’ni <b>qayta ishga tushiring</b> (XAMPP Control Panel → Stop → Start).</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"<code>enctype</code> ko‘rsatilmagan formada <code>$_FILES</code> fayl tarkibini oladi, faqat sekinroq.","a":false,"e":"Usiz forma <code>application/x-www-form-urlencoded</code> bo‘lib yuboriladi: serverga faqat fayl <b>nomi</b> matn sifatida boradi, <code>$_FILES</code> bo‘sh qoladi."},
+   {"s":"<code>$_FILES['rasm']['type']</code> qiymati brauzerdan keladi va uni soxtalashtirish mumkin.","a":true,"e":"Shuning uchun haqiqiy turni <code>finfo</code> bilan fayl tarkibidan aniqlaymiz."},
+   {"s":"Vaqtinchalik fayl skript tugagandan keyin ham tmp papkada qoladi.","a":false,"e":"Agar <code>move_uploaded_file()</code> bilan ko‘chirilmasa, PHP so‘rov tugashi bilan uni o‘chirib yuboradi."},
+   {"s":"Fayl GET so‘rovi bilan ham yuklanishi mumkin.","a":false,"e":"Fayl yuklash faqat <code>method=\"post\"</code> bilan ishlaydi. GET’da ma’lumot URL’da ketadi, u esa fayl uchun mos emas."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Fayl yuklash va saqlash" data-sub="16-lab">
+  <h2>PHP da fayllarni yuklash va serverda saqlash</h2>
+  <p class="lead-p">Namunaviy topshiriq: talabalar portali uchun «Profil rasmini yuklash» sahifasini yaratamiz. Talab: faqat JPG, PNG yoki WEBP, ko‘pi bilan 2 MB, serverda tasodifiy nom bilan saqlansin.</p>
+
+  <h3>Namunaviy topshiriq. Profil rasmini yuklash</h3>
+  <ol class="steps">
+    <li><div class="st-title">Papka tuzilishini tayyorlang</div><p>XAMPP’da <code>htdocs\lab16\</code> papkasini oching va ichida <code>uploads\</code> papkasini yarating. Natija:</p>
+<pre class="code"><span class="code-cap">tuzilma</span>lab16/
+├── index.html      <span class="tc">← forma</span>
+├── upload.php      <span class="tc">← qabul qiluvchi skript</span>
+└── uploads/        <span class="tc">← saqlangan rasmlar</span></pre></li>
+    <li><div class="st-title">Formani yozing (index.html)</div><p>Uchta majburiy narsa: <code>method="post"</code>, <code>enctype="multipart/form-data"</code> va <code>name</code> atributi bor <code>input type="file"</code>. <code>name</code> — PHP’dagi kalit: <code>$_FILES['rasm']</code>.</p>
+<pre class="code"><span class="code-cap">index.html</span>&lt;<span class="tk">form</span> <span class="tb">action</span>=<span class="ts">"upload.php"</span> <span class="tb">method</span>=<span class="ts">"post"</span> <span class="tb">enctype</span>=<span class="ts">"multipart/form-data"</span>&gt;
+  &lt;<span class="tk">input</span> <span class="tb">type</span>=<span class="ts">"hidden"</span> <span class="tb">name</span>=<span class="ts">"MAX_FILE_SIZE"</span> <span class="tb">value</span>=<span class="ts">"2097152"</span>&gt;  <span class="tc">&lt;!-- 2 MB, fayl maydonidan OLDIN --&gt;</span>
+  &lt;<span class="tk">label</span> <span class="tb">for</span>=<span class="ts">"rasm"</span>&gt;Profil rasmi (JPG, PNG, WEBP; ≤ 2 MB)&lt;/<span class="tk">label</span>&gt;
+  &lt;<span class="tk">input</span> <span class="tb">type</span>=<span class="ts">"file"</span> <span class="tb">id</span>=<span class="ts">"rasm"</span> <span class="tb">name</span>=<span class="ts">"rasm"</span> <span class="tb">accept</span>=<span class="ts">"image/jpeg,image/png,image/webp"</span> <span class="tb">required</span>&gt;
+  &lt;<span class="tk">button</span> <span class="tb">type</span>=<span class="ts">"submit"</span>&gt;Yuklash&lt;/<span class="tk">button</span>&gt;
+&lt;/<span class="tk">form</span>&gt;</pre></li>
+    <li><div class="st-title">Avval xato kodini, keyin hajmni tekshiring</div><p><code>error</code> 0 bo‘lmasa, boshqa maydonlar ishonchsiz (masalan, <code>tmp_name</code> bo‘sh). Hajmni o‘z chegarangiz bilan ham tekshiring: php.ini’da 8M bo‘lishi mumkin, sizning sahifangizga esa 2 MB kerak.</p></li>
+    <li><div class="st-title">Haqiqiy turni fayl ichidan aniqlang</div><p><code>finfo</code> (fileinfo kengaytmasi) faylning sehrli baytlarini o‘qib, haqiqiy MIME turini qaytaradi. Oq ro‘yxatdagi turlar uchun kengaytmani <b>o‘zimiz</b> belgilaymiz — foydalanuvchi yozgan kengaytma umuman ishlatilmaydi.</p></li>
+    <li><div class="st-title">Tasodifiy nom bilan ko‘chiring</div><p><code>bin2hex(random_bytes(8))</code> — 16 ta o‘n oltilik belgidan iborat oldindan aytib bo‘lmaydigan nom. Bu bir xil nomli fayllar ustma-ust yozilishini va <code>../</code> kabi nayranglarni yo‘q qiladi.</p></li>
+  </ol>
+<pre class="code"><span class="code-cap">upload.php</span><span class="tk">&lt;?php</span>
+<span class="tc">// upload.php — profil rasmini qabul qilib, uploads/ ga saqlaydi</span>
+<span class="tk">const</span> MAX_HAJM = <span class="tn">2</span> * <span class="tn">1024</span> * <span class="tn">1024</span>;                       <span class="tc">// 2 MB</span>
+<span class="tk">const</span> RUXSAT = [<span class="ts">'image/jpeg'</span> =&gt; <span class="ts">'jpg'</span>, <span class="ts">'image/png'</span> =&gt; <span class="ts">'png'</span>, <span class="ts">'image/webp'</span> =&gt; <span class="ts">'webp'</span>];
+
+<span class="tk">if</span> ($_SERVER[<span class="ts">'REQUEST_METHOD'</span>] !== <span class="ts">'POST'</span>) { <span class="tb">http_response_code</span>(<span class="tn">405</span>); <span class="tk">exit</span>(<span class="ts">'Faqat POST'</span>); }
+<span class="tk">if</span> (!<span class="tb">isset</span>($_FILES[<span class="ts">'rasm'</span>])) { <span class="tk">exit</span>(<span class="ts">'Fayl kelmadi — formada enctype bormi?'</span>); }
+
+$f = $_FILES[<span class="ts">'rasm'</span>];
+<span class="tk">if</span> ($f[<span class="ts">'error'</span>] !== UPLOAD_ERR_OK) { <span class="tk">exit</span>(<span class="ts">'Yuklash xatosi, kod: '</span> . $f[<span class="ts">'error'</span>]); }
+<span class="tk">if</span> ($f[<span class="ts">'size'</span>] &gt; MAX_HAJM)        { <span class="tk">exit</span>(<span class="ts">'Fayl 2 MB dan katta'</span>); }
+<span class="tk">if</span> (!<span class="tb">is_uploaded_file</span>($f[<span class="ts">'tmp_name'</span>])) { <span class="tk">exit</span>(<span class="ts">'Shubhali fayl'</span>); }
+
+$finfo = <span class="tk">new</span> <span class="tb">finfo</span>(FILEINFO_MIME_TYPE);
+$mime  = $finfo-&gt;<span class="tb">file</span>($f[<span class="ts">'tmp_name'</span>]);             <span class="tc">// haqiqiy tur — fayl ichidan</span>
+<span class="tk">if</span> (!<span class="tb">array_key_exists</span>($mime, RUXSAT)) { <span class="tk">exit</span>(<span class="ts">'Faqat JPG, PNG yoki WEBP'</span>); }
+
+$nom   = <span class="tb">bin2hex</span>(<span class="tb">random_bytes</span>(<span class="tn">8</span>)) . <span class="ts">'.'</span> . RUXSAT[$mime];  <span class="tc">// masalan 9f3c0a71b2d4e5e1.png</span>
+$papka = __DIR__ . <span class="ts">'/uploads/'</span>;
+<span class="tk">if</span> (!<span class="tb">is_dir</span>($papka)) { <span class="tb">mkdir</span>($papka, <span class="tn">0755</span>, <span class="tk">true</span>); }
+
+<span class="tk">if</span> (<span class="tb">move_uploaded_file</span>($f[<span class="ts">'tmp_name'</span>], $papka . $nom)) {
+    <span class="tk">echo</span> <span class="ts">'✅ Saqlandi: &lt;a href="uploads/'</span> . $nom . <span class="ts">'"&gt;'</span> . <span class="tb">htmlspecialchars</span>($nom) . <span class="ts">'&lt;/a&gt;'</span>;
+} <span class="tk">else</span> {
+    <span class="tk">echo</span> <span class="ts">'❌ Saqlab bo‘lmadi (papka bormi, yozish huquqi bormi?)'</span>;
+}</pre>
+  <div class="callout tip"><span class="ct">XAMPP maslahati</span><p><code>Class "finfo" not found</code> xatosi chiqsa, <code>C:\xampp\php\php.ini</code> faylida <code>;extension=fileinfo</code> qatori boshidagi nuqtali vergulni olib tashlang va Apache’ni qayta ishga tushiring.</p></div>
+
+  <h3>Bir nechta fayl: «teskari» massiv</h3>
+  <p>Instagram’dagi karusel post yoki Uzum’dagi mahsulotning 5 ta rasmi — bitta forma bilan bir nechta fayl. HTML’da <code>name="rasmlar[]"</code> va <code>multiple</code> yoziladi. PHP esa massivni kutilmagan ko‘rinishda beradi: avval <b>kalit</b>, keyin <b>tartib raqami</b>.</p>
+  <div class="grid c2">
+<pre class="code"><span class="code-cap">print_r($_FILES)</span>Array
+(
+    [rasmlar] =&gt; Array
+        (
+            [name] =&gt; Array ( [0] =&gt; a.png  [1] =&gt; b.jpg )
+            [type] =&gt; Array ( [0] =&gt; image/png [1] =&gt; image/jpeg )
+            [tmp_name] =&gt; Array ( [0] =&gt; …\php1.tmp [1] =&gt; …\php2.tmp )
+            [error] =&gt; Array ( [0] =&gt; 0 [1] =&gt; 0 )
+            [size] =&gt; Array ( [0] =&gt; 20480 [1] =&gt; 51200 )
+        )
+)</pre>
+<pre class="code"><span class="code-cap">aylanib chiqish</span><span class="tk">foreach</span> ($_FILES[<span class="ts">'rasmlar'</span>][<span class="ts">'name'</span>] <span class="tk">as</span> $i =&gt; $asl) {
+    $xato = $_FILES[<span class="ts">'rasmlar'</span>][<span class="ts">'error'</span>][$i];
+    $tmp  = $_FILES[<span class="ts">'rasmlar'</span>][<span class="ts">'tmp_name'</span>][$i];
+    $hajm = $_FILES[<span class="ts">'rasmlar'</span>][<span class="ts">'size'</span>][$i];
+    <span class="tk">if</span> ($xato === UPLOAD_ERR_NO_FILE) <span class="tk">continue</span>;
+    <span class="tc">// … har bir faylga xuddi bittalik kabi tekshiruv …</span>
+}</pre>
+  </div>
+
+  <h3>Laboratoriya: «Fayl yuklash studiyasi»</h3>
+  <p>PHP brauzerda ishlamaydi, lekin uning mantiqini aynan takrorlay olamiz. Quyidagi «brauzer ichidagi brauzer»da kompyuteringizdan <b>haqiqiy faylni</b> tanlang (u hech qayerga yuborilmaydi — faqat boshidagi bir necha bayt o‘qiladi) yoki tayyor demo fayllardan birini bosing. php.ini chegarasini va tekshiruvlarni yoqib-o‘chirib, <code>upload.php</code> har qadamda nima qilishini kuzating. Ayniqsa <b>«chiroyli_rasm.jpg»</b> demosini MIME tekshiruvi yoqilgan va o‘chirilgan holda sinang.</p>
+  <div class="card" id="a16-st">
+    <style>
+      #a16-st{padding:0;overflow:hidden}
+      #a16-st .a16-chrome{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+      #a16-st .a16-chrome i{width:11px;height:11px;border-radius:50%;background:#FF5F57;display:inline-block}
+      #a16-st .a16-chrome i:nth-child(2){background:#FEBC2E}#a16-st .a16-chrome i:nth-child(3){background:#28C840}
+      #a16-st .a16-url{flex:1;margin-left:8px;padding:5px 12px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font:13px var(--f-mono);color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #a16-st .a16-body{display:grid;grid-template-columns:300px 1fr;gap:0}
+      @media (max-width:760px){#a16-st .a16-body{grid-template-columns:1fr}}
+      #a16-st .a16-side{padding:14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+      #a16-st .a16-main{padding:14px;min-width:0}
+      #a16-st h5{margin:0 0 6px;font:700 .8rem var(--f-mono);color:var(--accent);letter-spacing:.04em;text-transform:uppercase}
+      #a16-st .a16-demos{display:flex;flex-wrap:wrap;gap:6px}
+      #a16-st .a16-demos button{font-size:.8rem}
+      #a16-st .a16-chosen{font:13px var(--f-mono);padding:8px 10px;border-radius:10px;background:var(--surface-2);word-break:break-all}
+      #a16-st label.a16-opt{display:flex;gap:8px;align-items:center;font-size:.9rem;margin:4px 0}
+      #a16-st select{padding:4px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--bg);color:var(--text)}
+      #a16-st pre{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--code-bg);color:#DDE6FF;font:12.5px/1.5 var(--f-mono);white-space:pre-wrap;word-break:break-all;max-height:260px;overflow:auto}
+      #a16-st .a16-steps{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
+      #a16-st .a16-steps li{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:.92rem;animation:a16in .3s ease}
+      #a16-st .a16-steps li.ok{border-color:rgba(52,211,153,.6)}
+      #a16-st .a16-steps li.no{border-color:rgba(251,113,133,.8);background:rgba(251,113,133,.08)}
+      #a16-st .a16-steps li.wr{border-color:rgba(251,191,36,.8);background:rgba(251,191,36,.08)}
+      #a16-st .a16-steps code{font-size:.85em}
+      #a16-st .a16-tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+      @keyframes a16in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    </style>
+    <div class="a16-chrome"><i></i><i></i><i></i><div class="a16-url">http://localhost/lab16/upload.php</div></div>
+    <div class="a16-body">
+      <div class="a16-side">
+        <div><h5>1. Fayl</h5>
+          <input type="file" id="a16-f" aria-label="Fayl tanlash">
+          <div class="a16-demos" style="margin-top:8px">
+            <button class="btn sm" type="button" data-demo="png">🖼 avatar.png</button>
+            <button class="btn sm" type="button" data-demo="php">😈 chiroyli_rasm.jpg</button>
+            <button class="btn sm" type="button" data-demo="pdf">📄 rezyume.pdf</button>
+            <button class="btn sm" type="button" data-demo="mp4">🎬 dars_video.mp4</button>
+          </div>
+          <div class="a16-chosen" id="a16-ch" style="margin-top:8px">Fayl tanlanmagan</div>
+        </div>
+        <div><h5>2. php.ini</h5>
+          <label class="a16-opt">upload_max_filesize <select id="a16-lim"><option value="524288">512K</option><option value="2097152" selected>2M</option><option value="8388608">8M</option><option value="67108864">64M</option></select></label>
+        </div>
+        <div><h5>3. upload.php tekshiruvlari</h5>
+          <label class="a16-opt"><input type="checkbox" id="a16-c-ext" checked> Kengaytma oq ro‘yxatda</label>
+          <label class="a16-opt"><input type="checkbox" id="a16-c-mime" checked> Haqiqiy MIME (finfo)</label>
+          <label class="a16-opt"><input type="checkbox" id="a16-c-rnd" checked> Tasodifiy nom (random_bytes)</label>
+        </div>
+        <button class="btn primary" type="button" id="a16-run">▶ Yuborish (POST)</button>
+        <button class="btn sm" type="button" id="a16-clr">🗑 uploads/ ni tozalash</button>
+      </div>
+      <div class="a16-main">
+        <div class="a16-tabs"><b style="font-size:.9rem">Server jurnali</b></div>
+        <ol class="a16-steps" id="a16-log"><li>Fayl tanlang yoki demo tugmasini bosing, so‘ng <b>▶ Yuborish</b>.</li></ol>
+        <h5>HTTP so‘rov (boshi)</h5><pre id="a16-req">—</pre>
+        <h5>print_r($_FILES)</h5><pre id="a16-dump">—</pre>
+        <h5>📁 htdocs/lab16/uploads/</h5><pre id="a16-tree">uploads/
+└── (bo‘sh)</pre>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a16-st'); if(!w) return;
+    function $(id){return document.getElementById(id);}
+    var DEMO={
+      png:{name:'avatar.png',type:'image/png',size:184320,bytes:[0x89,0x50,0x4E,0x47,0x0D,0x0A,0x1A,0x0A,0,0,0,0x0D]},
+      php:{name:'chiroyli_rasm.jpg',type:'image/jpeg',size:1290,bytes:[0x3C,0x3F,0x70,0x68,0x70,0x20,0x73,0x79,0x73,0x74,0x65,0x6D]},
+      pdf:{name:'rezyume.pdf',type:'application/pdf',size:356000,bytes:[0x25,0x50,0x44,0x46,0x2D,0x31,0x2E,0x37,0x0A,0x25,0xE2,0xE3]},
+      mp4:{name:'dars_video.mp4',type:'video/mp4',size:26214400,bytes:[0,0,0,0x20,0x66,0x74,0x79,0x70,0x69,0x73,0x6F,0x6D]}
+    };
+    var joriy=null, saqlangan=[], band=false;
+    function hex(b){return b.slice(0,8).map(function(x){return ('0'+x.toString(16).toUpperCase()).slice(-2);}).join(' ');}
+    function hidla(b){
+      function bosh(arr,o){o=o||0;for(var i=0;i<arr.length;i++){if(b[o+i]!==arr[i])return false;}return true;}
+      if(bosh([0x89,0x50,0x4E,0x47]))return 'image/png';
+      if(bosh([0xFF,0xD8,0xFF]))return 'image/jpeg';
+      if(bosh([0x47,0x49,0x46,0x38]))return 'image/gif';
+      if(bosh([0x52,0x49,0x46,0x46])&&bosh([0x57,0x45,0x42,0x50],8))return 'image/webp';
+      if(bosh([0x25,0x50,0x44,0x46]))return 'application/pdf';
+      if(bosh([0x50,0x4B,0x03,0x04]))return 'application/zip';
+      if(bosh([0x4D,0x5A]))return 'application/x-dosexec';
+      if(bosh([0x3C,0x3F,0x70,0x68,0x70]))return 'text/x-php';
+      if(bosh([0x66,0x74,0x79,0x70],4))return 'video/mp4';
+      return 'application/octet-stream';
+    }
+    function kb(n){return n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';}
+    function rnd(n){var s='';for(var i=0;i<n;i++){s+='0123456789abcdef'[Math.floor(Math.random()*16)];}return s;}
+    function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+    function korsat(){ $('a16-ch').innerHTML = joriy ? '<b>'+esc(joriy.name)+'</b><br>'+kb(joriy.size)+' · brauzer aytgan tur: '+esc(joriy.type||'(bo‘sh)')+'<br>boshidagi baytlar: '+hex(joriy.bytes) : 'Fayl tanlanmagan'; }
+    w.querySelectorAll('[data-demo]').forEach(function(b){ b.addEventListener('click',function(){ var d=DEMO[b.dataset.demo]; joriy={name:d.name,type:d.type,size:d.size,bytes:d.bytes.slice()}; $('a16-f').value=''; korsat(); }); });
+    $('a16-f').addEventListener('change',function(){
+      var f=this.files[0]; if(!f){joriy=null;korsat();return;}
+      var r=new FileReader();
+      r.onload=function(){ joriy={name:f.name,type:f.type,size:f.size,bytes:Array.prototype.slice.call(new Uint8Array(r.result))}; korsat(); };
+      r.readAsArrayBuffer(f.slice(0,16));
+    });
+    function log(cls,html){ var li=document.createElement('li'); li.className=cls; li.innerHTML=html; $('a16-log').appendChild(li); }
+    function daraxt(){ $('a16-tree').textContent='uploads/\n'+(saqlangan.length?saqlangan.map(function(s,i){return (i===saqlangan.length-1?'└── ':'├── ')+s;}).join('\n'):'└── (bo‘sh)'); }
+    $('a16-clr').addEventListener('click',function(){saqlangan=[];daraxt();});
+    $('a16-run').addEventListener('click',function(){
+      if(band) return;
+      $('a16-log').innerHTML='';
+      if(!joriy){
+        $('a16-req').textContent='POST /lab16/upload.php HTTP/1.1\nContent-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxk\n\n------WebKitFormBoundary7MA4YWxk\nContent-Disposition: form-data; name="rasm"; filename=""\nContent-Type: application/octet-stream\n\n\n------WebKitFormBoundary7MA4YWxk--';
+        $('a16-dump').textContent='Array\n(\n    [rasm] => Array\n        (\n            [name] => \n            [full_path] => \n            [type] => \n            [tmp_name] => \n            [error] => 4\n            [size] => 0\n        )\n\n)';
+        log('no','❌ <code>error = 4</code> (UPLOAD_ERR_NO_FILE) — fayl tanlanmagan. Skript: «Faylni tanlang».'); return;
+      }
+      var f=joriy, lim=+$('a16-lim').value, limTxt=$('a16-lim').selectedOptions[0].textContent;
+      var cExt=$('a16-c-ext').checked, cMime=$('a16-c-mime').checked, cRnd=$('a16-c-rnd').checked;
+      var bnd='----WebKitFormBoundary'+rnd(16);
+      $('a16-req').textContent='POST /lab16/upload.php HTTP/1.1\nHost: localhost\nContent-Type: multipart/form-data; boundary='+bnd+'\nContent-Length: '+(f.size+212)+'\n\n--'+bnd+'\nContent-Disposition: form-data; name="MAX_FILE_SIZE"\n\n2097152\n--'+bnd+'\nContent-Disposition: form-data; name="rasm"; filename="'+f.name+'"\nContent-Type: '+(f.type||'application/octet-stream')+'\n\n['+hex(f.bytes)+' … jami '+f.size+' bayt]\n--'+bnd+'--';
+      var xato=f.size>lim?1:0, tmp=xato?'':'C:\\xampp\\tmp\\php'+rnd(4).toUpperCase()+'.tmp';
+      $('a16-dump').textContent='Array\n(\n    [rasm] => Array\n        (\n            [name] => '+f.name+'\n            [full_path] => '+f.name+'\n            [type] => '+(xato?'':f.type)+'\n            [tmp_name] => '+tmp+'\n            [error] => '+xato+'\n            [size] => '+(xato?0:f.size)+'\n        )\n\n)';
+      var q=[];
+      q.push(['ok','📦 So‘rov qabul qilindi: '+kb(f.size)+', fayl nomi «'+esc(f.name)+'».']);
+      if(xato){ q.push(['no','❌ <code>error = 1</code> (UPLOAD_ERR_INI_SIZE): fayl php.ini dagi <code>upload_max_filesize = '+limTxt+'</code> dan katta. PHP faylni tmp papkaga ham yozmadi. Skript to‘xtadi.']); return yur(q); }
+      q.push(['ok','✅ <code>error === UPLOAD_ERR_OK</code> (0). Fayl vaqtinchalik saqlandi: <code>'+esc(tmp)+'</code>']);
+      if(f.size>2097152){ q.push(['no','❌ <code>$f[\'size\'] &gt; MAX_HAJM</code>: '+kb(f.size)+' &gt; 2 MB. php.ini ruxsat berdi, lekin <b>ilovaning o‘z chegarasi</b> to‘xtatdi. tmp fayl skript tugashi bilan o‘chadi.']); return yur(q); }
+      q.push(['ok','✅ Hajm: '+kb(f.size)+' ≤ 2 MB']);
+      var ext=(f.name.lastIndexOf('.')>0?f.name.slice(f.name.lastIndexOf('.')+1):'').toLowerCase();
+      if(cExt){ if(['jpg','jpeg','png','webp'].indexOf(ext)<0){ q.push(['no','❌ Kengaytma «.'+esc(ext||'—')+'» oq ro‘yxatda yo‘q (jpg, jpeg, png, webp).']); return yur(q);} q.push(['ok','✅ Kengaytma «.'+esc(ext)+'» oq ro‘yxatda.']); }
+      else q.push(['wr','⚠ Kengaytma tekshirilmadi.']);
+      var mime=hidla(f.bytes), map={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
+      if(cMime){ if(!map[mime]){ q.push(['no','❌ <code>finfo</code>: fayl ichidagi imzo <code>'+hex(f.bytes)+'</code> → haqiqiy tur <b>'+mime+'</b>. Brauzer «'+esc(f.type)+'» degan edi — yolg‘on yoki noto‘g‘ri. Rad etildi.'+(mime==='text/x-php'?' 🛡 <b>Hujum to‘xtatildi!</b> Bu «rasm» aslida PHP kodi.':'')]); return yur(q);} q.push(['ok','✅ <code>finfo</code>: haqiqiy tur <b>'+mime+'</b> (imzo '+hex(f.bytes).slice(0,11)+').']); }
+      else q.push(['wr','⚠ Haqiqiy tur tekshirilmadi — faqat foydalanuvchi so‘ziga ishonildi (<code>type = '+esc(f.type)+'</code>).']);
+      var yangi=cRnd?rnd(16)+'.'+(map[mime]||ext||'bin'):f.name;
+      if(!cRnd && saqlangan.indexOf(yangi)>=0) q.push(['wr','⚠ <code>uploads/'+esc(yangi)+'</code> allaqachon bor edi — eski fayl <b>ustidan yozildi</b>! Boshqa foydalanuvchining rasmi yo‘qoldi.']);
+      else if(!cRnd) q.push(['wr','⚠ Asl nom saqlanmoqda: bir xil nomli fayllar to‘qnashadi, nomda <code>../</code> yoki <code>.php</code> bo‘lishi xavfli.']);
+      q.push(['ok','📂 <code>move_uploaded_file(tmp, "uploads/'+esc(yangi)+'")</code> → <b>true</b>']);
+      if(mime==='text/x-php') q.push(['no','💀 <b>Xavf!</b> Serverga PHP kodli fayl joylandi. Agar Apache uni bajaradigan bo‘lsa (masalan, nomi <code>.php</code> bilan tugasa yoki server noto‘g‘ri sozlangan bo‘lsa), hujumchi saytda o‘z buyruqlarini ishga tushira oladi. MIME tekshiruvini qayta yoqing!']);
+      if(!cRnd){ var k=saqlangan.indexOf(yangi); if(k>=0) saqlangan.splice(k,1); }
+      yur(q, yangi+'  ('+kb(f.size)+')');
+    });
+    function yur(q, fayl){
+      band=true; var i=0;
+      (function keyingi(){
+        if(i>=q.length){ band=false; if(fayl){ saqlangan.push(fayl); daraxt(); } return; }
+        log(q[i][0], q[i][1]); i++; setTimeout(keyingi, 380);
+      })();
+    }
+  })();
+  </script>
+  <div class="callout info"><span class="ct">Kuzating</span><p>«chiroyli_rasm.jpg» ning kengaytmasi ham, brauzer yuborgan <code>type</code> ham «rasm» deydi. Faqat <b>fayl ichidagi baytlar</b> (<code>3C 3F 70 68 70</code> = «&lt;?php») haqiqatni ochadi. Mana nega <code>finfo</code> majburiy.</p></div>
+
+  <h3>UPLOAD_ERR kodlari: moslashtiring</h3>
+  <div class="w-match" data-title="Xato kodi → sabab"><script type="application/json">
+  [["<code>0</code> UPLOAD_ERR_OK","Xatosiz yuklandi"],["<code>1</code> UPLOAD_ERR_INI_SIZE","php.ini dagi upload_max_filesize dan katta"],["<code>2</code> UPLOAD_ERR_FORM_SIZE","Formadagi MAX_FILE_SIZE dan katta"],["<code>3</code> UPLOAD_ERR_PARTIAL","Fayl qisman yuklandi (aloqa uzildi)"],["<code>4</code> UPLOAD_ERR_NO_FILE","Fayl tanlanmagan"],["<code>6</code> UPLOAD_ERR_NO_TMP_DIR","Vaqtinchalik papka yo‘q"],["<code>7</code> UPLOAD_ERR_CANT_WRITE","Diskka yozib bo‘lmadi"]]
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Server nima qiladi?"><script type="application/json">
+  [{"t":"enctype unutildi","task":"<pre class=\"code\">&lt;form action=\"upload.php\" method=\"post\"&gt;\n  &lt;input type=\"file\" name=\"rasm\"&gt;\n&lt;/form&gt;\n\n// upload.php\nvar_dump(isset($_FILES['rasm']));</pre>","predict":{"q":"Fayl tanlab yuborilsa, nima chiqadi?","o":["bool(true)","bool(false)","Fatal error","Fayl tarkibi"],"a":1},"result":"<code>bool(false)</code>, ammo <code>$_POST['rasm']</code> da fayl <b>nomi</b> bor","why":"<code>enctype=\"multipart/form-data\"</code> bo‘lmasa, brauzer formani oddiy matn sifatida yuboradi: fayl maydonidan faqat nom ketadi.","more":"Studiyada buni ko‘rmaysiz, lekin XAMPP’da albatta sinab ko‘ring — eng ko‘p uchraydigan xato."},
+   {"t":"3 MB fayl, upload_max_filesize = 2M","task":"<p>Foydalanuvchi 3 MB rasm yukladi. php.ini da <code>upload_max_filesize = 2M</code>, <code>post_max_size = 8M</code>.</p><pre class=\"code\">echo $_FILES['rasm']['error'];</pre>","predict":{"q":"Nima chiqadi?","o":["0","1","2","4"],"a":1},"result":"<code>1</code> — UPLOAD_ERR_INI_SIZE","why":"Fayl bitta fayl chegarasidan oshdi, lekin butun so‘rov 8M ga sig‘di — shuning uchun $_FILES bor, faqat xato kodi bilan.","more":"Studiyada limitni 2M qilib, 🎬 dars_video.mp4 ni yuboring."},
+   {"t":"post_max_size oshib ketdi","task":"<p>20 MB video yuklandi. <code>upload_max_filesize = 64M</code>, lekin <code>post_max_size = 8M</code>.</p><pre class=\"code\">var_dump($_FILES, $_POST);</pre>","predict":{"q":"Natija qanday?","o":["$_FILES da error = 1","Ikkala massiv ham bo‘sh: array(0) {}","$_FILES to‘liq, $_POST bo‘sh","Brauzer yubormaydi"],"a":1},"result":"<code>array(0) {}</code> va <code>array(0) {}</code> (+ jurnalda «POST Content-Length exceeds the limit» ogohlantirishi)","why":"So‘rov umuman qabul qilinmadi — PHP ikkala superglobalni ham bo‘sh qoldiradi. Formadagi matn maydonlari ham yo‘qoladi!","more":"Tekshirish: <code>if (empty($_FILES) &amp;&amp; $_SERVER['CONTENT_LENGTH'] &gt; 0)</code> → «so‘rov juda katta»."},
+   {"t":"Papka yo‘q","task":"<pre class=\"code\">move_uploaded_file($f['tmp_name'], 'rasmlar/' . $nom);\n// rasmlar/ papkasi yaratilmagan</pre>","predict":{"q":"Nima bo‘ladi?","o":["Papka avtomatik yaratiladi","false qaytadi va Warning chiqadi","Fayl tmp da qoladi va keyinroq ko‘chadi","Fatal error"],"a":1},"result":"<code>false</code> + <code>Warning: move_uploaded_file(…): Failed to open stream: No such file or directory</code>","why":"move_uploaded_file papka yaratmaydi. Oldindan <code>is_dir()</code> + <code>mkdir()</code> yoki papkani qo‘lda yarating.","more":"tmp fayl so‘rov oxirida o‘chib ketadi — fayl yo‘qoladi."},
+   {"t":"type ga ishonish","task":"<pre class=\"code\">if ($_FILES['rasm']['type'] === 'image/png') {\n    move_uploaded_file($tmp, 'uploads/' . $_FILES['rasm']['name']);\n}</pre><p>Hujumchi Postman orqali <code>shell.php</code> faylini <code>Content-Type: image/png</code> bilan yubordi.</p>","predict":{"q":"Fayl saqlanadimi?","o":["Yo‘q, PHP buni aniqlaydi","Ha, uploads/shell.php bo‘lib saqlanadi","Saqlanadi, lekin .png ga o‘zgaradi","Brauzer to‘xtatadi"],"a":1},"result":"Ha — <code>uploads/shell.php</code> serverda paydo bo‘ladi","why":"<code>type</code> — mijoz yozgan matn. Asl nom saqlangani uchun kengaytma ham hujumchi tanlagani qoldi. Ikki xato birga — saytni to‘liq egallash.","more":"Davosi: finfo + oq ro‘yxat + o‘zimiz belgilagan kengaytma + tasodifiy nom + uploads/ da PHP bajarilishini o‘chirish."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">8 ta topshiriq oson → qiyin tartibida. Har birida kod yozing va <b>🧪 Tekshirish</b> tugmasini bosing. Yuklash formalari bu yerda serverga ketmaydi: JS bo‘limidagi «server simulyatori» yuborishni ushlab, nima ketishini ko‘rsatadi.</p>
+
+  <div class="w-web" data-title="1. HEMIS: hujjat yuklash formasi" data-desc="Formaga fayl yuklash uchun kerakli barcha atributlarni qo‘shing: action=&quot;upload.php&quot;, method=&quot;post&quot;, enctype=&quot;multipart/form-data&quot;. Fayl maydoni name=&quot;rasm&quot; va required bo‘lsin, tugma — type=&quot;submit&quot;." data-height="220">
+  <script type="text/plain" class="html">
+<h3>📄 HEMIS: ma’lumotnoma yuklash</h3>
+<form>
+  <input type="file">
+  <button>Yuborish</button>
+</form>
+<p id="javob" style="font-family:monospace"></p>
+  </script>
+  <script type="text/plain" class="js">
+// ⚙ Server simulyatori: forma haqiqatan yuborilmaydi, faqat nima ketishi ko‘rsatiladi
+document.addEventListener('submit', function (e) {
+  e.preventDefault();
+  var f = e.target;
+  document.getElementById('javob').textContent =
+    (f.method || 'get').toUpperCase() + ' ' + (f.getAttribute('action') || '(action yo‘q)') + ' | enctype = ' + f.enctype;
+});
+  </script>
+  <script type="application/json" class="talablar">[
+   {"sel":"form[action='upload.php']","nom":"action=\"upload.php\""},
+   {"sel":"form[method=post i]","nom":"method=\"post\""},
+   {"sel":"form[enctype='multipart/form-data']","nom":"enctype=\"multipart/form-data\""},
+   {"sel":"form input[type=file][name=rasm]","nom":"Fayl maydonida name=\"rasm\""},
+   {"sel":"input[type=file][required]","nom":"Fayl maydoni majburiy (required)"},
+   {"js":"var b=document.querySelector('form button, form input[type=submit]'); return !!b && b.type==='submit' && b.getAttribute('type')==='submit';","nom":"Tugmada aniq type=\"submit\""}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<h3>📄 HEMIS: ma’lumotnoma yuklash</h3>
+<form action="upload.php" method="post" enctype="multipart/form-data">
+  <input type="file" name="rasm" required>
+  <button type="submit">Yuborish</button>
+</form>
+<p id="javob" style="font-family:monospace"></p>
+  </script></div>
+
+  <div class="w-web" data-title="2. Uzum: bir nechta mahsulot rasmi" data-desc="Sotuvchi bir yo‘la bir nechta rasm yuklashi kerak. Fayl maydoniga multiple qo‘shing, nomini name=&quot;rasmlar[]&quot; qiling va accept orqali faqat image/png, image/jpeg, image/webp ga ruxsat bering. Forma ostiga class=&quot;izoh&quot; li paragraf qo‘shing: «Ko‘pi bilan 5 ta rasm, har biri 2 MB gacha»." data-height="220">
+  <script type="text/plain" class="html">
+<h3>🛍 Mahsulot rasmlari</h3>
+<form action="upload.php" method="post" enctype="multipart/form-data">
+  <input type="file" name="rasm">
+  <button type="submit">Yuklash</button>
+</form>
+  </script>
+  <script type="text/plain" class="js">
+// ⚙ Server simulyatori
+document.addEventListener('submit', function (e) {
+  e.preventDefault();
+  var i = e.target.querySelector('input[type=file]');
+  alert('Serverga ' + (i.files ? i.files.length : 0) + ' ta fayl ketadi: $_FILES[\'' + i.name.replace('[]', '') + '\']');
+});
+  </script>
+  <script type="application/json" class="talablar">[
+   {"sel":"input[type=file][multiple]","nom":"multiple atributi bor"},
+   {"sel":"input[type=file][name='rasmlar[]']","nom":"name=\"rasmlar[]\" (kvadrat qavs bilan)"},
+   {"js":"var i=document.querySelector('input[type=file]'); var a=(i.getAttribute('accept')||'').split(' ').join('').split(','); return ['image/png','image/jpeg','image/webp'].every(function(x){return a.indexOf(x)>=0;});","nom":"accept: image/png, image/jpeg, image/webp"},
+   {"js":"var i=document.querySelector('input[type=file]'); var a=(i.getAttribute('accept')||''); return a.indexOf('*')<0 && a.indexOf('pdf')<0;","nom":"accept da ortiqcha tur (image/*, pdf) yo‘q"},
+   {"js":"var p=document.querySelector('p.izoh'); return !!p && p.textContent.indexOf('5')>=0 && p.textContent.indexOf('2 MB')>=0;","nom":"p.izoh: «5 ta rasm» va «2 MB» haqida"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<h3>🛍 Mahsulot rasmlari</h3>
+<form action="upload.php" method="post" enctype="multipart/form-data">
+  <input type="file" name="rasmlar[]" multiple accept="image/png,image/jpeg,image/webp">
+  <button type="submit">Yuklash</button>
+</form>
+<p class="izoh">Ko‘pi bilan 5 ta rasm, har biri 2 MB gacha</p>
+  </script></div>
+
+  <div class="w-web" data-title="3. my.gov.uz: ariza ilovasi (MAX_FILE_SIZE va label)" data-desc="1) Fayl maydonidan OLDIN yashirin maydon qo‘shing: name=&quot;MAX_FILE_SIZE&quot;, value=&quot;2097152&quot; (2 MB baytlarda). 2) Fayl maydoniga id=&quot;ilova&quot; bering va uni label for=&quot;ilova&quot; bilan bog‘lang. 3) Maydon ostiga small id=&quot;yordam&quot; qo‘shing, matnida «2 MB» bo‘lsin." data-height="230">
+  <script type="text/plain" class="html">
+<h3>🏛 Ariza ilovasi</h3>
+<form action="upload.php" method="post" enctype="multipart/form-data">
+  Ilova fayli:
+  <input type="file" name="ilova" accept="application/pdf">
+  <button type="submit">Ariza yuborish</button>
+</form>
+  </script>
+  <script type="text/plain" class="js">
+// ⚙ Server simulyatori
+document.addEventListener('submit', function (e) { e.preventDefault(); alert('Yuborildi (simulyatsiya)'); });
+  </script>
+  <script type="application/json" class="talablar">[
+   {"sel":"input[type=hidden][name=MAX_FILE_SIZE]","nom":"Yashirin MAX_FILE_SIZE maydoni"},
+   {"js":"var h=document.querySelector('input[name=MAX_FILE_SIZE]'); return !!h && h.value==='2097152';","nom":"Qiymati 2097152 (2 MB)"},
+   {"js":"var h=document.querySelector('input[name=MAX_FILE_SIZE]'), f=document.querySelector('input[type=file]'); return !!(h && f && (h.compareDocumentPosition(f) & 4));","nom":"MAX_FILE_SIZE fayl maydonidan oldin turadi"},
+   {"sel":"input[type=file]#ilova","nom":"Fayl maydonida id=\"ilova\""},
+   {"sel":"label[for=ilova]","nom":"label for=\"ilova\" bor"},
+   {"js":"var s=document.querySelector('small#yordam'); return !!s && s.textContent.indexOf('2 MB')>=0;","nom":"small#yordam matnida «2 MB»"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<h3>🏛 Ariza ilovasi</h3>
+<form action="upload.php" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="MAX_FILE_SIZE" value="2097152">
+  <label for="ilova">Ilova fayli:</label>
+  <input type="file" id="ilova" name="ilova" accept="application/pdf">
+  <small id="yordam">Faqat PDF, hajmi 2 MB gacha</small>
+  <button type="submit">Ariza yuborish</button>
+</form>
+  </script></div>
+  <div class="callout note"><span class="ct">Eslatma</span><p><code>MAX_FILE_SIZE</code> — faqat <b>maslahat</b>: PHP undan katta faylni <code>error = 2</code> bilan belgilaydi, lekin hujumchi bu maydonni o‘chirib yuborishi mumkin. Shuning uchun u server tekshiruvining o‘rnini bosmaydi.</p></div>
+
+  <div class="w-web" data-title="4. tekshirFayl(): mijoz tomonidagi tekshiruv" data-desc="JS bo‘limida tekshirFayl(f) funksiyasini yozing. f — {name, size} obyekti. Qaytarsin (aynan shu tartibda tekshirib): size === 0 → «Fayl bo‘sh»; size > 2 MB (2·1024·1024 bayt) → «Fayl juda katta»; kengaytma (oxirgi nuqtadan keyingi qism, kichik harfda) jpg, jpeg, png, webp dan biri bo‘lmasa yoki nuqta umuman bo‘lmasa → «Ruxsat etilmagan tur»; aks holda → «OK». Pastdagi maydonda o‘z fayllaringiz bilan sinang." data-height="190">
+  <script type="text/plain" class="html">
+<input type="file" id="f">
+<p id="natija">Fayl tanlang…</p>
+  </script>
+  <script type="text/plain" class="js">
+function tekshirFayl(f) {
+  // shu yerga yozing
+  return 'OK';
+}
+
+// sinash uchun: tanlangan faylni funksiyaga beramiz
+document.getElementById('f').addEventListener('change', function () {
+  var fayl = this.files[0];
+  document.getElementById('natija').textContent = fayl ? fayl.name + ' → ' + tekshirFayl(fayl) : 'Fayl tanlang…';
+});
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"return typeof window.tekshirFayl==='function';","nom":"tekshirFayl funksiyasi mavjud"},
+   {"js":"return window.tekshirFayl({name:'avatar.png',size:150000})==='OK' && window.tekshirFayl({name:'chegara.webp',size:2097152})==='OK';","nom":"To‘g‘ri fayllar → «OK» (2 MB aynan — ruxsat)"},
+   {"js":"return window.tekshirFayl({name:'Pasport.JPG',size:900000})==='OK';","nom":"Katta harfli kengaytma (.JPG) ham qabul qilinadi"},
+   {"js":"return window.tekshirFayl({name:'katta.png',size:3*1024*1024})==='Fayl juda katta' && window.tekshirFayl({name:'x.jpg',size:2097153})==='Fayl juda katta';","nom":"2 MB dan katta → «Fayl juda katta»"},
+   {"js":"return window.tekshirFayl({name:'kino.mp4',size:500})==='Ruxsat etilmagan tur' && window.tekshirFayl({name:'rasm.jpg.php',size:100})==='Ruxsat etilmagan tur';","nom":"mp4 va rasm.jpg.php → «Ruxsat etilmagan tur»"},
+   {"js":"return window.tekshirFayl({name:'README',size:10})==='Ruxsat etilmagan tur';","nom":"Kengaytmasiz fayl → «Ruxsat etilmagan tur»"},
+   {"js":"return window.tekshirFayl({name:'bosh.jpg',size:0})==='Fayl bo‘sh' && window.tekshirFayl({name:'bosh.exe',size:0})==='Fayl bo‘sh';","nom":"Bo‘sh fayl → «Fayl bo‘sh» (birinchi tekshiruv)"}
+  ]</script></div>
+  <details class="qa"><summary>💡 Yechim (JS) — avval o‘zingiz urinib ko‘ring</summary>
+<pre class="code"><span class="tk">function</span> <span class="tb">tekshirFayl</span>(f) {
+  <span class="tk">if</span> (f.size === <span class="tn">0</span>) <span class="tk">return</span> <span class="ts">'Fayl bo‘sh'</span>;
+  <span class="tk">if</span> (f.size &gt; <span class="tn">2</span> * <span class="tn">1024</span> * <span class="tn">1024</span>) <span class="tk">return</span> <span class="ts">'Fayl juda katta'</span>;
+  <span class="tk">var</span> i = f.name.lastIndexOf(<span class="ts">'.'</span>);
+  <span class="tk">var</span> ext = i &gt;= <span class="tn">0</span> ? f.name.slice(i + <span class="tn">1</span>).toLowerCase() : <span class="ts">''</span>;
+  <span class="tk">if</span> ([<span class="ts">'jpg'</span>, <span class="ts">'jpeg'</span>, <span class="ts">'png'</span>, <span class="ts">'webp'</span>].indexOf(ext) &lt; <span class="tn">0</span>) <span class="tk">return</span> <span class="ts">'Ruxsat etilmagan tur'</span>;
+  <span class="tk">return</span> <span class="ts">'OK'</span>;
+}</pre></details>
+
+  <div class="w-web" data-title="5. xavfsizNom(): fayl nomini tozalash" data-desc="xavfsizNom(nom) funksiyasini yozing. Qoidalar: 1) yo‘ldan faqat oxirgi qismni oling (/ yoki \ dan keyingi); 2) hammasini kichik harfga o‘tkazing; 3) oxirgi nuqta (0-o‘rindan keyin bo‘lsa) nom va kengaytmani ajratadi; 4) nomdagi a–z va 0–9 dan boshqa har qanday belgilar ketma-ketligini bitta «-» ga almashtiring, boshidagi va oxiridagi «-» larni olib tashlang; bo‘sh qolsa — «fayl»; 5) kengaytmadan a–z, 0–9 dan boshqa belgilarni o‘chiring; 6) natija: nom.kengaytma (kengaytma bo‘lmasa — faqat nom)." data-height="170">
+  <script type="text/plain" class="html">
+<input id="kirish" value="Mening Rasmim (1).PNG" style="width:90%">
+<p>→ <b id="chiqish"></b></p>
+  </script>
+  <script type="text/plain" class="js">
+function xavfsizNom(nom) {
+  // shu yerga yozing
+  return nom;
+}
+
+var k = document.getElementById('kirish');
+function yangila() { document.getElementById('chiqish').textContent = xavfsizNom(k.value); }
+k.addEventListener('input', yangila); yangila();
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"return window.xavfsizNom('Mening Rasmim (1).PNG')==='mening-rasmim-1.png';","nom":"«Mening Rasmim (1).PNG» → mening-rasmim-1.png"},
+   {"js":"return window.xavfsizNom('../../etc/passwd')==='passwd';","nom":"«../../etc/passwd» → passwd (yo‘l olib tashlanadi)"},
+   {"js":"return window.xavfsizNom('C:\\\\Users\\\\Aziz\\\\rezyume.pdf')==='rezyume.pdf';","nom":"Windows yo‘li → rezyume.pdf"},
+   {"js":"return window.xavfsizNom('shell.php.jpg')==='shell-php.jpg';","nom":"«shell.php.jpg» → shell-php.jpg (faqat oxirgi nuqta)"},
+   {"js":"return window.xavfsizNom('O‘quv reja 2026.docx')==='o-quv-reja-2026.docx';","nom":"«O‘quv reja 2026.docx» → o-quv-reja-2026.docx"},
+   {"js":"return window.xavfsizNom('###.png')==='fayl.png';","nom":"«###.png» → fayl.png"},
+   {"js":"return window.xavfsizNom('  Tabassum__!!.JPEG ')==='tabassum.jpeg';","nom":"«  Tabassum__!!.JPEG » → tabassum.jpeg"}
+  ]</script></div>
+  <details class="qa"><summary>💡 Yechim (JS)</summary>
+<pre class="code"><span class="tk">function</span> <span class="tb">xavfsizNom</span>(nom) {
+  nom = nom.split(<span class="ts">/[\\/]/</span>).pop().toLowerCase();       <span class="tc">// 1–2</span>
+  <span class="tk">var</span> i = nom.lastIndexOf(<span class="ts">'.'</span>), asos = nom, ext = <span class="ts">''</span>;
+  <span class="tk">if</span> (i &gt; <span class="tn">0</span>) {                                         <span class="tc">// 3</span>
+    asos = nom.slice(<span class="tn">0</span>, i);
+    ext = nom.slice(i + <span class="tn">1</span>).replace(<span class="ts">/[^a-z0-9]/g</span>, <span class="ts">''</span>);   <span class="tc">// 5</span>
+  }
+  asos = asos.replace(<span class="ts">/[^a-z0-9]+/g</span>, <span class="ts">'-'</span>).replace(<span class="ts">/^-+|-+$/g</span>, <span class="ts">''</span>);  <span class="tc">// 4</span>
+  <span class="tk">if</span> (!asos) asos = <span class="ts">'fayl'</span>;
+  <span class="tk">return</span> ext ? asos + <span class="ts">'.'</span> + ext : asos;                 <span class="tc">// 6</span>
+}</pre>
+<p>PHP’dagi muqobili: <code>basename()</code>, <code>strtolower()</code>, <code>pathinfo()</code> va <code>preg_replace('/[^a-z0-9]+/', '-', $nom)</code>. Lekin eng ishonchlisi — namunaviy topshiriqdagi kabi umuman <b>tasodifiy nom</b> berish.</p></details>
+
+  <div class="w-web" data-title="6. hajmFormat(): baytlarni odam tiliga" data-desc="hajmFormat(bayt) yozing: 1024 dan kichik bo‘lsa — «N B» (masalan, «512 B»); 1024 ≤ bayt &lt; 1024·1024 bo‘lsa — KB, verguldan keyin 1 xona: «1.5 KB»; undan katta bo‘lsa — MB, 2 xona: «2.00 MB». Maslahat: toFixed()." data-height="150">
+  <script type="text/plain" class="html">
+<ul id="r"></ul>
+  </script>
+  <script type="text/plain" class="js">
+function hajmFormat(bayt) {
+  // shu yerga yozing
+  return bayt + ' B';
+}
+
+[0, 512, 1536, 184320, 2097152, 26214400].forEach(function (n) {
+  document.getElementById('r').insertAdjacentHTML('beforeend', '<li>' + n + ' → ' + hajmFormat(n) + '</li>');
+});
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"return window.hajmFormat(0)==='0 B' && window.hajmFormat(512)==='512 B' && window.hajmFormat(1023)==='1023 B';","nom":"0, 512, 1023 → «… B»"},
+   {"js":"return window.hajmFormat(1024)==='1.0 KB';","nom":"1024 → «1.0 KB» (chegara)"},
+   {"js":"return window.hajmFormat(1536)==='1.5 KB' && window.hajmFormat(184320)==='180.0 KB';","nom":"1536 → «1.5 KB», 184320 → «180.0 KB»"},
+   {"js":"return window.hajmFormat(1048576)==='1.00 MB' && window.hajmFormat(2097152)==='2.00 MB';","nom":"1048576 → «1.00 MB», 2097152 → «2.00 MB»"},
+   {"js":"return window.hajmFormat(26214400)==='25.00 MB' && window.hajmFormat(3500000)==='3.34 MB';","nom":"26214400 → «25.00 MB», 3500000 → «3.34 MB»"}
+  ]</script></div>
+  <details class="qa"><summary>💡 Yechim (JS)</summary>
+<pre class="code"><span class="tk">function</span> <span class="tb">hajmFormat</span>(bayt) {
+  <span class="tk">if</span> (bayt &lt; <span class="tn">1024</span>) <span class="tk">return</span> bayt + <span class="ts">' B'</span>;
+  <span class="tk">if</span> (bayt &lt; <span class="tn">1024</span> * <span class="tn">1024</span>) <span class="tk">return</span> (bayt / <span class="tn">1024</span>).toFixed(<span class="tn">1</span>) + <span class="ts">' KB'</span>;
+  <span class="tk">return</span> (bayt / <span class="tn">1048576</span>).toFixed(<span class="tn">2</span>) + <span class="ts">' MB'</span>;
+}</pre></details>
+
+  <div class="w-web" data-title="7. Jonli ko‘rib chiqish: tanlangan fayl haqida" data-desc="#fayl maydoniga change hodisasini ulang. Fayl tanlanmasa (files bo‘sh) — #info ga «Fayl tanlanmagan». Tanlansa — «nom — hajm» (masalan, «a.png — 1.5 KB»; hajmFormat tayyor). Agar tekshirFayl() «OK» qaytarmasa, matn «nom — xato xabari» bo‘lsin va #info ga xato klassi qo‘shilsin; yaxshi faylda bu klass olib tashlansin (classList.toggle)." data-height="190">
+  <script type="text/plain" class="html">
+<label for="fayl">Rasm tanlang:</label>
+<input type="file" id="fayl" accept="image/*">
+<div id="info">Fayl tanlanmagan</div>
+  </script>
+  <script type="text/plain" class="css">
+#info { margin-top: 10px; padding: 10px; border-radius: 8px; background: #eef4ff; font-family: monospace; }
+#info.xato { background: #ffe8ea; color: #b00020; }
+  </script>
+  <script type="text/plain" class="js">
+// tayyor yordamchi funksiyalar
+function hajmFormat(b) { return b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(2) + ' MB'; }
+function tekshirFayl(f) {
+  if (f.size === 0) return 'Fayl bo‘sh';
+  if (f.size > 2097152) return 'Fayl juda katta';
+  var i = f.name.lastIndexOf('.'), e = i >= 0 ? f.name.slice(i + 1).toLowerCase() : '';
+  return ['jpg', 'jpeg', 'png', 'webp'].indexOf(e) < 0 ? 'Ruxsat etilmagan tur' : 'OK';
+}
+
+var input = document.getElementById('fayl');
+var info = document.getElementById('info');
+// shu yerga change hodisasi ishlovchisini yozing
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"var i=document.getElementById('fayl'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(1536)],'a.png',{type:'image/png'}));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var t=document.getElementById('info').textContent;return t.indexOf('a.png')>=0;","nom":"Fayl tanlanganda #info da uning nomi"},
+   {"js":"var i=document.getElementById('fayl'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(1536)],'a.png',{type:'image/png'}));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var t=document.getElementById('info').textContent;return t.indexOf('1.5 KB')>=0;","nom":"… va hajmi («1.5 KB»)"},
+   {"js":"var i=document.getElementById('fayl'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(3145728)],'katta.png',{type:'image/png'}));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var n=document.getElementById('info');return n.classList.contains('xato') && n.textContent.indexOf('Fayl juda katta')>=0;","nom":"3 MB fayl → xato klassi va «Fayl juda katta»"},
+   {"js":"var i=document.getElementById('fayl'),n=document.getElementById('info');var d1=new window.DataTransfer();d1.items.add(new window.File(['MZ'],'virus.exe'));i.files=d1.files;i.dispatchEvent(new window.Event('change'));var d2=new window.DataTransfer();d2.items.add(new window.File([new window.Uint8Array(100)],'yaxshi.jpg',{type:'image/jpeg'}));i.files=d2.files;i.dispatchEvent(new window.Event('change'));return !n.classList.contains('xato') && n.textContent.indexOf('yaxshi.jpg')>=0;","nom":"Xatodan keyin yaxshi fayl → xato klassi olib tashlanadi"},
+   {"js":"var i=document.getElementById('fayl');i.files=new window.DataTransfer().files;i.dispatchEvent(new window.Event('change'));return document.getElementById('info').textContent.trim()==='Fayl tanlanmagan';","nom":"Fayl olib tashlansa → «Fayl tanlanmagan»"}
+  ]</script></div>
+  <details class="qa"><summary>💡 Yechim (JS)</summary>
+<pre class="code">input.addEventListener(<span class="ts">'change'</span>, <span class="tk">function</span> () {
+  <span class="tk">var</span> f = input.files[<span class="tn">0</span>];
+  <span class="tk">if</span> (!f) { info.textContent = <span class="ts">'Fayl tanlanmagan'</span>; info.classList.remove(<span class="ts">'xato'</span>); <span class="tk">return</span>; }
+  <span class="tk">var</span> natija = tekshirFayl(f);
+  info.textContent = f.name + <span class="ts">' — '</span> + (natija === <span class="ts">'OK'</span> ? hajmFormat(f.size) : natija);
+  info.classList.toggle(<span class="ts">'xato'</span>, natija !== <span class="ts">'OK'</span>);
+});</pre></details>
+
+  <div class="w-web" data-title="8. Drag &amp; drop zonasi" data-desc="CSS: .zona — 2px yoki qalinroq uzuq-uzuq (dashed) chegara, burchak radiusi ≥ 12px, ichki chekinish (padding) ≥ 24px, matn markazda; .zona.ustida — boshqa fon rangi. JS: dragover da hodisani to‘xtating (preventDefault) va ustida klassini qo‘shing; dragleave da olib tashlang; drop da preventDefault, ustida ni olib tashlang va #natija ga «N ta fayl qabul qilindi» deb yozing (e.dataTransfer.files)." data-height="230">
+  <script type="text/plain" class="html">
+<div class="zona" id="zona">📥 Fayllarni shu yerga tashlang</div>
+<p id="natija"></p>
+  </script>
+  <script type="text/plain" class="css">
+.zona {
+  /* shu yerga yozing */
+}
+  </script>
+  <script type="text/plain" class="js">
+var zona = document.getElementById('zona');
+// dragover, dragleave, drop hodisalarini ulang
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"var s=window.getComputedStyle(document.getElementById('zona'));return s.borderTopStyle==='dashed' && parseFloat(s.borderTopWidth)>=2;","nom":"Uzuq-uzuq chegara (dashed, ≥ 2px)"},
+   {"js":"var s=window.getComputedStyle(document.getElementById('zona'));return parseFloat(s.borderTopLeftRadius)>=12 && parseFloat(s.paddingTop)>=24;","nom":"Radius ≥ 12px va padding ≥ 24px"},
+   {"js":"return window.getComputedStyle(document.getElementById('zona')).textAlign==='center';","nom":"Matn markazda"},
+   {"js":"var z=document.getElementById('zona');z.classList.remove('ustida');var a=window.getComputedStyle(z).backgroundColor;z.classList.add('ustida');var b=window.getComputedStyle(z).backgroundColor;z.classList.remove('ustida');return a!==b;","nom":".zona.ustida da fon rangi boshqacha"},
+   {"js":"var z=document.getElementById('zona'),e=new window.Event('dragover',{cancelable:true});z.dispatchEvent(e);return z.classList.contains('ustida') && e.defaultPrevented;","nom":"dragover → ustida klassi + preventDefault"},
+   {"js":"var z=document.getElementById('zona');z.dispatchEvent(new window.Event('dragover',{cancelable:true}));z.dispatchEvent(new window.Event('dragleave'));return !z.classList.contains('ustida');","nom":"dragleave → ustida olib tashlanadi"},
+   {"js":"var z=document.getElementById('zona'),dt=new window.DataTransfer();dt.items.add(new window.File(['a'],'a.png'));dt.items.add(new window.File(['b'],'b.jpg'));z.dispatchEvent(new window.Event('dragover',{cancelable:true}));var e=new window.DragEvent('drop',{dataTransfer:dt,cancelable:true});z.dispatchEvent(e);return e.defaultPrevented && !z.classList.contains('ustida') && document.getElementById('natija').textContent.indexOf('2 ta fayl')>=0;","nom":"drop → «2 ta fayl qabul qilindi»"}
+  ]</script></div>
+  <details class="qa"><summary>💡 Yechim (CSS + JS)</summary>
+<pre class="code"><span class="code-cap">CSS</span>.zona { border: <span class="tn">3px</span> dashed #2563eb; border-radius: <span class="tn">16px</span>; padding: <span class="tn">32px</span>; text-align: center; background: #f5f8ff; }
+.zona.ustida { background: #dbeafe; border-color: #db2777; }</pre>
+<pre class="code"><span class="code-cap">JS</span>zona.addEventListener(<span class="ts">'dragover'</span>, <span class="tk">function</span> (e) { e.preventDefault(); zona.classList.add(<span class="ts">'ustida'</span>); });
+zona.addEventListener(<span class="ts">'dragleave'</span>, <span class="tk">function</span> () { zona.classList.remove(<span class="ts">'ustida'</span>); });
+zona.addEventListener(<span class="ts">'drop'</span>, <span class="tk">function</span> (e) {
+  e.preventDefault();
+  zona.classList.remove(<span class="ts">'ustida'</span>);
+  document.getElementById(<span class="ts">'natija'</span>).textContent = e.dataTransfer.files.length + <span class="ts">' ta fayl qabul qilindi'</span>;
+});</pre>
+<p>Nima uchun <code>dragover</code> da <code>preventDefault()</code>? Brauzerning odatiy xulqi — tashlangan faylni <b>ochib yuborish</b>. Bekor qilmasangiz, <code>drop</code> hodisasi umuman kelmaydi.</p></details>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Formada <code>enctype</code> yo‘q</td><td><code>$_FILES</code> bo‘sh, faqat fayl nomi keladi</td><td><code>enctype="multipart/form-data"</code> + <code>method="post"</code></td></tr>
+    <tr><td><code>input type="file"</code> da <code>name</code> yo‘q</td><td>Fayl umuman yuborilmaydi</td><td><code>name="rasm"</code> → <code>$_FILES['rasm']</code></td></tr>
+    <tr><td><code>error</code> tekshirilmaydi</td><td>Bo‘sh <code>tmp_name</code> bilan ishlash, tushunarsiz Warning’lar</td><td>Birinchi qator: <code>if ($f['error'] !== UPLOAD_ERR_OK)</code></td></tr>
+    <tr><td><code>$_FILES[…]['type']</code> ga ishonish</td><td>PHP fayl «rasm» bo‘lib o‘tadi</td><td><code>finfo(FILEINFO_MIME_TYPE)</code> + oq ro‘yxat</td></tr>
+    <tr><td>Asl nom bilan saqlash</td><td>Ustma-ust yozish, <code>../</code> hujumi, <code>.php</code> fayl</td><td><code>bin2hex(random_bytes(8))</code> + o‘zimiz tanlagan kengaytma</td></tr>
+    <tr><td><code>copy()</code> yoki <code>rename()</code> bilan ko‘chirish</td><td>Yuklanmagan fayl ham ko‘chirilishi mumkin</td><td><code>move_uploaded_file()</code></td></tr>
+    <tr><td>Faqat JS (mijoz) tekshiruvi</td><td>Postman/curl bilan chetlab o‘tiladi</td><td>Serverda har doim qayta tekshirish</td></tr>
+    <tr><td><code>post_max_size</code> &lt; <code>upload_max_filesize</code></td><td>Katta faylda butun forma bo‘sh keladi</td><td><code>post_max_size</code> kattaroq bo‘lsin</td></tr>
+  </tbody></table></div>
+  <div class="callout bad"><span class="ct">Xavfli kod</span><p><code>move_uploaded_file($_FILES['f']['tmp_name'], 'uploads/' . $_FILES['f']['name']);</code> — internetda eng ko‘p ko‘chiriladigan va eng xavfli qator. Uni ko‘rsangiz, darhol tuzating.</p></div>
+  <div class="callout tip"><span class="ct">Qo‘shimcha qalqon</span><p>Apache’da <code>uploads/</code> papkasiga <code>.htaccess</code> qo‘yib, u yerda skriptlar bajarilishini taqiqlash mumkin: <code>&lt;FilesMatch "\.(php|phtml|phar)$"&gt; Require all denied &lt;/FilesMatch&gt;</code>. Yanada yaxshisi — yuklangan fayllarni veb-ildizdan (<code>htdocs</code>) tashqarida saqlab, PHP orqali berish.</p></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: «Talaba portfolio» yuklash paneli</h3>
+    <p>To‘liq yuklash panelini yarating. <b>Talablar:</b> fayl maydoni <code>#fayllar</code> forma ichida (<code>method="post"</code>, <code>enctype="multipart/form-data"</code>), <code>multiple</code> va <code>name="rasmlar[]"</code>. Har safar fayllar tanlanganda <code>#royxat</code> <b>yangidan</b> chiziladi: har bir fayl — bitta <code>li</code>, matnida nom va <code>hajmFormat()</code>; <code>tekshirFayl()</code> «OK» bo‘lsa klass <code>ok</code>, aks holda <code>xato</code> (va xato matni). <code>#yubor</code> tugmasi fayl yo‘q yoki kamida bittasi xato bo‘lsa <code>disabled</code>. Hammasi yaxshi bo‘lsa <code>#holat</code> ga «N ta fayl tayyor». <code>progress#progress</code> (max="100") bo‘lsin; tugma bosilganda u 0 → 100 gacha to‘lib, «✅ Yuklandi» chiqsin (simulyatsiya, setInterval). <code>li.ok</code> va <code>li.xato</code> rangi farq qilsin. <span class="xp">+60 XP</span></p>
+    <div class="w-web" data-title="Portfolio yuklash paneli" data-height="320" data-rows="12">
+    <script type="text/plain" class="html">
+<h3>🎓 Portfolio: ishlaringiz rasmlari</h3>
+<input type="file" id="fayllar">
+<ul id="royxat"></ul>
+<button id="yubor">Yuborish</button>
+<p id="holat"></p>
+    </script>
+    <script type="text/plain" class="css">
+body { font-family: system-ui, sans-serif; }
+#royxat { padding-left: 18px; }
+    </script>
+    <script type="text/plain" class="js">
+// tayyor yordamchilar
+function hajmFormat(b) { return b < 1024 ? b + ' B' : b < 1048576 ? (b / 1024).toFixed(1) + ' KB' : (b / 1048576).toFixed(2) + ' MB'; }
+function tekshirFayl(f) {
+  if (f.size === 0) return 'Fayl bo‘sh';
+  if (f.size > 2097152) return 'Fayl juda katta';
+  var i = f.name.lastIndexOf('.'), e = i >= 0 ? f.name.slice(i + 1).toLowerCase() : '';
+  return ['jpg', 'jpeg', 'png', 'webp'].indexOf(e) < 0 ? 'Ruxsat etilmagan tur' : 'OK';
+}
+// ⚙ forma serverga ketmasin
+document.addEventListener('submit', function (e) { e.preventDefault(); });
+
+// shu yerdan davom ettiring
+    </script>
+    <script type="application/json" class="talablar">[
+     {"sel":"form[method=post i][enctype='multipart/form-data'] input#fayllar","nom":"#fayllar to‘g‘ri forma ichida (post + multipart)"},
+     {"sel":"input#fayllar[multiple][name='rasmlar[]']","nom":"multiple va name=\"rasmlar[]\""},
+     {"sel":"progress#progress[max='100']","nom":"progress#progress max=\"100\""},
+     {"js":"var i=document.getElementById('fayllar'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(2000)],'avatar.png',{type:'image/png'}));dt.items.add(new window.File(['MZ'],'virus.exe'));i.files=dt.files;i.dispatchEvent(new window.Event('change'));return document.querySelectorAll('#royxat li').length===2;","nom":"2 ta fayl → #royxat da 2 ta li"},
+     {"js":"var i=document.getElementById('fayllar'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(2000)],'avatar.png',{type:'image/png'}));dt.items.add(new window.File(['MZ'],'virus.exe'));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var l=document.querySelectorAll('#royxat li');return l.length===2 && l[0].classList.contains('ok') && l[1].classList.contains('xato') && l[0].textContent.indexOf('1.95 KB')<0 && l[0].textContent.indexOf('2.0 KB')>=0;","nom":"li: ok / xato klasslari, nom va hajm (2.0 KB)"},
+     {"js":"var i=document.getElementById('fayllar'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(2000)],'avatar.png',{type:'image/png'}));dt.items.add(new window.File(['MZ'],'virus.exe'));i.files=dt.files;i.dispatchEvent(new window.Event('change'));return document.getElementById('yubor').disabled===true;","nom":"Xato fayl bor → #yubor disabled"},
+     {"js":"var i=document.getElementById('fayllar'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(10)],'virus.exe'));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var d2=new window.DataTransfer();d2.items.add(new window.File([new window.Uint8Array(500)],'a.jpg'));d2.items.add(new window.File([new window.Uint8Array(700)],'b.webp'));i.files=d2.files;i.dispatchEvent(new window.Event('change'));return document.querySelectorAll('#royxat li').length===2 && document.getElementById('yubor').disabled===false && document.getElementById('holat').textContent.indexOf('2 ta fayl tayyor')>=0;","nom":"Hammasi yaxshi → ro‘yxat yangilanadi, tugma faol, «2 ta fayl tayyor»"},
+     {"js":"var i=document.getElementById('fayllar');i.files=new window.DataTransfer().files;i.dispatchEvent(new window.Event('change'));return document.getElementById('yubor').disabled===true && document.querySelectorAll('#royxat li').length===0;","nom":"Fayl yo‘q → ro‘yxat bo‘sh, tugma disabled"},
+     {"js":"var u=document.getElementById('royxat'),a=document.createElement('li'),b=document.createElement('li');a.className='ok';b.className='xato';u.appendChild(a);u.appendChild(b);var r=window.getComputedStyle(a).color!==window.getComputedStyle(b).color;u.removeChild(a);u.removeChild(b);return r;","nom":"li.ok va li.xato ranglari farqli"}
+    ]</script></div>
+    <details class="qa"><summary>💡 Yechim (HTML + CSS + JS)</summary>
+<pre class="code"><span class="code-cap">HTML</span>&lt;<span class="tk">form</span> <span class="tb">action</span>=<span class="ts">"upload.php"</span> <span class="tb">method</span>=<span class="ts">"post"</span> <span class="tb">enctype</span>=<span class="ts">"multipart/form-data"</span>&gt;
+  &lt;<span class="tk">input</span> <span class="tb">type</span>=<span class="ts">"file"</span> <span class="tb">id</span>=<span class="ts">"fayllar"</span> <span class="tb">name</span>=<span class="ts">"rasmlar[]"</span> <span class="tb">multiple</span> <span class="tb">accept</span>=<span class="ts">"image/png,image/jpeg,image/webp"</span>&gt;
+  &lt;<span class="tk">ul</span> <span class="tb">id</span>=<span class="ts">"royxat"</span>&gt;&lt;/<span class="tk">ul</span>&gt;
+  &lt;<span class="tk">progress</span> <span class="tb">id</span>=<span class="ts">"progress"</span> <span class="tb">max</span>=<span class="ts">"100"</span> <span class="tb">value</span>=<span class="ts">"0"</span>&gt;&lt;/<span class="tk">progress</span>&gt;
+  &lt;<span class="tk">button</span> <span class="tb">type</span>=<span class="ts">"button"</span> <span class="tb">id</span>=<span class="ts">"yubor"</span> <span class="tb">disabled</span>&gt;Yuborish&lt;/<span class="tk">button</span>&gt;
+  &lt;<span class="tk">p</span> <span class="tb">id</span>=<span class="ts">"holat"</span>&gt;&lt;/<span class="tk">p</span>&gt;
+&lt;/<span class="tk">form</span>&gt;</pre>
+<pre class="code"><span class="code-cap">CSS</span>li.ok { color: #047857; }  li.xato { color: #b00020; }</pre>
+<pre class="code"><span class="code-cap">JS</span><span class="tk">var</span> inp = document.getElementById(<span class="ts">'fayllar'</span>), ul = document.getElementById(<span class="ts">'royxat'</span>),
+    btn = document.getElementById(<span class="ts">'yubor'</span>), holat = document.getElementById(<span class="ts">'holat'</span>),
+    pr = document.getElementById(<span class="ts">'progress'</span>);
+inp.addEventListener(<span class="ts">'change'</span>, <span class="tk">function</span> () {
+  ul.innerHTML = <span class="ts">''</span>; <span class="tk">var</span> xatoBor = <span class="tk">false</span>;
+  Array.from(inp.files).forEach(<span class="tk">function</span> (f) {
+    <span class="tk">var</span> n = tekshirFayl(f), li = document.createElement(<span class="ts">'li'</span>);
+    li.className = n === <span class="ts">'OK'</span> ? <span class="ts">'ok'</span> : <span class="ts">'xato'</span>;
+    li.textContent = f.name + <span class="ts">' — '</span> + hajmFormat(f.size) + (n === <span class="ts">'OK'</span> ? <span class="ts">''</span> : <span class="ts">' — '</span> + n);
+    <span class="tk">if</span> (n !== <span class="ts">'OK'</span>) xatoBor = <span class="tk">true</span>;
+    ul.appendChild(li);
+  });
+  btn.disabled = inp.files.length === <span class="tn">0</span> || xatoBor;
+  holat.textContent = btn.disabled ? <span class="ts">''</span> : inp.files.length + <span class="ts">' ta fayl tayyor'</span>;
+});
+btn.addEventListener(<span class="ts">'click'</span>, <span class="tk">function</span> () {
+  pr.value = <span class="tn">0</span>; btn.disabled = <span class="tk">true</span>;
+  <span class="tk">var</span> t = setInterval(<span class="tk">function</span> () {
+    pr.value += <span class="tn">10</span>;
+    <span class="tk">if</span> (pr.value &gt;= <span class="tn">100</span>) { clearInterval(t); holat.textContent = <span class="ts">'✅ Yuklandi'</span>; }
+  }, <span class="tn">150</span>);
+});</pre></details>
+    <p><b>Uyda (XAMPP):</b> shu panelni haqiqiy <code>upload.php</code> ga ulang: simulyatsiya o‘rniga <code>fetch('upload.php', {method: 'POST', body: new FormData(forma)})</code> yuboring, serverda esa «bir nechta fayl» bo‘limidagi <code>foreach</code> bilan har bir faylni namunaviy topshiriqdagi kabi tekshirib saqlang.</p>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Fayl yuklovchi formada qaysi juftlik majburiy?","o":["<code>method=\"post\"</code> va <code>enctype=\"multipart/form-data\"</code>","<code>method=\"get\"</code> va <code>enctype=\"text/plain\"</code>","<code>action=\"upload.php\"</code> va <code>multiple</code>","<code>accept</code> va <code>required</code>"],"a":0,"e":"Fayl tarkibi faqat POST va multipart kodlash bilan yuboriladi."},
+   {"q":"<code>$_FILES['rasm']</code> elementlaridan qaysi biriga ishonish <b>mumkin emas</b>?","o":["<code>type</code>","<code>tmp_name</code>","<code>error</code>","<code>size</code>"],"a":0,"e":"<code>type</code> (va <code>name</code>) ni brauzer yuboradi — ularni soxtalashtirish oson."},
+   {"q":"<code>$_FILES['rasm']['error']</code> = 4 nimani bildiradi?","o":["Fayl tanlanmagan","Fayl juda katta","Fayl qisman yuklangan","Diskka yozib bo‘lmadi"],"a":0,"e":"UPLOAD_ERR_NO_FILE = 4."},
+   {"q":"Faylning haqiqiy turini PHP’da qanday aniqlash to‘g‘ri?","o":["<code>(new finfo(FILEINFO_MIME_TYPE))-&gt;file($tmp)</code>","<code>$_FILES['rasm']['type']</code>","<code>pathinfo($nom, PATHINFO_EXTENSION)</code>","<code>filesize($tmp)</code>"],"a":0,"e":"finfo fayl ichidagi sehrli baytlarni o‘qiydi; kengaytma va type — foydalanuvchi so‘zi."},
+   {"q":"Nega saqlashda <code>bin2hex(random_bytes(8))</code> kabi tasodifiy nom ishlatiladi?","o":["Ustma-ust yozish, ../ va .php nayranglarining oldini olish uchun","Fayl hajmini kichraytirish uchun","Brauzer tezroq ochishi uchun","PHP boshqa nom qabul qilmagani uchun"],"a":0,"e":"Nomni server o‘zi tanlasa, foydalanuvchi nomidagi barcha xavflar yo‘qoladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Fayl yuklash formasi qanday atributlarga ega bo‘lishi shart?</summary><p><code>method="post"</code>, <code>enctype="multipart/form-data"</code> va <code>name</code> atributi bor <code>&lt;input type="file"&gt;</code>. Ixtiyoriy: <code>accept</code>, <code>multiple</code>, <code>required</code>, yashirin <code>MAX_FILE_SIZE</code>.</p></details>
+    <details class="qa"><summary>$_FILES massivi qanday tuzilgan?</summary><p>Har bir fayl maydoni uchun: <code>name</code>, <code>full_path</code> (PHP 8.1+), <code>type</code>, <code>tmp_name</code>, <code>error</code>, <code>size</code>. Bir nechta faylda (<code>name="x[]"</code>) har bir kalit ichida tartib raqamlari bo‘yicha massiv bo‘ladi.</p></details>
+    <details class="qa"><summary>tmp_name dagi fayl bilan nima bo‘ladi?</summary><p>U server vaqtinchalik papkasida turadi va skript tugashi bilan o‘chiriladi. Saqlash uchun <code>move_uploaded_file()</code> bilan doimiy joyga ko‘chirish kerak.</p></details>
+    <details class="qa"><summary>move_uploaded_file() ning copy() dan afzalligi nimada?</summary><p>U faqat joriy so‘rovda HTTP POST orqali yuklangan faylni ko‘chiradi (ichida <code>is_uploaded_file</code> tekshiruvi bor), shu bois boshqa server fayllarini «yuklangan» deb aldab ko‘chirib bo‘lmaydi.</p></details>
+    <details class="qa"><summary>UPLOAD_ERR_INI_SIZE va UPLOAD_ERR_FORM_SIZE farqi nimada?</summary><p>1 — fayl php.ini dagi <code>upload_max_filesize</code> dan katta; 2 — formadagi <code>MAX_FILE_SIZE</code> yashirin maydonidagi qiymatdan katta.</p></details>
+    <details class="qa"><summary>post_max_size oshib ketsa nima bo‘ladi?</summary><p><code>$_POST</code> ham, <code>$_FILES</code> ham bo‘sh keladi; formaning matn maydonlari ham yo‘qoladi. Buni <code>$_SERVER['CONTENT_LENGTH']</code> orqali aniqlash mumkin.</p></details>
+    <details class="qa"><summary>Nega fayl turini kengaytma yoki type bo‘yicha tekshirish yetarli emas?</summary><p>Ikkalasini ham foydalanuvchi o‘zgartiradi. Haqiqiy tur fayl ichidagi imzodan (<code>finfo</code>) aniqlanadi va oq ro‘yxat bilan solishtiriladi.</p></details>
+    <details class="qa"><summary>Yuklangan fayllarni saqlashda qanday xavfsizlik choralarini ko‘rasiz?</summary><p>Xato kodi va hajmni tekshirish, finfo + oq ro‘yxat, tasodifiy nom va o‘zimiz belgilagan kengaytma, papkada skript bajarilishini taqiqlash yoki veb-ildizdan tashqarida saqlash, chiqarishda <code>htmlspecialchars()</code>.</p></details>
+    <details class="qa"><summary>Mijoz tomonidagi (JS) tekshiruv nima uchun kerak, agar server baribir tekshirsa?</summary><p>Qulaylik uchun: foydalanuvchi xatoni darhol ko‘radi, katta faylni bekorga yuklab kutmaydi, trafik tejaladi. Lekin xavfsizlikni faqat server ta’minlaydi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Veb-ilovalarda unumdorlikni oshirish usullari (keshlash, CDN) ni o‘rganish.»</b> (6 soat). Yuklangan fayllar — saytdagi eng «og‘ir» resurs: Uzum sahifasida o‘nlab mahsulot rasmlari, Instagram lentasida yuzlab fotolar. Variantingizdagi platforma uchun yuklangan rasmlarni <b>tez yetkazish</b> rejasini tuzing va qisman amalga oshiring:</p>
+  <ol class="num-list">
+    <li><b>Kichraytirish:</b> yuklashda rasmning bir nechta o‘lchamini (thumbnail) yaratish rejasi — PHP’da GD kutubxonasi (<code>imagecreatefromjpeg</code>, <code>imagescale</code>, <code>imagewebp</code>) bilan kamida bitta o‘lchamni XAMPP’da amalda yarating.</li>
+    <li><b>Keshlash:</b> o‘zgarmas nomli (tasodifiy yoki hash) fayllar uchun <code>Cache-Control: public, max-age=31536000, immutable</code> sarlavhasi nega xavfsiz ekanini tushuntiring; Apache <code>.htaccess</code> dagi sozlamani yozing.</li>
+    <li><b>CDN:</b> CDN qanday ishlashini (chekka serverlar, kesh, «origin») sxema bilan chizing va variantingizdagi platformaga qaysi fayllar CDN orqali berilishini asoslang.</li>
+    <li>Brauzerning DevTools → Network bo‘limida rasm birinchi va ikkinchi marta yuklanganda (kesh bilan) vaqt farqini o‘lchab, jadvalga yozing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Uzum Market sotuvchi paneli: mahsulot rasmlari (150 px ro‘yxat uchun, 600 px kartochka, 1200 px kattalashtirish).",
+   "Talabalar portali (HEMIS uslubida): profil rasmi — 64 px (menyu), 256 px (profil sahifasi); boshqa talabalar ko‘radigan rasmlar keshlanadi.",
+   "Ko‘chmas mulk e’lonlari sayti (OLX uslubida): har e’longa 10 tagacha rasm, ro‘yxatda faqat 1-rasmning kichik nusxasi.",
+   "Onlayn kutubxona: kitob muqovalari (200 px va 500 px) va PDF fayllar; PDF’lar uchun keshlash qoidasi alohida.",
+   "Restoran menyusi sayti: taom rasmlari WEBP formatida, eski brauzerlar uchun JPEG zaxira (picture elementi).",
+   "Universitet yangiliklari sayti: maqola bosh rasmi (1200×630, ijtimoiy tarmoq ulashishi uchun) va lenta uchun 400 px nusxa.",
+   "Fotograf portfoliosi: katta hajmli rasmlar (5–10 MB) — yuklashda siqish, sahifada lazy loading (loading=\"lazy\").",
+   "Avtosalon sayti: avtomobil galereyasi, 360° ko‘rinish uchun 36 ta kadr; birinchi kadr darhol, qolganlari keyin yuklanadi.",
+   "Maktab elektron kundaligi: o‘quvchi uy vazifasi rasmlari — faqat o‘qituvchi ko‘radi (shaxsiy fayllar CDN’da ochiq turmasligi kerak — qanday yechasiz?).",
+   "Mahalliy yangiliklar Telegram-boti uchun veb-sahifa: rasmlar tez-tez yangilanadi — qaysi fayllarga qisqa, qaysilariga uzoq kesh muddati beriladi?",
+   "Sport klubi sayti: musobaqa fotoreportaji (200 ta rasm), sahifalab ko‘rsatish va kichik nusxalar.",
+   "Kiyim do‘koni: bitta mahsulotning har xil ranglardagi rasmlari; rang tanlanganda rasm almashadi — oldindan yuklash (preload) kerakmi?"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Rasm o‘lchamlari va formatlari variantga mos asoslangan, kamida bitta thumbnail PHP (GD) bilan amalda yaratilgan</td><td>2</td></tr>
+    <tr><td>Keshlash sarlavhalari (Cache-Control) to‘g‘ri tanlangan va .htaccess sozlamasi yozilgan</td><td>1</td></tr>
+    <tr><td>CDN sxemasi va qaysi fayllar CDN’ga chiqishi asoslangan (shaxsiy fayllar masalasi hisobga olingan)</td><td>1</td></tr>
+    <tr><td>DevTools o‘lchov jadvali va xulosa</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Forma</b>method="post" + enctype="multipart/form-data" + input type="file" name="…".</div>
+    <div><b>$_FILES</b>name, full_path, type, tmp_name, error, size — name va type foydalanuvchiniki.</div>
+    <div><b>Avval error</b>UPLOAD_ERR_OK (0) bo‘lmasa — to‘xtang; 1, 2, 4 kodlarini foydalanuvchiga tushunarli tilda ayting.</div>
+    <div><b>php.ini</b>upload_max_filesize (2M), post_max_size (8M), max_file_uploads (20), file_uploads (On).</div>
+    <div><b>Haqiqiy tur</b>finfo + oq ro‘yxat; kengaytmani server o‘zi belgilaydi.</div>
+    <div><b>Xavfsiz saqlash</b>move_uploaded_file() + tasodifiy nom + uploads/ da skript bajarilmasin.</div>
+    <div><b>Mijoz tomoni</b>accept, hajm/tur tekshiruvi, preview, drag&amp;drop — qulaylik uchun, xavfsizlik uchun emas.</div>
+    <div><b>Bir nechta fayl</b>name="x[]" + multiple; PHP’da $_FILES['x']['name'][$i] ko‘rinishidagi «teskari» massiv.</div>
+  </div>
+</section>

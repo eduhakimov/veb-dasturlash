@@ -1,0 +1,691 @@
+<!--meta
+{
+  "lead": "Ma’ruzada JavaScript’ning «grammatikasi»ni o‘rgandingiz. Bugun uni HTML sahifaga to‘g‘ri <b>ulaymiz</b>: skript qayerda turishi kerak, <code>defer</code> va <code>async</code> nima beradi, nega «Cannot read properties of null» xatosi chiqadi. Keyin operatorlar bilan amaliy hisob-kitoblar: tana vazni indeksi, valyuta konvertori, kabisa yili, taymer formati va taksi narxi — har biri avtomatik tekshiriladi.",
+  "goals": [
+    "JavaScript’ni HTML’ga uch usulda (atribut, ichki script, tashqi fayl) ulay olasiz va har birining o‘rnini tushuntira olasiz",
+    "skript joylashuvi, defer va async atributlarining sahifa yuklanishiga ta’sirini tushuntirib, to‘g‘ri variantni tanlay olasiz",
+    "formadan olingan satr qiymatlarni Number, parseInt, parseFloat bilan songa aylantirib, NaN holatini tekshira olasiz",
+    "arifmetik, taqqoslash, mantiqiy, ternar operatorlar va ularning ustuvorligini amaliy masalalarda qo‘llay olasiz",
+    "Math obyekti (round, floor, ceil, random, max, min) va toFixed, padStart yordamida natijani to‘g‘ri formatlay olasiz",
+    "DevTools konsoli orqali xatolarni o‘qib, dasturni tuzata olasiz"
+  ],
+  "z": "Skript to‘g‘ri joyda — sahifa jonli",
+  "pyto": "Laboratoriya qoidasi: har bir topshiriqda avval <b>kirish → hisob → chiqish</b>ni daftarga yozing. Kirish — <code>input.value</code> (satr!), hisob — operatorlar, chiqish — <code>textContent</code>. 🧪 Tekshirish tugmasi tugmalaringizni o‘zi bosib, maydonlarga o‘zi qiymat yozib sinaydi."
+}
+-->
+<div class="hook"><b class="q">Kod to‘g‘ri, lekin tugma ishlamayapti. Nega?</b><p>Talaba <code>&lt;head&gt;</code> ichiga <code>&lt;script src="app.js"&gt;</code> qo‘ydi. Brauzer konsolida qizil yozuv: <code>TypeError: Cannot read properties of null (reading 'addEventListener')</code>. Kod xatosiz, lekin u <b>juda erta</b> ishga tushgan: brauzer hali tugmani «ko‘rmagan» edi. Veb-dasturlashda <b>qayerga</b> va <b>qachon</b> savoli <b>nima</b> savolidan kam muhim emas. Bugun yuklanish simulyatorida buni ko‘z bilan ko‘rasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"&lt;script&gt; tegi","d":"HTML sahifaga JavaScript kodini joylash yoki tashqi faylni ulash uchun teg: <code>&lt;script src=\"js/app.js\"&gt;&lt;/script&gt;</code>."},
+   {"t":"Tashqi skript (external)","d":"Alohida <code>.js</code> faylda yozilgan kod. Bir nechta sahifada qayta ishlatiladi va brauzer uni keshlaydi."},
+   {"t":"HTML tahlili (parsing)","d":"Brauzer HTML matnini o‘qib, DOM daraxtini qurish jarayoni. Oddiy <code>&lt;script&gt;</code> uni to‘xtatib qo‘yadi."},
+   {"t":"defer","d":"Skript fonda yuklanadi, HTML to‘liq tahlil qilingach, sahifadagi tartibda bajariladi. Ko‘pchilik holatlar uchun eng to‘g‘ri tanlov."},
+   {"t":"async","d":"Skript fonda yuklanadi va tayyor bo‘lishi bilan darhol bajariladi — tartib kafolatlanmaydi. Mustaqil skriptlar (statistika) uchun."},
+   {"t":"DOMContentLoaded","d":"HTML to‘liq tahlil qilinib, DOM tayyor bo‘lganda sodir bo‘ladigan hodisa."},
+   {"t":"NaN","d":"Not a Number — songa aylantirib bo‘lmaganda chiqadigan maxsus qiymat: <code>Number(\"abc\")</code>. Tekshirish: <code>Number.isNaN(x)</code>."},
+   {"t":"Operator ustuvorligi","d":"Ifodada amallar bajarilish tartibi: <code>()</code> → <code>**</code> → <code>* / %</code> → <code>+ -</code> → taqqoslash → <code>&amp;&amp;</code> → <code>||</code> → <code>?:</code> → <code>=</code>."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Ishning maqsadi</h4><p>JavaScript kodini HTML hujjatga to‘g‘ri ulash usullarini o‘zlashtirish; formadan olingan ma’lumotlar ustida operatorlar yordamida hisob-kitob bajarib, natijani sahifada to‘g‘ri formatda ko‘rsatish ko‘nikmasini shakllantirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Jihozlar va dasturlar</h4><p>Kompyuter, brauzer (Chrome/Edge/Firefox) va uning DevTools vositasi (<kbd>F12</kbd>). Topshiriqlar shu sahifadagi jonli muharrirda. Uyda: VS Code, «Live Server» kengaytmasi, loyiha papkasi <code>index.html</code> + <code>js/app.js</code>.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>«Nazariy eslatma»dagi ulash usullari va operatorlar jadvalini ko‘rib chiqing.</li>
+    <li>Yuklanish simulyatorida 4 xil joylashuvni sinab, qaysi birida tugma topilishini yozib oling.</li>
+    <li>Namunaviy topshiriqlarni bajaring: tashqi faylni ulash (kompyuterda), TVI kalkulyatori, tasodifiy tanlov.</li>
+    <li>Sinov ishlarida natijani avval bashorat qiling, keyin DevTools konsolida tekshiring.</li>
+    <li>7 ta mustaqil topshiriqni bajaring, har birida 🧪 Tekshirish barcha talablarni yashil qilsin.</li>
+    <li>Boss level’ni yeching va hisobot tayyorlang.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, laboratoriya ishi raqami va mavzusi, F.I.Sh., guruh</li>
+    <li data-pts="2">Kompyuterdagi loyiha: papka tuzilmasi, <code>index.html</code> va <code>js/app.js</code> kodi, <code>defer</code> bilan ulangan skript ishlayotganining ekran rasmi</li>
+    <li data-pts="1">Yuklanish simulyatori xulosasi: 4 ta joylashuv va natija jadvali</li>
+    <li data-pts="3">Mustaqil topshiriqlar kodi va 🧪 Tekshirish natijalari (barcha talablar yashil)</li>
+    <li data-pts="2">Boss level: kod, 3 ta sinov qiymati bilan ekran rasmlari</li>
+    <li data-pts="1">Xulosa: qanday xato uchradi va konsol uni qanday ko‘rsatdi</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">9.1-jadval. JavaScript’ni HTML’ga ulash usullari</div>
+  <table><thead><tr><th>Usul</th><th>Kod</th><th>Qachon</th></tr></thead><tbody>
+    <tr><td>Hodisa atributi (inline)</td><td><code>&lt;button onclick="alert('Salom')"&gt;</code></td><td>faqat juda kichik namunalar uchun; HTML va JS aralashadi</td></tr>
+    <tr><td>Ichki (internal)</td><td><code>&lt;script&gt; … kod … &lt;/script&gt;</code></td><td>bitta sahifaga xos kichik kod</td></tr>
+    <tr><td>Tashqi (external)</td><td><code>&lt;script src="js/app.js" defer&gt;&lt;/script&gt;</code></td><td>✓ asosiy usul: kod alohida, qayta ishlatiladi, keshlanadi</td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">9.2-jadval. Skript joylashuvi va atributlari</div>
+  <table><thead><tr><th>Variant</th><th>Yuklanish</th><th>Bajarilish</th><th>DOM tayyormi?</th></tr></thead><tbody>
+    <tr><td><code>&lt;head&gt;</code> da oddiy</td><td>HTML tahlilini to‘xtatadi</td><td>darhol</td><td>✕ yo‘q — elementlar hali yo‘q</td></tr>
+    <tr><td><code>&lt;/body&gt;</code> oldida</td><td>oxirida</td><td>darhol</td><td>✓ ha</td></tr>
+    <tr><td><code>&lt;head&gt;</code> da <code>defer</code></td><td>fonda, parallel</td><td>HTML tahlili tugagach, tartib bilan</td><td>✓ ha</td></tr>
+    <tr><td><code>&lt;head&gt;</code> da <code>async</code></td><td>fonda, parallel</td><td>yuklanishi bilan, tartibsiz</td><td>? kafolat yo‘q</td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">9.3-jadval. Operatorlar ustuvorligi (yuqoridan pastga kamayadi)</div>
+  <table><thead><tr><th>Daraja</th><th>Operatorlar</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>1</td><td><code>( )</code></td><td><code>(2 + 3) * 4</code> → 20</td></tr>
+    <tr><td>2</td><td><code>! ++ -- typeof</code> (unar)</td><td><code>!true</code> → false</td></tr>
+    <tr><td>3</td><td><code>**</code></td><td><code>2 ** 3 ** 2</code> → 512 (o‘ngdan chapga!)</td></tr>
+    <tr><td>4</td><td><code>* / %</code></td><td><code>2 + 3 * 4</code> → 14</td></tr>
+    <tr><td>5</td><td><code>+ -</code></td><td><code>"1" + 2 + 3</code> → "123"</td></tr>
+    <tr><td>6</td><td><code>&lt; &lt;= &gt; &gt;=</code>, keyin <code>=== !==</code></td><td><code>1 &lt; 2 === true</code> → true</td></tr>
+    <tr><td>7</td><td><code>&amp;&amp;</code>, keyin <code>||</code>, <code>??</code></td><td><code>a || b &amp;&amp; c</code> ≡ <code>a || (b &amp;&amp; c)</code></td></tr>
+    <tr><td>8</td><td><code>? :</code></td><td><code>x &gt; 0 ? "+" : "-"</code></td></tr>
+    <tr><td>9</td><td><code>= += -= …</code></td><td>eng oxirida bajariladi</td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">9.4-jadval. Son bilan ishlash uchun foydali vositalar</div>
+  <table><thead><tr><th>Vosita</th><th>Misol → natija</th></tr></thead><tbody>
+    <tr><td><code>Number(s)</code></td><td><code>Number("12.5")</code> → 12.5; <code>Number("")</code> → 0 ⚠; <code>Number("12a")</code> → NaN</td></tr>
+    <tr><td><code>parseInt(s)</code> / <code>parseFloat(s)</code></td><td><code>parseInt("25px")</code> → 25; <code>parseFloat("3.7 kg")</code> → 3.7</td></tr>
+    <tr><td><code>Math.round / floor / ceil / trunc</code></td><td>2.5 → 3 / 2 / 3 / 2; −2.5 → −2 / −3 / −2 / −2</td></tr>
+    <tr><td><code>Math.max / min</code></td><td><code>Math.max(3, 9, 4)</code> → 9</td></tr>
+    <tr><td><code>Math.random()</code></td><td>[0; 1) oralig‘ida tasodifiy son; 1–6 zar: <code>Math.floor(Math.random() * 6) + 1</code></td></tr>
+    <tr><td><code>x.toFixed(n)</code></td><td><code>(22.4567).toFixed(1)</code> → "22.5" (satr!)</td></tr>
+    <tr><td><code>String(x).padStart(2, "0")</code></td><td>"7" → "07"</td></tr>
+    <tr><td><code>x.toLocaleString("ru-RU")</code></td><td>1250000 → "1 250 000" (bo‘sh joy bilan guruhlash)</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Ulash va operatorlar" data-sub="9.1-mavzu">
+  <h2>JavaScript ni HTML ga ulash va asosiy operatorlar bilan ishlash</h2>
+  <p class="lead-p">Avval skriptning «qachon» ishga tushishini ko‘z bilan ko‘ramiz, keyin uchta namunaviy topshiriq: kompyuterda tashqi faylni ulash, tana vazni indeksi (TVI) kalkulyatori va tasodifiy tanlov.</p>
+
+  <h3>Studiya: sahifa yuklanish simulyatori</h3>
+  <p>Brauzer HTML’ni yuqoridan pastga o‘qiydi. Skript joylashuvini tanlang va ▶ ni bosing: ko‘k chiziq — HTML tahlili, sariq — skript yuklanishi, pushti nuqta — skript bajarilgan payt. Skript bajarilganda <code>document.getElementById("btn")</code> nimani topadi — pastda ko‘rasiz.</p>
+  <div class="card" id="a09-sim">
+    <style>
+      #a09-sim .a09-opts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+      #a09-sim .a09-opts button{font:600 .82rem var(--f-mono);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);cursor:pointer}
+      #a09-sim .a09-opts button.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.16)}
+      #a09-sim .a09-g{display:grid;grid-template-columns:1fr 1.2fr;gap:12px}
+      @media (max-width:700px){#a09-sim .a09-g{grid-template-columns:1fr}}
+      #a09-sim .a09-html{font:12.5px/1.65 var(--f-mono);background:#0B1020;color:#CBD5E1;border-radius:12px;padding:10px 12px;white-space:pre}
+      #a09-sim .a09-html .ln{display:block;border-radius:4px;padding:0 4px}
+      #a09-sim .a09-html .ln.p{background:rgba(96,165,250,.18)}
+      #a09-sim .a09-html .ln.s{color:#FDE68A}
+      #a09-sim .a09-tl{position:relative;height:120px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-size:.78rem}
+      #a09-sim .a09-row{position:absolute;left:90px;right:10px;height:16px;border-radius:8px}
+      #a09-sim .a09-lab{position:absolute;left:8px;font-weight:700}
+      #a09-sim .a09-bp{background:#60A5FA;width:0}
+      #a09-sim .a09-bd{background:#FBBF24;width:0}
+      #a09-sim .a09-ex{position:absolute;width:14px;height:14px;border-radius:50%;background:#F472B6;box-shadow:0 0 0 4px rgba(244,114,182,.3);display:none}
+      #a09-sim .a09-res{margin-top:10px;padding:10px 14px;border-radius:12px;font:14px/1.5 var(--f-mono);background:var(--surface-2);min-height:40px;white-space:pre-wrap}
+      #a09-sim .a09-res.ok{border:1px solid var(--ok)}#a09-sim .a09-res.no{border:1px solid var(--bad)}
+    </style>
+    <h4 style="margin-top:0">⏳ Sahifa yuklanish simulyatori</h4>
+    <div class="a09-opts"></div>
+    <div class="a09-g">
+      <div class="a09-html"></div>
+      <div>
+        <div class="a09-tl">
+          <span class="a09-lab" style="top:18px">HTML</span><div class="a09-row a09-bp" style="top:18px"></div>
+          <span class="a09-lab" style="top:52px">app.js</span><div class="a09-row a09-bd" style="top:52px"></div>
+          <span class="a09-lab" style="top:86px">bajarish</span><div class="a09-ex" style="top:87px"></div>
+        </div>
+        <button class="btn sm primary a09-go" type="button" style="margin-top:10px">▶ Sahifani yuklash</button>
+      </div>
+    </div>
+    <div class="a09-res">Variantni tanlang va ▶ ni bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a09-sim'); if(!w) return;
+    var V={
+      head:{t:'<head> da oddiy',s:'<script src="app.js">',pos:2,mode:'sync'},
+      body:{t:'</body> oldida',s:'<script src="app.js">',pos:7,mode:'sync'},
+      defer:{t:'<head> da defer',s:'<script src="app.js" defer>',pos:2,mode:'defer'},
+      async:{t:'<head> da async',s:'<script src="app.js" async>',pos:2,mode:'async'}
+    }, cur='head', busy=false;
+    var L=['<!doctype html>','<html>','<head>','  <title>Do‘kon</title>','</head>','<body>','  <button id="btn">Savatga</button>','</body>','</html>'];
+    function lines(){ var v=V[cur], out=[], i;
+      for(i=0;i<L.length;i++){ if(v.pos===2 && i===3) out.push({s:'  '+v.s+'<\/script>',sc:1}); if(v.pos===7 && i===7) out.push({s:'  '+v.s+'<\/script>',sc:1}); out.push({s:L[i]}); }
+      return out; }
+    function esc(s){ return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
+    function draw(p){ var ls=lines(); w.querySelector('.a09-html').innerHTML=ls.map(function(l,i){ return '<span class="ln'+(l.sc?' s':'')+(p!=null&&i<=p?' p':'')+'">'+esc(l.s)+'</span>'; }).join(''); return ls; }
+    var o=w.querySelector('.a09-opts');
+    Object.keys(V).forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.textContent=V[k].t; b.dataset.k=k; if(k===cur) b.className='on';
+      b.onclick=function(){ if(busy) return; cur=k; [].forEach.call(o.children,function(x){ x.classList.toggle('on',x.dataset.k===k); }); reset(); }; o.appendChild(b); });
+    var bp=w.querySelector('.a09-bp'), bd=w.querySelector('.a09-bd'), ex=w.querySelector('.a09-ex'), res=w.querySelector('.a09-res');
+    function reset(){ draw(null); bp.style.width='0'; bd.style.width='0'; bd.style.left='90px'; ex.style.display='none'; res.className='a09-res'; res.textContent='Variantni tanlang va ▶ ni bosing.'; }
+    function tw(){ return w.querySelector('.a09-tl').clientWidth-100; }
+    w.querySelector('.a09-go').onclick=function(){ if(busy) return; busy=true; reset();
+      var v=V[cur], ls=lines(), n=ls.length, si=0; for(var i=0;i<n;i++) if(ls[i].sc) si=i;
+      var W=tw(), step=W/(n+3), x=0, line=-1, dl=0, dlLen=3, exAt=null, found=null;
+      // vaqt birliklari: har qator 1 birlik; yuklash 3 birlik
+      var t=0, parsedTo=-1, blocked=false, dlStart=null, dlDone=null, executed=false;
+      function tick(){
+        t++;
+        if(!blocked && parsedTo<n-1){ parsedTo++; if(parsedTo===si && v.mode==='sync'){ blocked=true; dlStart=t; } if(parsedTo===si && v.mode!=='sync'){ dlStart=t; } }
+        if(dlStart!=null && dlDone==null && t-dlStart>=dlLen){ dlDone=t; }
+        if(dlDone!=null && !executed){
+          if(v.mode==='sync'){ executed=true; exAt=t; found=(parsedTo>=ls.findIndex(function(l){return /id="btn"/.test(l.s);})); blocked=false; }
+          else if(v.mode==='async'){ executed=true; exAt=t; found=(parsedTo>=ls.findIndex(function(l){return /id="btn"/.test(l.s);})); }
+          else if(v.mode==='defer' && parsedTo>=n-1){ executed=true; exAt=t; found=true; }
+        }
+        draw(parsedTo);
+        bp.style.width=(parsedTo+1)*step+'px';
+        if(dlStart!=null){ bd.style.left=(90+dlStart*step)+'px'; bd.style.width=((dlDone||t)-dlStart)*step+'px'; }
+        if(exAt!=null){ ex.style.display='block'; ex.style.left=(90+exAt*step-7)+'px'; }
+        if(parsedTo>=n-1 && executed){ busy=false;
+          var msg='document.getElementById("btn") → '+(found?'<button id="btn"> ✓\nSkript tugmani topdi, addEventListener ishlaydi.':'null ✕\nTypeError: Cannot read properties of null (reading \'addEventListener\')\nSabab: skript bajarilganda tugma hali DOM’da yo‘q edi.');
+          if(v.mode==='sync'&&cur==='head') msg+='\nYana: yuklanish vaqtida HTML tahlili to‘xtab turdi (ko‘k chiziqdagi uzilish).';
+          if(v.mode==='async') msg+='\nasync: natija yuklanish tezligiga bog‘liq — ba’zan topadi, ba’zan yo‘q. Ishonchsiz!';
+          if(v.mode==='defer') msg+='\ndefer: yuklanish parallel, bajarish — HTML tugagach. Eng yaxshi variant.';
+          res.className='a09-res '+(found?'ok':'no'); res.textContent=msg; return; }
+        setTimeout(tick,330);
+      }
+      tick();
+    };
+    reset();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Amaliy qoida</span><p>Tashqi skriptni <code>&lt;head&gt;</code> ichida <code>defer</code> bilan ulang — yuklanish erta boshlanadi, bajarilish esa DOM tayyor bo‘lgach. Agar skript <code>&lt;head&gt;</code> da <code>defer</code>siz qolishi shart bo‘lsa, kodni <code>document.addEventListener("DOMContentLoaded", () =&gt; { … })</code> ichiga o‘rang.</p></div>
+
+  <h3>Namunaviy topshiriq 1. Kompyuterda tashqi skriptni ulash</h3>
+  <ol class="steps">
+    <li><div class="st-title">Papka tuzilmasi</div><p>Ish stolida <code>lab09</code> papkasi: ichida <code>index.html</code> va <code>js</code> papkasi, unda <code>app.js</code>. VS Code’da papkani oching (File → Open Folder).</p></li>
+    <li><div class="st-title">HTML’ga ulash</div><p><code>&lt;head&gt;</code> ichiga: <code>&lt;script src="js/app.js" defer&gt;&lt;/script&gt;</code>. Yo‘l <b>nisbiy</b>: <code>index.html</code> turgan joydan boshlab.</p></li>
+    <li><div class="st-title">Birinchi qator</div><p><code>app.js</code> ga: <code>console.log("app.js ulandi ✅");</code> — sahifani oching, <kbd>F12</kbd> → Console’da yozuvni ko‘ring.</p></li>
+    <li><div class="st-title">Xatoni ataylab yarating</div><p>Yo‘lni <code>js/ap.js</code> ga o‘zgartiring: Console’da <code>404 (Not Found)</code> chiqadi. Network yorlig‘ida qizil qatorni toping. Tuzating.</p></li>
+  </ol>
+  <pre class="code"><span class="code-cap">index.html</span>&lt;!doctype html&gt;
+&lt;html lang="uz"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;9-laboratoriya&lt;/title&gt;
+  &lt;script src="js/app.js" defer&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;button id="btn"&gt;Bosing&lt;/button&gt;
+  &lt;p id="natija"&gt;&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+  <pre class="code"><span class="code-cap">js/app.js</span><span class="tb">console</span>.log(<span class="ts">"app.js ulandi ✅"</span>);
+<span class="tk">let</span> bosildi = <span class="tn">0</span>;
+document.getElementById(<span class="ts">"btn"</span>).addEventListener(<span class="ts">"click"</span>, () =&gt; {
+  bosildi++;
+  document.getElementById(<span class="ts">"natija"</span>).textContent = <span class="ts">`${bosildi} marta bosildi`</span>;
+});</pre>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>DevTools — Console</span></div><pre>app.js ulandi ✅
+<span style="color:#FB7185">GET file:///C:/Users/Talaba/Desktop/lab09/js/ap.js net::ERR_FILE_NOT_FOUND</span>   ← yo‘l xato bo‘lganda</pre></div>
+
+  <h3>Namunaviy topshiriq 2. Tana vazni indeksi (TVI) kalkulyatori</h3>
+  <ol class="steps">
+    <li><div class="st-title">Kirish</div><p>Vazn (kg) va bo‘y (sm) — <code>input</code> qiymatlari <b>satr</b>, <code>Number()</code> bilan aylantiramiz.</p></li>
+    <li><div class="st-title">Validatsiya</div><p>Bo‘sh yoki noto‘g‘ri bo‘lsa (<code>Number.isNaN</code>, ≤ 0) — xabar chiqarib, <code>return</code>.</p></li>
+    <li><div class="st-title">Hisob</div><p>TVI = vazn / (bo‘y metrda)². Bo‘yni metrga: <code>boy / 100</code>; daraja: <code>** 2</code>.</p></li>
+    <li><div class="st-title">Chiqish</div><p><code>toFixed(1)</code> bilan bir xona; toifani ternar zanjir bilan (JSST toifalari: &lt;18.5, 18.5–24.9, 25–29.9, ≥30).</p></li>
+  </ol>
+  <div class="w-web" data-title="Namuna 2: TVI kalkulyatori" data-height="210">
+  <script type="text/plain" class="html">
+<label>Vazn (kg): <input id="vazn" type="number" value="68"></label><br>
+<label>Bo‘y (sm): <input id="boy" type="number" value="175"></label><br>
+<button id="hisobla">Hisoblash</button>
+<p id="natija"></p>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui;line-height:2}
+input{width:90px;padding:4px 6px}
+button{padding:6px 14px;border:0;border-radius:8px;background:#0EA5E9;color:#fff}
+#natija{font-weight:700;font-size:1.1rem}
+  </script>
+  <script type="text/plain" class="js">
+document.getElementById("hisobla").addEventListener("click", () => {
+  const vazn = Number(document.getElementById("vazn").value);
+  const boy = Number(document.getElementById("boy").value);
+  const p = document.getElementById("natija");
+
+  if (Number.isNaN(vazn) || Number.isNaN(boy) || vazn <= 0 || boy <= 0) {
+    p.textContent = "⚠ Musbat sonlarni kiriting";
+    return;
+  }
+  const tvi = vazn / (boy / 100) ** 2;
+  const toifa = tvi < 18.5 ? "kam vazn"
+              : tvi < 25   ? "me’yorda ✅"
+              : tvi < 30   ? "ortiqcha vazn"
+              :              "semizlik";
+  p.textContent = `TVI = ${tvi.toFixed(1)} — ${toifa}`;
+});
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. «Bugun kim choy olib keladi?» — Math.random</h3>
+  <p>Guruhdagi navbatchini tasodifiy tanlaymiz. Formula: <code>Math.floor(Math.random() * n)</code> — 0 dan n−1 gacha butun tasodifiy indeks.</p>
+  <div class="w-web" data-title="Namuna 3: tasodifiy tanlov" data-height="170">
+  <script type="text/plain" class="html">
+<button id="tanla">🎲 Tanlash</button>
+<h2 id="kim">?</h2>
+<small id="izoh"></small>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui;text-align:center}
+button{padding:10px 18px;font-size:1rem;border-radius:12px;border:0;background:#F59E0B;color:#fff;cursor:pointer}
+  </script>
+  <script type="text/plain" class="js">
+const guruh = ["Aziza", "Bekzod", "Dilnoza", "Sardor", "Malika", "Jasur"];
+document.getElementById("tanla").addEventListener("click", () => {
+  const i = Math.floor(Math.random() * guruh.length);   // 0..5
+  document.getElementById("kim").textContent = guruh[i] + " ☕";
+  document.getElementById("izoh").textContent = `indeks = ${i}, Math.random() har safar yangi son beradi`;
+});
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin konsolda tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Bo‘sh maydon","task":"<p>Konsolda: <code>Number(\"\")</code> va <code>parseInt(\"\")</code></p>","predict":{"q":"Natijalar?","o":["0 va 0","NaN va NaN","0 va NaN","NaN va 0"],"a":2},"result":"<code>0</code> va <code>NaN</code>","why":"Number bo‘sh satrni 0 deb hisoblaydi — bo‘sh maydon «0» bo‘lib ketishi mumkin! parseInt esa raqam topmasa NaN beradi.","more":"Bo‘sh maydonni alohida tekshiring: <code>if (input.value.trim() === \"\")</code>."},
+   {"t":"Ustuvorlik","task":"<p>Konsolda: <code>2 + 3 * 4 ** 2 / 8</code></p>","predict":{"q":"Natija?","o":["8","14","10","5"],"a":0},"result":"<code>8</code>","why":"Avval daraja: 4**2 = 16; keyin * va / chapdan: 3*16 = 48, 48/8 = 6; oxirida 2 + 6 = 8.","more":"Shubha bo‘lsa — qavs qo‘ying."},
+   {"t":"toFixed natijasi","task":"<p>Konsolda: <code>(0.1 + 0.2).toFixed(2) + 1</code></p>","predict":{"q":"Natija?","o":["1.3","\"0.301\"","0.31","\"0.31\""],"a":1},"result":"<code>\"0.301\"</code>","why":"toFixed satr qaytaradi: \"0.30\" + 1 → ulash → \"0.301\".","more":"Hisobni davom ettirish kerak bo‘lsa: <code>Number(x.toFixed(2))</code>."},
+   {"t":"Mantiqiy operator natijasi","task":"<p>Konsolda: <code>\"\" || \"Mehmon\"</code> va <code>\"Aziz\" &amp;&amp; \"Salom\"</code></p>","predict":{"q":"Natijalar?","o":["true va true","\"Mehmon\" va \"Salom\"","\"\" va \"Aziz\"","false va true"],"a":1},"result":"<code>\"Mehmon\"</code> va <code>\"Salom\"</code>","why":"|| birinchi truthy qiymatni, &amp;&amp; esa (hammasi truthy bo‘lsa) oxirgi qiymatni qaytaradi.","more":"Bu «standart qiymat» berishning qisqa usuli."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq, oson → qiyin. Ba’zilarida <b>funksiya</b> yozasiz (nomi aynan shartdagidek bo‘lsin — tekshiruvchi uni chaqiradi), ba’zilarida tugma va maydonlar bilan ishlaysiz. 🧪 Tekshirish maydonlarga o‘zi qiymat yozib, tugmani o‘zi bosadi.</p>
+
+  <div class="w-web" data-title="1. Juftmi?" data-height="120" data-desc="function juftmi(n) yozing: n juft bo‘lsa true, toq bo‘lsa false qaytarsin (% operatori). Sahifadagi #javob ga juftmi(14) natijasini yozing.">
+  <script type="text/plain" class="html">
+<p>juftmi(14) → <b id="javob">?</b></p>
+  </script>
+  <script type="text/plain" class="js">
+function juftmi(n) {
+
+}
+document.getElementById("javob").textContent = juftmi(14);
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return window.juftmi(14)===true && window.juftmi(0)===true","nom":"juftmi(14) → true, juftmi(0) → true"},
+    {"js":"return window.juftmi(7)===false && window.juftmi(-3)===false","nom":"juftmi(7) → false, juftmi(-3) → false"},
+    {"js":"return window.juftmi(-8)===true","nom":"manfiy juft son: juftmi(-8) → true"},
+    {"js":"return document.getElementById('javob').textContent==='true'","nom":"#javob da «true»"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+function juftmi(n) {
+  return n % 2 === 0;
+}
+document.getElementById("javob").textContent = juftmi(14);
+-->
+<p>juftmi(14) → <b id="javob">?</b></p>
+  </script></div>
+
+  <div class="w-web" data-title="2. Kabisa yili" data-height="120" data-desc="function kabisa(yil): yil 4 ga bo‘linsa va 100 ga bo‘linmasa, YOKI 400 ga bo‘linsa — true. Faqat %, &&, || operatorlari bilan, bitta return.">
+  <script type="text/plain" class="html">
+<p>2028-yil kabisami? <b id="j">?</b></p>
+  </script>
+  <script type="text/plain" class="js">
+function kabisa(yil) {
+
+}
+document.getElementById("j").textContent = kabisa(2028) ? "Ha" : "Yo‘q";
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return window.kabisa(2024)===true && window.kabisa(2028)===true","nom":"2024, 2028 → true"},
+    {"js":"return window.kabisa(2026)===false && window.kabisa(2023)===false","nom":"2026, 2023 → false"},
+    {"js":"return window.kabisa(1900)===false && window.kabisa(2100)===false","nom":"1900, 2100 → false (100 ga bo‘linadi)"},
+    {"js":"return window.kabisa(2000)===true && window.kabisa(1600)===true","nom":"2000, 1600 → true (400 ga bo‘linadi)"},
+    {"js":"return document.getElementById('j').textContent==='Ha'","nom":"Sahifada «Ha»"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+function kabisa(yil) {
+  return (yil % 4 === 0 && yil % 100 !== 0) || yil % 400 === 0;
+}
+document.getElementById("j").textContent = kabisa(2028) ? "Ha" : "Yo‘q";
+-->
+<p>2028-yil kabisami? <b id="j">?</b></p>
+  </script></div>
+
+  <div class="w-web" data-title="3. Valyuta konvertori" data-height="170" data-desc="#som (so‘m) va #kurs maydonlari bor. #btn bosilganda #natija ga dollardagi qiymatni 2 xona aniqlikda yozing: «X.XX $» (masalan, 100000 so‘m, kurs 12800 → «7.81 $»). Maydon bo‘sh, 0 yoki manfiy bo‘lsa — «Xato».">
+  <script type="text/plain" class="html">
+<input id="som" type="number" value="100000"> so‘m &nbsp; kurs: <input id="kurs" type="number" value="12800">
+<button id="btn">→ $</button>
+<p id="natija"></p>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+input{width:100px;padding:5px}
+#natija{font-size:1.3rem;font-weight:700}
+  </script>
+  <script type="text/plain" class="js">
+// #btn ga click tinglovchisini yozing
+
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var s=document.getElementById('som'),k=document.getElementById('kurs'); s.value='100000'; k.value='12800'; document.getElementById('btn').click(); return document.getElementById('natija').textContent.trim()==='7.81 $'","nom":"100000 / 12800 → «7.81 $»"},
+    {"js":"var s=document.getElementById('som'),k=document.getElementById('kurs'); s.value='1280000'; k.value='12800'; document.getElementById('btn').click(); return document.getElementById('natija').textContent.trim()==='100.00 $'","nom":"1280000 / 12800 → «100.00 $»"},
+    {"js":"var s=document.getElementById('som'),k=document.getElementById('kurs'); s.value=''; k.value='12800'; document.getElementById('btn').click(); return document.getElementById('natija').textContent.trim()==='Xato'","nom":"bo‘sh summa → «Xato»"},
+    {"js":"var s=document.getElementById('som'),k=document.getElementById('kurs'); s.value='5000'; k.value='0'; document.getElementById('btn').click(); return document.getElementById('natija').textContent.trim()==='Xato'","nom":"kurs 0 → «Xato»"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+document.getElementById("btn").addEventListener("click", () => {
+  const somMatn = document.getElementById("som").value.trim();
+  const som = Number(somMatn);
+  const kurs = Number(document.getElementById("kurs").value);
+  const p = document.getElementById("natija");
+  if (somMatn === "" || Number.isNaN(som) || som <= 0 || !(kurs > 0)) {
+    p.textContent = "Xato";
+    return;
+  }
+  p.textContent = (som / kurs).toFixed(2) + " $";
+});
+-->
+<input id="som" type="number" value="100000"> so‘m &nbsp; kurs: <input id="kurs" type="number" value="12800">
+<button id="btn">→ $</button>
+<p id="natija"></p>
+  </script></div>
+
+  <div class="w-web" data-title="4. Baho aniqlagich" data-height="120" data-desc="function baho(ball): 86–100 → 5, 71–85 → 4, 55–70 → 3, 0–54 → 2; 0 dan kichik yoki 100 dan katta bo‘lsa — «Xato» (satr). Chegaralarga e’tibor!">
+  <script type="text/plain" class="html">
+<p>baho(78) → <b id="b">?</b></p>
+  </script>
+  <script type="text/plain" class="js">
+function baho(ball) {
+
+}
+document.getElementById("b").textContent = baho(78);
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return window.baho(100)===5 && window.baho(86)===5","nom":"100, 86 → 5"},
+    {"js":"return window.baho(85)===4 && window.baho(71)===4","nom":"85, 71 → 4"},
+    {"js":"return window.baho(70)===3 && window.baho(55)===3","nom":"70, 55 → 3"},
+    {"js":"return window.baho(54)===2 && window.baho(0)===2","nom":"54, 0 → 2"},
+    {"js":"return window.baho(-1)==='Xato' && window.baho(101)==='Xato'","nom":"−1, 101 → «Xato»"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+function baho(ball) {
+  if (ball < 0 || ball > 100) return "Xato";
+  return ball >= 86 ? 5 : ball >= 71 ? 4 : ball >= 55 ? 3 : 2;
+}
+document.getElementById("b").textContent = baho(78);
+-->
+<p>baho(78) → <b id="b">?</b></p>
+  </script></div>
+
+  <div class="w-web" data-title="5. Taymer formati MM:SS" data-height="120" data-desc="function vaqt(sekund) — sekundlarni «MM:SS» satriga aylantirsin: 75 → «01:15», 5 → «00:05», 3599 → «59:59». Math.floor, % va padStart ishlating.">
+  <script type="text/plain" class="html">
+<p>Imtihon tugashiga: <b id="t">?</b></p>
+  </script>
+  <script type="text/plain" class="js">
+function vaqt(sekund) {
+
+}
+document.getElementById("t").textContent = vaqt(1505);
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return window.vaqt(75)==='01:15'","nom":"75 → «01:15»"},
+    {"js":"return window.vaqt(5)==='00:05' && window.vaqt(0)==='00:00'","nom":"5 → «00:05», 0 → «00:00»"},
+    {"js":"return window.vaqt(3599)==='59:59' && window.vaqt(600)==='10:00'","nom":"3599 → «59:59», 600 → «10:00»"},
+    {"js":"return document.getElementById('t').textContent==='25:05'","nom":"Sahifada vaqt(1505) = «25:05»"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+function vaqt(sekund) {
+  const m = Math.floor(sekund / 60);
+  const s = sekund % 60;
+  return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+document.getElementById("t").textContent = vaqt(1505);
+-->
+<p>Imtihon tugashiga: <b id="t">?</b></p>
+  </script></div>
+
+  <div class="w-web" data-title="6. Taksi narxi" data-height="120" data-desc="function taksi(km, tun): boshlang‘ich 5000 so‘m + har km uchun 2500 so‘m; tun (tun === true) bo‘lsa jami 1.2 ga ko‘paytiriladi; natija Math.round bilan butun; minimal to‘lov 10000 (Math.max). Tariflar — o‘quv namunasi.">
+  <script type="text/plain" class="html">
+<p>7.4 km, kunduzi: <b id="n">?</b> so‘m</p>
+  </script>
+  <script type="text/plain" class="js">
+function taksi(km, tun) {
+
+}
+document.getElementById("n").textContent = taksi(7.4, false);
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return window.taksi(7.4,false)===23500","nom":"7.4 km kunduzi → 23500"},
+    {"js":"return window.taksi(10,true)===36000","nom":"10 km tunda → 36000"},
+    {"js":"return window.taksi(1,false)===10000 && window.taksi(0.5,true)===10000","nom":"qisqa yo‘l → minimal 10000"},
+    {"js":"return window.taksi(3.3,true)===15900","nom":"3.3 km tunda → 15900 (yaxlitlash)"},
+    {"js":"return document.getElementById('n').textContent==='23500'","nom":"Sahifada 23500"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+function taksi(km, tun) {
+  let narx = 5000 + km * 2500;
+  if (tun === true) narx = narx * 1.2;
+  return Math.max(10000, Math.round(narx));
+}
+document.getElementById("n").textContent = taksi(7.4, false);
+-->
+<p>7.4 km, kunduzi: <b id="n">?</b> so‘m</p>
+  </script></div>
+
+  <div class="w-web" data-title="7. Oddiy kalkulyator" data-height="170" data-desc="#a, #b maydonlari, #amal tanlovi (+ − × ÷) va #teng tugmasi. Bosilganda #natija ga natijani yozing. 0 ga bo‘lishda — «Xato: 0 ga bo‘lish». Maydonlardan biri son bo‘lmasa — «Xato: son kiriting». switch ishlating.">
+  <script type="text/plain" class="html">
+<input id="a" value="12">
+<select id="amal"><option>+</option><option>-</option><option>*</option><option>/</option></select>
+<input id="b" value="4">
+<button id="teng">=</button>
+<p id="natija"></p>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+input{width:70px;padding:5px;font-size:1rem}
+#natija{font-size:1.4rem;font-weight:700}
+  </script>
+  <script type="text/plain" class="js">
+// #teng tugmasi uchun tinglovchi yozing (switch bilan)
+
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"function t(a,o,b){document.getElementById('a').value=a;document.getElementById('b').value=b;document.getElementById('amal').value=o;document.getElementById('teng').click();return document.getElementById('natija').textContent.trim();} return t('12','+','4')==='16' && t('12','-','4')==='8'","nom":"12 + 4 = 16, 12 − 4 = 8 (satr ulanmaydi!)"},
+    {"js":"function t(a,o,b){document.getElementById('a').value=a;document.getElementById('b').value=b;document.getElementById('amal').value=o;document.getElementById('teng').click();return document.getElementById('natija').textContent.trim();} return t('2.5','*','4')==='10' && t('7','/','2')==='3.5'","nom":"2.5 × 4 = 10, 7 ÷ 2 = 3.5"},
+    {"js":"function t(a,o,b){document.getElementById('a').value=a;document.getElementById('b').value=b;document.getElementById('amal').value=o;document.getElementById('teng').click();return document.getElementById('natija').textContent.trim();} return t('5','/','0')==='Xato: 0 ga bo‘lish'","nom":"5 ÷ 0 → «Xato: 0 ga bo‘lish»"},
+    {"js":"function t(a,o,b){document.getElementById('a').value=a;document.getElementById('b').value=b;document.getElementById('amal').value=o;document.getElementById('teng').click();return document.getElementById('natija').textContent.trim();} return t('abc','+','1')==='Xato: son kiriting' && t('','+','1')==='Xato: son kiriting'","nom":"«abc» yoki bo‘sh → «Xato: son kiriting»"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+document.getElementById("teng").addEventListener("click", () => {
+  const aM = document.getElementById("a").value.trim();
+  const bM = document.getElementById("b").value.trim();
+  const a = Number(aM), b = Number(bM);
+  const p = document.getElementById("natija");
+  if (aM === "" || bM === "" || Number.isNaN(a) || Number.isNaN(b)) {
+    p.textContent = "Xato: son kiriting";
+    return;
+  }
+  let r;
+  switch (document.getElementById("amal").value) {
+    case "+": r = a + b; break;
+    case "-": r = a - b; break;
+    case "*": r = a * b; break;
+    case "/":
+      if (b === 0) { p.textContent = "Xato: 0 ga bo‘lish"; return; }
+      r = a / b; break;
+  }
+  p.textContent = r;
+});
+-->
+<input id="a" value="12">
+<select id="amal"><option>+</option><option>-</option><option>*</option><option>/</option></select>
+<input id="b" value="4">
+<button id="teng">=</button>
+<p id="natija"></p>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Konsoldagi belgi</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Skript <code>&lt;head&gt;</code> da, <code>defer</code>siz</td><td>TypeError: Cannot read properties of null</td><td><code>defer</code> yoki <code>&lt;/body&gt;</code> oldiga</td></tr>
+    <tr><td><code>&lt;script src="app.js" /&gt;</code></td><td>keyingi HTML skript ichida «yo‘qoladi»</td><td>yopuvchi teg shart: <code>&lt;script src="…"&gt;&lt;/script&gt;</code></td></tr>
+    <tr><td><code>src</code> va ichki kod birga</td><td>ichki kod e’tiborga olinmaydi</td><td>yoki <code>src</code>, yoki ichki kod</td></tr>
+    <tr><td>Fayl yo‘li xato (<code>/js/app.js</code> diskdan ochilganda)</td><td>404 / ERR_FILE_NOT_FOUND</td><td>nisbiy yo‘l: <code>js/app.js</code></td></tr>
+    <tr><td><code>a.value + b.value</code></td><td>"12" + "4" = "124"</td><td><code>Number(a.value) + Number(b.value)</code></td></tr>
+    <tr><td><code>if (x == NaN)</code></td><td>doim false</td><td><code>Number.isNaN(x)</code></td></tr>
+    <tr><td><code>Math.round(2.345 * 100) / 100</code> va <code>toFixed</code> aralash</td><td>kutilmagan yaxlitlash, satr/son chalkashligi</td><td>bitta usul tanlang; chiqishda <code>toFixed</code></td></tr>
+  </tbody></table></div>
+  <div class="w-web" data-title="Bug hunt 🐞: chegirma kalkulyatori" data-height="160" data-desc="Narx 200000, chegirma 15% bo‘lsa, natija «Yakuniy narx: 170000 so‘m» bo‘lishi kerak. 3 ta xato bor.">
+  <script type="text/plain" class="html">
+<input id="narx" value="200000"> so‘m, chegirma <input id="foiz" value="15">%
+<button id="btn">Hisobla</button>
+<p id="n"></p>
+  </script>
+  <script type="text/plain" class="js">
+document.getElementById("btn").addEventListener("click", hisobla());
+function hisobla() {
+  const narx = document.getElementById("narx").value;
+  const foiz = document.getElementById("foiz").value;
+  const yakuniy = narx - narx * foiz / 100 + "";
+  document.getElementById("n").textContent = "Yakuniy narx: " + yakuniy + "so‘m";
+}
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"document.getElementById('n').textContent=''; document.getElementById('narx').value='200000'; document.getElementById('foiz').value='15'; document.getElementById('btn').click(); return document.getElementById('n').textContent==='Yakuniy narx: 170000 so‘m'","nom":"Tugma bosilganda «Yakuniy narx: 170000 so‘m»"},
+    {"js":"document.getElementById('narx').value='50000'; document.getElementById('foiz').value='10'; document.getElementById('btn').click(); return document.getElementById('n').textContent==='Yakuniy narx: 45000 so‘m'","nom":"50000, 10% → 45000"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- To‘g‘ri JS:
+document.getElementById("btn").addEventListener("click", hisobla);
+function hisobla() {
+  const narx = Number(document.getElementById("narx").value);
+  const foiz = Number(document.getElementById("foiz").value);
+  const yakuniy = narx - narx * foiz / 100;
+  document.getElementById("n").textContent = "Yakuniy narx: " + yakuniy + " so‘m";
+}
+// Xatolar: 1) hisobla() — qavs bilan darhol chaqirilgan; 2) Number() yo‘q (bu yerda - va * tufayli tasodifan ishlaydi, lekin + bo‘lsa buziladi); 3) «so‘m» oldida bo‘sh joy yo‘q.
+-->
+<input id="narx" value="200000"> so‘m, chegirma <input id="foiz" value="15">%
+<button id="btn">Hisobla</button>
+<p id="n"></p>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: elektr energiyasi hisob-kitobi</h3>
+    <p>Pog‘onali tarif (o‘quv namunasi, real tarif emas): oyiga <b>200 kVt·soatgacha</b> — 600 so‘m, <b>201–500</b> oralig‘idagi har bir kVt·soat — 900 so‘m, <b>500 dan oshgani</b> — 1200 so‘m. <span class="xp">+60 XP</span></p>
+    <ul>
+      <li><code>function hisob(kvt)</code> — jami summani qaytaradi (son). Masalan, <code>hisob(350)</code> = 200·600 + 150·900 = 255000.</li>
+      <li><code>#kvt</code> maydoni va <code>#hisobla</code> tugmasi: bosilganda <code>#summa</code> ga <code>«255000 so‘m»</code> ko‘rinishida yozing.</li>
+      <li>Maydon bo‘sh, son emas yoki manfiy bo‘lsa — <code>#summa</code> ga <code>«Xato»</code>.</li>
+    </ul>
+    <div class="w-web" data-title="Elektr hisob-kitobi" data-height="170" data-rows="14">
+    <script type="text/plain" class="html">
+<label>Oylik sarf (kVt·soat): <input id="kvt" type="number" value="350"></label>
+<button id="hisobla">Hisoblash</button>
+<p>To‘lov: <b id="summa">—</b></p>
+    </script>
+    <script type="text/plain" class="css">
+body{font-family:system-ui}
+input{width:90px;padding:5px}
+#summa{font-size:1.3rem;color:#B45309}
+    </script>
+    <script type="text/plain" class="js">
+function hisob(kvt) {
+  // pog‘onali hisob
+}
+// tugma tinglovchisi
+    </script>
+    <script type="application/json" class="talablar">[
+      {"js":"return window.hisob(150)===90000 && window.hisob(200)===120000","nom":"hisob(150) = 90000, hisob(200) = 120000"},
+      {"js":"return window.hisob(350)===255000 && window.hisob(500)===390000","nom":"hisob(350) = 255000, hisob(500) = 390000"},
+      {"js":"return window.hisob(650)===570000 && window.hisob(0)===0","nom":"hisob(650) = 570000, hisob(0) = 0"},
+      {"js":"document.getElementById('kvt').value='350'; document.getElementById('hisobla').click(); return document.getElementById('summa').textContent.trim()==='255000 so‘m'","nom":"Tugma: 350 → «255000 so‘m»"},
+      {"js":"var k=document.getElementById('kvt'),b=document.getElementById('hisobla'),s=document.getElementById('summa'); k.value=''; b.click(); var a=s.textContent.trim(); k.value='-5'; b.click(); return a==='Xato' && s.textContent.trim()==='Xato'","nom":"Bo‘sh yoki manfiy → «Xato»"}
+    ]</script>
+    <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+function hisob(kvt) {
+  if (kvt <= 200) return kvt * 600;
+  if (kvt <= 500) return 200 * 600 + (kvt - 200) * 900;
+  return 200 * 600 + 300 * 900 + (kvt - 500) * 1200;
+}
+document.getElementById("hisobla").addEventListener("click", () => {
+  const matn = document.getElementById("kvt").value.trim();
+  const kvt = Number(matn);
+  const s = document.getElementById("summa");
+  if (matn === "" || Number.isNaN(kvt) || kvt < 0) {
+    s.textContent = "Xato";
+    return;
+  }
+  s.textContent = hisob(kvt) + " so‘m";
+});
+-->
+<label>Oylik sarf (kVt·soat): <input id="kvt" type="number" value="350"></label>
+<button id="hisobla">Hisoblash</button>
+<p>To‘lov: <b id="summa">—</b></p>
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Tashqi skriptni ulashning tavsiya etilgan yozuvi?","o":["<code>&lt;script src=\"js/app.js\" defer&gt;&lt;/script&gt;</code>","<code>&lt;script href=\"js/app.js\"&gt;</code>","<code>&lt;link rel=\"script\" href=\"js/app.js\"&gt;</code>","<code>&lt;script src=\"js/app.js\" /&gt;</code>"],"a":0,"e":"src atributi, yopuvchi teg va defer."},
+   {"q":"defer va async farqi nimada?","o":["defer HTML tugagach tartib bilan, async yuklanishi bilan darhol bajariladi","Farqi yo‘q","async HTML tugagach, defer darhol","defer faqat ichki skriptlar uchun"],"a":0,"e":"defer tartibni va DOM tayyorligini kafolatlaydi."},
+   {"q":"<code>Number(\"12px\")</code> va <code>parseInt(\"12px\")</code> natijalari?","o":["NaN va 12","12 va 12","NaN va NaN","12 va NaN"],"a":0,"e":"Number butun satrni talab qiladi; parseInt boshidagi raqamlarni o‘qiydi."},
+   {"q":"<code>10 + 5 &gt; 12 &amp;&amp; \"a\" === \"A\"</code> natijasi?","o":["false","true","15","Xato"],"a":0,"e":"15 &gt; 12 → true; \"a\" === \"A\" → false; true &amp;&amp; false → false."},
+   {"q":"1 dan 10 gacha tasodifiy butun son formulasi?","o":["<code>Math.floor(Math.random() * 10) + 1</code>","<code>Math.random(1, 10)</code>","<code>Math.round(Math.random() * 10)</code>","<code>Math.ceil(Math.random()) * 10</code>"],"a":0,"e":"random() * 10 → [0;10), floor → 0..9, +1 → 1..10. round esa 0 va 10 ni teng bo‘lmagan ehtimollik bilan beradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>JavaScript’ni HTML’ga ulashning uch usulini ayting va taqqoslang.</summary><p>Atribut (onclick="…") — aralash, eskirgan; ichki &lt;script&gt; — bitta sahifa uchun; tashqi fayl (src) — qayta ishlatiladi, keshlanadi, tavsiya etiladi.</p></details>
+    <details class="qa"><summary>Nega &lt;head&gt; dagi oddiy skript elementlarni topa olmaydi?</summary><p>U HTML tahlili davomida, body’dagi elementlar DOM’ga qo‘shilishidan oldin bajariladi; getElementById null qaytaradi.</p></details>
+    <details class="qa"><summary>defer va async qachon ishlatiladi?</summary><p>defer — DOM bilan ishlaydigan va tartibi muhim skriptlar; async — mustaqil skriptlar (statistika, reklama).</p></details>
+    <details class="qa"><summary>Formadagi qiymatlar bilan hisoblashdan oldin nima qilish kerak?</summary><p>value — satr; Number/parseFloat bilan aylantirish, bo‘sh satr va NaN ni tekshirish.</p></details>
+    <details class="qa"><summary>Operatorlar ustuvorligini misolda tushuntiring.</summary><p><code>2 + 3 * 4</code> → 14, chunki * + dan oldin; <code>a || b &amp;&amp; c</code> → a || (b &amp;&amp; c); qavslar tartibni o‘zgartiradi.</p></details>
+    <details class="qa"><summary>Math.round, Math.floor va Math.ceil farqi?</summary><p>round — eng yaqin butunga; floor — pastga; ceil — yuqoriga. Manfiy sonlarda floor(−2.5) = −3.</p></details>
+    <details class="qa"><summary>toFixed qanday qiymat qaytaradi va bu nimaga ta’sir qiladi?</summary><p>Satr qaytaradi; keyingi + amali ulashga aylanadi. Hisob uchun Number() bilan qaytarish kerak.</p></details>
+    <details class="qa"><summary>DevTools konsolida xatoni qanday topasiz?</summary><p>Qizil xabar: xato turi (TypeError, ReferenceError, SyntaxError), matni va fayl:qator havolasi; havolani bosib, kodning aynan o‘sha joyiga o‘tiladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«JavaScript da Closure, Callback va Promise mexanizmlarini o‘rganish va misollar yozish.»</b> (6 soat). Laboratoriyadagi kalkulyatorlarni callback bilan qayta tashkil qilasiz.</p>
+  <ol class="num-list">
+    <li>Kompyuteringizda <code>index.html</code> + <code>js/app.js</code> (defer bilan) loyihasini yarating.</li>
+    <li>Variantingizdagi hisob-kitobni <b>sof funksiya</b> (kirish → return) sifatida yozing; tugma tinglovchisi esa <b>callback</b> bo‘lsin.</li>
+    <li>Closure bilan «tarix» yarating: oxirgi 5 ta hisob natijasini eslab qoluvchi funksiya va ularni ro‘yxatda chiqaring.</li>
+    <li>Ixtiyoriy (+): natijani 1 soniyadan keyin chiqaradigan Promise (<code>setTimeout</code> + <code>resolve</code>) bilan «⏳ hisoblanmoqda…» effektini qo‘shing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Kredit kalkulyatori: summa, yillik foiz, muddat (oy) → oylik to‘lov (oddiy foiz) va jami ortiqcha to‘lov.","Yoqilg‘i sarfi: masofa (km) va 100 km ga sarf (litr) → kerakli litr va narx (litr narxi — maydon).","Stipendiya: GPA (0–5) → foiz ustama (ternar zanjir), semestr bo‘yicha jami summa.","Ish haqi: soatlik stavka va ishlangan soat; 160 soatdan oshgani 1.5 baravar → jami va soliq (12%).","Kafe hisobi: 3 ta taom narxi va soni, xizmat haqi 10%, choychaqa tanlovi (5/10/15%).","Vaqt kalkulyatori: soniyalarni «S soat M daqiqa» ko‘rinishiga va aksincha aylantirish.","Ballar: 4 ta nazorat balli (JN, ON, YN, MI) yig‘indisi → reyting bahosi va «o‘tdi/o‘tmadi».","Valyuta ayirboshlash: USD, EUR, RUB tanlovi (switch), kurslar konstantalarda, ikki tomonga.","Uy-joy kommunal: gaz (m³), suv (m³), elektr (kVt·soat) bo‘yicha jami to‘lov (namunaviy tariflar).","Yosh kalkulyatori: tug‘ilgan sana (yil, oy, kun) → to‘liq yosh va keyingi tug‘ilgan kungacha kunlar.","Chegirmalar zanjiri: narxga avval aksiya chegirmasi, keyin promo-kod chegirmasi; yakuniy tejamkorlik foizi.","Tasodifiy parol generatori: uzunlik va belgilar turi (raqam, katta harf) — Math.random asosida."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Tashqi skript defer bilan to‘g‘ri ulangan, sahifa xatosiz ishlaydi, natija to‘g‘ri</td><td>2</td></tr>
+    <tr><td>Hisob sof funksiyada; kiritish validatsiyasi (bo‘sh, NaN, manfiy) bor</td><td>1</td></tr>
+    <tr><td>Callback va closure ishlatilgan, izohda tushuntirilgan</td><td>1</td></tr>
+    <tr><td>Natija to‘g‘ri formatlangan (toFixed, padStart, toLocaleString), kod toza</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Uch usul</b>Atribut, ichki &lt;script&gt;, tashqi fayl — asosiysi tashqi fayl.</div>
+    <div><b>Qachon bajariladi?</b>&lt;head&gt; dagi oddiy skript DOM’ni ko‘rmaydi; defer — eng ishonchli.</div>
+    <div><b>defer vs async</b>defer — tartib + DOM tayyor; async — mustaqil skriptlar uchun.</div>
+    <div><b>value — satr</b>Number/parseFloat + bo‘sh satr va NaN tekshiruvi.</div>
+    <div><b>Ustuvorlik</b>( ) → ** → * / % → + − → taqqoslash → &amp;&amp; → || → ?: → =</div>
+    <div><b>Math</b>round/floor/ceil, max/min, random; formatlash — toFixed, padStart.</div>
+    <div><b>Konsol</b>Xato turi + fayl:qator — tuzatishning birinchi qadami.</div>
+  </div>
+</section>

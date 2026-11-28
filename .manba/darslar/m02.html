@@ -1,0 +1,528 @@
+<!--meta
+{
+  "lead": "Natijalar e’lon qilingan kuni yuz minglab abituriyent bir vaqtda saytga kiradi — va sayt «qotib» qoladi. Nega? Chunki har bir sahifa ortida <b>mijoz</b> (brauzer) va <b>server</b> o‘rtasidagi so‘rov–javob suhbati turadi, serverning esa imkoniyati cheksiz emas. Bu darsda mijoz-server modelini, veb-serverlar va brauzerlar qanday ishlashini hamda statik va dinamik saytlar farqini simulyatorlarda ko‘rasiz.",
+  "goals": [
+    "mijoz-server arxitekturasini tushuntirib, uni peer-to-peer modeli bilan solishtira olasiz",
+    "uch qatlamli (mijoz — ilova serveri — ma’lumotlar bazasi) arxitekturani sxemada ko‘rsata olasiz",
+    "veb-server dasturlari (Apache, Nginx va b.) vazifalarini va brauzer sahifani chizish bosqichlarini ayta olasiz",
+    "DevTools Network panelida so‘rovlar, holat kodlari va yuklanish vaqtini o‘qiy olasiz",
+    "statik va dinamik saytlarni farqlab, har biri qachon qo‘llanishini asoslay olasiz",
+    "server yuklamasi, kesh va gorizontal masshtablash tushunchalarini misolda tushuntira olasiz"
+  ],
+  "z": "Kim so‘raydi, kim javob beradi",
+  "pyto": "Bugungi simulyatorlarda raqamlarni ataylab «haddan oshiring»: serverni qulating, internetni sekinlashtiring. Nima buzilganini ko‘rish — qanday ishlashini tushunishning eng tez yo‘li."
+}
+-->
+<div class="hook"><b class="q">Nega ba’zi kunlari sayt «ochilmay qoladi»?</b><p>Imtihon natijalari, chegirmali «qora juma», yangi telefon savdosi… Shunday kunlarda sahifa uzoq aylanadi yoki <code>503 Service Unavailable</code> chiqadi. Saytning o‘zi «buzilmagan» — shunchaki bitta server bir soniyada qabul qila oladigan so‘rovlar soni chegaralangan. Bugun siz o‘zingiz «server administratori» bo‘lasiz: yuklamani oshirasiz, server qo‘shasiz, keshni yoqasiz va natijani o‘lchaysiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Kartani bosishdan oldin ta’rifni o‘zingiz aytib ko‘ring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Mijoz (client)","d":"Xizmat so‘raydigan tomon: brauzer, mobil ilova, Telegram bot. U so‘rov yuboradi va javobni kutadi."},
+   {"t":"Server","d":"So‘rovlarni qabul qilib, javob qaytaradigan dastur va u ishlaydigan kompyuter. Odatda kecha-kunduz ishlaydi."},
+   {"t":"So‘rov–javob (request–response)","d":"Mijoz-server muloqotining asosiy sxemasi: mijoz doim birinchi so‘raydi, server javob beradi."},
+   {"t":"Peer-to-peer (P2P)","d":"Markaziy serversiz tarmoq: har bir ishtirokchi (peer) ham mijoz, ham server. Misol: torrent."},
+   {"t":"Veb-server dasturi","d":"HTTP so‘rovlarni tinglaydigan va fayl yoki dastur natijasini qaytaradigan dastur: Apache, Nginx, IIS."},
+   {"t":"Render dvigateli","d":"Brauzerning HTML va CSS’ni ekrandagi rasmga aylantiruvchi qismi: Blink (Chrome), Gecko (Firefox), WebKit (Safari)."},
+   {"t":"DOM","d":"Document Object Model — brauzer HTML’dan quradigan elementlar daraxti. JavaScript aynan DOM bilan ishlaydi."},
+   {"t":"Statik sayt","d":"Serverda tayyor fayllar sifatida saqlanadigan va hammaga bir xil yuboriladigan sahifalar."},
+   {"t":"Dinamik sayt","d":"Har bir so‘rovda server dasturi (PHP, Python, Node.js) ma’lumotlar bazasidan foydalanib sahifani yangidan yaratadi."},
+   {"t":"Yuklama balansi (load balancer)","d":"Kelayotgan so‘rovlarni bir nechta server o‘rtasida taqsimlovchi tizim. Bitta server qulasa ham sayt ishlayveradi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mijoz-server" data-sub="2.1-mavzu">
+  <h2>Mijoz-server arxitekturasi</h2>
+  <p class="lead-p">Restoranni eslang: siz (mijoz) menyudan tanlaysiz, ofitsiant buyurtmani oshxonaga olib boradi, oshpaz (server) taomni tayyorlaydi, ofitsiant uni qaytarib olib keladi. Siz oshxonaga kirmaysiz, oshpaz esa sizning stolingizga kelmaydi — hamma narsa <b>kelishilgan tartibda</b> bo‘ladi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Mijoz-server arxitekturasi</strong> — vazifalar ikki rolga bo‘lingan tarmoq modeli: <b>mijoz</b> xizmatni so‘raydi, <b>server</b> esa resurslarni saqlaydi va so‘rovlarga javob beradi. Muloqotni har doim mijoz boshlaydi, server esa doimo «tinglab» turadi.</p></div>
+
+  <div class="grid c2">
+    <div class="table-wrap"><div class="cap">2.1-jadval. Restoran analogiyasi</div>
+    <table><thead><tr><th>Restoranda</th><th>Vebda</th></tr></thead><tbody>
+      <tr><td>Mehmon</td><td>Brauzer (mijoz)</td></tr>
+      <tr><td>Menyu</td><td>Sahifadagi havolalar va formalar</td></tr>
+      <tr><td>Buyurtma varaqasi</td><td>HTTP so‘rov</td></tr>
+      <tr><td>Ofitsiant</td><td>Tarmoq + protokollar</td></tr>
+      <tr><td>Oshxona</td><td>Veb-server va ilova</td></tr>
+      <tr><td>Ombor</td><td>Ma’lumotlar bazasi</td></tr>
+      <tr><td>Tayyor taom</td><td>HTTP javob (HTML, JSON, rasm)</td></tr>
+    </tbody></table></div>
+    <div>
+      <h3 style="margin-top:0">Asosiy xususiyatlari</h3>
+      <ul>
+        <li><b>Markazlashgan</b>: ma’lumot bitta joyda — uni yangilash va himoyalash oson.</li>
+        <li><b>Ko‘p mijoz — bitta xizmat</b>: millionlab brauzer bitta saytga murojaat qiladi.</li>
+        <li><b>Rollar ajratilgan</b>: brauzer ko‘rsatadi, server hisoblaydi va saqlaydi.</li>
+        <li><b>Zaif nuqta</b>: server qulasa yoki haddan ziyod yuklansa, xizmat hamma uchun to‘xtaydi.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Uch qatlamli arxitektura</h3>
+  <p>Zamonaviy veb-ilovalarda «server» odatda bitta emas. Taqdimot (brauzer), mantiq (ilova serveri) va ma’lumot (baza) alohida qatlamlarga ajratiladi. Masalan, Uzum’da mahsulot qidirganingizda brauzer so‘rov yuboradi, ilova serveri uni tahlil qiladi va bazadan mos mahsulotlarni oladi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 200" role="img" aria-label="Uch qatlamli arxitektura">
+      <style>
+        .m02a-b{fill:var(--surface,#fff);stroke-width:2.5}
+        .m02a-t{font:700 14px var(--f-body,sans-serif);fill:var(--text,#111)}
+        .m02a-s{font:12px var(--f-mono,monospace);fill:var(--muted,#667)}
+        .m02a-a{stroke:var(--text-2,#445);stroke-width:2;fill:none;marker-end:url(#m02ar)}
+      </style>
+      <defs><marker id="m02ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#64748B"/></marker></defs>
+      <rect class="m02a-b" x="20" y="50" width="170" height="100" rx="16" style="stroke:#2563EB"/>
+      <text class="m02a-t" x="105" y="85" text-anchor="middle">1. Taqdimot</text><text class="m02a-s" x="105" y="108" text-anchor="middle">brauzer: HTML,</text><text class="m02a-s" x="105" y="126" text-anchor="middle">CSS, JavaScript</text>
+      <rect class="m02a-b" x="255" y="50" width="170" height="100" rx="16" style="stroke:#DB2777"/>
+      <text class="m02a-t" x="340" y="85" text-anchor="middle">2. Mantiq</text><text class="m02a-s" x="340" y="108" text-anchor="middle">ilova serveri:</text><text class="m02a-s" x="340" y="126" text-anchor="middle">PHP, Node, Python</text>
+      <rect class="m02a-b" x="490" y="50" width="170" height="100" rx="16" style="stroke:#059669"/>
+      <text class="m02a-t" x="575" y="85" text-anchor="middle">3. Ma’lumot</text><text class="m02a-s" x="575" y="108" text-anchor="middle">ma’lumotlar bazasi:</text><text class="m02a-s" x="575" y="126" text-anchor="middle">MySQL, PostgreSQL</text>
+      <path class="m02a-a" d="M190,80 L253,80"/><path class="m02a-a" d="M255,122 L192,122"/>
+      <path class="m02a-a" d="M425,80 L488,80"/><path class="m02a-a" d="M490,122 L427,122"/>
+      <text class="m02a-s" x="222" y="70" text-anchor="middle">HTTP</text><text class="m02a-s" x="222" y="142" text-anchor="middle">HTML/JSON</text>
+      <text class="m02a-s" x="457" y="70" text-anchor="middle">SQL</text><text class="m02a-s" x="457" y="142" text-anchor="middle">qatorlar</text>
+      <text class="m02a-s" x="105" y="178" text-anchor="middle">«front-end»</text><text class="m02a-s" x="457" y="178" text-anchor="middle">«back-end»</text>
+    </svg>
+    <figcaption><b>2.1-rasm.</b> Uch qatlamli arxitektura: front-end va back-end chegarasi</figcaption>
+  </figure>
+
+  <h3>Mijoz-server yoki peer-to-peer?</h3>
+  <div class="table-wrap"><div class="cap">2.2-jadval. Ikki arxitekturani taqqoslash</div>
+  <table><thead><tr><th>Mezon</th><th>Mijoz-server</th><th>Peer-to-peer (P2P)</th></tr></thead><tbody>
+    <tr><td>Markaz</td><td>Bor (server)</td><td>Yo‘q, hamma teng huquqli</td></tr>
+    <tr><td>Masshtablash</td><td>Yangi foydalanuvchi — serverga qo‘shimcha yuk</td><td>Yangi ishtirokchi — tarmoqqa yangi resurs</td></tr>
+    <tr><td>Nazorat va xavfsizlik</td><td>Oson: bitta joyda boshqariladi</td><td>Qiyin: kim nima tarqatayotganini nazorat qilish murakkab</td></tr>
+    <tr><td>Ishonchlilik</td><td>Server qulasa — xizmat to‘xtaydi</td><td>Bir nechta tugun chiqib ketsa ham ishlaydi</td></tr>
+    <tr><td>Misollar</td><td>Saytlar, internet-banking, my.gov.uz</td><td>Torrent, blokcheyn, ba’zi video qo‘ng‘iroqlar</td></tr>
+  </tbody></table></div>
+
+  <h3>Simulyator: server yuklamasi</h3>
+  <p>Siz — «abituriyent natijalari» saytining administratorisiz. Bitta server soniyasiga taxminan <b>300 ta</b> so‘rovni qayta ishlay oladi (shartli raqam). Foydalanuvchilar oqimini oshiring va javob vaqti qanday o‘zgarishini kuzating. Keyin server qo‘shing va keshni yoqing.</p>
+  <div class="card" id="m02-load">
+    <style>
+      #m02-load canvas{width:100%;height:220px;display:block;border-radius:12px;background:var(--surface-2)}
+      #m02-load .m02-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0}
+      @media (max-width:640px){#m02-load .m02-row{grid-template-columns:1fr}}
+      #m02-load label{display:block;font-size:.9rem;color:var(--text-2)}
+      #m02-load input[type=range]{width:100%;accent-color:var(--accent)}
+      #m02-load .m02-v{font:700 1.05rem var(--f-mono);color:var(--accent)}
+      #m02-load .m02-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+      #m02-load .m02-stats div{padding:10px;border-radius:12px;background:var(--surface-2);text-align:center}
+      #m02-load .m02-stats b{display:block;font:800 1.3rem var(--f-mono)}
+      #m02-load .m02-msg{margin-top:10px;padding:10px 14px;border-radius:12px;border:1px solid var(--line-2)}
+    </style>
+    <h4 style="margin-top:0">🖥️ Server yuklamasi simulyatori</h4>
+    <canvas width="900" height="280" aria-label="So‘rovlar oqimi"></canvas>
+    <div class="m02-row">
+      <div><label>Foydalanuvchi so‘rovlari / soniya: <span class="m02-v m02-vu">200</span></label><input type="range" class="m02-u" min="20" max="2000" step="20" value="200"></div>
+      <div><label>Serverlar soni (load balancer ortida): <span class="m02-v m02-vs">1</span></label><input type="range" class="m02-s" min="1" max="5" value="1"></div>
+      <div><label><input type="checkbox" class="m02-c"> Natijalar sahifasini keshlash (CDN)</label><small style="color:var(--muted)">Kesh so‘rovlarning ≈70% iga serverga bormasdan javob beradi.</small></div>
+    </div>
+    <div class="m02-stats">
+      <div><span>Server bandligi</span><b class="m02-r">—</b></div>
+      <div><span>O‘rtacha javob vaqti</span><b class="m02-t">—</b></div>
+      <div><span>Rad etilgan so‘rovlar (503)</span><b class="m02-d">—</b></div>
+    </div>
+    <div class="m02-msg">…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m02-load'); if(!w) return;
+    var cv=w.querySelector('canvas'), cx=cv.getContext('2d'), U=w.querySelector('.m02-u'), S=w.querySelector('.m02-s'), C=w.querySelector('.m02-c');
+    var MU=300, BASE=40, parts=[], st={rho:0,drop:0,t:0}, acc=0, rr=0;
+    function calc(){
+      var lam=+U.value, c=+S.value, cache=C.checked, toSrv=cache?lam*0.3:lam, cap=c*MU, rho=toSrv/cap, drop=0, t;
+      if(rho<1){ t=BASE/(1-rho); if(t>3000) t=3000; } else { drop=(toSrv-cap*0.97)/toSrv; t=3000; rho=1; }
+      if(cache) t=t*0.3+0.7*12;
+      st={rho:rho,drop:Math.max(0,drop),t:t,c:c,cache:cache};
+      w.querySelector('.m02-vu').textContent=lam; w.querySelector('.m02-vs').textContent=c;
+      w.querySelector('.m02-r').textContent=Math.round(rho*100)+'%';
+      var tb=w.querySelector('.m02-t'); tb.textContent=(t>=3000?'> 3 s':Math.round(t)+' ms'); tb.style.color=t<200?'var(--ok)':t<800?'var(--warn)':'var(--bad)';
+      var db=w.querySelector('.m02-d'); db.textContent=Math.round(st.drop*100)+'%'; db.style.color=st.drop>0?'var(--bad)':'var(--ok)';
+      var m=w.querySelector('.m02-msg');
+      if(st.drop>0) m.innerHTML='🔥 <b>Server to‘lib ketdi!</b> Navbat cheksiz o‘smoqda, ortiqcha so‘rovlarga <code>503 Service Unavailable</code> qaytarilyapti. Yechim: server qo‘shing (gorizontal masshtablash) yoki keshni yoqing.';
+      else if(rho>0.8) m.innerHTML='⚠️ <b>Xavfli zona.</b> Bandlik 80% dan oshganda javob vaqti keskin o‘sadi: navbatdagi har bir so‘rov oldingilarini kutadi.';
+      else m.innerHTML='✅ <b>Sayt tez ishlayapti.</b> Server zaxirasi yetarli. '+(cache?'Kesh serverni ancha yengillatyapti.':'Keshni yoqsangiz, server yuklamasi yanada kamayadi.');
+    }
+    function srvY(i,c){ return 30+(220/(c))*(i+0.5); }
+    function frame(){
+      var W=cv.width,H=cv.height; cx.clearRect(0,0,W,H);
+      var c=st.c||1; acc+= (+U.value)/60/6; while(acc>=1){ acc-=1; var hit=st.cache&&Math.random()<0.7, dr=!hit&&Math.random()<st.drop; parts.push({x:20,y:30+Math.random()*220,ty:hit?140:srvY(rr++%c,c),tx:hit?430:780,hit:hit,dr:dr,v:4+Math.random()*2,back:false}); }
+      cx.font='600 22px sans-serif'; cx.fillStyle='#64748B'; cx.fillText('💻 mijozlar',10,24);
+      if(st.cache){ cx.fillStyle='rgba(5,150,105,.18)'; cx.fillRect(400,105,70,70); cx.fillStyle='#059669'; cx.fillText('CDN',408,148); }
+      cx.fillStyle='#64748B'; cx.fillText('🗄️ serverlar',720,24);
+      for(var i=0;i<c;i++){ var y=srvY(i,c), r=st.rho; cx.fillStyle=r<0.6?'rgba(5,150,105,.25)':r<0.9?'rgba(217,119,6,.3)':'rgba(220,38,38,.35)'; cx.fillRect(780,y-18,90,36); cx.fillStyle='#334155'; cx.fillText('S'+(i+1),810,y+8); }
+      for(var j=parts.length-1;j>=0;j--){ var p=parts[j];
+        if(!p.back){ var dx=p.tx-p.x, dy=p.ty-p.y, d=Math.sqrt(dx*dx+dy*dy); if(d<6){ if(p.dr){ p.dead=20; } p.back=true; } else { p.x+=dx/d*p.v; p.y+=dy/d*p.v; } }
+        else if(p.dead){ p.dead--; p.x+=1; if(p.dead<=0){ parts.splice(j,1); continue; } }
+        else { p.x-=p.v*1.2; if(p.x<20){ parts.splice(j,1); continue; } }
+        cx.beginPath(); cx.arc(p.x,p.y,5,0,6.3); cx.fillStyle=p.dead?'#DC2626':p.back?(p.hit?'#059669':'#2563EB'):'#DB2777'; cx.fill();
+      }
+      if(parts.length>500) parts.splice(0,parts.length-500);
+      requestAnimationFrame(frame);
+    }
+    [U,S,C].forEach(function(e){ e.addEventListener('input',calc); e.addEventListener('change',calc); });
+    calc(); requestAnimationFrame(frame);
+  })();
+  </script>
+  <p style="font-size:.9rem;color:var(--muted)">Pushti nuqta — so‘rov, ko‘k — server javobi, yashil — keshdan javob, qizil — rad etilgan so‘rov. Formulalar soddalashtirilgan navbat modeliga asoslangan: bandlik 100% ga yaqinlashganda kutish vaqti cheksiz o‘sadi.</p>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 2.1-mavzu"><script type="application/json">
+  [{"s":"Mijoz-server modelida muloqotni odatda server boshlaydi.","a":false,"e":"Mijoz so‘raydi, server javob beradi. Server o‘zi birinchi bo‘lib brauzerga murojaat qilmaydi (bunga maxsus texnologiyalar kerak: WebSocket, push)."},
+   {"s":"Torrent — peer-to-peer tarmoqqa misol.","a":true,"e":"Har bir ishtirokchi faylni ham yuklab oladi, ham boshqalarga tarqatadi."},
+   {"s":"Server qo‘shish (gorizontal masshtablash) uchun yuklama balansi kerak.","a":true,"e":"Kimdir so‘rovlarni serverlar o‘rtasida taqsimlashi kerak."},
+   {"s":"Uch qatlamli arxitekturada brauzer to‘g‘ridan-to‘g‘ri ma’lumotlar bazasiga SQL yuboradi.","a":false,"e":"Brauzer faqat ilova serveri bilan gaplashadi. Bazani to‘g‘ridan-to‘g‘ri ochib qo‘yish — jiddiy xavfsizlik xatosi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Serverlar va brauzerlar" data-sub="2.2-mavzu">
+  <h2>Veb-serverlar va brauzerlar</h2>
+  <p class="lead-p">Mijoz-server suhbatining ikki asosiy qahramoni bor: so‘rovlarni tinglaydigan <b>veb-server dasturi</b> va javobni chiroyli sahifaga aylantiradigan <b>brauzer</b>. Ikkalasining ichida nima bo‘layotganini bilsangiz, «sahifa sekin ochilyapti» muammosining sababini topa olasiz.</p>
+
+  <h3>Veb-server nima qiladi?</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">👂</div><h4>Tinglaydi</h4><p>80 (HTTP) va 443 (HTTPS) portlarida doimiy ravishda yangi ulanishlarni kutadi.</p></div>
+    <div class="feature"><div class="ic">🧭</div><h4>Yo‘naltiradi</h4><p>URL yo‘liga qarab: diskdagi faylni beradi yoki so‘rovni PHP/Node ilovasiga uzatadi.</p></div>
+    <div class="feature"><div class="ic">🏠</div><h4>Virtual xostlar</h4><p>Bitta kompyuterda <code>Host</code> sarlavhasiga qarab o‘nlab saytni xizmat qiladi.</p></div>
+    <div class="feature"><div class="ic">🔒</div><h4>Shifrlaydi</h4><p>TLS sertifikati bilan HTTPS ulanishlarini o‘rnatadi.</p></div>
+    <div class="feature"><div class="ic">📒</div><h4>Jurnal yuritadi</h4><p>Har bir so‘rovni (IP, vaqt, yo‘l, holat kodi) log faylga yozadi.</p></div>
+    <div class="feature"><div class="ic">⚡</div><h4>Keshlaydi va siqadi</h4><p>Fayllarni gzip/brotli bilan siqadi, kesh sarlavhalarini qo‘yadi.</p></div>
+  </div>
+  <div class="table-wrap"><div class="cap">2.3-jadval. Mashhur veb-server dasturlari</div>
+  <table><thead><tr><th>Dastur</th><th>Xususiyati</th><th>Qayerda ko‘p</th></tr></thead><tbody>
+    <tr><td><b>Apache HTTP Server</b></td><td>1995-yildan; modullar, <code>.htaccess</code> fayllari orqali papka darajasida sozlash</td><td>Xosting, PHP saytlar, XAMPP/OpenServer to‘plamlari</td></tr>
+    <tr><td><b>Nginx</b></td><td>Hodisalarga asoslangan, bir vaqtda juda ko‘p ulanishni kam xotira bilan ushlaydi; teskari proksi va yuklama balansi</td><td>Yuqori yuklamali saytlar, statik fayllar, API oldida</td></tr>
+    <tr><td><b>Microsoft IIS</b></td><td>Windows Server bilan integratsiya, ASP.NET</td><td>Korporativ Windows muhitlari</td></tr>
+    <tr><td><b>LiteSpeed / Caddy</b></td><td>LiteSpeed — Apache bilan mos va tez; Caddy — HTTPS sertifikatini avtomatik oladi</td><td>Xostinglar, kichik loyihalar</td></tr>
+    <tr><td><b>Node.js (Express)</b></td><td>Aslida ilova muhiti, lekin o‘zi HTTP server ham bo‘la oladi</td><td>JavaScript back-end, real vaqt ilovalari</td></tr>
+  </tbody></table></div>
+  <div class="grid c2">
+    <pre class="code"><span class="code-cap">nginx.conf (parcha)</span>server {
+    listen 443 ssl;
+    server_name adu.example.uz;
+    root /var/www/adu;          <span class="tc"># statik fayllar shu yerda</span>
+    location /api/ {
+        proxy_pass http://127.0.0.1:3000;  <span class="tc"># ilovaga uzatish</span>
+    }
+}</pre>
+    <pre class="code"><span class="code-cap">access.log (parcha)</span>93.170.x.x - [28/Nov/2026:10:02:11] "GET / HTTP/2" <span class="tn">200</span> 18452
+93.170.x.x - [28/Nov/2026:10:02:11] "GET /css/main.css HTTP/2" <span class="tn">200</span> 9120
+84.54.x.x  - [28/Nov/2026:10:02:14] "GET /eski-sahifa HTTP/1.1" <span class="tn">404</span> 512
+84.54.x.x  - [28/Nov/2026:10:02:20] "POST /ariza HTTP/2" <span class="tn">201</span> 87</pre>
+  </div>
+
+  <h3>Brauzer: ichki tuzilishi va dvigatellari</h3>
+  <p>Brauzer — shunchaki «oyna» emas. Uning ichida tarmoq moduli (so‘rov yuboradi), <b>render dvigateli</b> (HTML va CSS’ni chizadi), <b>JavaScript dvigateli</b> (kodni bajaradi) va ma’lumot saqlash qismlari (cookie, localStorage, kesh) ishlaydi.</p>
+  <div class="table-wrap"><div class="cap">2.4-jadval. Brauzerlar va ularning dvigatellari</div>
+  <table><thead><tr><th>Brauzer</th><th>Render dvigateli</th><th>JS dvigateli</th></tr></thead><tbody>
+    <tr><td>Google Chrome, Microsoft Edge, Opera, Yandex Browser</td><td>Blink</td><td>V8</td></tr>
+    <tr><td>Mozilla Firefox</td><td>Gecko</td><td>SpiderMonkey</td></tr>
+    <tr><td>Apple Safari (va iOS’dagi deyarli barcha brauzerlar)</td><td>WebKit</td><td>JavaScriptCore</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Nega bu muhim?</span><p>Bir xil kod turli dvigatellarda biroz boshqacha ko‘rinishi mumkin. Shuning uchun professional dasturchi saytni kamida Chrome, Firefox va Safari (yoki iPhone) da tekshiradi. Yangi CSS xususiyati qaysi brauzerda ishlashini <b>caniuse.com</b> saytida ko‘rish mumkin.</p></div>
+
+  <h3>Brauzer sahifani qanday chizadi?</h3>
+  <ol class="steps">
+    <li><div class="st-title">HTML tahlili → DOM</div><p>Brauzer HTML matnini o‘qib, elementlar daraxtini — <b>DOM</b> ni quradi.</p></li>
+    <li><div class="st-title">CSS tahlili → CSSOM</div><p>Barcha stillar (fayl, <code>&lt;style&gt;</code>, atributlar) o‘qilib, qoidalar daraxti tuziladi.</p></li>
+    <li><div class="st-title">Render daraxti</div><p>DOM va CSSOM birlashtiriladi; ko‘rinmaydigan elementlar (<code>display:none</code>, <code>&lt;head&gt;</code>) tashlab yuboriladi.</p></li>
+    <li><div class="st-title">Layout (joylashtirish)</div><p>Har bir elementning aniq o‘lchami va ekrandagi o‘rni hisoblanadi.</p></li>
+    <li><div class="st-title">Paint va composite</div><p>Piksellar chiziladi va qatlamlar birlashtirilib, ekranga chiqariladi. JavaScript DOM’ni o‘zgartirsa, kerakli bosqichlar qayta bajariladi.</p></li>
+  </ol>
+  <div class="w-order" data-title="Render bosqichlari" data-desc="Brauzer bosqichlarini to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["Serverdan HTML javobini olish","HTML’dan DOM daraxtini qurish","CSS’dan CSSOM qurish","Render daraxtini tuzish","Layout: o‘lcham va joylarni hisoblash","Paint: piksellarni chizish"]
+  </script></div>
+
+  <h3>Simulyator: DevTools «Network» paneli</h3>
+  <p>Haqiqiy brauzerda <b>F12</b> → <b>Network</b> paneli har bir so‘rovni ko‘rsatadi. Quyida uning o‘quv nusxasi: sahifa yuklanishini boshlang, internet tezligini o‘zgartiring va istalgan qatorni bosib, uning sarlavhalarini ko‘ring.</p>
+  <div class="card" id="m02-net">
+    <style>
+      #m02-net .m02n-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+      #m02-net select{padding:6px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #m02-net .m02n-tb{width:100%;border-collapse:collapse;font:12.5px var(--f-mono)}
+      #m02-net .m02n-tb th,#m02-net .m02n-tb td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+      #m02-net .m02n-tb tr.r{cursor:pointer}#m02-net .m02n-tb tr.r:hover{background:var(--surface-2)}
+      #m02-net .m02n-tb tr.sel{background:rgba(var(--accent-rgb),.12)}
+      #m02-net .wf{position:relative;height:10px;min-width:160px;background:var(--surface-2);border-radius:4px}
+      #m02-net .wf i{position:absolute;top:0;height:10px;border-radius:4px;transition:width .4s,left .4s}
+      #m02-net .s2{color:var(--ok)}#m02-net .s3{color:var(--warn)}#m02-net .s4{color:var(--bad)}
+      #m02-net .m02n-det{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--code-bg);color:#CFFFE3;font:12.5px/1.6 var(--f-mono);white-space:pre-wrap;min-height:60px}
+      #m02-net .m02n-sum{font:600 13px var(--f-mono);color:var(--text-2)}
+    </style>
+    <h4 style="margin-top:0">🛠️ Network — https://adu.example.uz/</h4>
+    <div class="m02n-bar">
+      <button class="btn sm primary m02n-go" type="button">⟳ Sahifani yuklash</button>
+      <label>Tarmoq: <select class="m02n-th"><option value="1">Wi-Fi (tez)</option><option value="3">4G</option><option value="9">3G (sekin)</option></select></label>
+      <label><input type="checkbox" class="m02n-c"> Brauzer keshi to‘la</label>
+      <span class="m02n-sum"></span>
+    </div>
+    <div class="table-wrap"><table class="m02n-tb"><thead><tr><th>Nom</th><th>Status</th><th>Tur</th><th>Hajm</th><th>Vaqt</th><th>Sharshara (waterfall)</th></tr></thead><tbody></tbody></table></div>
+    <div class="m02n-det">Qatorni bosing — so‘rov va javob sarlavhalari shu yerda chiqadi.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m02-net'); if(!w) return;
+    var R=[
+      {n:'/',s:200,t:'document',kb:18,dep:-1,ct:'text/html; charset=utf-8'},
+      {n:'main.css',s:200,t:'stylesheet',kb:9,dep:0,ct:'text/css',c:1},
+      {n:'app.js',s:200,t:'script',kb:46,dep:0,ct:'application/javascript',c:1},
+      {n:'logo.svg',s:200,t:'image',kb:4,dep:0,ct:'image/svg+xml',c:1},
+      {n:'banner.webp',s:200,t:'image',kb:120,dep:1,ct:'image/webp',c:1},
+      {n:'Inter.woff2',s:200,t:'font',kb:32,dep:1,ct:'font/woff2',c:1},
+      {n:'api/yangiliklar',s:200,t:'fetch',kb:6,dep:2,ct:'application/json'},
+      {n:'eski-ikonka.png',s:404,t:'image',kb:0.5,dep:0,ct:'text/html'},
+      {n:'/kurslar → /uz/kurslar',s:301,t:'document',kb:0.3,dep:2,ct:'text/html'}
+    ];
+    var tb=w.querySelector('tbody'), det=w.querySelector('.m02n-det'), th=w.querySelector('.m02n-th'), cc=w.querySelector('.m02n-c'), sum=w.querySelector('.m02n-sum');
+    function compute(){
+      var f=+th.value, lat=20*f, bw=[0,2000,0,700,0,0,0,0,0,150][f]; var end=[];
+      R.forEach(function(r,i){
+        var st=r.dep<0?0:end[r.dep];
+        var cached=cc.checked&&r.c; var dur=cached?2:Math.round(lat+r.kb*1000/bw*8/8+ (r.t==='fetch'?40:0));
+        r.st=st; r.d=dur; r.cached=cached; end[i]=st+dur;
+      });
+      return Math.max.apply(null,end);
+    }
+    function render(anim){
+      var total=compute(); tb.innerHTML='';
+      R.forEach(function(r,i){
+        var tr=document.createElement('tr'); tr.className='r';
+        var cls=r.s<300?'s2':r.s<400?'s3':'s4';
+        tr.innerHTML='<td>'+r.n+'</td><td class="'+cls+'">'+r.s+'</td><td>'+r.t+'</td><td>'+(r.cached?'(disk cache)':r.kb+' kB')+'</td><td>'+r.d+' ms</td><td><div class="wf"><i style="left:'+(r.st/total*100)+'%;width:'+(anim?0:Math.max(1,r.d/total*100))+'%;background:'+(r.t==='document'?'#2563EB':r.t==='script'?'#D97706':r.t==='stylesheet'?'#7C3AED':r.t==='fetch'?'#DB2777':'#059669')+'"></i></div></td>';
+        tr.addEventListener('click',function(){ [].forEach.call(tb.children,function(x){x.classList.remove('sel');}); tr.classList.add('sel'); show(r); });
+        tb.appendChild(tr);
+        if(anim){ setTimeout(function(){ tr.querySelector('i').style.width=Math.max(1,r.d/total*100)+'%'; }, 60+i*90); }
+      });
+      var kb=R.reduce(function(a,r){return a+(r.cached?0:r.kb);},0);
+      sum.textContent=R.length+' so‘rov · '+Math.round(kb)+' kB uzatildi · yuklanish '+total+' ms';
+    }
+    function show(r){
+      var msg={200:'OK',301:'Moved Permanently',404:'Not Found'}[r.s];
+      var path=r.n.indexOf('→')>0?'/kurslar':(r.n.charAt(0)==='/'?r.n:'/'+r.n);
+      var t='▼ So‘rov (Request)\n'+(r.t==='fetch'?'GET':'GET')+' '+path+' HTTP/2\nHost: adu.example.uz\nAccept: '+(r.t==='document'?'text/html':r.t==='fetch'?'application/json':'*/*')+'\n\n▼ Javob (Response)\nHTTP/2 '+r.s+' '+msg+'\ncontent-type: '+r.ct+'\n';
+      if(r.s===301) t+='location: /uz/kurslar\n\n💡 301 — doimiy yo‘naltirish. Brauzer avtomatik ravishda yangi manzilga yana bitta so‘rov yuboradi.';
+      else if(r.s===404) t+='\n💡 404 — fayl serverda yo‘q. Ehtimol, HTML’da eski yoki xato yo‘l yozilgan. Bu ortiqcha so‘rov sahifani sekinlashtiradi.';
+      else t+='content-length: '+Math.round(r.kb*1024)+'\ncache-control: '+(r.c?'max-age=31536000':'no-cache')+'\n'+(r.cached?'\n💡 Fayl brauzer keshidan olindi — tarmoqqa umuman chiqilmadi.':'');
+      det.textContent=t;
+    }
+    w.querySelector('.m02n-go').addEventListener('click',function(){render(true);});
+    th.addEventListener('change',function(){render(true);}); cc.addEventListener('change',function(){render(true);});
+    render(false);
+  })();
+  </script>
+
+  <div class="w-match" data-title="Holat kodi va vaziyat"><script type="application/json">
+  [["200 OK","Sahifa muvaffaqiyatli yuborildi"],["201 Created","Ariza qabul qilinib, yangi yozuv yaratildi"],["301 Moved Permanently","Sayt yangi manzilga butunlay ko‘chgan"],["304 Not Modified","Fayl o‘zgarmagan — brauzer keshidagisini ishlatadi"],["403 Forbidden","Sizga bu sahifaga kirish taqiqlangan"],["404 Not Found","Bunday sahifa yo‘q"],["503 Service Unavailable","Server haddan tashqari band yoki texnik ishlar"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Statik va dinamik" data-sub="2.3-mavzu">
+  <h2>Statik va dinamik veb-saytlar</h2>
+  <p class="lead-p">To‘yga taklifnoma bilan shaxsiy SMS’ni solishtiring. Taklifnoma bir marta bosmaxonada chop etiladi va hammaga bir xil tarqatiladi — bu <b>statik</b> sayt. Bankdan keladigan «Hurmatli Aziz, kartangizda 1 250 000 so‘m» xabari esa har kim uchun alohida yaratiladi — bu <b>dinamik</b> sayt.</p>
+  <div class="grid c2">
+    <div class="callout def"><span class="ct">Statik sayt</span><p>Server diskida <b>tayyor HTML fayllar</b> turadi va so‘ralganda o‘zgarishsiz yuboriladi. Mazmunni o‘zgartirish uchun faylni qayta tahrirlash kerak.</p></div>
+    <div class="callout def"><span class="ct">Dinamik sayt</span><p>Har bir so‘rovda <b>server dasturi</b> (PHP, Python, Node.js…) ishga tushadi, ma’lumotlar bazasidan kerakli ma’lumotni oladi va HTML’ni shu foydalanuvchi uchun yangidan yasaydi.</p></div>
+  </div>
+
+  <h3>Simulyator: bitta URL — ikki foydalanuvchi</h3>
+  <p>Aziz va Malika bir xil manzilni — <code>/profil</code> ni ochmoqda. Rejimni tanlang va server ichida nima bo‘layotganini qadamlar bo‘yicha kuzating.</p>
+  <div class="card" id="m02-sd">
+    <style>
+      #m02-sd .m02s-mode{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+      #m02-sd .m02s-mode button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+      #m02-sd .m02s-g{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:10px;align-items:start}
+      @media (max-width:720px){#m02-sd .m02s-g{grid-template-columns:1fr}}
+      #m02-sd .m02s-u{border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:#fff;color:#111}
+      #m02-sd .m02s-u .hd{background:#E8EAF2;padding:5px 8px;font:12px var(--f-mono);color:#333}
+      #m02-sd .m02s-u .bd{padding:10px;min-height:120px;font-size:.92rem}
+      #m02-sd .m02s-srv{border:2px dashed var(--line-2);border-radius:12px;padding:10px;font:12.5px/1.6 var(--f-mono);background:var(--surface-2);min-height:160px}
+      #m02-sd .m02s-srv div{opacity:.35;transition:opacity .3s}
+      #m02-sd .m02s-srv div.on{opacity:1;color:var(--accent);font-weight:700}
+    </style>
+    <h4 style="margin-top:0">⚙️ Statik yoki dinamik?</h4>
+    <div class="m02s-mode"><button class="btn sm on" type="button" data-m="s">📄 Statik rejim</button><button class="btn sm" type="button" data-m="d">🧠 Dinamik rejim</button><button class="btn sm primary m02s-go" type="button">▶ So‘rov yuborish</button></div>
+    <div class="m02s-g">
+      <div class="m02s-u"><div class="hd">👦 Aziz · /profil</div><div class="bd m02s-a">…</div></div>
+      <div class="m02s-srv"></div>
+      <div class="m02s-u"><div class="hd">👧 Malika · /profil</div><div class="bd m02s-b">…</div></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m02-sd'); if(!w) return;
+    var mode='s', srv=w.querySelector('.m02s-srv'), A=w.querySelector('.m02s-a'), B=w.querySelector('.m02s-b');
+    var ST={s:['1. GET /profil keldi','2. Diskdan profil.html faylini o‘qish','3. Faylni o‘zgarishsiz yuborish (≈ 5 ms)'],
+            d:['1. GET /profil keldi','2. Cookie’dan sessiyani aniqlash → foydalanuvchi ID','3. profil.php ishga tushdi','4. SQL: SELECT ism, ball, kurs FROM talabalar WHERE id=?','5. Shablonga ma’lumotni qo‘yib HTML yasash','6. Tayyor HTML’ni yuborish (≈ 60 ms)']};
+    var U={a:{ism:'Aziz Karimov',ball:'87',kurs:'3-kurs, 312-guruh',x:'📬 2 ta yangi xabar'},b:{ism:'Malika Yusupova',ball:'94',kurs:'3-kurs, 315-guruh',x:'🏆 Stipendiya tayinlandi!'}};
+    function page(u){ if(mode==='s') return '<b>Talaba profili</b><p>Xush kelibsiz, <b>Talaba</b>!</p><p>Bu sahifa hamma uchun bir xil. Ballaringizni ko‘rish uchun dekanatga murojaat qiling.</p>';
+      return '<b>Talaba profili</b><p>Xush kelibsiz, <b>'+u.ism+'</b>!</p><p>Reyting bali: <b>'+u.ball+'</b><br>'+u.kurs+'</p><p>'+u.x+'</p>'; }
+    function draw(k){ srv.innerHTML='<b style="color:var(--text)">🗄️ Server ichida:</b>'+ST[mode].map(function(s,i){return '<div data-i="'+i+'">'+s+'</div>';}).join(''); if(k){ [].forEach.call(srv.querySelectorAll('div'),function(d){d.classList.add('on');}); } }
+    [].forEach.call(w.querySelectorAll('[data-m]'),function(b){ b.addEventListener('click',function(){ mode=b.getAttribute('data-m'); [].forEach.call(w.querySelectorAll('[data-m]'),function(x){x.classList.toggle('on',x===b);}); A.textContent='…'; B.textContent='…'; draw(); }); });
+    w.querySelector('.m02s-go').addEventListener('click',function(){
+      draw(); A.textContent='⏳'; B.textContent='⏳'; var ds=srv.querySelectorAll('div'), i=0;
+      (function step(){ if(i<ds.length){ ds[i++].classList.add('on'); setTimeout(step,450); } else { A.innerHTML=page(U.a); B.innerHTML=page(U.b); } })();
+    });
+    draw();
+  })();
+  </script>
+
+  <h3>Dinamik sahifa server ichida qanday yasaladi?</h3>
+  <p>Quyida sodda PHP shabloni. PHP’ni 10-ma’ruzadan boshlab o‘rganasiz, hozir faqat g‘oyani ko‘ring: HTML ichiga <code>&lt;?php … ?&gt;</code> bloklari qo‘yilgan va server ularni bajarib, natijani HTML’ga «yopishtiradi». Brauzer PHP kodini umuman ko‘rmaydi — faqat tayyor natijani oladi.</p>
+  <div class="grid c2">
+    <pre class="code"><span class="code-cap">serverda: profil.php</span>&lt;?php
+  $talaba = topTalaba($_SESSION['id']); <span class="tc">// bazadan</span>
+?&gt;
+&lt;h1&gt;Xush kelibsiz, &lt;?= $talaba['ism'] ?&gt;!&lt;/h1&gt;
+&lt;p&gt;Reyting bali: &lt;?= $talaba['ball'] ?&gt;&lt;/p&gt;</pre>
+    <pre class="code"><span class="code-cap">brauzerga keladi (Aziz uchun)</span>&lt;h1&gt;Xush kelibsiz, Aziz Karimov!&lt;/h1&gt;
+&lt;p&gt;Reyting bali: 87&lt;/p&gt;</pre>
+  </div>
+
+  <div class="table-wrap"><div class="cap">2.5-jadval. Statik va dinamik saytlarni taqqoslash</div>
+  <table><thead><tr><th>Mezon</th><th>Statik</th><th>Dinamik</th></tr></thead><tbody>
+    <tr><td>Tezlik</td><td>Juda tez, osongina keshlanadi va CDN’da tarqatiladi</td><td>Har so‘rovda hisoblash va baza so‘rovi — sekinroq</td></tr>
+    <tr><td>Xosting</td><td>Arzon yoki bepul (GitHub Pages, Netlify)</td><td>Server dasturi va baza kerak</td></tr>
+    <tr><td>Xavfsizlik</td><td>Hujum qilish uchun «yuza» kichik</td><td>SQL injection, XSS kabi xatarlarga e’tibor kerak</td></tr>
+    <tr><td>Shaxsiylashtirish</td><td>Yo‘q (hamma bir xil ko‘radi)</td><td>To‘liq: profil, savat, tavsiyalar</td></tr>
+    <tr><td>Mazmunni yangilash</td><td>Faylni tahrirlab qayta yuklash</td><td>Admin paneldan, kod yozmasdan</td></tr>
+    <tr><td>Misollar</td><td>Vizitka, portfolio, hujjatlar, ushbu darslik</td><td>Internet-do‘kon, ijtimoiy tarmoq, Hemis, my.gov.uz</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Siz hozir o‘qiyotgan darslik — <b>statik sayt</b>. Uni maxsus Python skripti oldindan HTML fayllarga «yig‘ib» qo‘yadi, server esa tayyor fayllarni beradi. Lekin sahifadagi testlar va muharrirlar baribir ishlaydi — chunki ular <b>brauzerdagi JavaScript</b> bilan ishlaydi. Demak, «dinamiklik» server tomonida ham, mijoz tomonida ham bo‘lishi mumkin.</p></div>
+
+  <h3>Mijoz tomonidagi dinamika: kichik tajriba</h3>
+  <p>Quyidagi sahifa serverdan statik fayl sifatida keladi, lekin JavaScript uni brauzerning o‘zida o‘zgartiradi: kun vaqtiga qarab salomlashadi va sanani chiqaradi. <b>Vazifa:</b> (1) JS’da <code>"talaba"</code> so‘zini o‘z ismingizga almashtiring; (2) HTML’ga <code>&lt;p id="kurs"&gt;&lt;/p&gt;</code> qo‘shing va JS’da uni «3-kurs, Kompyuter injiniringi» kabi matn bilan to‘ldiring (<code>document.getElementById("kurs").textContent = …</code>). Keyin 🧪 Tekshirish tugmasini bosing.</p>
+  <div class="w-web" data-title="Statik fayl + brauzerdagi JavaScript" data-height="200" data-rows="9"><script type="text/plain" class="html">
+<h2 id="salom">Salom!</h2>
+<p>Bugun: <b id="sana">…</b></p>
+<p id="izoh">Bu matnni JavaScript o‘zgartiradi.</p>
+  </script><script type="text/plain" class="css">
+h2 { color: #DB2777; }
+#izoh { color: #555; font-style: italic; }
+  </script><script type="text/plain" class="js">
+const soat = new Date().getHours();
+let matn = "Xayrli kech";
+if (soat < 12) { matn = "Xayrli tong"; }
+else if (soat < 18) { matn = "Xayrli kun"; }
+document.getElementById("salom").textContent = matn + ", talaba!";
+document.getElementById("sana").textContent = new Date().toLocaleDateString("uz-UZ");
+document.getElementById("izoh").textContent = "Sahifa brauzerda o‘zgardi — serverga murojaat qilinmadi.";
+  </script><script type="application/json" class="talablar">
+  [{"js":"var t=document.getElementById('salom').textContent; return t.indexOf('talaba')<0 && t.indexOf('Salom!')<0 && t.length>12","nom":"Sarlavhada «talaba» o‘rniga ismingiz chiqadi"},
+   {"js":"var k=document.getElementById('kurs'); return !!k && k.textContent.trim().length>3","nom":"HTML’ga id=\"kurs\" paragraf qo‘shilgan va JS uni to‘ldirgan"},
+   {"js":"return document.getElementById('sana').textContent!=='…'","nom":"Sana chiqarilgan"}]
+  </script></div>
+
+  <div class="w-quiz" data-title="Tez tekshiruv: 2.3-mavzu"><script type="application/json">
+  [{"q":"Fakultet haqidagi, yiliga bir-ikki marta yangilanadigan ma’lumot sahifasi uchun qaysi yondashuv maqbul?","o":["Statik sayt","Dinamik sayt va murakkab baza","Peer-to-peer","Faqat mobil ilova"],"a":0,"e":"Kam o‘zgaradigan mazmun uchun statik sayt tez, arzon va xavfsiz."},
+   {"q":"Internet-do‘kondagi savatcha qaysi turdagi sayt belgisi?","o":["Dinamik","Statik","Ikkalasi ham emas","Faqat CSS"],"a":0,"e":"Har bir foydalanuvchining savatchasi alohida — server buni bazada saqlaydi."},
+   {"q":"Brauzer PHP kodini ko‘ra oladimi?","o":["Yo‘q, faqat PHP yaratgan HTML natijani oladi","Ha, har doim","Faqat Chrome’da","Faqat F12 bosilganda"],"a":0,"e":"PHP serverda bajariladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato tasavvur yoki amal</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>«Server — bu faqat temir (kompyuter)»</td><td>Muammoni noto‘g‘ri joydan qidirish</td><td>Server — bu ham <b>dastur</b> (Nginx, Apache), ham u ishlaydigan kompyuter</td></tr>
+    <tr><td>HTML faylni ikki marta bosib ochib, «sayt ishlayapti» deb o‘ylash</td><td><code>file://</code> manzilda fetch, cookie va PHP ishlamaydi</td><td>Mahalliy server ishlating (VS Code Live Server, XAMPP)</td></tr>
+    <tr><td>Ma’lumotlar bazasini Internetga ochiq qoldirish</td><td>Begonalar ma’lumotni o‘qiydi yoki o‘chiradi</td><td>Baza faqat ilova serveriga ochiq bo‘lsin</td></tr>
+    <tr><td>Har bir sahifani dinamik qilish</td><td>Keraksiz yuk, sekinlik, xavfsizlik xatarlari</td><td>O‘zgarmas qismlarni statik qiling va keshlang</td></tr>
+    <tr><td>Saytni faqat bitta brauzerda tekshirish</td><td>Safari yoki Firefox’da maket buziladi</td><td>Kamida uchta dvigatelda (Blink, Gecko, WebKit) sinang</td></tr>
+    <tr><td>404 xatolarga e’tibor bermaslik</td><td>Ortiqcha so‘rovlar, sekinlik, «singan» rasmlar</td><td>Network panelida qizil qatorlarni tekshiring</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Mijoz so‘raydi, server javob beradi; muloqotni mijoz boshlaydi.</li>
+    <li>Uch qatlam: taqdimot (brauzer) → mantiq (ilova serveri) → ma’lumot (baza).</li>
+    <li>P2P — markazsiz, har bir tugun ham mijoz, ham server (torrent, blokcheyn).</li>
+    <li>Veb-server: tinglaydi (80/443), yo‘naltiradi, virtual xostlar, TLS, log. Apache, Nginx, IIS.</li>
+    <li>Brauzer: HTML → DOM, CSS → CSSOM → render daraxti → layout → paint.</li>
+    <li>Statik — tayyor fayllar; dinamik — har so‘rovda server dasturi + baza.</li>
+    <li>Yuklama oshsa: kesh, CDN va gorizontal masshtablash (yuklama balansi).</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">🎓</span><b>Hemis / talaba kabineti</b>Dinamik: har bir talaba o‘z baholari va davomatini ko‘radi.</div>
+    <div><span class="e">🛍️</span><b>Uzum’dagi aksiya</b>Mahsulot rasmlari CDN’dan, savatcha esa ilova serveridan keladi.</div>
+    <div><span class="e">📄</span><b>Portfolio sayt</b>Statik: GitHub Pages’da bepul joylashtiriladi.</div>
+  </div>
+  <div class="w-match" data-title="Brauzer va dvigatel"><script type="application/json">
+  [["Google Chrome","Blink + V8"],["Mozilla Firefox","Gecko + SpiderMonkey"],["Apple Safari","WebKit + JavaScriptCore"],["Microsoft Edge (zamonaviy)","Blink + V8"]]
+  </script></div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"Nginx teskari proksi va yuklama balansi sifatida ham ishlatiladi.","a":true,"e":"U so‘rovlarni orqadagi ilova serverlariga taqsimlay oladi."},
+   {"s":"Statik saytni ma’lumotlar bazasisiz ham joylashtirish mumkin.","a":true,"e":"Faqat HTML, CSS, JS va rasm fayllari kerak."},
+   {"s":"Server bandligi 95% bo‘lsa, javob vaqti 50% dagidan deyarli farq qilmaydi.","a":false,"e":"Bandlik 100% ga yaqinlashganda navbat keskin uzayadi va kutish vaqti tez o‘sadi."},
+   {"s":"DOM — brauzer HTML asosida quradigan elementlar daraxti.","a":true,"e":"JavaScript aynan DOM orqali sahifani o‘zgartiradi."},
+   {"s":"iPhone’dagi Chrome brauzeri Blink dvigatelida ishlaydi.","a":false,"e":"iOS’da barcha brauzerlar uzoq vaqt WebKit’dan foydalanishga majbur bo‘lgan; ba’zi mintaqalarda bu cheklov endigina yumshatilmoqda."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="2-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Mijoz-server modelida muloqotni kim boshlaydi?","o":["Mijoz","Server","Ma’lumotlar bazasi","DNS"],"a":0,"e":"Mijoz so‘rov yuboradi, server javob beradi."},
+   {"q":"Quyidagilardan qaysi biri P2P tarmoqqa misol?","o":["Torrent","my.gov.uz","Internet-banking","Gmail veb-interfeysi"],"a":0,"e":"Torrentda ishtirokchilar faylni bir-biriga tarqatadi."},
+   {"q":"Uch qatlamli arxitekturada SQL so‘rovni kim yuboradi?","o":["Ilova serveri","Brauzer","DNS server","Router"],"a":0,"e":"Brauzer ilova serveri bilan, ilova serveri esa baza bilan gaplashadi."},
+   {"q":"Yuqori yuklamali saytlarda teskari proksi va yuklama balansi sifatida keng qo‘llaniladigan veb-server?","o":["Nginx","Notepad++","MySQL","Photoshop"],"a":0,"e":"Nginx hodisalarga asoslangan arxitekturasi bilan mashhur."},
+   {"q":"Firefox brauzerining render dvigateli qaysi?","o":["Gecko","Blink","WebKit","V8"],"a":0,"e":"V8 — Chrome’ning JS dvigateli."},
+   {"q":"Brauzer sahifani chizishda qaysi bosqich birinchi?","o":["HTML’dan DOM qurish","Paint","Layout","Composite"],"a":0,"e":"Avval tahlil, keyin joylashtirish va chizish."},
+   {"q":"Statik saytning asosiy afzalligi?","o":["Tez, arzon va xavfsiz","Har bir foydalanuvchiga shaxsiy sahifa","Admin panel orqali tahrirlash","Baza bilan ishlash"],"a":0,"e":"Tayyor fayllar osongina keshlanadi."},
+   {"q":"Dinamik sahifa qayerda yasaladi (server tomonidagi yondashuvda)?","o":["Serverda, so‘rov kelganda","Foydalanuvchi kompyuterining diskida","DNS serverda","Routerda"],"a":0,"e":"Server dasturi bazadan ma’lumot olib, HTML yasaydi."},
+   {"q":"Network panelida fayl yonida «(disk cache)» yozuvi nimani bildiradi?","o":["Fayl brauzer keshidan olindi","Fayl topilmadi","Server xatosi","Fayl shifrlanmagan"],"a":0,"e":"Tarmoqqa chiqilmagan — juda tez."},
+   {"q":"Server haddan tashqari band bo‘lganda qaysi holat kodi qaytariladi?","o":["503","200","301","404"],"a":0,"e":"503 Service Unavailable."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Mijoz-server arxitekturasi nima? Uning afzallik va kamchiliklarini ayting.</summary><p>Mijoz so‘raydi, server resurslarni saqlab javob beradi. Afzalligi — markazlashgan boshqaruv, xavfsizlik, oson yangilash; kamchiligi — server ishonchliligi va imkoniyatiga bog‘liqlik.</p></details>
+    <details class="qa"><summary>Uch qatlamli arxitektura qatlamlarini tushuntiring.</summary><p>Taqdimot (brauzerdagi HTML/CSS/JS), mantiq (ilova serveri: PHP, Node, Python), ma’lumot (MySQL, PostgreSQL). Har bir qatlam faqat qo‘shnisi bilan gaplashadi.</p></details>
+    <details class="qa"><summary>Mijoz-server va P2P arxitekturalarini taqqoslang.</summary><p>Mijoz-serverda markaz bor, boshqarish oson, lekin server — yagona nosozlik nuqtasi. P2P’da markaz yo‘q, har bir tugun resurs beradi, chidamli, lekin nazorat va xavfsizlik murakkab.</p></details>
+    <details class="qa"><summary>Veb-server dasturining asosiy vazifalari qaysilar?</summary><p>Portlarni tinglash, URL bo‘yicha yo‘naltirish, statik fayllarni berish yoki ilovaga uzatish, virtual xostlar, TLS, jurnal yuritish, siqish va keshlash.</p></details>
+    <details class="qa"><summary>Apache va Nginx o‘rtasidagi asosiy farqlar nimada?</summary><p>Apache — modullar va <code>.htaccess</code> bilan moslashuvchan, PHP xostinglarida keng tarqalgan. Nginx — hodisalarga asoslangan, ko‘p ulanishni kam resurs bilan ushlaydi, ko‘pincha proksi va balanslovchi sifatida ishlatiladi.</p></details>
+    <details class="qa"><summary>Brauzer qanday qismlardan iborat?</summary><p>Foydalanuvchi interfeysi, tarmoq moduli, render dvigateli (Blink/Gecko/WebKit), JS dvigateli (V8 va b.), ma’lumot saqlash (kesh, cookie, localStorage).</p></details>
+    <details class="qa"><summary>Brauzer sahifani chizishda qaysi bosqichlardan o‘tadi?</summary><p>HTML → DOM, CSS → CSSOM, render daraxti, layout, paint va composite.</p></details>
+    <details class="qa"><summary>Statik va dinamik saytlar farqini misollar bilan tushuntiring.</summary><p>Statik — tayyor fayllar, hamma bir xil ko‘radi (portfolio, hujjatlar). Dinamik — server har so‘rovda bazadan ma’lumot olib HTML yasaydi (do‘kon, talaba kabineti).</p></details>
+    <details class="qa"><summary>Server yuklamasi oshganda qanday choralar ko‘riladi?</summary><p>Keshlash va CDN, gorizontal masshtablash (server qo‘shish + yuklama balansi), kodni va baza so‘rovlarini optimallashtirish, vertikal masshtablash (kuchliroq server).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Mijoz-server va peer-to-peer arxitekturalarini qiyosiy tahlil qilish.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>Variantingizdagi xizmat qaysi arxitekturada ishlashini aniqlang (mijoz-server, P2P yoki aralash) va 1 sahifalik dalillangan tahlil yozing.</li>
+    <li>Xizmat uchun arxitektura sxemasini chizing: mijozlar, serverlar (veb, ilova, baza), CDN, yuklama balansi yoki peer’lar.</li>
+    <li>2.2-jadval mezonlari (markaz, masshtablash, xavfsizlik, ishonchlilik) bo‘yicha taqqoslash jadvalini to‘ldiring va xizmat uchun qaysi model nega tanlanganini xulosa qiling.</li>
+    <li>Agar xizmatning veb-versiyasi bo‘lsa, DevTools Network panelida birinchi sahifa yuklanishini o‘rganing: so‘rovlar soni, hajm, eng sekin 3 ta resurs.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (xizmat)"><script type="application/json">
+  ["Telegram (shaxsiy chatlar va kanallar)","Torrent mijozi (qBittorrent)","Bitcoin tarmog‘i","Zoom / Google Meet video qo‘ng‘iroqlari","YouTube","Uzum Market","my.gov.uz davlat xizmatlari portali","Click / Payme to‘lov ilovalari","Steam o‘yin platformasi (yuklab olish va multiplayer)","Spotify / Yandex Music","Hemis — talaba kabineti","Wikipedia"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Arxitektura turi to‘g‘ri aniqlangan va dalillar keltirilgan</td><td>1</td></tr>
+    <tr><td>Sxema aniq, barcha asosiy komponentlar ko‘rsatilgan</td><td>1</td></tr>
+    <tr><td>Taqqoslash jadvali to‘liq, xulosa asoslangan</td><td>2</td></tr>
+    <tr><td>Network tahlili yoki qo‘shimcha manbalar bilan boyitilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Mijoz-server</b>Mijoz so‘raydi, server javob beradi — vebning asosiy modeli.</div>
+    <div><b>Uch qatlam</b>Brauzer → ilova serveri → ma’lumotlar bazasi; brauzer bazaga to‘g‘ridan-to‘g‘ri kirmaydi.</div>
+    <div><b>P2P</b>Markazsiz model: chidamli, lekin nazorat qilish qiyin.</div>
+    <div><b>Veb-server</b>Apache, Nginx, IIS: tinglash, yo‘naltirish, TLS, log, kesh.</div>
+    <div><b>Brauzer</b>Render dvigateli (Blink, Gecko, WebKit) + JS dvigateli; DOM → layout → paint.</div>
+    <div><b>Network paneli</b>Holat kodlari, hajm va vaqt — saytni tezlashtirishning boshlanishi.</div>
+    <div><b>Statik va dinamik</b>Tayyor fayllar yoki har so‘rovda yasaladigan sahifa — vazifaga qarab tanlanadi.</div>
+    <div><b>Masshtablash</b>Kesh, CDN va yuklama balansi yuz minglab foydalanuvchini ko‘tarishga yordam beradi.</div>
+  </div>
+</section>

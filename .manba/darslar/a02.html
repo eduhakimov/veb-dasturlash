@@ -1,0 +1,891 @@
+<!--meta
+{
+  "lead": "Dars jadvali, Uzum buyurtmasi, stipendiya arizasi, my.gov.uz’dagi forma — vebning yarmi <b>jadvallar</b> va <b>formalar</b>dan iborat. Bugun jadval konstruktorida kataklarni birlashtirasiz, forma yuborilganda serverga aynan nima ketishini «rentgen» qilasiz va telefon raqami, pasport seriyasi, JShShIR kabi maydonlarni brauzerning o‘zi tekshiradigan qilasiz.",
+  "goals": [
+    "caption, thead, tbody, tfoot, th (scope) bilan to‘g‘ri tuzilgan jadval yarata olasiz",
+    "colspan va rowspan yordamida kataklarni birlashtira olasiz",
+    "form, label, input, select, textarea, fieldset va button elementlaridan forma yig‘a olasiz",
+    "GET va POST usullari farqini va name atributining ahamiyatini tushuntira olasiz",
+    "input turlari (email, tel, number, date…) va validatsiya atributlari (required, pattern, min/max, minlength) bilan kiritishni tekshira olasiz",
+    "brauzerdagi validatsiya xavfsizlik uchun yetarli emasligini asoslay olasiz"
+  ],
+  "z": "Jadval va forma ustasi",
+  "pyto": "Forma topshiriqlarida «Yuborish» tugmasini bemalol bosing: maxsus JS kod yuborishni ushlab qoladi va nima yuborilishini ko‘rsatadi. Agar maydon xato bo‘lsa, brauzerning o‘zi qizil ogohlantirish chiqaradi — aynan shuni o‘rganamiz."
+}
+-->
+<div class="hook"><b class="q">«Yuborish» tugmasini bosdingiz — «Telefon raqami noto‘g‘ri». Buni kim tekshirdi?</b><p>Ko‘pincha hech qanday murakkab dastur emas — HTML’ning o‘zi! Bitta <code>pattern</code> atributi brauzerga «raqam +998 bilan boshlanib, yana 9 ta raqam bo‘lsin» deb aytadi. Lekin ehtiyot bo‘ling: bu tekshiruvni chetlab o‘tish ham oson. Bugun ikkala tomonini ham ko‘ramiz — va undan oldin dars jadvalingizni HTML’da quramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"table, tr, td, th","d":"Jadval; qator (table row); oddiy katak (table data); sarlavha katagi (table header) — qalin va markazda, ma’no jihatidan «bu ustun/qator nomi»."},
+   {"t":"caption, thead, tbody, tfoot","d":"Jadval nomi; sarlavha qatorlari guruhi; asosiy ma’lumotlar; yakuniy qatorlar (jami). Ular jadvalni mantiqiy qismlarga ajratadi."},
+   {"t":"colspan / rowspan","d":"Katakni gorizontal (bir nechta ustun) yoki vertikal (bir nechta qator) bo‘ylab cho‘zish: <code>&lt;td colspan=\"2\"&gt;</code>."},
+   {"t":"form (action, method)","d":"Ma’lumot yig‘uvchi konteyner. <code>action</code> — qayerga yuboriladi, <code>method</code> — qanday: GET (URL’da) yoki POST (so‘rov tanasida)."},
+   {"t":"name atributi","d":"Maydonning serverdagi «kaliti». <code>name</code> bo‘lmagan maydon <b>umuman yuborilmaydi</b>!"},
+   {"t":"label","d":"Maydon nomi. <code>for</code> atributi input’ning <code>id</code> siga teng bo‘lsa, label bosilganda maydon faollashadi va ekran o‘quvchi uni o‘qiydi."},
+   {"t":"Validatsiya","d":"Kiritilgan ma’lumotni qoidaga mosligini tekshirish: bo‘sh emasmi (required), formati to‘g‘rimi (type, pattern), oralig‘i (min, max)."},
+   {"t":"pattern","d":"Muntazam ifoda (regex) bo‘yicha tekshiruv: <code>pattern=\"[0-9]{14}\"</code> — aynan 14 ta raqam. Butun qiymatga nisbatan tekshiriladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">🎯 Ishning maqsadi</h4><p style="margin:0">HTML jadvallarini to‘g‘ri tuzilmada yaratish, kataklarni birlashtirish, foydalanuvchidan ma’lumot yig‘uvchi formalarni loyihalash hamda HTML5 vositalari bilan kiritilgan ma’lumotni tekshirish ko‘nikmalarini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0">🧰 Jihozlar va dasturlar</h4><ul style="margin:0"><li>Zamonaviy brauzer va DevTools (F12)</li><li>VS Code + Live Server</li><li>Ushbu sahifadagi jadval konstruktori, forma «rentgeni» va validatsiya laboratoriyasi</li><li>Tekshiruv: validator.w3.org</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatma va isinish testini bajaring.</li>
+    <li>2.1-band: jadval konstruktorida rowspan/colspan’ni sinang, namunaviy topshiriqlarni takrorlang, 1–4-topshiriqlarni bajaring.</li>
+    <li>2.2-band: validatsiya laboratoriyasida har bir atributni sinang, 5–8-topshiriqlarni bajaring.</li>
+    <li>Boss topshiriqni VS Code’da <code>ariza.html</code> sifatida ham yarating, Network panelida yuborilgan so‘rovni ko‘ring.</li>
+    <li>Hisobotni tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, laboratoriya ishi raqami va mavzusi, F.I.Sh., guruh</li>
+    <li data-pts="2">1–8-topshiriqlar: kod va 🧪 Tekshirish natijasi (barcha talablar yashil) ekran rasmlari</li>
+    <li data-pts="1">Forma rentgeni: bitta forma uchun GET va POST so‘rovlarining ekran rasmi va farqi haqida 2–3 gap</li>
+    <li data-pts="2">Boss: <code>ariza.html</code>, noto‘g‘ri va to‘g‘ri to‘ldirilgan holat ekran rasmlari, validator natijasi</li>
+    <li data-pts="1">Xulosa: nima uchun brauzer validatsiyasi yetarli emas (3–5 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="grid c2">
+    <pre class="code"><span class="code-cap">jadval skeleti</span>&lt;<span class="tk">table</span>&gt;
+  &lt;<span class="tk">caption</span>&gt;312-guruh, dushanba&lt;/<span class="tk">caption</span>&gt;
+  &lt;<span class="tk">thead</span>&gt;
+    &lt;<span class="tk">tr</span>&gt;&lt;<span class="tk">th</span>&gt;Para&lt;/<span class="tk">th</span>&gt;&lt;<span class="tk">th</span>&gt;Fan&lt;/<span class="tk">th</span>&gt;&lt;/<span class="tk">tr</span>&gt;
+  &lt;/<span class="tk">thead</span>&gt;
+  &lt;<span class="tk">tbody</span>&gt;
+    &lt;<span class="tk">tr</span>&gt;&lt;<span class="tk">td</span>&gt;1&lt;/<span class="tk">td</span>&gt;&lt;<span class="tk">td</span>&gt;Veb dasturlash&lt;/<span class="tk">td</span>&gt;&lt;/<span class="tk">tr</span>&gt;
+  &lt;/<span class="tk">tbody</span>&gt;
+&lt;/<span class="tk">table</span>&gt;</pre>
+    <pre class="code"><span class="code-cap">forma skeleti</span>&lt;<span class="tk">form</span> action=<span class="ts">"/royxat"</span> method=<span class="ts">"post"</span>&gt;
+  &lt;<span class="tk">label</span> for=<span class="ts">"ism"</span>&gt;Ism&lt;/<span class="tk">label</span>&gt;
+  &lt;<span class="tk">input</span> id=<span class="ts">"ism"</span> name=<span class="ts">"ism"</span> required&gt;
+
+  &lt;<span class="tk">label</span> for=<span class="ts">"tel"</span>&gt;Telefon&lt;/<span class="tk">label</span>&gt;
+  &lt;<span class="tk">input</span> id=<span class="ts">"tel"</span> name=<span class="ts">"tel"</span> type=<span class="ts">"tel"</span>
+         pattern=<span class="ts">"\+998[0-9]{9}"</span>&gt;
+
+  &lt;<span class="tk">button</span> type=<span class="ts">"submit"</span>&gt;Yuborish&lt;/<span class="tk">button</span>&gt;
+&lt;/<span class="tk">form</span>&gt;</pre>
+  </div>
+  <div class="callout info"><span class="ct">Jadval — ma’lumot uchun, maket uchun emas</span><p>1990-yillarda butun sahifa maketi <code>&lt;table&gt;</code> bilan qurilardi. Bugun bu xato hisoblanadi: jadval faqat <b>jadvalli ma’lumot</b> (dars jadvali, narxlar, natijalar) uchun. Sahifa maketi uchun CSS Flexbox va Grid bor (5-laboratoriya).</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"<code>&lt;th&gt;</code> — jadval sarlavha katagi, u ekran o‘quvchilarga ustun yoki qator nomini bildiradi.","a":true,"e":"Shuning uchun sarlavhalarni oddiy td + qalin shrift bilan emas, th bilan yozing."},
+   {"s":"<code>name</code> atributi bo‘lmagan input ham serverga yuboriladi, faqat nomsiz.","a":false,"e":"name bo‘lmasa, maydon umuman yuborilmaydi."},
+   {"s":"Forma ichidagi <code>&lt;button&gt;</code> ning sukut bo‘yicha turi — <code>submit</code>.","a":true,"e":"Shuning uchun forma ichidagi oddiy tugmaga <code>type=\"button\"</code> yozish kerak, aks holda u formani yuborib yuboradi."},
+   {"s":"Parol kiritiladigan forma uchun GET usuli xavfsiz va qulay.","a":false,"e":"GET’da qiymatlar URL’da ko‘rinadi, tarix va server jurnallarida qoladi. Parol uchun — faqat POST (va HTTPS)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Jadval va forma" data-sub="2.1-mavzu">
+  <h2>HTML jadvallar va formalar bilan ishlash</h2>
+  <p class="lead-p">Jadval — ma’lumotni ikki o‘lchamda (qator × ustun) ko‘rsatadi, forma esa foydalanuvchidan ma’lumot <b>yig‘adi</b>. Ikkalasi ham to‘g‘ri tuzilmaga muhtoj: aks holda ekran o‘quvchi «3-qator, 2-ustun» deb adashtiradi, server esa bo‘sh ma’lumot oladi.</p>
+
+  <h3>Namunaviy topshiriq 1. Dars jadvali</h3>
+  <p><b>Shart:</b> 312-guruhning dushanba kungi dars jadvali: ustunlar — Para, Vaqt, Fan, Xona. Tushlik tanaffusi butun qatorni egallasin (colspan), «Veb dasturlash» esa ikki para davom etsin (rowspan).</p>
+  <ol class="steps">
+    <li><div class="st-title">Avval qog‘ozda</div><p>Katak-kataklarni chizing: 5 qator × 4 ustun. Qaysi kataklar birlashishini belgilang. Bu — jadval xatolarining 90% ini oldini oladi.</p></li>
+    <li><div class="st-title">caption va thead</div><p><code>&lt;caption&gt;</code> — jadval nomi. Sarlavha qatori <code>thead</code> ichida, kataklari <code>th scope="col"</code>.</p></li>
+    <li><div class="st-title">rowspan</div><p>«Veb dasturlash» katagiga <code>rowspan="2"</code> yozing. <b>Muhim:</b> keyingi qatorda shu ustun uchun katak <b>yozilmaydi</b> — u allaqachon egallangan.</p></li>
+    <li><div class="st-title">colspan</div><p>Tushlik qatorida bitta <code>&lt;td colspan="4"&gt;</code> — to‘rtta ustun o‘rniga bitta katak.</p></li>
+    <li><div class="st-title">Sanab tekshiring</div><p>Har bir qatordagi kataklar soni (colspan’larni qo‘shib, yuqoridan tushgan rowspan’larni hisobga olib) ustunlar soniga teng bo‘lishi kerak.</p></li>
+  </ol>
+
+  <h3>Simulyator: jadval konstruktori</h3>
+  <p>Katakni bosib tanlang va uni o‘ngga yoki pastga cho‘zing. Pastda HTML kod avtomatik yoziladi — rowspan qo‘yilganda keyingi qatordagi <code>&lt;td&gt;</code> qanday «yo‘qolishini» kuzating.</p>
+  <div class="card" id="a02-tb">
+    <style>
+      #a02-tb .a02t-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+      #a02-tb .a02t-bar label{font-size:.9rem}
+      #a02-tb .a02t-bar input[type=number]{width:52px;padding:4px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #a02-tb table.a02t-t{border-collapse:collapse;width:100%;margin-bottom:10px;table-layout:fixed}
+      #a02-tb table.a02t-t td,#a02-tb table.a02t-t th{border:2px solid var(--line-2);padding:10px 4px;text-align:center;cursor:pointer;font:600 13px var(--f-mono);transition:background .2s}
+      #a02-tb table.a02t-t th{background:rgba(var(--accent-rgb),.12)}
+      #a02-tb table.a02t-t .sel{background:rgba(219,39,119,.25);outline:3px solid #DB2777;outline-offset:-3px}
+      #a02-tb table.a02t-t .sp{background:rgba(5,150,105,.15)}
+      #a02-tb .a02t-msg{min-height:1.4em;font-size:.92rem;margin-bottom:6px}
+      #a02-tb pre{max-height:260px;overflow:auto;margin:0}
+    </style>
+    <h4 style="margin-top:0">🧱 Jadval konstruktori</h4>
+    <div class="a02t-bar">
+      <label>Qatorlar <input type="number" class="a02t-r" min="2" max="7" value="4"></label>
+      <label>Ustunlar <input type="number" class="a02t-c" min="2" max="6" value="4"></label>
+      <label><input type="checkbox" class="a02t-h" checked> 1-qator — th</label>
+      <button type="button" class="btn sm a02t-right">→ colspan +1</button>
+      <button type="button" class="btn sm a02t-down">↓ rowspan +1</button>
+      <button type="button" class="btn sm a02t-split">✂ Ajratish</button>
+      <button type="button" class="btn sm a02t-new">↺ Yangi</button>
+    </div>
+    <div class="a02t-msg">Katakni bosib tanlang.</div>
+    <div class="a02t-wrap"></div>
+    <pre class="code a02t-code"></pre>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a02-tb'); if(!w) return;
+    var R,C,M,sel=null, msg=w.querySelector('.a02t-msg');
+    function init(){ R=Math.max(2,Math.min(7,+w.querySelector('.a02t-r').value||4)); C=Math.max(2,Math.min(6,+w.querySelector('.a02t-c').value||4)); M=[]; for(var r=0;r<R;r++){ M.push([]); for(var c=0;c<C;c++) M[r].push({rs:1,cs:1,h:false}); } sel=null; draw(); msg.textContent='Katakni bosib tanlang.'; }
+    function free(r,c){ return r<R&&c<C&&!M[r][c].h&&M[r][c].rs===1&&M[r][c].cs===1; }
+    function right(){ if(!sel) return say('Avval katakni tanlang.'); var r=sel[0],c=sel[1],k=M[r][c],t=c+k.cs; if(t>=C) return say('✕ O‘ngda ustun qolmadi.');
+      for(var i=r;i<r+k.rs;i++) if(!free(i,t)) return say('✕ O‘ngdagi katak band yoki birlashtirilgan — avval uni ajrating.');
+      for(i=r;i<r+k.rs;i++) M[i][t].h=true; k.cs++; draw(); say('✓ colspan="'+k.cs+'" — katak '+k.cs+' ta ustunni egalladi.'); }
+    function down(){ if(!sel) return say('Avval katakni tanlang.'); var r=sel[0],c=sel[1],k=M[r][c],t=r+k.rs; if(t>=R) return say('✕ Pastda qator qolmadi.');
+      for(var j=c;j<c+k.cs;j++) if(!free(t,j)) return say('✕ Pastdagi katak band — avval uni ajrating.');
+      for(j=c;j<c+k.cs;j++) M[t][j].h=true; k.rs++; draw(); say('✓ rowspan="'+k.rs+'" — e’tibor bering: '+(t+1)+'-qatorda endi bitta <td> kam yoziladi.'); }
+    function split(){ if(!sel) return say('Avval katakni tanlang.'); var r=sel[0],c=sel[1],k=M[r][c]; for(var i=r;i<r+k.rs;i++) for(var j=c;j<c+k.cs;j++) M[i][j]={rs:1,cs:1,h:false}; draw(); say('Katak ajratildi.'); }
+    function say(t){ msg.textContent=t; }
+    function draw(){
+      var hdr=w.querySelector('.a02t-h').checked, h='<table class="a02t-t">', code='<table>\n';
+      for(var r=0;r<R;r++){ h+='<tr>'; code+=(r===0&&hdr?'  <thead>\n':'')+(r===1&&hdr?'  <tbody>\n':'')+(r===0&&!hdr?'  <tbody>\n':''); var row='    <tr>';
+        for(var c=0;c<C;c++){ var k=M[r][c]; if(k.h) continue; var tg=(r===0&&hdr)?'th':'td', at=(k.cs>1?' colspan="'+k.cs+'"':'')+(k.rs>1?' rowspan="'+k.rs+'"':''), tx=(r===0&&hdr)?'Ustun '+(c+1):(r+1)+'.'+(c+1);
+          var s=sel&&sel[0]===r&&sel[1]===c;
+          h+='<'+tg+at+' data-r="'+r+'" data-c="'+c+'" class="'+(s?'sel ':'')+(at?'sp':'')+'">'+tx+(at?'<br><small>'+at.trim().replace(/"/g,'')+'</small>':'')+'</'+tg+'>';
+          row+='<'+tg+at+'>'+tx+'</'+tg+'>'; }
+        h+='</tr>'; code+=row+'</tr>\n'+(r===0&&hdr?'  </thead>\n':''); }
+      code+='  </tbody>\n</table>'; h+='</table>';
+      w.querySelector('.a02t-wrap').innerHTML=h; w.querySelector('.a02t-code').textContent=code;
+    }
+    w.querySelector('.a02t-wrap').addEventListener('click',function(e){ var t=e.target.closest('[data-r]'); if(!t) return; sel=[+t.getAttribute('data-r'),+t.getAttribute('data-c')]; draw(); var k=M[sel[0]][sel[1]]; say('Tanlandi: '+(sel[0]+1)+'-qator, '+(sel[1]+1)+'-ustun'+(k.cs>1||k.rs>1?' (colspan='+k.cs+', rowspan='+k.rs+')':'')); });
+    w.querySelector('.a02t-right').addEventListener('click',right); w.querySelector('.a02t-down').addEventListener('click',down);
+    w.querySelector('.a02t-split').addEventListener('click',split); w.querySelector('.a02t-new').addEventListener('click',init);
+    w.querySelector('.a02t-h').addEventListener('change',draw);
+    [].forEach.call(w.querySelectorAll('input[type=number]'),function(i){i.addEventListener('change',init);});
+    init();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 2. Ro‘yxatdan o‘tish formasi</h3>
+  <p><b>Shart:</b> «IT-hakaton»ga ro‘yxatdan o‘tish formasi: ism, guruh (ro‘yxatdan tanlanadi), parol, qiziqish yo‘nalishlari (bir nechtasini belgilash mumkin) va «Yuborish» tugmasi.</p>
+  <ol class="steps">
+    <li><div class="st-title">Har bir maydonga label</div><p><code>&lt;label for="ism"&gt;</code> + <code>&lt;input id="ism"&gt;</code> — <code>for</code> va <code>id</code> bir xil. Yoki inputni label ichiga o‘rang: <code>&lt;label&gt;Ism &lt;input …&gt;&lt;/label&gt;</code>.</p></li>
+    <li><div class="st-title">Har bir maydonga name</div><p>Server ma’lumotni <code>name</code> bo‘yicha oladi: <code>ism=Aziz&amp;guruh=312</code>. Bir xil <code>name</code> li checkbox’lar bir nechta qiymat yuboradi.</p></li>
+    <li><div class="st-title">To‘g‘ri tur</div><p>Guruh — <code>select</code>, parol — <code>type="password"</code>, qiziqishlar — <code>checkbox</code>, jins yoki ta’lim shakli — <code>radio</code> (faqat bittasi).</p></li>
+    <li><div class="st-title">Usul: POST</div><p>Parol bor — demak <code>method="post"</code>. GET’da u manzil satrida ochiq ko‘rinib qoladi.</p></li>
+  </ol>
+
+  <h3>Simulyator: forma «rentgeni» — serverga nima ketadi?</h3>
+  <p>Formani to‘ldiring, usulni tanlang va «Yuborish» ni bosing. Pastda brauzer yuboradigan <b>haqiqiy HTTP so‘rov</b> ko‘rinishi chiqadi. Diqqat: «Familiya» maydonida <code>name</code> atributi ataylab yozilmagan — u serverga yetib borarmikan?</p>
+  <div class="card" id="a02-send">
+    <style>
+      #a02-send form{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+      @media (max-width:640px){#a02-send form{grid-template-columns:1fr}}
+      #a02-send label.f{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.92rem}
+      #a02-send input[type=text],#a02-send input[type=password],#a02-send select{padding:8px 10px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #a02-send .full{grid-column:1/-1}
+      #a02-send .a02s-out{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--code-bg);color:#CFFFE3;font:13px/1.6 var(--f-mono);white-space:pre-wrap;word-break:break-all;min-height:80px}
+      #a02-send .a02s-warn{margin-top:8px;font-size:.92rem}
+      #a02-send code.nn{color:var(--bad)}
+    </style>
+    <h4 style="margin-top:0">📨 Forma rentgeni</h4>
+    <form action="https://hakaton.adu.uz/royxat" novalidate>
+      <label class="f">Ism <code>name="ism"</code><input type="text" name="ism" value="Aziz"></label>
+      <label class="f">Familiya <code class="nn">name yo‘q!</code><input type="text" value="Karimov"></label>
+      <label class="f">Guruh <code>name="guruh"</code><select name="guruh"><option>312</option><option>315</option><option>401</option></select></label>
+      <label class="f">Parol <code>name="parol"</code><input type="password" name="parol" value="qovun2026"></label>
+      <div class="full"><b>Qiziqishlar</b> <code>name="qiziqish"</code><br>
+        <label><input type="checkbox" name="qiziqish" value="veb" checked> Veb</label>
+        <label><input type="checkbox" name="qiziqish" value="dizayn" checked> Dizayn</label>
+        <label><input type="checkbox" name="qiziqish" value="sun’iy intellekt"> Sun’iy intellekt</label></div>
+      <div class="full"><b>Usul:</b> <label><input type="radio" name="__m" value="get" checked> GET</label> <label><input type="radio" name="__m" value="post"> POST</label>
+        <button class="btn sm primary" type="submit" style="margin-left:10px">Yuborish ▶</button></div>
+    </form>
+    <div class="a02s-out">So‘rov shu yerda ko‘rinadi…</div>
+    <div class="a02s-warn"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a02-send'); if(!w) return;
+    var f=w.querySelector('form'), out=w.querySelector('.a02s-out'), wr=w.querySelector('.a02s-warn');
+    f.addEventListener('submit',function(e){
+      e.preventDefault();
+      var fd=new FormData(f); fd.delete('__m'); var m=f.querySelector('input[name=__m]:checked').value;
+      var q=new URLSearchParams(fd).toString(), u=new URL(f.action);
+      if(m==='get'){ out.textContent='GET '+u.pathname+'?'+q+' HTTP/1.1\nHost: '+u.host+'\n\n(tana bo‘sh)\n\n🔗 Manzil satrida:\n'+u.href+'?'+q;
+        wr.innerHTML='⚠️ <b>Parol URL’da ochiq ko‘rinyapti!</b> U brauzer tarixida, server jurnallarida va «Referer» sarlavhasida qoladi. Parol bor formada doim <code>POST</code> ishlating. Yana: «Familiya» yuborilmadi — unda <code>name</code> yo‘q.'; }
+      else { out.textContent='POST '+u.pathname+' HTTP/1.1\nHost: '+u.host+'\nContent-Type: application/x-www-form-urlencoded\nContent-Length: '+q.length+'\n\n'+q;
+        wr.innerHTML='✅ Ma’lumot so‘rov <b>tanasida</b>: manzil satrida ko‘rinmaydi. (HTTPS bo‘lsa, yo‘lda shifrlanadi.) O‘zbekcha harflar va bo‘sh joylar <code>%E2%80%99</code>, <code>+</code> kabi kodlanganiga e’tibor bering. «Familiya» esa baribir yo‘q — <code>name</code> qo‘shilmaguncha server uni ko‘rmaydi.'; }
+    });
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Jadval va forma tuzoqlari"><script type="application/json">
+  [{"t":"rowspan va ortiqcha katak","task":"<pre class=\"code\">&lt;tr&gt;&lt;td rowspan=\"2\"&gt;A&lt;/td&gt;&lt;td&gt;B&lt;/td&gt;&lt;/tr&gt;\n&lt;tr&gt;&lt;td&gt;C&lt;/td&gt;&lt;td&gt;D&lt;/td&gt;&lt;/tr&gt;</pre>","predict":{"q":"Ikkinchi qator qanday chiziladi?","o":["C va D chiroyli joylashadi","D jadvaldan «chiqib» uchinchi ustun hosil qiladi","C ko‘rinmaydi","Jadval chizilmaydi"],"a":1},"result":"Ikkinchi qatorda 3 ta katak joyi: A (yuqoridan), C, D — jadval «qiyshayadi»","why":"rowspan yuqoridan katakni pastga cho‘zgan, demak ikkinchi qatorda faqat <b>bitta</b> td yozilishi kerak edi.","more":"Qoida: rowspan=\"N\" bo‘lsa, keyingi N−1 qatorda shu ustun uchun td yozilmaydi."},
+   {"t":"label for xatosi","task":"<pre class=\"code\">&lt;label for=\"email\"&gt;Email&lt;/label&gt;\n&lt;input id=\"pochta\" type=\"email\"&gt;</pre>","predict":{"q":"«Email» yozuvini bossangiz nima bo‘ladi?","o":["Maydon faollashadi","Hech narsa — label boshqa id’ga ishora qilyapti","Forma yuboriladi","Xato chiqadi"],"a":1},"result":"Hech narsa bo‘lmaydi","why":"<code>for</code> qiymati input’ning <code>id</code> siga aynan teng bo‘lishi kerak. Ekran o‘quvchi ham maydon nomini o‘qiy olmaydi.","more":"DevTools → Elements → Accessibility panelida maydonning «Name» xususiyati bo‘sh bo‘lib turadi."},
+   {"t":"Forma ichidagi oddiy tugma","task":"<pre class=\"code\">&lt;form&gt;\n  &lt;input name=\"q\"&gt;\n  &lt;button onclick=\"hisobla()\"&gt;Hisobla&lt;/button&gt;\n&lt;/form&gt;</pre>","predict":{"q":"Tugma bosilganda nima bo‘ladi?","o":["Faqat hisobla() ishlaydi","hisobla() ishlaydi va forma yuborilib, sahifa yangilanadi","Hech narsa","Xato"],"a":1},"result":"Forma yuboriladi, sahifa qayta yuklanadi","why":"Forma ichidagi button’ning sukut bo‘yicha turi — <code>submit</code>.","more":"Yechim: <code>&lt;button type=\"button\"&gt;</code>."},
+   {"t":"Bir xil name li radio","task":"<pre class=\"code\">&lt;input type=\"radio\" name=\"shakl\" value=\"kunduzgi\"&gt; Kunduzgi\n&lt;input type=\"radio\" name=\"talim\" value=\"sirtqi\"&gt; Sirtqi</pre>","predict":{"q":"Ikkalasini ham belgilash mumkinmi?","o":["Yo‘q, radio har doim bittasini tanlaydi","Ha — chunki ularning name’i har xil","Faqat birinchisini","Hech birini"],"a":1},"result":"Ikkalasi ham belgilanadi","why":"Radio tugmalar <b>bir xil name</b> bo‘yicha guruhlanadi. Name har xil bo‘lsa, ular ikki alohida guruh.","more":"To‘g‘risi: ikkalasiga ham <code>name=\"shakl\"</code>."}]
+  </script></div>
+
+  <h3>Mustaqil topshiriqlar (2.1)</h3>
+  <div class="w-web" data-title="1. Dars jadvali" data-height="280" data-rows="14" data-desc="Guruhingizning bir kunlik dars jadvali: caption (guruh va kun), thead ichida kamida 4 ta th (scope=&quot;col&quot;), tbody’da kamida 4 ta dars qatori."><script type="text/plain" class="html">
+<table>
+  <tr><td>Para</td><td>Fan</td></tr>
+  <tr><td>1</td><td>Veb dasturlash</td></tr>
+</table>
+  </script><script type="text/plain" class="css">
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #cbd5e1; padding: 6px 8px; }
+th { background: #DBEAFE; }
+caption { font-weight: bold; margin-bottom: 6px; }
+  </script><script type="application/json" class="talablar">
+  [{"js":"var c=document.querySelector('table caption'); return !!c && c.textContent.trim().length>3","nom":"Jadval nomi — caption"},
+   {"sel":"thead th","min":4,"nom":"thead ichida kamida 4 ta th"},
+   {"js":"var t=document.querySelectorAll('thead th'); if(!t.length) return false; for(var i=0;i<t.length;i++){ if(t[i].getAttribute('scope')!=='col') return false; } return true","nom":"Barcha sarlavha kataklarida scope=\"col\""},
+   {"sel":"tbody tr","min":4,"nom":"tbody’da kamida 4 ta qator"},
+   {"js":"var r=document.querySelectorAll('tbody tr'), n=document.querySelectorAll('thead th').length; for(var i=0;i<r.length;i++){ if(r[i].children.length!==n) return false; } return r.length>0","nom":"Har bir qatorda kataklar soni ustunlar soniga teng"}]
+  </script><script type="text/plain" class="yechim">
+<style>
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #cbd5e1; padding: 6px 8px; }
+th { background: #DBEAFE; }
+caption { font-weight: bold; margin-bottom: 6px; }
+</style>
+<table>
+  <caption>312-guruh, dushanba</caption>
+  <thead>
+    <tr><th scope="col">Para</th><th scope="col">Vaqt</th><th scope="col">Fan</th><th scope="col">Xona</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>08:30–09:50</td><td>Veb dasturlash</td><td>210</td></tr>
+    <tr><td>2</td><td>10:00–11:20</td><td>Ma’lumotlar bazasi</td><td>305</td></tr>
+    <tr><td>3</td><td>11:30–12:50</td><td>Ingliz tili</td><td>118</td></tr>
+    <tr><td>4</td><td>13:30–14:50</td><td>Jismoniy tarbiya</td><td>Sport zali</td></tr>
+  </tbody>
+</table>
+  </script></div>
+
+  <div class="w-web" data-title="2. Imtihon jadvali: rowspan va colspan" data-height="260" data-rows="14" data-desc="Imtihonlar jadvali (ustunlar: Sana, Fan, Xona). Bir kunda ikki imtihon bo‘lsin — sana katagi rowspan=&quot;2&quot; bilan ikki qatorni egallasin. Oxirida «Tanaffus — 3 kun» qatori colspan=&quot;3&quot; bilan butun kenglikni egallasin."><script type="text/plain" class="html">
+<table>
+  <thead><tr><th>Sana</th><th>Fan</th><th>Xona</th></tr></thead>
+  <tbody>
+    <tr><td>10-yanvar</td><td>Veb dasturlash</td><td>210</td></tr>
+  </tbody>
+</table>
+  </script><script type="text/plain" class="css">
+table { border-collapse: collapse; }
+th, td { border: 1px solid #94a3b8; padding: 6px 10px; text-align: center; }
+td[rowspan] { background: #FCE7F3; }
+td[colspan] { background: #ECFDF5; font-style: italic; }
+  </script><script type="application/json" class="talablar">
+  [{"sel":"td[rowspan=\"2\"]","nom":"rowspan=\"2\" bilan birlashtirilgan sana katagi"},
+   {"sel":"td[colspan=\"3\"]","nom":"colspan=\"3\" li tanaffus qatori"},
+   {"js":"var t=document.querySelector('table'); if(!t) return false; var rows=t.tBodies.length?t.tBodies[0].rows:t.rows, cover=[]; for(var r=0;r<rows.length;r++){ var col=0; cover[r]=cover[r]||[]; for(var k=0;k<rows[r].cells.length;k++){ while(cover[r][col]) col++; var c=rows[r].cells[k], cs=c.colSpan||1, rs=c.rowSpan||1; for(var a=0;a<rs;a++){ cover[r+a]=cover[r+a]||[]; for(var b=0;b<cs;b++){ cover[r+a][col+b]=1; } } col+=cs; } } for(r=0;r<rows.length;r++){ var n=0; for(var x in cover[r]) n++; if(n!==3) return false; } return rows.length>=3","nom":"Har bir qator aynan 3 ustunni egallaydi (ortiqcha katak yo‘q)"},
+   {"sel":"tbody tr","min":3,"nom":"tbody’da kamida 3 ta qator"}]
+  </script><script type="text/plain" class="yechim">
+<style>
+table { border-collapse: collapse; }
+th, td { border: 1px solid #94a3b8; padding: 6px 10px; text-align: center; }
+td[rowspan] { background: #FCE7F3; }
+td[colspan] { background: #ECFDF5; font-style: italic; }
+</style>
+<table>
+  <thead><tr><th>Sana</th><th>Fan</th><th>Xona</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="2">10-yanvar</td><td>Veb dasturlash</td><td>210</td></tr>
+    <tr><td>Ma’lumotlar bazasi</td><td>305</td></tr>
+    <tr><td colspan="3">Tanaffus — 3 kun</td></tr>
+    <tr><td>14-yanvar</td><td>Ingliz tili</td><td>118</td></tr>
+  </tbody>
+</table>
+  </script></div>
+
+  <div class="w-web" data-title="3. Uzum buyurtmasi: tfoot va jami" data-height="260" data-rows="14" data-desc="Buyurtma jadvali: ustunlar Mahsulot, Soni, Narx, Summa (thead). tbody’da kamida 3 mahsulot; har bir qatorning birinchi katagi th scope=&quot;row&quot;. tfoot’da «Jami» yozuvi colspan bilan va umumiy summa."><script type="text/plain" class="html">
+<table>
+  <tr><td>Mahsulot</td><td>Soni</td><td>Narx</td><td>Summa</td></tr>
+</table>
+  </script><script type="text/plain" class="css">
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: right; }
+th[scope="row"] { text-align: left; }
+tfoot { font-weight: bold; background: #F5F3FF; }
+  </script><script type="application/json" class="talablar">
+  [{"sel":"thead th","min":4,"nom":"thead’da 4 ta ustun sarlavhasi"},
+   {"sel":"tbody th[scope=\"row\"]","min":3,"nom":"tbody’da kamida 3 ta mahsulot, har biri th scope=\"row\" bilan"},
+   {"sel":"tfoot td[colspan], tfoot th[colspan]","nom":"tfoot’da colspan li «Jami» katagi"},
+   {"js":"var f=document.querySelector('tfoot'); return !!f && /jami/i.test(f.textContent) && /\\d/.test(f.textContent)","nom":"tfoot’da «Jami» va summa"},
+   {"js":"var t=document.querySelector('table'); if(!t) return false; var a=[].map.call(t.children,function(x){return x.tagName;}).filter(function(n){return n!=='CAPTION' && n!=='COLGROUP';}).join(','); return a==='THEAD,TBODY,TFOOT'","nom":"Tartib: thead → tbody → tfoot"}]
+  </script><script type="text/plain" class="yechim">
+<style>
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: right; }
+th[scope="row"] { text-align: left; }
+tfoot { font-weight: bold; background: #F5F3FF; }
+</style>
+<table>
+  <caption>Buyurtma №48213</caption>
+  <thead>
+    <tr><th scope="col">Mahsulot</th><th scope="col">Soni</th><th scope="col">Narx</th><th scope="col">Summa</th></tr>
+  </thead>
+  <tbody>
+    <tr><th scope="row">Simsiz quloqchin</th><td>1</td><td>189 000</td><td>189 000</td></tr>
+    <tr><th scope="row">Telefon g‘ilofi</th><td>2</td><td>35 000</td><td>70 000</td></tr>
+    <tr><th scope="row">Quvvat bloki</th><td>1</td><td>99 000</td><td>99 000</td></tr>
+  </tbody>
+  <tfoot>
+    <tr><td colspan="3">Jami</td><td>358 000</td></tr>
+  </tfoot>
+</table>
+  </script></div>
+
+  <div class="w-web" data-title="4. IT-hakatonga ro‘yxatdan o‘tish" data-height="300" data-rows="16" data-desc="Forma: method=&quot;post&quot;; ism (text), guruh (select, kamida 3 variant), parol (password), qiziqishlar (kamida 3 ta bir xil name li checkbox) va type=&quot;submit&quot; tugma. Har bir maydonning label’i va name’i bo‘lsin."><script type="text/plain" class="html">
+<form>
+  Ism <input type="text">
+  <button>Yuborish</button>
+</form>
+  </script><script type="text/plain" class="css">
+form { display: grid; gap: 8px; max-width: 360px; }
+label { font-weight: 600; }
+input, select { padding: 6px; }
+#natija { color: #059669; font-family: monospace; word-break: break-all; }
+  </script><script type="text/plain" class="js">
+// Yuborishni ushlab qolamiz: natija oynasi bo‘shab qolmasin
+document.addEventListener("submit", function (e) {
+  e.preventDefault();
+  const q = new URLSearchParams(new FormData(e.target)).toString();
+  let p = document.getElementById("natija");
+  if (!p) { p = document.createElement("p"); p.id = "natija"; e.target.after(p); }
+  p.textContent = "✅ Tekshiruvdan o‘tdi. Yuboriladi: " + (q || "(hech narsa — name yo‘q!)");
+});
+  </script><script type="application/json" class="talablar">
+  [{"js":"var f=document.querySelector('form'); return !!f && f.method==='post'","nom":"form method=\"post\""},
+   {"js":"var i=document.querySelectorAll('form input, form select, form textarea'), n=0; for(var k=0;k<i.length;k++){ var t=i[k].type; if(t==='submit'||t==='button'||t==='hidden') continue; n++; if(!i[k].name) return false; } return n>=5","nom":"Barcha maydonlarda name bor (kamida 5 ta maydon)"},
+   {"js":"var i=document.querySelectorAll('form input, form select, form textarea'), n=0; for(var k=0;k<i.length;k++){ var t=i[k].type; if(t==='submit'||t==='button'||t==='hidden') continue; n++; if(!i[k].labels || !i[k].labels.length) return false; } return n>=5","nom":"Har bir maydon label bilan bog‘langan"},
+   {"js":"var s=document.querySelector('form select'); return !!s && s.options.length>=3","nom":"Guruh — kamida 3 variantli select"},
+   {"sel":"form input[type=password]","nom":"Parol maydoni type=\"password\""},
+   {"js":"var c=document.querySelectorAll('form input[type=checkbox]'); if(c.length<3) return false; for(var i=1;i<c.length;i++){ if(c[i].name!==c[0].name) return false; } return !!c[0].name","nom":"Kamida 3 ta bir xil name li checkbox"},
+   {"sel":"form button[type=submit], form input[type=submit]","nom":"type=\"submit\" tugma"}]
+  </script><script type="text/plain" class="yechim">
+<style>
+form { display: grid; gap: 8px; max-width: 360px; }
+label { font-weight: 600; }
+input, select { padding: 6px; }
+#natija { color: #059669; font-family: monospace; word-break: break-all; }
+</style>
+<form action="/royxat" method="post">
+  <label for="ism">Ism</label>
+  <input id="ism" name="ism" type="text">
+  <label for="guruh">Guruh</label>
+  <select id="guruh" name="guruh">
+    <option>312</option><option>315</option><option>401</option>
+  </select>
+  <label for="parol">Parol</label>
+  <input id="parol" name="parol" type="password">
+  <fieldset>
+    <legend>Qiziqishlar</legend>
+    <label><input type="checkbox" name="qiziqish" value="veb"> Veb</label>
+    <label><input type="checkbox" name="qiziqish" value="mobil"> Mobil</label>
+    <label><input type="checkbox" name="qiziqish" value="si"> Sun’iy intellekt</label>
+  </fieldset>
+  <button type="submit">Yuborish</button>
+</form>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Kiritish va validatsiya" data-sub="2.2-mavzu">
+  <h2>Kiritish maydonlari va validatsiya</h2>
+  <p class="lead-p">HTML5 da <code>input</code> ning 20 dan ortiq turi bor. To‘g‘ri tur tanlansa, telefonda mos klaviatura chiqadi (raqamlar, @ belgisi), brauzer esa formatni o‘zi tekshiradi. Bu foydalanuvchi uchun qulaylik va xatolarning birinchi «filtri».</p>
+
+  <div class="table-wrap"><div class="cap">2.1-jadval. Ko‘p ishlatiladigan input turlari</div>
+  <table><thead><tr><th>Tur</th><th>Vazifasi</th><th>Telefonda / brauzerda</th></tr></thead><tbody>
+    <tr><td><code>text</code>, <code>password</code></td><td>Matn; yashirin matn</td><td>Oddiy klaviatura; nuqtalar</td></tr>
+    <tr><td><code>email</code></td><td>Elektron pochta</td><td>@ tugmali klaviatura, format tekshiruvi</td></tr>
+    <tr><td><code>tel</code></td><td>Telefon raqami</td><td>Raqamli klaviatura (format — pattern bilan)</td></tr>
+    <tr><td><code>url</code></td><td>Sayt manzili</td><td>«.com», «/» tugmalari, format tekshiruvi</td></tr>
+    <tr><td><code>number</code>, <code>range</code></td><td>Son; slayder</td><td>min, max, step bilan</td></tr>
+    <tr><td><code>date</code>, <code>time</code>, <code>datetime-local</code></td><td>Sana va vaqt</td><td>Kalendar oynasi</td></tr>
+    <tr><td><code>checkbox</code>, <code>radio</code></td><td>Bir nechta tanlov; bittasini tanlash</td><td>Radio’lar name bo‘yicha guruhlanadi</td></tr>
+    <tr><td><code>file</code></td><td>Fayl tanlash</td><td><code>accept=".pdf,image/*"</code>, <code>multiple</code></td></tr>
+    <tr><td><code>color</code>, <code>search</code>, <code>hidden</code></td><td>Rang; qidiruv; yashirin qiymat</td><td>Rang palitrasi; ✕ tugmasi; ko‘rinmaydi</td></tr>
+  </tbody></table></div>
+
+  <div class="table-wrap"><div class="cap">2.2-jadval. Validatsiya atributlari</div>
+  <table><thead><tr><th>Atribut</th><th>Misol</th><th>Xato holati (ValidityState)</th></tr></thead><tbody>
+    <tr><td><code>required</code></td><td><code>&lt;input required&gt;</code></td><td><code>valueMissing</code> — bo‘sh</td></tr>
+    <tr><td><code>type</code></td><td><code>type="email"</code></td><td><code>typeMismatch</code> — format xato</td></tr>
+    <tr><td><code>pattern</code></td><td><code>pattern="[A-Z]{2}[0-9]{7}"</code></td><td><code>patternMismatch</code></td></tr>
+    <tr><td><code>minlength</code> / <code>maxlength</code></td><td><code>minlength="8"</code></td><td><code>tooShort</code> / (maxlength ortiq yozdirmaydi)</td></tr>
+    <tr><td><code>min</code> / <code>max</code> / <code>step</code></td><td><code>min="16" max="35"</code></td><td><code>rangeUnderflow</code>, <code>rangeOverflow</code>, <code>stepMismatch</code></td></tr>
+  </tbody></table></div>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">📱</div><h4>Telefon</h4><p><code>\+998[0-9]{9}</code><br>+998901234567</p></div>
+    <div class="feature"><div class="ic">🪪</div><h4>Pasport / ID karta</h4><p><code>[A-Z]{2}[0-9]{7}</code><br>AB1234567</p></div>
+    <div class="feature"><div class="ic">🔢</div><h4>JShShIR (PINFL)</h4><p><code>[0-9]{14}</code><br>14 xonali shaxsiy raqam</p></div>
+  </div>
+  <div class="callout warn"><span class="ct">Muhim: bu himoya emas!</span><p>Brauzer validatsiyasi — <b>foydalanuvchi qulayligi uchun</b>. Har kim DevTools’da <code>required</code> ni o‘chirib yoki so‘rovni to‘g‘ridan-to‘g‘ri yuborib, uni chetlab o‘tadi. Shuning uchun serverda (PHP — 17-laboratoriya) ma’lumot <b>qaytadan</b> tekshiriladi. Qoida: «mijozga ishonma».</p></div>
+
+  <h3>Simulyator: validatsiya laboratoriyasi</h3>
+  <p>Tayyor maydonlardan birini tanlang yoki atributlarni o‘zingiz o‘zgartiring, keyin qiymat yozing. Jadval brauzerning ichki <b>ValidityState</b> obyektini jonli ko‘rsatadi — xuddi JavaScript’dagi <code>input.validity</code> kabi.</p>
+  <div class="card" id="a02-val">
+    <style>
+      #a02-val .a02v-pr{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+      #a02-val .a02v-pr button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+      #a02-val .a02v-g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      @media (max-width:720px){#a02-val .a02v-g{grid-template-columns:1fr}}
+      #a02-val .a02v-at{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center;font:13px var(--f-mono)}
+      #a02-val .a02v-at input[type=text],#a02-val .a02v-at select{padding:5px 7px;border-radius:7px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:13px var(--f-mono);width:100%}
+      #a02-val .a02v-box{margin-top:12px}
+      #a02-val .a02v-box input{width:100%;padding:10px 12px;border-radius:10px;border:3px solid var(--line-2);font:16px var(--f-body);background:var(--surface);color:var(--text);outline:none}
+      #a02-val .a02v-box input.v{border-color:#059669}#a02-val .a02v-box input.x{border-color:#DC2626}
+      #a02-val .a02v-tag{margin-top:8px;font:12.5px var(--f-mono);color:var(--text-2);word-break:break-all}
+      #a02-val table{width:100%;border-collapse:collapse;font:13px var(--f-mono)}
+      #a02-val td{padding:4px 8px;border-bottom:1px solid var(--line)}
+      #a02-val td.t{color:var(--bad);font-weight:700}#a02-val td.f{color:var(--muted)}
+      #a02-val .a02v-msg{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--surface-2);font-size:.92rem;min-height:2.4em}
+    </style>
+    <h4 style="margin-top:0">🧪 Validatsiya laboratoriyasi</h4>
+    <div class="a02v-pr"></div>
+    <div class="a02v-g">
+      <div>
+        <div class="a02v-at">
+          <span>type</span><select data-a="type"><option>text</option><option>email</option><option>tel</option><option>number</option><option>password</option><option>url</option></select>
+          <span>pattern</span><input type="text" data-a="pattern">
+          <span>min</span><input type="text" data-a="min">
+          <span>max</span><input type="text" data-a="max">
+          <span>minlength</span><input type="text" data-a="minlength">
+          <span>required</span><label><input type="checkbox" data-a="required"> ha</label>
+        </div>
+        <div class="a02v-box"><input class="a02v-in" placeholder="Qiymat yozing…" aria-label="Sinov maydoni"></div>
+        <div class="a02v-tag"></div>
+      </div>
+      <div><table class="a02v-tb"></table><div class="a02v-msg"></div></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a02-val'); if(!w) return;
+    var P={'📱 Telefon':{type:'tel',pattern:'\\+998[0-9]{9}',required:1,ph:'+998901234567'},
+           '🪪 Pasport':{type:'text',pattern:'[A-Z]{2}[0-9]{7}',required:1,ph:'AB1234567'},
+           '🔢 JShShIR':{type:'text',pattern:'[0-9]{14}',required:1,ph:'14 ta raqam'},
+           '✉️ Email':{type:'email',required:1,ph:'aziz@adu.uz'},
+           '🎂 Yosh':{type:'number',min:'16',max:'35',required:1,ph:'16–35'},
+           '🔑 Parol':{type:'password',minlength:'8',required:1,ph:'kamida 8 belgi'}};
+    var inp=w.querySelector('.a02v-in'), tb=w.querySelector('.a02v-tb'), msg=w.querySelector('.a02v-msg'), tag=w.querySelector('.a02v-tag'), pr=w.querySelector('.a02v-pr');
+    var F=['valueMissing','typeMismatch','patternMismatch','tooShort','tooLong','rangeUnderflow','rangeOverflow','stepMismatch','badInput'];
+    var UZ={valueMissing:'maydon bo‘sh (required)',typeMismatch:'format type’ga mos emas',patternMismatch:'pattern’ga mos emas',tooShort:'minlength’dan qisqa',tooLong:'maxlength’dan uzun',rangeUnderflow:'min’dan kichik',rangeOverflow:'max’dan katta',stepMismatch:'step’ga mos emas',badInput:'brauzer qiymatni o‘qiy olmadi'};
+    function apply(){
+      ['pattern','min','max','minlength'].forEach(function(a){ var v=w.querySelector('[data-a='+a+']').value; if(v) inp.setAttribute(a,v); else inp.removeAttribute(a); });
+      inp.type=w.querySelector('[data-a=type]').value; inp.required=w.querySelector('[data-a=required]').checked;
+      var s='<input type="'+inp.type+'"'; ['pattern','min','max','minlength'].forEach(function(a){ if(inp.getAttribute(a)) s+=' '+a+'="'+inp.getAttribute(a)+'"'; }); if(inp.required) s+=' required'; tag.textContent=s+'>';
+      check();
+    }
+    function check(){
+      var v=inp.validity, h='';
+      F.forEach(function(k){ h+='<tr><td>'+k+'</td><td class="'+(v[k]?'t':'f')+'">'+(v[k]?'true ✕':'false')+'</td></tr>'; });
+      h+='<tr><td><b>valid</b></td><td style="color:'+(v.valid?'var(--ok)':'var(--bad)')+';font-weight:800">'+v.valid+'</td></tr>'; tb.innerHTML=h;
+      inp.className='a02v-in '+(inp.value===''&&!inp.required?'':(v.valid?'v':'x'));
+      var bad=F.filter(function(k){return v[k];});
+      msg.innerHTML=v.valid?'✅ Qiymat barcha qoidalarga mos — forma yuborilishi mumkin.':'✕ '+bad.map(function(k){return UZ[k];}).join('; ')+'<br><small>Brauzer xabari: «'+inp.validationMessage+'»</small>';
+    }
+    Object.keys(P).forEach(function(k,i){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=k;
+      b.addEventListener('click',function(){ var p=P[k]; [].forEach.call(pr.children,function(x){x.classList.toggle('on',x===b);});
+        w.querySelector('[data-a=type]').value=p.type; ['pattern','min','max','minlength'].forEach(function(a){ w.querySelector('[data-a='+a+']').value=p[a]||''; });
+        w.querySelector('[data-a=required]').checked=!!p.required; inp.value=''; inp.placeholder=p.ph; apply(); inp.focus(); });
+      pr.appendChild(b); if(i===0) setTimeout(function(){b.click();},0); });
+    [].forEach.call(w.querySelectorAll('[data-a]'),function(e){ e.addEventListener('input',apply); e.addEventListener('change',apply); });
+    inp.addEventListener('input',check);
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">pattern qanday tekshiriladi?</span><p>Brauzer pattern’ni avtomatik ravishda <code>^(?:…)$</code> ichiga oladi, ya’ni <b>butun qiymat</b> mos kelishi kerak. <code>[0-9]{14}</code> — «aynan 14 ta raqam», 15 ta bo‘lsa ham xato. Bo‘sh maydon pattern bilan tekshirilmaydi — buning uchun <code>required</code> kerak.</p></div>
+
+  <h3>Mustaqil topshiriqlar (2.2)</h3>
+  <div class="w-web" data-title="5. Telefon va email" data-height="250" data-rows="12" data-desc="Ikki majburiy (required) maydon: type=&quot;email&quot; va type=&quot;tel&quot;. Telefon pattern’i +998901234567 ko‘rinishini qabul qilsin, 901234567 yoki +99890123 ni rad etsin. Har ikkisida label va placeholder bo‘lsin."><script type="text/plain" class="html">
+<form method="post">
+  <label for="email">Email</label>
+  <input id="email" name="email">
+  <button type="submit">Yuborish</button>
+</form>
+  </script><script type="text/plain" class="css">
+form { display: grid; gap: 8px; max-width: 340px; }
+input { padding: 7px; border: 2px solid #cbd5e1; border-radius: 6px; }
+#natija { color: #059669; font-family: monospace; word-break: break-all; }
+  </script><script type="text/plain" class="js">
+// Yuborishni ushlab qolamiz: natija oynasi bo‘shab qolmasin
+document.addEventListener("submit", function (e) {
+  e.preventDefault();
+  const q = new URLSearchParams(new FormData(e.target)).toString();
+  let p = document.getElementById("natija");
+  if (!p) { p = document.createElement("p"); p.id = "natija"; e.target.after(p); }
+  p.textContent = "✅ Tekshiruvdan o‘tdi. Yuboriladi: " + (q || "(hech narsa — name yo‘q!)");
+});
+  </script><script type="application/json" class="talablar">
+  [{"js":"var e=document.querySelector('input[type=email]'); if(!e||!e.required) return false; e.value='aziz@adu.uz'; var a=e.checkValidity(); e.value='aziz.adu'; var b=e.validity.typeMismatch; e.value=''; return a&&b","nom":"Majburiy email maydoni format tekshiradi"},
+   {"js":"var t=document.querySelector('input[type=tel]'); return !!t && t.required && !!t.getAttribute('pattern')","nom":"Majburiy tel maydoni pattern bilan"},
+   {"js":"var t=document.querySelector('input[type=tel]'); if(!t||!t.getAttribute('pattern')) return false; t.value='+998901234567'; var a=t.checkValidity(); t.value=''; return a","nom":"+998901234567 qabul qilinadi"},
+   {"js":"var t=document.querySelector('input[type=tel]'); if(!t||!t.getAttribute('pattern')) return false; var bad=['901234567','+99890123','+998 90 123','+9989012345678'], ok=true; for(var i=0;i<bad.length;i++){ t.value=bad[i]; if(t.checkValidity()) ok=false; } t.value=''; return ok","nom":"Noto‘g‘ri raqamlar (901234567, +99890123 …) rad etiladi"},
+   {"js":"var i=document.querySelectorAll('input[type=email], input[type=tel]'); if(i.length<2) return false; for(var k=0;k<i.length;k++){ if(!i[k].labels.length || !i[k].placeholder || !i[k].name) return false; } return true","nom":"Ikkala maydonda label, placeholder va name"}]
+  </script><script type="text/plain" class="yechim">
+<style>
+form { display: grid; gap: 8px; max-width: 340px; }
+input { padding: 7px; border: 2px solid #cbd5e1; border-radius: 6px; }
+#natija { color: #059669; font-family: monospace; word-break: break-all; }
+</style>
+<form method="post">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" placeholder="aziz@adu.uz" required>
+  <label for="tel">Telefon</label>
+  <input id="tel" name="tel" type="tel" placeholder="+998901234567" pattern="\+998[0-9]{9}" required>
+  <button type="submit">Yuborish</button>
+</form>
+  </script></div>
+
+  <div class="w-web" data-title="6. Talaba anketasi: tanlov maydonlari" data-height="330" data-rows="16" data-desc="Anketa: ikki fieldset (legend bilan); ta’lim shakli — bir xil name li kamida 2 ta radio; kurs — kamida 4 variantli select; qiziqishlar — kamida 3 ta checkbox; «O‘zingiz haqingizda» — maxlength=&quot;300&quot; li textarea."><script type="text/plain" class="html">
+<form>
+  <p>Kunduzgi <input type="radio" name="a"> Sirtqi <input type="radio" name="b"></p>
+  <textarea></textarea>
+  <button type="submit">Yuborish</button>
+</form>
+  </script><script type="text/plain" class="css">
+fieldset { border: 2px solid #c7d2fe; border-radius: 10px; margin-bottom: 10px; }
+legend { font-weight: bold; color: #4338CA; padding: 0 6px; }
+textarea { width: 100%; min-height: 60px; }
+#natija { color: #059669; font-family: monospace; word-break: break-all; }
+  </script><script type="text/plain" class="js">
+// Yuborishni ushlab qolamiz: natija oynasi bo‘shab qolmasin
+document.addEventListener("submit", function (e) {
+  e.preventDefault();
+  const q = new URLSearchParams(new FormData(e.target)).toString();
+  let p = document.getElementById("natija");
+  if (!p) { p = document.createElement("p"); p.id = "natija"; e.target.after(p); }
+  p.textContent = "✅ Tekshiruvdan o‘tdi. Yuboriladi: " + (q || "(hech narsa — name yo‘q!)");
+});
+  </script><script type="application/json" class="talablar">
+  [{"js":"var f=document.querySelectorAll('fieldset'); if(f.length<2) return false; for(var i=0;i<f.length;i++){ var l=f[i].querySelector('legend'); if(!l||!l.textContent.trim()) return false; } return true","nom":"Kamida 2 ta fieldset, har birida legend"},
+   {"js":"var r=document.querySelectorAll('input[type=radio]'); if(r.length<2||!r[0].name) return false; var n=0; for(var i=0;i<r.length;i++){ if(r[i].name===r[0].name) n++; } return n>=2","nom":"Bir xil name li kamida 2 ta radio (bittasigina tanlanadi)"},
+   {"js":"var r=document.querySelectorAll('input[type=radio]'); for(var i=0;i<r.length;i++){ if(!r[i].value || r[i].value==='on') return false; } return r.length>=2","nom":"Har bir radio’da value bor (masalan, value=\"kunduzgi\")"},
+   {"js":"var s=document.querySelector('select'); return !!s && s.options.length>=4 && !!s.name","nom":"Kurs: name li, kamida 4 variantli select"},
+   {"sel":"input[type=checkbox]","min":3,"nom":"Kamida 3 ta checkbox"},
+   {"js":"var t=document.querySelector('textarea'); return !!t && t.maxLength===300 && !!t.name","nom":"textarea maxlength=\"300\" va name bilan"}]
+  </script><script type="text/plain" class="yechim">
+<style>
+fieldset { border: 2px solid #c7d2fe; border-radius: 10px; margin-bottom: 10px; }
+legend { font-weight: bold; color: #4338CA; padding: 0 6px; }
+textarea { width: 100%; min-height: 60px; }
+#natija { color: #059669; font-family: monospace; word-break: break-all; }
+</style>
+<form>
+  <fieldset>
+    <legend>Ta’lim</legend>
+    <label><input type="radio" name="shakl" value="kunduzgi" checked> Kunduzgi</label>
+    <label><input type="radio" name="shakl" value="sirtqi"> Sirtqi</label>
+    <br>
+    <label for="kurs">Kurs</label>
+    <select id="kurs" name="kurs">
+      <option value="1">1-kurs</option><option value="2">2-kurs</option>
+      <option value="3">3-kurs</option><option value="4">4-kurs</option>
+    </select>
+  </fieldset>
+  <fieldset>
+    <legend>Qiziqishlar</legend>
+    <label><input type="checkbox" name="qiziqish" value="sport"> Sport</label>
+    <label><input type="checkbox" name="qiziqish" value="musiqa"> Musiqa</label>
+    <label><input type="checkbox" name="qiziqish" value="dasturlash"> Dasturlash</label>
+    <label for="haqida">O‘zingiz haqingizda</label>
+    <textarea id="haqida" name="haqida" maxlength="300"></textarea>
+  </fieldset>
+  <button type="submit">Yuborish</button>
+</form>
+  </script></div>
+
+  <div class="w-web" data-title="7. Sport to‘garagi: son va sana" data-height="280" data-rows="14" data-desc="Majburiy maydonlar: yosh — type=&quot;number&quot;, 16 dan 35 gacha; mashg‘ulot boshlanish sanasi — type=&quot;date&quot;, min=&quot;2026-09-01&quot;; bo‘y (sm) — type=&quot;number&quot;, step=&quot;0.5&quot;; tayyorgarlik darajasi — type=&quot;range&quot; (1–10)."><script type="text/plain" class="html">
+<form>
+  <label>Yosh <input name="yosh"></label>
+  <button type="submit">Yozilish</button>
+</form>
+  </script><script type="text/plain" class="css">
+form { display: grid; gap: 10px; max-width: 320px; }
+input:invalid { border: 2px solid #DC2626; }
+#natija { color: #059669; font-family: monospace; word-break: break-all; }
+  </script><script type="text/plain" class="js">
+// Yuborishni ushlab qolamiz: natija oynasi bo‘shab qolmasin
+document.addEventListener("submit", function (e) {
+  e.preventDefault();
+  const q = new URLSearchParams(new FormData(e.target)).toString();
+  let p = document.getElementById("natija");
+  if (!p) { p = document.createElement("p"); p.id = "natija"; e.target.after(p); }
+  p.textContent = "✅ Tekshiruvdan o‘tdi. Yuboriladi: " + (q || "(hech narsa — name yo‘q!)");
+});
+  </script><script type="application/json" class="talablar">
+  [{"js":"var n=document.querySelector('input[name=yosh]'); if(!n||n.type!=='number'||!n.required) return false; n.value='15'; var a=n.validity.rangeUnderflow; n.value='36'; var b=n.validity.rangeOverflow; n.value='20'; var c=n.checkValidity(); n.value=''; return a&&b&&c","nom":"Yosh: majburiy, 16–35 oralig‘i ishlaydi"},
+   {"js":"var d=document.querySelector('input[type=date]'); if(!d||!d.required) return false; d.value='2026-08-15'; var a=d.validity.rangeUnderflow; d.value='2026-09-10'; var b=d.checkValidity(); d.value=''; return a&&b","nom":"Sana: majburiy, 2026-09-01 dan oldingisi rad etiladi"},
+   {"js":"var s=document.querySelectorAll('input[type=number]'); for(var i=0;i<s.length;i++){ if(s[i].step==='0.5'){ s[i].value='175.5'; var a=!s[i].validity.stepMismatch; s[i].value='175.3'; var b=s[i].validity.stepMismatch; s[i].value=''; return a&&b; } } return false","nom":"Bo‘y: step=\"0.5\" (175.5 — to‘g‘ri, 175.3 — xato)"},
+   {"js":"var r=document.querySelector('input[type=range]'); return !!r && r.min==='1' && r.max==='10' && !!r.name","nom":"Daraja: range 1–10, name bilan"},
+   {"js":"var i=document.querySelectorAll('form input'); for(var k=0;k<i.length;k++){ if(!i[k].labels.length) return false; } return i.length>=4","nom":"Barcha maydonlar label bilan"}]
+  </script><script type="text/plain" class="yechim">
+<style>
+form { display: grid; gap: 10px; max-width: 320px; }
+input:invalid { border: 2px solid #DC2626; }
+#natija { color: #059669; font-family: monospace; word-break: break-all; }
+</style>
+<form>
+  <label>Yosh <input type="number" name="yosh" min="16" max="35" required></label>
+  <label>Boshlanish sanasi <input type="date" name="sana" min="2026-09-01" required></label>
+  <label>Bo‘y, sm <input type="number" name="boy" step="0.5" min="120" max="230"></label>
+  <label>Tayyorgarlik darajasi <input type="range" name="daraja" min="1" max="10" value="5"></label>
+  <button type="submit">Yozilish</button>
+</form>
+  </script></div>
+
+  <div class="w-web" data-title="8. Xato va to‘g‘rini rang bilan ko‘rsatish" data-height="250" data-rows="12" data-desc="Kamida 3 ta majburiy maydonli login formasi (login minlength=&quot;4&quot;, email, parol minlength=&quot;8&quot;). CSS’da :invalid (yoki :user-invalid) uchun qizil, :valid uchun yashil chegara yozing. Parol maydoni ostida qoidani tushuntiruvchi small izoh bo‘lsin."><script type="text/plain" class="html">
+<form>
+  <label for="login">Login</label>
+  <input id="login" name="login">
+  <button type="submit">Kirish</button>
+</form>
+  </script><script type="text/plain" class="css">
+form { display: grid; gap: 6px; max-width: 320px; }
+input { padding: 7px; border: 2px solid #cbd5e1; border-radius: 6px; outline: none; }
+/* :invalid va :valid qoidalarini shu yerga yozing */
+#natija { color: #059669; font-family: monospace; word-break: break-all; }
+  </script><script type="text/plain" class="js">
+// Yuborishni ushlab qolamiz: natija oynasi bo‘shab qolmasin
+document.addEventListener("submit", function (e) {
+  e.preventDefault();
+  const q = new URLSearchParams(new FormData(e.target)).toString();
+  let p = document.getElementById("natija");
+  if (!p) { p = document.createElement("p"); p.id = "natija"; e.target.after(p); }
+  p.textContent = "✅ Tekshiruvdan o‘tdi. Yuboriladi: " + (q || "(hech narsa — name yo‘q!)");
+});
+  </script><script type="application/json" class="talablar">
+  [{"sel":"input[required]","min":3,"nom":"Kamida 3 ta majburiy maydon"},
+   {"js":"var l=document.querySelector('#login, input[name=login]'); return !!l && l.minLength===4","nom":"Login: minlength=\"4\""},
+   {"js":"var p=document.querySelector('input[type=password]'); return !!p && p.minLength===8 && p.required","nom":"Parol: majburiy, minlength=\"8\""},
+   {"sel":"input[type=email][required]","nom":"Majburiy email maydoni"},
+   {"js":"var s=document.styleSheets, a=false, b=false; for(var i=0;i<s.length;i++){ var r; try{ r=s[i].cssRules; }catch(e){ continue; } for(var j=0;j<r.length;j++){ var t=r[j].selectorText||''; if(/:(user-)?invalid/.test(t)) a=true; if(/:(user-)?valid/.test(t.replace(/:(user-)?invalid/g,''))) b=true; } } return a&&b","nom":"CSS’da :invalid va :valid qoidalari bor"},
+   {"js":"var p=document.querySelector('input[type=password]'); if(!p) return false; var n=p.nextElementSibling; return !!n && n.tagName==='SMALL' && n.textContent.trim().length>5","nom":"Parol ostida small izoh"}]
+  </script><script type="text/plain" class="yechim">
+<style>
+form { display: grid; gap: 6px; max-width: 320px; }
+input { padding: 7px; border: 2px solid #cbd5e1; border-radius: 6px; outline: none; }
+input:user-invalid { border-color: #DC2626; background: #FEF2F2; }
+input:valid { border-color: #059669; }
+small { color: #64748b; }
+#natija { color: #059669; font-family: monospace; word-break: break-all; }
+</style>
+<form>
+  <label for="login">Login</label>
+  <input id="login" name="login" minlength="4" required>
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" required>
+  <label for="parol">Parol</label>
+  <input id="parol" name="parol" type="password" minlength="8" required>
+  <small>Kamida 8 belgi: harf va raqam aralash bo‘lsin.</small>
+  <button type="submit">Kirish</button>
+</form>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Sahifa maketini <code>table</code> bilan qurish</td><td>Telefonda buziladi, ekran o‘quvchi adashadi</td><td>Maket — CSS Flexbox/Grid; jadval — faqat ma’lumot</td></tr>
+    <tr><td>rowspan qo‘yib, keyingi qatordan katakni olib tashlamaslik</td><td>Jadval «qiyshayadi», ortiqcha ustun paydo bo‘ladi</td><td>Har bir qatordagi «egallangan» kataklarni sanang</td></tr>
+    <tr><td>Sarlavhani <code>&lt;td&gt;&lt;b&gt;…&lt;/b&gt;&lt;/td&gt;</code> bilan yozish</td><td>Ma’no yo‘qoladi</td><td><code>&lt;th scope="col"&gt;</code></td></tr>
+    <tr><td><code>name</code> ni unutish</td><td>Maydon serverga yuborilmaydi</td><td>Har bir yuboriladigan maydonga name</td></tr>
+    <tr><td>Label o‘rniga faqat <code>placeholder</code></td><td>Yozishni boshlasangiz, maydon nomi yo‘qoladi; ekran o‘quvchi o‘qimaydi</td><td>Doim <code>label</code>; placeholder — faqat namuna</td></tr>
+    <tr><td>Radio’larga har xil name berish</td><td>Bir nechtasi birdaniga tanlanadi</td><td>Bitta guruh — bitta name</td></tr>
+    <tr><td>Parolli formada GET</td><td>Parol URL’da, tarixda va jurnallarda</td><td><code>method="post"</code> + HTTPS</td></tr>
+    <tr><td>Faqat brauzer validatsiyasiga ishonish</td><td>DevTools bilan osongina chetlab o‘tiladi</td><td>Serverda qayta tekshirish (17-laboratoriya)</td></tr>
+  </tbody></table></div>
+  <div class="w-web" data-title="Bug hunt 🐞: kutubxona a’zoligi formasi" data-height="260" data-rows="14" data-desc="Formada 5 ta xato bor: label noto‘g‘ri id’ga ishora qiladi; bitta maydonda name yo‘q; radio’lar har xil name’da; email oddiy text turida; «Tozalash» tugmasi formani yuborib yuboradi (type=&quot;button&quot; yoki type=&quot;reset&quot; bo‘lishi kerak). Hammasini tuzating."><script type="text/plain" class="html">
+<form method="post">
+  <label for="fio">F.I.Sh.</label>
+  <input id="ism" name="fio" required>
+  <label for="pochta">Email</label>
+  <input id="pochta" type="text" required>
+  <p>Obuna turi:
+    <label><input type="radio" name="oylik" value="oylik"> Oylik</label>
+    <label><input type="radio" name="yillik" value="yillik"> Yillik</label>
+  </p>
+  <button>Tozalash</button>
+  <button type="submit">A’zo bo‘lish</button>
+</form>
+  </script><script type="text/plain" class="js">
+document.addEventListener("submit", function (e) {
+  e.preventDefault();
+  const q = new URLSearchParams(new FormData(e.target)).toString();
+  let p = document.getElementById("natija");
+  if (!p) { p = document.createElement("p"); p.id = "natija"; e.target.after(p); }
+  p.textContent = "Yuboriladi: " + q;
+});
+  </script><script type="application/json" class="talablar">
+  [{"js":"var i=document.querySelectorAll('form input:not([type=radio])'); for(var k=0;k<i.length;k++){ if(!i[k].labels.length) return false; } return i.length>=2","nom":"Har bir matn maydoni o‘z label’i bilan bog‘langan"},
+   {"js":"var i=document.querySelectorAll('form input'); for(var k=0;k<i.length;k++){ if(!i[k].name) return false; } return i.length>=4","nom":"Barcha maydonlarda name bor"},
+   {"js":"var r=document.querySelectorAll('input[type=radio]'); return r.length>=2 && !!r[0].name && r[0].name===r[1].name","nom":"Radio’lar bitta guruhda (bir xil name)"},
+   {"sel":"input[type=email]","nom":"Email maydoni type=\"email\""},
+   {"js":"var b=document.querySelectorAll('form button'); var s=0; for(var i=0;i<b.length;i++){ if(b[i].type==='submit') s++; } return b.length>=2 && s===1","nom":"Faqat bitta submit tugma («Tozalash» yubormaydi)"}]
+  </script><script type="text/plain" class="yechim">
+<form method="post">
+  <label for="fio">F.I.Sh.</label>
+  <input id="fio" name="fio" required>
+  <label for="pochta">Email</label>
+  <input id="pochta" name="email" type="email" required>
+  <p>Obuna turi:
+    <label><input type="radio" name="obuna" value="oylik"> Oylik</label>
+    <label><input type="radio" name="obuna" value="yillik"> Yillik</label>
+  </p>
+  <button type="reset">Tozalash</button>
+  <button type="submit">A’zo bo‘lish</button>
+</form>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: stipendiya arizasi</h3>
+    <p>Universitet portali uchun «Ijtimoiy stipendiya arizasi» formasini yarating. Talablar: <code>method="post"</code>; ikki fieldset (<b>Shaxsiy ma’lumotlar</b>, <b>Ta’lim</b>) legend bilan; F.I.Sh. (majburiy, kamida 5 belgi); JShShIR — aynan 14 raqam; pasport — 2 lotin bosh harf + 7 raqam; telefon — +998 va 9 raqam; email; kurs — majburiy select, birinchi varianti bo‘sh qiymatli «Tanlang»; GPA — 0 dan 5 gacha, qadam 0.01; hujjat — faqat PDF (<code>accept=".pdf"</code>); «Ma’lumotlar to‘g‘riligini tasdiqlayman» — majburiy checkbox; har bir maydon label’li; jadval ko‘rinishida «Ariza holati» (caption, thead, 2 qator). <span class="xp">+70 XP</span></p>
+    <div class="w-web" data-title="Stipendiya arizasi" data-height="420" data-rows="20"><script type="text/plain" class="html">
+<h2>Ijtimoiy stipendiya arizasi</h2>
+<form>
+
+</form>
+    </script><script type="text/plain" class="css">
+body { max-width: 560px; margin: 0 auto; font-family: system-ui, sans-serif; }
+fieldset { border: 2px solid #DBEAFE; border-radius: 12px; margin-bottom: 12px; display: grid; gap: 6px; }
+legend { font-weight: 800; color: #1D4ED8; }
+input:user-invalid, select:user-invalid { border: 2px solid #DC2626; }
+table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+th, td { border: 1px solid #e2e8f0; padding: 6px; }
+#natija { color: #059669; font-family: monospace; word-break: break-all; }
+    </script><script type="text/plain" class="js">
+// Yuborishni ushlab qolamiz: natija oynasi bo‘shab qolmasin
+document.addEventListener("submit", function (e) {
+  e.preventDefault();
+  const q = new URLSearchParams(new FormData(e.target)).toString();
+  let p = document.getElementById("natija");
+  if (!p) { p = document.createElement("p"); p.id = "natija"; e.target.after(p); }
+  p.textContent = "✅ Ariza tekshiruvdan o‘tdi. Yuboriladi: " + q;
+});
+    </script><script type="application/json" class="talablar">
+    [{"js":"var f=document.querySelector('form'); var l=document.querySelectorAll('form fieldset legend'); return !!f && f.method==='post' && l.length>=2","nom":"POST forma, legend’li 2 ta fieldset"},
+     {"js":"var i=null, a=document.querySelectorAll('form input[type=text], form input:not([type])'); for(var k=0;k<a.length;k++){ if(a[k].minLength===5) i=a[k]; } return !!i && i.required","nom":"F.I.Sh.: majburiy, minlength=\"5\""},
+     {"js":"var a=document.querySelectorAll('form input[pattern]'), ok=false; for(var k=0;k<a.length;k++){ var t=a[k]; t.value='12345678901234'; var x=t.checkValidity(); t.value='1234567890123'; var y=!t.checkValidity(); t.value='1234567890123A'; var z=!t.checkValidity(); t.value=''; if(x&&y&&z) ok=true; } return ok","nom":"JShShIR: aynan 14 raqam"},
+     {"js":"var a=document.querySelectorAll('form input[pattern]'), ok=false; for(var k=0;k<a.length;k++){ var t=a[k]; t.value='AB1234567'; var x=t.checkValidity(); t.value='ab1234567'; var y=!t.checkValidity(); t.value='AB123456'; var z=!t.checkValidity(); t.value=''; if(x&&y&&z) ok=true; } return ok","nom":"Pasport: AB1234567 ko‘rinishi"},
+     {"js":"var t=document.querySelector('form input[type=tel][pattern]'); if(!t) return false; t.value='+998901234567'; var x=t.checkValidity(); t.value='901234567'; var y=!t.checkValidity(); t.value=''; return x&&y","nom":"Telefon: +998 va 9 raqam"},
+     {"sel":"form input[type=email]","nom":"Email maydoni"},
+     {"js":"var s=document.querySelector('form select'); return !!s && s.required && s.options.length>=5 && s.options[0].value===''","nom":"Kurs: majburiy select, birinchi varianti bo‘sh qiymatli"},
+     {"js":"var g=document.querySelector('form input[type=number][step=\"0.01\"]'); if(!g) return false; g.value='4.75'; var x=g.checkValidity(); g.value='5.5'; var y=g.validity.rangeOverflow; g.value='-1'; var z=g.validity.rangeUnderflow; g.value=''; return x&&y&&z","nom":"GPA: 0–5, qadam 0.01"},
+     {"js":"var f=document.querySelector('form input[type=file]'); return !!f && /\\.pdf/i.test(f.accept)","nom":"Hujjat: faqat .pdf"},
+     {"sel":"form input[type=checkbox][required]","nom":"Majburiy tasdiqlash checkbox’i"},
+     {"js":"var i=document.querySelectorAll('form input, form select, form textarea'), n=0; for(var k=0;k<i.length;k++){ var t=i[k].type; if(t==='submit'||t==='button'||t==='hidden'||t==='reset') continue; n++; if(!i[k].labels.length||!i[k].name) return false; } return n>=9","nom":"Barcha maydonlar label va name bilan (kamida 9 ta)"},
+     {"js":"var t=document.querySelector('table'); return !!t && !!t.querySelector('caption') && !!t.querySelector('thead th') && t.querySelectorAll('tbody tr').length>=2","nom":"«Ariza holati» jadvali: caption, thead, 2 qator"}]
+    </script><script type="text/plain" class="yechim">
+<style>
+body { max-width: 560px; margin: 0 auto; font-family: system-ui, sans-serif; }
+fieldset { border: 2px solid #DBEAFE; border-radius: 12px; margin-bottom: 12px; display: grid; gap: 6px; }
+legend { font-weight: 800; color: #1D4ED8; }
+input:user-invalid, select:user-invalid { border: 2px solid #DC2626; }
+table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+th, td { border: 1px solid #e2e8f0; padding: 6px; }
+#natija { color: #059669; font-family: monospace; word-break: break-all; }
+</style>
+<h2>Ijtimoiy stipendiya arizasi</h2>
+<form action="/ariza" method="post">
+  <fieldset>
+    <legend>Shaxsiy ma’lumotlar</legend>
+    <label for="fio">F.I.Sh.</label>
+    <input id="fio" name="fio" type="text" minlength="5" required>
+    <label for="jshshir">JShShIR</label>
+    <input id="jshshir" name="jshshir" pattern="[0-9]{14}" inputmode="numeric" required>
+    <label for="pasport">Pasport seriyasi va raqami</label>
+    <input id="pasport" name="pasport" pattern="[A-Z]{2}[0-9]{7}" placeholder="AB1234567" required>
+    <label for="tel">Telefon</label>
+    <input id="tel" name="tel" type="tel" pattern="\+998[0-9]{9}" placeholder="+998901234567" required>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required>
+  </fieldset>
+  <fieldset>
+    <legend>Ta’lim</legend>
+    <label for="kurs">Kurs</label>
+    <select id="kurs" name="kurs" required>
+      <option value="">Tanlang</option>
+      <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option>
+    </select>
+    <label for="gpa">GPA</label>
+    <input id="gpa" name="gpa" type="number" min="0" max="5" step="0.01" required>
+    <label for="hujjat">Ma’lumotnoma (PDF)</label>
+    <input id="hujjat" name="hujjat" type="file" accept=".pdf">
+    <label><input type="checkbox" name="tasdiq" value="ha" required> Ma’lumotlar to‘g‘riligini tasdiqlayman</label>
+  </fieldset>
+  <button type="submit">Ariza yuborish</button>
+</form>
+<table>
+  <caption>Ariza holati</caption>
+  <thead><tr><th scope="col">Bosqich</th><th scope="col">Holat</th></tr></thead>
+  <tbody>
+    <tr><td>Dekanat</td><td>Kutilmoqda</td></tr>
+    <tr><td>Stipendiya komissiyasi</td><td>—</td></tr>
+  </tbody>
+</table>
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"3 ustunli jadvalda birinchi qatorda <code>&lt;td rowspan=\"2\"&gt;</code> bor. Ikkinchi qatorda nechta td yoziladi?","o":["2 ta","3 ta","1 ta","4 ta"],"a":0,"e":"Bitta ustun yuqoridan egallangan."},
+   {"q":"Qaysi maydon serverga yuborilmaydi?","o":["<code>&lt;input id=\"ism\" value=\"Aziz\"&gt;</code>","<code>&lt;input name=\"ism\" value=\"Aziz\"&gt;</code>","<code>&lt;select name=\"kurs\"&gt;</code>","<code>&lt;textarea name=\"izoh\"&gt;</code>"],"a":0,"e":"name bo‘lmagani uchun."},
+   {"q":"<code>pattern=\"[0-9]{14}\"</code> ga qaysi qiymat mos?","o":["12345678901234","1234567890123","123456789012345","AB123456789012"],"a":0,"e":"Aynan 14 ta raqam; pattern butun qiymatga qo‘llanadi."},
+   {"q":"Faqat bittasini tanlash mumkin bo‘lgan variantlar uchun qaysi maydon?","o":["Bir xil name li radio","Har xil name li checkbox","textarea","input type=\"range\""],"a":0,"e":"Radio — bir guruhda bitta tanlov."},
+   {"q":"Nega serverda ham validatsiya kerak?","o":["Brauzer tekshiruvini DevTools yoki to‘g‘ridan-to‘g‘ri so‘rov bilan chetlab o‘tish mumkin","Brauzer validatsiyasi faqat Chrome’da ishlaydi","HTML validatsiyasi sekin","Server tezroq ishlaydi"],"a":0,"e":"Mijozga ishonma — barcha kiruvchi ma’lumot serverda tekshiriladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Jadval qanday qismlardan iborat (caption, thead, tbody, tfoot)?</summary><p>caption — nom; thead — sarlavha qatorlari; tbody — asosiy ma’lumot; tfoot — yakuniy qatorlar (jami). Ular jadval tuzilmasini mantiqiy guruhlaydi.</p></details>
+    <details class="qa"><summary>th va td farqi nimada? scope atributi nima uchun kerak?</summary><p>th — sarlavha katagi, td — ma’lumot katagi. <code>scope="col"/"row"</code> sarlavha ustunga yoki qatorga tegishliligini bildiradi (ekran o‘quvchilar uchun).</p></details>
+    <details class="qa"><summary>colspan va rowspan qanday ishlaydi?</summary><p>colspan katakni o‘ngga bir nechta ustunga, rowspan pastga bir nechta qatorga cho‘zadi. Egallangan joylarga keyingi qatorlarda td yozilmaydi.</p></details>
+    <details class="qa"><summary>form tegining action va method atributlari nimani bildiradi?</summary><p>action — ma’lumot yuboriladigan manzil; method — usul: GET (URL’da, qidiruv va filtrlar uchun) yoki POST (so‘rov tanasida, parol va katta ma’lumotlar uchun).</p></details>
+    <details class="qa"><summary>name, id va label for o‘rtasidagi bog‘liqlikni tushuntiring.</summary><p>name — serverdagi kalit; id — sahifa ichidagi noyob identifikator; label for="id" — yozuvni maydon bilan bog‘laydi.</p></details>
+    <details class="qa"><summary>radio va checkbox farqi nimada?</summary><p>Bir xil name li radio’lardan faqat bittasi tanlanadi; checkbox’lar mustaqil, bir nechtasini belgilash mumkin.</p></details>
+    <details class="qa"><summary>HTML5 validatsiya atributlarini sanab bering.</summary><p>required, type (email, url, number…), pattern, minlength/maxlength, min/max/step. Xatolar ValidityState’da: valueMissing, typeMismatch, patternMismatch, tooShort, rangeUnderflow/Overflow, stepMismatch.</p></details>
+    <details class="qa"><summary>Brauzer validatsiyasi nega xavfsizlik uchun yetarli emas?</summary><p>Mijoz tomonidagi har qanday tekshiruvni o‘zgartirish yoki chetlab o‘tish mumkin; shuning uchun server barcha kiruvchi ma’lumotni qaytadan tekshiradi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Yakuniy mustaqil loyiha: tanlangan mavzu bo‘yicha to‘liq veb-sayt yaratish va himoya qilish.»</b> (6 soat). Bu laboratoriyada loyihangizning birinchi «ma’lumot» qismlarini — jadval va formalarini tayyorlaysiz; ular keyinchalik PHP va MySQL bilan jonlanadi.</p>
+  <ol class="num-list">
+    <li>Variantingizdagi sayt uchun kamida bitta jadval (caption, thead, tbody, tfoot, kamida bitta colspan yoki rowspan) yarating.</li>
+    <li>Saytning asosiy formasini loyihalang: kamida 8 ta maydon, 4 xil input turi, fieldset’lar, to‘liq validatsiya (required, pattern, min/max).</li>
+    <li>Forma uchun «ma’lumotlar lug‘ati» jadvalini tuzing: maydon nomi (name), turi, majburiymi, qoida, misol qiymat. Bu keyinchalik MySQL jadvali sxemasiga aylanadi.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (loyiha mavzusi)"><script type="application/json">
+  ["Talabalar yotoqxonasiga joy so‘rash tizimi","Kutubxonadan kitob band qilish","Sport to‘garaklariga yozilish","Dars jadvali va xonalarni band qilish","Onlayn kafe buyurtmasi","Shifoxonada shifokor qabuliga yozilish","Avtosalon: test-drayvga yozilish","IT-kurslarga ro‘yxatdan o‘tish","Ko‘chmas mulk e’lonlari","Talabalar konferensiyasiga maqola topshirish","Mahalla xizmatlari: murojaat qoldirish","Turistik tur band qilish"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Jadval to‘liq tuzilmali, birlashtirilgan kataklar to‘g‘ri</td><td>1</td></tr>
+    <tr><td>Forma: 8+ maydon, label/name, fieldset, mos input turlari</td><td>2</td></tr>
+    <tr><td>Validatsiya qoidalari to‘g‘ri va asoslangan</td><td>1</td></tr>
+    <tr><td>Ma’lumotlar lug‘ati jadvali, validator.w3.org: 0 xato</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Jadval tuzilmasi</b>caption, thead, tbody, tfoot; sarlavhalar — th scope bilan.</div>
+    <div><b>Birlashtirish</b>colspan — o‘ngga, rowspan — pastga; egallangan joyga td yozilmaydi.</div>
+    <div><b>Jadval ≠ maket</b>Jadval faqat jadvalli ma’lumot uchun.</div>
+    <div><b>Forma</b>action + method; GET — URL’da, POST — tanada (parol uchun).</div>
+    <div><b>name va label</b>name bo‘lmasa — yuborilmaydi; label for = input id.</div>
+    <div><b>To‘g‘ri tur</b>email, tel, number, date, radio, checkbox, select, textarea, file.</div>
+    <div><b>Validatsiya</b>required, pattern, min/max/step, minlength — ValidityState.</div>
+    <div><b>Mijozga ishonma</b>Brauzer tekshiruvi — qulaylik; xavfsizlik — serverda.</div>
+  </div>
+</section>

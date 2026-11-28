@@ -1,0 +1,722 @@
+<!--meta
+{
+  "lead": "Telegram Web’da yangi xabar kelsa, u sahifani yangilamasdan ro‘yxatga qo‘shiladi; Uzum’da «Savatga» bosilsa, yuqoridagi sanoq darhol oshadi; valyuta kursi sayti ma’lumotni serverdan jimgina olib keladi. Bu darsda shu sehrning uch qismini o‘rganasiz: <b>hodisalar</b> (foydalanuvchi nima qildi?), <b>DOM</b> (sahifani qanday o‘zgartiramiz?) va <b>asinxron so‘rovlar</b> — Promise, Fetch va AJAX (ma’lumotni serverdan qanday olamiz?).",
+  "goals": [
+    "hodisalarga asoslangan dasturlash g‘oyasini tushuntirib, addEventListener bilan click, input, submit, keydown hodisalarini ushlay olasiz",
+    "event obyekti (target, key, preventDefault) va hodisaning ko‘tarilishi (bubbling) hamda delegatsiyadan foydalana olasiz",
+    "DOM daraxtini tushuntirib, querySelector bilan element topa olasiz va uning matni, klassi, stili, atributlarini o‘zgartira olasiz",
+    "createElement, append, remove bilan sahifaga yangi elementlarni dinamik qo‘sha va o‘chira olasiz",
+    "sinxron va asinxron kod farqini, Promise holatlarini (pending, fulfilled, rejected) va then/catch, async/await yozuvini qo‘llay olasiz",
+    "fetch yordamida JSON ma’lumot olib, uni sahifaga chiqara olasiz va AJAX tushunchasini izohlay olasiz"
+  ],
+  "z": "Sahifa tirik bo‘ladi",
+  "pyto": "Bugungi darsning uchta savoli: <b>QACHON?</b> (hodisa) → <b>NIMANI?</b> (DOM elementi) → <b>QANDAY?</b> (o‘zgartirish yoki serverdan ma’lumot). Har bir interaktiv sahifa shu uch savolga javob. Hodisa radarida sichqonchani qimirlatib, klaviaturada yozib ko‘ring — brauzer har bir harakatingizni «eshitadi»."
+}
+-->
+<div class="hook"><b class="q">Telegram Web yangi xabarni qanday qilib sahifani yangilamasdan ko‘rsatadi?</b><p>Brauzer ochiq turgan sahifa «uxlamaydi»: u <b>hodisalarni</b> kutadi — sichqoncha bosilishi, tugma yozilishi, serverdan javob kelishi. Hodisa sodir bo‘lganda JavaScript ishga tushadi, sahifaning ichki modeli — <b>DOM</b> daraxtini o‘zgartiradi, brauzer esa ekranni qayta chizadi. Serverga so‘rov esa <b>asinxron</b> yuboriladi: javob kelguncha sahifa qotib qolmaydi, siz yozishda davom etasiz. Bugun shu uch qatlamni birlashtirib, haqiqiy «tirik» sahifa yasaymiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Atamani eslab ko‘ring, keyin kartani bosing.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Hodisa (event)","d":"Sahifada sodir bo‘lgan voqea: bosish (click), yozish (input), forma yuborish (submit), tugma bosilishi (keydown), sahifa yuklanishi (load)."},
+   {"t":"Hodisa tinglovchisi (event listener)","d":"Hodisa sodir bo‘lganda chaqiriladigan funksiya: <code>btn.addEventListener(\"click\", fn)</code>."},
+   {"t":"Event obyekti","d":"Tinglovchiga beriladigan hodisa haqidagi ma’lumot: <code>e.target</code> (qaysi element), <code>e.key</code> (qaysi tugma), <code>e.preventDefault()</code>."},
+   {"t":"Ko‘tarilish (bubbling)","d":"Hodisa ichki elementdan boshlanib, ota elementlarga qarab «ko‘tariladi»: button → li → ul → body → document."},
+   {"t":"DOM (Document Object Model)","d":"Brauzer HTML’dan quradigan obyektlar daraxti. JS sahifani shu daraxt orqali o‘qiydi va o‘zgartiradi."},
+   {"t":"Tugun (node)","d":"DOM daraxtidagi har bir bo‘g‘in: element tugunlari (&lt;p&gt;, &lt;li&gt;), matn tugunlari, izohlar."},
+   {"t":"querySelector","d":"CSS selektor bo‘yicha birinchi mos elementni qaytaradi: <code>document.querySelector(\".karta h3\")</code>."},
+   {"t":"Asinxron (asynchronous)","d":"Uzoq davom etadigan ish (tarmoq so‘rovi, taymer) natijasini kutmasdan, keyingi kodni bajarishda davom etish."},
+   {"t":"Promise (va’da)","d":"Kelajakdagi natijani ifodalovchi obyekt. Holatlari: pending (kutilmoqda), fulfilled (bajarildi), rejected (rad etildi)."},
+   {"t":"AJAX","d":"Asynchronous JavaScript and XML — sahifani qayta yuklamasdan server bilan ma’lumot almashish usuli. Bugun asosan fetch va JSON bilan amalga oshiriladi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Hodisalar" data-sub="9.1-mavzu">
+  <h2>Hodisalarga asoslangan dasturlash</h2>
+  <p class="lead-p">Oddiy dastur yuqoridan pastga bajariladi va tugaydi. Veb-sahifadagi JS esa boshqacha: kod hodisa tinglovchilarini «ro‘yxatdan o‘tkazadi» va <b>kutadi</b>. Foydalanuvchi biror harakat qilganda brauzer mos funksiyani chaqiradi. Bu yondashuv <b>hodisalarga asoslangan dasturlash</b> (event-driven programming) deyiladi.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 160" role="img" aria-label="Hodisa sikli">
+      <g font-family="DM Sans, sans-serif" font-size="14" text-anchor="middle">
+        <rect x="10" y="50" width="140" height="60" rx="14" fill="rgba(96,165,250,.15)" stroke="#60A5FA" stroke-width="2"/><text x="80" y="76" fill="#60A5FA" font-weight="700">1. Foydalanuvchi</text><text x="80" y="96" fill="#94A3B8">tugmani bosdi</text>
+        <rect x="185" y="50" width="140" height="60" rx="14" fill="rgba(251,191,36,.15)" stroke="#FBBF24" stroke-width="2"/><text x="255" y="76" fill="#FBBF24" font-weight="700">2. Brauzer</text><text x="255" y="96" fill="#94A3B8">«click» hodisasi</text>
+        <rect x="360" y="50" width="140" height="60" rx="14" fill="rgba(244,114,182,.15)" stroke="#F472B6" stroke-width="2"/><text x="430" y="76" fill="#F472B6" font-weight="700">3. Tinglovchi</text><text x="430" y="96" fill="#94A3B8">funksiya ishlaydi</text>
+        <rect x="535" y="50" width="135" height="60" rx="14" fill="rgba(52,211,153,.15)" stroke="#34D399" stroke-width="2"/><text x="602" y="76" fill="#34D399" font-weight="700">4. DOM</text><text x="602" y="96" fill="#94A3B8">sahifa yangilanadi</text>
+        <path d="M150 80 H180 M325 80 H355 M500 80 H530" stroke="#94A3B8" stroke-width="2" marker-end="url(#m09a1)"/>
+        <path d="M602 112 C602 150 80 150 80 114" fill="none" stroke="#64748B" stroke-dasharray="5 5" stroke-width="1.5" marker-end="url(#m09a1)"/>
+        <text x="340" y="148" fill="#94A3B8" font-size="12">… va yana keyingi hodisani kutadi</text>
+      </g>
+      <defs><marker id="m09a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#94A3B8"/></marker></defs>
+    </svg>
+    <figcaption><b>9.1-rasm.</b> Hodisalarga asoslangan dastur sikli</figcaption>
+  </figure>
+
+  <h3>Tinglovchini ulashning uch usuli</h3>
+  <div class="table-wrap"><div class="cap">9.1-jadval. Hodisani ushlash usullari</div>
+  <table><thead><tr><th>Usul</th><th>Kod</th><th>Baho</th></tr></thead><tbody>
+    <tr><td>HTML atributi</td><td><code>&lt;button onclick="salom()"&gt;</code></td><td>Eski uslub: HTML va JS aralashadi. O‘qish uchun bilish kerak, yangi kodda ishlatmang.</td></tr>
+    <tr><td>DOM xossasi</td><td><code>btn.onclick = salom;</code></td><td>Sodda, lekin bitta hodisaga faqat bitta funksiya — keyingisi oldingisini o‘chiradi.</td></tr>
+    <tr><td><b>addEventListener</b></td><td><code>btn.addEventListener("click", salom);</code></td><td>✓ Tavsiya etiladi: bir nechta tinglovchi, <code>removeEventListener</code>, qo‘shimcha sozlamalar.</td></tr>
+  </tbody></table></div>
+
+  <div class="table-wrap"><div class="cap">9.2-jadval. Eng ko‘p ishlatiladigan hodisalar</div>
+  <table><thead><tr><th>Hodisa</th><th>Qachon sodir bo‘ladi</th><th>Hayotiy misol</th></tr></thead><tbody>
+    <tr><td><code>click</code>, <code>dblclick</code></td><td>bosish, ikki marta bosish</td><td>«Savatga», ❤️ layk (Instagram’da ikki marta bosish)</td></tr>
+    <tr><td><code>input</code></td><td>maydon qiymati har o‘zgarganda</td><td>jonli qidiruv, belgilar sanog‘i</td></tr>
+    <tr><td><code>change</code></td><td>qiymat o‘zgarib, maydondan chiqilganda; select/checkbox tanlanganda</td><td>viloyatni tanlash</td></tr>
+    <tr><td><code>submit</code></td><td>forma yuborilganda</td><td>ro‘yxatdan o‘tish, login</td></tr>
+    <tr><td><code>keydown</code>, <code>keyup</code></td><td>klaviatura tugmasi bosilganda / qo‘yib yuborilganda</td><td>Enter — xabar yuborish, o‘yinda strelkalar</td></tr>
+    <tr><td><code>mouseenter</code>, <code>mouseleave</code>, <code>mousemove</code></td><td>sichqoncha kirdi / chiqdi / harakatlandi</td><td>menyu ochilishi, chizish ilovasi</td></tr>
+    <tr><td><code>scroll</code></td><td>sahifa aylantirilganda</td><td>«yuqoriga» tugmasi, cheksiz lenta</td></tr>
+    <tr><td><code>DOMContentLoaded</code>, <code>load</code></td><td>HTML tahlil qilib bo‘lindi / barcha resurslar yuklandi</td><td>skriptni xavfsiz boshlash</td></tr>
+  </tbody></table></div>
+
+  <h3>Studiya: hodisa radari</h3>
+  <p>Pastdagi maydonda sichqonchani yurgizing, bosing, ikki marta bosing, matn maydoniga yozing. Radar brauzer yuborgan har bir hodisani <b>turi</b>, <b>target</b> elementi va qo‘shimcha ma’lumoti (koordinata, tugma) bilan yozib boradi. <code>mousemove</code> juda ko‘p bo‘lgani uchun uni alohida yoqasiz.</p>
+  <div class="card" id="m09-rad">
+    <style>
+      #m09-rad .m09-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:700px){#m09-rad .m09-g{grid-template-columns:1fr}}
+      #m09-rad .m09-zona{border:2px dashed var(--line-2);border-radius:14px;padding:14px;min-height:200px;background:var(--surface-2)}
+      #m09-rad .m09-zona button{padding:8px 14px;border-radius:10px;border:0;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+      #m09-rad .m09-zona input{margin-top:10px;width:100%;box-sizing:border-box;padding:8px;border-radius:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+      #m09-rad .m09-zona .m09-k{margin-top:10px;padding:16px;border-radius:12px;background:rgba(244,114,182,.18);text-align:center;font-weight:700}
+      #m09-rad .m09-log{background:#0B1020;color:#CBD5E1;border-radius:14px;padding:8px 10px;height:240px;overflow:auto;font:12.5px/1.55 var(--f-mono)}
+      #m09-rad .m09-log div{border-bottom:1px solid #1E293B;padding:2px 0;animation:m09fl .6s}
+      #m09-rad .m09-log b{display:inline-block;min-width:92px}
+      #m09-rad .ev-click b,#m09-rad .ev-dblclick b{color:#F472B6}#m09-rad .ev-input b,#m09-rad .ev-keydown b{color:#FDE68A}#m09-rad .ev-mouseenter b,#m09-rad .ev-mouseleave b,#m09-rad .ev-mousemove b{color:#60A5FA}#m09-rad .ev-focus b,#m09-rad .ev-blur b{color:#34D399}
+      @keyframes m09fl{from{background:rgba(96,165,250,.25)}to{background:transparent}}
+      #m09-rad .m09-opt{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0;font-size:.9rem}
+    </style>
+    <h4 style="margin-top:0">📡 Hodisa radari</h4>
+    <div class="m09-opt"><label><input type="checkbox" class="m09-mm"> mousemove ham</label><button class="btn sm m09-clr" type="button">Jurnalni tozalash</button><span class="m09-cnt" style="font-family:var(--f-mono)">0 ta hodisa</span></div>
+    <div class="m09-g">
+      <div class="m09-zona">
+        <button type="button" id="m09-tugma">Savatga qo‘shish</button>
+        <input type="text" id="m09-qidir" placeholder="Qidiruv: yozib ko‘ring…">
+        <div class="m09-k" id="m09-kvadrat">Ustiga olib keling yoki 2 marta bosing</div>
+      </div>
+      <div class="m09-log" aria-live="off"></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m09-rad'); if(!w) return;
+    var z=w.querySelector('.m09-zona'), log=w.querySelector('.m09-log'), n=0, mm=w.querySelector('.m09-mm'), last=0;
+    function nom(el){ return el.tagName.toLowerCase()+(el.id?'#'+el.id:''); }
+    function yoz(e,extra){
+      n++; w.querySelector('.m09-cnt').textContent=n+' ta hodisa';
+      var d=document.createElement('div'); d.className='ev-'+e.type;
+      d.innerHTML='<b>'+e.type+'</b> target: '+nom(e.target)+(extra?' · '+extra:'');
+      log.appendChild(d); while(log.children.length>80) log.removeChild(log.firstChild); log.scrollTop=log.scrollHeight;
+    }
+    ['click','dblclick'].forEach(function(t){ z.addEventListener(t,function(e){ yoz(e,'x='+Math.round(e.offsetX)+', y='+Math.round(e.offsetY)); }); });
+    z.addEventListener('input',function(e){ yoz(e,'value="'+e.target.value.slice(-24)+'"'); });
+    z.addEventListener('keydown',function(e){ yoz(e,'key="'+e.key+'"'+(e.key==='Enter'?' ↵ (yuborish!)':'')); });
+    z.addEventListener('focusin',function(e){ yoz({type:'focus',target:e.target}); });
+    z.addEventListener('focusout',function(e){ yoz({type:'blur',target:e.target}); });
+    var k=w.querySelector('#m09-kvadrat');
+    k.addEventListener('mouseenter',function(e){ yoz(e); k.style.background='rgba(96,165,250,.3)'; });
+    k.addEventListener('mouseleave',function(e){ yoz(e); k.style.background=''; });
+    k.addEventListener('dblclick',function(){ k.textContent='❤️ Yoqtirildi!'; });
+    z.addEventListener('mousemove',function(e){ if(!mm.checked) return; var t=Date.now(); if(t-last<60) return; last=t; yoz(e,'x='+Math.round(e.offsetX)+', y='+Math.round(e.offsetY)); });
+    w.querySelector('.m09-clr').onclick=function(){ log.innerHTML=''; n=0; w.querySelector('.m09-cnt').textContent='0 ta hodisa'; };
+  })();
+  </script>
+
+  <h3>Event obyekti, preventDefault va bubbling</h3>
+  <p>Tinglovchi funksiyaga brauzer avtomatik ravishda <b>event obyekti</b>ni beradi (odatda <code>e</code> yoki <code>event</code> deb nomlanadi). Undagi eng muhim narsalar:</p>
+  <ul>
+    <li><code>e.target</code> — hodisa aynan qaysi elementda sodir bo‘ldi; <code>e.currentTarget</code> — tinglovchi qaysi elementga ulangan;</li>
+    <li><code>e.key</code> — bosilgan tugma (<code>"Enter"</code>, <code>"a"</code>, <code>"ArrowUp"</code>);</li>
+    <li><code>e.preventDefault()</code> — brauzerning standart xatti-harakatini bekor qilish: forma sahifani qayta yuklamasin, havola ochilmasin;</li>
+    <li><code>e.stopPropagation()</code> — hodisaning ota elementlarga ko‘tarilishini to‘xtatish.</li>
+  </ul>
+  <p><b>Bubbling</b> tufayli bitta ota elementga bitta tinglovchi ulab, ichidagi istalgan sondagi bolalarning hodisasini ushlash mumkin. Bu <b>hodisa delegatsiyasi</b> (event delegation) deyiladi va dinamik ro‘yxatlar (chat xabarlari, savatcha) uchun juda qulay:</p>
+  <pre class="code"><span class="code-cap">delegatsiya — bitta tinglovchi, ko‘p tugma</span>document.querySelector(<span class="ts">"#savat"</span>).addEventListener(<span class="ts">"click"</span>, e =&gt; {
+  <span class="tk">if</span> (e.target.matches(<span class="ts">".ochir"</span>)) {          <span class="tc">// bosilgan — o‘chirish tugmasimi?</span>
+    e.target.closest(<span class="ts">"li"</span>).remove();          <span class="tc">// uning qatorini olib tashlaymiz</span>
+  }
+});</pre>
+
+  <div class="w-web" data-title="Forma: submit va preventDefault" data-height="230">
+  <script type="text/plain" class="html">
+<form id="f">
+  <input id="ism" placeholder="Ismingiz" required>
+  <button>Yuborish</button>
+</form>
+<p id="xabar">Formani yuboring — sahifa qayta yuklanmaydi.</p>
+<p>Belgilar: <b id="sanoq">0</b></p>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+input{padding:7px;border-radius:8px;border:1px solid #CBD5E1}
+button{padding:7px 14px;border:0;border-radius:8px;background:#2563EB;color:#fff}
+#xabar{font-weight:700;color:#059669}
+  </script>
+  <script type="text/plain" class="js">
+const forma = document.getElementById("f");
+const ism = document.getElementById("ism");
+
+forma.addEventListener("submit", e => {
+  e.preventDefault();               // sahifa qayta yuklanmasin!
+  document.getElementById("xabar").textContent = `Rahmat, ${ism.value}! Ariza qabul qilindi ✅`;
+  forma.reset();
+});
+
+ism.addEventListener("input", () => {
+  document.getElementById("sanoq").textContent = ism.value.length;
+});
+// Tajriba: e.preventDefault() qatorini o‘chirib, yuborib ko‘ring — natija nima bo‘ladi?
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: hodisalar"><script type="application/json">
+  [{"s":"<code>addEventListener</code> yordamida bitta tugmaga bir nechta click tinglovchisini ulash mumkin.","a":true,"e":"Ular ulanish tartibida chaqiriladi. <code>onclick</code> xossasida esa faqat bittasi saqlanadi."},
+   {"s":"<code>btn.addEventListener(\"click\", salom())</code> to‘g‘ri yozuv.","a":false,"e":"Qavs qo‘yilsa, funksiya darhol chaqiriladi va uning natijasi (odatda undefined) ulanadi. To‘g‘risi: <code>salom</code> — qavssiz."},
+   {"s":"<code>input</code> hodisasi har bir belgi yozilganda sodir bo‘ladi.","a":true,"e":"change esa faqat maydondan chiqilganda (yoki tanlov o‘zgarganda)."},
+   {"s":"<code>e.preventDefault()</code> hodisaning ota elementlarga ko‘tarilishini to‘xtatadi.","a":false,"e":"Bu — stopPropagation(). preventDefault brauzerning standart amalini (forma yuborish, havolaga o‘tish) bekor qiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="DOM manipulyatsiyasi" data-sub="9.2-mavzu">
+  <h2>DOM manipulyatsiyasi</h2>
+  <p class="lead-p">Brauzer HTML faylni o‘qiyotib, xotirada uning <b>obyektlar daraxtini</b> quradi — DOM. Ekranda ko‘rayotganingiz — HTML fayl emas, aynan shu daraxtning «rasmi». JS daraxtni o‘zgartirsa, brauzer ekranni qayta chizadi. HTML fayl esa serverda o‘zgarmay qoladi.</p>
+
+  <figure class="fig">
+    <svg viewBox="0 0 660 230" role="img" aria-label="DOM daraxti">
+      <g font-family="Fira Code, monospace" font-size="13" text-anchor="middle">
+        <g stroke="#64748B" stroke-width="1.5"><path d="M330 38 V58 M330 58 H170 V78 M330 58 H490 V78 M490 108 V128 M490 128 H400 V148 M490 128 H580 V148 M170 108 V148 M400 178 V198"/></g>
+        <rect x="280" y="10" width="100" height="28" rx="8" fill="rgba(96,165,250,.18)" stroke="#60A5FA"/><text x="330" y="29" fill="#60A5FA">document</text>
+        <rect x="120" y="80" width="100" height="28" rx="8" fill="rgba(244,114,182,.15)" stroke="#F472B6"/><text x="170" y="99" fill="#F472B6">&lt;head&gt;</text>
+        <rect x="440" y="80" width="100" height="28" rx="8" fill="rgba(244,114,182,.15)" stroke="#F472B6"/><text x="490" y="99" fill="#F472B6">&lt;body&gt;</text>
+        <rect x="120" y="150" width="100" height="28" rx="8" fill="rgba(244,114,182,.15)" stroke="#F472B6"/><text x="170" y="169" fill="#F472B6">&lt;title&gt;</text>
+        <rect x="350" y="150" width="100" height="28" rx="8" fill="rgba(244,114,182,.15)" stroke="#F472B6"/><text x="400" y="169" fill="#F472B6">&lt;h1&gt;</text>
+        <rect x="530" y="150" width="100" height="28" rx="8" fill="rgba(244,114,182,.15)" stroke="#F472B6"/><text x="580" y="169" fill="#F472B6">&lt;ul&gt;</text>
+        <rect x="335" y="200" width="130" height="26" rx="8" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-dasharray="4 3"/><text x="400" y="218" fill="#34D399">"Do‘kon" (matn)</text>
+      </g>
+    </svg>
+    <figcaption><b>9.2-rasm.</b> DOM — tugunlar daraxti: element tugunlari (pushti) va matn tugunlari (yashil)</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">9.3-jadval. DOM bilan ishlashning asosiy amallari</div>
+  <table><thead><tr><th>Vazifa</th><th>Kod</th><th>Izoh</th></tr></thead><tbody>
+    <tr><td>Topish (bitta)</td><td><code>document.getElementById("narx")</code><br><code>document.querySelector(".karta &gt; h3")</code></td><td>topilmasa — <code>null</code></td></tr>
+    <tr><td>Topish (hammasi)</td><td><code>document.querySelectorAll("li")</code></td><td>NodeList — <code>forEach</code> bilan aylanish mumkin</td></tr>
+    <tr><td>Matn</td><td><code>el.textContent = "Yangi"</code></td><td>xavfsiz: HTML sifatida talqin qilinmaydi</td></tr>
+    <tr><td>HTML ichki tarkib</td><td><code>el.innerHTML = "&lt;b&gt;Yangi&lt;/b&gt;"</code></td><td>⚠ foydalanuvchi matnini qo‘ymang (XSS, 15-ma’ruza)</td></tr>
+    <tr><td>Klasslar</td><td><code>el.classList.add / remove / toggle / contains</code></td><td>ko‘rinishni CSS klass orqali o‘zgartirish — eng to‘g‘ri yo‘l</td></tr>
+    <tr><td>Stil</td><td><code>el.style.backgroundColor = "gold"</code></td><td>CSS xossasi camelCase’da</td></tr>
+    <tr><td>Atributlar</td><td><code>img.setAttribute("src", url)</code>, <code>a.href</code>, <code>input.value</code>, <code>el.dataset.id</code></td><td><code>data-id</code> atributi → <code>dataset.id</code></td></tr>
+    <tr><td>Yaratish va qo‘shish</td><td><code>const li = document.createElement("li");</code><br><code>ul.append(li)</code> / <code>prepend</code> / <code>before</code> / <code>after</code></td><td>yaratilgan element sahifaga qo‘shilguncha ko‘rinmaydi</td></tr>
+    <tr><td>O‘chirish</td><td><code>el.remove()</code></td><td>daraxtdan butunlay olib tashlaydi</td></tr>
+    <tr><td>Qo‘shnilar</td><td><code>el.parentElement</code>, <code>el.children</code>, <code>el.closest("li")</code></td><td>daraxt bo‘ylab yurish</td></tr>
+  </tbody></table></div>
+
+  <h3>Studiya: DOM inspektori</h3>
+  <p>Chapda — «brauzer ichidagi brauzer»: kichik do‘kon sahifasi. O‘ngda — uning DOM daraxti. Tugmalar JS buyrug‘ini bajaradi: qaysi qator ishga tushgani, daraxt va sahifa qanday o‘zgargani bir vaqtda ko‘rinadi. Daraxtdagi tugunni bossangiz, sahifada o‘sha element yonadi.</p>
+  <div class="card" id="m09-dom">
+    <style>
+      #m09-dom .m09-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:700px){#m09-dom .m09-g{grid-template-columns:1fr}}
+      #m09-dom .m09-br{border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:#fff;color:#0F172A}
+      #m09-dom .m09-bar{display:flex;gap:6px;align-items:center;padding:7px 10px;background:#E2E8F0;font:12px var(--f-mono);color:#475569}
+      #m09-dom .m09-bar i{width:9px;height:9px;border-radius:50%;background:#F87171}#m09-dom .m09-bar i:nth-child(2){background:#FBBF24}#m09-dom .m09-bar i:nth-child(3){background:#34D399}
+      #m09-dom .m09-bar span{margin-left:8px;background:#fff;border-radius:6px;padding:2px 10px;flex:1}
+      #m09-dom .m09-pg{padding:12px 16px;min-height:190px;font-family:system-ui}
+      #m09-dom .m09-pg h1{font-size:1.25rem;margin:0 0 8px}
+      #m09-dom .m09-pg ul{margin:0;padding-left:20px}
+      #m09-dom .m09-pg li.aksiya{color:#DB2777;font-weight:700}
+      #m09-dom .m09-pg .hl{outline:3px solid #F59E0B;outline-offset:2px;border-radius:4px}
+      #m09-dom .m09-tree{background:#0B1020;color:#CBD5E1;border-radius:12px;padding:10px 12px;font:13px/1.6 var(--f-mono);min-height:220px;overflow:auto}
+      #m09-dom .m09-tree .n{cursor:pointer;border-radius:5px;padding:0 4px}
+      #m09-dom .m09-tree .n:hover,#m09-dom .m09-tree .n.sel{background:rgba(245,158,11,.25)}
+      #m09-dom .m09-tree .tg{color:#F472B6}#m09-dom .m09-tree .at{color:#93C5FD}#m09-dom .m09-tree .tx{color:#86EFAC}
+      #m09-dom .m09-ops{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+      #m09-dom .m09-cmd{font:13px var(--f-mono);background:#0B1020;color:#FDE68A;padding:8px 12px;border-radius:10px;min-height:20px;white-space:pre-wrap}
+      #m09-dom .m09-new{animation:m09nw 1s}
+      @keyframes m09nw{from{background:#BBF7D0}to{background:transparent}}
+    </style>
+    <h4 style="margin-top:0">🔎 DOM inspektori</h4>
+    <div class="m09-ops">
+      <button class="btn sm" type="button" data-op="add">➕ li qo‘shish</button>
+      <button class="btn sm" type="button" data-op="del">🗑 oxirgi li ni o‘chirish</button>
+      <button class="btn sm" type="button" data-op="txt">✏️ h1 matni</button>
+      <button class="btn sm" type="button" data-op="cls">🏷 1-li ga «aksiya» klassi</button>
+      <button class="btn sm" type="button" data-op="sty">🎨 h1 rangi</button>
+      <button class="btn sm" type="button" data-op="rst">↺ Boshiga</button>
+    </div>
+    <div class="m09-cmd">// Tugmani bosing — bajarilgan JS shu yerda chiqadi</div>
+    <div class="m09-g" style="margin-top:10px">
+      <div class="m09-br"><div class="m09-bar"><i></i><i></i><i></i><span>dokon.uz</span></div><div class="m09-pg"></div></div>
+      <div class="m09-tree"></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m09-dom'); if(!w) return;
+    var pg=w.querySelector('.m09-pg'), tr=w.querySelector('.m09-tree'), cmd=w.querySelector('.m09-cmd');
+    var BOSH='<h1>Do‘kon</h1><ul id="royxat"><li>Non</li><li>Sut</li></ul>';
+    var yangi=['Olma','Choy','Asal','Guruch','Qatiq'], k=0, ranglar=['#2563EB','#DB2777','#059669','#D97706'], r=0;
+    function esc(s){ return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
+    var map=[];
+    function chiz(el,d){
+      var pad=new Array(d+1).join('  '), h='';
+      el.childNodes.forEach(function(c){
+        if(c.nodeType===1){
+          var at=''; if(c.id) at+=' <span class="at">id="'+c.id+'"</span>'; if(c.className&&typeof c.className==='string'){ var cn=c.className.replace(/\b(hl|m09-new)\b/g,'').trim(); if(cn) at+=' <span class="at">class="'+cn+'"</span>'; }
+          if(c.getAttribute('style')) at+=' <span class="at">style="…"</span>';
+          map.push(c); h+=pad+'<span class="n" data-k="'+(map.length-1)+'"><span class="tg">&lt;'+c.tagName.toLowerCase()+'&gt;</span>'+at+'</span>\n'+chiz(c,d+1);
+        } else if(c.nodeType===3 && c.textContent.trim()){ h+=pad+'<span class="tx">"'+esc(c.textContent.trim())+'"</span>\n'; }
+      });
+      return h;
+    }
+    function yangila(){ map=[]; tr.innerHTML='<span class="tg">&lt;body&gt;</span>\n'+chiz(pg,1); }
+    tr.addEventListener('click',function(e){ var n=e.target.closest('.n'); if(!n) return;
+      pg.querySelectorAll('.hl').forEach(function(x){x.classList.remove('hl');}); tr.querySelectorAll('.sel').forEach(function(x){x.classList.remove('sel');});
+      var el=map[+n.dataset.k]; if(el){ el.classList.add('hl'); n.classList.add('sel'); cmd.textContent='// Tanlandi: document.querySelector("'+el.tagName.toLowerCase()+(el.id?'#'+el.id:'')+'")'; setTimeout(function(){ el.classList.remove('hl'); n.classList.remove('sel'); yangila(); },1600); } });
+    w.querySelector('.m09-ops').addEventListener('click',function(e){
+      var b=e.target.closest('button'); if(!b) return; var ul=pg.querySelector('#royxat'), h1=pg.querySelector('h1');
+      switch(b.dataset.op){
+        case 'add': var nm=yangi[k++%yangi.length], li=document.createElement('li'); li.textContent=nm; li.className='m09-new'; ul.append(li); setTimeout(function(){ li.classList.remove('m09-new'); if(!li.className) li.removeAttribute('class'); yangila(); },1000);
+          cmd.textContent='const li = document.createElement("li");\nli.textContent = "'+nm+'";\ndocument.querySelector("#royxat").append(li);'; break;
+        case 'del': var l=ul.lastElementChild; if(l){ l.remove(); cmd.textContent='document.querySelector("#royxat").lastElementChild.remove();'; } else cmd.textContent='// Ro‘yxat bo‘sh — lastElementChild = null, null.remove() → TypeError!'; break;
+        case 'txt': h1.textContent=h1.textContent==='Do‘kon'?'Mahalla do‘koni 🛒':'Do‘kon'; cmd.textContent='document.querySelector("h1").textContent = "'+h1.textContent+'";'; break;
+        case 'cls': var f=ul.firstElementChild; if(f){ f.classList.toggle('aksiya'); if(!f.className) f.removeAttribute('class'); cmd.textContent='document.querySelector("#royxat li").classList.toggle("aksiya");'; } break;
+        case 'sty': r=(r+1)%ranglar.length; h1.style.color=ranglar[r]; cmd.textContent='document.querySelector("h1").style.color = "'+ranglar[r]+'";'; break;
+        case 'rst': pg.innerHTML=BOSH; k=0; cmd.textContent='// Sahifa boshlang‘ich holatga qaytdi'; break;
+      }
+      yangila();
+    });
+    pg.innerHTML=BOSH; yangila();
+  })();
+  </script>
+
+  <p>Endi o‘zingiz: kichik «Vazifalar ro‘yxati» (to-do). Bu yerda barcha DOM amallari bor: topish, yaratish, qo‘shish, klass almashtirish, o‘chirish va delegatsiya.</p>
+  <div class="w-web" data-title="To-do: createElement, append, remove" data-height="300">
+  <script type="text/plain" class="html">
+<h3>📝 Bugungi vazifalar</h3>
+<form id="f"><input id="matn" placeholder="Yangi vazifa…"> <button>Qo‘shish</button></form>
+<ul id="royxat">
+  <li><span>Laboratoriya hisobotini yozish</span> <button class="ochir">✕</button></li>
+</ul>
+<p id="soni"></p>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+ul{padding:0;list-style:none}
+li{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;margin:5px 0;border-radius:8px;background:#F1F5F9;cursor:pointer}
+li.bajarildi span{text-decoration:line-through;color:#94A3B8}
+.ochir{border:0;background:#FEE2E2;color:#DC2626;border-radius:6px;cursor:pointer}
+  </script>
+  <script type="text/plain" class="js">
+const royxat = document.getElementById("royxat");
+const matn = document.getElementById("matn");
+
+function sana() {
+  document.getElementById("soni").textContent = `Jami: ${royxat.children.length} ta`;
+}
+
+document.getElementById("f").addEventListener("submit", e => {
+  e.preventDefault();
+  if (matn.value.trim() === "") return;
+  const li = document.createElement("li");
+  li.innerHTML = '<span></span> <button class="ochir">✕</button>';
+  li.querySelector("span").textContent = matn.value;   // matn — xavfsiz usulda
+  royxat.append(li);
+  matn.value = "";
+  sana();
+});
+
+// Delegatsiya: bitta tinglovchi barcha li uchun
+royxat.addEventListener("click", e => {
+  if (e.target.matches(".ochir")) {
+    e.target.closest("li").remove();
+  } else if (e.target.closest("li")) {
+    e.target.closest("li").classList.toggle("bajarildi");
+  }
+  sana();
+});
+sana();
+  </script></div>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: tun rejimi tugmasi</h3>
+    <p><code>#rejim</code> tugmasi bosilganda <code>body</code> elementiga <code>tun</code> klassi qo‘shilsin, yana bosilganda olib tashlansin (<code>classList.toggle</code>). Tugma matni ham o‘zgarsin: tun rejimida — <code>☀️ Kunduzgi</code>, aks holda — <code>🌙 Tungi</code>. <span class="xp">+30 XP</span></p>
+    <div class="w-web" data-title="Tun rejimi (classList.toggle)" data-height="150">
+    <script type="text/plain" class="html">
+<button id="rejim">🌙 Tungi</button>
+<p>Instagram, Telegram va YouTube’dagi kabi tun rejimi.</p>
+    </script>
+    <script type="text/plain" class="css">
+body{font-family:system-ui;transition:background .3s,color .3s}
+body.tun{background:#0F172A;color:#E2E8F0}
+button{padding:8px 14px;border-radius:999px;border:1px solid #94A3B8;cursor:pointer}
+    </script>
+    <script type="text/plain" class="js">
+const btn = document.getElementById("rejim");
+// tinglovchini shu yerga yozing
+
+    </script>
+    <script type="application/json" class="talablar">[
+      {"js":"var b=document.getElementById('rejim'); document.body.classList.remove('tun'); b.click(); return document.body.classList.contains('tun')","nom":"1-bosish: body ga «tun» klassi qo‘shiladi"},
+      {"js":"var b=document.getElementById('rejim'); return b.textContent.trim()==='☀️ Kunduzgi'","nom":"tun rejimida tugma matni «☀️ Kunduzgi»"},
+      {"js":"var b=document.getElementById('rejim'); document.body.classList.remove('tun'); b.click(); var on=document.body.classList.contains('tun'); b.click(); return on && !document.body.classList.contains('tun') && b.textContent.trim()==='🌙 Tungi'","nom":"2-bosish: klass olinadi, matn «🌙 Tungi»"}
+    ]</script>
+    <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+const btn = document.getElementById("rejim");
+btn.addEventListener("click", () => {
+  document.body.classList.toggle("tun");
+  btn.textContent = document.body.classList.contains("tun") ? "☀️ Kunduzgi" : "🌙 Tungi";
+});
+-->
+<button id="rejim">🌙 Tungi</button>
+<p>Instagram, Telegram va YouTube’dagi kabi tun rejimi.</p>
+    </script></div>
+  </div>
+
+  <div class="w-match" data-title="Vazifa va DOM metodi"><script type="application/json">
+  [["Yangi element yaratish","<code>document.createElement(\"li\")</code>"],["Elementni ota oxiriga qo‘shish","<code>ul.append(li)</code>"],["CSS selektor bo‘yicha barcha elementlar","<code>document.querySelectorAll(\".karta\")</code>"],["Klassni qo‘shish/olib tashlash","<code>el.classList.toggle(\"faol\")</code>"],["Elementni sahifadan olib tashlash","<code>el.remove()</code>"],["Eng yaqin ota li ni topish","<code>el.closest(\"li\")</code>"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Promise, Fetch, AJAX" data-sub="9.3-mavzu">
+  <h2>Promises, Fetch va AJAX</h2>
+  <p class="lead-p">Oshxonada buyurtma berdingiz: ofitsiant «tayyor bo‘lganda olib kelaman» deydi va boshqa stollarga xizmat qilishda davom etadi. U oshpaz ovqatni pishirishini <b>kutib turmaydi</b>. JavaScript ham tarmoq so‘rovlarini xuddi shunday — <b>asinxron</b> bajaradi: so‘rov yuboriladi, javob kelguncha sahifa ishlashda davom etadi.</p>
+
+  <h3>Sinxron va asinxron kod</h3>
+  <pre class="code"><span class="code-cap">qaysi tartibda chiqadi?</span><span class="tb">console</span>.log(<span class="ts">"1. Buyurtma berildi"</span>);
+setTimeout(() =&gt; <span class="tb">console</span>.log(<span class="ts">"3. Osh tayyor!"</span>), <span class="tn">2000</span>);   <span class="tc">// 2 soniyadan keyin</span>
+<span class="tb">console</span>.log(<span class="ts">"2. Ofitsiant boshqa stolga ketdi"</span>);
+<span class="tc">// Natija: 1 → 2 → (2 soniya) → 3</span></pre>
+  <p>Asinxron natijani qayta ishlashning eski usuli — <b>callback</b>: «tayyor bo‘lganda shu funksiyani chaqir». Ketma-ket bir nechta so‘rov kerak bo‘lsa, callback’lar bir-birining ichiga kirib ketadi va «callback do‘zaxi» (callback hell) paydo bo‘ladi. Buni hal qilish uchun ES6 da <b>Promise</b> qo‘shildi.</p>
+
+  <h3>Promise: kelajak natijasining «chek»i</h3>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Promise</strong> — asinxron amalning kelajakdagi natijasini ifodalovchi obyekt. U uchta holatdan birida bo‘ladi: <b>pending</b> (kutilmoqda), <b>fulfilled</b> (muvaffaqiyatli bajarildi, qiymat bor), <b>rejected</b> (xato bilan rad etildi). Holat bir marta o‘zgaradi va qaytmaydi.</p></div>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">then / catch zanjiri</h4><pre class="code">fetch(<span class="ts">"/api/kurs"</span>)
+  .then(res =&gt; res.json())
+  .then(data =&gt; korsat(data))
+  .catch(err =&gt; xato(err))
+  .finally(() =&gt; yuklashTugadi());</pre></div>
+    <div class="card"><h4 style="margin-top:0">async / await (ES2017)</h4><pre class="code"><span class="tk">async function</span> yukla() {
+  <span class="tk">try</span> {
+    <span class="tk">const</span> res = <span class="tk">await</span> fetch(<span class="ts">"/api/kurs"</span>);
+    <span class="tk">const</span> data = <span class="tk">await</span> res.json();
+    korsat(data);
+  } <span class="tk">catch</span> (err) { xato(err); }
+}</pre></div>
+  </div>
+  <p><code>await</code> Promise hal bo‘lguncha <b>faqat shu funksiyani</b> «pauza» qiladi — sahifaning qolgan qismi ishlayveradi. Bu yozuv sinxron kodga o‘xshaydi, shuning uchun o‘qish oson. O‘zingiz Promise yaratish ham mumkin:</p>
+  <pre class="code"><span class="code-cap">o‘z Promise’ingiz</span><span class="tk">const</span> osh = <span class="tk">new</span> Promise((resolve, reject) =&gt; {
+  setTimeout(() =&gt; {
+    <span class="tk">const</span> guruchBor = <span class="tk">true</span>;
+    guruchBor ? resolve(<span class="ts">"🍛 Osh tayyor"</span>) : reject(<span class="tk">new</span> Error(<span class="ts">"Guruch tugagan"</span>));
+  }, <span class="tn">1500</span>);
+});
+osh.then(x =&gt; <span class="tb">console</span>.log(x)).catch(e =&gt; <span class="tb">console</span>.log(e.message));</pre>
+
+  <h3>Studiya: so‘rovlar vaqt chizig‘i</h3>
+  <p>Sahifa uchta API’dan ma’lumot olishi kerak. Ularni <b>ketma-ket</b> (<code>await</code> birin-ketin) yoki <b>parallel</b> (<code>Promise.all</code>) yuborib ko‘ring va umumiy vaqtni solishtiring. «Xato» belgisini qo‘ysangiz, o‘sha so‘rov rad etiladi — <code>catch</code> qanday ishlashini ko‘rasiz.</p>
+  <div class="card" id="m09-vaqt">
+    <style>
+      #m09-vaqt .m09-r{display:grid;grid-template-columns:150px 1fr 110px;gap:8px;align-items:center;margin:7px 0;font-size:.9rem}
+      @media (max-width:600px){#m09-vaqt .m09-r{grid-template-columns:110px 1fr 80px}}
+      #m09-vaqt .m09-tr{position:relative;height:26px;border-radius:8px;background:var(--surface-2);overflow:hidden}
+      #m09-vaqt .m09-b{position:absolute;top:0;bottom:0;left:0;width:0;border-radius:8px;background:#FBBF24;transition:none}
+      #m09-vaqt .m09-b.ok{background:#34D399}#m09-vaqt .m09-b.no{background:#FB7185}
+      #m09-vaqt .m09-s{font:600 .8rem var(--f-mono)}
+      #m09-vaqt .m09-s.pending{color:var(--warn)}#m09-vaqt .m09-s.ok{color:var(--ok)}#m09-vaqt .m09-s.no{color:var(--bad)}
+      #m09-vaqt .m09-res{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font:14px/1.6 var(--f-mono);white-space:pre-wrap}
+      #m09-vaqt label{font-size:.85rem}
+    </style>
+    <h4 style="margin-top:0">⏱ Asinxron so‘rovlar vaqt chizig‘i</h4>
+    <div class="m09-rows"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      <button class="btn sm primary m09-seq" type="button">▶ Ketma-ket (await)</button>
+      <button class="btn sm primary m09-par" type="button">⚡ Parallel (Promise.all)</button>
+    </div>
+    <div class="m09-res">Tugmani bosing…</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m09-vaqt'); if(!w) return;
+    var A=[{n:'🌤 /api/obhavo',t:1200},{n:'💱 /api/kurslar',t:800},{n:'📰 /api/yangiliklar',t:1500}], MAX=3600, busy=false;
+    var rows=w.querySelector('.m09-rows');
+    A.forEach(function(a,i){ var r=document.createElement('div'); r.className='m09-r';
+      r.innerHTML='<span>'+a.n+' <label><input type="checkbox" data-i="'+i+'"> xato</label></span><div class="m09-tr"><div class="m09-b"></div></div><span class="m09-s">—</span>'; rows.appendChild(r); a.el=r; });
+    function sorov(i,t0){ var a=A[i], bar=a.el.querySelector('.m09-b'), s=a.el.querySelector('.m09-s'), fail=a.el.querySelector('input').checked;
+      var start=performance.now()-t0; bar.className='m09-b'; bar.style.left=(start/MAX*100)+'%'; bar.style.width='0'; s.className='m09-s pending'; s.textContent='pending';
+      return new Promise(function(res,rej){ var st=performance.now(), done=false;
+        (function anim(){ if(done) return; var el=performance.now()-st; bar.style.width=(Math.min(el,a.t)/MAX*100)+'%'; requestAnimationFrame(anim); })();
+        setTimeout(function(){ done=true; bar.style.width=(a.t/MAX*100)+'%';
+          if(fail){ bar.className='m09-b no'; s.className='m09-s no'; s.textContent='rejected'; rej(new Error(a.n+' — 500 Server xatosi')); } else { bar.className='m09-b ok'; s.className='m09-s ok'; s.textContent='fulfilled'; res(a.n); } },a.t); }); }
+    function fin(t0,txt){ w.querySelector('.m09-res').textContent=txt+'\nUmumiy vaqt: '+((performance.now()-t0)/1000).toFixed(1)+' s'; busy=false; }
+    w.querySelector('.m09-seq').onclick=async function(){ if(busy) return; busy=true; var t0=performance.now(); w.querySelector('.m09-res').textContent='await sorov(1); await sorov(2); await sorov(3); …';
+      try{ for(var i=0;i<A.length;i++){ await sorov(i,t0); } fin(t0,'✓ Hammasi keldi — lekin har biri oldingisini kutdi.'); }
+      catch(e){ fin(t0,'✕ catch: '+e.message+'\nKeyingi so‘rovlar umuman yuborilmadi!'); } };
+    w.querySelector('.m09-par').onclick=async function(){ if(busy) return; busy=true; var t0=performance.now(); w.querySelector('.m09-res').textContent='await Promise.all([sorov(1), sorov(2), sorov(3)]) …';
+      try{ await Promise.all(A.map(function(a,i){ return sorov(i,t0); })); fin(t0,'✓ Hammasi parallel ketdi: umumiy vaqt ≈ eng sekin so‘rov vaqti.'); }
+      catch(e){ fin(t0,'✕ catch: '+e.message+'\nPromise.all birinchi xatodayoq rad etiladi (boshqalari baribir ishlayveradi).'); } };
+  })();
+  </script>
+
+  <h3>Fetch API</h3>
+  <p><code>fetch(url, sozlamalar)</code> — serverga HTTP so‘rov yuboruvchi zamonaviy funksiya. U Promise qaytaradi; javob (<code>Response</code>) kelgach, tanasini <code>res.json()</code> yoki <code>res.text()</code> bilan o‘qiysiz (bu ham Promise). Muhim nozik joy: fetch faqat <b>tarmoq uzilganda</b> rad etiladi; server 404 yoki 500 qaytarsa ham Promise <b>bajarilgan</b> hisoblanadi — <code>res.ok</code> ni o‘zingiz tekshirasiz.</p>
+  <pre class="code"><span class="code-cap">GET va POST so‘rovlar</span><span class="tc">// GET — ma’lumot olish</span>
+<span class="tk">const</span> res = <span class="tk">await</span> fetch(<span class="ts">"https://api.misol.uz/talabalar?guruh=KI-21"</span>);
+<span class="tk">if</span> (!res.ok) <span class="tk">throw new</span> Error(<span class="ts">"HTTP "</span> + res.status);
+<span class="tk">const</span> talabalar = <span class="tk">await</span> res.json();
+
+<span class="tc">// POST — ma’lumot yuborish (JSON)</span>
+<span class="tk">await</span> fetch(<span class="ts">"https://api.misol.uz/arizalar"</span>, {
+  method: <span class="ts">"POST"</span>,
+  headers: { <span class="ts">"Content-Type"</span>: <span class="ts">"application/json"</span> },
+  body: JSON.stringify({ ism: <span class="ts">"Aziza"</span>, guruh: <span class="ts">"KI-21"</span> })
+});</pre>
+  <p>Jonli muharrirda real internet manziliga murojaat har doim ham ishlamasligi mumkin (tarmoq, CORS cheklovlari). Shuning uchun quyida <b>data: URL</b> ishlatamiz — u ham haqiqiy <code>fetch</code>, faqat «server» javobi manzilning o‘zida yozilgan. Kodning qolgan qismi real API bilan aynan bir xil.</p>
+  <div class="w-web" data-title="fetch + async/await: kurslar jadvali" data-height="260">
+  <script type="text/plain" class="html">
+<h3>💱 Valyuta kurslari (namuna ma’lumot)</h3>
+<button id="yukla">Yuklash</button> <span id="holat"></span>
+<table id="jadval"></table>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+button{padding:7px 14px;border:0;border-radius:8px;background:#059669;color:#fff;cursor:pointer}
+table{margin-top:10px;border-collapse:collapse}
+td{border-bottom:1px solid #E2E8F0;padding:6px 14px}
+  </script>
+  <script type="text/plain" class="js">
+// «Server» javobi — namuna raqamlar, real kurs emas!
+const javob = [
+  { kod: "USD", nomi: "AQSh dollari", kurs: 12850 },
+  { kod: "EUR", nomi: "Yevro",        kurs: 13900 },
+  { kod: "RUB", nomi: "Rossiya rubli", kurs: 158 }
+];
+const URL = "data:application/json," + encodeURIComponent(JSON.stringify(javob));
+
+async function yukla() {
+  const holat = document.getElementById("holat");
+  holat.textContent = "⏳ yuklanmoqda…";
+  try {
+    const res = await fetch(URL);          // 1) so‘rov
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();         // 2) JSON → massiv
+    document.getElementById("jadval").innerHTML = data
+      .map(v => `<tr><td><b>${v.kod}</b></td><td>${v.nomi}</td><td>${v.kurs} so‘m</td></tr>`)
+      .join("");
+    holat.textContent = "✅ yangilandi";
+  } catch (e) {
+    holat.textContent = "❌ xato: " + e.message;
+  }
+}
+document.getElementById("yukla").addEventListener("click", yukla);
+  </script></div>
+
+  <h3>AJAX: g‘oya va tarix</h3>
+  <p><b>AJAX</b> atamasi 2005-yilda Jesse James Garrett maqolasi bilan ommalashgan: sahifani qayta yuklamasdan, fonda server bilan ma’lumot almashish. O‘sha davrda bu ish <code>XMLHttpRequest</code> (XHR) obyekti bilan, ma’lumot esa ko‘pincha XML formatida bajarilardi — nomdagi «X» shundan. Gmail va Google Maps bu yondashuvning mashhur ilk namunalari bo‘lgan. Bugun «AJAX» deganda usulning o‘zi tushuniladi: vosita — <code>fetch</code>, format — asosan <b>JSON</b>.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">Eski: XMLHttpRequest</h4><pre class="code"><span class="tk">const</span> xhr = <span class="tk">new</span> XMLHttpRequest();
+xhr.open(<span class="ts">"GET"</span>, <span class="ts">"/api/kurs"</span>);
+xhr.onload = () =&gt; {
+  <span class="tk">if</span> (xhr.status === <span class="tn">200</span>)
+    korsat(JSON.parse(xhr.responseText));
+};
+xhr.send();</pre></div>
+    <div class="card"><h4 style="margin-top:0">Zamonaviy: fetch</h4><pre class="code"><span class="tk">const</span> res = <span class="tk">await</span> fetch(<span class="ts">"/api/kurs"</span>);
+<span class="tk">if</span> (res.ok)
+  korsat(<span class="tk">await</span> res.json());</pre><p style="margin:0">Promise’ga asoslangan, qisqa, o‘qilishi oson.</p></div>
+  </div>
+  <div class="callout info"><span class="ct">Keyingi qadamlar</span><p>Serverning o‘zini (PHP, MySQL) 10–13-ma’ruzalarda yozasiz; 20-laboratoriyada esa shu darsdagi fetch bilan o‘z PHP serveringizdan ma’lumot olib, sahifani yangilaysiz. Brauzer boshqa domendagi API’ga so‘rov yuborganda <b>CORS</b> qoidalari amal qiladi — server ruxsat bermasa, javobni JS o‘qiy olmaydi.</p></div>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: guruh ro‘yxatini yuklash</h3>
+    <p>JS’dagi <code>URL</code> manzilidan <code>fetch</code> bilan talabalar massivini oling va har bir talabani <code>#royxat</code> ichiga <code>&lt;li&gt;Ism (ball)&lt;/li&gt;</code> ko‘rinishida chiqaring, masalan <code>Aziza (87)</code>. <code>#holat</code> ga <code>Yuklandi: 3 ta</code> deb yozing. Tugma kerak emas — sahifa ochilishi bilan yuklansin. <span class="xp">+40 XP</span></p>
+    <div class="w-web" data-title="fetch: talabalar ro‘yxati" data-height="160">
+    <script type="text/plain" class="html">
+<ul id="royxat"></ul>
+<p id="holat">⏳</p>
+    </script>
+    <script type="text/plain" class="js">
+const URL = "data:application/json," + encodeURIComponent(JSON.stringify([
+  { ism: "Aziza", ball: 87 }, { ism: "Bekzod", ball: 92 }, { ism: "Sardor", ball: 75 }
+]));
+// async funksiya yozing va uni chaqiring
+
+    </script>
+    <script type="application/json" class="talablar">[
+      {"sel":"#royxat li","min":3,"nom":"#royxat ichida 3 ta li"},
+      {"js":"var l=document.querySelectorAll('#royxat li'); return l.length===3 && l[0].textContent.trim()==='Aziza (87)' && l[2].textContent.trim()==='Sardor (75)'","nom":"Format: «Aziza (87)» … «Sardor (75)»"},
+      {"js":"return document.getElementById('holat').textContent.trim()==='Yuklandi: 3 ta'","nom":"#holat: «Yuklandi: 3 ta»"}
+    ]</script>
+    <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+const URL = "data:application/json," + encodeURIComponent(JSON.stringify([
+  { ism: "Aziza", ball: 87 }, { ism: "Bekzod", ball: 92 }, { ism: "Sardor", ball: 75 }
+]));
+async function yukla() {
+  const res = await fetch(URL);
+  const data = await res.json();
+  document.getElementById("royxat").innerHTML =
+    data.map(t => `<li>${t.ism} (${t.ball})</li>`).join("");
+  document.getElementById("holat").textContent = `Yuklandi: ${data.length} ta`;
+}
+yukla();
+-->
+<ul id="royxat"></ul>
+<p id="holat">⏳</p>
+    </script></div>
+  </div>
+
+  <div class="w-trials" data-title="Bashorat qiling: asinxron tartib"><script type="application/json">
+  [{"t":"setTimeout 0","task":"<pre class=\"code\">console.log(\"A\");\nsetTimeout(() =&gt; console.log(\"B\"), 0);\nconsole.log(\"C\");</pre>","predict":{"q":"Chiqish tartibi?","o":["A B C","A C B","B A C","C A B"],"a":1},"result":"<code>A C B</code>","why":"0 ms taymer ham asinxron: uning callback’i joriy kod tugagandan keyin, navbat (event loop) orqali bajariladi.","more":"Bu — «hodisalar sikli» (event loop) ishining eng qisqa namoyishi."},
+   {"t":"Promise va sinxron kod","task":"<pre class=\"code\">console.log(1);\nPromise.resolve().then(() =&gt; console.log(2));\nconsole.log(3);</pre>","predict":{"q":"Tartib?","o":["1 2 3","1 3 2","2 1 3","3 2 1"],"a":1},"result":"<code>1 3 2</code>","why":"then callback’i darhol emas, joriy sinxron kod tugagach bajariladi (mikrovazifa navbati).","more":"Promise callback’lari setTimeout callback’laridan oldin bajariladi."},
+   {"t":"fetch va 404","task":"<pre class=\"code\">fetch(\"/yoq-sahifa\")\n  .then(r =&gt; console.log(\"then\", r.status))\n  .catch(() =&gt; console.log(\"catch\"));</pre>","predict":{"q":"Server 404 qaytarsa, nima chiqadi?","o":["catch","then 404","Hech narsa","then 200"],"a":1},"result":"<code>then 404</code>","why":"fetch faqat tarmoq xatosida rad etiladi. HTTP xato kodlari — muvaffaqiyatli kelgan javob.","more":"Shuning uchun doim <code>if (!res.ok) throw …</code> yozing."},
+   {"t":"await’siz async","task":"<pre class=\"code\">async function f() { return 5; }\nconsole.log(f());</pre>","predict":{"q":"Nima chiqadi?","o":["5","Promise {&lt;fulfilled&gt;: 5}","undefined","Xato"],"a":1},"result":"<code>Promise {&lt;fulfilled&gt;: 5}</code>","why":"async funksiya har doim Promise qaytaradi. Qiymatni olish uchun <code>await f()</code> yoki <code>f().then(…)</code>.","more":"await faqat async funksiya ichida (yoki modul darajasida) ishlatiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Skript <code>&lt;head&gt;</code> da, element hali yo‘q</td><td><code>getElementById</code> → null; TypeError: Cannot read properties of null</td><td>Skriptni <code>&lt;/body&gt;</code> oldiga qo‘ying yoki <code>defer</code> (9-lab)</td></tr>
+    <tr><td><code>addEventListener("click", f())</code></td><td>f darhol chaqiriladi, bosishda hech narsa bo‘lmaydi</td><td><code>addEventListener("click", f)</code></td></tr>
+    <tr><td><code>"onclick"</code> yoki <code>"Click"</code> hodisa nomi</td><td>tinglovchi hech qachon ishlamaydi</td><td>prefikssiz, kichik harf: <code>"click"</code></td></tr>
+    <tr><td><code>querySelectorAll(…).classList.add</code></td><td>TypeError — NodeList’da classList yo‘q</td><td><code>.forEach(el =&gt; el.classList.add(…))</code></td></tr>
+    <tr><td>Foydalanuvchi matni <code>innerHTML</code> ga</td><td>XSS — begona skript ishga tushishi mumkin</td><td><code>textContent</code></td></tr>
+    <tr><td>Forma <code>submit</code> da <code>preventDefault</code> yo‘q</td><td>sahifa qayta yuklanib, natija yo‘qoladi</td><td><code>e.preventDefault()</code></td></tr>
+    <tr><td><code>const data = fetch(url).json()</code></td><td>TypeError — fetch Promise qaytaradi</td><td><code>const res = await fetch(url); const data = await res.json();</code></td></tr>
+    <tr><td><code>await</code> oddiy funksiya ichida</td><td>SyntaxError</td><td>funksiyani <code>async</code> qiling</td></tr>
+  </tbody></table></div>
+  <div class="w-web" data-title="Bug hunt 🐞: layk tugmasi" data-height="150" data-desc="Har bosishda #son 1 ga oshishi va tugmaga «bosildi» klassi qo‘shilishi kerak. Kodda 3 ta xato bor.">
+  <script type="text/plain" class="html">
+<button id="layk">❤️ <span id="son">0</span></button>
+  </script>
+  <script type="text/plain" class="css">
+button{font-size:1.2rem;padding:8px 16px;border-radius:999px;border:1px solid #F9A8D4;background:#fff;cursor:pointer}
+button.bosildi{background:#FCE7F3}
+  </script>
+  <script type="text/plain" class="js">
+let son = 0;
+const btn = document.getElementById("layk");
+function bos() {
+  son++;
+  document.getElementById("son").textContent = son;
+  btn.classList.add = "bosildi";
+}
+btn.addEventListener("onclick", bos());
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var b=document.getElementById('layk'); b.click(); b.click(); return document.getElementById('son').textContent==='2'","nom":"Ikki bosishdan keyin #son = 2"},
+    {"js":"return document.getElementById('layk').classList.contains('bosildi')","nom":"Tugmada «bosildi» klassi bor"},
+    {"js":"return ![].some.call(document.querySelectorAll('pre'),function(p){return p.textContent.indexOf('JS xato')===0;})","nom":"JS xatosi yo‘q"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- To‘g‘ri JS:
+let son = 0;
+const btn = document.getElementById("layk");
+function bos() {
+  son++;
+  document.getElementById("son").textContent = son;
+  btn.classList.add("bosildi");
+}
+btn.addEventListener("click", bos);
+// Xatolar: 1) classList.add — metod, chaqiriladi; 2) hodisa nomi "click"; 3) bos — qavssiz.
+-->
+<button id="layk">❤️ <span id="son">0</span></button>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Hodisa → tinglovchi → DOM o‘zgarishi: <code>el.addEventListener("click", fn)</code> (fn — qavssiz!).</li>
+    <li><code>e.target</code>, <code>e.key</code>, <code>e.preventDefault()</code>; bubbling → delegatsiya (bitta tinglovchi otaga).</li>
+    <li>DOM: querySelector(All), textContent, classList, style, createElement, append, remove.</li>
+    <li>Asinxron: setTimeout, Promise (pending → fulfilled/rejected), then/catch/finally.</li>
+    <li>async/await + try/catch; Promise.all — parallel so‘rovlar.</li>
+    <li>fetch → <code>res.ok</code> tekshiruvi → <code>await res.json()</code>; AJAX — sahifani yangilamasdan server bilan almashuv.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">💬</span><b>Telegram Web</b>Enter (keydown) → yangi xabar li (createElement) → serverga fetch POST → javob kelganda ✓✓.</div>
+    <div><span class="e">🛒</span><b>Uzum</b>«Savatga» (click, delegatsiya) → sanoq (textContent) → savat API’ga so‘rov.</div>
+    <div><span class="e">🌤</span><b>Ob-havo vidjeti</b>Sahifa ochilganda (DOMContentLoaded) fetch → JSON → DOM’ga chizish.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"DOM o‘zgartirilganda serverdagi HTML fayl ham o‘zgaradi.","a":false,"e":"DOM — brauzer xotirasidagi model. Sahifa yangilansa, hammasi asl holiga qaytadi."},
+   {"s":"<code>querySelector</code> mos keluvchi birinchi elementni qaytaradi.","a":true,"e":"Hammasini olish uchun — querySelectorAll."},
+   {"s":"Promise rejected holatidan keyin yana fulfilled bo‘lishi mumkin.","a":false,"e":"Promise holati bir marta o‘zgaradi va qat’iy qoladi."},
+   {"s":"<code>await</code> butun brauzer sahifasini qotirib qo‘yadi.","a":false,"e":"Faqat shu async funksiya bajarilishi to‘xtaydi; hodisalar va boshqa kod ishlashda davom etadi."},
+   {"s":"fetch server 500 xatosini qaytarganda <code>catch</code> blokiga tushadi.","a":false,"e":"Yo‘q — fetch faqat tarmoq xatosida rad etiladi; res.ok ni tekshirish kerak."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="9-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Tugmaga click tinglovchisini ulashning to‘g‘ri yozuvi?","o":["<code>btn.addEventListener(\"click\", salom)</code>","<code>btn.addEventListener(\"onclick\", salom)</code>","<code>btn.addEventListener(\"click\", salom())</code>","<code>btn.click = salom</code>"],"a":0,"e":"Hodisa nomi «on»siz, funksiya — qavssiz."},
+   {"q":"Har bir belgi yozilganda sodir bo‘ladigan hodisa?","o":["input","change","submit","load"],"a":0,"e":"change — faqat maydondan chiqqanda."},
+   {"q":"Forma yuborilganda sahifa qayta yuklanmasligi uchun nima chaqiriladi?","o":["e.preventDefault()","e.stopPropagation()","e.target.reset()","return true"],"a":0,"e":"preventDefault brauzerning standart amalini bekor qiladi."},
+   {"q":"Hodisa delegatsiyasi nimaga asoslangan?","o":["Hodisaning ota elementlarga ko‘tarilishiga (bubbling)","CSS selektorlariga","Promise’larga","setTimeout’ga"],"a":0,"e":"Ota elementdagi bitta tinglovchi bolalarning hodisalarini ushlaydi."},
+   {"q":"Foydalanuvchi kiritgan matnni sahifaga xavfsiz chiqarish uchun qaysi xossa?","o":["textContent","innerHTML","outerHTML","insertAdjacentHTML"],"a":0,"e":"textContent matnni HTML sifatida talqin qilmaydi."},
+   {"q":"Yangi &lt;li&gt; elementini yaratuvchi metod?","o":["document.createElement(\"li\")","document.newElement(\"li\")","new Element(\"li\")","document.append(\"li\")"],"a":0,"e":"createElement yaratadi, append qo‘shadi."},
+   {"q":"Promise qaysi holatda boshlanadi?","o":["pending","fulfilled","rejected","resolved"],"a":0,"e":"Natija kelguncha — pending."},
+   {"q":"<code>async</code> funksiya har doim nimani qaytaradi?","o":["Promise","undefined","return qiymatini to‘g‘ridan-to‘g‘ri","JSON"],"a":0,"e":"Qaytarilgan qiymat Promise’ga o‘raladi."},
+   {"q":"fetch javobidan JSON ma’lumotni olish?","o":["<code>await res.json()</code>","<code>res.body.json</code>","<code>JSON(res)</code>","<code>res.data</code>"],"a":0,"e":"res.json() ham Promise qaytaradi, shuning uchun await."},
+   {"q":"AJAX nimani anglatadi?","o":["Sahifani qayta yuklamasdan server bilan asinxron ma’lumot almashish","Yangi dasturlash tili","CSS freymvorki","Server operatsion tizimi"],"a":0,"e":"Asynchronous JavaScript and XML — usul nomi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Hodisalarga asoslangan dasturlash nima? Oddiy ketma-ket dasturdan farqi nimada?</summary><p>Kod tinglovchilarni ro‘yxatdan o‘tkazadi va hodisalarni kutadi; funksiyalar hodisa sodir bo‘lganda chaqiriladi. Ketma-ket dastur esa boshdan oxirigacha bajarilib tugaydi.</p></details>
+    <details class="qa"><summary>Hodisa tinglovchisini ulashning uch usulini taqqoslang.</summary><p>HTML atributi (onclick="…") — eski, aralash; DOM xossasi (el.onclick) — bitta funksiya; addEventListener — bir nechta tinglovchi, olib tashlash mumkin, tavsiya etiladi.</p></details>
+    <details class="qa"><summary>e.target va e.currentTarget farqi nimada?</summary><p>target — hodisa aynan sodir bo‘lgan element; currentTarget — tinglovchi ulangan element (delegatsiyada odatda ota).</p></details>
+    <details class="qa"><summary>Bubbling va delegatsiyani misol bilan tushuntiring.</summary><p>Li ichidagi tugma bosilsa, click hodisasi li, ul, body ga ko‘tariladi. Shu sababli ul ga bitta tinglovchi qo‘yib, qaysi tugma bosilganini e.target orqali aniqlash mumkin.</p></details>
+    <details class="qa"><summary>DOM nima va u HTML fayldan qanday farq qiladi?</summary><p>DOM — brauzer HTML asosida xotirada quradigan obyektlar daraxti. JS DOM’ni o‘zgartiradi; HTML fayl o‘zgarmaydi.</p></details>
+    <details class="qa"><summary>textContent va innerHTML ning farqi va xavfsizlik jihati?</summary><p>textContent — oddiy matn; innerHTML — HTML sifatida talqin qilinadi. Foydalanuvchi matnini innerHTML ga qo‘yish XSS hujumiga yo‘l ochadi.</p></details>
+    <details class="qa"><summary>Sahifaga yangi element qo‘shish qadamlarini ayting.</summary><p>createElement bilan yaratish → textContent/klass/atributlarni berish → append (yoki prepend, before, after) bilan DOM’ga qo‘shish.</p></details>
+    <details class="qa"><summary>Promise holatlarini va then/catch/finally vazifasini tushuntiring.</summary><p>pending → fulfilled yoki rejected. then — muvaffaqiyatli natija, catch — xato, finally — har ikki holatda bajariladigan kod.</p></details>
+    <details class="qa"><summary>async/await yozuvining afzalligi nimada?</summary><p>Asinxron kod sinxron kodga o‘xshab o‘qiladi, xatolar oddiy try/catch bilan ushlanadi, then zanjirlari kerak bo‘lmaydi.</p></details>
+    <details class="qa"><summary>Nega fetch’dan keyin res.ok tekshiriladi?</summary><p>fetch HTTP xato kodlarida (404, 500) ham Promise’ni bajarilgan deb qaytaradi; faqat tarmoq xatosida rad etadi. Xato javobni ajratish uchun res.ok yoki res.status tekshiriladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«REST API tushunchasi va undan AJAX yordamida foydalanish bo‘yicha amaliy ish.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>REST tamoyillarini qisqa konspekt qiling: resurs va URL, HTTP metodlari (GET, POST, PUT/PATCH, DELETE) va ularning CRUD bilan mosligi, holat kodlari (200, 201, 400, 404, 500), JSON javob.</li>
+    <li>Ochiq test API’laridan biri (masalan, JSONPlaceholder kabi soxta REST xizmatlari) bilan brauzer konsolida 3 ta so‘rov bajaring: ro‘yxat olish, bitta yozuv olish, POST bilan yangi yozuv yuborish. So‘rov va javoblarni DevTools → Network yorlig‘ida ekran rasmiga oling.</li>
+    <li>Variantingiz bo‘yicha sahifa yarating: ma’lumot fetch + async/await bilan olinadi, yuklanish holati («⏳») va xato holati (try/catch, res.ok) ko‘rsatiladi, natija DOM’ga chiziladi, kamida bitta hodisa (qidiruv, filtr yoki tugma) ishlaydi. Internet API ishlamasa, data: URL yoki lokal JSON fayldan foydalaning.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Postlar lentasi: /posts dan ro‘yxat olib, kartalar ko‘rinishida chiqaring; «Yana yuklash» tugmasi keyingi 5 tasini qo‘shsin.","Foydalanuvchilar katalogi: /users ro‘yxati; ism bo‘yicha jonli qidiruv (input hodisasi).","Vazifalar (todos): bajarilgan / bajarilmaganlar filtri, checkbox bosilganda PATCH so‘rovi namunasi.","Izohlar: tanlangan post ID bo‘yicha izohlarni yuklash (select change hodisasi).","Albomlar va rasmlar: albom tanlanganda uning rasmlarini fetch qilib, kichik galereya yasang.","Valyuta kurslari: JSON fayldan kurslar, summa kiritilganda konvertatsiya (input hodisasi).","Ob-havo vidjeti: shahar tanlanganda (Andijon, Toshkent, Samarqand) JSON’dan ma’lumot olish va belgi bilan ko‘rsatish.","Kitoblar katalogi: JSON’dan kitoblar, janr tugmalari bilan filtr (delegatsiya).","Yangi xabar formasi: POST so‘rov bilan JSON yuborish, javobdagi id ni sahifada ko‘rsatish.","Viktorina: savollar JSON’dan yuklanadi, javob bosilganda to‘g‘ri/noto‘g‘ri rang, oxirida ball.","Parallel yuklash: uch xil resursni Promise.all bilan bir vaqtda olib, umumiy yuklanish vaqtini ko‘rsating.","Xatoga chidamli sahifa: noto‘g‘ri URL ga so‘rov, foydalanuvchiga tushunarli xato xabari va «Qayta urinish» tugmasi."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>REST konspekti: metodlar, CRUD mosligi, holat kodlari to‘g‘ri yoritilgan; Network ekran rasmlari bor</td><td>2</td></tr>
+    <tr><td>fetch + async/await, res.ok tekshiruvi va try/catch to‘g‘ri qo‘llangan</td><td>1</td></tr>
+    <tr><td>Natija DOM’ga chiziladi, yuklanish/xato holatlari ko‘rsatiladi, kamida bitta hodisa ishlaydi</td><td>1</td></tr>
+    <tr><td>Kod toza; foydalanuvchi matni textContent orqali chiqariladi (XSS’siz)</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Hodisalar</b>Sahifa hodisalarni kutadi: click, input, submit, keydown… addEventListener — tavsiya etilgan usul.</div>
+    <div><b>Event obyekti</b>target, key, preventDefault, stopPropagation.</div>
+    <div><b>Delegatsiya</b>Bubbling tufayli bitta ota tinglovchisi — ko‘p dinamik element.</div>
+    <div><b>DOM</b>Brauzer xotirasidagi daraxt; querySelector bilan topib, textContent/classList/style bilan o‘zgartiramiz.</div>
+    <div><b>Yaratish</b>createElement → sozlash → append; remove — o‘chirish.</div>
+    <div><b>Asinxron</b>Uzoq ishlar kutilmaydi; Promise — kelajak natijasi (pending/fulfilled/rejected).</div>
+    <div><b>async/await</b>O‘qilishi oson asinxron kod; xatolar try/catch bilan; Promise.all — parallel.</div>
+    <div><b>fetch va AJAX</b>Sahifani yangilamasdan server bilan JSON almashish; res.ok ni tekshiring.</div>
+  </div>
+</section>

@@ -1,0 +1,722 @@
+<!--meta
+{
+  "lead": "Instagram’da video o‘z-o‘zidan ovozsiz boshlanadi, my.gov.uz’dagi forma «Bu maydon to‘ldirilishi shart» deb sizni to‘xtatadi, Google esa sahifaning qaysi qismi maqola, qaysi qismi menyu ekanini biladi. Bularning hammasi — <b>HTML5</b> imkoniyatlari. Bu darsda sahifaning semantik «skeleti»ni, audio-video joylashni va brauzerning o‘zi tekshiradigan formalarni jonli muharrirda quramiz.",
+  "goals": [
+    "HTML5 hujjatining majburiy tuzilishini (DOCTYPE, html, head, body, meta) xatosiz yoza olasiz",
+    "header, nav, main, article, section, aside, footer elementlarini vazifasiga qarab to‘g‘ri tanlay olasiz",
+    "semantik belgilashning qulaylik (accessibility) va SEO uchun ahamiyatini tushuntira olasiz",
+    "audio va video elementlarini source, track, poster va boshqa atributlar bilan joylay olasiz",
+    "brauzerlarning autoplay siyosatini hisobga olib, media sozlamalarini tanlay olasiz",
+    "forma maydonlarini to‘g‘ri input turi, label va validatsiya atributlari (required, pattern, minlength, min/max) bilan tuza olasiz",
+    "mijoz tomonidagi tekshiruv nima uchun server tekshiruvining o‘rnini bosmasligini izohlay olasiz"
+  ],
+  "z": "Skelet, ovoz va forma",
+  "pyto": "Men 🧩 — studiya yordamchingizman. Bu darsda har bir <b>Veb</b> blokidagi kodni o‘zgartiring: natija o‘sha zahoti yonida chiqadi. Buzib qo‘ysangiz — <b>↺ Asl kod</b> hammasini qaytaradi."
+}
+-->
+<div class="hook"><b class="q">Nega bir xil ko‘rinadigan ikki sahifadan biri Google’da yuqorida, ikkinchisi esa ko‘rinmaydi?</b><p>Ekranda ular egizakdek: sarlavha, menyu, maqola, pastda kontaktlar. Lekin birinchisi <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;article&gt;</code> bilan yozilgan, ikkinchisi esa 200 ta <code>&lt;div&gt;</code>dan iborat «sho‘rva». Inson ko‘zi farqni sezmaydi, lekin qidiruv roboti va ko‘zi ojiz foydalanuvchining ekran o‘qigichi (screen reader) sezadi. Bugun sahifani <b>mashina ham tushunadigan</b> qilib yozishni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Atamaning ma’nosini avval o‘zingiz eslang, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"HTML5","d":"HTML tilining zamonaviy, «tirik» standarti (WHATWG HTML Living Standard). Semantik teglar, audio/video, yangi forma maydonlari va ko‘plab API’larni olib kirgan."},
+   {"t":"DOCTYPE","d":"Hujjat boshidagi <code>&lt;!DOCTYPE html&gt;</code> yozuvi. Brauzerga sahifani zamonaviy standart rejimida ko‘rsatishni aytadi."},
+   {"t":"Semantik element","d":"Nomi mazmunini bildiradigan teg: <code>&lt;nav&gt;</code> — navigatsiya, <code>&lt;article&gt;</code> — mustaqil maqola. <code>&lt;div&gt;</code> esa hech narsa demaydi."},
+   {"t":"Landmark (mo‘ljal)","d":"Ekran o‘qigich foydalanuvchiga «sakrash» imkonini beradigan hudud: banner (header), navigation, main, complementary (aside), contentinfo (footer)."},
+   {"t":"Accessibility (a11y)","d":"Qulaylik, ochiqlik — sahifadan imkoniyati cheklangan insonlar ham to‘liq foydalana olishi. «a11y» — a + 11 ta harf + y."},
+   {"t":"SEO","d":"Search Engine Optimization — qidiruv tizimlari uchun optimallashtirish. To‘g‘ri tuzilgan HTML robotga sahifa mazmunini tushunishga yordam beradi."},
+   {"t":"Kodek (codec)","d":"Audio/videoni siqish va ochish usuli: H.264, VP9, AV1, AAC, Opus. Konteyner (MP4, WebM) esa ularni o‘rab turuvchi fayl formati."},
+   {"t":"Autoplay siyosati","d":"Brauzerlar ovozli media o‘z-o‘zidan boshlanishini bloklaydi. Ovozsiz (<code>muted</code>) video esa avtomatik ijro etilishi mumkin."},
+   {"t":"Validatsiya","d":"Kiritilgan ma’lumot to‘g‘riligini tekshirish. HTML5’da brauzer <code>required</code>, <code>type=\"email\"</code>, <code>pattern</code> kabi atributlar asosida o‘zi tekshiradi."},
+   {"t":"label","d":"Forma maydonining nomi. <code>for</code> atributi maydonning <code>id</code>siga bog‘lanadi — yozuvni bossangiz, maydon faollashadi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Semantik tuzilma" data-sub="4.1-mavzu">
+  <h2>HTML5 semantik elementlari va tuzilishi</h2>
+  <p class="lead-p">HTML5 — bu bitta «yangi versiya» emas, balki doimiy yangilanib boradigan <b>ochiq veb-platforma</b>: HTML, CSS, JavaScript va yuzlab brauzer API’lari birga. Uning birinchi va eng muhim sovg‘asi — sahifa qismlarini <b>ma’nosi bilan</b> belgilash imkoniyati.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Semantik belgilash</strong> (semantic markup) — har bir kontent bo‘lagini uning <b>vazifasini</b> bildiruvchi teg bilan o‘rash. Teg qanday ko‘rinishni emas (bu CSS’ning ishi), balki <b>bu nima</b> ekanini aytadi.</p></div>
+
+  <h3>Har bir HTML5 hujjatining skeleti</h3>
+  <p>Qaysi sayt bo‘lmasin — Uzum, Kun.uz yoki o‘zingizning portfolio — hujjat bir xil «suyak»dan boshlanadi. VS Code’da <code>!</code> belgisini yozib Tab bossangiz, aynan shu shablon chiqadi.</p>
+  <pre class="code"><span class="code-cap">index.html</span><span class="tc">&lt;!DOCTYPE html&gt;</span>                         <span class="tc">&lt;!-- 1. standart rejim --&gt;</span>
+<span class="tk">&lt;html</span> lang=<span class="ts">"uz"</span><span class="tk">&gt;</span>                        <span class="tc">&lt;!-- 2. sahifa tili --&gt;</span>
+<span class="tk">&lt;head&gt;</span>
+  <span class="tk">&lt;meta</span> charset=<span class="ts">"utf-8"</span><span class="tk">&gt;</span>                <span class="tc">&lt;!-- 3. o‘, g‘, ’ to‘g‘ri chiqadi --&gt;</span>
+  <span class="tk">&lt;meta</span> name=<span class="ts">"viewport"</span> content=<span class="ts">"width=device-width, initial-scale=1"</span><span class="tk">&gt;</span>
+  <span class="tk">&lt;title&gt;</span>Andijon IT yangiliklari<span class="tk">&lt;/title&gt;</span>   <span class="tc">&lt;!-- 4. tab va Google sarlavhasi --&gt;</span>
+  <span class="tk">&lt;meta</span> name=<span class="ts">"description"</span> content=<span class="ts">"Viloyatdagi IT voqealari"</span><span class="tk">&gt;</span>
+<span class="tk">&lt;/head&gt;</span>
+<span class="tk">&lt;body&gt;</span>
+  <span class="tc">&lt;!-- 5. ko‘rinadigan hamma narsa shu yerda --&gt;</span>
+<span class="tk">&lt;/body&gt;</span>
+<span class="tk">&lt;/html&gt;</span></pre>
+  <div class="table-wrap"><div class="cap">4.1-jadval. Skeletning har bir qatori nima uchun kerak</div>
+  <table><thead><tr><th>Qator</th><th>Vazifasi</th><th>Yozilmasa nima bo‘ladi?</th></tr></thead><tbody>
+    <tr><td><code>&lt;!DOCTYPE html&gt;</code></td><td>Standart (no-quirks) rejimni yoqadi</td><td>Brauzer «quirks» — eski brauzerlarga moslash rejimiga o‘tadi, CSS kutilmagancha ishlaydi</td></tr>
+    <tr><td><code>lang="uz"</code></td><td>Kontent tilini bildiradi</td><td>Ekran o‘qigich o‘zbekcha matnni inglizcha talaffuz bilan o‘qiydi, tarjimon noto‘g‘ri taklif qiladi</td></tr>
+    <tr><td><code>&lt;meta charset="utf-8"&gt;</code></td><td>Belgilar kodlashi</td><td>«o‘zbek» o‘rniga «oâ€˜zbek» kabi «krakozyabra» chiqishi mumkin</td></tr>
+    <tr><td><code>viewport</code></td><td>Mobil ekranga moslash</td><td>Telefon sahifani 980 px kenglikda chizib, mayda qilib ko‘rsatadi</td></tr>
+    <tr><td><code>&lt;title&gt;</code></td><td>Tab nomi, xatcho‘p, qidiruv natijasi sarlavhasi</td><td>Tabda fayl nomi chiqadi, SEO yomonlashadi</td></tr>
+  </tbody></table></div>
+
+  <h3>Semantik «mebel»: asosiy bo‘limlar</h3>
+  <p>Sahifani uyga o‘xshating: kirish qismi (header), yo‘lak va eshiklar (nav), asosiy xona (main), undagi alohida buyumlar (article, section), yon xona (aside) va podval (footer). Quyidagi sxema — yangiliklar saytining klassik tuzilishi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 640 300" role="img" aria-label="Semantik sahifa tuzilishi sxemasi">
+      <g font-family="Fira Code, monospace" font-size="14">
+        <rect x="10" y="10" width="620" height="280" rx="14" fill="none" stroke="#94A3B8" stroke-dasharray="5 4"/>
+        <text x="22" y="30" fill="#94A3B8" font-size="12">&lt;body&gt;</text>
+        <rect x="25" y="40" width="590" height="44" rx="10" fill="#60A5FA" fill-opacity=".18" stroke="#60A5FA"/>
+        <text x="320" y="67" fill="#60A5FA" text-anchor="middle">&lt;header&gt; logo + sarlavha</text>
+        <rect x="25" y="92" width="590" height="30" rx="8" fill="#A78BFA" fill-opacity=".18" stroke="#A78BFA"/>
+        <text x="320" y="112" fill="#A78BFA" text-anchor="middle">&lt;nav&gt; Bosh sahifa · Yangiliklar · Aloqa</text>
+        <rect x="25" y="130" width="420" height="110" rx="10" fill="#34D399" fill-opacity=".12" stroke="#34D399"/>
+        <text x="40" y="150" fill="#34D399">&lt;main&gt;</text>
+        <rect x="45" y="160" width="185" height="70" rx="8" fill="#34D399" fill-opacity=".18" stroke="#34D399"/>
+        <text x="137" y="200" fill="#34D399" text-anchor="middle">&lt;article&gt;</text>
+        <rect x="245" y="160" width="185" height="70" rx="8" fill="#34D399" fill-opacity=".18" stroke="#34D399"/>
+        <text x="337" y="200" fill="#34D399" text-anchor="middle">&lt;article&gt;</text>
+        <rect x="455" y="130" width="160" height="110" rx="10" fill="#F472B6" fill-opacity=".15" stroke="#F472B6"/>
+        <text x="535" y="182" fill="#F472B6" text-anchor="middle">&lt;aside&gt;</text>
+        <text x="535" y="202" fill="#F472B6" text-anchor="middle" font-size="11">reklama, ob-havo</text>
+        <rect x="25" y="248" width="590" height="32" rx="8" fill="#FBBF24" fill-opacity=".18" stroke="#FBBF24"/>
+        <text x="320" y="269" fill="#D97706" text-anchor="middle">&lt;footer&gt; © 2026, kontaktlar</text>
+      </g>
+    </svg>
+    <figcaption><b>4.1-rasm.</b> Yangiliklar sahifasining semantik tuzilishi</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">4.2-jadval. Asosiy semantik elementlar</div>
+  <table><thead><tr><th>Element</th><th>Ma’nosi</th><th>Hayotiy misol</th><th>Landmark roli</th></tr></thead><tbody>
+    <tr><td><code>&lt;header&gt;</code></td><td>Sahifa yoki bo‘limning kirish qismi</td><td>Uzum’ning logosi va qidiruv qatori</td><td>banner (sahifa darajasida)</td></tr>
+    <tr><td><code>&lt;nav&gt;</code></td><td>Asosiy navigatsiya havolalari to‘plami</td><td>«Katalog · Buyurtmalar · Savat»</td><td>navigation</td></tr>
+    <tr><td><code>&lt;main&gt;</code></td><td>Sahifaning yagona asosiy mazmuni (sahifada bitta!)</td><td>Kun.uz’dagi maqola matni</td><td>main</td></tr>
+    <tr><td><code>&lt;article&gt;</code></td><td>Mustaqil, alohida tarqatish mumkin bo‘lgan kontent</td><td>Yangilik, blog posti, mahsulot kartasi, sharh</td><td>article</td></tr>
+    <tr><td><code>&lt;section&gt;</code></td><td>Sarlavhasi bor tematik bo‘lim</td><td>«Ommabop», «Sharhlar», «Narxlar» bloklari</td><td>region (nomlansa)</td></tr>
+    <tr><td><code>&lt;aside&gt;</code></td><td>Asosiy mazmunga yondosh, qo‘shimcha ma’lumot</td><td>Ob-havo vidjeti, «O‘xshash maqolalar»</td><td>complementary</td></tr>
+    <tr><td><code>&lt;footer&gt;</code></td><td>Sahifa yoki bo‘limning yakuni</td><td>Mualliflik huquqi, telefon, ijtimoiy tarmoqlar</td><td>contentinfo</td></tr>
+    <tr><td><code>&lt;figure&gt;</code> + <code>&lt;figcaption&gt;</code></td><td>Rasm/sxema/kod va uning izohi</td><td>Fotosurat ostidagi «Andijon, Bobur bog‘i»</td><td>figure</td></tr>
+    <tr><td><code>&lt;time datetime&gt;</code></td><td>Mashina o‘qiy oladigan sana/vaqt</td><td><code>&lt;time datetime="2026-11-28"&gt;28-noyabr&lt;/time&gt;</code></td><td>—</td></tr>
+    <tr><td><code>&lt;mark&gt;</code></td><td>Ajratib ko‘rsatilgan (topilgan) matn</td><td>Qidiruv natijasidagi sariq so‘z</td><td>—</td></tr>
+  </tbody></table></div>
+
+  <div class="callout tip"><span class="ct">article yoki section?</span><p>Oddiy test: <b>«Bu bo‘lakni boshqa saytga alohida ko‘chirsam, ma’nosi saqlanadimi?»</b> Ha — <code>&lt;article&gt;</code> (yangilik, post, mahsulot kartasi). Yo‘q, u faqat sahifaning bir qismi — <code>&lt;section&gt;</code> (va unga albatta sarlavha qo‘ying). Hech qanday ma’no yo‘q, faqat bezak uchun o‘rash kerak — <code>&lt;div&gt;</code>.</p></div>
+
+  <h3>Laboratoriya: semantik rentgen 🩻</h3>
+  <p>Quyidagi «brauzer» ichida bir xil ko‘rinishdagi ikkita sahifa bor. Rejimlarni almashtiring: <b>Rentgen</b> teglar chegarasini ko‘rsatadi, <b>Ekran o‘qigich</b> esa ko‘zi ojiz foydalanuvchi va Google roboti sahifani qanday «ko‘rishini» namoyish qiladi.</p>
+  <div class="card" id="m04-rentgen">
+    <style>
+      #m04-rentgen .m04-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+      #m04-rentgen .m04-win{border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:var(--surface)}
+      #m04-rentgen .m04-top{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+      #m04-rentgen .m04-dots i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;background:#FB7185}
+      #m04-rentgen .m04-dots i+i{background:#FBBF24}#m04-rentgen .m04-dots i+i+i{background:#34D399}
+      #m04-rentgen .m04-url{flex:1;font:12px var(--f-mono);padding:4px 10px;border-radius:8px;background:var(--bg);color:var(--text-2)}
+      #m04-rentgen .m04-page{padding:12px;font-size:.9rem;min-height:250px}
+      #m04-rentgen .m04-page [data-t]{position:relative;margin:6px 0;padding:8px 10px;border-radius:8px;border:2px solid transparent}
+      #m04-rentgen .m04-page .m04-row{display:flex;gap:8px}
+      #m04-rentgen .m04-page .m04-row>[data-t]{flex:1}
+      #m04-rentgen .m04-h{font-weight:800;font-size:1.05rem}
+      #m04-rentgen.xr .m04-page [data-t]{border-color:var(--c,#94A3B8);background:rgba(148,163,184,.06)}
+      #m04-rentgen.xr .m04-page [data-t]:before{content:attr(data-t);position:absolute;top:-10px;right:8px;font:700 10px var(--f-mono);padding:1px 6px;border-radius:6px;background:var(--c,#94A3B8);color:#fff}
+      #m04-rentgen .m04-sr{display:none;font:13px/1.6 var(--f-mono);padding:12px;background:#0B1020;color:#C7D2FE;min-height:250px;white-space:pre-wrap}
+      #m04-rentgen.sr .m04-page{display:none}#m04-rentgen.sr .m04-sr{display:block}
+      #m04-rentgen .m04-note{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+    </style>
+    <h4 style="margin-top:0">🩻 Semantik rentgen</h4>
+    <div class="m04-bar">
+      <button class="btn sm primary" type="button" data-v="sem">Sahifa A (semantik)</button>
+      <button class="btn sm" type="button" data-v="div">Sahifa B (div-sho‘rva)</button>
+      <span style="flex:1"></span>
+      <button class="btn sm primary" type="button" data-m="view">👁 Ko‘rinish</button>
+      <button class="btn sm" type="button" data-m="xr">🩻 Rentgen</button>
+      <button class="btn sm" type="button" data-m="sr">🔊 Ekran o‘qigich</button>
+    </div>
+    <div class="m04-win">
+      <div class="m04-top"><span class="m04-dots"><i></i><i></i><i></i></span><span class="m04-url">https://andijon-it.uz/yangiliklar</span></div>
+      <div class="m04-page"></div>
+      <div class="m04-sr"></div>
+    </div>
+    <div class="m04-note">Rejim va sahifani tanlang.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-rentgen'); if(!w) return;
+    var page=w.querySelector('.m04-page'), sr=w.querySelector('.m04-sr'), note=w.querySelector('.m04-note');
+    var v='sem', m='view';
+    var C={header:'#3B82F6',nav:'#8B5CF6',main:'#10B981',article:'#059669',aside:'#EC4899',footer:'#D97706',div:'#94A3B8'};
+    function bl(tag,inner,sem){ var t=sem?tag:'div'; return '<div data-t="'+(sem?tag:'div')+'" style="--c:'+C[t]+'">'+inner+'</div>'; }
+    function draw(){
+      var s=(v==='sem');
+      page.innerHTML=
+        bl('header','<div class="m04-h">🌐 Andijon IT yangiliklari</div>',s)+
+        bl('nav','Bosh sahifa · Yangiliklar · Tadbirlar · Aloqa',s)+
+        '<div class="m04-row">'+
+          bl('main', bl('article','<b>IT-Parkda yangi kurs</b><br>Frontend bo‘yicha bepul kurs 1-dekabrdan boshlanadi…',s)+bl('article','<b>Hakaton g‘oliblari</b><br>ADU talabalari 1-o‘rinni egallashdi…',s),s)+
+          bl('aside','☀️ Andijon: +12°<br>📌 O‘xshash maqolalar',s)+
+        '</div>'+
+        bl('footer','© 2026 andijon-it.uz · +998 74 000-00-00',s);
+      if(s){
+        sr.textContent='🔊 «Andijon IT yangiliklari», banner mo‘ljali.\n🔊 Navigatsiya mo‘ljali, 4 ta havola.\n🔊 Asosiy kontent mo‘ljali.\n   🔊 Maqola: «IT-Parkda yangi kurs».\n   🔊 Maqola: «Hakaton g‘oliblari».\n🔊 Qo‘shimcha (complementary) mo‘ljali: ob-havo.\n🔊 Sahifa ma’lumoti (contentinfo) mo‘ljali.\n\n⌨ Foydalanuvchi «D» tugmasi bilan mo‘ljallar orasida sakraydi.\n🤖 Google: «asosiy matn — 2 ta maqola, menyu va reklama — ikkinchi darajali».';
+      } else {
+        sr.textContent='🔊 «Andijon IT yangiliklari Bosh sahifa Yangiliklar Tadbirlar Aloqa IT-Parkda yangi kurs Frontend bo‘yicha bepul kurs… Hakaton g‘oliblari… Andijon plyus 12… mualliflik huquqi 2026…»\n\n⚠ Mo‘ljallar topilmadi (0 ta).\n⌨ Foydalanuvchi menyudan maqolaga o‘tish uchun hammasini boshidan oxirigacha tinglashi kerak.\n🤖 Google: «qaysi qism asosiy mazmun — aniq emas».';
+      }
+      w.className='card'+(m==='xr'?' xr':m==='sr'?' sr':'');
+      note.innerHTML = m==='view' ? 'Ikkala sahifa ham <b>ko‘rinishda bir xil</b>. Farqni ko‘rish uchun «Rentgen» yoki «Ekran o‘qigich» rejimini yoqing.'
+        : m==='xr' ? (s?'Har bir bo‘lak o‘z vazifasini aytuvchi teg bilan o‘ralgan: <code>header</code>, <code>nav</code>, <code>main</code>, <code>article</code>, <code>aside</code>, <code>footer</code>.':'Hammasi <code>div</code>. Brauzer uchun bu — nomsiz qutilar uyumi. Ko‘rinish CSS bilan bir xil qilingan, lekin ma’no yo‘q.')
+        : (s?'✅ 5 ta mo‘ljal, 2 ta maqola. Foydalanuvchi bir tugma bilan kerakli joyga sakraydi.':'❌ Bitta uzun matn. HTML5 semantikasi aynan shu muammoni hal qiladi.');
+    }
+    w.querySelectorAll('[data-v]').forEach(function(b){ b.addEventListener('click',function(){ v=b.getAttribute('data-v'); w.querySelectorAll('[data-v]').forEach(function(x){x.classList.toggle('primary',x===b);}); draw(); }); });
+    w.querySelectorAll('[data-m]').forEach(function(b){ b.addEventListener('click',function(){ m=b.getAttribute('data-m'); w.querySelectorAll('[data-m]').forEach(function(x){x.classList.toggle('primary',x===b);}); draw(); }); });
+    draw();
+  })();
+  </script>
+
+  <h3>Jonli muharrirda: semantik sahifa</h3>
+  <p>Quyida — HTML5 teglarida yozilgan kichik sahifa. HTML va CSS tablari orasida almashing. CSS’dagi <code>header</code>, <code>nav</code>, <code>article</code> selektorlariga e’tibor bering: semantik teglar <b>CSS uchun ham qulay ilgak</b> — ortiqcha <code>class</code> kerak emas.</p>
+  <div class="w-web" data-title="Kichik yangiliklar sahifasi" data-height="380">
+  <script type="text/plain" class="html">
+<header>
+  <h1>🌐 Andijon IT yangiliklari</h1>
+  <nav>
+    <a href="#">Bosh sahifa</a> <a href="#">Yangiliklar</a> <a href="#">Aloqa</a>
+  </nav>
+</header>
+<main>
+  <article>
+    <h2>IT-Parkda yangi kurs</h2>
+    <p><time datetime="2026-12-01">1-dekabr</time>dan frontend bo‘yicha <mark>bepul</mark> kurs boshlanadi.</p>
+  </article>
+  <article>
+    <h2>Hakaton g‘oliblari</h2>
+    <figure>
+      <div class="rasm">🏆</div>
+      <figcaption>ADU jamoasi — 1-o‘rin</figcaption>
+    </figure>
+  </article>
+  <aside>☀️ Andijon: +12°</aside>
+</main>
+<footer>© 2026 andijon-it.uz</footer>
+  </script>
+  <script type="text/plain" class="css">
+header { background:#2563EB; color:#fff; padding:10px 14px; border-radius:10px }
+header h1 { margin:0 0 6px; font-size:20px }
+nav a { color:#fff; margin-right:12px }
+main { display:grid; grid-template-columns:1fr 1fr 120px; gap:10px; margin:10px 0 }
+article { border:1px solid #CBD5E1; border-radius:10px; padding:10px }
+article h2 { font-size:16px; margin:0 0 6px }
+aside { background:#FDF2F8; border-radius:10px; padding:10px }
+.rasm { font-size:40px; text-align:center }
+figcaption { font-size:12px; color:#64748B; text-align:center }
+footer { text-align:center; color:#64748B; font-size:13px }
+  </script></div>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: portfolio skeleti</h3>
+    <p>«Div-sho‘rva»ni semantik teglarga aylantiring: sarlavha qismi <code>header</code> bo‘lsin va ichida kamida 3 ta havolali <code>nav</code> bo‘lsin; asosiy qism <code>main</code>, unda kamida 2 ta loyiha <code>article</code> sifatida (har birida <code>h2</code>); pastki qism <code>footer</code>. Sahifada bitta <code>h1</code> bo‘lishi kerak. <span class="xp">+40 XP</span></p>
+    <div class="w-web" data-title="Div-sho‘rvadan semantikaga" data-height="300">
+    <script type="text/plain" class="html">
+<div class="top">
+  <div class="title">Aziza Karimova — veb-dasturchi</div>
+  <div class="menu"><a href="#">Men haqimda</a> <a href="#">Loyihalar</a> <a href="#">Aloqa</a></div>
+</div>
+<div class="content">
+  <div class="item"><div class="name">Choyxona sayti</div><p>HTML va CSS bilan qilingan menyu sahifasi.</p></div>
+  <div class="item"><div class="name">Ob-havo vidjeti</div><p>Andijon ob-havosini ko‘rsatadi.</p></div>
+</div>
+<div class="bottom">© 2026 Aziza</div>
+    </script>
+    <script type="application/json" class="talablar">[
+      {"sel":"header","nom":"Sahifada <header> bor"},
+      {"sel":"header nav a","min":3,"nom":"header ichida <nav> va unda kamida 3 ta havola"},
+      {"sel":"main","nom":"Asosiy qism <main> bilan o‘ralgan"},
+      {"sel":"main article h2","min":2,"nom":"main ichida kamida 2 ta <article>, har birida <h2>"},
+      {"sel":"footer","nom":"Sahifada <footer> bor"},
+      {"js":"return document.querySelectorAll('h1').length===1","nom":"Sahifada aynan bitta <h1>"}
+    ]</script>
+    <script type="text/plain" class="yechim">
+<header>
+  <h1>Aziza Karimova — veb-dasturchi</h1>
+  <nav><a href="#">Men haqimda</a> <a href="#">Loyihalar</a> <a href="#">Aloqa</a></nav>
+</header>
+<main>
+  <article><h2>Choyxona sayti</h2><p>HTML va CSS bilan qilingan menyu sahifasi.</p></article>
+  <article><h2>Ob-havo vidjeti</h2><p>Andijon ob-havosini ko‘rsatadi.</p></article>
+</main>
+<footer>© 2026 Aziza</footer>
+    </script></div>
+  </div>
+
+  <div class="w-match" data-title="Kontent va mos semantik teg"><script type="application/json">
+  [["Saytning logosi va shiori","&lt;header&gt;"],["«Katalog · Savat · Profil» havolalari","&lt;nav&gt;"],["Kun.uz’dagi bitta yangilik","&lt;article&gt;"],["«O‘xshash mahsulotlar» yon bloki","&lt;aside&gt;"],["Telefon raqami va © 2026","&lt;footer&gt;"],["Rasm va uning ostidagi izoh","&lt;figure&gt; + &lt;figcaption&gt;"]]
+  </script></div>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>HTML5 rasmiy ravishda W3C tavsiyasi sifatida 2014-yilda e’lon qilingan. Hozir esa HTML standartini brauzer ishlab chiqaruvchilari birlashmasi <b>WHATWG</b> «tirik standart» (Living Standard) sifatida yuritadi — unda versiya raqami yo‘q, u doimiy yangilanadi. Shu sababli «HTML6 qachon chiqadi?» degan savolga javob: «HTML6 bo‘lmaydi, HTML doim yangi».</p></div>
+</section>
+
+<section class="sec" data-toc="Audio va video" data-sub="4.2-mavzu">
+  <h2>Multimedia (audio, video)</h2>
+  <p class="lead-p">HTML5’gacha saytga video qo‘yish uchun Adobe Flash kabi plaginlar kerak edi: ular sekin, xavfsiz emas va telefonda ishlamasdi. HTML5 ikki oddiy teg berdi — <code>&lt;video&gt;</code> va <code>&lt;audio&gt;</code>. Endi YouTube, Instagram Reels va Telegram’ning veb-versiyasi media’ni brauzerning o‘zi bilan ijro etadi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>&lt;video&gt;</strong> va <strong>&lt;audio&gt;</strong> — brauzerning o‘z pleyerida media faylni ijro etuvchi elementlar. Fayl manzili <code>src</code> atributida yoki ichki <code>&lt;source&gt;</code> elementlarida beriladi; ichkaridagi oddiy matn esa media’ni qo‘llamaydigan brauzer uchun «zaxira» (fallback) xabardir.</p></div>
+
+  <pre class="code"><span class="code-cap">video.html</span><span class="tk">&lt;video</span> controls width=<span class="ts">"640"</span> poster=<span class="ts">"muqova.jpg"</span> preload=<span class="ts">"metadata"</span><span class="tk">&gt;</span>
+  <span class="tk">&lt;source</span> src=<span class="ts">"dars.webm"</span> type=<span class="ts">"video/webm"</span><span class="tk">&gt;</span>   <span class="tc">&lt;!-- avval shu sinab ko‘riladi --&gt;</span>
+  <span class="tk">&lt;source</span> src=<span class="ts">"dars.mp4"</span>  type=<span class="ts">"video/mp4"</span><span class="tk">&gt;</span>    <span class="tc">&lt;!-- bo‘lmasa — shu --&gt;</span>
+  <span class="tk">&lt;track</span> src=<span class="ts">"uz.vtt"</span> kind=<span class="ts">"subtitles"</span> srclang=<span class="ts">"uz"</span> label=<span class="ts">"O‘zbekcha"</span> default<span class="tk">&gt;</span>
+  Brauzeringiz videoni qo‘llamaydi. <span class="tk">&lt;a</span> href=<span class="ts">"dars.mp4"</span><span class="tk">&gt;</span>Yuklab oling<span class="tk">&lt;/a&gt;</span>.
+<span class="tk">&lt;/video&gt;</span>
+
+<span class="tk">&lt;audio</span> controls src=<span class="ts">"azon-vaqti.mp3"</span><span class="tk">&gt;&lt;/audio&gt;</span></pre>
+
+  <div class="table-wrap"><div class="cap">4.3-jadval. Media atributlari</div>
+  <table><thead><tr><th>Atribut</th><th>Nima qiladi</th><th>Qayerda</th></tr></thead><tbody>
+    <tr><td><code>controls</code></td><td>Brauzerning ijro/pauza, ovoz, vaqt chizig‘i tugmalarini ko‘rsatadi</td><td>audio, video</td></tr>
+    <tr><td><code>autoplay</code></td><td>Yuklangach o‘zi boshlaydi (ko‘pincha faqat <code>muted</code> bilan ruxsat)</td><td>audio, video</td></tr>
+    <tr><td><code>muted</code></td><td>Ovozsiz boshlanadi</td><td>audio, video</td></tr>
+    <tr><td><code>loop</code></td><td>Tugagach qaytadan boshlanadi (fon videolari)</td><td>audio, video</td></tr>
+    <tr><td><code>poster</code></td><td>Video boshlanguncha ko‘rinadigan muqova rasm</td><td>video</td></tr>
+    <tr><td><code>preload</code></td><td><code>none</code> — hech narsa yuklama, <code>metadata</code> — faqat davomiylik va o‘lcham, <code>auto</code> — brauzer o‘zi hal qiladi</td><td>audio, video</td></tr>
+    <tr><td><code>playsinline</code></td><td>iPhone’da videoni to‘liq ekranga chiqarmasdan sahifa ichida o‘ynatadi</td><td>video</td></tr>
+    <tr><td><code>width</code>, <code>height</code></td><td>Pleyer o‘lchami (sahifa «sakramasligi» uchun ham foydali)</td><td>video</td></tr>
+  </tbody></table></div>
+
+  <h3>Formatlar va kodeklar: nega bir nechta &lt;source&gt;?</h3>
+  <p>Video fayl — bu «quti» (konteyner), uning ichida siqilgan tasvir va ovoz oqimlari (kodeklar) yotadi. Hamma brauzer hamma kodekni bilavermaydi. Shu sababli bir nechta <code>&lt;source&gt;</code> beriladi: brauzer ularni <b>yuqoridan pastga</b> ko‘rib chiqib, birinchi tushunganini o‘ynatadi.</p>
+  <div class="table-wrap"><div class="cap">4.4-jadval. Vebda keng tarqalgan formatlar</div>
+  <table><thead><tr><th>Konteyner</th><th>Odatiy kodeklar</th><th>MIME turi</th><th>Izoh</th></tr></thead><tbody>
+    <tr><td>MP4</td><td>H.264 + AAC</td><td><code>video/mp4</code></td><td>Deyarli hamma joyda ishlaydi — xavfsiz tanlov</td></tr>
+    <tr><td>WebM</td><td>VP9 / AV1 + Opus</td><td><code>video/webm</code></td><td>Ochiq, litsenziyasiz; bir xil sifatda ko‘pincha kichikroq</td></tr>
+    <tr><td>MP3</td><td>MP3</td><td><code>audio/mpeg</code></td><td>Audio uchun universal</td></tr>
+    <tr><td>Ogg / Opus</td><td>Vorbis, Opus</td><td><code>audio/ogg</code></td><td>Ochiq format, nutq uchun juda samarali</td></tr>
+    <tr><td>WAV</td><td>siqilmagan PCM</td><td><code>audio/wav</code></td><td>Sifatli, lekin juda katta — vebda kam ishlatiladi</td></tr>
+  </tbody></table></div>
+
+  <h3>Autoplay siyosati: brauzer kimning tarafida?</h3>
+  <p>Avtobusda telefoningizda sayt ochildi-yu, birdaniga baland reklama ovozi chiqdi — yoqimsiz. Shu sababli Chrome, Firefox va Safari <b>ovozli</b> media’ning o‘z-o‘zidan boshlanishini odatda bloklaydi. Instagram va TikTok’ning veb-versiyalari videoni avval <b>ovozsiz</b> boshlab, ovozni siz bosganingizdan keyin yoqishi shundan. Quyidagi simulyatorda atributlarni tanlang va brauzer qanday qaror qilishini ko‘ring.</p>
+
+  <div class="card" id="m04-media">
+    <style>
+      #m04-media .m04-g{display:grid;grid-template-columns:1fr 1.2fr;gap:14px}
+      @media (max-width:680px){#m04-media .m04-g{grid-template-columns:1fr}}
+      #m04-media label{display:flex;align-items:center;gap:8px;margin:5px 0;cursor:pointer}
+      #m04-media .m04-scr{position:relative;aspect-ratio:16/9;border-radius:12px;background:linear-gradient(135deg,#1E293B,#334155);display:flex;align-items:center;justify-content:center;color:#E2E8F0;font-size:2.4rem;overflow:hidden}
+      #m04-media .m04-scr.post{background:linear-gradient(135deg,#2563EB,#DB2777)}
+      #m04-media .m04-badge{position:absolute;left:10px;top:10px;font:700 12px var(--f-mono);padding:3px 8px;border-radius:8px;background:rgba(0,0,0,.55);color:#fff}
+      #m04-media .m04-ctrl{height:30px;margin-top:6px;border-radius:8px;background:var(--surface-2);display:flex;align-items:center;gap:10px;padding:0 10px;font-size:.85rem;color:var(--text-2)}
+      #m04-media pre{margin:10px 0 0;white-space:pre-wrap}
+      #m04-media .m04-v{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+      #m04-media .m04-v.ok{border:1px solid var(--ok)}#m04-media .m04-v.bad{border:1px solid var(--bad)}#m04-media .m04-v.warn{border:1px solid var(--warn)}
+    </style>
+    <h4 style="margin-top:0">🎬 Autoplay simulyatori</h4>
+    <div class="m04-g">
+      <div>
+        <label><input type="checkbox" data-a="controls" checked> <code>controls</code></label>
+        <label><input type="checkbox" data-a="autoplay"> <code>autoplay</code></label>
+        <label><input type="checkbox" data-a="muted"> <code>muted</code></label>
+        <label><input type="checkbox" data-a="loop"> <code>loop</code></label>
+        <label><input type="checkbox" data-a="poster"> <code>poster="muqova.jpg"</code></label>
+        <label><input type="checkbox" data-a="playsinline"> <code>playsinline</code></label>
+        <label><input type="checkbox" data-x="clicked"> Foydalanuvchi sahifada avval biror tugmani bosgan</label>
+      </div>
+      <div>
+        <div class="m04-scr"><span class="m04-badge">⏸ kutmoqda</span><span class="m04-ic">▶</span></div>
+        <div class="m04-ctrl">⏯ ▬▬▬▬▬○──── 🔊 ⛶</div>
+      </div>
+    </div>
+    <pre class="code m04-code"></pre>
+    <div class="m04-v"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-media'); if(!w) return;
+    function on(a){ var e=w.querySelector('[data-a="'+a+'"]'); return e&&e.checked; }
+    function upd(){
+      var at=['controls','autoplay','muted','loop','poster','playsinline'].filter(on).map(function(a){return a==='poster'?'poster="muqova.jpg"':a;});
+      w.querySelector('.m04-code').textContent='<video '+(at.length?at.join(' ')+' ':'')+'src="reels.mp4"></video>';
+      var cl=w.querySelector('[data-x="clicked"]').checked, scr=w.querySelector('.m04-scr'), b=w.querySelector('.m04-badge'), ic=w.querySelector('.m04-ic'), v=w.querySelector('.m04-v');
+      scr.classList.toggle('post',on('poster'));
+      w.querySelector('.m04-ctrl').style.visibility=on('controls')?'visible':'hidden';
+      var msg, cls;
+      if(!on('autoplay')){ b.textContent='⏸ kutmoqda'; ic.textContent=on('poster')?'🖼':'▶'; cls='ok'; msg='Video foydalanuvchi bosguncha kutadi. '+(on('poster')?'Muqova rasm ko‘rinib turibdi — chiroyli.':'Muqova yo‘q: odatda birinchi kadr yoki qora ekran ko‘rinadi.')+(on('controls')?'':' ⚠ <code>controls</code> yo‘q — foydalanuvchi videoni qanday boshlaydi? JavaScript’siz tugma bo‘lmaydi.'); }
+      else if(on('muted')){ b.textContent='▶ ovozsiz o‘ynamoqda'+(on('loop')?' · 🔁':''); ic.textContent='🔇'; cls='ok'; msg='✅ Ovozsiz autoplay deyarli hamma brauzerda ruxsat etiladi (Instagram/TikTok usuli).'+(on('playsinline')?'':' iPhone’da sahifa ichida o‘ynashi uchun <code>playsinline</code> ham qo‘shing.')+(on('loop')&&!on('controls')?' Fon videosi uchun ideal kombinatsiya.':''); }
+      else if(cl){ b.textContent='▶ ovoz bilan o‘ynamoqda'; ic.textContent='🔊'; cls='warn'; msg='Foydalanuvchi sahifa bilan avval muloqot qilgani uchun ko‘p brauzerlar ovozli autoplay’ga ruxsat berishi mumkin. Lekin bunga tayanmang — natija brauzerga bog‘liq.'; }
+      else { b.textContent='⛔ bloklandi'; ic.textContent='🚫'; cls='bad'; msg='❌ Ovozli autoplay: brauzer ijroni bloklaydi va video to‘xtab turadi. Yechim: <code>muted</code> qo‘shing yoki foydalanuvchi o‘zi bossin.'; }
+      v.className='m04-v '+cls; v.innerHTML=msg;
+    }
+    w.querySelectorAll('input').forEach(function(i){ i.addEventListener('change',upd); });
+    upd();
+  })();
+  </script>
+
+  <h3>Jonli muharrirda: haqiqiy video va audio</h3>
+  <p>Bu namunadagi fayllar MDN (Mozilla) ning ochiq litsenziyali (CC0) misollaridan olingan, shuning uchun internet kerak. Atributlarni olib tashlab yoki qo‘shib ko‘ring: <code>controls</code> ni o‘chirsangiz nima bo‘ladi? <code>loop</code> va <code>muted</code> qo‘shsangiz-chi?</p>
+  <div class="w-web" data-title="Video va audio pleyer" data-height="420">
+  <script type="text/plain" class="html">
+<h3>🌸 Bahor — 10 soniyalik klip</h3>
+<video controls width="320" preload="metadata">
+  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm" type="video/webm">
+  <source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4">
+  Brauzeringiz videoni qo‘llamaydi.
+</video>
+<h3>🦖 Ovoz effekti</h3>
+<audio controls src="https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3">
+  Brauzeringiz audioni qo‘llamaydi.
+</audio>
+  </script></div>
+
+  <h3>Subtitrlar: &lt;track&gt; va WebVTT</h3>
+  <p>Subtitr — faqat chet tilidagi kino uchun emas. Eshitishida muammosi bor foydalanuvchilar, shovqinli metroda ovozsiz ko‘rayotganlar va qidiruv tizimlari uchun ham kerak. HTML5’da subtitr oddiy matnli <b>WebVTT</b> (<code>.vtt</code>) fayldan olinadi:</p>
+  <pre class="code"><span class="code-cap">uz.vtt</span>WEBVTT
+
+00:00:00.000 --> 00:00:03.500
+Assalomu alaykum! Bugun HTML5 ni o‘rganamiz.
+
+00:00:03.500 --> 00:00:07.000
+Avval sahifa skeletini quramiz.</pre>
+  <div class="table-wrap"><div class="cap">4.5-jadval. &lt;track&gt; elementining kind qiymatlari</div>
+  <table><thead><tr><th>kind</th><th>Ma’nosi</th></tr></thead><tbody>
+    <tr><td><code>subtitles</code></td><td>Nutq tarjimasi (masalan, inglizcha video — o‘zbekcha matn)</td></tr>
+    <tr><td><code>captions</code></td><td>Nutq + ovoz effektlari («[eshik taqilladi]») — eshitmaydiganlar uchun</td></tr>
+    <tr><td><code>descriptions</code></td><td>Ko‘rinayotgan voqealarning matnli tavsifi — ko‘rmaydiganlar uchun</td></tr>
+    <tr><td><code>chapters</code></td><td>Bo‘limlar ro‘yxati (YouTube’dagi «timecodes» kabi)</td></tr>
+  </tbody></table></div>
+
+  <div class="callout note"><span class="ct">YouTube videosi-chi?</span><p>YouTube, Vimeo kabi xizmatlardagi videoni o‘z faylingiz sifatida emas, <code>&lt;iframe&gt;</code> orqali joylaysiz («Ulashish → Joylash» tugmasi tayyor kodni beradi). Bunda video YouTube serverlaridan, uning pleyeri bilan ochiladi. O‘z serveringizdagi fayl uchun esa — <code>&lt;video&gt;</code>.</p></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 4.2-mavzu"><script type="application/json">
+  [{"s":"Bir nechta <code>&lt;source&gt;</code> berilsa, brauzer ularning hammasini ketma-ket o‘ynatadi.","a":false,"e":"Brauzer ro‘yxatni yuqoridan ko‘rib chiqadi va <b>birinchi tushungan</b> formatini o‘ynatadi, qolganlari e’tiborsiz qoladi."},
+   {"s":"<code>autoplay muted</code> kombinatsiyasi zamonaviy brauzerlarda odatda ishlaydi.","a":true,"e":"Ovozsiz avtomatik ijro foydalanuvchini bezovta qilmaydi, shuning uchun ruxsat etiladi."},
+   {"s":"<code>poster</code> atributi audio elementida muqova rasm ko‘rsatadi.","a":false,"e":"<code>poster</code> faqat <code>&lt;video&gt;</code> uchun. Audio’ning ko‘rinadigan qismi — faqat boshqaruv paneli."},
+   {"s":"<code>&lt;video&gt;</code> ichidagi oddiy matn media’ni qo‘llamaydigan brauzer uchun zaxira xabar.","a":true,"e":"Zamonaviy brauzerlar bu matnni ko‘rsatmaydi; u faqat juda eski brauzerlar uchun."},
+   {"s":"Subtitrlar uchun <code>&lt;track kind=\"subtitles\"&gt;</code> va .vtt fayl ishlatiladi.","a":true,"e":"WebVTT — vaqt oralig‘i va matndan iborat oddiy matnli format."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Formalar va validatsiya" data-sub="4.3-mavzu">
+  <h2>Formalar va kiritishni tekshirish</h2>
+  <p class="lead-p">Click’da to‘lov, my.gov.uz’da ariza, HEMIS’ga kirish, Uzum’da buyurtma — vebdagi deyarli har bir foydali amal <b>forma</b>dan o‘tadi. HTML5 formalarni ikki jihatdan kuchaytirdi: <b>maxsus maydon turlari</b> (email, tel, date…) va <b>brauzerning o‘zi bajaradigan tekshiruv</b>.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>&lt;form&gt;</strong> — foydalanuvchi ma’lumotini yig‘ib, serverga yuboruvchi konteyner. <code>action</code> — qaysi manzilga yuborish, <code>method</code> — qanday: <code>GET</code> (ma’lumot URL’da, qidiruv uchun) yoki <code>POST</code> (ma’lumot so‘rov tanasida, parol va arizalar uchun). Har bir maydonning <code>name</code> atributi — serverga boradigan kalit nomi.</p></div>
+
+  <pre class="code"><span class="code-cap">royxat.html</span><span class="tk">&lt;form</span> action=<span class="ts">"/royxat"</span> method=<span class="ts">"post"</span><span class="tk">&gt;</span>
+  <span class="tk">&lt;label</span> for=<span class="ts">"ism"</span><span class="tk">&gt;</span>Ism<span class="tk">&lt;/label&gt;</span>
+  <span class="tk">&lt;input</span> id=<span class="ts">"ism"</span> name=<span class="ts">"ism"</span> required minlength=<span class="ts">"2"</span> autocomplete=<span class="ts">"given-name"</span><span class="tk">&gt;</span>
+
+  <span class="tk">&lt;label</span> for=<span class="ts">"tel"</span><span class="tk">&gt;</span>Telefon<span class="tk">&lt;/label&gt;</span>
+  <span class="tk">&lt;input</span> id=<span class="ts">"tel"</span> name=<span class="ts">"tel"</span> type=<span class="ts">"tel"</span> placeholder=<span class="ts">"+998901234567"</span>
+         pattern=<span class="ts">"\+998[0-9]{9}"</span> required<span class="tk">&gt;</span>
+
+  <span class="tk">&lt;label</span> for=<span class="ts">"yosh"</span><span class="tk">&gt;</span>Yosh<span class="tk">&lt;/label&gt;</span>
+  <span class="tk">&lt;input</span> id=<span class="ts">"yosh"</span> name=<span class="ts">"yosh"</span> type=<span class="ts">"number"</span> min=<span class="ts">"16"</span> max=<span class="ts">"60"</span><span class="tk">&gt;</span>
+
+  <span class="tk">&lt;button&gt;</span>Ro‘yxatdan o‘tish<span class="tk">&lt;/button&gt;</span>
+<span class="tk">&lt;/form&gt;</span></pre>
+
+  <div class="table-wrap"><div class="cap">4.6-jadval. HTML5 input turlari</div>
+  <table><thead><tr><th>type</th><th>Brauzer nima qiladi</th><th>Hayotiy misol</th></tr></thead><tbody>
+    <tr><td><code>email</code></td><td>«@» va domen borligini tekshiradi; telefonda @ li klaviatura</td><td>Ro‘yxatdan o‘tish</td></tr>
+    <tr><td><code>tel</code></td><td>Formatni tekshirmaydi (pattern kerak), lekin telefonda raqamli klaviatura</td><td>Payme’da raqam kiritish</td></tr>
+    <tr><td><code>number</code></td><td>Faqat son; <code>min</code>, <code>max</code>, <code>step</code> bilan chegara</td><td>Mahsulot soni</td></tr>
+    <tr><td><code>date</code>, <code>time</code></td><td>Kalendar / soat tanlagich</td><td>Shifokor qabuliga yozilish</td></tr>
+    <tr><td><code>range</code></td><td>Slayder</td><td>Narx filtri, ovoz balandligi</td></tr>
+    <tr><td><code>color</code></td><td>Rang tanlagich</td><td>Profil mavzusi rangi</td></tr>
+    <tr><td><code>password</code></td><td>Belgilarni nuqta bilan yashiradi</td><td>Kirish parol maydoni</td></tr>
+    <tr><td><code>url</code>, <code>search</code></td><td>Manzil formatini tekshiradi / qidiruv maydoni (✕ tugmasi)</td><td>Portfolio havolasi, qidiruv</td></tr>
+    <tr><td><code>checkbox</code>, <code>radio</code></td><td>Bir nechta tanlov / bittasini tanlash</td><td>«Shartlarga roziman», jins tanlash</td></tr>
+    <tr><td><code>file</code></td><td>Fayl tanlash (<code>accept="image/*"</code>)</td><td>Pasport nusxasini yuklash</td></tr>
+  </tbody></table></div>
+
+  <h3>Validatsiya atributlari</h3>
+  <div class="table-wrap"><div class="cap">4.7-jadval. Brauzer tekshiradigan cheklovlar (constraint validation)</div>
+  <table><thead><tr><th>Atribut</th><th>Talab</th><th>Buzilsa — validity xossasi</th></tr></thead><tbody>
+    <tr><td><code>required</code></td><td>Bo‘sh bo‘lmasin</td><td><code>valueMissing</code></td></tr>
+    <tr><td><code>type="email"</code>, <code>"url"</code></td><td>Format to‘g‘ri bo‘lsin</td><td><code>typeMismatch</code></td></tr>
+    <tr><td><code>minlength</code> / <code>maxlength</code></td><td>Matn uzunligi chegarasi</td><td><code>tooShort</code> / (maxlength ortig‘ini yozdirmaydi)</td></tr>
+    <tr><td><code>min</code> / <code>max</code></td><td>Son yoki sana oralig‘i</td><td><code>rangeUnderflow</code> / <code>rangeOverflow</code></td></tr>
+    <tr><td><code>step</code></td><td>Qadam (masalan, 0.5)</td><td><code>stepMismatch</code></td></tr>
+    <tr><td><code>pattern</code></td><td>Muntazam ifodaga (regex) mos kelsin — butun qiymat</td><td><code>patternMismatch</code></td></tr>
+  </tbody></table></div>
+  <p>Brauzer har bir maydon uchun <b>ValidityState</b> obyektini yuritadi. Pastdagi inspektor — haqiqiy brauzer API’si: atributlarni o‘zgartiring, qiymat yozing va qaysi bayroq (flag) yonishini kuzating. Bu bayroqlar bilan 9-ma’ruzada JavaScript orqali ishlaymiz.</p>
+
+  <div class="card" id="m04-valid">
+    <style>
+      #m04-valid .m04-g{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      @media (max-width:680px){#m04-valid .m04-g{grid-template-columns:1fr}}
+      #m04-valid .m04-f{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:.9rem}
+      #m04-valid .m04-f input[type=text],#m04-valid .m04-f select{font:13px var(--f-mono);padding:5px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--bg);color:var(--text);min-width:0}
+      #m04-valid .m04-in{width:100%;box-sizing:border-box;font-size:1rem;padding:10px 12px;border-radius:10px;border:2px solid var(--line-2);background:var(--bg);color:var(--text);outline:none}
+      #m04-valid .m04-in:valid{border-color:var(--ok)}#m04-valid .m04-in:invalid{border-color:var(--bad)}
+      #m04-valid table{width:100%;border-collapse:collapse;font:12.5px var(--f-mono);margin-top:8px}
+      #m04-valid td{padding:3px 6px;border-bottom:1px solid var(--line)}
+      #m04-valid td.t{color:var(--bad);font-weight:700}#m04-valid td.f{color:var(--muted)}
+      #m04-valid .m04-msg{margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--surface-2);font-size:.9rem}
+      #m04-valid pre{margin:8px 0 0;white-space:pre-wrap}
+    </style>
+    <h4 style="margin-top:0">🔬 ValidityState inspektori</h4>
+    <div class="m04-g">
+      <div class="m04-f">
+        <span>type</span><select data-k="type"><option>text</option><option>email</option><option>number</option><option>tel</option><option>url</option></select>
+        <span>required</span><input type="checkbox" data-k="required" checked>
+        <span>minlength</span><input type="text" data-k="minlength" value="" placeholder="masalan 3">
+        <span>min / max</span><input type="text" data-k="minmax" value="" placeholder="16-60 (number uchun)">
+        <span>pattern</span><input type="text" data-k="pattern" value="" placeholder="\+998[0-9]{9}">
+        <span>Tayyor</span><select data-k="preset"><option value="">— tanlang —</option><option value="email">E-pochta</option><option value="tel">O‘zbek telefon raqami</option><option value="yosh">Yosh 16–60</option><option value="guruh">Guruh kodi (masalan KI-21)</option></select>
+      </div>
+      <div>
+        <input class="m04-in" type="text" placeholder="Shu yerga yozing…" aria-label="Sinov maydoni">
+        <pre class="code m04-code"></pre>
+      </div>
+    </div>
+    <table><tbody class="m04-tb"></tbody></table>
+    <div class="m04-msg"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m04-valid'); if(!w) return;
+    var inp=w.querySelector('.m04-in');
+    function k(n){ return w.querySelector('[data-k="'+n+'"]'); }
+    var flags=['valueMissing','typeMismatch','patternMismatch','tooShort','rangeUnderflow','rangeOverflow','stepMismatch','valid'];
+    var izoh={valueMissing:'required, lekin bo‘sh',typeMismatch:'format turga mos emas',patternMismatch:'pattern’ga mos emas',tooShort:'minlength dan qisqa',rangeUnderflow:'min dan kichik',rangeOverflow:'max dan katta',stepMismatch:'step ga mos emas',valid:'hammasi joyida'};
+    var P={email:{type:'email',required:true,minlength:'',minmax:'',pattern:''},tel:{type:'tel',required:true,minlength:'',minmax:'',pattern:'\\+998[0-9]{9}'},yosh:{type:'number',required:true,minlength:'',minmax:'16-60',pattern:''},guruh:{type:'text',required:true,minlength:'4',minmax:'',pattern:'[A-Z]{2,3}-[0-9]{2}'}};
+    function apply(){
+      var t=k('type').value; inp.type=t;
+      inp.required=k('required').checked;
+      var ml=k('minlength').value.trim(); if(/^\d+$/.test(ml)) inp.setAttribute('minlength',ml); else inp.removeAttribute('minlength');
+      var mm=k('minmax').value.trim().match(/^(-?\d+)\s*-\s*(-?\d+)$/); if(mm&&t==='number'){ inp.min=mm[1]; inp.max=mm[2]; } else { inp.removeAttribute('min'); inp.removeAttribute('max'); }
+      var p=k('pattern').value; if(p) inp.setAttribute('pattern',p); else inp.removeAttribute('pattern');
+      var a=['type="'+t+'"']; if(inp.required) a.push('required'); if(inp.hasAttribute('minlength')) a.push('minlength="'+ml+'"'); if(inp.hasAttribute('min')) a.push('min="'+inp.min+'" max="'+inp.max+'"'); if(p) a.push('pattern="'+p+'"');
+      w.querySelector('.m04-code').textContent='<input '+a.join(' ')+'>';
+      show();
+    }
+    function show(){
+      var v=inp.validity, h='';
+      flags.forEach(function(f){ var on=!!v[f]; h+='<tr><td>validity.'+f+'</td><td class="'+(on&&f!=='valid'?'t':on?'':'f')+'">'+on+'</td><td>'+(on?izoh[f]:'')+'</td></tr>'; });
+      w.querySelector('.m04-tb').innerHTML=h;
+      var m=w.querySelector('.m04-msg');
+      m.innerHTML=v.valid?'✅ Maydon to‘g‘ri — forma yuborilishi mumkin (agar boshqa maydonlar ham to‘g‘ri bo‘lsa).':'⛔ Brauzer xabari: <b>'+(inp.validationMessage||'noto‘g‘ri qiymat').replace(/</g,'&lt;')+'</b><br><small>Bu matn brauzer tilida chiqadi — Submit bosilganda xuddi shu ko‘rinadi.</small>';
+    }
+    ['type','required','minlength','minmax','pattern'].forEach(function(n){ k(n).addEventListener('input',apply); k(n).addEventListener('change',apply); });
+    k('preset').addEventListener('change',function(){ var p=P[this.value]; if(!p) return; k('type').value=p.type; k('required').checked=p.required; k('minlength').value=p.minlength; k('minmax').value=p.minmax; k('pattern').value=p.pattern; inp.value=''; apply(); });
+    inp.addEventListener('input',show);
+    apply();
+  })();
+  </script>
+
+  <h3>:valid va :invalid — CSS ham tekshiruvni ko‘radi</h3>
+  <p>Brauzer maydonga <code>:valid</code> yoki <code>:invalid</code> holatini beradi, CSS esa uni bo‘yaydi. Zamonaviy <code>:user-invalid</code> foydalanuvchi maydon bilan ishlab bo‘lgandan keyingina qizil qiladi — sahifa ochilishi bilan hamma maydon «qizarib» ketmaydi. Quyidagi formani to‘ldirib, «Yuborish»ni bosing: xato bo‘lsa, brauzer o‘zi to‘xtatadi.</p>
+  <div class="w-web" data-title="Brauzer tekshiradigan forma" data-height="360">
+  <script type="text/plain" class="html">
+<form onsubmit="event.preventDefault(); document.getElementById('ok').hidden=false">
+  <label for="em">E-pochta</label>
+  <input id="em" name="email" type="email" required placeholder="aziz@mail.uz">
+
+  <label for="tl">Telefon</label>
+  <input id="tl" name="tel" type="tel" required pattern="\+998[0-9]{9}" placeholder="+998901234567">
+
+  <label for="ys">Yosh</label>
+  <input id="ys" name="yosh" type="number" min="16" max="60">
+
+  <button>Yuborish</button>
+  <p id="ok" hidden>✅ Forma brauzer tekshiruvidan o‘tdi!</p>
+</form>
+  </script>
+  <script type="text/plain" class="css">
+form { display:grid; gap:6px; max-width:320px }
+label { font-weight:600; font-size:14px }
+input { padding:8px 10px; border:2px solid #CBD5E1; border-radius:8px; font-size:15px }
+input:valid { border-color:#10B981 }
+input:invalid:not(:placeholder-shown) { border-color:#EF4444 }
+button { margin-top:6px; padding:10px; border:0; border-radius:8px; background:#2563EB; color:#fff; font-weight:700 }
+#ok { color:#059669; font-weight:700 }
+  </script></div>
+
+  <div class="callout warn"><span class="ct">Muhim: bu himoya emas!</span><p>HTML validatsiyasi — <b>foydalanuvchiga qulaylik</b>: xatoni yuborishdan oldin ko‘rsatadi va serverga ortiqcha so‘rov ketmaydi. Lekin har kim brauzerning DevTools’ida <code>required</code> ni o‘chirib yoki so‘rovni to‘g‘ridan-to‘g‘ri yuborib, tekshiruvni chetlab o‘tishi mumkin. Shuning uchun ma’lumot <b>serverda albatta qayta tekshiriladi</b> — buni 14-ma’ruza va 17-laboratoriyada PHP bilan qilamiz.</p></div>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: IT-Park kursiga ro‘yxat formasi</h3>
+    <p>Formani HTML5 imkoniyatlari bilan to‘ldiring: har bir maydonning <code>label</code>i <code>for</code> orqali bog‘langan bo‘lsin (kamida 3 ta); e-pochta <code>type="email"</code> va majburiy; telefon <code>type="tel"</code> va <code>pattern</code> bilan; parol <code>type="password"</code> va kamida 8 belgi (<code>minlength</code>); forma <code>method="post"</code> bilan yuborilsin. <span class="xp">+50 XP</span></p>
+    <div class="w-web" data-title="Ro‘yxat formasi" data-height="300">
+    <script type="text/plain" class="html">
+<form>
+  Ism: <input name="ism"><br>
+  E-pochta: <input name="email"><br>
+  Telefon: <input name="tel"><br>
+  Parol: <input name="parol"><br>
+  <button>Ro‘yxatdan o‘tish</button>
+</form>
+    </script>
+    <script type="application/json" class="talablar">[
+      {"js":"var f=document.querySelector('form');return !!f&&(f.getAttribute('method')||'').toLowerCase()==='post'","nom":"Forma method=\"post\" bilan"},
+      {"js":"var ls=document.querySelectorAll('label[for]'),n=0;ls.forEach(function(l){if(document.getElementById(l.htmlFor))n++});return n>=3","nom":"Kamida 3 ta label, for orqali mavjud maydonga bog‘langan"},
+      {"sel":"input[type=email][required]","nom":"E-pochta maydoni: type=\"email\" va required"},
+      {"sel":"input[type=tel][pattern]","nom":"Telefon maydoni: type=\"tel\" va pattern"},
+      {"js":"var p=document.querySelector('input[type=password]');return !!p&&+p.getAttribute('minlength')>=8","nom":"Parol: type=\"password\", minlength kamida 8"},
+      {"js":"var t=document.querySelector('input[type=tel][pattern]');if(!t)return false;t.value='+998901234567';var a=t.checkValidity();t.value='12345';var b=!t.checkValidity();t.value='';return a&&b","nom":"pattern +998901234567 ni qabul qiladi, 12345 ni rad etadi"}
+    ]</script>
+    <script type="text/plain" class="yechim">
+<form method="post" action="/royxat">
+  <label for="ism">Ism</label> <input id="ism" name="ism" required><br>
+  <label for="em">E-pochta</label> <input id="em" name="email" type="email" required><br>
+  <label for="tl">Telefon</label> <input id="tl" name="tel" type="tel" pattern="\+998[0-9]{9}" required><br>
+  <label for="pr">Parol</label> <input id="pr" name="parol" type="password" minlength="8" required><br>
+  <button>Ro‘yxatdan o‘tish</button>
+</form>
+    </script></div>
+  </div>
+
+  <div class="w-trials" data-title="Bashorat qiling, keyin tekshiring"><script type="application/json">
+  [{"t":"pattern va bo‘sh maydon","task":"<p>Maydon: <code>&lt;input pattern=\"[0-9]{4}\"&gt;</code> (required yo‘q). Foydalanuvchi hech narsa yozmay «Yuborish»ni bosdi.</p>","predict":{"q":"Brauzer formani yuboradimi?","o":["Ha, yuboradi","Yo‘q, «pattern mos emas» deydi","Yo‘q, «to‘ldiring» deydi","Sahifa xato beradi"],"a":0},"result":"Forma yuboriladi","why":"<code>pattern</code> bo‘sh qiymatni tekshirmaydi. Maydon majburiy bo‘lishi uchun <code>required</code> alohida kerak.","more":"Qoida: format — pattern/type, mavjudlik — required."},
+   {"t":"type=\"tel\" va harflar","task":"<p>Maydon: <code>&lt;input type=\"tel\" required&gt;</code>. Foydalanuvchi <code>salom</code> deb yozdi.</p>","predict":{"q":"Brauzer nima qiladi?","o":["Qabul qiladi","«Telefon noto‘g‘ri» deydi","Harflarni o‘chiradi","Faqat raqam yozdiradi"],"a":0},"result":"Qiymat <b>qabul qilinadi</b>","why":"Telefon formatlari mamlakatga qarab juda xilma-xil, shuning uchun <code>type=\"tel\"</code> formatni tekshirmaydi — faqat telefonda raqamli klaviaturani ochadi.","more":"Format kerak bo‘lsa — <code>pattern=\"\\+998[0-9]{9}\"</code>."},
+   {"t":"pattern butun qiymatga","task":"<p>Maydon: <code>&lt;input pattern=\"[A-Z]{2}\" required&gt;</code>. Foydalanuvchi <code>ABC</code> yozdi.</p>","predict":{"q":"Natija?","o":["To‘g‘ri — ichida AB bor","Noto‘g‘ri — butun qiymat 2 ta harf bo‘lishi kerak","Faqat A va B saqlanadi","Xato chiqmaydi, chunki harflar katta"],"a":1},"result":"<code>patternMismatch: true</code>","why":"HTML <code>pattern</code> avtomatik ravishda <code>^(?:…)$</code> bilan o‘raladi — ya’ni qiymat <b>to‘liq</b> mos kelishi shart.","more":"Buni yuqoridagi inspektorda «Guruh kodi» namunasida sinab ko‘ring."},
+   {"t":"novalidate","task":"<p>Forma: <code>&lt;form novalidate&gt;</code>, ichida <code>&lt;input type=\"email\" required&gt;</code> bo‘sh.</p>","predict":{"q":"Yuborish bosilsa?","o":["Brauzer to‘xtatadi","Forma yuboriladi","Sahifa qotib qoladi","Maydon o‘chib ketadi"],"a":1},"result":"Forma yuboriladi","why":"<code>novalidate</code> brauzer tekshiruvini o‘chiradi. Ba’zan dasturchilar o‘z JavaScript tekshiruvini ishlatish uchun shunday qiladi.","more":"Aynan shu sabab server tekshiruvi har doim majburiy."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Hamma narsa <code>&lt;div&gt;</code> bilan</td><td>Ekran o‘qigich va Google tuzilmani tushunmaydi</td><td>header, nav, main, article, aside, footer</td></tr>
+    <tr><td>Sahifada ikkita <code>&lt;main&gt;</code></td><td>Asosiy mazmun noaniq; standartga zid</td><td>Ko‘rinadigan <code>main</code> faqat bitta</td></tr>
+    <tr><td>Sarlavhalarni o‘lchami uchun tanlash (h1 → h4 sakrash)</td><td>Hujjat «mundarijasi» buziladi</td><td>Darajalar ketma-ket; o‘lchamni CSS bilan bering</td></tr>
+    <tr><td><code>&lt;section&gt;</code> sarlavhasiz, faqat bezak uchun</td><td>Ma’nosiz bo‘lim</td><td>Bezak uchun — <code>div</code>; section’ga sarlavha qo‘ying</td></tr>
+    <tr><td><code>&lt;video autoplay&gt;</code> (muted’siz)</td><td>Brauzer ijroni bloklaydi</td><td><code>autoplay muted playsinline</code></td></tr>
+    <tr><td>Faqat bitta format (masalan, .mov)</td><td>Ba’zi brauzerlarda video ochilmaydi</td><td>MP4 (H.264) + ixtiyoriy WebM</td></tr>
+    <tr><td><code>&lt;label&gt;</code>siz yoki <code>for</code> noto‘g‘ri</td><td>Yozuvni bosganda maydon faollashmaydi; ekran o‘qigich maydon nomini aytmaydi</td><td><code>for</code> = maydonning <code>id</code>si</td></tr>
+    <tr><td>Placeholder’ni label o‘rnida ishlatish</td><td>Yozish boshlanganda ko‘rsatma yo‘qoladi</td><td>Label — doim, placeholder — faqat namuna</td></tr>
+    <tr><td>Faqat HTML validatsiyasiga ishonish</td><td>Xavfsizlik teshigi</td><td>Serverda qayta tekshirish</td></tr>
+  </tbody></table></div>
+  <div class="w-web" data-title="Bug hunt 🐞: 5 ta xatoni toping" data-desc="Sahifada 5 ta xato bor (semantika, media va forma). 🧪 Tekshirish bosilganda talablar ro‘yxati qaysi xato qolganini ko‘rsatadi." data-height="260">
+  <script type="text/plain" class="html">
+<main>
+  <h1>Tadbir: IT-hakaton</h1>
+  <video autoplay loop src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" width="240"></video>
+  <form>
+    E-pochta <input type="text" name="email">
+    <button>Qatnashaman</button>
+  </form>
+</main>
+<main>
+  <p>Hamkorlar: IT-Park, ADU</p>
+</main>
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return document.querySelectorAll('main').length===1","nom":"Sahifada bitta <main>"},
+    {"js":"var v=document.querySelector('video');return !!v&&(!v.hasAttribute('autoplay')||v.hasAttribute('muted'))","nom":"autoplay bo‘lsa, video muted"},
+    {"sel":"input[type=email][required]","nom":"E-pochta maydoni type=\"email\" va required"},
+    {"js":"var i=document.querySelector('input[name=email]');return !!i&&!!i.id&&!!document.querySelector('label[for=\"'+i.id+'\"]')","nom":"E-pochta maydoniga label for orqali bog‘langan"},
+    {"js":"var ms=document.querySelectorAll('main');return ms.length===1&&!!document.querySelector('footer')&&!ms[0].contains(document.querySelector('footer'))","nom":"Hamkorlar qatori main’dan tashqaridagi <footer>da"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<main>
+  <h1>Tadbir: IT-hakaton</h1>
+  <video autoplay muted loop playsinline src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" width="240"></video>
+  <form>
+    <label for="em">E-pochta</label> <input id="em" type="email" name="email" required>
+    <button>Qatnashaman</button>
+  </form>
+</main>
+<footer>
+  <p>Hamkorlar: IT-Park, ADU</p>
+</footer>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Skelet: <code>&lt;!DOCTYPE html&gt;</code>, <code>&lt;html lang="uz"&gt;</code>, <code>charset</code>, <code>viewport</code>, <code>title</code>.</li>
+    <li>Semantika: header · nav · main (bitta!) · article (mustaqil) · section (sarlavhali) · aside · footer.</li>
+    <li>Semantika = qulaylik (ekran o‘qigich mo‘ljallari) + SEO + toza CSS.</li>
+    <li>Media: <code>controls</code>, bir nechta <code>source</code>, <code>poster</code>, <code>track</code>; autoplay faqat <code>muted</code> bilan.</li>
+    <li>Forma: to‘g‘ri <code>type</code> + <code>label for</code> + <code>required/pattern/minlength/min/max</code> → brauzer o‘zi tekshiradi.</li>
+    <li>HTML validatsiyasi — qulaylik, himoya emas: server qayta tekshiradi.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">📰</span><b>Kun.uz</b>Har bir yangilik — <code>article</code>, «Ommabop» — <code>aside</code>. Google maqola matnini aniq ajratadi.</div>
+    <div><span class="e">🎞</span><b>Instagram Reels</b>Ovozsiz autoplay + <code>loop</code> + <code>playsinline</code>; ovoz — faqat bosganingizda.</div>
+    <div><span class="e">🏛</span><b>my.gov.uz</b>JShShIR — <code>pattern</code> bilan 14 raqam, telefon — <code>type="tel"</code>, majburiy maydonlar — <code>required</code>.</div>
+  </div>
+  <div class="w-order" data-title="Skelet qatorlarini tartiblang" data-desc="HTML5 hujjatining qatorlarini to‘g‘ri tartibga keltiring."><script type="application/json">
+  ["<code>&lt;!DOCTYPE html&gt;</code>","<code>&lt;html lang=\"uz\"&gt;</code>","<code>&lt;head&gt;</code>","<code>&lt;meta charset=\"utf-8\"&gt;</code>","<code>&lt;title&gt;Portfolio&lt;/title&gt;</code>","<code>&lt;/head&gt;</code>","<code>&lt;body&gt; … &lt;/body&gt;</code>","<code>&lt;/html&gt;</code>"]
+  </script></div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"<code>&lt;article&gt;</code> va <code>&lt;div&gt;</code> brauzerda bir xil ko‘rinadi, shuning uchun farqi yo‘q.","a":false,"e":"Ko‘rinish bir xil, lekin ma’no farq qiladi: ekran o‘qigich va qidiruv robotlari article’ni mustaqil kontent deb tushunadi."},
+   {"s":"Sahifada bir nechta <code>&lt;header&gt;</code> bo‘lishi mumkin.","a":true,"e":"Sahifa sarlavhasidan tashqari har bir article o‘z header’iga ega bo‘lishi mumkin. Cheklov <code>main</code>ga tegishli."},
+   {"s":"<code>type=\"email\"</code> maydoni bo‘sh qoldirilsa, brauzer xato beradi.","a":false,"e":"Bo‘sh qiymat formatga tekshirilmaydi. Majburiylik uchun <code>required</code> kerak."},
+   {"s":"<code>lang=\"uz\"</code> ekran o‘qigichning talaffuziga ta’sir qiladi.","a":true,"e":"Til atributi asosida ekran o‘qigich mos ovoz va talaffuz qoidalarini tanlaydi."},
+   {"s":"HTML5 validatsiyasi tufayli server tomonidagi tekshiruv shart emas.","a":false,"e":"Brauzer tekshiruvini osongina chetlab o‘tish mumkin; server har doim qayta tekshiradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="4-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"<code>&lt;!DOCTYPE html&gt;</code> yozilmasa nima bo‘ladi?","o":["Brauzer «quirks» rejimiga o‘tib, sahifani eski qoidalar bilan chizishi mumkin","Sahifa umuman ochilmaydi","Faqat JavaScript ishlamaydi","Hech narsa o‘zgarmaydi"],"a":0,"e":"DOCTYPE standart rejimni yoqadi; usiz CSS kutilmagancha ishlashi mumkin."},
+   {"q":"Mustaqil, alohida tarqatish mumkin bo‘lgan kontent (yangilik, post) uchun qaysi teg?","o":["&lt;article&gt;","&lt;section&gt;","&lt;aside&gt;","&lt;div&gt;"],"a":0,"e":"Article — o‘z-o‘zidan ma’noli kontent bo‘lagi."},
+   {"q":"Sahifada nechta ko‘rinadigan <code>&lt;main&gt;</code> bo‘lishi mumkin?","o":["Bitta","Ikkita","Istalgancha","Har bir section’da bittadan"],"a":0,"e":"main — sahifaning yagona asosiy mazmuni."},
+   {"q":"Ekran o‘qigich uchun <code>&lt;nav&gt;</code> qanday mo‘ljal (landmark) hisoblanadi?","o":["navigation","banner","contentinfo","complementary"],"a":0,"e":"header — banner, footer — contentinfo, aside — complementary."},
+   {"q":"Video avtomatik boshlanishi uchun zamonaviy brauzerlarda eng ishonchli kombinatsiya qaysi?","o":["autoplay muted","autoplay controls","autoplay loop","autoplay preload=\"auto\""],"a":0,"e":"Ovozli autoplay bloklanadi, ovozsiz — ruxsat etiladi."},
+   {"q":"Bir nechta <code>&lt;source&gt;</code> berilganda brauzer qaysi birini o‘ynatadi?","o":["Ro‘yxatdagi birinchi qo‘llab-quvvatlanadiganini","Eng oxirgisini","Eng kichik faylni","Hammasini ketma-ket"],"a":0,"e":"Ro‘yxat yuqoridan pastga tekshiriladi."},
+   {"q":"Videoga subtitr qo‘shish uchun qaysi element va format ishlatiladi?","o":["&lt;track&gt; va WebVTT (.vtt)","&lt;caption&gt; va .txt","&lt;subtitle&gt; va .srt","&lt;source&gt; va .vtt"],"a":0,"e":"track elementi kind=\"subtitles\" va .vtt fayl bilan."},
+   {"q":"<code>&lt;input type=\"number\" min=\"16\" max=\"60\"&gt;</code> ga 12 kiritilsa, qaysi validity bayrog‘i true bo‘ladi?","o":["rangeUnderflow","rangeOverflow","valueMissing","typeMismatch"],"a":0,"e":"Qiymat min dan kichik — rangeUnderflow."},
+   {"q":"Parol va shaxsiy ma’lumot yuboradigan forma uchun qaysi method to‘g‘ri?","o":["POST","GET","Ikkalasi bir xil","method kerak emas"],"a":0,"e":"GET ma’lumotni URL’ga yozadi (tarix, loglar); POST — so‘rov tanasida."},
+   {"q":"Nega HTML5 validatsiyasidan tashqari serverda ham tekshiruv kerak?","o":["Brauzer tekshiruvini DevTools yoki to‘g‘ridan-to‘g‘ri so‘rov bilan chetlab o‘tish mumkin","Server tezroq tekshiradi","HTML validatsiyasi faqat Chrome’da ishlaydi","Standart shuni talab qilmaydi"],"a":0,"e":"Mijoz tomoni foydalanuvchi nazoratida, unga ishonib bo‘lmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>HTML5 hujjatining majburiy skeleti qanday qatorlardan iborat?</summary><p><code>&lt;!DOCTYPE html&gt;</code>, <code>&lt;html lang&gt;</code>, <code>&lt;head&gt;</code> (charset, viewport, title), <code>&lt;body&gt;</code>. Har biri standart rejim, til, kodlash, mobil moslik va sarlavha uchun javob beradi.</p></details>
+    <details class="qa"><summary>Semantik element nima va div’dan farqi nimada?</summary><p>Nomi mazmunini bildiradigan teg (nav, article…). div esa ma’nosiz konteyner. Ko‘rinish bir xil bo‘lishi mumkin, lekin semantik teglar brauzer, ekran o‘qigich va qidiruv robotiga tuzilmani tushuntiradi.</p></details>
+    <details class="qa"><summary>article va section qachon ishlatiladi?</summary><p>article — mustaqil, alohida tarqatsa ham ma’nosi saqlanadigan kontent (yangilik, post, karta). section — sarlavhali tematik bo‘lim, sahifaning bir qismi.</p></details>
+    <details class="qa"><summary>Semantik belgilash SEO va qulaylikka qanday ta’sir qiladi?</summary><p>Qidiruv robotlari asosiy mazmun va ikkinchi darajali qismlarni ajrata oladi; ekran o‘qigichlar mo‘ljallar bo‘yicha tez harakatlanish imkonini beradi.</p></details>
+    <details class="qa"><summary>video elementining asosiy atributlarini sanang.</summary><p>controls, autoplay, muted, loop, poster, preload, playsinline, width/height; ichida source (bir nechta format) va track (subtitr).</p></details>
+    <details class="qa"><summary>Konteyner va kodek farqi nimada?</summary><p>Konteyner (MP4, WebM) — fayl formati, «quti»; kodek (H.264, VP9, AAC, Opus) — tasvir/ovozni siqish usuli. Brauzer ikkalasini ham qo‘llashi kerak.</p></details>
+    <details class="qa"><summary>Brauzerlar nima uchun autoplay’ni cheklaydi?</summary><p>Kutilmagan ovoz foydalanuvchini bezovta qiladi va trafik sarflaydi. Shu sababli ovozli autoplay odatda bloklanadi, ovozsiz (muted) esa ruxsat etiladi.</p></details>
+    <details class="qa"><summary>HTML5 qanday validatsiya atributlarini beradi?</summary><p>required, type (email, url, number…), minlength/maxlength, min/max, step, pattern. Buzilishlar ValidityState bayroqlarida aks etadi.</p></details>
+    <details class="qa"><summary>label nima uchun kerak va qanday bog‘lanadi?</summary><p>Maydon nomini bildiradi, uni bosish maydonni faollashtiradi, ekran o‘qigich nomni o‘qiydi. Bog‘lash: <code>&lt;label for="x"&gt;</code> + <code>&lt;input id="x"&gt;</code> yoki inputni label ichiga joylash.</p></details>
+    <details class="qa"><summary>GET va POST usullarining farqi nimada?</summary><p>GET ma’lumotni URL so‘rov qatorida yuboradi (qidiruv, filtrlash, xatcho‘p qilish mumkin); POST — so‘rov tanasida (parol, ariza, fayl). Maxfiy ma’lumot uchun POST va HTTPS.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«HTML5 ning yangi semantik elementlari va ularning SEO ga ta’sirini o‘rganish.»</b> (6 soat). Variantingiz bo‘yicha sahifani faqat semantik HTML5 bilan yarating, so‘ng uni «div-sho‘rva» varianti bilan solishtiring.</p>
+  <ol class="num-list">
+    <li>Variantingizdagi sayt uchun to‘liq skeletli (DOCTYPE, lang, charset, viewport, title, description) <code>index.html</code> yarating.</li>
+    <li>header, nav, main, kamida 3 ta article yoki section, aside va footer’dan foydalaning; kamida bitta figure + figcaption va time elementi bo‘lsin.</li>
+    <li>Sahifaga bitta video yoki audio (controls, poster yoki subtitr bilan) va validatsiyali forma (kamida 4 maydon) qo‘shing.</li>
+    <li>Chrome DevTools → Lighthouse’da «Accessibility» va «SEO» hisobotini oling; xuddi shu sahifaning div’li nusxasi bilan ballarni solishtirib, 1 betlik tahlil yozing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Andijondagi choyxona sayti: menyu (article’lar), ish vaqti (time), joy band qilish formasi.","Universitet kafedrasi sahifasi: yangiliklar, o‘qituvchilar (figure), qabul formasi.","Kompyuter ta’mirlash ustaxonasi: xizmatlar, narxlar, buyurtma formasi (tel pattern bilan).","Shaxsiy portfolio: loyihalar (article), ko‘nikmalar (section), aloqa formasi.","Avtomaktab sayti: kurslar, instruktorlar, video dars namunasi, ro‘yxat formasi.","Kutubxona: yangi kitoblar (article), tadbirlar (time), a’zolik formasi.","Fitnes-klub: mashg‘ulotlar jadvali, trenerlar, sinov darsiga yozilish formasi.","Turistik firma: Andijon–Farg‘ona vodiysi turlari, foto-galereya (figure), bron formasi.","IT-kurs markazi: yo‘nalishlar, promo-video (muted autoplay), ariza formasi.","Shifoxona qabul bo‘limi: shifokorlar, qabulga yozilish (date, time) formasi.","Mahalliy yangiliklar portali: 3 ta yangilik, «Ommabop» aside, obuna formasi (email).","Onlayn podkast sahifasi: epizodlar (audio + subtitr/matn), mehmonlar, fikr bildirish formasi."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>To‘liq skelet va semantik teglar to‘g‘ri tanlangan (bitta main, sarlavhalar ierarxiyasi)</td><td>2</td></tr>
+    <tr><td>Media element to‘g‘ri atributlar bilan joylangan</td><td>1</td></tr>
+    <tr><td>Forma: label’lar, to‘g‘ri input turlari, validatsiya atributlari</td><td>1</td></tr>
+    <tr><td>Lighthouse natijalari va semantik/div variantlar taqqoslangan tahlil</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Ochiq veb-platforma</b>HTML5 — doimiy yangilanadigan «tirik standart»: HTML + CSS + JS + brauzer API’lari.</div>
+    <div><b>Skelet</b>DOCTYPE, lang, charset, viewport, title — har bir sahifada majburiy.</div>
+    <div><b>Semantika</b>header, nav, main, article, section, aside, footer — teg «nima»ligini aytadi.</div>
+    <div><b>Kim foyda ko‘radi</b>Ekran o‘qigich (mo‘ljallar), Google (SEO), dasturchi (toza CSS va kod).</div>
+    <div><b>Media</b>video/audio + controls; bir nechta source; poster; track + WebVTT.</div>
+    <div><b>Autoplay</b>Ovozli — bloklanadi; ovozsiz (muted) — ruxsat.</div>
+    <div><b>Formalar</b>To‘g‘ri type + label for + required/pattern/minlength/min/max.</div>
+    <div><b>Xavfsizlik</b>Brauzer tekshiruvi — qulaylik; haqiqiy himoya — serverda.</div>
+  </div>
+</section>

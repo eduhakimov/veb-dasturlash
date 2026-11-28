@@ -1,0 +1,692 @@
+<!--meta
+{
+  "lead": "Ikki sayt bir xil HTML’dan qurilgan bo‘lishi mumkin, lekin biri «arzon», ikkinchisi «premium» ko‘rinadi. Farq — <b>rang, shrift, fon, chegara va soya</b>da. Bugungi laboratoriyada siz «dizayner» rolida bo‘lasiz: brend ranglarini HEX, RGB va HSL’da berasiz, shriftlar zanjirini tuzasiz, fon rasmini moslashtirasiz, burchaklarni yumaloqlaysiz va ko‘p qatlamli soyalar yasaysiz. Soya-chegara studiyasida har bir parametrni jonli sozlab, tayyor CSS’ni ko‘chirib olasiz.",
+  "goals": [
+    "rangni HEX, RGB(A) va HSL(A) ko‘rinishlarida bera olasiz, opacity va rgba() farqini tushuntira olasiz",
+    "font-family zanjiri, font-weight, line-height, letter-spacing va veb-shriftlar (@import, Google Fonts) bilan matnni bezay olasiz",
+    "background-color, background-image, background-size, background-position va background-repeat xususiyatlarini qo‘llay olasiz",
+    "border, border-radius va outline yordamida chegaralar va yumaloq shakllar yasay olasiz",
+    "box-shadow (ko‘p qatlamli, inset) va text-shadow bilan chuqurlik effektini yarata olasiz",
+    "matn va fon rangi kontrastini WCAG talabi (≥ 4.5:1) bo‘yicha tekshirib, tuzata olasiz"
+  ],
+  "z": "Dizayner rejimi: ON",
+  "pyto": "Qoida: avval <b>o‘qilishi</b>, keyin chiroyi. Har bir rang juftligini kontrast o‘lchagichda tekshiring — 4.5:1 dan past bo‘lsa, eng chiroyli tugma ham foydasiz. Soyalarni esa «yumshoq va ko‘p qatlamli» qiling: qora va qalin soya — 2005-yil uslubi 😉"
+}
+-->
+<div class="hook"><b class="q">Nega Payme yoki Click tugmasini «bosgingiz kelib turadi»?</b><p>Chunki dizaynerlar uni ataylab shunday qilgan: to‘yingan brend rangi, oq va yo‘g‘on shrift, yumshoq yumaloq burchaklar va deyarli sezilmaydigan soya — tugma ekrandan biroz «ko‘tarilib» turgandek ko‘rinadi. Bularning hammasi beshta CSS guruhi: <b>ranglar, shriftlar, fonlar, chegaralar va soyalar</b>. Bugun shu beshtasini laboratoriya sharoitida qo‘lda sozlaysiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Atamani eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"HEX rang","d":"O‘n oltilik yozuv: <code>#RRGGBB</code>. <code>#2563EB</code> — qizil 25, yashil 63, ko‘k EB (0–FF). Qisqa shakl: <code>#FFF</code>."},
+   {"t":"rgb() / rgba()","d":"Qizil, yashil, ko‘k kanallar 0–255; to‘rtinchi qiymat — shaffoflik (alpha) 0–1: <code>rgba(0, 0, 0, 0.5)</code>."},
+   {"t":"hsl()","d":"Rang tusi (hue, 0–360°), to‘yinganlik (saturation, %), yorug‘lik (lightness, %). Rang variantlarini yasash uchun qulay."},
+   {"t":"Shriftlar zanjiri (font stack)","d":"<code>font-family: \"Inter\", Arial, sans-serif;</code> — birinchisi topilmasa keyingisi; oxirida umumiy oila (serif, sans-serif, monospace)."},
+   {"t":"line-height","d":"Qatorlar orasidagi masofa. Birliksiz <code>1.6</code> — shrift o‘lchamining 1.6 baravari; matn uchun 1.5–1.7 tavsiya etiladi."},
+   {"t":"background-size: cover","d":"Fon rasmi blokni to‘liq qoplaydi, proporsiya saqlanadi, ortiqcha qismi kesiladi. <code>contain</code> — rasm to‘liq ko‘rinadi, bo‘sh joy qolishi mumkin."},
+   {"t":"border-radius","d":"Burchaklarni yumaloqlash. <code>50%</code> kvadratni doiraga aylantiradi (avatarlar)."},
+   {"t":"box-shadow","d":"Blok soyasi: <code>x y blur spread rang</code>, <code>inset</code> — ichki soya; vergul bilan bir nechta qatlam."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Ish maqsadi</h4><p style="margin:0">CSS’ning ranglar, shriftlar, fonlar, chegaralar va soyalarga oid xususiyatlarini o‘rganish; ularni o‘qilishi qulay (kontrasti yetarli) va zamonaviy ko‘rinishli interfeys elementlarini yaratishda qo‘llash ko‘nikmasini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter yoki smartfon, zamonaviy brauzer va DevTools (Elements → Styles panelidagi rang tanlagich va kontrast ko‘rsatkichi). Ixtiyoriy: VS Code, Google Fonts sayti, Figma.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing va 7.1 bo‘limidagi beshta guruh bo‘yicha namunalarni o‘zgartirib ko‘ring (20 daqiqa).</li>
+    <li>Soya-chegara studiyasida kamida uchta tayyor uslubni o‘rganing va bittasini o‘zingiz yarating.</li>
+    <li>Kontrast o‘lchagichda o‘z brend ranglaringizni sinang.</li>
+    <li>Mustaqil topshiriqlarni (7 ta) bajaring va har birini 🧪 Tekshirish bilan sinang.</li>
+    <li>Boss level — «Mahsulot kartasi»ni to‘liq bezang.</li>
+    <li>Hisobotni quyidagi shaklda tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Har bir mustaqil topshiriqning CSS kodi va «Barcha talablar bajarildi» ekran rasmi</li>
+    <li data-pts="1">O‘zingiz tanlagan brend palitrasi: 3–5 rang (HEX va HSL), har bir matn/fon juftligining kontrast koeffitsienti</li>
+    <li data-pts="1">Boss level kartasining ekran rasmi va studiyada yaratilgan soya kodi</li>
+    <li data-pts="1">Xulosa: qaysi xususiyat kartaga eng ko‘p «sifat» qo‘shdi va nega (3–5 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>6-ma’ruzada ranglar, shriftlar va o‘lchov birliklari nazariy ko‘rib chiqilgan. Bu yerda — amaliyot uchun «shpargalka»:</p>
+  <div class="table-wrap"><div class="cap">7.1-jadval. Laboratoriyaning beshta guruhi</div>
+  <table><thead><tr><th>Guruh</th><th>Asosiy xususiyatlar</th><th>Namuna</th></tr></thead><tbody>
+    <tr><td>Ranglar</td><td><code>color</code>, <code>background-color</code>, <code>opacity</code></td><td><code>color: #0F172A; background-color: rgba(37, 99, 235, .1);</code></td></tr>
+    <tr><td>Shriftlar</td><td><code>font-family</code>, <code>font-size</code>, <code>font-weight</code>, <code>font-style</code>, <code>line-height</code>, <code>letter-spacing</code>, <code>text-transform</code></td><td><code>font: 700 1.25rem/1.4 "Inter", sans-serif;</code></td></tr>
+    <tr><td>Fonlar</td><td><code>background-image</code>, <code>-size</code>, <code>-position</code>, <code>-repeat</code>, <code>-attachment</code></td><td><code>background: #1E293B url(fon.jpg) center / cover no-repeat;</code></td></tr>
+    <tr><td>Chegaralar</td><td><code>border</code>, <code>border-width/style/color</code>, <code>border-radius</code>, <code>outline</code></td><td><code>border: 1px solid #E2E8F0; border-radius: 16px;</code></td></tr>
+    <tr><td>Soyalar</td><td><code>box-shadow</code>, <code>text-shadow</code></td><td><code>box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.12);</code></td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">qisqa yozuvlar (shorthand)</span><span class="tc">/* border: qalinlik  uslub  rang */</span>
+border: <span class="tn">2px</span> solid <span class="ts">#2563EB</span>;
+<span class="tc">/* font: [style] [weight] size/line-height family */</span>
+font: italic <span class="tn">600 18px/1.5</span> Georgia, serif;
+<span class="tc">/* background: rang rasm pozitsiya / o‘lcham takror */</span>
+background: <span class="ts">#0F172A</span> url(<span class="ts">"fon.jpg"</span>) center / cover no-repeat;
+<span class="tc">/* box-shadow: x y blur spread rang [, keyingi qatlam] */</span>
+box-shadow: <span class="tn">0 4px 12px 0</span> rgba(<span class="tn">0, 0, 0, .15</span>);</pre>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"<code>#FFF</code> va <code>#FFFFFF</code> bir xil rang.","a":true,"e":"Uch belgili qisqa HEX har bir belgini ikkilantiradi: F → FF."},
+   {"s":"<code>border: 2px #333;</code> yozuvi ko‘rinadigan chegara chizadi.","a":false,"e":"Uslub (<code>solid</code>, <code>dashed</code>…) berilmasa, u sukut bo‘yicha <code>none</code> — chegara chizilmaydi."},
+   {"s":"<code>box-shadow</code> elementning joyini kattalashtirib, qo‘shni elementlarni suradi.","a":false,"e":"Soya maketga ta’sir qilmaydi — u faqat chiziladi, joy egallamaydi."},
+   {"s":"<code>font-family</code> zanjirining oxirida umumiy oila (masalan, <code>sans-serif</code>) yozish tavsiya etiladi.","a":true,"e":"Hech bir shrift topilmasa ham, brauzer hech bo‘lmaganda to‘g‘ri turdagi shriftni tanlaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Rang, shrift, fon, chegara, soya" data-sub="7.1-mavzu">
+  <h2>CSS xususiyatlari: ranglar, shriftlar, fonlar, chegaralar va soyalar</h2>
+  <p class="lead-p">Laboratoriyaning asosiy qismi beshta qadamdan iborat. Har bir qadamda — qisqa nazariya, namunaviy topshiriq va jonli muharrir. Oxirida hammasini studiya va kontrast o‘lchagichda birlashtiramiz.</p>
+
+  <h3>1-qadam. Ranglar: HEX, RGB(A), HSL</h3>
+  <div class="table-wrap"><div class="cap">7.2-jadval. Bitta rang — to‘rt xil yozuv</div>
+  <table><thead><tr><th>Yozuv</th><th>Misol (ko‘k brend rangi)</th><th>Qachon qulay</th></tr></thead><tbody>
+    <tr><td>Nom</td><td><code>royalblue</code></td><td>tez sinov uchun (140 dan ortiq nomlangan rang bor)</td></tr>
+    <tr><td>HEX</td><td><code>#2563EB</code></td><td>dizayn maketlaridan (Figma) ko‘chirishda — eng keng tarqalgan</td></tr>
+    <tr><td>RGB / RGBA</td><td><code>rgb(37, 99, 235)</code>, <code>rgba(37, 99, 235, .15)</code></td><td>shaffof fon va soyalar uchun</td></tr>
+    <tr><td>HSL / HSLA</td><td><code>hsl(221, 83%, 53%)</code></td><td>bir rangning ochroq/to‘qroq variantlari: faqat L ni o‘zgartirasiz</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">opacity yoki rgba?</span><p><code>opacity: .5</code> butun elementni — <b>matni va ichidagi rasmlari bilan</b> — shaffof qiladi. Faqat fonni shaffof qilish kerak bo‘lsa, <code>background-color: rgba(0, 0, 0, .5)</code> yozing: matn to‘liq aniq qoladi.</p></div>
+  <h3>Namunaviy topshiriq 1. Click uslubidagi tugma va banner</h3>
+  <ol class="steps">
+    <li><div class="st-title">Brend rangi</div><p>Tugma foni — to‘yingan ko‘k <code>#2563EB</code>, matn — oq. HEX’ni maketdan ko‘chiring.</p></li>
+    <li><div class="st-title">Ochroq varianti HSL bilan</div><p>Tugma ostidagi «yorliq» foni: o‘sha tus (221°), lekin yorug‘lik 95%: <code>hsl(221, 83%, 95%)</code>.</p></li>
+    <li><div class="st-title">Rasm ustidagi qoraytirish</div><p>Banner matni o‘qilishi uchun ustiga <code>rgba(0, 0, 0, .45)</code> «parda» qo‘ying — <code>opacity</code> emas!</p></li>
+  </ol>
+  <div class="w-web" data-title="Namuna 1: ranglar" data-height="280" data-desc="HSL’dagi 95% ni 85% ga, rgba’dagi .45 ni .8 ga o‘zgartirib ko‘ring. Keyin .parda ga opacity: .5 yozib, matn ham xiralashishini kuzating.">
+  <script type="text/plain" class="html">
+<div class="banner"><div class="parda">To‘lovlar — bir zumda ⚡</div></div>
+<span class="yorliq">Yangi</span>
+<button class="btn">To‘lash</button>
+  </script>
+  <script type="text/plain" class="css">
+.banner { background: #F59E0B; border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+.parda  { background-color: rgba(0, 0, 0, .45); color: #fff; padding: 36px 20px; font-size: 22px; font-weight: 700; }
+.yorliq { background: hsl(221, 83%, 95%); color: hsl(221, 83%, 40%); padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+.btn    { background: #2563EB; color: #FFFFFF; border: 0; padding: 12px 22px; border-radius: 10px; font-size: 16px; margin-left: 8px; }
+  </script></div>
+
+  <h3>2-qadam. Shriftlar</h3>
+  <p>Shrift — saytning «ovozi». Matnli saytlarda odatda ikki shrift yetarli: sarlavha uchun xarakterli, matn uchun o‘qilishi oson. Veb-shriftni Google Fonts’dan ulash eng oson yo‘l: HTML’da <code>&lt;link&gt;</code> yoki CSS’da <code>@import</code>.</p>
+  <div class="table-wrap"><div class="cap">7.3-jadval. Matn bilan ishlovchi xususiyatlar</div>
+  <table><thead><tr><th>Xususiyat</th><th>Qiymatlar</th><th>Tavsiya</th></tr></thead><tbody>
+    <tr><td><code>font-family</code></td><td>zanjir: <code>"Montserrat", Arial, sans-serif</code></td><td>bo‘sh joyli nom qo‘shtirnoqda; oxirida umumiy oila</td></tr>
+    <tr><td><code>font-size</code></td><td><code>16px</code>, <code>1rem</code>, <code>1.25em</code></td><td>asosiy matn ≥ 16px; <code>rem</code> afzal</td></tr>
+    <tr><td><code>font-weight</code></td><td><code>400</code> (normal), <code>600</code>, <code>700</code> (bold), <code>800</code></td><td>faqat ulangan qalinliklar haqiqiy ko‘rinadi</td></tr>
+    <tr><td><code>line-height</code></td><td><code>1.6</code> (birliksiz)</td><td>matn 1.5–1.7, sarlavha 1.1–1.3</td></tr>
+    <tr><td><code>letter-spacing</code></td><td><code>.08em</code></td><td>KICHIK KATTA HARFLI yozuvlar uchun</td></tr>
+    <tr><td><code>text-transform</code></td><td><code>uppercase</code>, <code>capitalize</code></td><td>HTML matnini o‘zgartirmasdan</td></tr>
+  </tbody></table></div>
+  <h3>Namunaviy topshiriq 2. Yangilik sarlavhasi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Veb-shriftni ulang</div><p>CSS boshida: <code>@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;800&amp;display=swap");</code> (internet kerak).</p></li>
+    <li><div class="st-title">Zanjir yozing</div><p><code>font-family: "Montserrat", Arial, sans-serif;</code> — internet bo‘lmasa ham sahifa buzilmaydi.</p></li>
+    <li><div class="st-title">Ierarxiya</div><p>Kicker (ruknlar nomi) — kichik, KATTA HARF, harflar orasi keng; sarlavha — 800 qalinlik; matn — 400 va <code>line-height: 1.6</code>.</p></li>
+  </ol>
+  <div class="w-web" data-title="Namuna 2: tipografiya" data-height="300" data-desc="@import qatorini o‘chirib ko‘ring: sarlavha Arial’ga o‘tadi, sahifa esa buzilmaydi — zanjir ishlayapti.">
+  <script type="text/plain" class="html">
+<span class="kicker">Sport · Futbol</span>
+<h1>«Andijon» yangi mavsumga tayyor</h1>
+<p>Jamoa yozgi yig‘inlarni muvaffaqiyatli yakunladi. Murabbiylar shtabi yosh futbolchilarga ko‘proq imkoniyat berishni rejalashtirmoqda. Muxlislar esa birinchi uy uchrashuvini sabrsizlik bilan kutmoqda.</p>
+  </script>
+  <script type="text/plain" class="css">
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;800&display=swap");
+body   { font-family: "Montserrat", Arial, sans-serif; color: #1E293B; }
+.kicker{ font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: #DC2626; font-weight: 800; }
+h1     { font-size: 30px; font-weight: 800; line-height: 1.15; margin: 6px 0 10px; }
+p      { font-size: 16px; line-height: 1.6; max-width: 60ch; }
+  </script></div>
+
+  <h3>3-qadam. Fonlar</h3>
+  <p>Fon — bir nechta qatlamdan iborat: eng pastda <code>background-color</code>, ustida bir yoki bir nechta <code>background-image</code>. Rasm yuklanmasa ham, matn o‘qilishi uchun fon rangini <b>har doim</b> bering.</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">⬛</div><h4>background-size</h4><p><code>cover</code> — to‘liq qoplaydi (kesib); <code>contain</code> — to‘liq ko‘rsatadi; <code>200px auto</code> — aniq o‘lcham.</p></div>
+    <div class="feature"><div class="ic">🎯</div><h4>background-position</h4><p><code>center</code>, <code>top right</code>, <code>50% 30%</code> — rasmning qaysi qismi ko‘rinib turishi.</p></div>
+    <div class="feature"><div class="ic">🔁</div><h4>background-repeat</h4><p><code>no-repeat</code>, <code>repeat-x</code>, <code>repeat</code> (sukut bo‘yicha) — naqsh uchun foydali.</p></div>
+  </div>
+  <div class="callout info"><span class="ct">Ko‘prik</span><p><code>background-image</code> faqat rasm emas, <b>gradient</b> ham qabul qiladi: <code>linear-gradient(135deg, #2563EB, #DB2777)</code>. Gradientlarning barcha turlari (radial, conic, takrorlanuvchi) 8-laboratoriyada batafsil o‘rganiladi.</p></div>
+  <h3>Namunaviy topshiriq 3. Sayohat kartasi foni</h3>
+  <ol class="steps">
+    <li><div class="st-title">Zaxira rang</div><p><code>background-color: #0E7490;</code> — rasm yuklanguncha ham chiroyli.</p></li>
+    <li><div class="st-title">Rasm va joylashuv</div><p><code>background-image: url(…)</code>, <code>background-size: cover</code>, <code>background-position: center</code>, <code>background-repeat: no-repeat</code>.</p></li>
+    <li><div class="st-title">Qisqa yozuv</div><p>Hammasi bitta qatorda: <code>background: #0E7490 url(…) center / cover no-repeat;</code> — <code>/</code> belgisi pozitsiya va o‘lchamni ajratadi.</p></li>
+  </ol>
+  <div class="w-web" data-title="Namuna 3: fon rasmi" data-height="280" data-desc="cover ni contain ga, center ni top left ga almashtiring va farqni kuzating. no-repeat ni olib tashlasangiz nima bo‘ladi?">
+  <script type="text/plain" class="html">
+<div class="tur"><h3>Chorvoq — 2 kun</h3><p>Tog‘ havosi, suv sporti, yurish yo‘laklari</p></div>
+  </script>
+  <script type="text/plain" class="css">
+.tur {
+  min-height: 200px; padding: 20px; border-radius: 16px; color: #fff;
+  background: #0E7490 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'><rect width='400' height='200' fill='%2338BDF8'/><polygon points='0,200 120,60 220,200' fill='%23075985'/><polygon points='150,200 280,40 400,200' fill='%230C4A6E'/><circle cx='330' cy='45' r='22' fill='%23FDE68A'/></svg>") center / cover no-repeat;
+}
+.tur h3 { margin: 0 0 6px; font-size: 26px; }
+  </script></div>
+
+  <h3>4-qadam. Chegaralar</h3>
+  <p><code>border</code> uchta qismdan iborat: qalinlik, uslub, rang. Uslub sifatida <code>solid</code>, <code>dashed</code>, <code>dotted</code>, <code>double</code> ko‘p ishlatiladi. Har bir tomonni alohida ham berish mumkin: <code>border-left: 4px solid #F59E0B</code> — «eslatma» bloklari uchun klassik usul.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">border-radius</h4><p style="margin:0"><code>12px</code> — yumshoq karta; <code>999px</code> — «tabletka» tugma; <code>50%</code> — doira (avatar); <code>20px 4px</code> — qarama-qarshi burchaklar juftligi.</p></div>
+    <div class="card"><h4 style="margin-top:0">outline</h4><p style="margin:0">Joy egallamaydigan chegara — klaviatura fokusini ko‘rsatish uchun. <code>outline: none</code> yozsangiz, o‘rniga albatta boshqa fokus belgisi bering!</p></div>
+  </div>
+
+  <h3>5-qadam. Soyalar</h3>
+  <p>Haqiqiy dunyoda soya bitta emas: yaqin, aniq soya va uzoq, yoyilgan soya. Shuning uchun zamonaviy interfeyslarda <b>ikki-uch qatlamli</b> yumshoq soyalar ishlatiladi. <code>text-shadow</code> esa rasm ustidagi matnni o‘qiladigan qiladi.</p>
+  <pre class="code"><span class="code-cap">soya retseptlari</span><span class="tc">/* «Ko‘tarilgan» karta: yaqin + uzoq qatlam */</span>
+box-shadow: <span class="tn">0 1px 2px</span> rgba(<span class="tn">15,23,42,.08</span>), <span class="tn">0 10px 30px</span> rgba(<span class="tn">15,23,42,.12</span>);
+<span class="tc">/* Bosilgan maydon (inset) */</span>
+box-shadow: inset <span class="tn">0 2px 6px</span> rgba(<span class="tn">0,0,0,.15</span>);
+<span class="tc">/* Rasm ustidagi matn */</span>
+text-shadow: <span class="tn">0 2px 8px</span> rgba(<span class="tn">0,0,0,.6</span>);</pre>
+
+  <h3>Laboratoriya: soya va chegara studiyasi 🎛</h3>
+  <p>Bu — kichik «Figma». Chap tomonda parametrlarni suring, o‘ngda karta jonli o‘zgaradi, pastda tayyor CSS hosil bo‘ladi — uni bitta tugma bilan ko‘chirib olasiz. Tayyor uslublardan boshlang, keyin o‘zingiznikini yarating.</p>
+  <div class="card" id="a07-st">
+    <style>
+      #a07-st .a07-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+      @media (max-width:700px){#a07-st .a07-g{grid-template-columns:1fr}}
+      #a07-st .a07-row{display:grid;grid-template-columns:92px 1fr 52px;gap:8px;align-items:center;font-size:.86rem;margin:3px 0}
+      #a07-st .a07-row output{font:600 .8rem var(--f-mono);color:var(--accent);text-align:right}
+      #a07-st input[type=range]{width:100%;accent-color:var(--accent)}
+      #a07-st input[type=color]{width:100%;height:28px;border:1px solid var(--line);border-radius:6px;background:none;padding:0}
+      #a07-st select{width:100%;padding:4px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+      #a07-st fieldset{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 10px}
+      #a07-st legend{font:700 .8rem var(--f-mono);color:var(--accent-2);padding:0 6px}
+      #a07-st .a07-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+      #a07-st .a07-tabs .btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+      #a07-st .a07-stage{display:flex;align-items:center;justify-content:center;min-height:300px;border-radius:14px;border:1px solid var(--line);transition:background .2s}
+      #a07-st .a07-card{width:210px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 1.1rem var(--f-body);text-align:center}
+      #a07-st .a07-card small{font-weight:500;font-size:.8rem;opacity:.75}
+      #a07-st pre{margin:10px 0 0;white-space:pre-wrap;font-size:.8rem}
+      #a07-st .a07-chk{display:inline-flex;gap:6px;align-items:center;font-size:.85rem;cursor:pointer}
+    </style>
+    <h4 style="margin-top:0">🎛 Soya va chegara studiyasi</h4>
+    <div class="a07-tabs">
+      <button class="btn sm a07-pre" type="button" data-p="karta">🪪 Yumshoq karta</button>
+      <button class="btn sm a07-pre" type="button" data-p="neo">🫧 Neumorfizm</button>
+      <button class="btn sm a07-pre" type="button" data-p="neon">💡 Neon</button>
+      <button class="btn sm a07-pre" type="button" data-p="retro">🕹 Retro (qattiq soya)</button>
+      <button class="btn sm a07-pre" type="button" data-p="ichki">📥 Ichki (inset)</button>
+    </div>
+    <div class="a07-g">
+      <div>
+        <fieldset><legend>Soya — 1-qatlam</legend>
+          <div class="a07-row"><span>X siljish</span><input type="range" data-k="x1" min="-30" max="30"><output></output></div>
+          <div class="a07-row"><span>Y siljish</span><input type="range" data-k="y1" min="-30" max="40"><output></output></div>
+          <div class="a07-row"><span>Xiralik (blur)</span><input type="range" data-k="b1" min="0" max="60"><output></output></div>
+          <div class="a07-row"><span>Yoyilish</span><input type="range" data-k="s1" min="-20" max="30"><output></output></div>
+          <div class="a07-row"><span>Shaffoflik</span><input type="range" data-k="a1" min="0" max="100"><output></output></div>
+          <div class="a07-row"><span>Rang</span><input type="color" data-k="c1"><label class="a07-chk"><input type="checkbox" data-k="i1">inset</label></div>
+        </fieldset>
+        <fieldset><legend>Soya — 2-qatlam</legend>
+          <div class="a07-row"><span>Yoqish</span><label class="a07-chk"><input type="checkbox" data-k="on2"> 2-qatlam</label><span></span></div>
+          <div class="a07-row"><span>Y siljish</span><input type="range" data-k="y2" min="-30" max="60"><output></output></div>
+          <div class="a07-row"><span>Xiralik</span><input type="range" data-k="b2" min="0" max="80"><output></output></div>
+          <div class="a07-row"><span>Shaffoflik</span><input type="range" data-k="a2" min="0" max="100"><output></output></div>
+        </fieldset>
+        <fieldset><legend>Chegara va fon</legend>
+          <div class="a07-row"><span>Radius</span><input type="range" data-k="r" min="0" max="80"><output></output></div>
+          <div class="a07-row"><span>Qalinlik</span><input type="range" data-k="bw" min="0" max="10"><output></output></div>
+          <div class="a07-row"><span>Uslub</span><select data-k="bs"><option>solid</option><option>dashed</option><option>dotted</option><option>double</option></select><span></span></div>
+          <div class="a07-row"><span>Chegara rangi</span><input type="color" data-k="bc"><span></span></div>
+          <div class="a07-row"><span>Karta foni</span><input type="color" data-k="bg"><span></span></div>
+          <div class="a07-row"><span>Sahna foni</span><input type="color" data-k="st"><span></span></div>
+          <div class="a07-row"><span>Matn rangi</span><input type="color" data-k="tc"><span></span></div>
+        </fieldset>
+      </div>
+      <div>
+        <div class="a07-stage"><div class="a07-card">Karta<small>studiyada yaratildi</small></div></div>
+        <pre class="code a07-out"></pre>
+        <div class="row" style="margin-top:8px"><button class="btn sm primary a07-copy" type="button">📋 CSS’ni nusxalash</button> <span class="a07-msg" style="font-size:.85rem;color:var(--text-2)"></span></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a07-st'); if(!w) return;
+    var P={
+      karta:{x1:0,y1:1,b1:3,s1:0,a1:10,c1:'#0f172a',i1:false,on2:true,y2:12,b2:32,a2:14,r:18,bw:1,bs:'solid',bc:'#e2e8f0',bg:'#ffffff',st:'#f1f5f9',tc:'#0f172a'},
+      neo:{x1:10,y1:10,b1:24,s1:0,a1:18,c1:'#64748b',i1:false,on2:false,y2:0,b2:0,a2:0,r:32,bw:0,bs:'solid',bc:'#e0e5ec',bg:'#e0e5ec',st:'#e0e5ec',tc:'#475569'},
+      neon:{x1:0,y1:0,b1:20,s1:2,a1:90,c1:'#22d3ee',i1:false,on2:true,y2:0,b2:60,a2:60,r:14,bw:2,bs:'solid',bc:'#67e8f9',bg:'#0b1020',st:'#020617',tc:'#a5f3fc'},
+      retro:{x1:8,y1:8,b1:0,s1:0,a1:100,c1:'#111827',i1:false,on2:false,y2:0,b2:0,a2:0,r:4,bw:3,bs:'solid',bc:'#111827',bg:'#fde047',st:'#fef9c3',tc:'#111827'},
+      ichki:{x1:0,y1:3,b1:10,s1:0,a1:25,c1:'#000000',i1:true,on2:false,y2:0,b2:0,a2:0,r:12,bw:1,bs:'solid',bc:'#cbd5e1',bg:'#f8fafc',st:'#ffffff',tc:'#334155'}
+    };
+    var S={}, card=w.querySelector('.a07-card'), stage=w.querySelector('.a07-stage'), out=w.querySelector('.a07-out');
+    function hex2rgba(h,a){ var n=parseInt(h.slice(1),16); return 'rgba('+(n>>16&255)+', '+(n>>8&255)+', '+(n&255)+', '+(+a/100).toFixed(2).replace(/0+$/,'').replace(/\.$/,'')+')'; }
+    function css(){
+      var l1=(S.i1?'inset ':'')+S.x1+'px '+S.y1+'px '+S.b1+'px '+S.s1+'px '+hex2rgba(S.c1,S.a1);
+      var sh=l1; if(S.on2){ sh+=',\n              0 '+S.y2+'px '+S.b2+'px 0 '+hex2rgba(S.c1,S.a2); }
+      if(S.p==='neo'){ sh+=',\n              -10px -10px 24px 0 rgba(255, 255, 255, 0.9)'; }
+      return {bs:sh, r:S.r+'px', b:(+S.bw?S.bw+'px '+S.bs+' '+S.bc:'none'), bg:S.bg, c:S.tc};
+    }
+    function draw(){
+      var c=css();
+      card.style.boxShadow=c.bs.replace(/\n\s*/g,' '); card.style.borderRadius=c.r; card.style.border=c.b; card.style.background=c.bg; card.style.color=c.c;
+      stage.style.background=S.st;
+      out.textContent='.karta {\n  background: '+c.bg+';\n  color: '+c.c+';\n  border: '+c.b+';\n  border-radius: '+c.r+';\n  box-shadow: '+c.bs+';\n}';
+      [].forEach.call(w.querySelectorAll('[data-k]'),function(el){ var o=el.parentNode.querySelector('output'); if(o&&el.type==='range'){ o.textContent=el.value+(el.getAttribute('data-k').charAt(0)==='a'?'%':'px'); } });
+    }
+    function load(name){ var p=P[name]; S={p:name}; for(var k in p) S[k]=p[k];
+      [].forEach.call(w.querySelectorAll('[data-k]'),function(el){ var k=el.getAttribute('data-k'); if(el.type==='checkbox') el.checked=!!S[k]; else el.value=S[k]; });
+      [].forEach.call(w.querySelectorAll('.a07-pre'),function(b){ b.classList.toggle('on',b.getAttribute('data-p')===name); });
+      draw(); }
+    [].forEach.call(w.querySelectorAll('[data-k]'),function(el){ el.addEventListener('input',function(){ var k=el.getAttribute('data-k'); S[k]=el.type==='checkbox'?el.checked:el.value; draw(); }); el.addEventListener('change',function(){ var k=el.getAttribute('data-k'); S[k]=el.type==='checkbox'?el.checked:el.value; draw(); }); });
+    [].forEach.call(w.querySelectorAll('.a07-pre'),function(b){ b.addEventListener('click',function(){ load(b.getAttribute('data-p')); }); });
+    w.querySelector('.a07-copy').addEventListener('click',function(){ var m=w.querySelector('.a07-msg'); try{ navigator.clipboard.writeText(out.textContent).then(function(){ m.textContent='✅ Nusxalandi — CSS tabiga joylang.'; },function(){ m.textContent='Belgilab, Ctrl+C bosing.'; }); }catch(e){ m.textContent='Belgilab, Ctrl+C bosing.'; } });
+    load('karta');
+  })();
+  </script>
+
+  <h3>Laboratoriya: kontrast o‘lchagich 👓</h3>
+  <p>Chiroyli rang juftligi har doim ham o‘qiladigan emas. Xalqaro WCAG tavsiyasiga ko‘ra oddiy matn uchun kontrast koeffitsienti kamida <b>4.5:1</b> (AA), yirik matn (taxminan 24px yoki 18.7px qalin) uchun — <b>3:1</b>, eng yuqori daraja (AAA) uchun — 7:1. O‘lchagich ranglarning nisbiy yorqinligini hisoblab, natijani darhol ko‘rsatadi. «Avtotuzatish» tugmasi matn rangini AA darajasiga yetguncha to‘qlashtiradi yoki ochlashtiradi.</p>
+  <div class="card" id="a07-kt">
+    <style>
+      #a07-kt .a07-kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+      #a07-kt label{display:block;font-size:.85rem;color:var(--text-2)}
+      #a07-kt input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;padding:0;background:none}
+      #a07-kt .a07-prev{margin-top:12px;border-radius:14px;padding:18px;border:1px solid var(--line)}
+      #a07-kt .a07-prev b{display:block;font-size:24px;margin-bottom:6px}
+      #a07-kt .a07-ratio{font:800 2rem var(--f-mono);color:var(--accent)}
+      #a07-kt .a07-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+      #a07-kt .a07-badges span{padding:4px 10px;border-radius:999px;font:700 .78rem var(--f-mono);border:1px solid var(--line)}
+      #a07-kt .a07-badges .ok{background:rgba(52,211,153,.15);color:var(--ok);border-color:var(--ok)}
+      #a07-kt .a07-badges .no{background:rgba(251,113,133,.12);color:var(--bad);border-color:var(--bad)}
+    </style>
+    <div class="a07-kg">
+      <div><label>Matn rangi</label><input type="color" class="a07-fg" value="#9ca3af"></div>
+      <div><label>Fon rangi</label><input type="color" class="a07-bgc" value="#ffffff"></div>
+      <div><div class="a07-ratio">—</div></div>
+      <div><button class="btn sm primary a07-fix" type="button">🪄 Avtotuzatish (AA)</button></div>
+    </div>
+    <div class="a07-badges"></div>
+    <div class="a07-prev"><b>Stipendiya o‘tkazildi</b>Kartangizga 1 050 000 so‘m tushdi. Bu matn kichik shriftda — 4.5:1 dan past kontrastda ko‘zni charchatadi.</div>
+    <pre class="code a07-kcode" style="margin-top:10px"></pre>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a07-kt'); if(!w) return;
+    var fg=w.querySelector('.a07-fg'), bg=w.querySelector('.a07-bgc');
+    function rgb(h){ var n=parseInt(h.slice(1),16); return [n>>16&255,n>>8&255,n&255]; }
+    function lum(c){ var a=c.map(function(v){ v/=255; return v<=0.03928? v/12.92 : Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*a[0]+0.7152*a[1]+0.0722*a[2]; }
+    function ratio(a,b){ var x=lum(rgb(a)), y=lum(rgb(b)); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); }
+    function hx(c){ return '#'+c.map(function(v){ v=Math.max(0,Math.min(255,Math.round(v))); return (v<16?'0':'')+v.toString(16); }).join(''); }
+    function upd(){
+      var r=ratio(fg.value,bg.value), p=w.querySelector('.a07-prev');
+      p.style.color=fg.value; p.style.background=bg.value;
+      w.querySelector('.a07-ratio').textContent=r.toFixed(2)+' : 1';
+      var t=[['AA oddiy matn ≥ 4.5',r>=4.5],['AA yirik matn ≥ 3',r>=3],['AAA oddiy ≥ 7',r>=7]];
+      w.querySelector('.a07-badges').innerHTML=t.map(function(x){ return '<span class="'+(x[1]?'ok':'no')+'">'+(x[1]?'✓ ':'✕ ')+x[0]+'</span>'; }).join('');
+      w.querySelector('.a07-kcode').textContent='.matn {\n  color: '+fg.value+';\n  background-color: '+bg.value+';   /* kontrast '+r.toFixed(2)+':1 */\n}';
+    }
+    w.querySelector('.a07-fix').addEventListener('click',function(){
+      var c=rgb(fg.value), b=lum(rgb(bg.value)), dark=b>0.18, k=0;
+      while(ratio(hx(c),bg.value)<4.5 && k<120){ c=c.map(function(v){ return dark? v*0.96 : v+(255-v)*0.06; }); k++; }
+      fg.value=hx(c); upd();
+    });
+    fg.addEventListener('input',upd); bg.addEventListener('input',upd); upd();
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"opacity va matn","task":"<pre class=\"code\">.panel { background: #000; color: #fff; opacity: .5; }</pre><p>Panel ichida oq matn va rasm bor.</p>","predict":{"q":"Nima shaffof bo‘ladi?","o":["Faqat qora fon","Fon ham, matn ham, rasm ham","Faqat matn","Hech narsa"],"a":1},"result":"Butun panel — <b>fon, matn va rasm</b> — yarim shaffof.","why":"<code>opacity</code> element va uning barcha avlodlariga ta’sir qiladi.","more":"Faqat fon uchun: <code>background: rgba(0, 0, 0, .5)</code>."},
+   {"t":"Zanjirsiz shrift","task":"<pre class=\"code\">body { font-family: \"Gilroy\"; }</pre><p>Gilroy shrifti kompyuterda ham, sahifada ham ulanmagan.</p>","predict":{"q":"Matn qaysi shriftda chiqadi?","o":["Gilroy","Brauzerning sukut bo‘yicha shriftida (ko‘pincha serifli, masalan Times New Roman)","Matn ko‘rinmaydi","Arial"],"a":1},"result":"Brauzerning <b>standart</b> shriftida.","why":"Ro‘yxatdagi yagona shrift topilmadi, zaxira ham yozilmagan — brauzer o‘zinikini tanlaydi.","more":"Doim zanjir yozing: <code>\"Gilroy\", Arial, sans-serif</code>."},
+   {"t":"50% radius to‘rtburchakda","task":"<pre class=\"code\">.box { width: 200px; height: 100px; border-radius: 50%; }</pre>","predict":{"q":"Qanday shakl hosil bo‘ladi?","o":["Doira","Ellips (oval)","Yumaloq burchakli to‘rtburchak","Hech narsa o‘zgarmaydi"],"a":1},"result":"<b>Ellips</b>","why":"Foiz kenglik va balandlikka alohida hisoblanadi: gorizontal radius 100px, vertikal 50px.","more":"Doira uchun element kvadrat bo‘lishi kerak (<code>aspect-ratio: 1</code>)."},
+   {"t":"Soya va qo‘shni element","task":"<p>Ikki karta ustma-ust turibdi, oralig‘i 10px. Yuqoridagisiga <code>box-shadow: 0 30px 40px rgba(0,0,0,.3)</code> qo‘shildi.</p>","predict":{"q":"Pastki karta pastga suriladimi?","o":["Ha, 30px ga","Yo‘q — soya joy egallamaydi, u pastki karta ustiga tushadi (yoki ostida qoladi)","Ha, 70px ga","Kartalar yonma-yon bo‘lib qoladi"],"a":1},"result":"<b>Surilmaydi</b>.","why":"box-shadow maketda o‘lchamga qo‘shilmaydi — u faqat «bo‘yaladi».","more":"Shu sababli soyali kartalar konteyneri <code>overflow: hidden</code> bo‘lsa, soya kesilib qolishi mumkin."},
+   {"t":"cover va contain","task":"<p>Blok 400×200, fon rasmi 200×200 kvadrat. <code>background-size: contain; background-repeat: no-repeat;</code></p>","predict":{"q":"Natija qanday?","o":["Rasm blokni to‘liq qoplaydi, tepa-pasti kesiladi","Rasm 200×200 bo‘lib to‘liq ko‘rinadi, yonlarida bo‘sh joy qoladi","Rasm 400×200 ga cho‘ziladi","Rasm takrorlanadi"],"a":1},"result":"Rasm to‘liq, <b>yonlarida bo‘sh joy</b>.","why":"contain — rasm butunlay sig‘adigan eng katta o‘lcham; cover — blokni to‘liq qoplaydigan eng kichik o‘lcham (bu holda 400×400, yarmi kesiladi)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq — osondan qiyinga. HTML tayyor, siz <b>CSS</b> tabida ishlaysiz. Tekshiruv brauzer hisoblagan yakuniy qiymatlarni (computed style) o‘qiydi: rangni HEX, RGB yoki HSL’da yozishingiz farqi yo‘q — natija bir xil bo‘lsa, qabul qilinadi.</p>
+
+  <div class="w-web" data-title="1. Brend ranglari" data-height="200" data-desc=".btn: fon #2563EB, matn oq (#FFFFFF), chegarasiz (border: 0 yoki none). h2 rangi #0F172A.">
+  <script type="text/plain" class="html">
+<h2>Kursga yozilish</h2>
+<button class="btn">Ro‘yxatdan o‘tish</button>
+  </script>
+  <script type="text/plain" class="css">
+.btn { padding: 12px 20px; border-radius: 10px; font-size: 16px; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.btn')).backgroundColor==='rgb(37, 99, 235)'","nom":".btn foni #2563EB"},{"js":"return window.getComputedStyle(document.querySelector('.btn')).color==='rgb(255, 255, 255)'","nom":".btn matni oq"},{"js":"return parseFloat(window.getComputedStyle(document.querySelector('.btn')).borderTopWidth)===0","nom":".btn chegarasiz"},{"js":"return window.getComputedStyle(document.querySelector('h2')).color==='rgb(15, 23, 42)'","nom":"h2 rangi #0F172A"}]</script>
+  <script type="text/plain" class="yechim">
+<h2>Kursga yozilish</h2>
+<button class="btn">Ro‘yxatdan o‘tish</button>
+<style>
+h2   { color: #0F172A; }
+.btn { padding: 12px 20px; border-radius: 10px; font-size: 16px;
+       background: #2563EB; color: #FFFFFF; border: 0; }
+</style>
+  </script></div>
+
+  <div class="w-web" data-title="2. Shaffoflik: rgba va hsl" data-height="250" data-desc=".parda foni yarim shaffof qora: rgba(0, 0, 0, 0.5) — opacity ishlatmang (opacity 1 qolsin, matn aniq bo‘lsin). .badge foni yashil tusli (masalan, hsl(145, 63%, 42%)), matni oq.">
+  <script type="text/plain" class="html">
+<div class="rasm"><div class="parda">Navro‘z konserti — 21-mart <span class="badge">Bepul</span></div></div>
+  </script>
+  <script type="text/plain" class="css">
+.rasm  { background: #DB2777; border-radius: 14px; overflow: hidden; }
+.parda { color: #fff; padding: 40px 20px; font-size: 20px; font-weight: 700; opacity: .5; background: #000; }
+.badge { padding: 3px 10px; border-radius: 999px; font-size: 14px; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.parda')).backgroundColor==='rgba(0, 0, 0, 0.5)'","nom":".parda foni rgba(0, 0, 0, 0.5)"},{"js":"return window.getComputedStyle(document.querySelector('.parda')).opacity==='1'","nom":".parda da opacity ishlatilmagan (matn aniq)"},{"js":"var m=window.getComputedStyle(document.querySelector('.badge')).backgroundColor.match(/[0-9.]+/g).map(Number);return m.length>=3&&m[1]>m[0]+40&&m[1]>m[2]+20&&(m.length<4||m[3]>0.8)","nom":".badge foni yashil"},{"js":"return window.getComputedStyle(document.querySelector('.badge')).color==='rgb(255, 255, 255)'","nom":".badge matni oq"}]</script>
+  <script type="text/plain" class="yechim">
+<div class="rasm"><div class="parda">Navro‘z konserti — 21-mart <span class="badge">Bepul</span></div></div>
+<style>
+.rasm  { background: #DB2777; border-radius: 14px; overflow: hidden; }
+.parda { color: #fff; padding: 40px 20px; font-size: 20px; font-weight: 700; background-color: rgba(0, 0, 0, 0.5); }
+.badge { padding: 3px 10px; border-radius: 999px; font-size: 14px; background: hsl(145, 63%, 42%); color: #fff; }
+</style>
+  </script></div>
+
+  <div class="w-web" data-title="3. Tipografiya" data-height="300" data-desc="body: shriftlar zanjiri (kamida 2 ta nom, oxirida sans-serif). h1: qalinligi 800. p: qator oralig‘i 1.5–1.7. .kicker: KATTA HARF (text-transform) va harflar orasi musbat (letter-spacing).">
+  <script type="text/plain" class="html">
+<span class="kicker">Texnologiya</span>
+<h1>Toshkentda IT-festival boshlandi</h1>
+<p>Festivalda yuzlab yosh dasturchilar o‘z loyihalarini taqdim etmoqda. Tashkilotchilarga ko‘ra, eng yaxshi startaplar investorlar bilan uchrashish imkoniyatiga ega bo‘ladi.</p>
+  </script>
+  <script type="text/plain" class="css">
+body { color: #1F2937; }
+h1   { font-size: 28px; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var f=window.getComputedStyle(document.body).fontFamily;return f.indexOf(',')>-1&&/sans-serif$/.test(f.trim())","nom":"body: zanjir, oxirida sans-serif"},{"js":"return window.getComputedStyle(document.querySelector('h1')).fontWeight==='800'","nom":"h1 qalinligi 800"},{"js":"var c=window.getComputedStyle(document.querySelector('p'));var k=parseFloat(c.lineHeight)/parseFloat(c.fontSize);return k>=1.5&&k<=1.7","nom":"p: line-height 1.5–1.7"},{"js":"var c=window.getComputedStyle(document.querySelector('.kicker'));return c.textTransform==='uppercase'&&parseFloat(c.letterSpacing)>0","nom":".kicker: uppercase va letter-spacing"}]</script>
+  <script type="text/plain" class="yechim">
+<span class="kicker">Texnologiya</span>
+<h1>Toshkentda IT-festival boshlandi</h1>
+<p>Festivalda yuzlab yosh dasturchilar o‘z loyihalarini taqdim etmoqda. Tashkilotchilarga ko‘ra, eng yaxshi startaplar investorlar bilan uchrashish imkoniyatiga ega bo‘ladi.</p>
+<style>
+body    { color: #1F2937; font-family: "Segoe UI", Arial, sans-serif; }
+h1      { font-size: 28px; font-weight: 800; }
+p       { line-height: 1.6; }
+.kicker { text-transform: uppercase; letter-spacing: .1em; font-size: 12px; color: #2563EB; }
+</style>
+  </script></div>
+
+  <div class="w-web" data-title="4. Fon rasmi" data-height="280" data-desc=".hero ga fon rasmi allaqachon berilgan. Uni to‘liq qoplaydigan (cover), markazlangan (center), takrorlanmaydigan (no-repeat) qiling va zaxira fon rangini bering. Balandligi kamida 180px bo‘lsin.">
+  <script type="text/plain" class="html">
+<div class="hero"><h2>Samarqand — 2 kunlik tur</h2></div>
+  </script>
+  <script type="text/plain" class="css">
+.hero {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='120'><rect width='160' height='120' fill='%231D4ED8'/><rect x='55' y='40' width='50' height='80' fill='%2360A5FA'/><circle cx='80' cy='40' r='25' fill='%2306B6D4'/></svg>");
+  color: #fff;
+  padding: 20px;
+  border-radius: 14px;
+}
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.hero')).backgroundSize==='cover'","nom":"background-size: cover"},{"js":"return window.getComputedStyle(document.querySelector('.hero')).backgroundPosition==='50% 50%'","nom":"background-position: center"},{"js":"return window.getComputedStyle(document.querySelector('.hero')).backgroundRepeat==='no-repeat'","nom":"background-repeat: no-repeat"},{"js":"var c=window.getComputedStyle(document.querySelector('.hero')).backgroundColor;return c!=='rgba(0, 0, 0, 0)'&&c!=='transparent'","nom":"Zaxira fon rangi bor"},{"js":"return document.querySelector('.hero').getBoundingClientRect().height>=180","nom":"Balandlik ≥ 180px"}]</script>
+  <script type="text/plain" class="yechim">
+<div class="hero"><h2>Samarqand — 2 kunlik tur</h2></div>
+<style>
+.hero {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='120'><rect width='160' height='120' fill='%231D4ED8'/><rect x='55' y='40' width='50' height='80' fill='%2360A5FA'/><circle cx='80' cy='40' r='25' fill='%2306B6D4'/></svg>");
+  background-color: #1E3A8A;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  min-height: 180px;
+  color: #fff;
+  padding: 20px;
+  border-radius: 14px;
+}
+</style>
+  </script></div>
+
+  <div class="w-web" data-title="5. Chegaralar va yumaloqlash" data-height="260" data-desc=".card: 2px qalin, solid uslubdagi chegara va 16px radius. .avatar: doira (border-radius 50%) va 3px oq chegara. .eslatma: faqat chap tomonida 4px solid chegara.">
+  <script type="text/plain" class="html">
+<div class="card">
+  <div class="avatar">AZ</div>
+  <b>Aziza Karimova</b> · 3-kurs
+  <p class="eslatma">Ertaga soat 9:00 da laboratoriya!</p>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.card   { padding: 16px; background: #F8FAFC; max-width: 360px; }
+.avatar { width: 56px; height: 56px; background: #7C3AED; color: #fff; display: grid; place-items: center; font-weight: 800; margin-bottom: 8px; }
+.eslatma{ background: #FFFBEB; padding: 8px 12px; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var c=window.getComputedStyle(document.querySelector('.card'));return Math.abs(parseFloat(c.borderTopWidth)-2)<0.95&&c.borderTopStyle==='solid'","nom":".card: 2px solid chegara"},{"js":"return window.getComputedStyle(document.querySelector('.card')).borderTopLeftRadius==='16px'","nom":".card: radius 16px"},{"js":"var c=window.getComputedStyle(document.querySelector('.avatar'));return c.borderTopLeftRadius==='50%'&&Math.abs(parseFloat(c.borderTopWidth)-3)<0.95&&c.borderTopColor==='rgb(255, 255, 255)'","nom":".avatar: doira va 3px oq chegara"},{"js":"var c=window.getComputedStyle(document.querySelector('.eslatma'));return Math.abs(parseFloat(c.borderLeftWidth)-4)<0.95&&c.borderLeftStyle==='solid'&&c.borderTopStyle==='none'","nom":".eslatma: faqat chapda 4px chegara"}]</script>
+  <script type="text/plain" class="yechim">
+<div class="card">
+  <div class="avatar">AZ</div>
+  <b>Aziza Karimova</b> · 3-kurs
+  <p class="eslatma">Ertaga soat 9:00 da laboratoriya!</p>
+</div>
+<style>
+.card   { padding: 16px; background: #F8FAFC; max-width: 360px; border: 2px solid #CBD5E1; border-radius: 16px; }
+.avatar { width: 56px; height: 56px; background: #7C3AED; color: #fff; display: grid; place-items: center; font-weight: 800; margin-bottom: 8px;
+          border-radius: 50%; border: 3px solid #FFFFFF; }
+.eslatma{ background: #FFFBEB; padding: 8px 12px; border-left: 4px solid #F59E0B; }
+</style>
+  </script></div>
+
+  <div class="w-web" data-title="6. Ko‘p qatlamli soyalar" data-height="280" data-desc=".card ga kamida 2 qatlamli box-shadow bering (vergul bilan). .card h3 ga text-shadow qo‘shing. .input ga ichki soya (inset) bering.">
+  <script type="text/plain" class="html">
+<div class="card">
+  <h3>Telegram kanal statistikasi</h3>
+  <p>Obunachilar: 12 480</p>
+  <input class="input" placeholder="Qidirish…">
+</div>
+  </script>
+  <script type="text/plain" class="css">
+body  { background: #F1F5F9; padding: 10px; }
+.card { background: #fff; border-radius: 16px; padding: 18px; max-width: 380px; }
+.input{ width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #CBD5E1; border-radius: 10px; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var s=window.getComputedStyle(document.querySelector('.card')).boxShadow;return s!=='none'","nom":".card da box-shadow bor"},{"js":"var s=window.getComputedStyle(document.querySelector('.card')).boxShadow;return s.indexOf('px, ')>-1","nom":".card soyasi kamida 2 qatlamli"},{"js":"return window.getComputedStyle(document.querySelector('.card h3')).textShadow!=='none'","nom":"h3 da text-shadow"},{"js":"return window.getComputedStyle(document.querySelector('.input')).boxShadow.indexOf('inset')>-1","nom":".input — ichki (inset) soya"}]</script>
+  <script type="text/plain" class="yechim">
+<div class="card">
+  <h3>Telegram kanal statistikasi</h3>
+  <p>Obunachilar: 12 480</p>
+  <input class="input" placeholder="Qidirish…">
+</div>
+<style>
+body  { background: #F1F5F9; padding: 10px; }
+.card { background: #fff; border-radius: 16px; padding: 18px; max-width: 380px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, .08), 0 10px 30px rgba(15, 23, 42, .12); }
+.card h3 { text-shadow: 0 1px 2px rgba(0, 0, 0, .15); }
+.input{ width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #CBD5E1; border-radius: 10px;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, .08); }
+</style>
+  </script></div>
+
+  <div class="w-web" data-title="7. Kontrastni tuzating" data-height="240" data-desc="Dizayner chiroyli, lekin o‘qib bo‘lmaydigan ranglar tanladi. .btn va .izoh uchun matn/fon kontrasti kamida 4.5:1 bo‘lsin (yuqoridagi kontrast o‘lchagichdan foydalaning). Fonlarni o‘zgartirish ham mumkin.">
+  <script type="text/plain" class="html">
+<p class="izoh">To‘lov muddati: 25-noyabrgacha. Kechiksangiz, jarima qo‘llanadi.</p>
+<button class="btn">Hozir to‘lash</button>
+  </script>
+  <script type="text/plain" class="css">
+body  { background: #FFFFFF; }
+.izoh { color: #A3A3A3; background: #FFFFFF; padding: 8px; }
+.btn  { color: #FFFFFF; background: #FDBA74; border: 0; padding: 12px 20px; border-radius: 10px; font-size: 16px; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"function L(c){var m=c.match(/[0-9.]+/g).slice(0,3).map(function(v){v=v/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});return 0.2126*m[0]+0.7152*m[1]+0.0722*m[2]}var s=window.getComputedStyle(document.querySelector('.izoh'));var a=L(s.color),b=L(s.backgroundColor);return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)>=4.5","nom":".izoh kontrasti ≥ 4.5:1"},{"js":"function L(c){var m=c.match(/[0-9.]+/g).slice(0,3).map(function(v){v=v/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});return 0.2126*m[0]+0.7152*m[1]+0.0722*m[2]}var s=window.getComputedStyle(document.querySelector('.btn'));var a=L(s.color),b=L(s.backgroundColor);return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)>=4.5","nom":".btn kontrasti ≥ 4.5:1"},{"js":"var s=window.getComputedStyle(document.querySelector('.izoh')).backgroundColor;var t=window.getComputedStyle(document.querySelector('.btn')).backgroundColor;return s!=='rgba(0, 0, 0, 0)'&&t!=='rgba(0, 0, 0, 0)'","nom":"Fonlar shaffof emas (aniq rang berilgan)"}]</script>
+  <script type="text/plain" class="yechim">
+<p class="izoh">To‘lov muddati: 25-noyabrgacha. Kechiksangiz, jarima qo‘llanadi.</p>
+<button class="btn">Hozir to‘lash</button>
+<style>
+body  { background: #FFFFFF; }
+.izoh { color: #525252; background: #FFFFFF; padding: 8px; }
+.btn  { color: #FFFFFF; background: #C2410C; border: 0; padding: 12px 20px; border-radius: 10px; font-size: 16px; }
+</style>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>color: 2563EB;</code></td><td><code>#</code> yo‘q — qoida e’tiborsiz qoldiriladi</td><td><code>color: #2563EB;</code></td></tr>
+    <tr><td><code>#2563EBB</code> (7 belgi)</td><td>noto‘g‘ri HEX (3, 4, 6 yoki 8 belgi bo‘ladi)</td><td><code>#2563EB</code></td></tr>
+    <tr><td><code>border: 2px #333;</code></td><td>uslub yo‘q → chegara chizilmaydi</td><td><code>border: 2px solid #333;</code></td></tr>
+    <tr><td><code>font-size: 18 px;</code></td><td>son va birlik orasida bo‘sh joy — xato</td><td><code>font-size: 18px;</code></td></tr>
+    <tr><td>ikki soya qatlami vergulsiz</td><td>butun <code>box-shadow</code> bekor bo‘ladi</td><td><code>box-shadow: 0 1px 2px …, 0 8px 24px …;</code></td></tr>
+    <tr><td>fon rasmi bor, fon rangi yo‘q</td><td>rasm yuklanmasa oq matn oq fonda «yo‘qoladi»</td><td>doim zaxira <code>background-color</code></td></tr>
+    <tr><td><code>outline: none</code> fokus o‘rnini bosuvchisiz</td><td>klaviatura foydalanuvchisi qayerda ekanini ko‘rmaydi</td><td><code>:focus-visible { outline: 3px solid … }</code></td></tr>
+  </tbody></table></div>
+  <div class="w-web" data-title="Bug hunt 🐞: 4 ta xato" data-height="240" data-desc="Kartada 4 ta CSS xato bor: tugma ko‘k (#2563EB) bo‘lishi, karta chegarasi ko‘rinishi, soya ikki qatlamli bo‘lishi va sarlavha 22px bo‘lishi kerak edi.">
+  <script type="text/plain" class="html">
+<div class="card"><h2>Hemis: baholar</h2><p>Yangi baho qo‘yildi.</p><button class="btn">Ko‘rish</button></div>
+  </script>
+  <script type="text/plain" class="css">
+.card { padding: 16px; border-radius: 14px; max-width: 340px;
+        border: 1px #CBD5E1;
+        box-shadow: 0 1px 2px rgba(0,0,0,.08) 0 8px 24px rgba(0,0,0,.12); }
+.card h2 { font-size: 22 px; }
+.btn  { background: #2563EBB; color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.btn')).backgroundColor==='rgb(37, 99, 235)'","nom":"Tugma foni #2563EB"},{"js":"return window.getComputedStyle(document.querySelector('.card')).borderTopStyle==='solid'","nom":"Karta chegarasi ko‘rinadi"},{"js":"return window.getComputedStyle(document.querySelector('.card')).boxShadow.indexOf('px, ')>-1","nom":"Soya — 2 qatlam"},{"js":"return window.getComputedStyle(document.querySelector('.card h2')).fontSize==='22px'","nom":"Sarlavha 22px"}]</script>
+  <script type="text/plain" class="yechim">
+<div class="card"><h2>Hemis: baholar</h2><p>Yangi baho qo‘yildi.</p><button class="btn">Ko‘rish</button></div>
+<style>
+.card { padding: 16px; border-radius: 14px; max-width: 340px;
+        border: 1px solid #CBD5E1;
+        box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.12); }
+.card h2 { font-size: 22px; }
+.btn  { background: #2563EB; color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; }
+</style>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: «Uzum Market» uslubidagi mahsulot kartasi</h3>
+    <p>HTML tayyor, u hozircha «yalang‘och». Uni marketpleysdagi kabi jozibali va o‘qiladigan kartaga aylantiring. Barcha talablar bajarilsa — kartangiz hisobotga tayyor. <span class="xp">+80 XP</span></p>
+    <ul>
+      <li><code>body</code>: shriftlar zanjiri (oxirida <code>sans-serif</code>) va fon rangi;</li>
+      <li><code>.card</code>: radius ≥ 12px, 1px solid chegara, kamida 2 qatlamli soya, oq fon;</li>
+      <li><code>.rasm</code>: fon rasmi <code>cover</code> va <code>center</code>, zaxira fon rangi;</li>
+      <li><code>.chegirma</code>: yarim shaffof fon (<code>rgba</code>, alfa &lt; 1) va «tabletka» shakli (radius ≥ 999px yoki 50%);</li>
+      <li><code>.narx</code>: qalinlik ≥ 700; <code>.eski</code>: chizilgan (<code>text-decoration: line-through</code>);</li>
+      <li><code>.btn</code>: kontrast ≥ 4.5:1 va yumaloq burchaklar.</li>
+    </ul>
+    <div class="w-web" data-title="Mahsulot kartasi" data-height="460" data-rows="14">
+    <script type="text/plain" class="html">
+<div class="card">
+  <div class="rasm"><span class="chegirma">−25%</span></div>
+  <div class="ichi">
+    <div class="nom">Simsiz quloqchin «Bass Pro»</div>
+    <div><span class="narx">189 000 so‘m</span> <span class="eski">252 000</span></div>
+    <div class="reyting">★ 4.8 · 1 204 sharh</div>
+    <button class="btn">Savatga</button>
+  </div>
+</div>
+    </script>
+    <script type="text/plain" class="css">
+.card { width: 260px; overflow: hidden; }
+.rasm {
+  height: 170px; padding: 10px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='160'><rect width='200' height='160' fill='%23EDE9FE'/><path d='M60 95 a40 40 0 0 1 80 0' stroke='%237C3AED' stroke-width='10' fill='none'/><rect x='48' y='88' width='22' height='38' rx='8' fill='%237C3AED'/><rect x='130' y='88' width='22' height='38' rx='8' fill='%237C3AED'/></svg>");
+}
+.ichi { padding: 12px 14px 16px; }
+.btn  { color: #fff; background: #C4B5FD; border: 0; padding: 10px; width: 100%; font-size: 15px; }
+    </script>
+    <script type="application/json" class="talablar">[{"js":"var f=window.getComputedStyle(document.body).fontFamily;return f.indexOf(',')>-1&&/sans-serif$/.test(f.trim())","nom":"body: shriftlar zanjiri, oxirida sans-serif"},{"js":"var c=window.getComputedStyle(document.body).backgroundColor;return c!=='rgba(0, 0, 0, 0)'","nom":"body: fon rangi"},{"js":"var c=window.getComputedStyle(document.querySelector('.card'));return parseFloat(c.borderTopLeftRadius)>=12&&c.borderTopStyle==='solid'&&parseFloat(c.borderTopWidth)>0.4&&parseFloat(c.borderTopWidth)<1.6","nom":".card: radius ≥ 12px, 1px solid chegara"},{"js":"var c=window.getComputedStyle(document.querySelector('.card'));return c.boxShadow.indexOf('px, ')>-1&&c.backgroundColor==='rgb(255, 255, 255)'","nom":".card: 2+ qatlamli soya, oq fon"},{"js":"var c=window.getComputedStyle(document.querySelector('.rasm'));return c.backgroundSize==='cover'&&c.backgroundPosition==='50% 50%'&&c.backgroundColor!=='rgba(0, 0, 0, 0)'","nom":".rasm: cover, center, zaxira rang"},{"js":"var c=window.getComputedStyle(document.querySelector('.chegirma'));var m=c.backgroundColor.match(/[0-9.]+/g);return m&&m.length===4&&+m[3]<1&&+m[3]>0&&(parseFloat(c.borderTopLeftRadius)>=999||c.borderTopLeftRadius==='50%')","nom":".chegirma: rgba fon va tabletka shakli"},{"js":"return +window.getComputedStyle(document.querySelector('.narx')).fontWeight>=700&&window.getComputedStyle(document.querySelector('.eski')).textDecorationLine.indexOf('line-through')>-1","nom":".narx qalin, .eski chizilgan"},{"js":"function L(c){var m=c.match(/[0-9.]+/g).slice(0,3).map(function(v){v=v/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});return 0.2126*m[0]+0.7152*m[1]+0.0722*m[2]}var s=window.getComputedStyle(document.querySelector('.btn'));var a=L(s.color),b=L(s.backgroundColor);return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)>=4.5&&parseFloat(s.borderTopLeftRadius)>0","nom":".btn: kontrast ≥ 4.5:1 va yumaloq"}]</script>
+    <script type="text/plain" class="yechim">
+<div class="card">
+  <div class="rasm"><span class="chegirma">−25%</span></div>
+  <div class="ichi">
+    <div class="nom">Simsiz quloqchin «Bass Pro»</div>
+    <div><span class="narx">189 000 so‘m</span> <span class="eski">252 000</span></div>
+    <div class="reyting">★ 4.8 · 1 204 sharh</div>
+    <button class="btn">Savatga</button>
+  </div>
+</div>
+<style>
+body  { font-family: "Segoe UI", Roboto, Arial, sans-serif; background: #F5F3FF; color: #1F2937; }
+.card { width: 260px; overflow: hidden; background: #FFFFFF; border: 1px solid #E9D5FF; border-radius: 18px;
+        box-shadow: 0 1px 2px rgba(76, 29, 149, .08), 0 12px 30px rgba(76, 29, 149, .14); }
+.rasm {
+  height: 170px; padding: 10px;
+  background-color: #EDE9FE;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='160'><rect width='200' height='160' fill='%23EDE9FE'/><path d='M60 95 a40 40 0 0 1 80 0' stroke='%237C3AED' stroke-width='10' fill='none'/><rect x='48' y='88' width='22' height='38' rx='8' fill='%237C3AED'/><rect x='130' y='88' width='22' height='38' rx='8' fill='%237C3AED'/></svg>");
+  background-size: cover; background-position: center; background-repeat: no-repeat;
+}
+.chegirma { background: rgba(220, 38, 38, .85); color: #fff; padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+.ichi  { padding: 12px 14px 16px; }
+.nom   { font-weight: 600; line-height: 1.35; margin-bottom: 6px; }
+.narx  { font-size: 20px; font-weight: 800; color: #6D28D9; }
+.eski  { text-decoration: line-through; color: #6B7280; font-size: 14px; }
+.reyting { color: #92400E; font-size: 14px; margin: 6px 0 12px; }
+.btn   { color: #fff; background: #6D28D9; border: 0; padding: 10px; width: 100%; font-size: 15px; font-weight: 700; border-radius: 12px; }
+</style>
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Faqat fonni yarim shaffof qilish (matn aniq qolishi) uchun qaysi yozuv to‘g‘ri?","o":["<code>background-color: rgba(0, 0, 0, .5);</code>","<code>opacity: .5;</code>","<code>color: rgba(0, 0, 0, .5);</code>","<code>filter: blur(5px);</code>"],"a":0,"e":"opacity butun elementga, rgba esa faqat shu xususiyatga ta’sir qiladi."},
+   {"q":"<code>border: 3px #2563EB;</code> natijasi?","o":["Chegara ko‘rinmaydi — uslub yo‘q","3px ko‘k chegara","3px qora chegara","Faqat pastki chegara"],"a":0,"e":"border-style sukut bo‘yicha none."},
+   {"q":"Kvadrat avatarni doiraga aylantiruvchi xususiyat?","o":["<code>border-radius: 50%;</code>","<code>border: circle;</code>","<code>shape: round;</code>","<code>outline-radius: 100%;</code>"],"a":0,"e":"50% radius kvadratdan doira hosil qiladi."},
+   {"q":"Fon rasmi blokni to‘liq qoplashi (ortig‘i kesilishi) uchun?","o":["<code>background-size: cover;</code>","<code>background-size: contain;</code>","<code>background-repeat: repeat;</code>","<code>background-position: top;</code>"],"a":0,"e":"cover — qoplaydi, contain — to‘liq sig‘diradi."},
+   {"q":"WCAG AA bo‘yicha oddiy matn uchun minimal kontrast koeffitsienti?","o":["4.5 : 1","2 : 1","3 : 1","10 : 1"],"a":0,"e":"Oddiy matn — 4.5:1, yirik matn — 3:1, AAA — 7:1."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>CSS’da rangni qanday usullarda berish mumkin?</summary><p>Nom (<code>red</code>), HEX (<code>#FF0000</code>), <code>rgb()</code>/<code>rgba()</code>, <code>hsl()</code>/<code>hsla()</code>. Zamonaviy brauzerlar <code>rgb(255 0 0 / 50%)</code> kabi yangi sintaksisni ham tushunadi.</p></details>
+    <details class="qa"><summary>HSL modelining afzalligi nimada?</summary><p>Tus, to‘yinganlik va yorug‘lik alohida: bitta brend rangidan ochroq yoki to‘qroq variantlarni faqat L qiymatini o‘zgartirib olish oson.</p></details>
+    <details class="qa"><summary>opacity va rgba() ning farqi?</summary><p>opacity butun elementni (ichidagi matn va rasmlarni ham) shaffof qiladi; rgba() faqat bitta xususiyat (masalan, fon) rangini shaffof qiladi.</p></details>
+    <details class="qa"><summary>Shriftlar zanjiri nima uchun kerak?</summary><p>Birinchi shrift yuklanmasa yoki o‘rnatilmagan bo‘lsa, brauzer keyingisini oladi; oxiridagi umumiy oila (sans-serif) har doim mavjud bo‘ladi.</p></details>
+    <details class="qa"><summary>line-height ni nega birliksiz yozish tavsiya etiladi?</summary><p>Birliksiz qiymat har bir elementning o‘z shrift o‘lchamiga ko‘paytiriladi va meros bo‘yicha to‘g‘ri o‘tadi; px yoki em bilan yozilganda avlodlarda nomutanosiblik paydo bo‘lishi mumkin.</p></details>
+    <details class="qa"><summary>background qisqa yozuvida «/» belgisi nimani bildiradi?</summary><p>Pozitsiya va o‘lchamni ajratadi: <code>center / cover</code> — pozitsiya center, o‘lcham cover.</p></details>
+    <details class="qa"><summary>border va outline ning farqi?</summary><p>border maketda joy egallaydi va box model’ga kiradi; outline joy egallamaydi, radiusga bo‘ysunmasligi mumkin va asosan fokusni ko‘rsatish uchun ishlatiladi.</p></details>
+    <details class="qa"><summary>box-shadow qiymati qaysi qismlardan iborat?</summary><p>[inset] x-siljish y-siljish xiralik yoyilish rang; bir nechta qatlam vergul bilan ajratiladi.</p></details>
+    <details class="qa"><summary>Kontrast koeffitsienti nima va u qanday tekshiriladi?</summary><p>Matn va fon nisbiy yorqinliklarining nisbati (1:1 dan 21:1 gacha). DevTools rang tanlagichi, onlayn kontrast tekshirgichlar yoki shu darsdagi o‘lchagich bilan tekshiriladi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Yakuniy mustaqil loyiha: tanlangan mavzu bo‘yicha to‘liq veb-sayt yaratish va himoya qilish.»</b> (6 soat).</p>
+  <p>Bu laboratoriya — yakuniy loyihangizning <b>«vizual uslub» bosqichi</b>. Variantingizdagi sayt uchun uslublar qo‘llanmasini (style guide) tayyorlang: alohida <code>style.css</code> faylida <code>:root</code> o‘zgaruvchilari ko‘rinishida 4–6 rangli palitra, 2 ta shrift (sarlavha va matn), radius va soyalar «shkalasi» hamda shu uslubda bezatilgan 3 ta komponent (tugma, karta, xabar bloki). Har bir matn/fon juftligining kontrasti ≥ 4.5:1 bo‘lsin.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Kafe yoki choyxona sayti: iliq jigarrang-to‘q sariq palitra, serifli sarlavha shrifti, menyu kartasi komponenti.",
+   "Universitet fakulteti sayti: rasmiy ko‘k palitra, yangilik kartasi, e’lon (ogohlantirish) bloki.",
+   "Fitnes klub: energik to‘q sariq-qora palitra, yo‘g‘on sarlavhalar, tarif kartasi va «Yozilish» tugmasi.",
+   "Kitob do‘koni: yumshoq krem fon, klassik serif matn, kitob kartasi (muqova fon rasmi cover).",
+   "IT kurslar markazi: qorong‘i mavzu, neon urg‘u rangi, kod bloki uslubi va kurs kartasi.",
+   "Gul do‘koni: pastel palitra (HSL bilan variantlar), yumaloq kartalar, chegirma «tabletkasi».",
+   "Sayohat agentligi: dengiz-moviy palitra, katta fon rasmli hero blok, rasm ustidagi matn uchun text-shadow.",
+   "Shaxsiy portfolio: minimalistik oq-qora palitra + bitta urg‘u rangi, loyiha kartasi, avatar doirasi.",
+   "Avtoservis: kulrang-qizil palitra, ishonch bildiruvchi qalin chegara va soyali xizmat kartalari.",
+   "Bolalar o‘quv markazi: yorqin, lekin kontrasti yetarli ranglar, katta radiuslar, o‘yinchoq uslubidagi tugmalar.",
+   "Tibbiyot klinikasi: tinch yashil-moviy palitra, o‘qilishi yuqori shriftlar (line-height 1.7), shifokor kartasi.",
+   "Kiberxavfsizlik bloggi: qorong‘i fon, monospace urg‘u shrifti, ogohlantirish bloki (border-left) va maqola kartasi."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Palitra va shriftlar :root o‘zgaruvchilarida, 3 ta komponent shu uslubda to‘g‘ri bezatilgan</td><td>2</td></tr>
+    <tr><td>Barcha matn/fon juftliklarining kontrasti ≥ 4.5:1 (jadval bilan isbotlangan)</td><td>1</td></tr>
+    <tr><td>Fon, chegara va soyalar o‘rinli; soyalar ko‘p qatlamli va yumshoq</td><td>1</td></tr>
+    <tr><td>Kod toza, izohlangan; uslublar qo‘llanmasi sahifasi (ranglar namunasi bilan) tayyorlangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Ranglar</b>HEX — maketdan, rgba — shaffoflik uchun, hsl — variantlar uchun.</div>
+    <div><b>opacity ≠ rgba</b>opacity hammasini, rgba faqat bitta xususiyatni shaffof qiladi.</div>
+    <div><b>Shriftlar</b>Zanjir + umumiy oila; matn ≥ 16px, line-height 1.5–1.7.</div>
+    <div><b>Fonlar</b>Doim zaxira rang; rasm uchun cover/contain, center, no-repeat.</div>
+    <div><b>Chegaralar</b>qalinlik + <b>uslub</b> + rang; radius 50% — doira; outline — fokus uchun.</div>
+    <div><b>Soyalar</b>Yumshoq va ko‘p qatlamli; joy egallamaydi; inset — ichki soya.</div>
+    <div><b>Kontrast</b>Oddiy matn ≥ 4.5:1 — chiroydan oldin o‘qilish.</div>
+    <div><b>Keyingi qadam</b>8-laboratoriyada shu uslublarni gradientlar, o‘tishlar va animatsiyalar bilan «jonlantirasiz».</div>
+  </div>
+</section>

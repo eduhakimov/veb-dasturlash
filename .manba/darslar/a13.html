@@ -1,0 +1,744 @@
+<!--meta
+{
+  "lead": "Shu paytgacha sahifalaringiz faylni ikki marta bosib (<code>file:///…</code>) ochilardi. PHP esa bunday ishlamaydi — unga <b>veb-server</b> kerak. Bugun o‘z kompyuteringizda «shaxsiy internet» quramiz: Windows’da XAMPP (Apache + MariaDB + PHP), Linux’da Nginx. Portlar, DocumentRoot, virtual xostlar va jurnallar bilan ishlashni simulyatorlarda mashq qilasiz, so‘ng serverning mijoz tomonidagi qismlarini — bosh sahifa, 404 sahifa, URL tahlilchisi, konfiguratsiya generatori va jurnal tahlilchisini — jonli muharrirda yasaysiz.",
+  "goals": [
+    "veb-server vazifasini, Apache va Nginx farqini, port va DocumentRoot tushunchalarini tushuntira olasiz",
+    "XAMPP’ni o‘rnatib, Apache va MySQL modullarini ishga tushira olasiz, band port muammosini hal qila olasiz",
+    "Linux’da Nginx’ni o‘rnatish, tekshirish (nginx -t) va qayta yuklash buyruqlarini qo‘llay olasiz",
+    "URL qaysi faylga mos kelishini va 200/301/403/404/500 holat kodlari qachon qaytishini aniqlay olasiz",
+    "virtual xost (adu.local) uchun Apache va Nginx konfiguratsiyasini hamda hosts yozuvini tuza olasiz",
+    "access.log jurnalini o‘qib, xatolarni va eng ko‘p so‘ralgan sahifalarni aniqlay olasiz"
+  ],
+  "z": "localhost — shaxsiy internetingiz",
+  "pyto": "Serverni haqiqiy kompyuteringizga o‘rnatish — bu laboratoriyaning asosiy natijasi. Sahifadagi simulyatorlar esa xatolarni xavfsiz «ko‘rib qo‘yish» uchun: 80-port band bo‘lsa nima chiqishi, nginx -t nima deyishini oldindan bilib olasiz."
+}
+-->
+<div class="hook"><b class="q">Nega salom.php faylini ikki marta bossangiz, brauzer PHP kodini ochib qo‘yadi yoki uni yuklab oladi?</b><p>Chunki <code>file:///C:/Users/…/salom.php</code> — bu shunchaki diskdagi fayl. Uni o‘qib, PHP interpretatoriga beradigan, natijani HTTP javob qilib qaytaradigan «ofitsiant» yo‘q. Bu ofitsiant — <b>veb-server</b>. Uni o‘rnatganingizdan so‘ng manzil <code>http://localhost/salom.php</code> ga aylanadi va hammasi xuddi haqiqiy saytdagidek ishlaydi.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Veb-server","d":"HTTP so‘rovlarini qabul qilib, fayl yoki dastur (PHP) natijasini javob sifatida qaytaruvchi dastur. Eng mashhurlari — Apache HTTP Server va Nginx."},
+   {"t":"localhost (127.0.0.1)","d":"«Shu kompyuterning o‘zi» degan maxsus nom va IP manzil (loopback). Undagi so‘rovlar tarmoqqa chiqmaydi."},
+   {"t":"Port","d":"Bitta kompyuterdagi xizmatlarni ajratuvchi raqam: HTTP — 80, HTTPS — 443, MySQL — 3306. Standartdan boshqa port URL’da yoziladi: <code>localhost:8080</code>."},
+   {"t":"DocumentRoot / root","d":"Sayt fayllari turadigan ildiz papka. XAMPP: <code>C:\\xampp\\htdocs</code>; Ubuntu’dagi Nginx: <code>/var/www/html</code>."},
+   {"t":"XAMPP","d":"Windows/Linux/macOS uchun tayyor to‘plam: Apache + MariaDB (MySQL) + PHP + Perl + phpMyAdmin va boshqaruv paneli."},
+   {"t":"Virtual xost","d":"Bitta serverda bir nechta saytni domen nomi bo‘yicha ajratish: <code>adu.local</code> → bir papka, <code>blog.local</code> → boshqa papka."},
+   {"t":"Konfiguratsiya fayli","d":"Server sozlamalari: Apache — <code>httpd.conf</code>, <code>httpd-vhosts.conf</code>, <code>.htaccess</code>; Nginx — <code>nginx.conf</code>, <code>sites-available/*</code>."},
+   {"t":"Jurnal (log)","d":"Server yozuvlari: <code>access.log</code> — har bir so‘rov (kim, qachon, nima, holat kodi), <code>error.log</code> — xatolar. Muammo izlashda birinchi qaraladigan joy."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish maqsadi va tartibi" data-sub="Laboratoriya">
+  <h2>Ish maqsadi, jihozlar va bajarish tartibi</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Ishning maqsadi</h4><p>Mahalliy kompyuterda veb-server (Apache yoki Nginx) va PHP muhitini o‘rnatish, sozlash, virtual xost yaratish, jurnallar yordamida xatolarni topish hamda server bilan ishlovchi mijoz sahifalarini yaratish.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Jihozlar va dasturlar</h4><ul><li>Windows 10/11: <b>XAMPP</b> (apachefriends.org, PHP 8.x versiyasi), administrator huquqi</li><li>yoki Linux (Ubuntu 22.04/24.04 yoki Windows’dagi WSL): <b>nginx</b>, <b>php-fpm</b></li><li>Matn muharriri (VS Code, Notepad++), brauzer, terminal</li></ul></div>
+  </div>
+  <ol class="steps">
+    <li><div class="st-title">Nazariy eslatma va simulyatorlar</div><p>XAMPP panelida 80-port muammosini, terminal trenajorida Nginx buyruqlarini bir marta «quruq» bajarib ko‘ring.</p></li>
+    <li><div class="st-title">Serverni haqiqiy kompyuterga o‘rnating</div><p>Namunaviy topshiriqdagi A (XAMPP) yoki B (Nginx) yo‘lini tanlang va qadamlarni bajaring.</p></li>
+    <li><div class="st-title">Virtual xost yarating</div><p><code>adu.local</code> nomli sayt: alohida papka, konfiguratsiya, hosts yozuvi.</p></li>
+    <li><div class="st-title">Sinov ishlari</div><p>Bashorat qiling, keyin o‘z serveringizda tekshiring.</p></li>
+    <li><div class="st-title">6 ta mustaqil topshiriq + bug hunt + boss</div><p>Jonli muharrirda; tayyor sahifalarni <code>htdocs</code> (yoki <code>/var/www/adu</code>) ga joylab, <code>http://adu.local</code> orqali oching.</p></li>
+    <li><div class="st-title">Hisobot</div><p>Quyidagi shakl bo‘yicha.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">XAMPP Control Panel (Apache va MySQL yashil) yoki <code>systemctl status nginx</code> natijasining ekran rasmi</li>
+    <li data-pts="1"><code>http://localhost/info.php</code> (phpinfo) sahifasi — PHP versiyasi ko‘rinib tursin</li>
+    <li data-pts="2">Virtual xost konfiguratsiyasi (matni), hosts yozuvi va <code>http://adu.local</code> ochilgan ekran rasmi</li>
+    <li data-pts="1">Maxsus 404 sahifa serverda ishlayotgani (ErrorDocument / error_page) ekran rasmi</li>
+    <li data-pts="1">access.log’dan 10 qator va undagi holat kodlari tahlili (nechta 200, 404 …)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p class="lead-p">Veb-server kecha-yu kunduz bitta ishni qiladi: portni tinglaydi, so‘rov kelsa URL’ni fayl yo‘liga aylantiradi, fayl statik bo‘lsa — o‘zini, <code>.php</code> bo‘lsa — PHP natijasini qaytaradi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 720 200" role="img" aria-label="URL qanday qilib fayl yo‘liga aylanadi">
+      <g font-family="Fira Code, Consolas, monospace" font-size="13">
+        <rect x="10" y="20" width="300" height="44" rx="10" fill="rgba(96,165,250,.14)" stroke="#60A5FA"/>
+        <text x="22" y="47" fill="var(--text)">http://localhost<tspan fill="#F472B6">/blog/post.php</tspan>?id=7</text>
+        <rect x="410" y="20" width="300" height="44" rx="10" fill="rgba(52,211,153,.14)" stroke="#34D399"/>
+        <text x="422" y="47" fill="var(--text)"><tspan fill="#34D399">C:/xampp/htdocs</tspan><tspan fill="#F472B6">/blog/post.php</tspan></text>
+        <path d="M312 42 H404" stroke="var(--muted)" stroke-width="2" marker-end="url(#a13ar)"/>
+        <text x="320" y="34" fill="var(--muted)" font-size="11">DocumentRoot +</text>
+        <text x="320" y="60" fill="var(--muted)" font-size="11">yo‘l</text>
+      </g>
+      <defs><marker id="a13ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--muted)"/></marker></defs>
+      <g font-family="DM Sans, system-ui" font-size="13" fill="var(--text-2)">
+        <text x="10" y="100">• <tspan font-weight="700" fill="var(--text)">Fayl bor, statik</tspan> (.html, .css, .jpg) → o‘zi yuboriladi, <tspan fill="#34D399">200 OK</tspan></text>
+        <text x="10" y="124">• <tspan font-weight="700" fill="var(--text)">.php</tspan> → PHP bajaradi, natija yuboriladi; skriptda xato bo‘lsa — <tspan fill="#FB7185">500</tspan></text>
+        <text x="10" y="148">• <tspan font-weight="700" fill="var(--text)">Papka</tspan> → index.php / index.html qidiriladi; yo‘q bo‘lsa — <tspan fill="#FBBF24">403</tspan> (yoki ro‘yxat)</text>
+        <text x="10" y="172">• <tspan font-weight="700" fill="var(--text)">Hech narsa yo‘q</tspan> → <tspan fill="#FB7185">404 Not Found</tspan>;  yashirin fayl (.env, .htaccess) → <tspan fill="#FBBF24">403</tspan></text>
+      </g>
+    </svg>
+    <figcaption><b>13.1-rasm.</b> URL yo‘lining DocumentRoot’ga ulanishi va javob turlari</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">13.1-jadval. Apache va Nginx</div>
+  <table><thead><tr><th>Mezon</th><th>Apache HTTP Server</th><th>Nginx</th></tr></thead><tbody>
+    <tr><td>Paydo bo‘lgan</td><td>1995</td><td>2004</td></tr>
+    <tr><td>Arxitektura</td><td>modullar (MPM: prefork/worker/event), har ulanishga jarayon/oqim</td><td>hodisaga asoslangan, asinxron — ko‘p ulanishda kam xotira</td></tr>
+    <tr><td>PHP bilan</td><td><code>mod_php</code> yoki PHP-FPM</td><td>faqat PHP-FPM orqali (<code>fastcgi_pass</code>)</td></tr>
+    <tr><td>Papka darajasidagi sozlama</td><td><code>.htaccess</code> (qulay, lekin sekinroq)</td><td>yo‘q — hammasi markaziy konfiguratsiyada</td></tr>
+    <tr><td>Asosiy konfiguratsiya</td><td><code>httpd.conf</code> (XAMPP: <code>C:\xampp\apache\conf\</code>)</td><td><code>/etc/nginx/nginx.conf</code>, <code>sites-available/</code></td></tr>
+    <tr><td>Tipik qo‘llanish</td><td>XAMPP, umumiy hostinglar, WordPress</td><td>yuqori yuklamali saytlar, teskari proksi, statik fayllar, CDN</td></tr>
+  </tbody></table></div>
+
+  <div class="table-wrap"><div class="cap">13.2-jadval. Muhim yo‘llar</div>
+  <table><thead><tr><th>Nima</th><th>XAMPP (Windows)</th><th>Nginx (Ubuntu)</th></tr></thead><tbody>
+    <tr><td>Sayt fayllari</td><td><code>C:\xampp\htdocs\</code></td><td><code>/var/www/html/</code></td></tr>
+    <tr><td>Asosiy sozlama</td><td><code>C:\xampp\apache\conf\httpd.conf</code></td><td><code>/etc/nginx/nginx.conf</code></td></tr>
+    <tr><td>Virtual xostlar</td><td><code>C:\xampp\apache\conf\extra\httpd-vhosts.conf</code></td><td><code>/etc/nginx/sites-available/</code> + <code>sites-enabled/</code></td></tr>
+    <tr><td>Jurnallar</td><td><code>C:\xampp\apache\logs\access.log</code>, <code>error.log</code></td><td><code>/var/log/nginx/access.log</code>, <code>error.log</code></td></tr>
+    <tr><td>PHP sozlamasi</td><td><code>C:\xampp\php\php.ini</code></td><td><code>/etc/php/8.3/fpm/php.ini</code> (versiyaga qarab)</td></tr>
+    <tr><td>hosts fayli</td><td><code>C:\Windows\System32\drivers\etc\hosts</code></td><td><code>/etc/hosts</code></td></tr>
+  </tbody></table></div>
+
+  <h3>XAMPP boshqaruv paneli simulyatori</h3>
+  <p>Haqiqiy XAMPP’da eng ko‘p uchraydigan muammo — <b>80-port band</b> bo‘lishi (IIS, «World Wide Web Publishing Service», ba’zan Skype yoki boshqa server egallab olgan). Simulyatorda avval muammoni yoqing, Apache’ni ishga tushiring, jurnalni o‘qing va <code>httpd.conf</code> dagi <code>Listen</code> ni o‘zgartirib tuzating.</p>
+  <div class="card" id="a13-xp">
+    <style>
+      #a13-xp .a13-win{border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:var(--surface)}
+      #a13-xp .a13-tt{display:flex;justify-content:space-between;align-items:center;padding:7px 12px;background:#F97316;color:#fff;font:700 13px var(--f-body)}
+      #a13-xp table{width:100%;border-collapse:collapse;font:13px var(--f-mono)}
+      #a13-xp th,#a13-xp td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+      #a13-xp td.mod{font-weight:700}
+      #a13-xp td.on{background:rgba(52,211,153,.25)}
+      #a13-xp td.err{background:rgba(251,113,133,.25)}
+      #a13-xp .a13-log{height:150px;overflow:auto;padding:8px 10px;font:12px/1.55 var(--f-mono);background:var(--code-bg);color:#CFFFE3;white-space:pre-wrap}
+      #a13-xp .a13-log .r{color:#FB7185}.a13-log .y{color:#FBBF24}.a13-log .g{color:#34D399}
+      #a13-xp .a13-cfg{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font:13px var(--f-mono)}
+      #a13-xp .a13-cfg input{font:13px var(--f-mono);width:120px;padding:5px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--bg);color:var(--text)}
+      #a13-xp .a13-brw{margin-top:10px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+      #a13-xp .a13-brw .bar{padding:6px 10px;background:var(--surface-2);font:12.5px var(--f-mono)}
+      #a13-xp .a13-brw .pg{padding:12px;background:#fff;color:#111;min-height:60px;font:14px system-ui}
+    </style>
+    <div class="row" style="margin-bottom:8px"><label><input type="checkbox" id="a13-busy" checked> Muammo: 80-port boshqa dastur (PID 4 — System/IIS) tomonidan band</label></div>
+    <div class="a13-win">
+      <div class="a13-tt"><span>XAMPP Control Panel v3.3 (simulyator)</span><span>✕</span></div>
+      <table><thead><tr><th>Modul</th><th>PID</th><th>Port(lar)</th><th>Amallar</th></tr></thead><tbody>
+        <tr><td class="mod" id="a13-m-ap">Apache</td><td id="a13-p-ap"></td><td id="a13-o-ap"></td><td><button class="btn sm" type="button" id="a13-b-ap">Start</button></td></tr>
+        <tr><td class="mod" id="a13-m-my">MySQL</td><td id="a13-p-my"></td><td id="a13-o-my"></td><td><button class="btn sm" type="button" id="a13-b-my">Start</button></td></tr>
+      </tbody></table>
+      <div class="a13-log" id="a13-log"></div>
+    </div>
+    <div class="a13-cfg"><span>httpd.conf:</span><input id="a13-listen" value="Listen 80" aria-label="Listen qatori"><button class="btn sm" type="button" id="a13-save">:ik-saqlash: Saqlash</button><span id="a13-cfgmsg" style="color:var(--muted)"></span></div>
+    <div class="a13-brw"><div class="bar" id="a13-url">:ik-globus: http://localhost/</div><div class="pg" id="a13-page"><span style="color:#888">Bu sahifaga ulanib bo‘lmadi — localhost ulanishni rad etdi (ERR_CONNECTION_REFUSED)</span></div></div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('a13-xp'); if(!W) return;
+    function g(i){return document.getElementById(i);}
+    var port=80, ap=false, my=false;
+    function t(){ var d=new Date(); return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)+':'+('0'+d.getSeconds()).slice(-2); }
+    function log(m,c,s){ var l=g('a13-log'); l.innerHTML+=t()+'  ['+m+']  <span class="'+(c||'')+'">'+s+'</span>\n'; l.scrollTop=l.scrollHeight; }
+    function draw(){
+      g('a13-m-ap').className='mod'+(ap?' on':''); g('a13-p-ap').textContent=ap?'7316':''; g('a13-o-ap').textContent=ap?port+', 443':''; g('a13-b-ap').textContent=ap?'Stop':'Start';
+      g('a13-m-my').className='mod'+(my?' on':''); g('a13-p-my').textContent=my?'5120':''; g('a13-o-my').textContent=my?'3306':''; g('a13-b-my').textContent=my?'Stop':'Start';
+      var url='http://localhost'+(port===80?'':':'+port)+'/'; g('a13-url').textContent=''+url;
+      g('a13-page').innerHTML=ap?'<b style="font-size:1.2em">Welcome to XAMPP for Windows</b><br>Apache ishlayapti: '+url+' → C:/xampp/htdocs/'+(my?'<br>✓ MySQL 3306-portda — phpMyAdmin: '+url+'phpmyadmin/':''):'<span style="color:#888">Bu sahifaga ulanib bo‘lmadi — localhost ulanishni rad etdi (ERR_CONNECTION_REFUSED)</span>';
+    }
+    g('a13-b-ap').addEventListener('click',function(){
+      if(ap){ ap=false; log('Apache','','Attempting to stop Apache (PID: 7316)'); log('Apache','','Status change detected: stopped'); draw(); return; }
+      if(port===80 && g('a13-busy').checked){
+        log('Apache','r','Problem detected!'); log('Apache','r','Port 80 in use by "Unable to open process" with PID 4!'); log('Apache','r','Apache WILL NOT start without the configured ports free!'); log('Apache','y','You need to uninstall/disable/reconfigure the blocking application'); log('Apache','y','or reconfigure Apache and the Control Panel to listen on a different port');
+        g('a13-m-ap').className='mod err'; return; }
+      log('Apache','','Attempting to start Apache app...'); ap=true; log('Apache','g','Status change detected: running'); draw();
+    });
+    g('a13-b-my').addEventListener('click',function(){ my=!my; log('mysql','',my?'Attempting to start MySQL app...':'Attempting to stop MySQL app...'); log('mysql','g','Status change detected: '+(my?'running':'stopped')); draw(); });
+    g('a13-save').addEventListener('click',function(){
+      var m=/^\s*Listen\s+(\d{2,5})\s*$/i.exec(g('a13-listen').value);
+      if(!m){ g('a13-cfgmsg').innerHTML='<span style="color:var(--bad)">✕ Sintaksis: «Listen 8080» ko‘rinishida yozing</span>'; return; }
+      var p=+m[1]; if(p<1||p>65535){ g('a13-cfgmsg').innerHTML='<span style="color:var(--bad)">✕ Port 1–65535 oralig‘ida</span>'; return; }
+      port=p; g('a13-cfgmsg').innerHTML='✓ Saqlandi. '+(ap?'<b>Apache’ni qayta ishga tushiring</b> — sozlama faqat restartdan keyin kuchga kiradi.':'Endi Apache’ni ishga tushiring.');
+      if(ap){ ap=false; log('Apache','y','Config changed — restart required'); }
+      draw();
+    });
+    log('main','','Initializing Control Panel'); log('main','','XAMPP Installation Directory: "c:\\xampp\\"'); log('main','','Control Panel Ready'); draw();
+  })();
+  </script>
+  <p>Xulosa: port o‘zgarsa, manzil ham o‘zgaradi — <code>http://localhost:8080/</code>. Muqobil (va ko‘pincha to‘g‘riroq) yo‘l — portni band qilgan xizmatni to‘xtatish: <code>netstat -ano | findstr :80</code> buyrug‘i PID’ni ko‘rsatadi, «Xizmatlar» (services.msc) da esa «World Wide Web Publishing Service» ni o‘chirish mumkin.</p>
+
+  <h3>Terminal trenajori: Ubuntu’da Nginx</h3>
+  <p>Buyruqlarni tartib bilan kiriting (Enter). Trenajor haqiqiy chiqishga o‘xshash javob beradi va keyingi qadamni aytadi. <code>help</code> — maslahat, <code>clear</code> — tozalash.</p>
+  <div class="card" id="a13-term">
+    <style>
+      #a13-term .a13-scr{height:260px;overflow:auto;padding:10px 12px;border-radius:12px;background:#05080F;color:#CFFFE3;font:12.5px/1.55 var(--f-mono);white-space:pre-wrap}
+      #a13-term .a13-in{display:flex;align-items:center;gap:6px;margin-top:6px;padding:6px 10px;border-radius:10px;background:#05080F;font:13px var(--f-mono);color:#34D399}
+      #a13-term .a13-in input{flex:1;background:transparent;border:0;outline:0;color:#E6EDFF;font:13px var(--f-mono)}
+      #a13-term .a13-todo{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+      #a13-term .a13-todo span{font:12px var(--f-mono);padding:3px 8px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted)}
+      #a13-term .a13-todo span.ok{border-color:var(--ok);color:var(--ok)}
+    </style>
+    <div class="a13-todo" id="a13-todo"></div>
+    <div class="a13-scr" id="a13-scr"></div>
+    <div class="a13-in"><span>talaba@adu-pc:~$</span><input id="a13-cmd" aria-label="buyruq" autocomplete="off" spellcheck="false" placeholder="sudo apt update"></div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('a13-term'); if(!W) return;
+    function g(i){return document.getElementById(i);}
+    var S=[
+      {re:/^sudo apt( -y)? update$/, n:'apt update', out:'Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease\nGet:2 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]\nReading package lists... Done\nBuilding dependency tree... Done\nAll packages are up to date.', next:'Endi nginx’ni o‘rnating: sudo apt install nginx'},
+      {re:/^sudo apt( -y)? install( -y)? nginx$/, n:'install nginx', out:'Reading package lists... Done\nThe following NEW packages will be installed:\n  nginx nginx-common\n0 upgraded, 2 newly installed, 0 to remove.\nSetting up nginx (1.24.0-2ubuntu7) ...\nCreated symlink /etc/systemd/system/multi-user.target.wants/nginx.service', next:'Xizmat holatini tekshiring: systemctl status nginx'},
+      {re:/^(sudo )?systemctl status nginx$/, n:'status', out:'● nginx.service - A high performance web server and a reverse proxy server\n     Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled)\n     Active: \u001bactive (running)\u001b since Sat 2026-11-28 10:15:32 +05; 12s ago\n   Main PID: 2741 (nginx)\n      Tasks: 3 (limit: 9374)', next:'Javobni tekshiring: curl -I http://localhost'},
+      {re:/^curl -I (http:\/\/)?(localhost|127\.0\.0\.1)\/?$/, n:'curl -I', out:'HTTP/1.1 200 OK\nServer: nginx/1.24.0 (Ubuntu)\nContent-Type: text/html\nContent-Length: 615\nConnection: keep-alive', next:'Endi sayt papkasini yarating: sudo mkdir -p /var/www/adu'},
+      {re:/^sudo mkdir -p \/var\/www\/adu$/, n:'mkdir', out:'', next:'Sahifa yozing: echo "&lt;h1&gt;ADU&lt;/h1&gt;" | sudo tee /var/www/adu/index.html'},
+      {re:/^echo .+ \| sudo tee \/var\/www\/adu\/index\.html$/, n:'index.html', out:'<h1>ADU</h1>', next:'Konfiguratsiyani yarating: sudo nano /etc/nginx/sites-available/adu'},
+      {re:/^sudo (nano|vim|vi) \/etc\/nginx\/sites-available\/adu$/, n:'sites-available', out:'[nano] Quyidagini yozdingiz va saqladingiz (Ctrl+O, Ctrl+X):\nserver {\n    listen 80;\n    server_name adu.local;\n    root /var/www/adu;\n    index index.html index.php;\n}', next:'Yoqing: sudo ln -s /etc/nginx/sites-available/adu /etc/nginx/sites-enabled/'},
+      {re:/^sudo ln -s \/etc\/nginx\/sites-available\/adu \/etc\/nginx\/sites-enabled\/?(adu)?$/, n:'ln -s', out:'', next:'Sintaksisni tekshiring: sudo nginx -t'},
+      {re:/^sudo nginx -t$/, n:'nginx -t', out:'nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful', next:'Qayta yuklang: sudo systemctl reload nginx'},
+      {re:/^sudo systemctl reload nginx$/, n:'reload', out:'', next:'hosts fayliga yozing: echo "127.0.0.1 adu.local" | sudo tee -a /etc/hosts'},
+      {re:/^echo "?127\.0\.0\.1 adu\.local"? \| sudo tee -a \/etc\/hosts$/, n:'hosts', out:'127.0.0.1 adu.local', next:'Oxirgi tekshiruv: curl http://adu.local'},
+      {re:/^curl (http:\/\/)?adu\.local\/?$/, n:'curl adu.local', out:'<h1>ADU</h1>', next:'Tabriklayman! Virtual xost ishlayapti. Endi buni haqiqiy kompyuterda takrorlang.'}
+    ];
+    var i=0, scr=g('a13-scr'), inp=g('a13-cmd'), hist=[], hi=0;
+    function todo(){ g('a13-todo').innerHTML=S.map(function(s,k){return '<span class="'+(k<i?'ok':'')+'">'+(k<i?'✓ ':'')+s.n+'</span>';}).join(''); }
+    function esc(s){return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+    function pr(h){ scr.innerHTML+=h+'\n'; scr.scrollTop=scr.scrollHeight; }
+    pr('<span style="color:#7C82A8">Ubuntu 24.04 LTS (trenajor). Boshlash: sudo apt update</span>'); todo();
+    inp.addEventListener('keydown',function(e){
+      if(e.key==='ArrowUp'){ if(hi>0){hi--; inp.value=hist[hi];} e.preventDefault(); return; }
+      if(e.key!=='Enter') return;
+      var c=inp.value.trim().replace(/\s+/g,' '); inp.value=''; if(!c) return; hist.push(c); hi=hist.length;
+      pr('<span style="color:#34D399">talaba@adu-pc:~$</span> '+esc(c));
+      if(c==='clear'){ scr.innerHTML=''; return; }
+      if(c==='help'){ pr('<span style="color:#FBBF24">Maslahat: '+(i===0?'sudo apt update':i<S.length?S[i-1].next:'hammasi bajarildi ')+'</span>'); return; }
+      if(i<S.length && S[i].re.test(c)){ var o=esc(S[i].out).replace(/\u001b(.*?)\u001b/g,'<span style="color:#34D399;font-weight:700">$1</span>'); if(o) pr(o); i++; todo(); pr('<span style="color:#60A5FA">→ '+S[i-1].next+'</span>'); return; }
+      if(/^nginx -t$|^systemctl reload nginx$|^apt install/.test(c)) { pr('<span style="color:#FB7185">Permission denied — bu buyruq administrator huquqini talab qiladi: oldiga sudo qo‘shing.</span>'); return; }
+      if(/^sudo apt install nginx/.test(c) && i===0){ pr('<span style="color:#FBBF24">E: Unable to locate package nginx — avval paketlar ro‘yxatini yangilang: sudo apt update</span>'); return; }
+      var known=S.some(function(s){return s.re.test(c);});
+      pr(known?'<span style="color:#FBBF24">Bu buyruq to‘g‘ri, lekin hali vaqti emas. Keyingi qadam: '+(S[i]?S[i].n:'—')+'</span>':'<span style="color:#FB7185">'+esc(c.split(' ')[0])+': command not found yoki noto‘g‘ri argument. «help» yozing.</span>');
+    });
+    W.addEventListener('click',function(){ inp.focus({preventScroll:true}); });
+  })();
+  </script>
+</section>
+
+<section class="sec" data-toc="Serverni o‘rnatish" data-sub="13-laboratoriya">
+  <h2>Web serverni (Apache/Nginx) mahalliy kompyuterda o‘rnatish va sozlash</h2>
+  <p class="lead-p">Ikki yo‘ldan birini tanlang. Windows foydalanuvchilariga A yo‘l (XAMPP) tavsiya etiladi; Linux yoki WSL bilan ishlayotganlar B yo‘l bilan boradi. Ikkalasining oxirida bir xil natija: <code>http://adu.local</code> da sizning saytingiz va PHP ishlaydi.</p>
+
+  <div class="tabs">
+    <div class="tab" data-label="A yo‘l: XAMPP (Windows)">
+      <ol class="steps">
+        <li><div class="st-title">Yuklab olish va o‘rnatish</div><p>Rasmiy saytdan (apachefriends.org) PHP 8.x li XAMPP o‘rnatuvchisini oling. O‘rnatishni <code>C:\xampp</code> ga qiling (<code>Program Files</code> ga emas — u yerda yozish huquqi cheklangan). Komponentlardan Apache, MySQL, PHP, phpMyAdmin yetarli.</p></li>
+        <li><div class="st-title">Control Panel’dan ishga tushirish</div><p>Apache va MySQL qatorlarida <b>Start</b>. Windows Firewall so‘rasa — faqat «Private networks» ga ruxsat bering. Yashil rang — modul ishlayapti.</p></li>
+        <li><div class="st-title">Tekshirish</div><p>Brauzerda <code>http://localhost/</code> — XAMPP dashboard ochilishi kerak. <code>C:\xampp\htdocs\info.php</code> fayliga <code>&lt;?php phpinfo();</code> yozing va <code>http://localhost/info.php</code> ni oching.</p></li>
+        <li><div class="st-title">Virtual xost</div><p><code>C:\xampp\apache\conf\extra\httpd-vhosts.conf</code> ga quyidagi blokni qo‘shing, papkani yarating (<code>C:\xampp\htdocs\adu</code>) va Notepad’ni <b>administrator sifatida</b> ochib, hosts fayliga <code>127.0.0.1 adu.local</code> qatorini yozing. Apache’ni Stop → Start qiling.</p></li>
+      </ol>
+      <pre class="code"><span class="code-cap">httpd-vhosts.conf</span><span class="tc"># localhost oldingidek ishlashi uchun avval uni ham e’lon qilamiz</span>
+&lt;<span class="tk">VirtualHost</span> *:80&gt;
+    <span class="tb">ServerName</span> localhost
+    <span class="tb">DocumentRoot</span> <span class="ts">"C:/xampp/htdocs"</span>
+&lt;/<span class="tk">VirtualHost</span>&gt;
+
+&lt;<span class="tk">VirtualHost</span> *:80&gt;
+    <span class="tb">ServerName</span> adu.local
+    <span class="tb">DocumentRoot</span> <span class="ts">"C:/xampp/htdocs/adu"</span>
+    <span class="tb">ErrorDocument</span> 404 /404.html
+    &lt;<span class="tk">Directory</span> <span class="ts">"C:/xampp/htdocs/adu"</span>&gt;
+        <span class="tb">Options</span> -Indexes +FollowSymLinks
+        <span class="tb">AllowOverride</span> All
+        <span class="tb">Require</span> all granted
+    &lt;/<span class="tk">Directory</span>&gt;
+&lt;/<span class="tk">VirtualHost</span>&gt;</pre>
+    </div>
+    <div class="tab" data-label="B yo‘l: Nginx (Ubuntu/WSL)">
+      <ol class="steps">
+        <li><div class="st-title">O‘rnatish</div><p><code>sudo apt update</code>, <code>sudo apt install nginx php-fpm</code>. Ubuntu 24.04 da PHP 8.3 FPM o‘rnatiladi.</p></li>
+        <li><div class="st-title">Holat va tekshiruv</div><p><code>systemctl status nginx</code> → <b>active (running)</b>; <code>curl -I http://localhost</code> → <code>HTTP/1.1 200 OK</code>.</p></li>
+        <li><div class="st-title">Sayt va server bloki</div><p><code>/var/www/adu</code> papkasi, <code>/etc/nginx/sites-available/adu</code> fayli (pastda), <code>sites-enabled</code> ga simvolik havola.</p></li>
+        <li><div class="st-title">Tekshirish va qayta yuklash</div><p>Har o‘zgarishdan keyin avval <code>sudo nginx -t</code>, keyin <code>sudo systemctl reload nginx</code>. hosts: <code>127.0.0.1 adu.local</code>.</p></li>
+      </ol>
+      <pre class="code"><span class="code-cap">/etc/nginx/sites-available/adu</span><span class="tk">server</span> {
+    <span class="tb">listen</span> 80;
+    <span class="tb">server_name</span> adu.local;
+    <span class="tb">root</span> /var/www/adu;
+    <span class="tb">index</span> index.php index.html;
+    <span class="tb">error_page</span> 404 /404.html;
+
+    <span class="tk">location</span> / {
+        <span class="tb">try_files</span> $uri $uri/ =404;
+    }
+    <span class="tk">location</span> ~ \.php$ {
+        <span class="tb">include</span> snippets/fastcgi-php.conf;
+        <span class="tb">fastcgi_pass</span> unix:/run/php/php8.3-fpm.sock;   <span class="tc"># versiyangizga moslang</span>
+    }
+    <span class="tk">location</span> ~ /\. { <span class="tb">deny</span> all; }                  <span class="tc"># .env, .git — yopiq</span>
+}</pre>
+    </div>
+  </div>
+
+  <div class="callout warn"><span class="ct">Xavfsizlik</span><p>XAMPP — <b>ishlab chiqish</b> muhiti: MySQL’ning <code>root</code> foydalanuvchisi parolsiz, phpMyAdmin hammaga ochiq. Uni internetga chiqarmang (routerda port ochmang). Haqiqiy server uchun parollar, HTTPS va yangilanishlar majburiy (15-ma’ruza).</p></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin o‘z serveringizda tekshiring</h3>
+  <div class="w-trials" data-title="Serveringiz nima deydi?"><script type="application/json">
+  [{"t":"Port o‘zgardi","task":"<p>httpd.conf da <code>Listen 80</code> ni <code>Listen 8080</code> qildingiz va Apache’ni qayta ishga tushirdingiz. Brauzerda <code>http://localhost/</code> ni ochasiz.</p>","predict":{"q":"Nima bo‘ladi?","o":["Sayt ochiladi","Ulanib bo‘lmaydi (ERR_CONNECTION_REFUSED)","404 Not Found","500 Internal Server Error"],"a":1},"result":"ERR_CONNECTION_REFUSED","why":"80-portda hech kim tinglamayapti. To‘g‘ri manzil: <code>http://localhost:8080/</code>.","more":"Standart portlar (80, 443) URL’da yozilmaydi, qolganlari — yoziladi."},
+   {"t":"index fayli yo‘q papka","task":"<p><code>htdocs/rasmlar/</code> papkasida faqat <code>logo.png</code> bor, <code>Options -Indexes</code>. <code>http://localhost/rasmlar/</code> ochiladi.</p>","predict":{"q":"Javob?","o":["200 va fayllar ro‘yxati","403 Forbidden","404 Not Found","logo.png ochiladi"],"a":1},"result":"403 Forbidden","why":"index.html/index.php yo‘q, ro‘yxat ko‘rsatish (Indexes) o‘chirilgan — server papkani ko‘rsatishni rad etadi.","more":"<code>+Indexes</code> bo‘lsa fayllar ro‘yxati chiqardi — bu xavfsizlik nuqtai nazaridan yomon."},
+   {"t":"Nginx va PHP","task":"<p>Nginx server blokida <code>location ~ \\.php$</code> qismi yo‘q. <code>http://adu.local/info.php</code> ochiladi.</p>","predict":{"q":"Nima bo‘ladi?","o":["phpinfo sahifasi","Fayl yuklab olinadi yoki PHP kodi matn sifatida chiqadi","403","502 Bad Gateway"],"a":1},"result":"fayl yuklanadi / kod ko‘rinadi","why":"Nginx PHP’ni bajarmaydi — u faylni statik deb uzatadi. Bu xavfli: parollar yozilgan config.php ham ochilib qolishi mumkin!","more":"fastcgi_pass bor, lekin php-fpm ishlamasa — <b>502 Bad Gateway</b>."},
+   {"t":"Konfiguratsiyada ; yo‘q","task":"<pre class=\"code\">server {\n    listen 80\n    server_name adu.local;\n}</pre><p><code>sudo nginx -t</code> bajarildi.</p>","predict":{"q":"Natija?","o":["syntax is ok","emerg xato: «listen» qatorida muammo, test failed","Nginx o‘zi tuzatadi","reload’dan keyin bilinadi"],"a":1},"result":"<code>nginx: [emerg] invalid parameter \"server_name\" … test failed</code>","why":"Nuqtali vergul bo‘lmagani uchun keyingi qator listen’ning parametri deb o‘qiladi.","more":"Shu sabab avval <code>nginx -t</code>, keyin <code>reload</code> — ishlayotgan sayt yiqilmaydi."},
+   {"t":"hosts fayli","task":"<p>Virtual xost to‘g‘ri sozlangan, lekin hosts fayliga <code>127.0.0.1 adu.local</code> yozilmagan. <code>http://adu.local</code> ochiladi.</p>","predict":{"q":"Nima bo‘ladi?","o":["Sayt ochiladi","DNS xatosi: sayt topilmadi (DNS_PROBE / ERR_NAME_NOT_RESOLVED)","403","localhost sahifasi"],"a":1},"result":"ERR_NAME_NOT_RESOLVED","why":"Brauzer adu.local ni IP manzilga aylantira olmaydi — bunday domen internetda yo‘q. hosts fayli DNS’dan oldin tekshiriladi.","more":"Bu yerda 1-ma’ruzadagi DNS bilimingiz ishga tushadi."}]
+  </script></div>
+
+  <h3>URL → fayl: server qanday qaror qiladi?</h3>
+  <p>Quyidagi xaritada <code>adu.local</code> saytining fayl daraxti berilgan. Manzilni yozing — simulyator server mantig‘i bo‘yicha qaysi fayl va qaysi holat kodi qaytishini ko‘rsatadi.</p>
+  <div class="card" id="a13-map">
+    <style>
+      #a13-map .a13-g{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:14px}
+      @media (max-width:700px){#a13-map .a13-g{grid-template-columns:1fr}}
+      #a13-map pre{margin:0;font:12.5px/1.6 var(--f-mono)}
+      #a13-map .a13-u{display:flex;gap:6px;align-items:center;font:13px var(--f-mono);flex-wrap:wrap}
+      #a13-map .a13-u input{flex:1;min-width:150px;font:13px var(--f-mono);padding:6px 9px;border-radius:9px;border:1px solid var(--line-2);background:var(--bg);color:var(--text)}
+      #a13-map .a13-r{margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);font-size:.95rem}
+      #a13-map .a13-code{font:800 1.4rem var(--f-mono)}
+      #a13-map .a13-q{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+      #a13-map .a13-q button{font:12px var(--f-mono)}
+    </style>
+    <div class="a13-g">
+      <pre class="code">C:/xampp/htdocs/adu/   (DocumentRoot)
+├── index.php
+├── 404.html
+├── .env              ← parollar!
+├── css/
+│   └── style.css
+├── blog/
+│   ├── index.php
+│   └── post.php
+├── rasmlar/
+│   └── logo.png      (index yo‘q)
+└── api/
+    └── talabalar.php  ← xato bor</pre>
+      <div>
+        <div class="a13-u"><span>http://adu.local</span><input id="a13-path" value="/blog/" aria-label="yo‘l"><button class="btn sm primary" type="button" id="a13-go">Ochish</button></div>
+        <div class="a13-q" id="a13-q"></div>
+        <div class="a13-r" id="a13-res"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('a13-map'); if(!W) return;
+    var F={'/index.php':'php','/404.html':'html','/.env':'secret','/css/style.css':'css','/blog/index.php':'php','/blog/post.php':'php','/rasmlar/logo.png':'img','/api/talabalar.php':'bug'};
+    var D={'/':1,'/css/':1,'/blog/':1,'/rasmlar/':1,'/api/':1};
+    function g(i){return document.getElementById(i);}
+    function serve(p){
+      p=p.split('?')[0].split('#')[0]||'/'; if(p[0]!=='/') p='/'+p;
+      if(/\/\./.test(p)) return [403,'Forbidden','Nuqta bilan boshlanuvchi yashirin fayllar (<code>.env</code>, <code>.git</code>) qoida bo‘yicha yopiq. Bu fayl ochilsa — parollar oshkor bo‘lardi!'];
+      if(F[p]){ var t=F[p]; if(t==='bug') return [500,'Internal Server Error','Fayl topildi va PHP’ga berildi, lekin skriptda fatal xato. Sababini <code>error.log</code> da qidiring.'];
+        return [200,'OK','Fayl: <code>C:/xampp/htdocs/adu'+p+'</code> — '+(t==='php'?'PHP bajarildi, natija (HTML) yuborildi':'statik fayl o‘zgarishsiz yuborildi ('+(t==='css'?'text/css':t==='img'?'image/png':'text/html')+')')+'.']; }
+      if(D[p]){ if(F[p+'index.php']) return [200,'OK','Papka so‘raldi → <code>'+p+'index.php</code> topildi va bajarildi (DirectoryIndex).']; return [403,'Forbidden','Papkada index fayli yo‘q va <code>Options -Indexes</code> — ro‘yxat ko‘rsatilmaydi.']; }
+      if(D[p+'/']) return [301,'Moved Permanently','Papka nomi oxirida <code>/</code> yo‘q — server brauzerni <code>'+p+'/</code> ga yo‘naltiradi (Location sarlavhasi).'];
+      return [404,'Not Found','Bunday fayl yo‘q. <code>ErrorDocument 404 /404.html</code> sozlangani uchun foydalanuvchiga chiroyli 404 sahifa ko‘rsatiladi.'];
+    }
+    var col={2:'var(--ok)',3:'var(--info)',4:'var(--warn)',5:'var(--bad)'};
+    function go(){ var r=serve(g('a13-path').value.trim()); g('a13-res').innerHTML='<span class="a13-code" style="color:'+col[String(r[0])[0]]+'">'+r[0]+' '+r[1]+'</span><br>'+r[2]; }
+    ['/','/blog','/blog/post.php?id=7','/rasmlar/','/.env','/css/style.css','/api/talabalar.php','/kontakt.html'].forEach(function(p){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=p; b.addEventListener('click',function(){ g('a13-path').value=p; go(); }); g('a13-q').appendChild(b); });
+    g('a13-go').addEventListener('click',go); g('a13-path').addEventListener('keydown',function(e){ if(e.key==='Enter') go(); });
+    go();
+  })();
+  </script>
+
+  <h3>Mustaqil topshiriqlar</h3>
+  <p class="lead-p">Server — bu nafaqat sozlama, balki u yetkazib beradigan sahifalar va u bilan ishlovchi asboblar. Quyidagi 6 ta topshiriqni jonli muharrirda bajaring, so‘ng tayyor HTML fayllarni o‘z serveringizdagi <code>adu</code> papkasiga joylab, <code>http://adu.local/…</code> orqali oching.</p>
+
+  <div class="w-web" data-title="1. Server bosh sahifasi (index.html)" data-height="260" data-desc="Talablar: <code>&lt;h1&gt;</code> ichida «localhost» yoki «adu.local» so‘zi; <code>&lt;nav&gt;</code> ichida kamida 3 ta havola, ularning <code>href</code>i <code>/</code> bilan boshlanib <code>/</code> bilan tugasin (masalan, <code>/blog/</code>); <code>&lt;table&gt;</code> da kamida 3 qator server ma’lumoti (Server, PHP, Port); <code>&lt;footer&gt;</code> bo‘lsin.">
+  <script type="text/plain" class="html">
+<h1>Mening serverim</h1>
+<!-- nav, jadval va footer qo‘shing -->
+  </script>
+  <script type="text/plain" class="css">
+body { font-family: system-ui; max-width: 560px; }
+nav { display: flex; gap: 10px; margin: 10px 0; }
+nav a { padding: 6px 12px; border-radius: 8px; background: #eef2ff; color: #3730a3; text-decoration: none; }
+table { border-collapse: collapse; } td, th { border: 1px solid #e2e8f0; padding: 4px 10px; text-align: left; }
+footer { margin-top: 14px; color: #64748b; font-size: 13px; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var h=document.querySelector('h1'); return !!h && /localhost|adu\\.local/i.test(h.textContent);","nom":"h1 da «localhost» yoki «adu.local»"},{"js":"var a=[...document.querySelectorAll('nav a[href]')]; return a.length>=3 && a.every(function(x){ var h=x.getAttribute('href'); return h[0]==='/' && h[h.length-1]==='/'; });","nom":"nav: ≥3 havola, href /…/ ko‘rinishida"},{"sel":"table tr","min":3,"nom":"jadvalda ≥3 qator"},{"js":"var t=(document.querySelector('table')||{}).textContent||''; return /server/i.test(t) && /php/i.test(t) && /port/i.test(t);","nom":"jadvalda Server, PHP va Port"},{"sel":"footer","nom":"footer"}]</script>
+  <script type="text/plain" class="yechim">
+<h1>adu.local — mening serverim ishlayapti!</h1>
+<nav>
+  <a href="/blog/">Blog</a>
+  <a href="/portfolio/">Portfolio</a>
+  <a href="/phpmyadmin/">phpMyAdmin</a>
+</nav>
+<table>
+  <tr><th>Server</th><td>Apache/2.4 (XAMPP)</td></tr>
+  <tr><th>PHP</th><td>8.2</td></tr>
+  <tr><th>Port</th><td>80</td></tr>
+</table>
+<footer>© 2026 · KI-301 · Andijon davlat universiteti</footer>
+  </script></div>
+
+  <div class="w-web" data-title="2. Maxsus 404 sahifa" data-height="260" data-desc="Talablar: katta «404» raqami (<code>h1</code> matni aynan «404»); tushuntiruvchi <code>&lt;p&gt;</code>; bosh sahifaga havola (<code>href=&quot;/&quot;</code>); qidiruv formasi: <code>action=&quot;/qidiruv&quot;</code>, <code>method=&quot;get&quot;</code>, <code>name=&quot;q&quot;</code> li <code>type=&quot;search&quot;</code> maydon; <code>&lt;title&gt;</code> o‘rniga sahifada <code>role=&quot;alert&quot;</code> yoki <code>aria-live</code> bilan xabar bloki.">
+  <script type="text/plain" class="html">
+<main>
+  <!-- 404 sahifani yarating -->
+</main>
+  </script>
+  <script type="text/plain" class="css">
+body { font-family: system-ui; display: grid; place-items: center; min-height: 230px; margin: 0; background: #f8fafc; }
+main { text-align: center; }
+h1 { font-size: 72px; margin: 0; background: linear-gradient(135deg, #2563eb, #db2777); -webkit-background-clip: text; background-clip: text; color: transparent; }
+form { margin-top: 10px; display: flex; gap: 6px; justify-content: center; }
+input { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var h=document.querySelector('h1'); return !!h && h.textContent.trim()==='404';","nom":"h1 = «404»"},{"js":"var p=document.querySelector('p'); return !!p && p.textContent.trim().length>=10;","nom":"tushuntiruvchi paragraf"},{"sel":"a[href='/']","nom":"bosh sahifaga havola href=\"/\""},{"sel":"form[action='/qidiruv'][method='get' i] input[type='search'][name='q']","nom":"qidiruv formasi (/qidiruv, get, q)"},{"sel":"[role='alert'], [aria-live]","nom":"role=\"alert\" yoki aria-live bloki"}]</script>
+  <script type="text/plain" class="yechim">
+<main>
+  <h1>404</h1>
+  <div role="alert"><p>Kechirasiz, bu sahifa topilmadi. Manzilni tekshiring yoki qidirib ko‘ring.</p></div>
+  <a href="/">Bosh sahifaga qaytish</a>
+  <form action="/qidiruv" method="get">
+    <input type="search" name="q" placeholder="Nima qidiryapsiz?" aria-label="Qidiruv">
+    <button>Qidirish</button>
+  </form>
+</main>
+  </script></div>
+
+  <div class="w-web" data-title="3. URL tahlilchisi" data-height="260" data-desc="<code>#tahlil</code> bosilganda <code>#url</code> dagi manzilni <code>new URL()</code> bilan bo‘ling: <code>#protokol</code> («http» yoki «https», ikki nuqtasiz), <code>#host</code> (hostname), <code>#port</code> (yozilmagan bo‘lsa standart: http → 80, https → 443), <code>#yol</code> (pathname), <code>#sorov</code> (search, «?» siz; bo‘lmasa «—»). Noto‘g‘ri URL’da <code>#xato</code> ga «Noto‘g‘ri URL» yozilsin.">
+  <script type="text/plain" class="html">
+<input id="url" value="http://adu.local:8080/blog/post.php?id=7">
+<button id="tahlil">Tahlil qilish</button>
+<p id="xato"></p>
+<table>
+  <tr><th>Protokol</th><td id="protokol"></td></tr>
+  <tr><th>Host</th><td id="host"></td></tr>
+  <tr><th>Port</th><td id="port"></td></tr>
+  <tr><th>Yo‘l</th><td id="yol"></td></tr>
+  <tr><th>So‘rov</th><td id="sorov"></td></tr>
+</table>
+  </script>
+  <script type="text/plain" class="css">
+body { font-family: system-ui; }
+#url { width: 330px; padding: 6px 9px; font-family: monospace; }
+table { margin-top: 8px; border-collapse: collapse; }
+th, td { border: 1px solid #e2e8f0; padding: 4px 10px; text-align: left; font-family: monospace; }
+#xato { color: #dc2626; min-height: 1em; margin: 6px 0; }
+  </script>
+  <script type="text/plain" class="js">
+document.querySelector('#tahlil').addEventListener('click', () => {
+  // const u = new URL(...)
+});
+  </script>
+  <script type="application/json" class="talablar">[{"js":"document.querySelector('#url').value='http://adu.local:8080/blog/post.php?id=7'; document.querySelector('#tahlil').click(); var t=function(i){return document.querySelector(i).textContent.trim();}; return t('#protokol')==='http' && t('#host')==='adu.local' && t('#port')==='8080' && t('#yol')==='/blog/post.php' && t('#sorov')==='id=7';","nom":"http://adu.local:8080/blog/post.php?id=7 to‘liq bo‘lindi"},{"js":"document.querySelector('#url').value='https://my.gov.uz/oz/services'; document.querySelector('#tahlil').click(); var t=function(i){return document.querySelector(i).textContent.trim();}; return t('#protokol')==='https' && t('#port')==='443' && t('#sorov')==='—';","nom":"https, port yozilmagan → 443, so‘rov yo‘q → «—»"},{"js":"document.querySelector('#url').value='http://localhost/'; document.querySelector('#tahlil').click(); return document.querySelector('#port').textContent.trim()==='80' && document.querySelector('#yol').textContent.trim()==='/';","nom":"http → 80, yo‘l «/»"},{"js":"document.querySelector('#url').value='bu url emas'; document.querySelector('#tahlil').click(); return /noto.g.ri url/i.test(document.querySelector('#xato').textContent);","nom":"noto‘g‘ri URL — xabar"},{"js":"document.querySelector('#url').value='http://adu.local/'; document.querySelector('#tahlil').click(); return document.querySelector('#xato').textContent.trim()==='';","nom":"to‘g‘ri URL’dan keyin xato xabari tozalanadi"}]</script>
+  </div>
+  <details class="qa yech"><summary>:ik-yechim: Yechim (JS)</summary><pre class="code" data-l="js">const $ = s =&gt; document.querySelector(s);
+$('#tahlil').addEventListener('click', () =&gt; {
+  try {
+    const u = new URL($('#url').value.trim());
+    const prot = u.protocol.replace(':', '');
+    $('#protokol').textContent = prot;
+    $('#host').textContent = u.hostname;
+    $('#port').textContent = u.port || (prot === 'https' ? '443' : '80');
+    $('#yol').textContent = u.pathname;
+    $('#sorov').textContent = u.search ? u.search.slice(1) : '—';
+    $('#xato').textContent = '';
+  } catch (e) {
+    $('#xato').textContent = 'Noto‘g‘ri URL';
+  }
+});</pre></details>
+
+  <div class="w-web" data-title="4. HTTP holat kodlari ma’lumotnomasi" data-height="200" data-desc="<code>#kod</code> ga son kiritib <code>#qidir</code> bosilganda <code>#tavsif</code> ga quyidagilar yozilsin: 200 — «OK», 301 — «Moved Permanently», 403 — «Forbidden», 404 — «Not Found», 500 — «Internal Server Error», 502 — «Bad Gateway», boshqasi — «Noma’lum kod». Bundan tashqari <code>#tavsif</code> ga guruh sinfi berilsin: 2xx → <code>ok</code>, 3xx → <code>yonalish</code>, 4xx → <code>mijoz</code>, 5xx → <code>server</code> (boshqa sinflar olib tashlansin).">
+  <script type="text/plain" class="html">
+<input id="kod" type="number" value="404">
+<button id="qidir">Bilish</button>
+<p id="tavsif"></p>
+  </script>
+  <script type="text/plain" class="css">
+body { font-family: system-ui; }
+#tavsif { font-size: 20px; font-weight: 700; padding: 8px 12px; border-radius: 10px; display: inline-block; }
+.ok { background: #dcfce7; color: #166534; } .yonalish { background: #dbeafe; color: #1e40af; }
+.mijoz { background: #fef3c7; color: #92400e; } .server { background: #fee2e2; color: #991b1b; }
+  </script>
+  <script type="text/plain" class="js">
+const KODLAR = { 200: 'OK' /* … */ };
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var k=document.querySelector('#kod'),t=document.querySelector('#tavsif'); k.value='404'; document.querySelector('#qidir').click(); return t.textContent.trim()==='Not Found' && t.classList.contains('mijoz');","nom":"404 → Not Found, sinf mijoz"},{"js":"var k=document.querySelector('#kod'),t=document.querySelector('#tavsif'); k.value='200'; document.querySelector('#qidir').click(); return t.textContent.trim()==='OK' && t.classList.contains('ok') && !t.classList.contains('mijoz');","nom":"200 → OK, sinf ok (mijoz olib tashlangan)"},{"js":"var k=document.querySelector('#kod'),t=document.querySelector('#tavsif'); k.value='502'; document.querySelector('#qidir').click(); return t.textContent.trim()==='Bad Gateway' && t.classList.contains('server');","nom":"502 → Bad Gateway, sinf server"},{"js":"var k=document.querySelector('#kod'),t=document.querySelector('#tavsif'); k.value='301'; document.querySelector('#qidir').click(); var a=t.textContent.trim()==='Moved Permanently' && t.classList.contains('yonalish'); k.value='403'; document.querySelector('#qidir').click(); return a && t.textContent.trim()==='Forbidden';","nom":"301 va 403"},{"js":"var k=document.querySelector('#kod'),t=document.querySelector('#tavsif'); k.value='418'; document.querySelector('#qidir').click(); var a=/noma.lum/i.test(t.textContent) && t.classList.contains('mijoz'); k.value='500'; document.querySelector('#qidir').click(); return a && t.textContent.trim()==='Internal Server Error';","nom":"418 → Noma’lum kod (lekin 4xx guruhi), 500"}]</script>
+  </div>
+  <details class="qa yech"><summary>:ik-yechim: Yechim (JS)</summary><pre class="code" data-l="js">const KODLAR = { 200: 'OK', 301: 'Moved Permanently', 403: 'Forbidden', 404: 'Not Found', 500: 'Internal Server Error', 502: 'Bad Gateway' };
+const GURUH = { 2: 'ok', 3: 'yonalish', 4: 'mijoz', 5: 'server' };
+document.querySelector('#qidir').addEventListener('click', () =&gt; {
+  const kod = Number(document.querySelector('#kod').value);
+  const t = document.querySelector('#tavsif');
+  t.textContent = KODLAR[kod] || 'Noma’lum kod';
+  t.className = GURUH[Math.floor(kod / 100)] || '';
+});</pre></details>
+
+  <div class="w-web" data-title="5. Virtual xost konfiguratsiya generatori" data-height="340" data-desc="<code>#yarat</code> bosilganda <code>#domen</code>, <code>#papka</code>, <code>#port</code> qiymatlaridan uchta matn hosil qilinsin: <code>#apache</code> — <code>&lt;VirtualHost *:PORT&gt;</code>, <code>ServerName DOMEN</code>, <code>DocumentRoot &quot;PAPKA&quot;</code>, <code>&lt;/VirtualHost&gt;</code>; <code>#nginx</code> — <code>listen PORT;</code>, <code>server_name DOMEN;</code>, <code>root PAPKA;</code>; <code>#hosts</code> — <code>127.0.0.1 DOMEN</code>. Domen bo‘sh yoki bo‘sh joyli bo‘lsa — <code>#xato</code> da xabar, natijalar bo‘sh qolsin.">
+  <script type="text/plain" class="html">
+<div class="f">
+  <label>Domen <input id="domen" value="adu.local"></label>
+  <label>Papka <input id="papka" value="C:/xampp/htdocs/adu"></label>
+  <label>Port <input id="port" type="number" value="80"></label>
+  <button id="yarat">Yaratish</button>
+</div>
+<p id="xato"></p>
+<h4>Apache (httpd-vhosts.conf)</h4><pre id="apache"></pre>
+<h4>Nginx (sites-available)</h4><pre id="nginx"></pre>
+<h4>hosts</h4><pre id="hosts"></pre>
+  </script>
+  <script type="text/plain" class="css">
+body { font-family: system-ui; font-size: 14px; }
+.f { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+label { display: grid; gap: 2px; font-size: 12px; color: #475569; }
+input { padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; }
+pre { background: #0f172a; color: #e2e8f0; padding: 8px 10px; border-radius: 8px; min-height: 1.4em; margin: 4px 0; }
+h4 { margin: 10px 0 0; } #xato { color: #dc2626; }
+  </script>
+  <script type="text/plain" class="js">
+document.querySelector('#yarat').addEventListener('click', () => {
+  // shablon satrlar (template literals) bilan matnlarni yasang
+});
+  </script>
+  <script type="application/json" class="talablar">[{"js":"document.querySelector('#domen').value='adu.local'; document.querySelector('#papka').value='C:/xampp/htdocs/adu'; document.querySelector('#port').value='80'; document.querySelector('#yarat').click(); var a=document.querySelector('#apache').textContent; return a.indexOf('<VirtualHost *:80>')>=0 && /ServerName\\s+adu\\.local/.test(a) && /DocumentRoot\\s+\"C:\\/xampp\\/htdocs\\/adu\"/.test(a) && a.indexOf('</VirtualHost>')>=0;","nom":"Apache bloki to‘g‘ri"},{"js":"var n=document.querySelector('#nginx').textContent; return /listen\\s+80;/.test(n) && /server_name\\s+adu\\.local;/.test(n) && /root\\s+C:\\/xampp\\/htdocs\\/adu;/.test(n);","nom":"Nginx bloki: listen, server_name, root (nuqtali vergul bilan)"},{"js":"return /^127\\.0\\.0\\.1\\s+adu\\.local$/.test(document.querySelector('#hosts').textContent.trim());","nom":"hosts: 127.0.0.1 adu.local"},{"js":"document.querySelector('#domen').value='blog.local'; document.querySelector('#port').value='8080'; document.querySelector('#yarat').click(); var a=document.querySelector('#apache').textContent, n=document.querySelector('#nginx').textContent; return a.indexOf('<VirtualHost *:8080>')>=0 && /listen\\s+8080;/.test(n) && /blog\\.local/.test(document.querySelector('#hosts').textContent);","nom":"boshqa domen va port bilan qayta yaratiladi"},{"js":"document.querySelector('#domen').value='mening saytim'; document.querySelector('#yarat').click(); return document.querySelector('#xato').textContent.trim().length>0 && document.querySelector('#apache').textContent.trim()==='' && document.querySelector('#hosts').textContent.trim()==='';","nom":"bo‘sh joyli domen — xato, natijalar tozalanadi"}]</script>
+  </div>
+  <details class="qa yech"><summary>:ik-yechim: Yechim (JS)</summary><pre class="code" data-l="js">const $ = s =&gt; document.querySelector(s);
+$('#yarat').addEventListener('click', () =&gt; {
+  const domen = $('#domen').value.trim(), papka = $('#papka').value.trim(), port = $('#port').value.trim() || '80';
+  if (!domen || /\s/.test(domen)) {
+    $('#xato').textContent = 'Domen bo‘sh joysiz bo‘lishi kerak (masalan, adu.local)';
+    $('#apache').textContent = $('#nginx').textContent = $('#hosts').textContent = '';
+    return;
+  }
+  $('#xato').textContent = '';
+  $('#apache').textContent = `&lt;VirtualHost *:${port}&gt;\n    ServerName ${domen}\n    DocumentRoot "${papka}"\n&lt;/VirtualHost&gt;`;
+  $('#nginx').textContent = `server {\n    listen ${port};\n    server_name ${domen};\n    root ${papka};\n    index index.php index.html;\n}`;
+  $('#hosts').textContent = `127.0.0.1 ${domen}`;
+});</pre></details>
+
+  <div class="w-web" data-title="6. access.log tahlilchisi" data-height="320" data-desc="<code>#tahlil</code> bosilganda <code>#log</code> dagi har bir bo‘sh bo‘lmagan qatordan holat kodi va yo‘lni ajrating (format: <code>IP - - [sana] &quot;GET /yol HTTP/1.1&quot; KOD hajm</code>). Natija: <code>#jami</code> — qatorlar soni, <code>#s2</code>, <code>#s4</code>, <code>#s5</code> — 2xx, 4xx, 5xx kodlar soni, <code>#top</code> — eng ko‘p so‘ralgan yo‘l. Maslahat: <code>/&quot;\w+ (\S+) [^&quot;]*&quot; (\d{3})/</code>.">
+  <script type="text/plain" class="html">
+<textarea id="log" rows="7">127.0.0.1 - - [28/Nov/2026:10:15:32 +0500] "GET / HTTP/1.1" 200 5120
+127.0.0.1 - - [28/Nov/2026:10:15:33 +0500] "GET /css/style.css HTTP/1.1" 200 1830
+127.0.0.1 - - [28/Nov/2026:10:16:02 +0500] "GET /blog/ HTTP/1.1" 200 4410
+127.0.0.1 - - [28/Nov/2026:10:16:40 +0500] "GET /kontakt.html HTTP/1.1" 404 196
+127.0.0.1 - - [28/Nov/2026:10:17:05 +0500] "POST /api/talabalar.php HTTP/1.1" 500 0
+127.0.0.1 - - [28/Nov/2026:10:17:51 +0500] "GET /blog/ HTTP/1.1" 200 4410
+127.0.0.1 - - [28/Nov/2026:10:18:12 +0500] "GET /.env HTTP/1.1" 403 199
+127.0.0.1 - - [28/Nov/2026:10:18:30 +0500] "GET /blog/ HTTP/1.1" 200 4410</textarea>
+<button id="tahlil">Tahlil</button>
+<p>Jami: <b id="jami">0</b> · 2xx: <b id="s2">0</b> · 4xx: <b id="s4">0</b> · 5xx: <b id="s5">0</b></p>
+<p>Eng ko‘p so‘ralgan: <b id="top">—</b></p>
+  </script>
+  <script type="text/plain" class="css">
+body { font-family: system-ui; }
+textarea { width: 100%; box-sizing: border-box; font: 11.5px/1.5 monospace; }
+#s2 { color: #16a34a; } #s4 { color: #d97706; } #s5 { color: #dc2626; }
+  </script>
+  <script type="text/plain" class="js">
+document.querySelector('#tahlil').addEventListener('click', () => {
+  const qatorlar = document.querySelector('#log').value.split('\n').filter(q => q.trim());
+  // ...
+});
+  </script>
+  <script type="application/json" class="talablar">[{"js":"document.querySelector('#tahlil').click(); var t=function(i){return document.querySelector(i).textContent.trim();}; return t('#jami')==='8';","nom":"jami: 8 qator"},{"js":"var t=function(i){return document.querySelector(i).textContent.trim();}; return t('#s2')==='5' && t('#s4')==='2' && t('#s5')==='1';","nom":"2xx: 5, 4xx: 2, 5xx: 1"},{"js":"return document.querySelector('#top').textContent.trim()==='/blog/';","nom":"eng ko‘p so‘ralgan: /blog/"},{"js":"var l=document.querySelector('#log'); l.value='1.2.3.4 - - [x] \"GET /a HTTP/1.1\" 404 10\\n\\n1.2.3.4 - - [x] \"GET /b HTTP/1.1\" 404 10\\n1.2.3.4 - - [x] \"GET /b HTTP/1.1\" 502 0\\n'; document.querySelector('#tahlil').click(); var t=function(i){return document.querySelector(i).textContent.trim();}; return t('#jami')==='3' && t('#s4')==='2' && t('#s5')==='1' && t('#s2')==='0' && t('#top')==='/b';","nom":"boshqa jurnal bilan (bo‘sh qatorlar hisoblanmaydi)"}]</script>
+  </div>
+  <details class="qa yech"><summary>:ik-yechim: Yechim (JS)</summary><pre class="code" data-l="js">document.querySelector('#tahlil').addEventListener('click', () =&gt; {
+  const qatorlar = document.querySelector('#log').value.split('\n').filter(q =&gt; q.trim());
+  const s = { 2: 0, 4: 0, 5: 0 }, yollar = {};
+  for (const q of qatorlar) {
+    const m = q.match(/"\w+ (\S+) [^"]*" (\d{3})/);
+    if (!m) continue;
+    const guruh = m[2][0];
+    if (guruh in s) s[guruh]++;
+    yollar[m[1]] = (yollar[m[1]] || 0) + 1;
+  }
+  const top = Object.entries(yollar).sort((a, b) =&gt; b[1] - a[1])[0];
+  document.querySelector('#jami').textContent = qatorlar.length;
+  document.querySelector('#s2').textContent = s[2];
+  document.querySelector('#s4').textContent = s[4];
+  document.querySelector('#s5').textContent = s[5];
+  document.querySelector('#top').textContent = top ? top[0] : '—';
+});</pre></details>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Belgi</th><th>Sababi</th><th>Yechim</th></tr></thead><tbody>
+    <tr><td>XAMPP: «Port 80 in use … Apache WILL NOT start»</td><td>IIS / World Wide Web Publishing Service / boshqa server 80-portni band qilgan</td><td>xizmatni to‘xtating (services.msc) yoki <code>Listen 8080</code></td></tr>
+    <tr><td>PHP kodi brauzerda matn bo‘lib ko‘rinadi</td><td>fayl <code>file:///</code> orqali ochilgan yoki Nginx’da PHP sozlanmagan</td><td><code>http://localhost/…</code>; <code>location ~ \.php$</code> + php-fpm</td></tr>
+    <tr><td>Sahifa o‘zgarmayapti</td><td>fayl boshqa papkada (htdocs’dan tashqarida) yoki brauzer keshi</td><td>DocumentRoot’ni tekshiring; Ctrl+F5</td></tr>
+    <tr><td>Sozlama ta’sir qilmadi</td><td>server qayta ishga tushirilmagan</td><td>Apache: Stop → Start; Nginx: <code>nginx -t</code> → <code>reload</code></td></tr>
+    <tr><td>adu.local ochilmaydi (DNS xatosi)</td><td>hosts fayli yozilmagan yoki administrator huquqisiz saqlanmagan</td><td>Notepad’ni «Run as administrator» bilan oching</td></tr>
+    <tr><td>Linux’da 404, Windows’da ishlagan</td><td>Linux fayl nomlarida katta-kichik harfni farqlaydi: <code>Logo.png</code> ≠ <code>logo.png</code></td><td>nomlarni kichik harfda saqlang</td></tr>
+    <tr><td>502 Bad Gateway (Nginx)</td><td>php-fpm ishlamayapti yoki socket yo‘li noto‘g‘ri</td><td><code>systemctl status php8.3-fpm</code>, <code>fastcgi_pass</code> yo‘li</td></tr>
+  </tbody></table></div>
+  <div class="w-web" data-title="Bug hunt : server holati paneli" data-height="230" data-desc="Panel <code>#yangila</code> bosilganda <code>xizmatlar</code> massividan har bir xizmat uchun <code>.xizmat</code> kartochka chizishi kerak: nomi, porti va holati; ishlayotganlariga <code>on</code> sinfi; <code>#soni</code> da «2 / 3 ishlayapti». Kodda 4 ta xato bor.">
+  <script type="text/plain" class="html">
+<button id="yangila">↻ Yangilash</button>
+<p id="soni"></p>
+<div id="panel"></div>
+  </script>
+  <script type="text/plain" class="css">
+body { font-family: system-ui; }
+#panel { display: flex; gap: 8px; flex-wrap: wrap; }
+.xizmat { padding: 10px 14px; border-radius: 12px; background: #fee2e2; min-width: 120px; }
+.xizmat.on { background: #dcfce7; }
+  </script>
+  <script type="text/plain" class="js">
+const xizmatlar = [
+  { nom: 'Apache', port: 80, ishlayapti: true },
+  { nom: 'MySQL', port: 3306, ishlayapti: true },
+  { nom: 'FileZilla', port: 21, ishlayapti: false }
+];
+document.querySelector('#yangila').addEventListener('click', () => {
+  const panel = document.querySelector('#panel');
+  let html = '';
+  xizmatlar.forEach(x => {
+    html += `<div class="xizmat ${x.ishlayapti ? 'on' : ''}">${x.nom} :${x.port}<br>${x.ishlayapti ? 'ishlayapti' : 'to‘xtagan'}</div>`;
+  });
+  panel.innerHTML += html;
+  const ishlayotgan = xizmatlar.filter(x => x.ishlayapti = true).length;
+  document.querySelector('#son').textContent = `${ishlayotgan} / ${xizmatlar.lenght} ishlayapti`;
+});
+  </script>
+  <script type="application/json" class="talablar">[{"js":"document.querySelector('#yangila').click(); return document.querySelectorAll('.xizmat').length===3;","nom":"3 ta kartochka"},{"js":"return document.querySelectorAll('.xizmat.on').length===2;","nom":"faqat 2 tasi on (massiv buzilmagan)"},{"js":"return document.querySelector('#soni').textContent.trim()==='2 / 3 ishlayapti';","nom":"«2 / 3 ishlayapti»"},{"js":"document.querySelector('#yangila').click(); return document.querySelectorAll('.xizmat').length===3 && document.querySelector('#soni').textContent.trim()==='2 / 3 ishlayapti';","nom":"qayta bosilganda kartochkalar ko‘paymaydi"}]</script>
+  </div>
+  <details class="qa yech"><summary>:ik-yechim: Yechim (JS)</summary><pre class="code" data-l="js">const xizmatlar = [
+  { nom: 'Apache', port: 80, ishlayapti: true },
+  { nom: 'MySQL', port: 3306, ishlayapti: true },
+  { nom: 'FileZilla', port: 21, ishlayapti: false }
+];
+document.querySelector('#yangila').addEventListener('click', () =&gt; {
+  const panel = document.querySelector('#panel');
+  let html = '';
+  xizmatlar.forEach(x =&gt; {
+    html += `&lt;div class="xizmat ${x.ishlayapti ? 'on' : ''}"&gt;${x.nom} :${x.port}&lt;br&gt;${x.ishlayapti ? 'ishlayapti' : 'to‘xtagan'}&lt;/div&gt;`;
+  });
+  panel.innerHTML = html;                                            // += emas
+  const ishlayotgan = xizmatlar.filter(x =&gt; x.ishlayapti).length;    // = emas
+  document.querySelector('#soni').textContent = `${ishlayotgan} / ${xizmatlar.length} ishlayapti`;  // #soni, length
+});</pre></details>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: brauzerdagi mini veb-server</h3>
+    <p>Veb-server mantig‘ini JavaScript’da yozing. <code>FAYLLAR</code> obyekti — «disk». <code>#ochish</code> bosilganda <code>#yol</code> dagi yo‘l uchun <code>#holat</code> ga holat kodi va matni, <code>#tana</code> ga javob tanasi chiqsin. Qoidalar: (1) yo‘lda <code>/.</code> bo‘lsa — <b>403 Forbidden</b>; (2) aniq fayl bo‘lsa — <b>200 OK</b> va uning matni; (3) <code>/</code> bilan tugasa va <code>…/index.html</code> bor bo‘lsa — 200 va o‘sha fayl, yo‘q bo‘lsa — <b>403 Forbidden</b>; (4) <code>/</code> siz, lekin shu nomli papka bor bo‘lsa (<code>yol + '/index.html'</code> mavjud) — <b>301 Moved Permanently</b>, tanada <code>Location: yol/</code>; (5) qolgani — <b>404 Not Found</b> va <code>/404.html</code> matni. <code>?</code> dan keyingi qism e’tiborga olinmasin. <span class="xp">+80 XP</span></p>
+    <div class="w-web" data-title="Mini veb-server" data-height="240">
+    <script type="text/plain" class="html">
+<div class="bar">GET <input id="yol" value="/blog/"> <button id="ochish">Yuborish</button></div>
+<p><b id="holat"></b></p>
+<pre id="tana"></pre>
+    </script>
+    <script type="text/plain" class="css">
+body { font-family: system-ui; }
+.bar { display: flex; gap: 6px; align-items: center; font-family: monospace; }
+#yol { flex: 1; padding: 6px 8px; font-family: monospace; }
+pre { background: #f1f5f9; padding: 8px 10px; border-radius: 8px; min-height: 2em; white-space: pre-wrap; }
+    </script>
+    <script type="text/plain" class="js">
+const FAYLLAR = {
+  '/index.html': '<h1>ADU bosh sahifa</h1>',
+  '/blog/index.html': '<h1>Blog</h1>',
+  '/blog/post.html': '<h2>Birinchi post</h2>',
+  '/rasmlar/logo.png': '[PNG rasm]',
+  '/.env': 'DB_PASSWORD=sir',
+  '/404.html': '<h1>404 — sahifa topilmadi</h1>'
+};
+function serve(yol) {
+  // [kod, matn, tana] qaytaring
+}
+    </script>
+    <script type="application/json" class="talablar">[{"js":"var y=document.querySelector('#yol'),o=document.querySelector('#ochish'); y.value='/blog/post.html'; o.click(); return /^200\\s+OK$/.test(document.querySelector('#holat').textContent.trim()) && document.querySelector('#tana').textContent.indexOf('Birinchi post')>=0;","nom":"aniq fayl → 200 OK"},{"js":"var y=document.querySelector('#yol'),o=document.querySelector('#ochish'); y.value='/blog/'; o.click(); var a=document.querySelector('#holat').textContent.trim().indexOf('200')===0 && document.querySelector('#tana').textContent.indexOf('Blog')>=0; y.value='/'; o.click(); return a && document.querySelector('#tana').textContent.indexOf('ADU bosh sahifa')>=0;","nom":"papka/ → index.html (blog va ildiz)"},{"js":"var y=document.querySelector('#yol'),o=document.querySelector('#ochish'); y.value='/rasmlar/'; o.click(); return /^403\\s+Forbidden$/.test(document.querySelector('#holat').textContent.trim());","nom":"index’siz papka → 403"},{"js":"var y=document.querySelector('#yol'),o=document.querySelector('#ochish'); y.value='/.env'; o.click(); return /^403/.test(document.querySelector('#holat').textContent.trim()) && document.querySelector('#tana').textContent.indexOf('sir')<0;","nom":"/.env → 403, parol oshkor bo‘lmaydi"},{"js":"var y=document.querySelector('#yol'),o=document.querySelector('#ochish'); y.value='/blog'; o.click(); return /^301\\s+Moved Permanently$/.test(document.querySelector('#holat').textContent.trim()) && /Location:\\s*\\/blog\\//.test(document.querySelector('#tana').textContent);","nom":"/blog → 301, Location: /blog/"},{"js":"var y=document.querySelector('#yol'),o=document.querySelector('#ochish'); y.value='/kontakt.html?til=uz'; o.click(); return /^404\\s+Not Found$/.test(document.querySelector('#holat').textContent.trim()) && document.querySelector('#tana').textContent.indexOf('sahifa topilmadi')>=0;","nom":"yo‘q fayl → 404 va 404.html"},{"js":"var y=document.querySelector('#yol'),o=document.querySelector('#ochish'); y.value='/blog/post.html?id=7#izoh'; o.click(); return document.querySelector('#holat').textContent.trim().indexOf('200')===0;","nom":"?so‘rov va #yakor e’tiborga olinmaydi"}]</script>
+    </div>
+    <details class="qa yech"><summary>:ik-yechim: Yechim (JS)</summary><pre class="code" data-l="js">const FAYLLAR = {
+  '/index.html': '&lt;h1&gt;ADU bosh sahifa&lt;/h1&gt;',
+  '/blog/index.html': '&lt;h1&gt;Blog&lt;/h1&gt;',
+  '/blog/post.html': '&lt;h2&gt;Birinchi post&lt;/h2&gt;',
+  '/rasmlar/logo.png': '[PNG rasm]',
+  '/.env': 'DB_PASSWORD=sir',
+  '/404.html': '&lt;h1&gt;404 — sahifa topilmadi&lt;/h1&gt;'
+};
+function serve(yol) {
+  yol = yol.split(/[?#]/)[0] || '/';
+  if (yol.includes('/.')) return [403, 'Forbidden', 'Ruxsat yo‘q'];
+  if (FAYLLAR[yol] !== undefined) return [200, 'OK', FAYLLAR[yol]];
+  if (yol.endsWith('/')) {
+    const idx = yol + 'index.html';
+    return FAYLLAR[idx] !== undefined ? [200, 'OK', FAYLLAR[idx]] : [403, 'Forbidden', 'Papka ro‘yxati yopiq'];
+  }
+  if (FAYLLAR[yol + '/index.html'] !== undefined) return [301, 'Moved Permanently', 'Location: ' + yol + '/'];
+  return [404, 'Not Found', FAYLLAR['/404.html']];
+}
+document.querySelector('#ochish').addEventListener('click', () =&gt; {
+  const [kod, matn, tana] = serve(document.querySelector('#yol').value.trim());
+  document.querySelector('#holat').textContent = `${kod} ${matn}`;
+  document.querySelector('#tana').textContent = tana;
+});</pre></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"XAMPP’da sayt fayllari standart bo‘yicha qayerga joylanadi?","o":["C:\\xampp\\htdocs","C:\\xampp\\apache\\bin","C:\\Windows\\System32","C:\\xampp\\mysql\\data"],"a":0,"e":"htdocs — Apache’ning DocumentRoot’i."},
+   {"q":"Apache 8080-portda ishlasa, to‘g‘ri manzil?","o":["http://localhost:8080/","http://localhost/","http://8080.localhost/","https://localhost/"],"a":0,"e":"Standart bo‘lmagan port URL’da ikki nuqtadan keyin yoziladi."},
+   {"q":"Nginx konfiguratsiyasini o‘zgartirgandan keyin birinchi bajariladigan buyruq?","o":["sudo nginx -t","sudo reboot","sudo apt remove nginx","curl google.com"],"a":0,"e":"Avval sintaksis tekshiriladi, keyin reload."},
+   {"q":"Index fayli yo‘q va Indexes o‘chiq papka so‘ralganda?","o":["403 Forbidden","200 OK","404 Not Found","301"],"a":0,"e":"Server papka ichini ko‘rsatishni rad etadi."},
+   {"q":"adu.local virtual xosti brauzerda ochilishi uchun kompyuterda nima qilinadi?","o":["hosts fayliga 127.0.0.1 adu.local yoziladi","domen sotib olinadi","router sozlanadi","brauzer qayta o‘rnatiladi"],"a":0,"e":"hosts fayli nomni lokal IP’ga bog‘laydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Veb-server nima qiladi va nega PHP faylni file:/// orqali ochib bo‘lmaydi?</summary><p>Portni tinglaydi, URL’ni faylga moslaydi, statik faylni o‘zi, .php’ni interpretator orqali qaytaradi. file:/// da server ham, interpretator ham yo‘q — fayl matn sifatida ochiladi.</p></details>
+    <details class="qa"><summary>Apache va Nginx’ning asosiy farqlari?</summary><p>Apache modulli, .htaccess’ni qo‘llaydi, mod_php bilan ishlay oladi; Nginx hodisaga asoslangan, ko‘p ulanishda tejamkor, PHP’ni faqat PHP-FPM orqali bajaradi, papka darajasidagi sozlamasi yo‘q.</p></details>
+    <details class="qa"><summary>Port nima? HTTP, HTTPS va MySQL’ning standart portlari?</summary><p>Xizmatlarni ajratuvchi raqam; 80, 443, 3306.</p></details>
+    <details class="qa"><summary>XAMPP’da 80-port band bo‘lsa, qanday ikki yo‘l bilan hal qilasiz?</summary><p>Portni egallagan xizmatni topib to‘xtatish (netstat -ano, services.msc) yoki httpd.conf’da Listen va ServerName’ni boshqa portga o‘zgartirish.</p></details>
+    <details class="qa"><summary>DocumentRoot nima va URL qanday faylga aylanadi?</summary><p>Sayt ildiz papkasi; URL yo‘li unga qo‘shiladi: /blog/post.php → DocumentRoot/blog/post.php.</p></details>
+    <details class="qa"><summary>Virtual xost yaratish bosqichlari?</summary><p>Papka yaratish, Apache’da VirtualHost (yoki Nginx’da server bloki) yozish, hosts fayliga 127.0.0.1 domen qo‘shish, serverni qayta ishga tushirish/reload.</p></details>
+    <details class="qa"><summary>nginx -t va systemctl reload nginx buyruqlari nima uchun?</summary><p>Birinchisi konfiguratsiya sintaksisini tekshiradi, ikkinchisi ishlayotgan serverni to‘xtatmasdan yangi sozlamani yuklaydi.</p></details>
+    <details class="qa"><summary>403, 404, 500 va 502 kodlari qanday vaziyatlarda chiqadi?</summary><p>403 — ruxsat yo‘q (yashirin fayl, index’siz papka); 404 — fayl yo‘q; 500 — skriptda xato; 502 — Nginx backend (php-fpm) bilan bog‘lana olmadi.</p></details>
+    <details class="qa"><summary>access.log va error.log’ning farqi?</summary><p>access.log har bir so‘rovni (IP, vaqt, metod, yo‘l, kod, hajm) yozadi; error.log xatolar va ogohlantirishlarni yozadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Veb-ilovalarda unumdorlikni oshirish usullari (keshlash, CDN) ni o‘rganish.»</b> (6 soat). O‘rnatgan serveringiz bu usullarni sinash uchun tayyor maydon.</p>
+  <pre class="code"><span class="code-cap">Nginx: statik fayllarni brauzer keshida saqlash va siqish</span><span class="tk">location</span> ~* \.(css|js|png|jpg|webp|svg|woff2)$ {
+    <span class="tb">expires</span> 30d;
+    <span class="tb">add_header</span> Cache-Control <span class="ts">"public, max-age=2592000, immutable"</span>;
+}
+<span class="tb">gzip</span> on;
+<span class="tb">gzip_types</span> text/css application/javascript application/json image/svg+xml;</pre>
+  <ol class="num-list">
+    <li>Keshlash turlarini (brauzer keshi, server/proksi keshi, OPcache, ma’lumotlar keshi), <code>Cache-Control</code>, <code>ETag</code>, <code>Expires</code> sarlavhalarini va CDN ishlash prinsipini izohlang (2–3 bet).</li>
+    <li>O‘z serveringizda variantingizdagi tajribani bajaring: DevTools → Network’da sozlamadan oldin va keyin hajm, vaqt va holat kodlarini (200 / 304 / «from disk cache») solishtiring.</li>
+    <li>Natijalarni jadval va 2 ta ekran rasmi bilan hisobotga kiriting; qaysi usul eng ko‘p foyda berganini asoslang.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (tajriba)"><script type="application/json">
+  ["Apache’da mod_expires bilan CSS/JS uchun 7 kunlik kesh; 2-yuklashdagi farqni o‘lchang.","Nginx’da gzip’ni yoqish: 200 KB li CSS faylning uzatilgan hajmini oldin/keyin solishtiring.","Rasmlarni WebP’ga o‘tkazish va loading=\"lazy\": sahifa hajmi va yuklanish vaqtini taqqoslang.","ETag va 304 Not Modified: bir faylni ikki marta so‘rab, sarlavhalarni tahlil qiling.","Bootstrap’ni lokal fayldan va jsDelivr CDN’dan ulash: yuklanish vaqtini taqqoslang.","PHP OPcache’ni yoqish/o‘chirish: oddiy skriptni 100 marta so‘rab o‘rtacha vaqtni o‘lchang (ab yoki curl sikli).","Cache-Control: no-store va max-age=3600 ni bitta sahifada solishtiring; foydalanuvchi uchun oqibatlari.","Brotli va gzip siqish farqlari (nazariy tahlil + mavjud bo‘lsa tajriba).","Shriftlarni (woff2) keshlash va font-display: swap — matn ko‘rinish vaqtiga ta’siri.","Statik HTML kesh: PHP sahifa natijasini faylga saqlab, keyingi so‘rovlarda tayyor fayl berish (oddiy fayl kesh).","Cloudflare kabi CDN’ning ishlash sxemasini chizish: edge server, origin, kesh muddati, tozalash (purge).","Lighthouse’da sahifani tekshirib, Performance ballini kamida 15 ballga oshiruvchi 3 ta o‘zgarish kiriting."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Keshlash turlari, HTTP sarlavhalari va CDN to‘g‘ri tushuntirilgan</td><td>2</td></tr>
+    <tr><td>Tajriba o‘z serverida bajarilgan, konfiguratsiya matni ilova qilingan</td><td>1</td></tr>
+    <tr><td>O‘lchovlar (oldin/keyin) jadvalda, DevTools ekran rasmlari bilan</td><td>1</td></tr>
+    <tr><td>Xulosa asoslangan va amaliy tavsiyalar berilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Veb-server</b>Portni tinglaydi, URL → fayl, .php → interpretator; file:/// bunga almashmaydi.</div>
+    <div><b>Ikki yo‘l</b>Windows — XAMPP (Apache + MariaDB + PHP); Linux — Nginx + PHP-FPM.</div>
+    <div><b>Port</b>80/443 standart; band bo‘lsa — xizmatni to‘xtating yoki Listen’ni o‘zgartiring.</div>
+    <div><b>DocumentRoot</b>htdocs yoki /var/www — URL yo‘li shu papkaga ulanadi.</div>
+    <div><b>Virtual xost</b>VirtualHost / server bloki + hosts yozuvi + restart/reload.</div>
+    <div><b>Avval tekshir</b>nginx -t, keyin reload; Apache’da Stop → Start.</div>
+    <div><b>Holat kodlari</b>200, 301, 403, 404, 500, 502 — har biri aniq sabab.</div>
+    <div><b>Jurnallar</b>access.log — kim nima so‘radi; error.log — nima buzildi.</div>
+  </div>
+</section>

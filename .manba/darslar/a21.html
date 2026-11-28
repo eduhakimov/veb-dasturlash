@@ -1,0 +1,827 @@
+<!--meta
+{
+  "lead": "Final! 20 ta laboratoriyada yig‘ilgan hamma narsa — semantik HTML, Flexbox/Grid, media so‘rovlar, DOM va hodisalar, PHP, MySQL, CRUD, AJAX — bugun bitta <b>to‘liq veb-ilova</b>ga birlashadi. Loyihani rejalashtirasiz, front-end’ni brauzer ichidagi brauzerda bosqichma-bosqich yig‘asiz, back-end’ni PHP + MySQL’da ulaysiz, internetga joylaysiz va <b>himoya qilasiz</b>.",
+  "goals": [
+    "loyiha g‘oyasidan texnik topshiriq, sayt xaritasi, ma’lumotlar bazasi sxemasi va ish rejasini tuza olasiz",
+    "semantik, moslashuvchan (responsive) va qulay (accessible) front-end’ni HTML, CSS va JS bilan qura olasiz",
+    "PHP + MySQL’da JSON qaytaruvchi API va xavfsiz forma qabul qiluvchini yozib, front-end bilan AJAX orqali bog‘lay olasiz",
+    "loyihani hostingga joylash (fayllar, baza importi, db.php sozlamalari, HTTPS) bosqichlarini bajara olasiz",
+    "yakuniy loyihani talablar ro‘yxati bo‘yicha o‘zingiz tekshirib, 5–7 daqiqalik taqdimot bilan himoya qila olasiz"
+  ],
+  "z": "Final boss: o‘z saytingiz",
+  "pyto": "Katta loyihani bir urinishda yozmang. Avval <b>MVP</b> — eng kichik ishlaydigan versiya: bitta sahifa, bitta forma, bitta jadval. U internetda ishlagach, qo‘shimchalarni birma-bir qo‘shing. Ishlayotgan oddiy sayt — ishlamayotgan «zo‘r» saytdan yaxshiroq."
+}
+-->
+<div class="hook"><b class="q">Ish beruvchi diplomingizdan oldin nimani so‘raydi?</b><p>IT kompaniyaga suhbatga borganingizda «Qaysi fanlardan o‘tgansiz?» deb kamdan-kam so‘rashadi. Ko‘proq eshitiladigan savol: <b>«Qilgan ishlaringizni ko‘rsating»</b>. Havolani ochib, telefonda ham, kompyuterda ham chiroyli ochiladigan, formasi haqiqatan xat yuboradigan, kodi GitHub’da toza turgan sayt — eng kuchli rezyume. Bugun aynan shunday saytni yig‘ib, uni guruhdoshlaringiz oldida himoya qilasiz. 🚀</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"MVP (Minimum Viable Product)","d":"Asosiy vazifani bajaradigan eng kichik ishlaydigan versiya. Avval MVP, keyin qo‘shimchalar."},
+   {"t":"Texnik topshiriq (TZ)","d":"Loyiha nima qilishi, kim uchun, qaysi sahifalar va funksiyalar bo‘lishi, qaysi texnologiyalar ishlatilishi yozilgan hujjat."},
+   {"t":"Sayt xaritasi (sitemap)","d":"Sahifalar va bo‘limlar daraxti. SEO uchun alohida <code>sitemap.xml</code> fayli ham bor (15-ma’ruza)."},
+   {"t":"Wireframe (karkas)","d":"Sahifaning ranglarsiz, oddiy to‘rtburchaklardan iborat sxemasi: qayerda nima turadi. Qog‘ozda yoki Figma’da chiziladi."},
+   {"t":"Front-end va back-end","d":"Front-end — brauzerda ishlaydigan qism (HTML, CSS, JS). Back-end — serverdagi qism (PHP, MySQL). Ular HTTP va JSON orqali gaplashadi."},
+   {"t":"API endpoint","d":"Ma’lum vazifani bajaruvchi server manzili: <code>GET /api/loyihalar.php</code> → JSON ro‘yxat."},
+   {"t":"Deploy (joylashtirish)","d":"Loyihani foydalanuvchilar kira oladigan serverga (hosting) ko‘chirish: fayllar, baza, sozlamalar, domen, HTTPS."},
+   {"t":"Lighthouse","d":"Chrome DevTools’dagi audit vositasi: unumdorlik, qulaylik (accessibility), eng yaxshi amaliyotlar va SEO bo‘yicha 0–100 ball beradi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">🎯 Ish maqsadi</h4><p>Front-end (HTML, CSS, JS) va back-end (PHP, MySQL) qismlari birlashtirilgan to‘liq veb-ilovani rejalashtirish, ishlab chiqish, sinovdan o‘tkazish, internetga joylashtirish va taqdimot qilish. Ilova moslashuvchan dizaynga, ma’lumotlar bazasi bilan ishlaydigan kamida bitta formaga va AJAX orqali yangilanadigan qismga ega bo‘lishi kerak.</p></div>
+    <div class="card"><h4 style="margin-top:0">🧰 Jihozlar va dasturlar</h4><ul class="clean"><li>VS Code, XAMPP (Apache + PHP 8 + MariaDB), phpMyAdmin</li><li>Chrome DevTools: Elements, Network, Device Toolbar, Lighthouse</li><li>Git va GitHub (kod tarixi va portfolio)</li><li>PHP + MySQL qo‘llab-quvvatlaydigan hosting (sinov uchun bepul tarif ham yetadi)</li><li>Shu sahifadagi rejalashtirgich, qurilma emulyatori va veb muharrirlar</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi (2 haftalik loyiha)</h3>
+  <ol class="steps">
+    <li><div class="st-title">1–2-kun: g‘oya va reja</div><p>Mavzu tanlang, rejalashtirgichda sayt xaritasi va baza sxemasini oling, qog‘ozda wireframe chizing, GitHub’da repozitoriy oching.</p></li>
+    <li><div class="st-title">3–6-kun: front-end</div><p>8 ta topshiriqdagi bloklardan foydalanib semantik skelet, CSS o‘zgaruvchilar, Grid/Flex maket, media so‘rovlar va JS interaktivlikni yozing.</p></li>
+    <li><div class="st-title">7–9-kun: back-end va integratsiya</div><p>MySQL jadvallari, <code>db.php</code>, JSON API va aloqa formasini qabul qiluvchi PHP; front-end’dan AJAX bilan ulang.</p></li>
+    <li><div class="st-title">10–11-kun: sinov va deploy</div><p>Telefon/planshet/kompyuterda sinov, Lighthouse auditi, xatolarni tuzatish, hostingga joylash.</p></li>
+    <li><div class="st-title">12-kun: himoya</div><p>Boss topshiriqdagi talablar ro‘yxatini to‘liq bajaring, taqdimot tayyorlang va himoya qiling.</p></li>
+  </ol>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>Yakuniy ilovaning arxitekturasi — kurs davomida alohida-alohida qurgan qismlarning birlashmasi:</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 230" role="img" aria-label="Yakuniy loyiha arxitekturasi: front-end, PHP API va MySQL">
+      <defs><marker id="a21-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"></path></marker></defs>
+      <g fill="currentColor" style="font:600 13px var(--f-body)">
+        <rect x="10" y="20" width="230" height="190" rx="14" fill="rgba(96,165,250,.12)" stroke="#60A5FA" stroke-width="2"></rect>
+        <text x="125" y="44" text-anchor="middle">🌐 Front-end (brauzer)</text>
+        <g style="font:12px var(--f-mono)"><text x="28" y="74">index.html — semantik HTML</text><text x="28" y="98">css/style.css — Grid, Flex, @media</text><text x="28" y="122">js/app.js — DOM, hodisalar</text><text x="28" y="146">fetch() — AJAX so‘rovlar</text><text x="28" y="170">localStorage — mavzu</text></g>
+        <rect x="290" y="20" width="200" height="190" rx="14" fill="rgba(167,139,250,.12)" stroke="#A78BFA" stroke-width="2"></rect>
+        <text x="390" y="44" text-anchor="middle">🐘 PHP (server)</text>
+        <g style="font:12px var(--f-mono)"><text x="306" y="74">db.php — PDO ulanish</text><text x="306" y="98">api/loyihalar.php — GET</text><text x="306" y="122">api/xabar.php — POST</text><text x="306" y="146">admin/ — sessiya + CRUD</text><text x="306" y="170">tekshiruv, prepare</text></g>
+        <rect x="540" y="60" width="130" height="110" rx="14" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-width="2"></rect>
+        <text x="605" y="86" text-anchor="middle">🐬 MySQL</text>
+        <g style="font:12px var(--f-mono)"><text x="556" y="114">loyihalar</text><text x="556" y="136">xabarlar</text><text x="556" y="158">adminlar</text></g>
+        <g stroke="currentColor" stroke-width="2" fill="none"><path d="M242 95 H286" marker-end="url(#a21-ar)"></path><path d="M286 135 H244" marker-end="url(#a21-ar)"></path><path d="M492 105 H536" marker-end="url(#a21-ar)"></path><path d="M536 130 H494" marker-end="url(#a21-ar)"></path></g>
+        <text x="264" y="86" text-anchor="middle" style="font-size:10px">HTTP</text><text x="264" y="152" text-anchor="middle" style="font-size:10px">JSON</text><text x="514" y="96" text-anchor="middle" style="font-size:10px">SQL</text>
+      </g>
+    </svg>
+    <figcaption>21.1-rasm. Uch qatlam: front-end ↔ (HTTP + JSON) ↔ PHP ↔ (PDO + SQL) ↔ MySQL.</figcaption>
+  </figure>
+  <pre class="code"><span class="code-cap">Loyiha papkasi (htdocs/portfolio/)</span>portfolio/
+├── index.html            <span class="tc">← yoki index.php (sarlavha/futerni include qilsangiz)</span>
+├── css/style.css
+├── js/app.js
+├── img/                  <span class="tc">← siqilgan rasmlar (WebP/JPG, ≤ 200 KB)</span>
+├── db.php                <span class="tc">← parol shu yerda: GitHub’ga yuklamang (.gitignore)</span>
+├── api/
+│   ├── loyihalar.php     <span class="tc">← GET → JSON</span>
+│   └── xabar.php         <span class="tc">← POST JSON → bazaga</span>
+├── admin/                <span class="tc">← 18-lab: sessiya; 19-lab: CRUD</span>
+│   ├── login.php
+│   └── index.php
+└── baza.sql              <span class="tc">← CREATE TABLE + sinov ma’lumotlari (import uchun)</span></pre>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"GitHub Pages’da PHP va MySQL ishlaydigan saytni joylash mumkin.","a":false,"e":"GitHub Pages faqat statik fayllarni (HTML, CSS, JS, rasmlar) beradi. PHP + MySQL uchun shu tillarni qo‘llab-quvvatlaydigan hosting kerak."},
+   {"s":"MVP’da barcha rejalashtirilgan funksiyalar bo‘lishi shart.","a":false,"e":"MVP — faqat asosiy qiymatni beradigan eng kichik versiya. Qolgani keyingi iteratsiyalarda."},
+   {"s":"Mobile first — avval tor ekran uchun yozib, kengroq ekranlarni min-width media so‘rovlari bilan qo‘shish.","a":true,"e":"5–6-laboratoriyalardagi yondashuv: asosiy CSS — telefon uchun, @media (min-width: …) — kattalar uchun."},
+   {"s":"db.php dagi parolni ommaviy GitHub repozitoriysiga yuklash xavfsiz, chunki PHP kodini brauzer ko‘rmaydi.","a":false,"e":"Brauzer ko‘rmaydi, lekin repozitoriyni hamma ko‘radi. Maxfiy sozlamalarni alohida faylga chiqarib, .gitignore ga qo‘shing."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy loyiha" data-sub="21.1-mavzu">
+  <h2>Yakuniy loyiha: front-end (HTML, CSS, JS) va back-end (PHP, MySQL) birlashtirilgan to‘liq veb-ilovani ishlab chiqish va taqdimot qilish</h2>
+
+  <h3>1-bosqich. G‘oya va reja: loyiha rejalashtirgichi 🗺</h3>
+  <p>Loyiha turini va qo‘shimcha funksiyalarni tanlang — rejalashtirgich sayt xaritasi, MySQL jadvallari, fayl tuzilmasi va soatlar bo‘yicha ish rejasini tuzadi. Natijani texnik topshiriqqa (hisobotning 1-qismi) ko‘chiring va o‘zingizga moslang.</p>
+  <div class="card" id="a21-plan">
+    <style>
+      #a21-plan .a21-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:700px){#a21-plan .a21-g{grid-template-columns:1fr}}
+      #a21-plan .a21-box{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.88rem}
+      #a21-plan .a21-box h5{margin:0 0 6px;font:700 .8rem var(--f-mono);color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+      #a21-plan pre{margin:0;font:.78rem/1.5 var(--f-mono);white-space:pre-wrap}
+      #a21-plan .a21-f{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-size:.88rem}
+      #a21-plan select{padding:6px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--bg);color:var(--text);font:inherit}
+      #a21-plan .a21-bar{display:grid;grid-template-columns:150px 1fr 44px;gap:8px;align-items:center;font-size:.8rem;margin:3px 0}
+      #a21-plan .a21-bar i{display:block;height:10px;border-radius:6px;background:linear-gradient(90deg,var(--accent),var(--accent-2))}
+      #a21-plan .a21-bar.q i{background:repeating-linear-gradient(45deg,var(--warn),var(--warn) 6px,transparent 6px,transparent 10px)}
+      #a21-plan .a21-sum{font-weight:700;margin-top:6px}
+    </style>
+    <div class="row"><b>Loyiha turi:</b> <select class="a21-tur">
+      <option value="portfolio">Shaxsiy portfolio</option><option value="landing">Landing: o‘quv markazi</option><option value="katalog">Kichik do‘kon katalogi</option><option value="blog">Blog / yangiliklar</option><option value="tadbir">Tadbir sahifasi (ro‘yxatdan o‘tish)</option></select></div>
+    <div class="a21-f">
+      <label><input type="checkbox" value="aloqa" checked> 📨 Aloqa formasi → bazaga</label>
+      <label><input type="checkbox" value="ajax" checked> ⚡ Kontent AJAX bilan</label>
+      <label><input type="checkbox" value="mavzu"> 🌙 Qorong‘i rejim</label>
+      <label><input type="checkbox" value="filtr"> 🔍 Qidiruv / filtr</label>
+      <label><input type="checkbox" value="admin"> 🔐 Admin panel (sessiya + CRUD)</label>
+      <label><input type="checkbox" value="fayl"> 🖼 Rasm yuklash</label>
+    </div>
+    <div class="a21-g">
+      <div class="a21-box"><h5>Sayt xaritasi</h5><pre class="a21-map"></pre></div>
+      <div class="a21-box"><h5>MySQL jadvallari</h5><pre class="a21-db"></pre></div>
+      <div class="a21-box"><h5>Fayllar</h5><pre class="a21-fs"></pre></div>
+      <div class="a21-box"><h5>Ish rejasi (soat)</h5><div class="a21-pl"></div></div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a21-plan'); if(!w) return;
+    var T={
+      portfolio:{map:['/ Bosh sahifa','  ├─ #hero — ism, kasb, CTA tugma','  ├─ #haqida — men haqimda','  ├─ #konikmalar — HTML, CSS, JS, PHP…','  ├─ #loyihalar — kartalar','  └─ #aloqa — forma, ijtimoiy tarmoqlar'],db:[['loyihalar','id, nom, tavsif, tur, rasm, havola']]},
+      landing:{map:['/ Bosh sahifa (bitta sahifa)','  ├─ #hero — taklif + «Yozilish» CTA','  ├─ #kurslar — Python, Veb, Ingliz tili','  ├─ #ustozlar','  ├─ #narxlar — tariflar','  ├─ #faq — details/summary','  └─ #yozilish — ariza formasi'],db:[['kurslar','id, nom, davomiylik, narx, tavsif'],['arizalar','id, ism, telefon, kurs_id, vaqt']]},
+      katalog:{map:['/ Bosh sahifa','  ├─ katalog.html — kategoriya bo‘yicha','  ├─ mahsulot.html?id=… — batafsil','  ├─ savat — JS + localStorage','  └─ buyurtma — forma'],db:[['kategoriyalar','id, nom'],['mahsulotlar','id, kategoriya_id, nom, narx, rasm, soni'],['buyurtmalar','id, ism, telefon, tarkib(JSON), summa, vaqt']]},
+      blog:{map:['/ Bosh sahifa — so‘nggi maqolalar','  ├─ maqola.php?id=… — maqola + izohlar','  ├─ kategoriya.php?slug=…','  ├─ muallif — men haqimda','  └─ aloqa'],db:[['kategoriyalar','id, nom, slug'],['maqolalar','id, kategoriya_id, sarlavha, matn, sana'],['izohlar','id, maqola_id, ism, matn, vaqt']]},
+      tadbir:{map:['/ Tadbir sahifasi','  ├─ #hero — sana, joy, qolgan vaqt (JS taymer)','  ├─ #dastur — vaqt jadvali','  ├─ #spikerlar','  ├─ #joy — xarita','  └─ #royxat — ro‘yxatdan o‘tish formasi'],db:[['tadbirlar','id, nom, sana, joy, orinlar'],['ishtirokchilar','id, tadbir_id, ism, email, telefon, vaqt']]}
+    };
+    var F={aloqa:{db:['xabarlar','id, ism, email, matn, vaqt'],fs:['api/xabar.php'],h:3,n:'Aloqa formasi + api/xabar.php'},
+      ajax:{fs:['api/kontent.php'],h:3,n:'AJAX: kontentni JSON’dan chizish'},
+      mavzu:{h:1,n:'Qorong‘i rejim + localStorage'},
+      filtr:{h:2,n:'Qidiruv / filtr (JS yoki LIKE ?)'},
+      admin:{db:['adminlar','id, login, parol_hash'],fs:['admin/login.php','admin/index.php','admin/chiqish.php'],h:6,n:'Admin: login (password_verify) + CRUD'},
+      fayl:{fs:['admin/yuklash.php','uploads/'],h:3,n:'Rasm yuklash ($_FILES, tur/hajm tekshiruvi)'}};
+    var BASE=[['Reja, TZ, wireframe',3],['HTML skelet (semantik)',3],['CSS: maket + responsive',6],['JS: interaktivlik',3],['MySQL + db.php + API',4],['Test, Lighthouse, tuzatish',3],['Deploy + HTTPS',2],['Taqdimot tayyorlash',2]];
+    function draw(){
+      var t=T[w.querySelector('.a21-tur').value], on=[].slice.call(w.querySelectorAll('.a21-f input:checked')).map(function(x){return x.value;});
+      var db=t.db.slice(), fs=['index.html','css/style.css','js/app.js','img/','db.php','baza.sql'], pl=BASE.slice();
+      on.forEach(function(k){var f=F[k]; if(f.db) db.push(f.db); if(f.fs) fs=fs.concat(f.fs); pl.splice(pl.length-3,0,[f.n,f.h,1]);});
+      w.querySelector('.a21-map').textContent=t.map.join('\n')+(on.indexOf('admin')>=0?'\n/admin/ — login → boshqaruv paneli':'');
+      w.querySelector('.a21-db').textContent=db.map(function(d){return 'CREATE TABLE '+d[0]+' (\n  '+d[1].split(', ').join(',\n  ')+'\n);';}).join('\n');
+      w.querySelector('.a21-fs').textContent=fs.sort().join('\n');
+      var jami=pl.reduce(function(s,x){return s+x[1];},0), mx=Math.max.apply(null,pl.map(function(x){return x[1];}));
+      w.querySelector('.a21-pl').innerHTML=pl.map(function(x){return '<div class="a21-bar'+(x[2]?' q':'')+'"><span>'+x[0]+'</span><i style="width:'+(x[1]/mx*100)+'%"></i><b>'+x[1]+' s</b></div>';}).join('')+
+        '<div class="a21-sum">Jami: '+jami+' soat ≈ '+Math.ceil(jami/3)+' kun (kuniga 3 soat). '+(jami>40?'⚠ Ko‘p! MVP uchun ba’zi funksiyalarni keyinga qoldiring.':'✅ 2 haftaga sig‘adi.')+'</div><div style="font-size:.75rem;color:var(--muted)">Chiziqli ustunlar — qo‘shimcha funksiyalar.</div>';
+    }
+    w.addEventListener('change',draw); draw();
+  })();
+  </script>
+
+  <h3>2-bosqich. Front-end: moslashuvchan maket 📱💻</h3>
+  <p>Mobile first yondashuvida asosiy CSS telefon uchun yoziladi, keyin <code>@media (min-width: …)</code> bilan kengroq ekranlar qo‘shiladi. Quyidagi «brauzer ichidagi brauzer»da namunaviy landing sahifani turli qurilmalarda oching: slayderni suring va qaysi media so‘rov yoqilganini, maket qanday qayta qurilishini kuzating.</p>
+  <div class="card" id="a21-emu">
+    <style>
+      #a21-emu .a21-dev{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+      #a21-emu input[type=range]{flex:1;min-width:160px;accent-color:var(--accent)}
+      #a21-emu .a21-win{margin-top:10px;border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:var(--surface)}
+      #a21-emu .a21-chrome{display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--surface-2);font:.75rem var(--f-mono);color:var(--muted)}
+      #a21-emu .a21-chrome i{width:9px;height:9px;border-radius:50%;background:#FF5F57}#a21-emu .a21-chrome i+i{background:#FEBC2E}#a21-emu .a21-chrome i+i+i{background:#28C840}
+      #a21-emu .a21-adr{flex:1;background:var(--bg);border-radius:6px;padding:2px 8px}
+      #a21-emu .a21-stage{position:relative;overflow:hidden;background:repeating-linear-gradient(45deg,var(--surface-2),var(--surface-2) 8px,transparent 8px,transparent 16px)}
+      #a21-emu iframe{border:0;background:#fff;transform-origin:0 0;display:block;margin:0 auto}
+      #a21-emu .a21-mq{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font:.78rem var(--f-mono)}
+      #a21-emu .a21-mq span{padding:3px 8px;border-radius:999px;border:1px solid var(--line-2);opacity:.45}
+      #a21-emu .a21-mq span.on{opacity:1;border-color:var(--ok);color:var(--ok)}
+    </style>
+    <div class="a21-dev">
+      <button type="button" class="btn sm" data-w="360">📱 Telefon 360</button>
+      <button type="button" class="btn sm" data-w="768">📲 Planshet 768</button>
+      <button type="button" class="btn sm" data-w="1280">💻 Noutbuk 1280</button>
+      <input type="range" min="320" max="1440" value="360" aria-label="ekran kengligi">
+      <b class="a21-px">360 px</b>
+    </div>
+    <div class="a21-win"><div class="a21-chrome"><i></i><i></i><i></i><span class="a21-adr">https://aziza-dev.uz</span><span class="a21-sc"></span></div><div class="a21-stage"><iframe title="Qurilma emulyatori"></iframe></div></div>
+    <div class="a21-mq"><span data-q="(min-width: 600px)">@media (min-width: 600px)</span><span data-q="(min-width: 900px)">@media (min-width: 900px)</span><span data-q="(min-width: 1200px)">@media (min-width: 1200px)</span><span data-q="(prefers-reduced-motion: reduce)">prefers-reduced-motion</span></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a21-emu'); if(!w) return;
+    var fr=w.querySelector('iframe'), st=w.querySelector('.a21-stage'), sl=w.querySelector('input[type=range]'), H=560;
+    var css=':root{--a:#4f46e5;--b:#ec4899}*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;color:#1e1b4b}'+
+      'header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #eee}header b{color:var(--a)}'+
+      'nav{display:none;gap:16px}nav a{color:#1e1b4b;text-decoration:none}.burger{font-size:22px;background:none;border:0}'+
+      '.hero{padding:28px 16px;text-align:center;background:linear-gradient(135deg,#eef2ff,#fdf2f8)}.hero h1{font-size:28px;margin:8px 0}.hero img{width:96px;height:96px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b))}'+
+      '.btn{display:inline-block;padding:10px 18px;border-radius:999px;background:var(--a);color:#fff;text-decoration:none}'+
+      '.kartalar{display:grid;grid-template-columns:1fr;gap:12px;padding:16px}.karta{border:1px solid #e5e7eb;border-radius:12px;padding:12px}.karta i{display:block;height:70px;border-radius:8px;background:linear-gradient(135deg,#c7d2fe,#fbcfe8);margin-bottom:8px}'+
+      '.tag{position:fixed;right:8px;bottom:8px;background:#111;color:#fff;font:12px monospace;padding:4px 8px;border-radius:6px}'+
+      '@media (min-width:600px){.kartalar{grid-template-columns:repeat(2,1fr)}.tag::after{content:" · 2 ustun"}}'+
+      '@media (min-width:900px){nav{display:flex}.burger{display:none}.hero{display:flex;align-items:center;gap:28px;text-align:left;padding:48px 40px}.hero h1{font-size:40px}.hero img{width:160px;height:160px}}'+
+      '@media (min-width:1200px){.kartalar{grid-template-columns:repeat(3,1fr);max-width:1140px;margin:0 auto}.tag::after{content:" · 3 ustun, max 1140px"}}';
+    var html='<header><b>Aziza.dev</b><nav><a href="#">Haqida</a><a href="#">Loyihalar</a><a href="#">Ko‘nikmalar</a><a href="#">Aloqa</a></nav><button class="burger" aria-label="Menyu">☰</button></header>'+
+      '<section class="hero"><img alt=""><div><small>Front-end dasturchi · Andijon</small><h1>Salom, men Aziza 👋</h1><p>HTML, CSS, JS, PHP va MySQL bilan saytlar yarataman.</p><a class="btn" href="#">Loyihalarim</a></div></section>'+
+      '<section class="kartalar">'+['Dars jadvali ilovasi','Kafe menyusi','Guruh chati','Ob-havo vidjeti','Kutubxona CRUD','Portfolio v1'].map(function(n){return '<article class="karta"><i></i><b>'+n+'</b><p style="margin:4px 0 0;font-size:14px;color:#555">HTML · CSS · JS</p></article>';}).join('')+'</section><div class="tag" id="tg"></div>';
+    fr.srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>'+css+'</style></head><body>'+html+'</body></html>';
+    function set(px){
+      px=+px; sl.value=px; w.querySelector('.a21-px').textContent=px+' px';
+      var W=st.clientWidth||600, k=Math.min(1,W/px);
+      fr.style.width=px+'px'; fr.style.height=H+'px'; fr.style.transform='scale('+k+')';
+      st.style.height=(H*k)+'px'; fr.style.marginLeft=Math.max(0,(W-px*k)/2)+'px';
+      w.querySelector('.a21-sc').textContent=k<1?'masshtab '+Math.round(k*100)+'%':'';
+      [].forEach.call(w.querySelectorAll('[data-w]'),function(b){b.classList.toggle('primary',+b.dataset.w===px);});
+      setTimeout(function(){
+        var cw=fr.contentWindow; if(!cw) return;
+        [].forEach.call(w.querySelectorAll('.a21-mq span'),function(s){s.classList.toggle('on',cw.matchMedia(s.dataset.q).matches);});
+        var t=cw.document.getElementById('tg'); if(t) t.textContent=px+' px';
+      },60);
+    }
+    sl.addEventListener('input',function(){set(sl.value);});
+    [].forEach.call(w.querySelectorAll('[data-w]'),function(b){b.addEventListener('click',function(){set(b.dataset.w);});});
+    fr.addEventListener('load',function(){set(sl.value);});
+    window.addEventListener('resize',function(){set(sl.value);});
+  })();
+  </script>
+  <div class="callout tip"><p><b>Kuzating:</b> 599 → 600 px da kartalar 2 ustunga, 900 px da menyu va gorizontal «hero» paydo bo‘ladi, 1200 px da 3 ustun va kontent 1140 px bilan cheklanadi. Haqiqiy saytingizni Chrome DevTools → <b>Device Toolbar</b> (Ctrl+Shift+M) da xuddi shunday sinang.</p></div>
+
+  <h3>3-bosqich. Back-end: baza va API 🐘🐬</h3>
+  <p>Portfolio uchun ikki jadval yetarli: <code>loyihalar</code> (front-end AJAX bilan oladi) va <code>xabarlar</code> (aloqa formasidan keladi). Avval jadvallarni yarating:</p>
+  <div class="w-sql" data-title="Baza: portfolio jadvallari" data-desc="Ikkala jadval tayyor. Front-end uchun so‘rov yozing: faqat «web» turidagi loyihalarning nom va havolasini, id bo‘yicha kamayish tartibida (eng yangisi birinchi) chiqaring.">
+  <script type="text/plain" class="baza">
+CREATE TABLE loyihalar (id INTEGER PRIMARY KEY AUTOINCREMENT, nom TEXT NOT NULL, tavsif TEXT, tur TEXT NOT NULL, havola TEXT);
+CREATE TABLE xabarlar (id INTEGER PRIMARY KEY AUTOINCREMENT, ism TEXT NOT NULL, email TEXT NOT NULL, matn TEXT NOT NULL, vaqt TEXT DEFAULT CURRENT_TIMESTAMP);
+INSERT INTO loyihalar (nom, tavsif, tur, havola) VALUES ('Dars jadvali', 'AJAX bilan yangilanadi', 'web', 'https://github.com/aziza/jadval'), ('Kafe menyusi', 'Figma maketi', 'dizayn', NULL), ('Guruh chati', 'PHP + fetch', 'web', 'https://github.com/aziza/chat'), ('Ob-havo', 'PWA tajriba', 'mobil', NULL), ('Kutubxona CRUD', 'PHP + MySQL', 'web', 'https://github.com/aziza/kutubxona');
+  </script>
+  <script type="text/plain" class="kod">
+SELECT * FROM loyihalar;
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT nom, havola FROM loyihalar WHERE tur = 'web' ORDER BY id DESC;
+  </script></div>
+  <div class="tabs">
+    <div class="tab" data-label="api/loyihalar.php">
+  <pre class="code">&lt;?php
+<span class="tk">require</span> <span class="ts">'../db.php'</span>;
+<span class="tb">header</span>(<span class="ts">'Content-Type: application/json; charset=utf-8'</span>);
+$tur = $_GET[<span class="ts">'tur'</span>] ?? <span class="ts">''</span>;
+<span class="tk">if</span> ($tur === <span class="ts">''</span>) {
+    $s = $pdo-&gt;<span class="tb">query</span>(<span class="ts">'SELECT id, nom, tavsif, tur, havola FROM loyihalar ORDER BY id DESC'</span>);
+} <span class="tk">else</span> {
+    $s = $pdo-&gt;<span class="tb">prepare</span>(<span class="ts">'SELECT id, nom, tavsif, tur, havola FROM loyihalar WHERE tur = ? ORDER BY id DESC'</span>);
+    $s-&gt;<span class="tb">execute</span>([$tur]);
+}
+<span class="tk">echo</span> <span class="tb">json_encode</span>($s-&gt;<span class="tb">fetchAll</span>(), JSON_UNESCAPED_UNICODE);</pre>
+    </div>
+    <div class="tab" data-label="api/xabar.php">
+  <pre class="code">&lt;?php
+<span class="tk">require</span> <span class="ts">'../db.php'</span>;
+<span class="tb">header</span>(<span class="ts">'Content-Type: application/json; charset=utf-8'</span>);
+<span class="tk">if</span> ($_SERVER[<span class="ts">'REQUEST_METHOD'</span>] !== <span class="ts">'POST'</span>) { <span class="tb">http_response_code</span>(<span class="tn">405</span>); <span class="tk">exit</span>(<span class="ts">'{"xato":"Faqat POST"}'</span>); }
+$d     = <span class="tb">json_decode</span>(<span class="tb">file_get_contents</span>(<span class="ts">'php://input'</span>), <span class="tk">true</span>) ?? [];
+$ism   = <span class="tb">trim</span>($d[<span class="ts">'ism'</span>] ?? <span class="ts">''</span>);
+$email = <span class="tb">filter_var</span>($d[<span class="ts">'email'</span>] ?? <span class="ts">''</span>, FILTER_VALIDATE_EMAIL);
+$matn  = <span class="tb">trim</span>($d[<span class="ts">'xabar'</span>] ?? <span class="ts">''</span>);
+<span class="tk">if</span> (<span class="tb">mb_strlen</span>($ism) &lt; <span class="tn">2</span> || !$email || <span class="tb">mb_strlen</span>($matn) &lt; <span class="tn">10</span>) {
+    <span class="tb">http_response_code</span>(<span class="tn">400</span>);
+    <span class="tk">exit</span>(<span class="tb">json_encode</span>([<span class="ts">'xato'</span> =&gt; <span class="ts">'Maydonlarni to‘g‘ri to‘ldiring'</span>], JSON_UNESCAPED_UNICODE));
+}
+$s = $pdo-&gt;<span class="tb">prepare</span>(<span class="ts">'INSERT INTO xabarlar (ism, email, matn) VALUES (?, ?, ?)'</span>);
+$s-&gt;<span class="tb">execute</span>([$ism, $email, $matn]);
+<span class="tb">http_response_code</span>(<span class="tn">201</span>);
+<span class="tk">echo</span> <span class="tb">json_encode</span>([<span class="ts">'ok'</span> =&gt; <span class="tk">true</span>, <span class="ts">'id'</span> =&gt; (<span class="tb">int</span>)$pdo-&gt;<span class="tb">lastInsertId</span>()]);</pre>
+    </div>
+    <div class="tab" data-label="admin/index.php">
+  <pre class="code">&lt;?php
+<span class="tb">session_start</span>();                                    <span class="tc">// 18-laboratoriya</span>
+<span class="tk">if</span> (<span class="tk">empty</span>($_SESSION[<span class="ts">'admin_id'</span>])) { <span class="tb">header</span>(<span class="ts">'Location: login.php'</span>); <span class="tk">exit</span>; }
+<span class="tk">require</span> <span class="ts">'../db.php'</span>;
+$xabarlar = $pdo-&gt;<span class="tb">query</span>(<span class="ts">'SELECT * FROM xabarlar ORDER BY vaqt DESC LIMIT 50'</span>)-&gt;<span class="tb">fetchAll</span>();
+<span class="tc">// … 19-laboratoriyadagi jadval: e() bilan ekranlab chiqarish, POST bilan o‘chirish</span></pre>
+    </div>
+  </div>
+
+  <h3>4-bosqich. Integratsiya: front-end ↔ back-end</h3>
+  <p>Front-end loyihalar ro‘yxatini HTML’ga qo‘lda yozmaydi — <code>api/loyihalar.php</code> dan oladi. Admin panelda yangi loyiha qo‘shilsa, sayt o‘zi yangilanadi:</p>
+  <pre class="code"><span class="code-cap">js/app.js</span><span class="tk">async function</span> <span class="tb">loyihalarniYukla</span>(tur = <span class="ts">''</span>) {
+  <span class="tk">const</span> r = <span class="tk">await</span> <span class="tb">fetch</span>(<span class="ts">'api/loyihalar.php?tur='</span> + <span class="tb">encodeURIComponent</span>(tur));   <span class="tc">// nisbiy yo‘l!</span>
+  <span class="tk">if</span> (!r.ok) <span class="tk">return</span> <span class="tb">xatoKorsat</span>(<span class="ts">'Loyihalarni yuklab bo‘lmadi'</span>);
+  <span class="tk">const</span> royxat = <span class="tk">await</span> r.<span class="tb">json</span>();
+  kartalar.<span class="tb">replaceChildren</span>(...royxat.<span class="tb">map</span>(kartaYasash));   <span class="tc">// kartaYasash — textContent bilan</span>
+}</pre>
+  <div class="callout warn"><p><b>Nisbiy va mutlaq yo‘llar.</b> <code>fetch('/api/…')</code> — domen ildizidan; sayt <code>example.uz/portfolio/</code> papkasida tursa, so‘rov <code>example.uz/api/</code> ga ketib 404 beradi. <code>fetch('api/…')</code> — joriy sahifaga nisbatan, papka nomi o‘zgarsa ham ishlaydi.</p></div>
+
+  <h3>5-bosqich. Deploy: saytni internetga chiqarish 🌍</h3>
+  <ol class="steps">
+    <li><div class="st-title">Hosting va domen</div><p>PHP 8 va MySQL’ni qo‘llab-quvvatlaydigan hosting tanlang (o‘zbek provayderlari yoki xalqaro bepul sinov tariflari). Domen: <code>.uz</code> yoki hosting bergan subdomen.</p></li>
+    <li><div class="st-title">Baza</div><p>Hosting panelida (ko‘pincha cPanel / DirectAdmin) yangi baza va foydalanuvchi yarating, phpMyAdmin orqali <code>baza.sql</code> ni import qiling.</p></li>
+    <li><div class="st-title">Sozlamalar</div><p><code>db.php</code> dagi host, baza nomi, foydalanuvchi va parolni hosting berganlariga almashtiring (ular localhost’dagidan farq qiladi!).</p></li>
+    <li><div class="st-title">Fayllar</div><p>Fayl menejeri yoki FTP (FileZilla) orqali fayllarni <code>public_html/</code> ga yuklang. <code>baza.sql</code> va zaxira nusxalarni ommaviy papkada qoldirmang.</p></li>
+    <li><div class="st-title">HTTPS va sinov</div><p>Bepul SSL (Let’s Encrypt) sertifikatini yoqing. Telefon va kompyuterda barcha sahifalarni, formani va admin panelni qayta sinang; Lighthouse auditini o‘tkazing.</p></li>
+  </ol>
+  <div class="table-wrap"><div class="cap">21.1-jadval. Qayerga nima joylanadi?</div>
+  <table><thead><tr><th>Platforma</th><th>Nima ishlaydi</th><th>Yakuniy loyihaga mosmi?</th></tr></thead><tbody>
+    <tr><td>GitHub Pages, Netlify (statik)</td><td>Faqat HTML, CSS, JS, rasmlar</td><td>Faqat front-end demo uchun; PHP ishlamaydi</td></tr>
+    <tr><td>PHP hosting (cPanel / DirectAdmin)</td><td>PHP, MySQL, phpMyAdmin, SSL</td><td>✅ To‘liq ilova uchun</td></tr>
+    <tr><td>VPS (virtual server)</td><td>Hammasi — lekin Apache/Nginx, PHP, MySQL’ni o‘zingiz sozlaysiz (13-lab)</td><td>✅ Tajribali talabalar uchun</td></tr>
+    <tr><td>Lokal XAMPP + ekran namoyishi</td><td>Faqat sizning kompyuteringizda</td><td>Himoyada zaxira variant sifatida</td></tr>
+  </tbody></table></div>
+
+  <h3>6-bosqich. Taqdimot va himoya 🎤</h3>
+  <p>Himoya — 5–7 daqiqa taqdimot + 3 daqiqa savol-javob. Quyidagi bosqichlarni to‘g‘ri tartibga keltiring:</p>
+  <div class="w-order" data-title="Taqdimot tuzilmasi"><script type="application/json">
+  ["Muammo va auditoriya: sayt kim uchun va qaysi muammoni hal qiladi (30 s)","Jonli demo: telefon va kompyuter ko‘rinishi, asosiy funksiyalar (2–3 daq)","Ichki tuzilma: arxitektura sxemasi, baza jadvallari, bitta qiziq kod parchasi (1–2 daq)","Xavfsizlik va sifat: prepare, htmlspecialchars, Lighthouse natijalari (1 daq)","Qiyinchiliklar va keyingi qadamlar: nima o‘rgandingiz, nimani qo‘shardingiz (30 s)","Savollarga javob"]
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Deploy tuzoqlari"><script type="application/json">
+  [{"t":"localhost’dan hostingga","task":"<p>XAMPP’da hammasi ishladi. Fayllar hostingga yuklandi, <code>db.php</code> o‘zgartirilmadi (<code>root</code>, bo‘sh parol).</p>","predict":{"q":"Saytda nima bo‘ladi?","o":["«Bazaga ulanib bo‘lmadi» — 500 xato","Hammasi ishlaydi","Faqat CSS buziladi","Sayt GitHub’ga yo‘naltiriladi"],"a":0},"result":"<b>PDOException</b> → bizning <code>catch</code> «Bazaga ulanib bo‘lmadi» deydi","why":"Hostingda baza nomi, foydalanuvchi va parol boshqa (ko‘pincha <code>akkaunt_jurnal</code> ko‘rinishida). root foydalanuvchisi umumiy hostingda berilmaydi.","more":"Sozlamalarni alohida <code>config.php</code> ga chiqaring: lokal va hosting uchun ikki xil nusxa."},
+   {"t":"Katta-kichik harf","task":"<p>Windows’dagi XAMPP’da <code>&lt;img src=\"img/Logo.PNG\"&gt;</code> ishlaydi, fayl nomi esa <code>logo.png</code>. Sayt Linux hostingga yuklandi.</p>","predict":{"q":"Linux serverda rasm chiqadimi?","o":["Yo‘q — 404, Linux’da fayl nomlari katta-kichik harfga sezgir","Ha, farqi yo‘q","Faqat Chrome’da chiqadi","Rasm qora-oq chiqadi"],"a":0},"result":"404 Not Found","why":"Windows fayl tizimi odatda harf registrini farqlamaydi, Linux esa farqlaydi: <code>Logo.PNG ≠ logo.png</code>.","more":"Qoida: fayl va papka nomlari — faqat kichik lotin harflari, raqam va chiziqcha."},
+   {"t":"Aralash kontent","task":"<p>Sayt HTTPS’da ochiladi, lekin sahifada <code>&lt;script src=\"http://cdn.example.com/lib.js\"&gt;</code> bor.</p>","predict":{"q":"Brauzer nima qiladi?","o":["Skriptni bloklaydi (mixed content)","Oddiy yuklaydi","Saytni yopadi","Skriptni HTTPS’ga avtomatik o‘tkazib, har doim yuklaydi"],"a":0},"result":"Konsolda <b>Mixed Content</b> xatosi, skript yuklanmaydi","why":"Xavfsiz sahifa ichida shifrlanmagan skript yuklash taqiqlangan — u yo‘lda o‘zgartirilishi mumkin.","more":"Barcha resurslarni <code>https://</code> yoki nisbiy yo‘l bilan ulang."},
+   {"t":"Statik hosting","task":"<p>Talaba to‘liq loyihani (PHP fayllari bilan) GitHub Pages’ga joyladi va <code>api/xabar.php</code> ga fetch yubordi.</p>","predict":{"q":"Forma ishlaydimi?","o":["Yo‘q — PHP bajarilmaydi, POST’ga xato qaytadi","Ha, GitHub PHP’ni ishga tushiradi","Ha, lekin sekin","Xabar GitHub Issues’ga tushadi"],"a":0},"result":"Forma ishlamaydi: PHP kodi bajarilmaydi (fayl matn sifatida berilishi yoki POST rad etilishi mumkin)","why":"GitHub Pages — statik hosting: server tomonida kod ishlamaydi.","more":"Front-end demoni Pages’da, to‘liq ilovani PHP hostingda saqlang."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar: loyiha bloklari</h2>
+  <p class="lead-p">8 ta topshiriq — portfolio saytining 8 ta «g‘ishti». Har birini alohida yig‘ib, keyin Boss’da bitta saytga birlashtirasiz. Kodlarni o‘z loyihangiz papkasiga ham saqlab boring.</p>
+
+  <div class="w-web" data-title="1. Semantik skelet" data-desc="div’lardan iborat skeletni semantik teglar bilan qayta yozing: header ichida nav (kamida 4 ta #langar havola), main ichida id li kamida 4 ta section (har birida h2), footer. Sahifada faqat bitta h1. Har bir menyu havolasi mavjud id ga olib borsin." data-height="230" data-rows="16">
+  <script type="text/plain" class="html">
+<div class="tepa">
+  <div class="logo">Aziza.dev</div>
+  <div class="menyu">Haqida · Loyihalar · Ko‘nikmalar · Aloqa</div>
+</div>
+<div class="asosiy">
+  <div><h1>Salom, men Aziza</h1><p>Front-end dasturchi</p></div>
+  <div><h1>Loyihalar</h1></div>
+</div>
+<div class="past">© Aziza</div>
+  </script>
+  <script type="application/json" class="talablar">[
+   {"sel":"header nav a[href^=\"#\"]","min":4,"nom":"header > nav da kamida 4 ta #langar havola"},
+   {"js":"var a=[...document.querySelectorAll('nav a[href^=\"#\"]')];return a.length>=4&&a.every(function(x){return !!document.getElementById(x.getAttribute('href').slice(1))})","nom":"Har bir havola mavjud id ga olib boradi"},
+   {"sel":"main section[id]","min":4,"nom":"main ichida id li kamida 4 ta section"},
+   {"js":"var s=[...document.querySelectorAll('main section')];return s.length>=4&&s.every(function(x){return !!x.querySelector('h2')})","nom":"Har bir section da h2 sarlavha"},
+   {"js":"return document.querySelectorAll('h1').length===1","nom":"Sahifada aynan bitta h1"},
+   {"sel":"footer","nom":"footer mavjud"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<header>
+  <a href="#haqida" class="logo">Aziza.dev</a>
+  <nav>
+    <a href="#haqida">Haqida</a>
+    <a href="#loyihalar">Loyihalar</a>
+    <a href="#konikmalar">Ko‘nikmalar</a>
+    <a href="#aloqa">Aloqa</a>
+  </nav>
+</header>
+<main>
+  <section id="haqida"><h1>Salom, men Aziza</h1><h2>Men haqimda</h2><p>Front-end dasturchi</p></section>
+  <section id="loyihalar"><h2>Loyihalar</h2></section>
+  <section id="konikmalar"><h2>Ko‘nikmalar</h2></section>
+  <section id="aloqa"><h2>Aloqa</h2></section>
+</main>
+<footer>© Aziza</footer>
+  </script></div>
+
+  <div class="w-web" data-title="2. Hero blok va CSS o‘zgaruvchilar" data-desc="CSS’da :root ichida --asosiy (asosiy rang) va --fon o‘zgaruvchilarini e’lon qiling. .hero — flex yoki grid (rasm va matn yonma-yon, gap bilan). .avatar — dumaloq (border-radius: 50%). .btn foni var(--asosiy) dan olinsin, transition va :hover holati bo‘lsin." data-height="240" data-rows="14">
+  <script type="text/plain" class="html">
+<section class="hero">
+  <img class="avatar" src="avatar.jpg" alt="Aziza Karimovaning surati" width="120" height="120">
+  <div>
+    <small>Front-end dasturchi · Andijon</small>
+    <h1>Salom, men Aziza 👋</h1>
+    <a class="btn" href="#loyihalar">Loyihalarimni ko‘rish</a>
+  </div>
+</section>
+  </script>
+  <script type="text/plain" class="css">
+.hero { padding: 24px; }
+.avatar { background: #c7d2fe; object-fit: cover; }
+.btn { padding: 10px 18px; color: #fff; text-decoration: none; border-radius: 999px; }
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"var s=window.getComputedStyle(document.documentElement);return s.getPropertyValue('--asosiy').trim()!==''&&s.getPropertyValue('--fon').trim()!==''","nom":":root da --asosiy va --fon o‘zgaruvchilari"},
+   {"js":"var d=window.getComputedStyle(document.querySelector('.hero')).display;return d==='flex'||d==='grid'","nom":".hero — flex yoki grid"},
+   {"js":"return parseFloat(window.getComputedStyle(document.querySelector('.hero')).columnGap)>0||parseFloat(window.getComputedStyle(document.querySelector('.hero')).rowGap)>0","nom":".hero da gap bor"},
+   {"js":"return window.getComputedStyle(document.querySelector('.avatar')).borderTopLeftRadius==='50%'","nom":".avatar dumaloq (border-radius: 50%)"},
+   {"js":"var c=[...document.styleSheets].map(function(s){return [...s.cssRules].map(function(r){return r.cssText}).join('\\n')}).join('\\n');return /\\.btn[^{]*\\{[^}]*var\\(--asosiy\\)/.test(c)","nom":".btn foni var(--asosiy) orqali"},
+   {"js":"var c=[...document.styleSheets].map(function(s){return [...s.cssRules].map(function(r){return r.cssText}).join('\\n')}).join('\\n');return /\\.btn:hover/.test(c)&&window.getComputedStyle(document.querySelector('.btn')).transitionDuration!=='0s'","nom":".btn:hover holati va transition"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<style>
+:root { --asosiy: #4f46e5; --fon: #eef2ff; }
+.hero { padding: 24px; display: flex; align-items: center; gap: 24px; background: var(--fon); border-radius: 16px; }
+.avatar { background: #c7d2fe; object-fit: cover; border-radius: 50%; }
+.btn { padding: 10px 18px; color: #fff; text-decoration: none; border-radius: 999px;
+       background: var(--asosiy); transition: transform .2s, box-shadow .2s; display: inline-block; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(79, 70, 229, .35); }
+</style>
+<section class="hero">
+  <img class="avatar" src="avatar.jpg" alt="Aziza Karimovaning surati" width="120" height="120">
+  <div>
+    <small>Front-end dasturchi · Andijon</small>
+    <h1>Salom, men Aziza 👋</h1>
+    <a class="btn" href="#loyihalar">Loyihalarimni ko‘rish</a>
+  </div>
+</section>
+  </script></div>
+
+  <div class="w-web" data-title="3. Loyiha kartalari: Grid + responsive" data-desc="Uchinchi kartani qo‘shing (har bir .karta da img[alt], h3, p va havola). .kartalar — grid, gap bilan; ustunlar moslashuvchan bo‘lsin: repeat(auto-fit, minmax(…)) yoki @media bilan. Rasmlar kartadan chiqib ketmasin (max-width: 100%)." data-height="300" data-rows="16">
+  <script type="text/plain" class="html">
+<section id="loyihalar">
+  <h2>Loyihalar</h2>
+  <div class="kartalar">
+    <article class="karta">
+      <img src="jadval.jpg" alt="Dars jadvali ilovasining ekran tasviri">
+      <h3>Dars jadvali</h3><p>AJAX bilan yangilanadi</p><a href="#">GitHub</a>
+    </article>
+    <article class="karta">
+      <img src="chat.jpg" alt="Guruh chati ilovasi">
+      <h3>Guruh chati</h3><p>PHP + fetch</p><a href="#">GitHub</a>
+    </article>
+  </div>
+</section>
+  </script>
+  <script type="text/plain" class="css">
+.karta { border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px; }
+.karta img { display: block; height: 90px; background: linear-gradient(135deg, #c7d2fe, #fbcfe8); }
+  </script>
+  <script type="application/json" class="talablar">[
+   {"sel":".kartalar > .karta","min":3,"nom":"Kamida 3 ta .karta"},
+   {"js":"var k=[...document.querySelectorAll('.karta')];return k.length>=3&&k.every(function(x){var i=x.querySelector('img');return i&&i.getAttribute('alt')&&i.getAttribute('alt').trim().length>3&&x.querySelector('h3')&&x.querySelector('a')})","nom":"Har bir kartada mazmunli alt’li rasm, h3 va havola"},
+   {"js":"var s=window.getComputedStyle(document.querySelector('.kartalar'));return s.display==='grid'&&parseFloat(s.columnGap)>0","nom":".kartalar — grid, gap bilan"},
+   {"js":"var c=[...document.styleSheets].map(function(s){return [...s.cssRules].map(function(r){return r.cssText}).join('\\n')}).join('\\n');return /auto-(fit|fill)/.test(c)||/@media[^{]*\\{[^@]*grid-template-columns/.test(c)","nom":"Moslashuvchan ustunlar: auto-fit/auto-fill yoki @media"},
+   {"js":"var c=[...document.styleSheets].map(function(s){return [...s.cssRules].map(function(r){return r.cssText}).join('\\n')}).join('\\n');return /img[^{]*\\{[^}]*max-width:\\s*100%/.test(c)","nom":"Rasmlar uchun max-width: 100%"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<style>
+.kartalar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.karta { border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px; }
+.karta img { display: block; max-width: 100%; width: 100%; height: 90px; object-fit: cover; border-radius: 8px;
+             background: linear-gradient(135deg, #c7d2fe, #fbcfe8); }
+</style>
+<section id="loyihalar">
+  <h2>Loyihalar</h2>
+  <div class="kartalar">
+    <article class="karta">
+      <img src="jadval.jpg" alt="Dars jadvali ilovasining ekran tasviri">
+      <h3>Dars jadvali</h3><p>AJAX bilan yangilanadi</p><a href="#">GitHub</a>
+    </article>
+    <article class="karta">
+      <img src="chat.jpg" alt="Guruh chati ilovasi">
+      <h3>Guruh chati</h3><p>PHP + fetch</p><a href="#">GitHub</a>
+    </article>
+    <article class="karta">
+      <img src="kutubxona.jpg" alt="Kutubxona CRUD ilovasi jadvali">
+      <h3>Kutubxona CRUD</h3><p>PHP + MySQL</p><a href="#">GitHub</a>
+    </article>
+  </div>
+</section>
+  </script></div>
+
+  <div class="w-web" data-title="4. Qulay (accessible) aloqa formasi" data-desc="Forma #aloqa-forma: ism (required), email (type=email, required), xabar — textarea (required, minlength=10) va submit tugma. Har bir maydonning id si bo‘lsin va unga label for=… bog‘lansin (ekran o‘quvchilar va bosish maydoni uchun). name atributlari: ism, email, xabar." data-height="280" data-rows="14">
+  <script type="text/plain" class="html">
+<section id="aloqa">
+  <h2>Aloqa</h2>
+  <form>
+    Ismingiz <input>
+    Email <input>
+    Xabar <textarea></textarea>
+    <button>Yuborish</button>
+  </form>
+</section>
+  </script>
+  <script type="text/plain" class="css">
+form { display: grid; gap: 8px; max-width: 360px; }
+input, textarea { padding: 8px; border-radius: 8px; border: 1px solid #c7cbe0; font: inherit; }
+  </script>
+  <script type="application/json" class="talablar">[
+   {"sel":"form#aloqa-forma input[name=\"ism\"][required]","nom":"Ism: name=\"ism\", required"},
+   {"sel":"form#aloqa-forma input[type=\"email\"][name=\"email\"][required]","nom":"Email: type=\"email\", name=\"email\", required"},
+   {"sel":"form#aloqa-forma textarea[name=\"xabar\"][required][minlength=\"10\"]","nom":"Xabar: textarea, required, minlength=\"10\""},
+   {"js":"var f=document.querySelector('#aloqa-forma');if(!f)return false;var c=[...f.querySelectorAll('input,textarea')];return c.length>=3&&c.every(function(i){return i.id&&f.querySelector('label[for=\"'+i.id+'\"]')})","nom":"Har bir maydon label for=… bilan bog‘langan"},
+   {"sel":"form#aloqa-forma button[type=\"submit\"]","nom":"type=\"submit\" tugma"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<style>
+form { display: grid; gap: 8px; max-width: 360px; }
+input, textarea { padding: 8px; border-radius: 8px; border: 1px solid #c7cbe0; font: inherit; }
+</style>
+<section id="aloqa">
+  <h2>Aloqa</h2>
+  <form id="aloqa-forma">
+    <label for="ism">Ismingiz</label>
+    <input id="ism" name="ism" required autocomplete="name">
+    <label for="email">Email</label>
+    <input id="email" type="email" name="email" required autocomplete="email">
+    <label for="xabar">Xabar</label>
+    <textarea id="xabar" name="xabar" required minlength="10" rows="4"></textarea>
+    <button type="submit">Yuborish</button>
+  </form>
+</section>
+  </script></div>
+
+  <div class="w-web" data-title="5. Qorong‘i rejim (localStorage bilan)" data-desc="#mavzu bosilganda body ga .qorongi klassi qo‘shilsin/olinsin, tugmaning aria-pressed atributi holatga mos («true»/«false») bo‘lsin, tanlov localStorage’ga («mavzu» kaliti: «qorongi» yoki «yorug»») yozilsin va sahifa ochilganda shu tanlov tiklansin. CSS: body.qorongi foni va matn rangi boshqacha." data-height="170" data-rows="12">
+  <script type="text/plain" class="html">
+<button id="mavzu" aria-pressed="false">🌙 Qorong‘i rejim</button>
+<p>Kechasi kod yozadiganlar uchun 🦉</p>
+  </script>
+  <script type="text/plain" class="css">
+body { background: #ffffff; color: #111827; transition: background .3s, color .3s; }
+  </script>
+  <script type="text/plain" class="js">
+const tugma = document.querySelector('#mavzu');
+// TODO: saqlangan mavzuni tiklash, click’da almashtirish
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"var b=document.body,was=b.classList.contains('qorongi');document.querySelector('#mavzu').click();var now=b.classList.contains('qorongi');document.querySelector('#mavzu').click();return now!==was&&b.classList.contains('qorongi')===was","nom":"Bosish body.qorongi ni almashtiradi (ikki bosish — asl holat)"},
+   {"js":"var b=document.body,t=document.querySelector('#mavzu'),w0=b.classList.contains('qorongi');t.click();var ok1=b.classList.contains('qorongi')!==w0&&t.getAttribute('aria-pressed')===String(b.classList.contains('qorongi'));t.click();return ok1&&t.getAttribute('aria-pressed')===String(b.classList.contains('qorongi'))","nom":"aria-pressed holatga mos"},
+   {"js":"var b=document.body,t=document.querySelector('#mavzu');t.click();var a=window.localStorage.getItem('mavzu')===(b.classList.contains('qorongi')?'qorongi':'yorug');t.click();return a&&window.localStorage.getItem('mavzu')===(b.classList.contains('qorongi')?'qorongi':'yorug')","nom":"Tanlov localStorage’dagi «mavzu» kalitida"},
+   {"js":"var b=document.body,t=document.querySelector('#mavzu');b.style.transition='none';var c1=window.getComputedStyle(b).backgroundColor;t.click();var c2=window.getComputedStyle(b).backgroundColor;t.click();b.style.transition='';return c1!==c2","nom":"body.qorongi foni boshqacha (CSS)"},
+   {"js":"var s=document.scripts[document.scripts.length-1].textContent;return /localStorage\\.getItem\\(/.test(s)","nom":"Ochilishda saqlangan tanlov o‘qiladi (getItem)"}
+  ]</script></div>
+  <details class="qa"><summary>💡 5-topshiriq yechimi</summary>
+  <pre class="code"><span class="tc">/* CSS: body.qorongi { background: #0f172a; color: #e5e7eb; } */</span>
+function qoy(qorongi) {
+  document.body.classList.toggle('qorongi', qorongi);
+  tugma.setAttribute('aria-pressed', String(qorongi));
+  tugma.textContent = qorongi ? '☀️ Yorug‘ rejim' : '🌙 Qorong‘i rejim';
+  try { localStorage.setItem('mavzu', qorongi ? 'qorongi' : 'yorug'); } catch (e) {}
+}
+let saqlangan = null;
+try { saqlangan = localStorage.getItem('mavzu'); } catch (e) {}
+qoy(saqlangan === 'qorongi');
+tugma.addEventListener('click', () =&gt; qoy(!document.body.classList.contains('qorongi')));</pre></details>
+
+  <div class="w-web" data-title="6. Loyihalar filtri" data-desc="Tugmalar data-filtr atributiga ega (hammasi, web, dizayn, mobil), kartalar — data-tur. Tugma bosilganda: faqat mos kartalar ko‘rinsin (boshqalari hidden), «hammasi» — barchasi; bosilgan tugmaga .faol klassi, qolganlaridan olib tashlansin." data-height="230" data-rows="14">
+  <script type="text/plain" class="html">
+<div class="filtrlar">
+  <button data-filtr="hammasi" class="faol">Hammasi</button>
+  <button data-filtr="web">Web</button>
+  <button data-filtr="dizayn">Dizayn</button>
+  <button data-filtr="mobil">Mobil</button>
+</div>
+<div class="kartalar">
+  <article class="karta" data-tur="web">Dars jadvali</article>
+  <article class="karta" data-tur="dizayn">Kafe menyusi</article>
+  <article class="karta" data-tur="web">Guruh chati</article>
+  <article class="karta" data-tur="mobil">Ob-havo</article>
+  <article class="karta" data-tur="web">Kutubxona CRUD</article>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.filtrlar button { padding: 6px 12px; border-radius: 999px; border: 1px solid #c7cbe0; background: #fff; }
+.filtrlar .faol { background: #4f46e5; color: #fff; border-color: #4f46e5; }
+.kartalar { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; margin-top: 10px; }
+.karta { padding: 14px; border-radius: 10px; background: #eef2ff; }
+  </script>
+  <script type="text/plain" class="js">
+const tugmalar = document.querySelectorAll('[data-filtr]');
+const kartalar = document.querySelectorAll('.karta');
+// TODO
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"function v(){return [...document.querySelectorAll('.karta')].filter(function(k){return window.getComputedStyle(k).display!=='none'}).length}document.querySelector('[data-filtr=web]').click();return v()===3","nom":"«Web» → 3 ta karta ko‘rinadi"},
+   {"js":"function v(){return [...document.querySelectorAll('.karta')].filter(function(k){return window.getComputedStyle(k).display!=='none'}).length}document.querySelector('[data-filtr=dizayn]').click();return v()===1","nom":"«Dizayn» → 1 ta karta"},
+   {"js":"function v(){return [...document.querySelectorAll('.karta')].filter(function(k){return window.getComputedStyle(k).display!=='none'}).length}document.querySelector('[data-filtr=mobil]').click();var m=v();document.querySelector('[data-filtr=hammasi]').click();return m===1&&v()===5","nom":"«Hammasi» → 5 ta karta qaytadi"},
+   {"js":"document.querySelector('[data-filtr=web]').click();var f=[...document.querySelectorAll('[data-filtr].faol')];return f.length===1&&f[0].dataset.filtr==='web'","nom":".faol faqat bosilgan tugmada"}
+  ]</script></div>
+  <details class="qa"><summary>💡 6-topshiriq yechimi</summary>
+  <pre class="code">tugmalar.forEach(t =&gt; t.addEventListener('click', () =&gt; {
+  const f = t.dataset.filtr;
+  tugmalar.forEach(b =&gt; b.classList.toggle('faol', b === t));
+  kartalar.forEach(k =&gt; { k.hidden = f !== 'hammasi' &amp;&amp; k.dataset.tur !== f; });
+}));</pre></details>
+
+  <div class="w-web" data-title="7. Mobil menyu (hamburger)" data-desc="☰ tugmasi (.menyu-tugma) bosilganda nav#menyu ga .ochiq klassi qo‘shilsin/olinsin va tugmaning aria-expanded atributi «true»/«false» bo‘lsin. Escape tugmasi bosilsa menyu yopilsin. CSS’da @media bilan keng ekranda menyu doim ko‘rinsin, ☰ esa yashirinsin." data-height="200" data-rows="14">
+  <script type="text/plain" class="html">
+<header>
+  <b>Aziza.dev</b>
+  <button class="menyu-tugma" aria-controls="menyu" aria-expanded="false" aria-label="Menyuni ochish">☰</button>
+  <nav id="menyu">
+    <a href="#haqida">Haqida</a><a href="#loyihalar">Loyihalar</a><a href="#aloqa">Aloqa</a>
+  </nav>
+</header>
+  </script>
+  <script type="text/plain" class="css">
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+#menyu { display: none; width: 100%; flex-direction: column; }
+#menyu.ochiq { display: flex; }
+.menyu-tugma { font-size: 22px; background: none; border: 0; }
+  </script>
+  <script type="text/plain" class="js">
+const tugma = document.querySelector('.menyu-tugma');
+const menyu = document.querySelector('#menyu');
+// TODO
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"var t=document.querySelector('.menyu-tugma'),m=document.querySelector('#menyu');m.classList.remove('ochiq');t.setAttribute('aria-expanded','false');t.click();return m.classList.contains('ochiq')&&t.getAttribute('aria-expanded')==='true'","nom":"Bosish → .ochiq va aria-expanded=\"true\""},
+   {"js":"var t=document.querySelector('.menyu-tugma'),m=document.querySelector('#menyu');m.classList.remove('ochiq');t.setAttribute('aria-expanded','false');t.click();var o=m.classList.contains('ochiq');t.click();return o&&!m.classList.contains('ochiq')&&t.getAttribute('aria-expanded')==='false'","nom":"Qayta bosish → yopiladi, aria-expanded=\"false\""},
+   {"js":"var t=document.querySelector('.menyu-tugma'),m=document.querySelector('#menyu');t.click();if(!m.classList.contains('ochiq'))return false;document.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return !m.classList.contains('ochiq')&&t.getAttribute('aria-expanded')==='false'","nom":"Escape menyuni yopadi"},
+   {"js":"var c=[...document.styleSheets].map(function(s){return [...s.cssRules].map(function(r){return r.cssText}).join('\\n')}).join('\\n');return /@media[^{]*min-width[^{]*\\{[\\s\\S]*(menyu-tugma|#menyu)/.test(c)","nom":"@media (min-width: …) keng ekran uchun qoidalar"}
+  ]</script></div>
+  <details class="qa"><summary>💡 7-topshiriq yechimi</summary>
+  <pre class="code">function ochYop(ochiq) {
+  menyu.classList.toggle('ochiq', ochiq);
+  tugma.setAttribute('aria-expanded', String(ochiq));
+}
+tugma.addEventListener('click', () =&gt; ochYop(!menyu.classList.contains('ochiq')));
+document.addEventListener('keydown', e =&gt; { if (e.key === 'Escape') ochYop(false); });
+<span class="tc">/* CSS: @media (min-width: 768px) { .menyu-tugma { display: none; }
+                                   #menyu { display: flex; width: auto; flex-direction: row; gap: 16px; } } */</span></pre></details>
+
+  <div class="w-web" data-title="8. Integratsiya: forma → PHP (AJAX)" data-desc="#aloqa-forma yuborilganda: preventDefault; forma.checkValidity() false bo‘lsa — forma.reportValidity() va so‘rov yo‘q. Aks holda tugmani disabled qilib, api/xabar.php ga POST JSON {ism, email, xabar} yuboring (Content-Type bilan). 201 kelsa — #holat ga «✅ Xabaringiz yuborildi» va formani tozalang; xato bo‘lsa — server xabarini ko‘rsating. Oxirida tugmani yoqing." data-height="290" data-rows="18">
+  <script type="text/plain" class="html">
+<form id="aloqa-forma">
+  <label for="ism">Ismingiz</label><input id="ism" name="ism" required>
+  <label for="email">Email</label><input id="email" type="email" name="email" required>
+  <label for="xabar">Xabar</label><textarea id="xabar" name="xabar" required minlength="10"></textarea>
+  <button type="submit">Yuborish</button>
+</form>
+<p id="holat" role="status"></p>
+  </script>
+  <script type="text/plain" class="css">
+form { display: grid; gap: 6px; max-width: 360px; }
+input, textarea { padding: 7px; border-radius: 8px; border: 1px solid #c7cbe0; }
+  </script>
+  <script type="text/plain" class="js">
+// ⛔ ===== SOXTA SERVER (api/xabar.php o‘rnida) — bu qismga tegmang =====
+const SERVER = window.SERVER = { log: [], kechikish: 30 };
+function marshrut(m, u, body) {
+  if (u.pathname.endsWith('/api/xabar.php') && m === 'POST') { const d = JSON.parse(body || '{}');
+    if (!d.ism || !/@/.test(d.email || '') || (d.xabar || '').length < 10) return [400, { xato: 'Maydonlarni to‘g‘ri to‘ldiring' }];
+    return [201, { ok: true, id: 7 }]; }
+  return [404, { xato: 'Topilmadi' }];
+}
+window.fetch = (url, o = {}) => {
+  const m = (o.method || 'GET').toUpperCase(), u = new URL(url, 'http://localhost/portfolio/');
+  SERVER.log.push({ m, url: u.pathname + u.search, body: o.body || null, h: o.headers || {} });
+  const [st, d] = marshrut(m, u, o.body);
+  return new Promise(ok => setTimeout(() => ok(new Response(JSON.stringify(d),
+    { status: st, headers: { 'Content-Type': 'application/json' } })), SERVER.kechikish));
+};
+// ===== siz shu yerdan yozasiz =====
+const forma = document.querySelector('#aloqa-forma');
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"var f=document.querySelector('#aloqa-forma');f.ism.value='Aziza';f.email.value='aziza';f.xabar.value='Salom, hamkorlik haqida';var e=new window.Event('submit',{cancelable:true});f.dispatchEvent(e);return e.defaultPrevented&&window.SERVER.log.length===0","nom":"Noto‘g‘ri email → so‘rov yuborilmaydi (checkValidity)"},
+   {"js":"var f=document.querySelector('#aloqa-forma');f.ism.value='Aziza';f.email.value='aziza@mail.uz';f.xabar.value='Salom, hamkorlik haqida';f.dispatchEvent(new window.Event('submit',{cancelable:true}));var x=window.SERVER.log[window.SERVER.log.length-1];if(!x||x.m!=='POST'||!/api\\/xabar\\.php$/.test(x.url))return false;var d=JSON.parse(x.body);return d.ism==='Aziza'&&d.email==='aziza@mail.uz'&&d.xabar==='Salom, hamkorlik haqida'","nom":"To‘g‘ri forma → POST api/xabar.php, JSON {ism, email, xabar}"},
+   {"js":"var x=window.SERVER.log[window.SERVER.log.length-1];if(!x)return false;var h=x.h,ct=h&&typeof h.get==='function'?h.get('content-type'):(h['Content-Type']||h['content-type']);return /application\\/json/.test(ct||'')","nom":"Content-Type: application/json"},
+   {"js":"return document.querySelector('#aloqa-forma button[type=submit]').disabled===true","nom":"Yuborilayotganda tugma disabled (ikki marta yuborilmaydi)"},
+   {"js":"return /^api\\//.test((document.scripts[document.scripts.length-1].textContent.match(/fetch\\(\\s*['\"`]([^'\"`]+)/)||[])[1]||'')","nom":"Nisbiy yo‘l: fetch('api/xabar.php') — «/» siz"}
+  ]</script></div>
+  <details class="qa"><summary>💡 8-topshiriq yechimi</summary>
+  <pre class="code">forma.addEventListener('submit', async ev =&gt; {
+  ev.preventDefault();
+  if (!forma.checkValidity()) { forma.reportValidity(); return; }
+  const tugma = forma.querySelector('button[type=submit]'), holat = document.querySelector('#holat');
+  tugma.disabled = true;
+  try {
+    const r = await fetch('api/xabar.php', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ism: forma.ism.value.trim(), email: forma.email.value.trim(), xabar: forma.xabar.value.trim() })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.xato || 'HTTP ' + r.status);
+    holat.textContent = '✅ Xabaringiz yuborildi';
+    forma.reset();
+  } catch (err) {
+    holat.textContent = '⚠ ' + err.message;
+  } finally {
+    tugma.disabled = false;
+  }
+});</pre></details>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Hamma narsani oxirgi kechaga qoldirish</td><td>Deploy va sinovga vaqt qolmaydi, himoyada «localhost’da ishlagandi…»</td><td>MVP’ni 1-hafta oxirida internetga chiqaring</td></tr>
+    <tr><td><code>&lt;meta name="viewport"&gt;</code> yo‘q</td><td>Telefonda sayt kichraytirilgan «kompyuter versiyasi» bo‘lib ochiladi, media so‘rovlar kutilgandek ishlamaydi</td><td><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code></td></tr>
+    <tr><td>5 MB’lik rasmlar</td><td>Mobil internetda sahifa sekin ochiladi, Lighthouse balli past</td><td>Siqish (WebP/JPG), o‘lcham 1600 px gacha, <code>loading="lazy"</code></td></tr>
+    <tr><td><code>alt</code> yo‘q yoki «rasm»</td><td>Ekran o‘quvchi va qidiruv tizimi rasm mazmunini bilmaydi</td><td>Mazmunli alt: «Dars jadvali ilovasining ekran tasviri»</td></tr>
+    <tr><td>Front-end tekshiruvi bor, PHP’da yo‘q</td><td>Postman yoki DevTools orqali har qanday ma’lumot bazaga tushadi</td><td>Tekshiruv har doim serverda ham</td></tr>
+    <tr><td><code>db.php</code> paroli GitHub’da</td><td>Baza begonalar qo‘lida</td><td><code>config.php</code> + <code>.gitignore</code>, namunasi — <code>config.example.php</code></td></tr>
+    <tr><td>Himoyada faqat kodni ko‘rsatish</td><td>Komissiya natijani ko‘rmaydi</td><td>Avval jonli demo, keyin kod</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Final boss" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Final boss: o‘z portfolio (yoki landing) saytingiz 🏆</h3>
+    <p>Quyidagi muharrirda — brauzer ichidagi brauzerda — <b>to‘liq bir sahifali sayt</b> yarating: shaxsiy portfolio yoki o‘zingiz tanlagan mavzudagi landing (o‘quv markazi, kafe, tadbir…). 8 ta topshiriqdagi bloklarni birlashtiring va o‘zingizga moslang: ranglar, matnlar, loyihalar — sizniki. JS qismidagi soxta server <code>api/xabar.php</code> o‘rnida turadi. Talablar ro‘yxatining <b>14 ta bandi</b> bajarilganda — loyiha himoyaga tayyor. <span class="xp">+140 XP</span></p>
+    <div class="callout info"><p><b>Talablar qisqacha:</b> header/nav (≥ 4 langar, mavjud id’larga) · bitta h1 · main’da ≥ 4 section (har birida h2) · <code>.karta</code> lar (≥ 3, alt’li rasm, h3, <code>data-tur</code>) · <code>:root</code> da <code>--asosiy</code> · grid va flex · @media · transition/animation · aloqa formasi (<code>#aloqa-forma</code>, email, textarea, label’lar) · <code>#mavzu</code> → <code>body.qorongi</code> · <code>[data-filtr]</code> filtr · AJAX POST <code>api/xabar.php</code> · <code>#yil</code> da joriy yil (JS) · barcha rasmlarda alt, tugmalarda matn.</p></div>
+    <div class="w-web" data-title="Final boss: mening saytim" data-height="520" data-rows="26">
+    <script type="text/plain" class="html">
+<!-- Sizning saytingiz. Topshiriqlardagi bloklarni shu yerga yig‘ing -->
+<header>
+  <a href="#" class="logo">Ismingiz.dev</a>
+</header>
+<main>
+  <section>
+    <h1>Salom, men …</h1>
+  </section>
+</main>
+<footer>© <span id="yil"></span> Ismingiz</footer>
+    </script>
+    <script type="text/plain" class="css">
+:root {
+  /* ranglaringiz */
+}
+body { margin: 0; font-family: system-ui, sans-serif; line-height: 1.5; }
+    </script>
+    <script type="text/plain" class="js">
+// ⛔ ===== SOXTA SERVER (api/xabar.php o‘rnida) — bu qismga tegmang =====
+const SERVER = window.SERVER = { log: [], kechikish: 30 };
+function marshrut(m, u, body) {
+  if (u.pathname.endsWith('/api/xabar.php') && m === 'POST') { const d = JSON.parse(body || '{}');
+    if (!d.ism || !/@/.test(d.email || '') || (d.xabar || '').length < 10) return [400, { xato: 'Maydonlarni to‘g‘ri to‘ldiring' }];
+    return [201, { ok: true, id: 7 }]; }
+  return [404, { xato: 'Topilmadi' }];
+}
+window.fetch = (url, o = {}) => {
+  const m = (o.method || 'GET').toUpperCase(), u = new URL(url, 'http://localhost/portfolio/');
+  SERVER.log.push({ m, url: u.pathname + u.search, body: o.body || null, h: o.headers || {} });
+  const [st, d] = marshrut(m, u, o.body);
+  return new Promise(ok => setTimeout(() => ok(new Response(JSON.stringify(d),
+    { status: st, headers: { 'Content-Type': 'application/json' } })), SERVER.kechikish));
+};
+// ===== siz shu yerdan yozasiz =====
+    </script>
+    <script type="application/json" class="talablar">[
+     {"js":"var a=[...document.querySelectorAll('header nav a[href^=\"#\"]')];return a.length>=4&&a.every(function(x){var id=x.getAttribute('href').slice(1);return id&&!!document.getElementById(id)})","nom":"1. header > nav: ≥ 4 langar havola, hammasi mavjud id’larga"},
+     {"js":"return document.querySelectorAll('h1').length===1","nom":"2. Aynan bitta h1"},
+     {"js":"var s=[...document.querySelectorAll('main section[id]')];return s.length>=4&&s.every(function(x){return !!x.querySelector('h2')})","nom":"3. main’da ≥ 4 ta id li section, har birida h2"},
+     {"js":"var k=[...document.querySelectorAll('.karta')];return k.length>=3&&k.every(function(x){var i=x.querySelector('img');return i&&(i.getAttribute('alt')||'').trim().length>3&&x.querySelector('h3')&&x.dataset.tur})","nom":"4. ≥ 3 ta .karta: alt’li rasm, h3, data-tur"},
+     {"js":"return window.getComputedStyle(document.documentElement).getPropertyValue('--asosiy').trim()!==''","nom":"5. :root da --asosiy o‘zgaruvchisi"},
+     {"js":"var e=[...document.body.querySelectorAll('*')].map(function(x){return window.getComputedStyle(x).display});return e.indexOf('grid')>=0&&e.indexOf('flex')>=0","nom":"6. Maketda grid ham, flex ham ishlatilgan"},
+     {"js":"return [...document.styleSheets].some(function(s){return [...s.cssRules].some(function(r){return r.constructor.name==='CSSMediaRule'})})","nom":"7. Kamida bitta @media so‘rov"},
+     {"js":"var c=[...document.styleSheets].map(function(s){return [...s.cssRules].map(function(r){return r.cssText}).join('\\n')}).join('\\n');return /transition|animation/.test(c)","nom":"8. transition yoki animation"},
+     {"js":"var f=document.querySelector('#aloqa-forma');if(!f||!f.querySelector('input[type=email][required]')||!f.querySelector('textarea[required]'))return false;var c=[...f.querySelectorAll('input,textarea')];return c.every(function(i){return i.id&&f.querySelector('label[for=\"'+i.id+'\"]')})","nom":"9. #aloqa-forma: email, textarea, required, label’lar"},
+     {"js":"var b=document.body,t=document.querySelector('#mavzu');if(!t)return false;var was=b.classList.contains('qorongi');t.click();var now=b.classList.contains('qorongi');t.click();return now!==was","nom":"10. #mavzu → body.qorongi almashadi"},
+     {"js":"function v(){return [...document.querySelectorAll('.karta')].filter(function(k){return window.getComputedStyle(k).display!=='none'}).length}var all=v(),btn=[...document.querySelectorAll('[data-filtr]')].find(function(b){return b.dataset.filtr!=='hammasi'});if(!btn)return false;btn.click();var n=v();var h=document.querySelector('[data-filtr=hammasi]');if(h)h.click();return n>0&&n<all","nom":"11. [data-filtr] tugmasi kartalarni filtrlaydi"},
+     {"js":"var f=document.querySelector('#aloqa-forma');if(!f)return false;var n=window.SERVER.log.length;f.querySelector('input[type=email]').value='test@mail.uz';[...f.querySelectorAll('input:not([type=email]),textarea')].forEach(function(i){if(i.type!=='hidden'&&i.type!=='checkbox')i.value='Sinov xabari matni'});f.dispatchEvent(new window.Event('submit',{cancelable:true}));var x=window.SERVER.log[n];return !!x&&x.m==='POST'&&/api\\/xabar\\.php$/.test(x.url)","nom":"12. Forma AJAX bilan POST api/xabar.php ga yuboriladi"},
+     {"js":"var y=document.querySelector('#yil');return !!y&&y.textContent.trim()===String(new Date().getFullYear())","nom":"13. #yil da joriy yil (JS bilan)"},
+     {"js":"var i=[...document.querySelectorAll('img')],b=[...document.querySelectorAll('button')];return i.length>0&&i.every(function(x){return (x.getAttribute('alt')||'').trim()!==''})&&b.every(function(x){return x.textContent.trim()!==''||(x.getAttribute('aria-label')||'').trim()!==''})","nom":"14. Qulaylik: barcha rasmlarda alt, tugmalarda matn yoki aria-label"}
+    ]</script></div>
+    <p><b>Keyingi qadam:</b> talablar bajarilgach, kodni loyiha papkangizga ko‘chiring (<code>index.html</code>, <code>css/style.css</code>, <code>js/app.js</code>), soxta server blokini o‘chiring, <code>api/xabar.php</code> va <code>api/loyihalar.php</code> ni yozing, kartalarni bazadan AJAX bilan oling va hostingga joylang.</p>
+  </div>
+</section>
+
+<section class="sec" data-toc="Loyiha himoyasi" data-sub="Topshirish">
+  <h2>Loyiha hisoboti va himoyasi</h2>
+  <p>Yakuniy laboratoriya ishi loyiha sifatida himoya qilinadi: GitHub havolasi + ishlayotgan sayt havolasi (yoki XAMPP’da jonli namoyish) + qisqa hisobot + 5–7 daqiqalik taqdimot. Baholash (100 ball):</p>
+  <ul class="checklist">
+    <li data-pts="10">Texnik topshiriq: maqsad, auditoriya, sayt xaritasi, wireframe, baza sxemasi (rejalashtirgich asosida)</li>
+    <li data-pts="20">Front-end: semantik HTML, responsive maket (360 / 768 / 1280 px skrinshotlari), JS interaktivlik</li>
+    <li data-pts="20">Back-end: MySQL jadvallari, db.php, kamida 2 ta PHP endpoint (GET JSON + POST forma), prepare/execute, server tekshiruvi</li>
+    <li data-pts="15">Integratsiya: kontent yoki forma AJAX orqali ishlaydi; xato va yuklanish holatlari bor</li>
+    <li data-pts="10">Sifat va xavfsizlik: Lighthouse hisoboti (Performance, Accessibility, SEO), htmlspecialchars, maxfiy sozlamalar Git’da yo‘q</li>
+    <li data-pts="10">Deploy: sayt internetda HTTPS bilan ochiladi (yoki asoslangan zaxira varianti)</li>
+    <li data-pts="15">Taqdimot: jonli demo, arxitektura izohi, savollarga javob</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Yakuniy loyiha PHP + MySQL’da. Qayerga joylash mumkin?","o":["PHP va MySQL qo‘llab-quvvatlaydigan hosting yoki VPS’ga","Faqat GitHub Pages’ga","Faqat Netlify’ga","Faqat Google Drive’ga"],"a":0,"e":"Statik hostinglar server kodini bajarmaydi."},
+   {"q":"Mobile first yondashuvida qaysi media so‘rov odatiy?","o":["<code>@media (min-width: 768px) { … }</code>","<code>@media (max-width: 9999px) { … }</code>","<code>@media print { … }</code>","Media so‘rov kerak emas"],"a":0,"e":"Asosiy CSS — tor ekran uchun; min-width bilan kattaroq ekranlar qo‘shiladi."},
+   {"q":"Sayt <code>example.uz/portfolio/</code> da. Qaysi fetch chaqiruvi <code>portfolio/api/xabar.php</code> ga boradi?","o":["<code>fetch('api/xabar.php')</code>","<code>fetch('/api/xabar.php')</code>","<code>fetch('http://localhost/api/xabar.php')</code>","<code>fetch('C:/xampp/htdocs/api/xabar.php')</code>"],"a":0,"e":"Nisbiy yo‘l joriy sahifa papkasidan hisoblanadi; «/» bilan boshlansa — domen ildizidan."},
+   {"q":"Menyuni ochuvchi ☰ tugmasi uchun qaysi atribut ekran o‘quvchiga menyu holatini bildiradi?","o":["<code>aria-expanded</code>","<code>title</code>","<code>data-holat</code>","<code>tabindex</code>"],"a":0,"e":"aria-expanded=\"true/false\" — ochiq yoki yopiq holat."},
+   {"q":"MVP nima?","o":["Asosiy vazifani bajaradigan eng kichik ishlaydigan versiya","Eng chiroyli dizayn","Barcha funksiyalari bor yakuniy versiya","Loyihaning taqdimot slaydlari"],"a":0,"e":"Avval ishlaydigan minimum, keyin yaxshilash."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>To‘liq veb-ilova qanday qatlamlardan iborat va ular qanday bog‘lanadi?</summary><p>Front-end (HTML, CSS, JS — brauzerda), back-end (PHP — serverda) va ma’lumotlar bazasi (MySQL). Front-end back-end bilan HTTP orqali (forma yoki AJAX, JSON), PHP esa baza bilan PDO va SQL orqali gaplashadi.</p></details>
+    <details class="qa"><summary>Texnik topshiriqda qaysi bo‘limlar bo‘lishi kerak?</summary><p>Maqsad va auditoriya, funksional talablar (sahifalar, formalar, admin), nofunksional talablar (responsive, tezlik, xavfsizlik), sayt xaritasi, baza sxemasi, texnologiyalar va muddatlar.</p></details>
+    <details class="qa"><summary>Responsive dizaynni qanday sinaysiz?</summary><p>DevTools Device Toolbar’da 360, 768, 1280 px va oraliq kengliklarda; haqiqiy telefonda; gorizontal aylantirish paydo bo‘lmasligi, matn o‘qilishi va tugmalar barmoq bilan bosilishi qulayligini tekshirish.</p></details>
+    <details class="qa"><summary>Yakuniy loyihada qaysi xavfsizlik choralari majburiy?</summary><p>SQL uchun prepare/execute; chiqishda htmlspecialchars yoki textContent; server tomonida tekshiruv; parollar uchun password_hash/password_verify; admin sahifalarda sessiya tekshiruvi; HTTPS; maxfiy sozlamalarni repozitoriydan chiqarish.</p></details>
+    <details class="qa"><summary>Deploy bosqichlarini sanab bering.</summary><p>Hosting va domen tanlash, baza va foydalanuvchi yaratish, SQL importi, db.php sozlamalarini yangilash, fayllarni yuklash (FTP/fayl menejeri), SSL yoqish, to‘liq sinov.</p></details>
+    <details class="qa"><summary>Lighthouse qaysi yo‘nalishlarda baho beradi va past ballni qanday ko‘tarish mumkin?</summary><p>Performance, Accessibility, Best Practices, SEO. Masalan: rasmlarni siqish va lazy-loading, alt matnlar va label’lar, kontrast, meta description, viewport, HTTPS.</p></details>
+    <details class="qa"><summary>Nega kontentni (loyihalar ro‘yxatini) HTML’ga qo‘lda yozish o‘rniga bazadan olgan ma’qul?</summary><p>Yangi loyiha admin paneldan qo‘shiladi va sayt kodi o‘zgarmaydi; ma’lumot bitta joyda saqlanadi; filtr, qidiruv va sahifalash oson qilinadi.</p></details>
+    <details class="qa"><summary>Himoya taqdimotini qanday tuzasiz?</summary><p>Muammo va auditoriya → jonli demo → arxitektura va qiziq kod → xavfsizlik va sifat → qiyinchiliklar va keyingi qadamlar → savollar. Avval natija, keyin kod.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Yakuniy mustaqil loyiha: tanlangan mavzu bo‘yicha to‘liq veb-sayt yaratish va himoya qilish.»</b> (6 soat). Variantingiz bo‘yicha to‘liq veb-sayt yarating: responsive front-end, PHP + MySQL back-end (kamida 2 ta jadval, bitta forma bazaga yoziladi, bitta qism AJAX bilan yangilanadi), admin sahifa (sessiya bilan) va GitHub repozitoriy; laboratoriyadagi baholash mezonlari bo‘yicha himoya qiling.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Shaxsiy portfolio: loyihalar bazadan (filtr bilan), aloqa formasi, admin — loyiha qo‘shish/tahrirlash.",
+   "O‘quv markazi landing’i: kurslar va narxlar bazadan, ariza formasi, admin — arizalar ro‘yxati va holati.",
+   "Kafe menyusi: taomlar kategoriyalar bo‘yicha, JS savatcha (localStorage), buyurtma formasi → bazaga.",
+   "Kafedra yangiliklari: yangiliklar lentasi («Yana ko‘rsatish» AJAX bilan), maqola sahifasi, admin — CRUD.",
+   "Talabalar konferensiyasi: dastur, spikerlar, ro‘yxatdan o‘tish (o‘rinlar soni cheklangan), qolgan vaqt taymeri.",
+   "Kutubxona katalogi: kitoblar qidiruvi (jonli qidiruv AJAX), kitobni band qilish formasi, admin — qaytarish.",
+   "Sport klubi: mashg‘ulotlar jadvali, murabbiylar, a’zolik arizasi, admin — jadvalni tahrirlash.",
+   "Mahalla e’lonlari taxtasi: e’lon qo‘shish (rasm yuklash bilan), kategoriya filtri, admin — moderatsiya.",
+   "Retseptlar sayti: retseptlar va ingredientlar, reyting (like AJAX), izohlar (XSS himoyasi bilan).",
+   "Turistik yo‘riqnoma: Andijon/Farg‘ona vodiysi joylari, xarita, sharhlar va yulduzli baho, admin — joy qo‘shish.",
+   "Fotostudiya portfoliosi: galereya (Grid, lightbox JS), xizmatlar va narxlar, band qilish formasi (sana tekshiruvi).",
+   "IT-kurs bitiruvchilari ish e’lonlari: vakansiyalar, filtr (shahar, maosh), ariza yuborish, admin — vakansiya CRUD."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Variant talablari to‘liq bajarilgan; front-end responsive va qulay</td><td>2</td></tr>
+    <tr><td>Back-end: baza, xavfsiz CRUD, AJAX integratsiya, admin sessiyasi</td><td>1</td></tr>
+    <tr><td>Deploy yoki jonli namoyish; GitHub’da toza kod va README</td><td>1</td></tr>
+    <tr><td>Taqdimot va savollarga javob</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Reja — yarim ish</b>TZ, sayt xaritasi, wireframe va baza sxemasi kod yozishdan oldin.</div>
+    <div><b>Avval MVP</b>Eng kichik ishlaydigan versiyani tez internetga chiqaring, keyin kengaytiring.</div>
+    <div><b>Semantik + responsive</b>header, nav, main, section, footer; mobile first va min-width media so‘rovlar.</div>
+    <div><b>Uch qatlam</b>Front-end ↔ HTTP/JSON ↔ PHP ↔ PDO/SQL ↔ MySQL.</div>
+    <div><b>Xavfsizlik odat</b>prepare, htmlspecialchars, server tekshiruvi, password_hash, HTTPS, parollar Git’dan tashqarida.</div>
+    <div><b>Deploy</b>PHP hosting, SQL import, db.php sozlamalari, nisbiy yo‘llar, kichik harfli fayl nomlari.</div>
+    <div><b>Himoya</b>Avval jonli demo, keyin kod. Kurs tugadi — sizning saytingiz endi internetda! 🧩🚀</div>
+  </div>
+</section>

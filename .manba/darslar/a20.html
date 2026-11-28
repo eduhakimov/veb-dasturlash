@@ -1,0 +1,874 @@
+<!--meta
+{
+  "lead": "Telegram’da yangi xabar keladi, Instagram’da «like» bosasiz, Uzum’da «Yana ko‘rsatish»ni bosasiz — sahifa esa bir marta ham «oqarib» qayta yuklanmaydi. Bu — <b>AJAX</b>: JavaScript fon rejimida serverdan faqat kerakli ma’lumotni (JSON) olib, sahifaning bir qismini yangilaydi. Bugun <code>fetch</code>, <code>async/await</code> va klassik <code>XMLHttpRequest</code> bilan 8 ta jonli topshiriq va mini-chat yozasiz.",
+  "goals": [
+    "klassik sahifa yuklanishi va AJAX so‘rovi farqini tarmoq jurnali (Network) orqali tushuntira olasiz",
+    "fetch() va async/await bilan GET so‘rov yuborib, JSON javobni DOM’ga chiqara olasiz",
+    "yuklanish holati, HTTP xatolari (r.ok) va tarmoq xatolarini to‘g‘ri qayta ishlay olasiz",
+    "POST so‘rovda JSON yuborib, PHP tomonida php://input orqali qabul qila olasiz",
+    "query parametrlarni encodeURIComponent bilan kodlab, qidiruv va sahifalashni AJAX bilan qura olasiz",
+    "XMLHttpRequest bilan eski uslubdagi so‘rovni yozib, uni fetch bilan solishtira olasiz"
+  ],
+  "z": "Sahifa emas — ma’lumot",
+  "pyto": "AJAX kodi uch qismdan iborat: <b>1) so‘rov</b> (fetch), <b>2) kutish</b> (await yoki then — shu paytda «Yuklanmoqda…»), <b>3) javob</b> (r.ok tekshiruvi → r.json() → DOM). Har topshiriqda shu uchlikni qidiring — u yo‘q joyda xato yashaydi."
+}
+-->
+<div class="hook"><b class="q">Nega Telegram’da yangi xabar uchun F5 bosmaysiz?</b><p>2000-yillar boshida pochta saytida yangi xat bor-yo‘qligini bilish uchun butun sahifani qayta yuklash kerak edi: oq ekran, yana yuzlab kilobayt HTML, yana boshidan aylantirish. 2004–2005-yillarda Gmail va Google Maps boshqacha yo‘l ko‘rsatdi: sahifa joyida qoladi, JavaScript esa fonda serverdan <b>faqat yangi ma’lumotni</b> so‘raydi. Bu yondashuvga 2005-yilda Jesse James Garrett <b>AJAX</b> (Asynchronous JavaScript and XML) deb nom berdi. Bugun XML o‘rnini JSON egallagan, lekin g‘oya o‘sha-o‘sha — va siz uni o‘zingiz yozasiz. ⚡</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"AJAX","d":"Asynchronous JavaScript and XML — sahifani qayta yuklamasdan, JS orqali fonda server bilan ma’lumot almashish usuli. Bugun ko‘pincha JSON bilan."},
+   {"t":"Asinxron (asynchronous)","d":"So‘rov yuborilgach, javobni kutib turmasdan kod davom etadi; javob kelganda alohida funksiya (callback, then, await’dan keyingi qism) ishlaydi. Sahifa «muzlamaydi»."},
+   {"t":"fetch()","d":"Zamonaviy so‘rov API’si. Promise qaytaradi: <code>fetch(url, {method, headers, body})</code> → Response."},
+   {"t":"Promise","d":"Kelajakdagi natija «va’dasi»: pending → fulfilled yoki rejected. <code>.then()</code>, <code>.catch()</code> yoki <code>await</code> bilan o‘qiladi."},
+   {"t":"async / await","d":"Promise bilan ishlashning qulay yozuvi: <code>const r = await fetch(url);</code> — kod ketma-ket ko‘rinadi, lekin sahifani to‘xtatmaydi. await faqat async funksiya ichida (yoki modulda)."},
+   {"t":"JSON","d":"JavaScript Object Notation — ma’lumot almashish matn formati. JS: <code>JSON.stringify</code> / <code>r.json()</code>; PHP: <code>json_encode</code> / <code>json_decode</code>."},
+   {"t":"XMLHttpRequest (XHR)","d":"AJAX’ning klassik API’si (2000-yillar). Hodisalarga asoslangan: <code>open → send → onload</code>. Hozir ham ishlaydi, lekin yangi kodda fetch afzal."},
+   {"t":"HTTP status kodi","d":"200 — OK, 201 — yaratildi, 400 — noto‘g‘ri so‘rov, 404 — topilmadi, 500 — server xatosi. fetch 404/500 da ham «muvaffaqiyatli» tugaydi — <code>r.ok</code> ni tekshiring!"}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">🎯 Ish maqsadi</h4><p>Veb-sahifani qayta yuklamasdan serverdan ma’lumot olib yangilaydigan asinxron so‘rovlarni (AJAX) yaratish: fetch va XMLHttpRequest bilan GET/POST so‘rovlar, JSON bilan ishlash, yuklanish va xato holatlarini boshqarish, PHP’da JSON qaytaruvchi va qabul qiluvchi endpoint’lar yozish.</p></div>
+    <div class="card"><h4 style="margin-top:0">🧰 Jihozlar va dasturlar</h4><ul class="clean"><li>Brauzer + DevTools (F12 → <b>Network</b>, filtr: Fetch/XHR)</li><li>Shu sahifadagi tarmoq simulyatori va veb muharrirlar (ichida «soxta server»)</li><li>XAMPP (Apache + PHP 8 + MariaDB) — 19-laboratoriyadagi <code>jurnal</code> bazasi</li><li>VS Code</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="steps">
+    <li><div class="st-title">Farqni ko‘ring</div><p>Tarmoq simulyatorida ikkala brauzerda bir xil amallarni bajaring, so‘rovlar soni, hajm va vaqtni solishtiring.</p></li>
+    <li><div class="st-title">Namunalarni o‘qing</div><p>GET (fetch + then), async/await, POST JSON va XHR namunalarini tahlil qiling.</p></li>
+    <li><div class="st-title">8 ta topshiriq</div><p>Har bir veb muharrirda JS kodini yozing, 🧪 Tekshirish’dan o‘tkazing. Soxta server qismiga tegmang.</p></li>
+    <li><div class="st-title">Haqiqiy server</div><p>XAMPP’da <code>api/talabalar.php</code> endpoint’ini yozib, topshiriqlardan birini haqiqiy PHP bilan ishlating; DevTools → Network skrinshotini oling.</p></li>
+    <li><div class="st-title">Boss va hisobot</div><p>Mini-chatni yakunlang va hisobot tayyorlang.</p></li>
+  </ol>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>9-ma’ruzada Promise va fetch’ni o‘rgangan edik. AJAX so‘rovining «hayot yo‘li»:</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 210" role="img" aria-label="AJAX so‘rovining ketma-ketlik sxemasi">
+      <defs><marker id="a20-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"></path></marker></defs>
+      <g fill="currentColor" style="font:600 13px var(--f-body)">
+        <text x="70" y="22" text-anchor="middle">👆 Foydalanuvchi</text><text x="250" y="22" text-anchor="middle">⚙️ JavaScript</text><text x="440" y="22" text-anchor="middle">🐘 PHP (server)</text><text x="610" y="22" text-anchor="middle">🖼 DOM</text>
+        <g stroke="currentColor" opacity=".35" stroke-dasharray="4 4"><path d="M70 30 V200"></path><path d="M250 30 V200"></path><path d="M440 30 V200"></path><path d="M610 30 V200"></path></g>
+        <g stroke="currentColor" stroke-width="2" fill="none">
+          <path d="M72 50 H246" marker-end="url(#a20-ar)"></path>
+          <path d="M252 80 H436" marker-end="url(#a20-ar)" stroke="#60A5FA"></path>
+          <path d="M252 106 H606" marker-end="url(#a20-ar)" stroke="#FBBF24" stroke-dasharray="5 4"></path>
+          <path d="M436 140 H254" marker-end="url(#a20-ar)" stroke="#34D399"></path>
+          <path d="M252 172 H606" marker-end="url(#a20-ar)" stroke="#F472B6"></path>
+        </g>
+        <g style="font:12px var(--f-mono)">
+          <text x="160" y="44" text-anchor="middle">click / submit</text>
+          <text x="345" y="74" text-anchor="middle">fetch('/api/…') — GET/POST</text>
+          <text x="430" y="100" text-anchor="middle">«Yuklanmoqda…» (sahifa ishlayveradi)</text>
+          <text x="345" y="134" text-anchor="middle">200 + JSON (json_encode)</text>
+          <text x="430" y="166" text-anchor="middle">r.json() → faqat kerakli qism yangilanadi</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption>20.1-rasm. AJAX: so‘rov fonda ketadi, kutish paytida sahifa ishlayveradi, javob faqat bir qismni yangilaydi.</figcaption>
+  </figure>
+  <div class="tabs">
+    <div class="tab" data-label="fetch + then">
+  <pre class="code">fetch(<span class="ts">'/api/yangiliklar.php'</span>)
+  .then(r =&gt; {
+    <span class="tk">if</span> (!r.ok) <span class="tk">throw new</span> <span class="tb">Error</span>(<span class="ts">'HTTP '</span> + r.status);   <span class="tc">// 404/500 ni o‘zimiz ushlaymiz</span>
+    <span class="tk">return</span> r.<span class="tb">json</span>();                                    <span class="tc">// bu ham Promise!</span>
+  })
+  .then(data =&gt; chiz(data))
+  .catch(err =&gt; xatoKorsat(err.message));                  <span class="tc">// tarmoq xatosi + yuqoridagi throw</span></pre>
+    </div>
+    <div class="tab" data-label="async / await">
+  <pre class="code"><span class="tk">async function</span> <span class="tb">yukla</span>() {
+  holat.hidden = <span class="tk">false</span>;                                  <span class="tc">// «Yuklanmoqda…»</span>
+  <span class="tk">try</span> {
+    <span class="tk">const</span> r = <span class="tk">await</span> <span class="tb">fetch</span>(<span class="ts">'/api/yangiliklar.php'</span>);
+    <span class="tk">if</span> (!r.ok) <span class="tk">throw new</span> <span class="tb">Error</span>(<span class="ts">'HTTP '</span> + r.status);
+    <span class="tb">chiz</span>(<span class="tk">await</span> r.<span class="tb">json</span>());
+  } <span class="tk">catch</span> (err) {
+    <span class="tb">xatoKorsat</span>(err.message);
+  } <span class="tk">finally</span> {
+    holat.hidden = <span class="tk">true</span>;                                 <span class="tc">// har qanday holatda yashiramiz</span>
+  }
+}</pre>
+    </div>
+    <div class="tab" data-label="POST JSON">
+  <pre class="code"><span class="tk">const</span> r = <span class="tk">await</span> <span class="tb">fetch</span>(<span class="ts">'/api/izohlar.php'</span>, {
+  method: <span class="ts">'POST'</span>,
+  headers: { <span class="ts">'Content-Type'</span>: <span class="ts">'application/json'</span> },
+  body: <span class="tb">JSON</span>.<span class="tb">stringify</span>({ post_id: <span class="tn">42</span>, matn: <span class="ts">'Zo‘r!'</span> })   <span class="tc">// obyekt emas — satr!</span>
+});</pre>
+    </div>
+    <div class="tab" data-label="XMLHttpRequest">
+  <pre class="code"><span class="tk">const</span> xhr = <span class="tk">new</span> <span class="tb">XMLHttpRequest</span>();
+xhr.<span class="tb">open</span>(<span class="ts">'GET'</span>, <span class="ts">'/api/yangiliklar.php'</span>);              <span class="tc">// 3-parametr (async) standart true</span>
+xhr.onload = () =&gt; {
+  <span class="tk">if</span> (xhr.status === <span class="tn">200</span>) <span class="tb">chiz</span>(<span class="tb">JSON</span>.<span class="tb">parse</span>(xhr.responseText));
+  <span class="tk">else</span> <span class="tb">xatoKorsat</span>(<span class="ts">'HTTP '</span> + xhr.status);
+};
+xhr.onerror = () =&gt; <span class="tb">xatoKorsat</span>(<span class="ts">'Tarmoq xatosi'</span>);
+xhr.<span class="tb">send</span>();</pre>
+    </div>
+  </div>
+  <p>Server tomoni — oddiy PHP fayl, faqat HTML o‘rniga JSON qaytaradi (19-laboratoriyadagi <code>db.php</code> qayta ishlatiladi):</p>
+  <div class="grid c2">
+  <pre class="code"><span class="code-cap">api/talabalar.php — GET</span>&lt;?php
+<span class="tk">require</span> <span class="ts">'../db.php'</span>;
+<span class="tb">header</span>(<span class="ts">'Content-Type: application/json; charset=utf-8'</span>);
+$guruh = $_GET[<span class="ts">'guruh'</span>] ?? <span class="ts">''</span>;
+$s = $pdo-&gt;<span class="tb">prepare</span>(<span class="ts">'SELECT id, ism, ball
+     FROM talabalar WHERE guruh = ?'</span>);
+$s-&gt;<span class="tb">execute</span>([$guruh]);
+<span class="tk">echo</span> <span class="tb">json_encode</span>($s-&gt;<span class="tb">fetchAll</span>(),
+                JSON_UNESCAPED_UNICODE);</pre>
+  <pre class="code"><span class="code-cap">api/izohlar.php — POST (JSON tanasi)</span>&lt;?php
+<span class="tk">require</span> <span class="ts">'../db.php'</span>;
+<span class="tb">header</span>(<span class="ts">'Content-Type: application/json; charset=utf-8'</span>);
+$d = <span class="tb">json_decode</span>(<span class="tb">file_get_contents</span>(<span class="ts">'php://input'</span>), <span class="tk">true</span>);
+$matn = <span class="tb">trim</span>($d[<span class="ts">'matn'</span>] ?? <span class="ts">''</span>);
+<span class="tk">if</span> ($matn === <span class="ts">''</span>) {
+  <span class="tb">http_response_code</span>(<span class="tn">400</span>);
+  <span class="tk">exit</span>(<span class="tb">json_encode</span>([<span class="ts">'xato'</span> =&gt; <span class="ts">'Matn bo‘sh'</span>]));
+}
+<span class="tc">// … prepare/execute INSERT …</span>
+<span class="tb">http_response_code</span>(<span class="tn">201</span>);
+<span class="tk">echo</span> <span class="tb">json_encode</span>([<span class="ts">'id'</span> =&gt; (<span class="tb">int</span>)$pdo-&gt;<span class="tb">lastInsertId</span>()]);</pre>
+  </div>
+  <div class="callout info"><p><b>Nega <code>$_POST</code> bo‘sh?</b> <code>$_POST</code> faqat forma formatidagi (<code>application/x-www-form-urlencoded</code> yoki <code>multipart/form-data</code>) tanani to‘ldiradi. JSON yuborilsa, xom tanani <code>php://input</code> dan o‘qib, <code>json_decode</code> qilish kerak. Muqobil: JS’da <code>body: new FormData(forma)</code> — shunda <code>$_POST</code> odatdagidek ishlaydi.</p></div>
+  <div class="table-wrap"><div class="cap">20.1-jadval. XMLHttpRequest va fetch</div>
+  <table><thead><tr><th></th><th>XMLHttpRequest</th><th>fetch()</th></tr></thead><tbody>
+    <tr><td>Uslub</td><td>hodisalar: onload, onerror, onreadystatechange</td><td>Promise: then/catch, async/await</td></tr>
+    <tr><td>JSON</td><td><code>JSON.parse(xhr.responseText)</code></td><td><code>await r.json()</code></td></tr>
+    <tr><td>404 / 500</td><td>onload ishlaydi, <code>xhr.status</code> ni tekshirasiz</td><td>Promise bajariladi, <code>r.ok</code> ni tekshirasiz</td></tr>
+    <tr><td>Bekor qilish</td><td><code>xhr.abort()</code></td><td><code>AbortController</code></td></tr>
+    <tr><td>Yuklash jarayoni</td><td><code>xhr.upload.onprogress</code> — fayl yuklash foizi</td><td>to‘g‘ridan-to‘g‘ri hodisasi yo‘q</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="AJAX amalda" data-sub="20.1-mavzu">
+  <h2>AJAX yordamida veb-sahifani serverdan ma’lumotlar bilan yangilash (asinxron so‘rov)</h2>
+  <h3>Laboratoriya asbobi: ikki brauzer va Network paneli 🛰</h3>
+  <p>Chapda — klassik sayt (har bir amal — forma yuborish va <b>butun sahifani qayta yuklash</b>). O‘ngda — xuddi shu sayt AJAX bilan. Ikkalasida «❤ Like» va «💬 Yangi izohlar»ni bir necha marta bosing. Pastdagi jurnal — DevTools’ning Network paneli kabi: qatorni bossangiz, so‘rov va javob tafsiloti chiqadi. Keyin «Sinxron so‘rov»ni yoqib, o‘ng tomondagi soatga qarang.</p>
+  <div class="card" id="a20-net">
+    <style>
+      #a20-net .a20-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      @media (max-width:700px){#a20-net .a20-g{grid-template-columns:1fr}}
+      #a20-net .a20-br{border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:var(--surface);position:relative}
+      #a20-net .a20-bar{display:flex;gap:6px;align-items:center;padding:6px 10px;background:var(--surface-2);font:.75rem var(--f-mono);color:var(--muted)}
+      #a20-net .a20-bar i{width:9px;height:9px;border-radius:50%;background:#FF5F57}#a20-net .a20-bar i+i{background:#FEBC2E}#a20-net .a20-bar i+i+i{background:#28C840}
+      #a20-net .a20-url{flex:1;background:var(--bg);border-radius:6px;padding:2px 8px;white-space:nowrap;overflow:hidden}
+      #a20-net .a20-pg{padding:10px 12px;min-height:190px;transition:opacity .15s}
+      #a20-net .a20-pg.reload{opacity:.08}
+      #a20-net .a20-sp{position:absolute;left:0;right:0;top:34px;height:3px;background:linear-gradient(90deg,transparent,var(--accent),transparent);background-size:50% 100%;animation:a20sp .8s linear infinite;display:none}
+      #a20-net .a20-br.busy .a20-sp{display:block}
+      @keyframes a20sp{from{background-position:-50% 0}to{background-position:150% 0}}
+      #a20-net .a20-post{font-size:.9rem}#a20-net .a20-post ul{margin:6px 0;padding-left:1.1em;font-size:.85rem}
+      #a20-net .a20-post li.yangi{animation:a20in .5s}
+      @keyframes a20in{from{background:rgba(var(--accent-rgb),.35)}to{background:transparent}}
+      #a20-net .a20-lk.on{color:#F43F5E}
+      #a20-net .a20-tag{font-size:.75rem;color:var(--muted);padding:6px 12px;border-top:1px solid var(--line)}
+      #a20-net .a20-frz{position:absolute;inset:34px 0 0 0;background:rgba(127,127,127,.35);display:none;align-items:center;justify-content:center;font-weight:700;color:#fff;text-shadow:0 1px 3px #000}
+      #a20-net .a20-br.frz .a20-frz{display:flex}
+      #a20-net .a20-clock{font:600 .8rem var(--f-mono);color:var(--accent)}
+      #a20-net table{width:100%;font:.75rem var(--f-mono)}#a20-net tbody tr{cursor:pointer}#a20-net tbody tr:hover td{background:var(--surface-2)}
+      #a20-net .a20-det{font:.75rem/1.5 var(--f-mono);background:var(--code-bg);color:#DCE3FF;padding:10px 12px;border-radius:10px;white-space:pre-wrap;margin:8px 0 0;max-height:220px;overflow:auto}
+      #a20-net .a20-tot{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0;font-size:.85rem}
+      #a20-net .a20-tot div{padding:8px 12px;border-radius:10px;background:var(--surface-2)}
+    </style>
+    <div class="a20-g">
+      <div class="a20-br" data-k="old"><div class="a20-bar"><i></i><i></i><i></i><span class="a20-url">andijon.uz/post.php?id=42</span></div><div class="a20-sp"></div><div class="a20-pg"></div><div class="a20-tag">🐢 Klassik: forma → server → <b>butun sahifa</b> qaytadan</div></div>
+      <div class="a20-br" data-k="ajax"><div class="a20-bar"><i></i><i></i><i></i><span class="a20-url">andijon.uz/post.php?id=42</span><span class="a20-clock">⏱ <span>0.0</span>s</span></div><div class="a20-sp"></div><div class="a20-pg"></div><div class="a20-frz">🥶 UI muzladi — javob kutilmoqda</div><div class="a20-tag">⚡ AJAX: fetch → server → <b>faqat JSON</b></div></div>
+    </div>
+    <div class="row" style="margin-top:10px"><label style="font-size:.85rem"><input type="checkbox" class="a20-sync"> Sinxron so‘rov (eskirgan <code>xhr.open(…, false)</code>)</label><button type="button" class="btn sm a20-clr">🧹 Jurnalni tozalash</button></div>
+    <div class="a20-tot"><div class="a20-t-old"></div><div class="a20-t-ajax"></div></div>
+    <div class="table-wrap"><table><thead><tr><th>#</th><th>Kim</th><th>Usul</th><th>URL</th><th>Status</th><th>Tur</th><th>Hajm</th><th>Vaqt</th></tr></thead><tbody class="a20-tb"></tbody></table></div>
+    <pre class="a20-det">Jurnaldagi qatorni bosing — so‘rov sarlavhalari va javob shu yerda ko‘rinadi.</pre>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a20-net'); if(!w) return;
+    function q(s){return w.querySelector(s);}
+    var IZ=[['@nodira','Zo‘r loyiha! 🔥'],['@sardor_dev','Kodini GitHub’ga qo‘yasizmi?'],['@madina','Dizayn juda chiroyli 😍'],['@jasur','Men ham shunday qilmoqchiman'],['@aziza_k','Qaysi freymvork ishlatdingiz?'],['@bobur','Omad! 👏']];
+    var S={old:{lk:128,on:false,iz:[['@aziza_k','Tabriklayman!']],n:0},ajax:{lk:128,on:false,iz:[['@aziza_k','Tabriklayman!']],n:0}};
+    var LOG=[], tot={old:{r:0,kb:0,ms:0},ajax:{r:0,kb:0,ms:0}}, frozen=false, t0=Date.now(), last=0, izId=17;
+    function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
+    function page(k,yangi){
+      var s=S[k], pg=w.querySelector('[data-k='+k+'] .a20-pg');
+      pg.innerHTML='<div class="a20-post"><b>@andijon_dev</b> · 2 soat<p style="margin:6px 0">Talabalar uchun dars jadvali ilovasini yaratdim 🚀</p>'+
+        '<div class="row"><button type="button" class="btn sm a20-like"><span class="a20-lk'+(s.on?' on':'')+'">'+(s.on?'❤':'🤍')+'</span> '+s.lk+'</button><button type="button" class="btn sm a20-iz">💬 Yangi izohlar</button></div>'+
+        '<ul>'+s.iz.map(function(x,i){return '<li'+(yangi&&i===s.iz.length-1?' class="yangi"':'')+'><b>'+esc(x[0])+'</b> '+esc(x[1])+'</li>';}).join('')+'</ul></div>';
+    }
+    function add(k,m,u,st,tur,kb,ms,det){
+      LOG.push({k:k,m:m,u:u,st:st,tur:tur,kb:kb,ms:ms,det:det}); tot[k].r++; tot[k].kb+=kb; tot[k].ms+=ms; draw();
+    }
+    function draw(){
+      q('.a20-tb').innerHTML=LOG.map(function(x,i){return '<tr data-i="'+i+'"><td>'+(i+1)+'</td><td>'+(x.k==='old'?'🐢':'⚡')+'</td><td>'+x.m+'</td><td>'+esc(x.u)+'</td><td style="color:'+(x.st<300?'var(--ok)':x.st<400?'var(--warn)':'var(--bad)')+'">'+x.st+'</td><td>'+x.tur+'</td><td>'+x.kb.toFixed(1)+' KB</td><td>'+x.ms+' ms</td></tr>';}).join('');
+      ['old','ajax'].forEach(function(k){var t=tot[k];q('.a20-t-'+k).innerHTML=(k==='old'?'🐢 Klassik':'⚡ AJAX')+': <b>'+t.r+'</b> so‘rov · <b>'+t.kb.toFixed(1)+' KB</b> · <b>'+t.ms+' ms</b>';});
+    }
+    function rnd(a,b){return a+Math.floor(Math.random()*(b-a));}
+    var HTML='<!doctype html>\n<html lang="uz">\n<head><link rel="stylesheet" href="style.css"> …\n<body> … butun sahifa: menyu, post, rasm, izohlar, futer … (≈ 47 KB)';
+    function klassik(amal){
+      var br=w.querySelector('[data-k=old]'), pg=br.querySelector('.a20-pg'); if(br.classList.contains('busy')) return;
+      br.classList.add('busy'); pg.classList.add('reload');
+      var s=S.old, t1=rnd(90,160), t2=rnd(380,640);
+      if(amal==='like'){ add('old','POST','/like.php',302,'document',0.4,t1,'POST /like.php\nContent-Type: application/x-www-form-urlencoded\n\npost_id=42\n\n← 302 Found\nLocation: /post.php?id=42'); }
+      else { add('old','GET','/post.php?id=42&izohlar=yangi',200,'document',46.9,t2,'GET /post.php?id=42&izohlar=yangi\n\n← 200 OK  text/html\n'+HTML); }
+      setTimeout(function(){
+        if(amal==='like'){ add('old','GET','/post.php?id=42',200,'document',46.8,t2,'GET /post.php?id=42\n\n← 200 OK  text/html\n'+HTML); }
+        add('old','GET','/style.css',304,'stylesheet',0.3,rnd(20,45),'GET /style.css\nIf-None-Match: "5f2a"\n\n← 304 Not Modified (keshdan olindi, lekin baribir so‘raldi)');
+        add('old','GET','/app.js',304,'script',0.3,rnd(20,45),'GET /app.js\n\n← 304 Not Modified');
+        add('old','GET','/foto/42.jpg',304,'image',0.3,rnd(20,45),'GET /foto/42.jpg\n\n← 304 Not Modified');
+        if(amal==='like'){s.on=!s.on;s.lk+=s.on?1:-1;} else {s.iz.push(IZ[s.n++%IZ.length]);}
+        page('old',amal!=='like'); pg.classList.remove('reload'); br.classList.remove('busy');
+        pg.insertAdjacentHTML('afterbegin','<div style="font-size:.72rem;color:var(--warn)">↑ sahifa qayta chizildi, aylantirish holati boshiga qaytdi</div>');
+      }, t1+t2);
+    }
+    function ajax(amal){
+      var br=w.querySelector('[data-k=ajax]'); if(frozen) return;
+      var s=S.ajax, sync=q('.a20-sync').checked, ms=sync?1300:rnd(90,220);
+      if(amal==='like'){ s.on=!s.on; s.lk+=s.on?1:-1; page('ajax'); }   // optimistik: darhol
+      br.classList.add('busy'); if(sync){frozen=true;br.classList.add('frz');}
+      setTimeout(function(){
+        if(amal==='like'){ add('ajax','POST','/api/like.php',200,'fetch',0.1,ms,'POST /api/like.php\nContent-Type: application/json\n\n{"post_id":42,"like":'+s.on+'}\n\n← 200 OK  application/json\n{"ok":true,"likes":'+s.lk+'}'); }
+        else { var x=IZ[s.n++%IZ.length]; izId++; s.iz.push(x); add('ajax','GET','/api/izohlar.php?post=42&keyin='+(izId-1),200,'fetch',0.2,ms,'GET /api/izohlar.php?post=42&keyin='+(izId-1)+'\nAccept: application/json\n\n← 200 OK  application/json\n'+JSON.stringify([{id:izId,kim:x[0],matn:x[1]}],null,2)); page('ajax',true); }
+        br.classList.remove('busy','frz'); frozen=false;
+      }, ms);
+    }
+    w.addEventListener('click',function(e){
+      var b=e.target.closest('button'), br=e.target.closest('.a20-br');
+      if(b&&br){ var k=br.dataset.k, amal=b.classList.contains('a20-like')?'like':b.classList.contains('a20-iz')?'iz':null; if(!amal) return; if(k==='old') klassik(amal); else ajax(amal); return; }
+      var tr=e.target.closest('tbody tr'); if(tr){ var x=LOG[+tr.dataset.i]; q('.a20-det').textContent=x.det; }
+    });
+    q('.a20-clr').addEventListener('click',function(){LOG=[];tot={old:{r:0,kb:0,ms:0},ajax:{r:0,kb:0,ms:0}};draw();q('.a20-det').textContent='Jurnal tozalandi.';});
+    setInterval(function(){ if(!frozen){ last=(Date.now()-t0)/1000; q('.a20-clock span').textContent=last.toFixed(1);} },100);
+    page('old'); page('ajax'); draw();
+  })();
+  </script>
+  <div class="callout tip"><p><b>Tajriba vazifasi (hisobotga):</b> har bir brauzerda 3 marta Like va 3 marta «Yangi izohlar»ni bosing. Jadval tuzing: so‘rovlar soni, jami KB, jami ms. Klassik usul necha marta ko‘p trafik sarfladi? Sinxron rejimda soat nega to‘xtadi?</p></div>
+
+  <h3>Bu laboratoriyadagi «soxta server» haqida</h3>
+  <p>Veb muharrirlarda haqiqiy PHP server yo‘q. Shuning uchun har bir topshiriqning JS qismi boshida <b>⛔ SOXTA SERVER</b> bloki turadi: u brauzerning <code>window.fetch</code> funksiyasini «ushlab», so‘rovni jurnalga (<code>SERVER.log</code>) yozadi va PHP qaytarishi kerak bo‘lgan JSON’ni <b>haqiqiy</b> <code>Response</code> obyekti sifatida, kichik kechikish bilan qaytaradi. Siz yozadigan kod — haqiqiy fetch kodi: XAMPP’da soxta blokni o‘chirsangiz, xuddi shu kod PHP endpoint bilan ishlayveradi.</p>
+  <div class="callout warn"><p><code>SERVER.kechikish</code> ni vaqtincha 1500 qilib «Yuklanmoqda…» holatini ko‘rishingiz mumkin, lekin 🧪 Tekshirishdan oldin 30 ga qaytaring — tekshiruv javobni ~0.1 soniya kutadi.</p></div>
+
+  <h3>Namunaviy topshiriq. Dars jadvali (GET + async/await)</h3>
+  <ol class="steps">
+    <li><div class="st-title">Holatlar</div><p>Uch holat bor: <b>yuklanmoqda</b>, <b>tayyor</b>, <b>xato</b>. Har biri uchun HTML’da joy tayyorlang: <code>#holat</code>, <code>#jadval</code>, <code>.xato</code>.</p></li>
+    <li><div class="st-title">So‘rov</div><p><code>async function yukla()</code> ichida <code>await fetch(…)</code>. URL’dagi parametr — <code>encodeURIComponent</code> bilan.</p></li>
+    <li><div class="st-title">Tekshiruv</div><p><code>if (!r.ok) throw …</code> — 404/500 ni <code>catch</code> ga yo‘naltiradi.</p></li>
+    <li><div class="st-title">Chizish</div><p>JSON massivni <code>map</code> + <code>join</code> bilan qatorlarga aylantiring. Server matnini HTML qilib qo‘yishdan oldin ekranlang yoki <code>textContent</code> ishlating.</p></li>
+  </ol>
+  <div class="w-web" data-title="Namuna: dars jadvali" data-desc="Tayyor namuna: kodni o‘qing, guruhni KI-22 ga o‘zgartiring, SERVER.kechikish = 1500 qilib «Yuklanmoqda…»ni ko‘ring." data-height="230" data-rows="16">
+  <script type="text/plain" class="html">
+<p id="holat">⏳ Yuklanmoqda…</p>
+<p class="xato" hidden></p>
+<table id="jadval"></table>
+  </script>
+  <script type="text/plain" class="css">
+td { padding: 4px 10px; border-bottom: 1px solid #e3e6f3; }
+.xato { color: #b91c1c; }
+  </script>
+  <script type="text/plain" class="js">
+// ⛔ ===== SOXTA SERVER (PHP o‘rnida) — bu qismga tegmang =====
+const SERVER = window.SERVER = { log: [], kechikish: 30 };
+const JADVAL = { 'KI-21': [['08:30', 'Veb dasturlash', '204'], ['10:00', 'Ma’lumotlar bazasi', '312'], ['11:30', 'Ingliz tili', '105']],
+                 'KI-22': [['08:30', 'Algoritmlar', '210'], ['10:00', 'Veb dasturlash', '204']] };
+function marshrut(m, u) {
+  if (u.pathname === '/api/jadval.php') { const g = u.searchParams.get('guruh');
+    return JADVAL[g] ? [200, JADVAL[g]] : [404, { xato: 'Guruh topilmadi' }]; }
+  return [404, { xato: 'Topilmadi' }];
+}
+window.fetch = (url, o = {}) => {
+  const m = (o.method || 'GET').toUpperCase(), u = new URL(url, 'http://localhost');
+  SERVER.log.push({ m, url: u.pathname + u.search, body: o.body || null, h: o.headers || {} });
+  const [st, d] = marshrut(m, u, o.body);
+  return new Promise(ok => setTimeout(() => ok(new Response(JSON.stringify(d),
+    { status: st, headers: { 'Content-Type': 'application/json' } })), SERVER.kechikish));
+};
+// ===== siz shu yerdan yozasiz =====
+async function yukla(guruh) {
+  const holat = document.querySelector('#holat'), xato = document.querySelector('.xato');
+  holat.hidden = false; xato.hidden = true;
+  try {
+    const r = await fetch('/api/jadval.php?guruh=' + encodeURIComponent(guruh));
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const darslar = await r.json();
+    document.querySelector('#jadval').innerHTML = darslar
+      .map(([vaqt, fan, xona]) => `<tr><td>${vaqt}</td><td>${fan}</td><td>${xona}-xona</td></tr>`).join('');
+  } catch (err) {
+    xato.textContent = '⚠ ' + err.message; xato.hidden = false;
+  } finally {
+    holat.hidden = true;
+  }
+}
+yukla('KI-21');
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Asinxronlik tartibi","task":"<pre class=\"code\">console.log('A');\nfetch('/api/x.php').then(() =&gt; console.log('B'));\nconsole.log('C');</pre>","predict":{"q":"Konsolda qanday tartibda chiqadi?","o":["A C B","A B C","B A C","A C"],"a":0},"result":"<code>A</code>, <code>C</code>, <code>B</code>","why":"fetch so‘rovni yuboradi va darhol Promise qaytaradi; kod kutmasdan <code>C</code> ni chiqaradi. <code>B</code> — javob kelgandan keyin.","more":"Shu sababli fetch’dan keyingi qatorda javob hali yo‘q — ma’lumot bilan ishlash then/await ichida bo‘lishi kerak."},
+   {"t":"404 va catch","task":"<pre class=\"code\">fetch('/api/yoq.php')          // server 404 qaytaradi\n  .then(r =&gt; console.log('then', r.status, r.ok))\n  .catch(() =&gt; console.log('catch'));</pre>","predict":{"q":"Nima chiqadi?","o":["then 404 false","catch","then 404 true","Hech narsa"],"a":0},"result":"<code>then 404 false</code>","why":"fetch faqat <b>tarmoq</b> xatosida (server ishlamasa, internet uzilsa) rad etiladi. HTTP xato kodi — baribir «javob».","more":"Shuning uchun har doim <code>if (!r.ok) throw new Error(…)</code>."},
+   {"t":"await’siz","task":"<pre class=\"code\">async function f() {\n  const r = fetch('/api/ism.php');\n  document.title = r;\n}</pre>","predict":{"q":"Sarlavhada nima yoziladi?","o":["[object Promise]","Serverdan kelgan ism","undefined","Xato"],"a":0},"result":"<code>[object Promise]</code>","why":"await bo‘lmasa, r — javob emas, Promise. Uni satrga aylantirsangiz, «[object Promise]» chiqadi.","more":"To‘g‘risi: <code>const r = await fetch(…); const d = await r.json();</code> — ikkala joyda ham await."},
+   {"t":"Tanani ikki marta o‘qish","task":"<pre class=\"code\">const r = await fetch('/api/x.php');\nconsole.log(await r.text());\nconst d = await r.json();</pre>","predict":{"q":"Uchinchi qatorda nima bo‘ladi?","o":["TypeError: tana allaqachon o‘qilgan","JSON obyekt","Bo‘sh satr","null"],"a":0},"result":"<b>TypeError</b>: body stream already read (Failed to execute 'json'…)","why":"Response tanasi — oqim, uni faqat bir marta o‘qish mumkin.","more":"Kerak bo‘lsa: <code>const t = await r.text(); const d = JSON.parse(t);</code> yoki <code>r.clone()</code>."},
+   {"t":"Promise.all","task":"<pre class=\"code\">const [a, b] = await Promise.all([\n  fetch('/api/talaba.php?id=7').then(r =&gt; r.json()),\n  fetch('/api/baholar.php?id=7').then(r =&gt; r.json())\n]);  // har biri ~300 ms</pre>","predict":{"q":"Taxminan qancha vaqt ketadi?","o":["~300 ms","~600 ms","~150 ms","~900 ms"],"a":0},"result":"≈ 300 ms","why":"Ikkala so‘rov <b>bir vaqtda</b> yuboriladi; Promise.all eng sekinini kutadi. Ketma-ket ikki await esa ~600 ms oladi.","more":"Diqqat: so‘rovlardan biri rad etilsa, Promise.all ham rad etiladi. Har birining natijasi kerak bo‘lsa — Promise.allSettled."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">8 ta topshiriq: oson → qiyin. Har birida JS qismining yuqorisi — soxta server (tegmang), pastda — sizning kodingiz. 🧪 Tekshirish sahifani qayta yuklab, so‘rovlar jurnali (<code>SERVER.log</code>) va DOM natijasini tekshiradi.</p>
+
+  <div class="w-web" data-title="1. Yangiliklar lentasi (GET)" data-desc="Sahifa ochilishi bilan /api/yangiliklar.php dan yangiliklarni oling va har birini #lenta ichida &lt;li&gt; qiling: sarlavha (sarlavha) va sana (sana) — masalan «Stipendiya oshirildi — 12.11». fetch + then yoki async/await — tanlov sizda." data-height="200" data-rows="14">
+  <script type="text/plain" class="html">
+<h3>📰 Universitet yangiliklari</h3>
+<ul id="lenta"></ul>
+  </script>
+  <script type="text/plain" class="js">
+// ⛔ ===== SOXTA SERVER (PHP o‘rnida) — bu qismga tegmang =====
+const SERVER = window.SERVER = { log: [], kechikish: 30 };
+function marshrut(m, u) {
+  if (m === 'GET' && u.pathname === '/api/yangiliklar.php') return [200, [
+    { id: 4, sarlavha: 'Stipendiya oshirildi', sana: '12.11' },
+    { id: 3, sarlavha: 'Hakaton: 48 soat kod', sana: '10.11' },
+    { id: 2, sarlavha: 'Kutubxona 22:00 gacha ishlaydi', sana: '07.11' },
+    { id: 1, sarlavha: 'Futbol: kafedralar kubogi', sana: '03.11' }]];
+  return [404, { xato: 'Topilmadi' }];
+}
+window.fetch = (url, o = {}) => {
+  const m = (o.method || 'GET').toUpperCase(), u = new URL(url, 'http://localhost');
+  SERVER.log.push({ m, url: u.pathname + u.search, body: o.body || null, h: o.headers || {} });
+  const [st, d] = marshrut(m, u, o.body);
+  return new Promise(ok => setTimeout(() => ok(new Response(JSON.stringify(d),
+    { status: st, headers: { 'Content-Type': 'application/json' } })), SERVER.kechikish));
+};
+// ===== siz shu yerdan yozasiz =====
+const lenta = document.querySelector('#lenta');
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"return window.SERVER.log.some(function(x){return x.m==='GET'&&x.url==='/api/yangiliklar.php'})","nom":"GET /api/yangiliklar.php so‘rovi yuborilgan"},
+   {"js":"return document.querySelectorAll('#lenta li').length===4","nom":"#lenta da 4 ta <li>"},
+   {"js":"var l=document.querySelectorAll('#lenta li');return l.length===4&&/Stipendiya oshirildi/.test(l[0].textContent)&&/12\\.11/.test(l[0].textContent)&&/Futbol/.test(l[3].textContent)","nom":"Sarlavha va sana chiqqan, tartib serverdagidek"}
+  ]</script></div>
+  <details class="qa"><summary>💡 1-topshiriq yechimi</summary>
+  <pre class="code">fetch('/api/yangiliklar.php')
+  .then(r =&gt; r.json())
+  .then(royxat =&gt; {
+    lenta.innerHTML = royxat.map(y =&gt; `&lt;li&gt;${y.sarlavha} — ${y.sana}&lt;/li&gt;`).join('');
+  });</pre></details>
+
+  <div class="w-web" data-title="2. Yuklanish holati va async/await" data-desc="async funksiya yozing: #holat (⏳) ko‘rinib tursin, /api/talabalar.php?guruh=KI-21 dan ro‘yxatni await bilan oling, #royxat ga «Ism — ball» ko‘rinishidagi &lt;li&gt; lar qo‘shing, oxirida #holat ni yashiring (hidden). await fetch ishlatilsin." data-height="200" data-rows="12">
+  <script type="text/plain" class="html">
+<p id="holat">⏳ Yuklanmoqda…</p>
+<ol id="royxat"></ol>
+  </script>
+  <script type="text/plain" class="js">
+// ⛔ ===== SOXTA SERVER (PHP o‘rnida) — bu qismga tegmang =====
+const SERVER = window.SERVER = { log: [], kechikish: 30 };
+function marshrut(m, u) {
+  if (u.pathname === '/api/talabalar.php' && u.searchParams.get('guruh') === 'KI-21') return [200, [
+    { ism: 'Dilnoza Ergasheva', ball: 92 }, { ism: 'Aziza Karimova', ball: 87 }, { ism: 'Shahzoda Rahimova', ball: 55 }]];
+  return [404, { xato: 'Topilmadi' }];
+}
+window.fetch = (url, o = {}) => {
+  const m = (o.method || 'GET').toUpperCase(), u = new URL(url, 'http://localhost');
+  SERVER.log.push({ m, url: u.pathname + u.search, body: o.body || null, h: o.headers || {} });
+  const [st, d] = marshrut(m, u, o.body);
+  return new Promise(ok => setTimeout(() => ok(new Response(JSON.stringify(d),
+    { status: st, headers: { 'Content-Type': 'application/json' } })), SERVER.kechikish));
+};
+// ===== siz shu yerdan yozasiz =====
+async function yukla() {
+  // TODO
+}
+yukla();
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"return window.SERVER.log.some(function(x){return x.url==='/api/talabalar.php?guruh=KI-21'})","nom":"So‘rov: /api/talabalar.php?guruh=KI-21"},
+   {"js":"var l=document.querySelectorAll('#royxat li');return l.length===3&&/Dilnoza Ergasheva/.test(l[0].textContent)&&/92/.test(l[0].textContent)","nom":"#royxat da 3 ta talaba, «Ism — ball»"},
+   {"js":"var h=document.querySelector('#holat');return document.querySelectorAll('#royxat li').length>0&&(h.hidden||window.getComputedStyle(h).display==='none')","nom":"Javobdan keyin #holat yashirilgan"},
+   {"js":"var s=document.scripts[document.scripts.length-1].textContent;return /async\\s+function/.test(s)&&/await\\s+fetch/.test(s)&&/await\\s+\\w+\\.json\\(\\)/.test(s)","nom":"async funksiya, await fetch va await r.json() ishlatilgan"}
+  ]</script></div>
+
+  <div class="w-web" data-title="3. Xatoni ushlash: server 500" data-desc="/api/kurs.php (valyuta kursi) birinchi so‘rovda 500 qaytaradi (server band). r.ok ni tekshiring: xato bo‘lsa .xato elementini ko‘rsatib, ichiga status kodini yozing (masalan «⚠ Server xatosi: 500») va #qayta tugmasini ko‘rsating. #qayta bosilsa — so‘rov qayta yuborilsin; muvaffaqiyatli javobda #kurs ga «1 USD = … so‘m» yozilsin." data-height="190" data-rows="12">
+  <script type="text/plain" class="html">
+<h3>💱 Markaziy bank kursi</h3>
+<p id="kurs">—</p>
+<p class="xato" hidden></p>
+<button id="qayta" hidden>🔄 Qayta urinish</button>
+  </script>
+  <script type="text/plain" class="css">
+.xato { color: #b91c1c; font-weight: 600; }
+  </script>
+  <script type="text/plain" class="js">
+// ⛔ ===== SOXTA SERVER (PHP o‘rnida) — bu qismga tegmang =====
+const SERVER = window.SERVER = { log: [], kechikish: 30 };
+function marshrut(m, u) {
+  if (u.pathname === '/api/kurs.php') {
+    if (SERVER.log.filter(x => x.url.startsWith('/api/kurs.php')).length === 1) return [500, { xato: 'Server band' }];
+    return [200, { valyuta: 'USD', kurs: 12850 }];
+  }
+  return [404, { xato: 'Topilmadi' }];
+}
+window.fetch = (url, o = {}) => {
+  const m = (o.method || 'GET').toUpperCase(), u = new URL(url, 'http://localhost');
+  SERVER.log.push({ m, url: u.pathname + u.search, body: o.body || null, h: o.headers || {} });
+  const [st, d] = marshrut(m, u, o.body);
+  return new Promise(ok => setTimeout(() => ok(new Response(JSON.stringify(d),
+    { status: st, headers: { 'Content-Type': 'application/json' } })), SERVER.kechikish));
+};
+// ===== siz shu yerdan yozasiz =====
+async function yukla() {
+  const r = await fetch('/api/kurs.php');
+  const d = await r.json();
+  document.querySelector('#kurs').textContent = `1 ${d.valyuta} = ${d.kurs} so‘m`;   // 500 da nima bo‘ladi?
+}
+yukla();
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"var x=document.querySelector('.xato');return !x.hidden&&window.getComputedStyle(x).display!=='none'&&/500/.test(x.textContent)","nom":".xato ko‘rinadi va ichida 500 kodi bor"},
+   {"js":"return !/undefined/.test(document.querySelector('#kurs').textContent)","nom":"#kurs ga «undefined» yozilmagan"},
+   {"js":"var b=document.querySelector('#qayta');return !b.hidden&&window.getComputedStyle(b).display!=='none'","nom":"#qayta tugmasi ko‘rsatilgan"},
+   {"js":"var n=window.SERVER.log.length;document.querySelector('#qayta').click();return window.SERVER.log.length===n+1&&window.SERVER.log[n].url==='/api/kurs.php'","nom":"#qayta bosilganda so‘rov qayta yuboriladi"},
+   {"js":"return /\\.ok\\b/.test(document.scripts[document.scripts.length-1].textContent)","nom":"Kodda r.ok tekshiruvi bor"}
+  ]</script></div>
+  <details class="qa"><summary>💡 3-topshiriq yechimi</summary>
+  <pre class="code">async function yukla() {
+  const xato = document.querySelector('.xato'), qayta = document.querySelector('#qayta');
+  xato.hidden = true; qayta.hidden = true;
+  try {
+    const r = await fetch('/api/kurs.php');
+    if (!r.ok) throw new Error('Server xatosi: ' + r.status);
+    const d = await r.json();
+    document.querySelector('#kurs').textContent = `1 ${d.valyuta} = ${d.kurs} so‘m`;
+  } catch (err) {
+    xato.textContent = '⚠ ' + err.message; xato.hidden = false; qayta.hidden = false;
+  }
+}
+document.querySelector('#qayta').addEventListener('click', yukla);
+yukla();</pre></details>
+
+  <div class="w-web" data-title="4. Izoh yuborish (POST JSON)" data-desc="Forma yuborilganda sahifani qayta yuklamang (preventDefault). Matn (trim) bo‘sh bo‘lsa — so‘rov yubormang. Aks holda /api/izohlar.php ga POST yuboring: sarlavha Content-Type: application/json, tana — JSON.stringify({ post_id: 42, matn }). Yuborilishi bilan maydonni tozalang. Javob (201) kelgach, izohni #izohlar ga &lt;li&gt; qilib qo‘shing." data-height="210" data-rows="14">
+  <script type="text/plain" class="html">
+<form id="forma">
+  <textarea name="matn" rows="2" placeholder="Izohingiz…"></textarea>
+  <button type="submit">Yuborish</button>
+</form>
+<ul id="izohlar"></ul>
+  </script>
+  <script type="text/plain" class="js">
+// ⛔ ===== SOXTA SERVER (PHP o‘rnida) — bu qismga tegmang =====
+const SERVER = window.SERVER = { log: [], kechikish: 30 };
+function marshrut(m, u, body) {
+  if (m === 'POST' && u.pathname === '/api/izohlar.php') {
+    let d = {}; try { d = JSON.parse(body); } catch (e) { return [400, { xato: 'JSON emas' }]; }
+    return d.matn ? [201, { id: 100 + SERVER.log.length, matn: d.matn }] : [400, { xato: 'Matn bo‘sh' }];
+  }
+  return [404, { xato: 'Topilmadi' }];
+}
+window.fetch = (url, o = {}) => {
+  const m = (o.method || 'GET').toUpperCase(), u = new URL(url, 'http://localhost');
+  SERVER.log.push({ m, url: u.pathname + u.search, body: o.body || null, h: o.headers || {} });
+  const [st, d] = marshrut(m, u, o.body);
+  return new Promise(ok => setTimeout(() => ok(new Response(JSON.stringify(d),
+    { status: st, headers: { 'Content-Type': 'application/json' } })), SERVER.kechikish));
+};
+// ===== siz shu yerdan yozasiz =====
+const forma = document.querySelector('#forma');
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"var f=document.querySelector('#forma');f.matn.value='   ';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return window.SERVER.log.filter(function(x){return x.m==='POST'}).length===0","nom":"Bo‘sh matn — so‘rov yuborilmaydi"},
+   {"js":"var f=document.querySelector('#forma');f.matn.value='Zo‘r post!';var e=new window.Event('submit',{cancelable:true});f.dispatchEvent(e);var x=window.SERVER.log[window.SERVER.log.length-1];return e.defaultPrevented&&!!x&&x.m==='POST'&&x.url==='/api/izohlar.php'","nom":"POST /api/izohlar.php, sahifa qayta yuklanmaydi (preventDefault)"},
+   {"js":"var x=window.SERVER.log[window.SERVER.log.length-1];if(!x||typeof x.body!=='string')return false;var d=JSON.parse(x.body);return d.matn==='Zo‘r post!'&&d.post_id===42","nom":"Tana — JSON: {post_id: 42, matn: …}"},
+   {"js":"var x=window.SERVER.log[window.SERVER.log.length-1];if(!x)return false;var h=x.h,ct=h&&typeof h.get==='function'?h.get('content-type'):(h['Content-Type']||h['content-type']);return /application\\/json/.test(ct||'')","nom":"Sarlavha Content-Type: application/json"},
+   {"js":"return document.querySelector('#forma').matn.value===''","nom":"Yuborilgandan keyin maydon tozalangan"}
+  ]</script></div>
+  <details class="qa"><summary>💡 4-topshiriq yechimi</summary>
+  <pre class="code">forma.addEventListener('submit', async ev =&gt; {
+  ev.preventDefault();
+  const matn = forma.matn.value.trim();
+  if (!matn) return;
+  forma.matn.value = '';
+  const r = await fetch('/api/izohlar.php', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ post_id: 42, matn })
+  });
+  if (r.ok) {
+    const izoh = await r.json();
+    const li = document.createElement('li');
+    li.textContent = izoh.matn;                       <span class="tc">// textContent — XSS’dan xavfsiz</span>
+    document.querySelector('#izohlar').append(li);
+  }
+});</pre></details>
+
+  <div class="w-web" data-title="5. Jonli qidiruv (query parametr)" data-desc="#q maydoniga yozilganda (input hodisasi) — agar matn (trim) kamida 2 belgi bo‘lsa — /api/kitoblar.php?q=… ga GET yuboring. Qiymat encodeURIComponent bilan kodlansin («C&amp;C++» → C%26C%2B%2B). Natijani #natija ga &lt;li&gt; qilib chiqaring." data-height="200" data-rows="12">
+  <script type="text/plain" class="html">
+<input id="q" type="search" placeholder="🔍 Kitob nomi…">
+<ul id="natija"></ul>
+  </script>
+  <script type="text/plain" class="js">
+// ⛔ ===== SOXTA SERVER (PHP o‘rnida) — bu qismga tegmang =====
+const SERVER = window.SERVER = { log: [], kechikish: 30 };
+const KITOBLAR = ['O‘tkan kunlar', 'Mehrobdan chayon', 'Sariq devni minib', 'C&C++ dasturlash', 'Python asoslari', 'Kecha va kunduz'];
+function marshrut(m, u) {
+  if (u.pathname === '/api/kitoblar.php') { const q = (u.searchParams.get('q') || '').toLowerCase();
+    return [200, KITOBLAR.filter(k => k.toLowerCase().includes(q))]; }
+  return [404, { xato: 'Topilmadi' }];
+}
+window.fetch = (url, o = {}) => {
+  const m = (o.method || 'GET').toUpperCase(), u = new URL(url, 'http://localhost');
+  SERVER.log.push({ m, url: u.pathname + u.search, body: o.body || null, h: o.headers || {} });
+  const [st, d] = marshrut(m, u, o.body);
+  return new Promise(ok => setTimeout(() => ok(new Response(JSON.stringify(d),
+    { status: st, headers: { 'Content-Type': 'application/json' } })), SERVER.kechikish));
+};
+// ===== siz shu yerdan yozasiz =====
+const q = document.querySelector('#q');
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"var q=document.querySelector('#q');q.value='m';q.dispatchEvent(new window.Event('input'));return window.SERVER.log.length===0","nom":"1 belgida so‘rov yuborilmaydi"},
+   {"js":"var q=document.querySelector('#q');q.value='kun';q.dispatchEvent(new window.Event('input'));var x=window.SERVER.log[window.SERVER.log.length-1];return !!x&&x.m==='GET'&&x.url==='/api/kitoblar.php?q=kun'","nom":"«kun» → GET /api/kitoblar.php?q=kun"},
+   {"js":"var q=document.querySelector('#q');q.value='C&C++';q.dispatchEvent(new window.Event('input'));var x=window.SERVER.log[window.SERVER.log.length-1];return !!x&&x.url==='/api/kitoblar.php?q=C%26C%2B%2B'","nom":"Maxsus belgilar kodlangan: q=C%26C%2B%2B"},
+   {"js":"var s=document.scripts[document.scripts.length-1].textContent;return /\\.trim\\(\\)/.test(s)&&/innerHTML|textContent|append/.test(s.split('siz shu yerdan')[1]||'')","nom":"trim() ishlatilgan va natija sahifaga chiqariladi"}
+  ]</script></div>
+  <details class="qa"><summary>💡 5-topshiriq yechimi va «debounce»</summary>
+  <pre class="code">q.addEventListener('input', async () =&gt; {
+  const matn = q.value.trim();
+  if (matn.length &lt; 2) return;
+  const r = await fetch('/api/kitoblar.php?q=' + encodeURIComponent(matn));
+  const royxat = await r.json();
+  const ul = document.querySelector('#natija');
+  ul.innerHTML = '';
+  royxat.forEach(k =&gt; { const li = document.createElement('li'); li.textContent = k; ul.append(li); });
+});</pre>
+  <p><b>Bonus (tekshiruvsiz):</b> har bir harfga so‘rov yuborish — serverga ortiqcha yuk. <b>Debounce</b>: foydalanuvchi 300 ms yozmay tursa, keyin yuboring: <code>clearTimeout(t); t = setTimeout(izla, 300);</code>. Eski javob yangisidan keyin kelib qolmasligi uchun <code>AbortController</code> bilan oldingi so‘rovni bekor qiling.</p></details>
+
+  <div class="w-web" data-title="6. «Yana ko‘rsatish» (sahifalab yuklash)" data-desc="Ochilishda /api/mahsulotlar.php?sahifa=1 ni oling va #royxat ga qo‘shing. #yana bosilsa — keyingi sahifani so‘rang va ro‘yxat OXIRIGA qo‘shing (eski mahsulotlar qolsin). Yuklanayotganda #yana disabled bo‘lsin (ikki marta bosish — bitta so‘rov). Javobda keyingi: false bo‘lsa — tugmani yashiring." data-height="230" data-rows="14">
+  <script type="text/plain" class="html">
+<h3>🛍 Uzum: smartfonlar</h3>
+<ul id="royxat"></ul>
+<button id="yana">Yana ko‘rsatish</button>
+  </script>
+  <script type="text/plain" class="js">
+// ⛔ ===== SOXTA SERVER (PHP o‘rnida) — bu qismga tegmang =====
+const SERVER = window.SERVER = { log: [], kechikish: 30 };
+const HAMMA = Array.from({ length: 10 }, (_, i) => ({ id: i + 1, nom: 'Smartfon #' + (i + 1), narx: 1990000 + i * 250000 }));
+function marshrut(m, u) {
+  if (u.pathname === '/api/mahsulotlar.php') { const s = +u.searchParams.get('sahifa') || 1;
+    return [200, { mahsulotlar: HAMMA.slice((s - 1) * 4, s * 4), keyingi: s * 4 < HAMMA.length }]; }
+  return [404, { xato: 'Topilmadi' }];
+}
+window.fetch = (url, o = {}) => {
+  const m = (o.method || 'GET').toUpperCase(), u = new URL(url, 'http://localhost');
+  SERVER.log.push({ m, url: u.pathname + u.search, body: o.body || null, h: o.headers || {} });
+  const [st, d] = marshrut(m, u, o.body);
+  return new Promise(ok => setTimeout(() => ok(new Response(JSON.stringify(d),
+    { status: st, headers: { 'Content-Type': 'application/json' } })), SERVER.kechikish));
+};
+// ===== siz shu yerdan yozasiz =====
+let sahifa = 1;
+const yana = document.querySelector('#yana');
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"return window.SERVER.log.length>0&&window.SERVER.log[0].url==='/api/mahsulotlar.php?sahifa=1'&&document.querySelectorAll('#royxat li').length===4","nom":"Ochilishda 1-sahifa: 4 ta mahsulot"},
+   {"js":"var n=window.SERVER.log.length,b=document.querySelector('#yana');b.click();var x=window.SERVER.log[n];return !!x&&x.url==='/api/mahsulotlar.php?sahifa=2'","nom":"#yana → so‘rov ?sahifa=2"},
+   {"js":"var n=window.SERVER.log.length,b=document.querySelector('#yana');b.click();b.click();return b.disabled===true&&window.SERVER.log.length===n","nom":"Yuklanayotganda tugma disabled — qayta bosish yangi so‘rov yubormaydi"},
+   {"js":"var s=document.scripts[document.scripts.length-1].textContent.split('siz shu yerdan')[1]||'';return /insertAdjacentHTML|append|\\+=/.test(s)","nom":"Yangi mahsulotlar oxiriga qo‘shiladi (eskilari o‘chirilmaydi)"}
+  ]</script></div>
+  <details class="qa"><summary>💡 6-topshiriq yechimi</summary>
+  <pre class="code">async function yukla() {
+  yana.disabled = true;
+  const r = await fetch('/api/mahsulotlar.php?sahifa=' + sahifa);
+  const d = await r.json();
+  d.mahsulotlar.forEach(p =&gt; document.querySelector('#royxat')
+    .insertAdjacentHTML('beforeend', `&lt;li&gt;${p.nom} — ${p.narx.toLocaleString('ru-RU')} so‘m&lt;/li&gt;`));
+  sahifa++;
+  yana.disabled = false;
+  yana.hidden = !d.keyingi;
+}
+yana.addEventListener('click', yukla);
+yukla();</pre></details>
+
+  <div class="w-web" data-title="7. Klassika: XMLHttpRequest" data-desc="Ob-havo vidjetini fetch’siz, XMLHttpRequest bilan yozing: open('GET', '/api/obhavo.php?shahar=Andijon'), onload’da status 200 bo‘lsa JSON.parse(xhr.responseText) → #shahar ga shahar nomi, #harorat ga «+12°C» (belgi bilan: musbat bo‘lsa «+»), #holat ga tavsif." data-height="190" data-rows="12">
+  <script type="text/plain" class="html">
+<div class="karta">
+  <b id="shahar">…</b>
+  <div id="harorat">--</div>
+  <small id="holat"></small>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.karta { display: inline-block; padding: 14px 22px; border-radius: 16px; background: linear-gradient(135deg, #60a5fa, #a78bfa); color: #fff; }
+#harorat { font-size: 36px; font-weight: 800; }
+  </script>
+  <script type="text/plain" class="js">
+// ⛔ ===== SOXTA SERVER (XHR versiyasi) — bu qismga tegmang =====
+const SERVER = window.SERVER = { log: [], kechikish: 30 };
+function marshrut(m, u) {
+  if (u.pathname === '/api/obhavo.php' && u.searchParams.get('shahar') === 'Andijon') return [200, { shahar: 'Andijon', harorat: 12, holat: 'Bulutli ⛅' }];
+  return [404, { xato: 'Shahar topilmadi' }];
+}
+window.XMLHttpRequest = function () { this.readyState = 0; this.status = 0; this.responseText = ''; };
+XMLHttpRequest.prototype.open = function (m, url) { this._m = m.toUpperCase(); this._u = url; this.readyState = 1; };
+XMLHttpRequest.prototype.setRequestHeader = function () {};
+XMLHttpRequest.prototype.send = function (body) {
+  const x = this, u = new URL(x._u, 'http://localhost');
+  SERVER.log.push({ m: x._m, url: u.pathname + u.search, body: body || null, via: 'xhr' });
+  const [st, d] = marshrut(x._m, u, body);
+  setTimeout(() => { x.readyState = 4; x.status = st; x.responseText = JSON.stringify(d);
+    if (x.onreadystatechange) x.onreadystatechange(); if (x.onload) x.onload(); }, SERVER.kechikish);
+};
+// ===== siz shu yerdan yozasiz =====
+const xhr = new XMLHttpRequest();
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"return window.SERVER.log.some(function(x){return x.via==='xhr'&&x.m==='GET'&&x.url==='/api/obhavo.php?shahar=Andijon'})","nom":"XHR orqali GET /api/obhavo.php?shahar=Andijon"},
+   {"js":"return document.querySelector('#shahar').textContent.trim()==='Andijon'","nom":"#shahar — Andijon"},
+   {"js":"return document.querySelector('#harorat').textContent.replace(/\\s/g,'')==='+12°C'","nom":"#harorat — «+12°C»"},
+   {"js":"return /Bulutli/.test(document.querySelector('#holat').textContent)","nom":"#holat — serverdan kelgan tavsif"}
+  ]</script></div>
+  <details class="qa"><summary>💡 7-topshiriq yechimi</summary>
+  <pre class="code">xhr.open('GET', '/api/obhavo.php?shahar=' + encodeURIComponent('Andijon'));
+xhr.onload = () =&gt; {
+  if (xhr.status !== 200) { document.querySelector('#holat').textContent = 'Xato: ' + xhr.status; return; }
+  const d = JSON.parse(xhr.responseText);
+  document.querySelector('#shahar').textContent = d.shahar;
+  document.querySelector('#harorat').textContent = (d.harorat &gt; 0 ? '+' : '') + d.harorat + '°C';
+  document.querySelector('#holat').textContent = d.holat;
+};
+xhr.send();</pre></details>
+
+  <div class="w-web" data-title="8. Optimistik «Like»" data-desc="#like bosilganda javobni KUTMASDAN: hisoblagich #soni darhol +1 bo‘lsin va tugmaga .on klassi qo‘shilsin; fonda /api/like.php ga POST JSON {post_id: 42, like: true} yuborilsin. Qayta bosilsa — teskari: −1, .on olib tashlanadi, {post_id: 42, like: false}. Server xato qaytarsa — holatni orqaga qaytaring (bonus)." data-height="150" data-rows="12">
+  <script type="text/plain" class="html">
+<button id="like">❤ <span id="soni">128</span></button>
+  </script>
+  <script type="text/plain" class="css">
+#like { font-size: 20px; padding: 8px 16px; border-radius: 999px; border: 1px solid #ddd; background: #fff; }
+#like.on { background: #ffe4e6; border-color: #f43f5e; color: #e11d48; }
+  </script>
+  <script type="text/plain" class="js">
+// ⛔ ===== SOXTA SERVER (PHP o‘rnida) — bu qismga tegmang =====
+const SERVER = window.SERVER = { log: [], kechikish: 30 };
+function marshrut(m, u) {
+  if (m === 'POST' && u.pathname === '/api/like.php') return [200, { ok: true }];
+  return [404, { xato: 'Topilmadi' }];
+}
+window.fetch = (url, o = {}) => {
+  const m = (o.method || 'GET').toUpperCase(), u = new URL(url, 'http://localhost');
+  SERVER.log.push({ m, url: u.pathname + u.search, body: o.body || null, h: o.headers || {} });
+  const [st, d] = marshrut(m, u, o.body);
+  return new Promise(ok => setTimeout(() => ok(new Response(JSON.stringify(d),
+    { status: st, headers: { 'Content-Type': 'application/json' } })), SERVER.kechikish));
+};
+// ===== siz shu yerdan yozasiz =====
+const btn = document.querySelector('#like');
+const soni = document.querySelector('#soni');
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"var b=document.querySelector('#like');b.click();return document.querySelector('#soni').textContent.trim()==='129'&&b.classList.contains('on')","nom":"Bosish → darhol 129 va .on (javob kutilmaydi)"},
+   {"js":"var x=window.SERVER.log[window.SERVER.log.length-1];if(!x||x.m!=='POST'||x.url!=='/api/like.php')return false;var d=JSON.parse(x.body);return d.post_id===42&&d.like===true","nom":"POST /api/like.php, tana {post_id: 42, like: true}"},
+   {"js":"var b=document.querySelector('#like');b.click();var x=window.SERVER.log[window.SERVER.log.length-1];return document.querySelector('#soni').textContent.trim()==='128'&&!b.classList.contains('on')&&!!x&&JSON.parse(x.body).like===false","nom":"Qayta bosish → 128, .on yo‘q, like: false yuborildi"},
+   {"js":"return window.SERVER.log.length===2","nom":"Har bosishga aynan bitta so‘rov"}
+  ]</script></div>
+  <details class="qa"><summary>💡 8-topshiriq yechimi</summary>
+  <pre class="code">btn.addEventListener('click', async () =&gt; {
+  const like = !btn.classList.contains('on');
+  btn.classList.toggle('on', like);
+  soni.textContent = +soni.textContent + (like ? 1 : -1);          <span class="tc">// optimistik</span>
+  try {
+    const r = await fetch('/api/like.php', { method: 'POST',
+      headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ post_id: 42, like }) });
+    if (!r.ok) throw new Error();
+  } catch {
+    btn.classList.toggle('on', !like);                              <span class="tc">// orqaga qaytarish</span>
+    soni.textContent = +soni.textContent + (like ? -1 : 1);
+  }
+});</pre></details>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>const d = fetch(url).json()</code></td><td>TypeError: …json is not a function</td><td><code>const r = await fetch(url); const d = await r.json();</code></td></tr>
+    <tr><td><code>r.ok</code> tekshirilmaydi</td><td>500 javobidagi <code>{xato: …}</code> ma’lumotdek chiziladi, «undefined» chiqadi</td><td><code>if (!r.ok) throw new Error('HTTP ' + r.status)</code></td></tr>
+    <tr><td><code>body: { matn }</code> (obyekt)</td><td>Serverga <code>[object Object]</code> satri ketadi</td><td><code>body: JSON.stringify({ matn })</code></td></tr>
+    <tr><td>Content-Type yo‘q</td><td>Ba’zi serverlar/freymvorklar tanani JSON deb tanimaydi</td><td><code>headers: {'Content-Type': 'application/json'}</code></td></tr>
+    <tr><td><code>'?q=' + matn</code></td><td><code>&amp;</code>, <code>+</code>, <code>#</code> belgilar parametrni buzadi</td><td><code>encodeURIComponent(matn)</code> yoki <code>URLSearchParams</code></td></tr>
+    <tr><td>Server matnini <code>innerHTML</code> ga</td><td>XSS: izohdagi <code>&lt;img onerror=…&gt;</code> ishlaydi</td><td><code>textContent</code> yoki ekranlash</td></tr>
+    <tr><td>PHP’da <code>$_POST['matn']</code> (JSON yuborilgan)</td><td>Undefined array key — <code>$_POST</code> bo‘sh</td><td><code>json_decode(file_get_contents('php://input'), true)</code></td></tr>
+    <tr><td>PHP JSON’dan oldin <code>echo</code> yoki ogohlantirish chiqaradi</td><td><code>r.json()</code>: SyntaxError: Unexpected token &lt;</td><td>Faqat <code>json_encode</code> chiqsin; DevTools → Network → Response’ni ko‘ring</td></tr>
+    <tr><td>Boshqa domendagi API’ga so‘rov</td><td>CORS xatosi: brauzer javobni bloklaydi</td><td>Server <code>Access-Control-Allow-Origin</code> sarlavhasini qo‘yishi kerak yoki o‘z serveringiz orqali</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: «Guruh chati» — Telegram-lite 💬</h3>
+    <p>Guruh uchun mini-chat yozing. Server: <code>GET /api/xabarlar.php</code> (ixtiyoriy <code>?keyin=ID</code> — shu id dan keyingi xabarlar) va <code>POST /api/xabarlar.php</code> (JSON <code>{matn}</code>). Talablar: <span class="xp">+70 XP</span></p>
+    <ul class="clean">
+      <li>Ochilishda barcha xabarlarni olib, har birini <code>#chat</code> ichida <code>div.xabar</code> qilib chiqaring: kim (<code>&lt;b class="kim"&gt;</code>) va matn. <code>kim === 'Siz'</code> bo‘lsa — qo‘shimcha <code>.men</code> klassi.</li>
+      <li>Server matni <b>matn sifatida</b> chiqsin (XSS yo‘q) — xabarlardan birida <code>&lt;b&gt;</code> bor.</li>
+      <li>Forma: bo‘sh matn yuborilmaydi; aks holda POST JSON (Content-Type bilan), xabar <b>darhol</b> (optimistik) <code>.xabar.men</code> bo‘lib chatga qo‘shiladi, maydon tozalanadi.</li>
+      <li>Har 3 soniyada <code>setInterval</code> bilan <code>?keyin=oxirgiId</code> so‘rovi orqali yangi xabarlarni tekshiring (polling) va qo‘shing.</li>
+    </ul>
+    <div class="w-web" data-title="Guruh chati" data-height="360" data-rows="24">
+    <script type="text/plain" class="html">
+<div id="chat"></div>
+<form id="forma">
+  <input name="matn" placeholder="Xabar yozing…" autocomplete="off">
+  <button type="submit">➤</button>
+</form>
+    </script>
+    <script type="text/plain" class="css">
+body { font-family: system-ui, sans-serif; background: #e7ebf5; }
+#chat { display: flex; flex-direction: column; gap: 6px; height: 240px; overflow-y: auto; padding: 6px; }
+.xabar { max-width: 75%; padding: 7px 11px; border-radius: 14px; background: #fff; align-self: flex-start; font-size: 14px; }
+.xabar.men { align-self: flex-end; background: #d9fdd3; }
+.xabar b.kim { display: block; font-size: 12px; color: #2563eb; }
+#forma { display: flex; gap: 6px; } #forma input { flex: 1; padding: 8px; border-radius: 20px; border: 1px solid #ccd; }
+    </script>
+    <script type="text/plain" class="js">
+// ⛔ ===== SOXTA SERVER (PHP o‘rnida) — bu qismga tegmang =====
+const SERVER = window.SERVER = { log: [], kechikish: 30 };
+const XABARLAR = [
+  { id: 1, kim: 'Aziza', matn: 'Ertangi laboratoriya necha da?' },
+  { id: 2, kim: 'Siz', matn: '10:00 da, 204-xonada' },
+  { id: 3, kim: 'Bobur', matn: '<b>Rahmat!</b> 🙏' }];
+function marshrut(m, u, body) {
+  if (u.pathname !== '/api/xabarlar.php') return [404, { xato: 'Topilmadi' }];
+  if (m === 'GET') { const k = +u.searchParams.get('keyin') || 0; return [200, XABARLAR.filter(x => x.id > k)]; }
+  if (m === 'POST') { const d = JSON.parse(body || '{}'); if (!d.matn) return [400, { xato: 'Bo‘sh' }];
+    const x = { id: XABARLAR.length + 1, kim: 'Siz', matn: d.matn }; XABARLAR.push(x); return [201, x]; }
+  return [405, { xato: 'Usul ruxsat etilmagan' }];
+}
+window.fetch = (url, o = {}) => {
+  const m = (o.method || 'GET').toUpperCase(), u = new URL(url, 'http://localhost');
+  SERVER.log.push({ m, url: u.pathname + u.search, body: o.body || null, h: o.headers || {} });
+  const [st, d] = marshrut(m, u, o.body);
+  return new Promise(ok => setTimeout(() => ok(new Response(JSON.stringify(d),
+    { status: st, headers: { 'Content-Type': 'application/json' } })), SERVER.kechikish));
+};
+// ===== siz shu yerdan yozasiz =====
+const chat = document.querySelector('#chat');
+const forma = document.querySelector('#forma');
+let oxirgiId = 0;
+    </script>
+    <script type="application/json" class="talablar">[
+     {"js":"return window.SERVER.log.some(function(x){return x.m==='GET'&&x.url.indexOf('/api/xabarlar.php')===0})&&document.querySelectorAll('#chat .xabar').length===3","nom":"Ochilishda 3 ta xabar yuklanadi (div.xabar)"},
+     {"js":"var x=document.querySelectorAll('#chat .xabar');return x.length===3&&x[1].classList.contains('men')&&!x[0].classList.contains('men')","nom":"«Siz» xabarlari .men klassi bilan"},
+     {"js":"return document.querySelectorAll('#chat .xabar').length===3&&!document.querySelector('#chat .xabar b:not(.kim)')&&/<b>Rahmat!<\\/b>/.test(document.querySelector('#chat').textContent)","nom":"Server matni ekranlangan (<b> matn bo‘lib ko‘rinadi)"},
+     {"js":"var f=document.querySelector('#forma'),n=window.SERVER.log.length;f.matn.value='  ';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return window.SERVER.log.slice(n).every(function(x){return x.m!=='POST'})","nom":"Bo‘sh xabar yuborilmaydi"},
+     {"js":"var f=document.querySelector('#forma');f.matn.value='Salom hammaga!';var e=new window.Event('submit',{cancelable:true});f.dispatchEvent(e);var x=window.SERVER.log[window.SERVER.log.length-1];if(!e.defaultPrevented||!x||x.m!=='POST')return false;var h=x.h,ct=h&&typeof h.get==='function'?h.get('content-type'):(h['Content-Type']||h['content-type']);return JSON.parse(x.body).matn==='Salom hammaga!'&&/application\\/json/.test(ct||'')","nom":"POST JSON {matn} Content-Type bilan, sahifa qayta yuklanmaydi"},
+     {"js":"var x=document.querySelectorAll('#chat .xabar'),l=x[x.length-1];return x.length===4&&l.classList.contains('men')&&/Salom hammaga!/.test(l.textContent)&&document.querySelector('#forma').matn.value===''","nom":"Optimistik: xabar darhol .men bo‘lib qo‘shildi, maydon tozalandi"},
+     {"js":"var s=document.scripts[document.scripts.length-1].textContent.split('siz shu yerdan')[1]||'';return /setInterval\\s*\\(/.test(s)&&/keyin=/.test(s)","nom":"Polling: setInterval va ?keyin= parametri"}
+    ]</script></div>
+    <details class="qa"><summary>💡 Boss yechimi (faqat o‘zingiz yozib bo‘lgach)</summary>
+    <pre class="code">function qosh(x) {
+  const d = document.createElement('div');
+  d.className = 'xabar' + (x.kim === 'Siz' ? ' men' : '');
+  const kim = document.createElement('b'); kim.className = 'kim'; kim.textContent = x.kim;
+  d.append(kim, document.createTextNode(x.matn));               <span class="tc">// matn — textContent sifatida</span>
+  chat.append(d); chat.scrollTop = chat.scrollHeight;
+  if (x.id) oxirgiId = Math.max(oxirgiId, x.id);
+}
+async function yangilari() {
+  const r = await fetch('/api/xabarlar.php?keyin=' + oxirgiId);
+  if (r.ok) (await r.json()).forEach(qosh);
+}
+forma.addEventListener('submit', async ev =&gt; {
+  ev.preventDefault();
+  const matn = forma.matn.value.trim();
+  if (!matn) return;
+  forma.matn.value = '';
+  qosh({ kim: 'Siz', matn });                                   <span class="tc">// optimistik (id yo‘q)</span>
+  const r = await fetch('/api/xabarlar.php', { method: 'POST',
+    headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ matn }) });
+  if (r.ok) oxirgiId = Math.max(oxirgiId, (await r.json()).id); <span class="tc">// o‘zimizni qayta olmaslik uchun</span>
+});
+yangilari();
+setInterval(yangilari, 3000);</pre></details>
+    <p><b>Haqiqiy server:</b> XAMPP’da <code>xabarlar</code> jadvali (id, kim, matn, vaqt) va <code>api/xabarlar.php</code> ni yozing: GET — <code>SELECT … WHERE id &gt; ? ORDER BY id</code>, POST — <code>php://input</code> + prepare/execute INSERT. Ikki brauzer oynasida oching va bir-biringizga yozing.</p>
+  </div>
+</section>
+
+<section class="sec" data-toc="Hisobot" data-sub="Topshirish">
+  <h2>Laboratoriya hisoboti</h2>
+  <ul class="checklist">
+    <li data-pts="10">Titul, ish maqsadi, AJAX ketma-ketlik sxemasi (o‘z so‘zlaringiz bilan)</li>
+    <li data-pts="15">Tarmoq simulyatori tajribasi: klassik va AJAX taqqoslash jadvali, sinxron rejim xulosasi</li>
+    <li data-pts="30">8 ta topshiriq: kod va «Barcha talablar bajarildi» skrinshotlari</li>
+    <li data-pts="25">XAMPP: kamida bitta PHP JSON endpoint (GET yoki POST) va unga AJAX so‘rov; DevTools → Network skrinshoti (Headers + Response)</li>
+    <li data-pts="20">Boss level: mini-chat, polling izohi; 3 ta nazorat savoliga yozma javob</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"fetch() qachon Promise’ni rad etadi (catch ishlaydi)?","o":["Tarmoq xatosida (server javob bermadi, ulanish uzildi)","Server 404 qaytarganda","Server 500 qaytarganda","JSON bo‘sh bo‘lganda"],"a":0,"e":"HTTP xato kodlari ham «javob» hisoblanadi — ularni <code>r.ok</code> orqali o‘zingiz tekshirasiz."},
+   {"q":"POST bilan JSON yuborishning to‘g‘ri shakli qaysi?","o":["<code>{method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(d)}</code>","<code>{method:'POST', body: d}</code>","<code>{type:'json', data: d}</code>","<code>{method:'GET', body: JSON.stringify(d)}</code>"],"a":0,"e":"Tana satr bo‘lishi kerak; GET so‘rovda tana bo‘lmaydi."},
+   {"q":"PHP JSON tanani qanday o‘qiydi?","o":["<code>json_decode(file_get_contents('php://input'), true)</code>","<code>$_POST['json']</code>","<code>$_GET['body']</code>","<code>$_REQUEST</code>"],"a":0,"e":"$_POST faqat forma formatidagi tanani to‘ldiradi."},
+   {"q":"Foydalanuvchi qidiruvga «C&amp;C++» yozdi. URL qanday tuziladi?","o":["<code>'?q=' + encodeURIComponent(q)</code>","<code>'?q=' + q</code>","<code>'?q=' + escape(q)</code>","<code>'?q=' + q.trim()</code>"],"a":0,"e":"&amp; va + — URL’da maxsus belgilar; encodeURIComponent ularni %26 va %2B ga aylantiradi."},
+   {"q":"Optimistik UI nima?","o":["Natijani serverdan javob kelishini kutmay ko‘rsatish, xato bo‘lsa orqaga qaytarish","Faqat muvaffaqiyatli javobdan keyin ko‘rsatish","Sahifani har safar qayta yuklash","So‘rovlarni keshlash"],"a":0,"e":"Like, chat xabarlari — foydalanuvchi kechikishni sezmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>AJAX nima va klassik sahifa yuklanishidan qanday farq qiladi?</summary><p>AJAX — JS orqali fonda server bilan ma’lumot almashish. Klassik usulda har amal butun HTML sahifani qayta yuklaydi (ko‘p trafik, oq ekran, holat yo‘qoladi); AJAX’da faqat kerakli JSON keladi va sahifaning bir qismi yangilanadi.</p></details>
+    <details class="qa"><summary>«Asinxron» so‘zi bu yerda nimani anglatadi?</summary><p>So‘rov yuborilgach, kod javobni kutib to‘xtamaydi — sahifa ishlashda davom etadi. Javob kelganda unga bog‘langan funksiya (then, onload yoki await’dan keyingi qism) bajariladi.</p></details>
+    <details class="qa"><summary>Nega sinxron XHR (<code>open(…, false)</code>) ishlatilmaydi?</summary><p>U brauzerning asosiy oqimini javob kelguncha to‘xtatadi: tugmalar, aylantirish, animatsiyalar muzlaydi. Brauzerlar asosiy oqimdagi sinxron XHR’ni eskirgan deb belgilagan va konsolda ogohlantiradi.</p></details>
+    <details class="qa"><summary>fetch javobini qayta ishlashda qaysi tekshiruvlar majburiy?</summary><p><code>r.ok</code> (yoki <code>r.status</code>) — HTTP xatolarini ajratish uchun; <code>try/catch</code> (yoki <code>.catch</code>) — tarmoq xatolari va JSON tahlil xatolari uchun; <code>finally</code> — yuklanish indikatorini har holda yashirish uchun.</p></details>
+    <details class="qa"><summary>PHP endpoint JSON qaytarishi uchun nima qilish kerak?</summary><p><code>header('Content-Type: application/json; charset=utf-8')</code>, mos <code>http_response_code()</code> va faqat <code>echo json_encode($data, JSON_UNESCAPED_UNICODE)</code> — undan oldin boshqa hech narsa chiqmasligi kerak.</p></details>
+    <details class="qa"><summary>Ma’lumotni JSON va FormData ko‘rinishida yuborish farqi nimada?</summary><p>JSON: <code>Content-Type: application/json</code>, PHP’da <code>php://input</code> + json_decode; ichma-ich tuzilmalar qulay. FormData: multipart forma formati, PHP’da odatdagi <code>$_POST</code> va <code>$_FILES</code> — fayl yuklashda qulay.</p></details>
+    <details class="qa"><summary>Polling nima, uning kamchiligi va muqobillari qaysi?</summary><p>Ma’lum oraliqda serverdan yangiliklarni so‘rash (setInterval + fetch). Kamchiligi — yangilik bo‘lmasa ham so‘rovlar ketadi va kechikish oraliqqa bog‘liq. Muqobillari: long polling, Server-Sent Events, WebSocket.</p></details>
+    <details class="qa"><summary>CORS nima va qachon duch kelinadi?</summary><p>Brauzer xavfsizlik siyosati: sahifa boshqa domen (manba) dagi API’ga so‘rov yuborsa, server ruxsat sarlavhasini (<code>Access-Control-Allow-Origin</code>) bermaguncha brauzer javobni JS’ga bermaydi. O‘z domeningizdagi endpoint’larda bu muammo yo‘q.</p></details>
+    <details class="qa"><summary>AJAX bilan olingan ma’lumotni DOM’ga chiqarishda XSS’dan qanday saqlanasiz?</summary><p>Server matnini <code>textContent</code> orqali yoki ekranlab qo‘yish; <code>innerHTML</code> ga faqat o‘zingiz yozgan, ishonchli shablonni berish.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«REST API tushunchasi va undan AJAX yordamida foydalanish bo‘yicha amaliy ish.»</b> (6 soat). Variantingiz bo‘yicha PHP + MySQL’da kichik REST API (kamida GET ro‘yxat, GET bitta yozuv, POST, PUT yoki PATCH, DELETE; JSON javoblar va to‘g‘ri status kodlari: 200, 201, 400, 404) va uni AJAX bilan ishlatuvchi bitta sahifa yarating.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["/api/vazifalar — talabaning vazifalar ro‘yxati (to-do): bajarildi belgisini PATCH bilan almashtirish.",
+   "/api/kitoblar — kutubxona: muallif bo‘yicha filtr (?muallif=), kitobni berish/qaytarish holati.",
+   "/api/tadbirlar — universitet tadbirlari: sanaga ko‘ra saralash, ro‘yxatdan o‘tish (POST /api/tadbirlar/{id}/qatnashchi).",
+   "/api/mahsulotlar — kichik do‘kon katalogi: narx oralig‘i filtri, sahifalash (?sahifa=, ?limit=).",
+   "/api/izohlar — blog izohlari: post bo‘yicha (?post_id=), 500 belgidan uzun izohga 400 javobi.",
+   "/api/baholar — guruh jurnali: talaba bo‘yicha o‘rtacha ball endpoint’i (GET /api/talabalar/{id}/ortacha).",
+   "/api/xonalar — auditoriyalarni band qilish: vaqt to‘qnashuvida 409 Conflict javobi.",
+   "/api/retseptlar — retseptlar: ingredient bo‘yicha qidiruv, yoqtirishlar soni (PATCH).",
+   "/api/avtobuslar — shahar avtobus yo‘nalishlari va bekatlar: yo‘nalish bo‘yicha bekatlar ro‘yxati.",
+   "/api/sorovnoma — onlayn so‘rovnoma: ovoz berish (POST), natijalar foizlarda (GET), bir IP — bir ovoz.",
+   "/api/kontaktlar — telefon daftari: ism bo‘yicha jonli qidiruv (debounce bilan), raqam formatini tekshirish.",
+   "/api/futbol — Superliga jadvali: o‘yin natijasini qo‘shish (POST) va jadvalni ochkolar bo‘yicha qayta hisoblash."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>REST endpoint’lar: to‘g‘ri HTTP usullari, JSON javoblar, status kodlari; prepare/execute</td><td>2</td></tr>
+    <tr><td>AJAX sahifa: yuklanish va xato holatlari, r.ok tekshiruvi, XSS’siz chiqish</td><td>1</td></tr>
+    <tr><td>API hujjati: har bir endpoint uchun misol so‘rov va javob (jadval)</td><td>1</td></tr>
+    <tr><td>DevTools Network skrinshotlari va himoya paytidagi jonli namoyish</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Sahifa emas — ma’lumot</b>AJAX butun HTML o‘rniga kichik JSON oladi va faqat kerakli qismni yangilaydi.</div>
+    <div><b>Uch holat</b>Yuklanmoqda → tayyor yoki xato. Har biri uchun UI bo‘lsin; finally — indikatorni yashirish.</div>
+    <div><b>r.ok</b>fetch 404/500 da ham «muvaffaqiyatli» — statusni o‘zingiz tekshirasiz.</div>
+    <div><b>JSON yuborish</b>JSON.stringify + Content-Type; PHP’da php://input + json_decode.</div>
+    <div><b>URL parametrlari</b>Har doim encodeURIComponent yoki URLSearchParams.</div>
+    <div><b>Xavfsiz chiqish</b>Serverdan kelgan matn — textContent yoki ekranlash orqali.</div>
+    <div><b>XHR → fetch</b>Klassik XMLHttpRequest’ni tushuning, yangi kodda fetch + async/await yozing.</div>
+  </div>
+</section>

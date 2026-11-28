@@ -1,0 +1,563 @@
+<!--meta
+{
+  "lead": "Brauzerga <b>uzum.uz</b> deb yozib Enter bosasiz va bir soniyaga yetmay do‘kon ochiladi. Shu qisqa vaqt ichida sizning so‘rovingiz bir necha shahar va mamlakat bo‘ylab yurib chiqadi. Bu darsda vebning qanday tug‘ilganini, Internet bilan WWW farqini va har bir sahifa ochilishi ortidagi <b>DNS, TCP/IP va HTTP</b> protokollarini simulyatorlarda kuzatib o‘rganasiz.",
+  "goals": [
+    "vebning 1989-yildan bugungacha rivojlanish bosqichlarini (Web 1.0, 2.0, 3.0) misollar bilan tushuntira olasiz",
+    "Internet va WWW tushunchalarini farqlab, Internetdagi boshqa xizmatlarni ayta olasiz",
+    "URL manzilni qismlarga (protokol, domen, port, yo‘l, so‘rov, fragment) ajrata olasiz",
+    "DNS domen nomini IP-manzilga qanday aylantirishini va domenlar ierarxiyasini tushuntira olasiz",
+    "TCP/IP modeli qatlamlari va ulardagi protokollarni (HTTP, DNS, TCP, UDP, IP) bog‘lay olasiz",
+    "HTTP so‘rov va javob tuzilishini, asosiy metodlar va holat kodlarini o‘qiy olasiz"
+  ],
+  "z": "Internetning ichiga sayohat",
+  "pyto": "Bu fanda biz «brauzer ichida brauzer» quramiz: har bir darsda kichik oynalar, muharrirlar va simulyatorlar bor. Ularni bemalol bosing, buzing va qayta ishga tushiring — hech narsa sinmaydi."
+}
+-->
+<div class="hook"><b class="q">Enter tugmasi bilan saytning ochilishi orasida nima sodir bo‘ladi?</b><p>Siz <code>uzum.uz</code> deb yozdingiz. Kompyuteringiz bu nomni tanimaydi — u faqat raqamlarni (IP-manzillarni) tushunadi. Demak, avval kimdir nomni raqamga «tarjima» qilishi, keyin serverga ulanib, undan sahifani so‘rashi, server esa javobni bo‘laklarga bo‘lib yuborishi kerak. Bularning hammasi sekundning bir qismida bo‘ladi. Bugun shu jarayonni sekinlashtirib, qadamma-qadam ko‘ramiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"Internet","d":"Butun dunyodagi kompyuter tarmoqlarini yagona TCP/IP protokollari orqali bog‘lovchi «tarmoqlar tarmog‘i». Bu — kabellar, routerlar va qoidalar infratuzilmasi."},
+   {"t":"WWW (World Wide Web)","d":"Internet ustida ishlaydigan <b>xizmat</b>: bir-biriga havolalar bilan bog‘langan gipermatnli hujjatlar (veb-sahifalar) tizimi. Uni 1989-yilda Tim Berners-Li taklif qilgan."},
+   {"t":"Gipermatn (hypertext)","d":"Ichida boshqa hujjatlarga <b>havolalar</b> bo‘lgan matn. Havolani bossangiz, boshqa sahifaga o‘tasiz. HTML — gipermatnni belgilash tili."},
+   {"t":"URL","d":"Uniform Resource Locator — resursning to‘liq manzili: <code>https://my.gov.uz/uz/service</code>. Protokol, domen, yo‘l va boshqa qismlardan iborat."},
+   {"t":"HTTP / HTTPS","d":"HyperText Transfer Protocol — brauzer va veb-server o‘rtasidagi «so‘rov–javob» qoidalari. HTTPS — shifrlangan (TLS bilan himoyalangan) varianti."},
+   {"t":"IP-manzil","d":"Tarmoqdagi qurilmaning raqamli manzili: IPv4 — <code>195.158.1.10</code> ko‘rinishida, IPv6 — <code>2001:db8::1</code> ko‘rinishida."},
+   {"t":"DNS","d":"Domain Name System — domen nomini (<code>kun.uz</code>) IP-manzilga aylantiruvchi tizim. Internetning «telefon kitobi»."},
+   {"t":"TCP/IP","d":"Internetning asosiy protokollar to‘plami. IP paketni manzilga yetkazadi, TCP esa ma’lumot to‘liq va to‘g‘ri tartibda yetib borishini kafolatlaydi."},
+   {"t":"Brauzer (browser)","d":"Veb-sahifalarni so‘rab oluvchi va ko‘rsatuvchi dastur (mijoz): Chrome, Firefox, Safari, Edge, Yandex Browser."},
+   {"t":"Veb-server","d":"So‘rovlarni qabul qilib, javob (HTML sahifa, rasm, ma’lumot) qaytaradigan dastur va u ishlayotgan kompyuter: Apache, Nginx."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Web tarixi" data-sub="1.1-mavzu">
+  <h2>Web tarixi va evolyutsiyasi</h2>
+  <p class="lead-p">Veb atigi 35 yil ichida CERN laboratoriyasidagi bitta kompyuterdan milliardlab odamlar har kuni foydalanadigan platformaga aylandi. Bugungi Instagram, Telegram Web va Uzum’ni tushunish uchun ular qanday «ota-bobolar»dan kelib chiqqanini bilish foydali.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Veb (Web)</strong> — Internet orqali foydalanish mumkin bo‘lgan, URL manzillarga ega va bir-biriga gipermatnli havolalar bilan bog‘langan resurslar (sahifalar, rasmlar, video, ilovalar) tizimi. U uchta «ustun» ustida turadi: <b>HTML</b> (hujjat tili), <b>URL</b> (manzillash) va <b>HTTP</b> (uzatish protokoli).</p></div>
+
+  <h3>Muhim sanalar</h3>
+  <div class="table-wrap"><div class="cap">1.1-jadval. Vebning qisqa xronologiyasi</div>
+  <table><thead><tr><th>Yil</th><th>Voqea</th><th>Nima uchun muhim</th></tr></thead><tbody>
+    <tr><td>1969</td><td>ARPANET — AQShda bir nechta universitet kompyuterlari tarmog‘i</td><td>Internetning «bobosi»: paketli uzatish g‘oyasi sinaldi</td></tr>
+    <tr><td>1983</td><td>ARPANET TCP/IP protokollariga o‘tdi</td><td>Turli tarmoqlar bitta «tilda» gaplasha boshladi — Internet tug‘ildi</td></tr>
+    <tr><td>1989</td><td>Tim Berners-Li CERN’da gipermatnli axborot tizimini taklif qildi</td><td>WWW g‘oyasi: HTML + URL + HTTP</td></tr>
+    <tr><td>1990–1991</td><td>Birinchi brauzer (WorldWideWeb), birinchi veb-server va <code>info.cern.ch</code> sayti</td><td>Veb ishlay boshladi; 1991-yilda ommaga ochildi</td></tr>
+    <tr><td>1993</td><td>Mosaic brauzeri; CERN veb texnologiyasini hamma uchun bepul e’lon qildi</td><td>Rasmlar matn ichida ko‘rindi, veb ommalashdi</td></tr>
+    <tr><td>1994</td><td>Netscape Navigator; W3C (World Wide Web Consortium) tashkil topdi</td><td>Veb standartlari markazi paydo bo‘ldi</td></tr>
+    <tr><td>1995</td><td>JavaScript, PHP paydo bo‘ldi</td><td>Sahifalar «jonlandi» va serverda dinamik yaratila boshladi</td></tr>
+    <tr><td>1996–1997</td><td>CSS1 standarti, HTTP/1.1</td><td>Ko‘rinish mazmundan ajraldi, ulanishlar tejamkor bo‘ldi</td></tr>
+    <tr><td>2004–2005</td><td>Gmail, Facebook, YouTube; «AJAX» va «Web 2.0» atamalari ommalashdi</td><td>Foydalanuvchi kontent yaratuvchiga aylandi</td></tr>
+    <tr><td>2007–2010</td><td>Smartfonlar ommalashdi; «Responsive Web Design» g‘oyasi (2010)</td><td>Sayt har qanday ekranga moslashishi shart bo‘ldi</td></tr>
+    <tr><td>2014–2015</td><td>HTML5 W3C tavsiyasi, HTTP/2, JavaScript ES6</td><td>Zamonaviy veb-ilovalar davri</td></tr>
+    <tr><td>2017–2022</td><td>WebAssembly, HTTP/3 (QUIC ustida)</td><td>Brauzerda deyarli «desktop» tezligidagi ilovalar</td></tr>
+  </tbody></table></div>
+
+  <h3>Simulyator: veb vaqt mashinasi</h3>
+  <p>Quyida «brauzer ichidagi brauzer» bor. Yilni tanlang — oynada o‘sha davrdagi tipik sayt qanday ko‘rinishda bo‘lganini ko‘rasiz. Har bir davrda <b>nima o‘zgarganiga</b> e’tibor bering: rang, joylashuv, interaktivlik, mobil moslashuv.</p>
+  <div class="card" id="m01-tm">
+    <style>
+      #m01-tm .m01-yrs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+      #m01-tm .m01-yrs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+      #m01-tm .m01-win{border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+      #m01-tm .m01-bar{display:flex;align-items:center;gap:6px;padding:7px 10px;background:#E8EAF2;border-bottom:1px solid #CDD1E0}
+      #m01-tm .m01-bar i{width:10px;height:10px;border-radius:50%;background:#FF5F57;display:inline-block}
+      #m01-tm .m01-bar i:nth-child(2){background:#FEBC2E}#m01-tm .m01-bar i:nth-child(3){background:#28C840}
+      #m01-tm .m01-addr{flex:1;margin-left:8px;background:#fff;border-radius:6px;padding:3px 10px;font:12px var(--f-mono);color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #m01-tm .m01-page{min-height:230px;padding:14px;color:#111;transition:opacity .3s}
+      #m01-tm .m01-fact{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:.95rem}
+      #m01-tm .e91{font-family:"Times New Roman",serif;background:#fff}
+      #m01-tm .e91 a{color:#00e;text-decoration:underline}
+      #m01-tm .e96{font-family:"Times New Roman",serif;background:#C0C0C0 repeating-linear-gradient(45deg,#c0c0c0 0 6px,#b8b8b8 6px 12px)}
+      #m01-tm .e96 .mq{background:#000080;color:#ff0;padding:3px;font-family:"Comic Sans MS",cursive;white-space:nowrap;overflow:hidden}
+      #m01-tm .e96 .mq span{display:inline-block;animation:m01mq 6s linear infinite}
+      @keyframes m01mq{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
+      #m01-tm .e96 table{border:3px outset #ddd;background:#fff;width:100%}
+      #m01-tm .e96 td{border:1px inset #999;padding:4px;vertical-align:top}
+      #m01-tm .e04{font-family:Verdana,Arial,sans-serif;background:linear-gradient(#fff,#e9f2ff)}
+      #m01-tm .e04 .hd{background:linear-gradient(#7fb7ff,#2d6fd6);color:#fff;padding:10px;border-radius:10px 10px 0 0;font-weight:bold;text-shadow:0 1px 0 #1a4a99}
+      #m01-tm .e04 .btn04{display:inline-block;background:linear-gradient(#ffb347,#ff7b00);color:#fff;border-radius:14px;padding:4px 14px;font-weight:bold;box-shadow:0 2px 0 #b35600}
+      #m01-tm .e10{font-family:Helvetica,Arial,sans-serif;background:#f4f4f4}
+      #m01-tm .e10 .cols{display:flex;flex-wrap:wrap;gap:8px}
+      #m01-tm .e10 .cols div{flex:1 1 120px;background:#fff;border:1px solid #ddd;padding:8px;border-radius:4px}
+      #m01-tm .e25{font-family:system-ui,sans-serif;background:#0f1020;color:#eef}
+      #m01-tm .e25 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+      #m01-tm .e25 .cards div{background:linear-gradient(135deg,#2a2d55,#1a1b33);border-radius:16px;padding:12px;border:1px solid #3a3e70}
+      #m01-tm .e25 .pill{display:inline-block;background:linear-gradient(90deg,#7c3aed,#db2777);border-radius:999px;padding:6px 16px;color:#fff;font-weight:700}
+    </style>
+    <h4 style="margin-top:0">🕰️ Veb vaqt mashinasi</h4>
+    <div class="m01-yrs"></div>
+    <div class="m01-win"><div class="m01-bar"><i></i><i></i><i></i><span class="m01-addr"></span></div><div class="m01-page"></div></div>
+    <div class="m01-fact"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m01-tm'); if(!w) return;
+    var E=[
+      {y:'1991',u:'http://info.cern.ch/hypertext/WWW/TheProject.html',c:'e91',
+       h:'<h2 style="margin:0 0 8px">World Wide Web</h2><p>The WorldWideWeb (W3) is a wide-area <a>hypermedia</a> information retrieval initiative aiming to give universal access to a large universe of documents.</p><p>Everything there is online about W3 is linked directly or indirectly to this document, including an <a>executive summary</a> of the project, <a>Mailing lists</a>, <a>Policy</a>, November\'s <a>W3 news</a>.</p>',
+       f:'<b>Web 1.0 boshlanishi.</b> Faqat matn va ko‘k havolalar. Rasm ham, rang ham, dizayn ham yo‘q. Sahifani faqat muallif o‘zgartira oladi, o‘quvchi — faqat o‘qiydi.'},
+      {y:'1996',u:'http://www.geocities.com/~andijon_fan/index.html',c:'e96',
+       h:'<div class="mq"><span>★ MENING SAHIFAMGA XUSH KELIBSIZ! ★ Siz 000127-mehmonsiz ★</span></div><table><tr><td width="30%"><b>MENYU</b><br>» Bosh sahifa<br>» Rasmlarim<br>» Mehmonlar kitobi<br>» Do‘stlar</td><td><h3 style="margin:2px 0;color:#800000">Andijon — mening shahrim</h3><p>Bu sahifa <i>Netscape Navigator 3.0</i> da 800×600 o‘lchamda yaxshi ko‘rinadi.</p><p style="color:red"><b>🚧 Sahifa qurilmoqda! 🚧</b></p></td></tr></table>',
+       f:'<b>«Uy sahifalari» davri.</b> Maket <code>&lt;table&gt;</code> bilan quriladi, yuguruvchi matn, hisoblagichlar, «qurilmoqda» belgilari. CSS endigina paydo bo‘ldi, ko‘pchilik hali ishlatmaydi. Sahifalar asosan statik.'},
+      {y:'2004',u:'http://www.web20-portal.com/home',c:'e04',
+       h:'<div class="hd">MyPortal 2.0 <span style="float:right;font-size:12px">BETA</span></div><div style="padding:10px;background:#fff;border:1px solid #9cc3ff;border-top:0;border-radius:0 0 10px 10px"><p><b>Do‘stlaringiz nima qilyapti?</b></p><p>💬 Aziz yangi rasm yukladi · 👍 12 · Izoh qoldirish</p><p>🏷️ Teglar: <u>musiqa</u> <u>futbol</u> <u>andijon</u></p><span class="btn04">Ro‘yxatdan o‘tish!</span></div>',
+       f:'<b>Web 2.0.</b> Foydalanuvchi o‘zi kontent yaratadi: blog, izoh, «like», teg. AJAX tufayli sahifa to‘liq yangilanmasdan ma’lumot keladi (Gmail, 2004). Dizaynda yaltiroq tugmalar va gradientlar moda.'},
+      {y:'2010',u:'http://news.example.com/',c:'e10',
+       h:'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:20px">Yangiliklar</b><span>☰ Menyu</span></div><div class="cols"><div><b>Sport</b><br>Ekranni toraytiring — ustunlar ostma-ost tushadi.</div><div><b>Texnologiya</b><br>Bir sayt — telefon, planshet va kompyuter uchun.</div><div><b>Madaniyat</b><br>Rasmlar ekran kengligiga moslashadi.</div></div>',
+       f:'<b>Mobil burilish.</b> Smartfonlar ommalashgach, «Responsive Web Design» g‘oyasi paydo bo‘ldi: bitta sayt media so‘rovlar yordamida har qanday ekranga moslashadi. Flash o‘rnini HTML5 egalladi.'},
+      {y:'2025',u:'https://app.example.uz/feed',c:'e25',
+       h:'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:20px">✦ Studio</b><span class="pill">Yaratish</span></div><div class="cards"><div>🎬<br><b>Reels</b><br><small>oflayn ham ishlaydi</small></div><div>🤖<br><b>SI yordamchi</b><br><small>matndan dizayn</small></div><div>💳<br><b>To‘lov</b><br><small>bir bosishda</small></div><div>🔔<br><b>Bildirishnoma</b><br><small>push</small></div></div>',
+       f:'<b>Veb-ilovalar davri.</b> Sayt endi «sahifa» emas, to‘liq ilova: oflayn rejim (PWA), push-bildirishnomalar, WebAssembly, SI xizmatlari. React/Vue kabi freymvorklar, HTTP/3, qorong‘i mavzu — odatiy hol.'}
+    ];
+    var yrs=w.querySelector('.m01-yrs'), pg=w.querySelector('.m01-page'), ad=w.querySelector('.m01-addr'), ft=w.querySelector('.m01-fact');
+    E.forEach(function(e,i){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=e.y; b.addEventListener('click',function(){show(i);}); yrs.appendChild(b); });
+    function show(i){
+      var e=E[i]; [].forEach.call(yrs.children,function(b,j){b.classList.toggle('on',j===i);});
+      pg.style.opacity=0; setTimeout(function(){ pg.className='m01-page '+e.c; pg.innerHTML=e.h; ad.textContent=e.u; ft.innerHTML=e.f; pg.style.opacity=1; },200);
+    }
+    show(0);
+  })();
+  </script>
+
+  <h3>Web 1.0, Web 2.0 va Web 3.0</h3>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">1.0</div><h4>«O‘qish» vebi</h4><p>1991–2004. Statik sahifalar, muallif yozadi — hamma o‘qiydi. Misol: universitetning «bizning manzil va telefon» sahifasi.</p></div>
+    <div class="feature"><div class="ic">2.0</div><h4>«O‘qish + yozish» vebi</h4><p>2004-yildan. Ijtimoiy tarmoqlar, bloglar, izohlar, Vikipediya. Kontentni foydalanuvchilar yaratadi. Misol: Instagram, YouTube.</p></div>
+    <div class="feature"><div class="ic">3.0</div><h4>«Aqlli» va markazlashmagan veb</h4><p>Ikki ma’noda ishlatiladi: <b>semantik veb</b> (mashina ma’noni tushunadi, SI tavsiyalari) va <b>Web3</b> (blokcheyn asosidagi markazlashmagan xizmatlar). Hali shakllanish bosqichida.</p></div>
+  </div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Dunyodagi birinchi veb-sayt <code>info.cern.ch</code> manzilida hozir ham ochiladi — CERN uni tarixiy yodgorlik sifatida tiklagan. O‘zbekistonning milliy domeni <code>.uz</code> esa 1995-yilda ro‘yxatdan o‘tgan.</p></div>
+
+  <div class="w-order" data-title="Voqealarni xronologik tartibga keltiring" data-desc="Eng eskisidan eng yangisigacha joylashtiring (sudrang yoki ↑ ↓ bosing)."><script type="application/json">
+  ["ARPANET tarmog‘i ishga tushdi","Tim Berners-Li WWW g‘oyasini taklif qildi","Mosaic brauzeri vebni ommalashtirdi","JavaScript va PHP paydo bo‘ldi","Web 2.0 va AJAX davri boshlandi","HTML5 W3C tavsiyasi bo‘ldi","HTTP/3 standarti qabul qilindi"]
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 1.1-mavzu"><script type="application/json">
+  [{"s":"WWW ni Tim Berners-Li CERN laboratoriyasida taklif qilgan.","a":true,"e":"1989-yilda gipermatnli axborot tizimi sifatida taklif qilingan, 1991-yilda ommaga ochilgan."},
+   {"s":"Internet va WWW bir vaqtda — 1991-yilda paydo bo‘lgan.","a":false,"e":"Internet (TCP/IP) 1983-yilda shakllangan, uning ildizi ARPANET esa 1969-yilga borib taqaladi. WWW undan keyin, Internet ustida qurilgan."},
+   {"s":"Web 2.0 ning asosiy belgisi — foydalanuvchilar o‘zi kontent yaratishi.","a":true,"e":"Bloglar, ijtimoiy tarmoqlar, izohlar, Vikipediya — hammasi Web 2.0."},
+   {"s":"1996-yildagi saytlarda maket odatda Flexbox va Grid bilan qurilgan.","a":false,"e":"U paytda maket <code>&lt;table&gt;</code> bilan qurilardi. Flexbox va Grid brauzerlarda 2010-yillarda keng qo‘llab-quvvatlana boshladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Internet va WWW" data-sub="1.2-mavzu">
+  <h2>Internet va WWW</h2>
+  <p class="lead-p">Ko‘pchilik «Internet» va «veb»ni bitta narsa deb o‘ylaydi. Aslida Internet — bu <b>yo‘llar tarmog‘i</b>, WWW esa shu yo‘llarda yuradigan <b>transport turlaridan biri</b>. Telegram, e-pochta, onlayn o‘yinlar ham shu yo‘llardan foydalanadi, lekin ular veb emas.</p>
+
+  <div class="grid c2">
+    <div class="callout def"><span class="ct">Internet</span><p>Butun dunyo kompyuter tarmoqlarini <b>TCP/IP</b> protokollari orqali birlashtiruvchi global infratuzilma: optik kabellar (shu jumladan okean tubidagi), sun’iy yo‘ldoshlar, mobil tarmoqlar, routerlar va provayderlar.</p></div>
+    <div class="callout def"><span class="ct">WWW</span><p>Internet ustidagi <b>axborot xizmati</b>: URL manzilli, HTML’da yozilgan va bir-biriga havolalar bilan bog‘langan sahifalar. Ularni <b>HTTP(S)</b> protokoli orqali brauzer yuklab oladi.</p></div>
+  </div>
+
+  <figure class="fig">
+    <svg viewBox="0 0 680 250" role="img" aria-label="Internet infratuzilma, WWW esa uning ustidagi xizmatlardan biri">
+      <style>
+        .m01f-t{font:600 14px var(--f-body,sans-serif);fill:var(--text,#111)}
+        .m01f-s{font:12px var(--f-mono,monospace);fill:var(--muted,#667)}
+      </style>
+      <rect x="20" y="170" width="640" height="60" rx="14" fill="#2563EB" fill-opacity=".14" stroke="#2563EB" stroke-width="2"/>
+      <text x="340" y="196" text-anchor="middle" class="m01f-t">INTERNET — infratuzilma (TCP/IP)</text>
+      <text x="340" y="216" text-anchor="middle" class="m01f-s">kabellar · routerlar · provayderlar · Wi-Fi · 4G/5G · sun’iy yo‘ldosh</text>
+      <g>
+        <rect x="20" y="40" width="190" height="110" rx="14" fill="#DB2777" fill-opacity=".16" stroke="#DB2777" stroke-width="2.5"/>
+        <text x="115" y="72" text-anchor="middle" class="m01f-t">🌐 WWW (veb)</text>
+        <text x="115" y="96" text-anchor="middle" class="m01f-s">HTTP / HTTPS</text>
+        <text x="115" y="118" text-anchor="middle" class="m01f-s">saytlar, veb-ilovalar</text>
+        <rect x="230" y="40" width="130" height="110" rx="14" fill="#059669" fill-opacity=".12" stroke="#059669" stroke-width="1.5"/>
+        <text x="295" y="72" text-anchor="middle" class="m01f-t">✉️ E-pochta</text>
+        <text x="295" y="96" text-anchor="middle" class="m01f-s">SMTP, IMAP</text>
+        <rect x="375" y="40" width="130" height="110" rx="14" fill="#B45309" fill-opacity=".12" stroke="#B45309" stroke-width="1.5"/>
+        <text x="440" y="72" text-anchor="middle" class="m01f-t">💬 Messenjer</text>
+        <text x="440" y="96" text-anchor="middle" class="m01f-s">MTProto va b.</text>
+        <rect x="520" y="40" width="140" height="110" rx="14" fill="#7C3AED" fill-opacity=".12" stroke="#7C3AED" stroke-width="1.5"/>
+        <text x="590" y="72" text-anchor="middle" class="m01f-t">🎮 O‘yin, 📞 VoIP</text>
+        <text x="590" y="96" text-anchor="middle" class="m01f-s">UDP asosida</text>
+      </g>
+      <g stroke="var(--line-2,#99a)" stroke-dasharray="4 4"><line x1="115" y1="150" x2="115" y2="170"/><line x1="295" y1="150" x2="295" y2="170"/><line x1="440" y1="150" x2="440" y2="170"/><line x1="590" y1="150" x2="590" y2="170"/></g>
+      <text x="340" y="24" text-anchor="middle" class="m01f-s">XIZMATLAR (ilova qatlami)</text>
+    </svg>
+    <figcaption><b>1.1-rasm.</b> Internet — «yo‘llar», WWW — ular ustidagi xizmatlardan biri</figcaption>
+  </figure>
+
+  <div class="table-wrap"><div class="cap">1.2-jadval. Internet va WWW: farqlar</div>
+  <table><thead><tr><th>Mezon</th><th>Internet</th><th>WWW</th></tr></thead><tbody>
+    <tr><td>Nima u?</td><td>Tarmoqlar tarmog‘i, infratuzilma</td><td>Gipermatnli hujjatlar tizimi, xizmat</td></tr>
+    <tr><td>Paydo bo‘lishi</td><td>1969 (ARPANET), 1983 (TCP/IP)</td><td>1989–1991 (CERN)</td></tr>
+    <tr><td>Asosiy protokol</td><td>IP, TCP, UDP</td><td>HTTP / HTTPS</td></tr>
+    <tr><td>«Birligi»</td><td>Paket, IP-manzil</td><td>Sahifa, URL</td></tr>
+    <tr><td>Foydalanuvchi dasturi</td><td>Har xil (pochta mijozi, Telegram, o‘yin…)</td><td>Brauzer</td></tr>
+    <tr><td>Analogiya</td><td>Yo‘llar, ko‘priklar, chorrahalar</td><td>Shu yo‘llarda yuradigan avtobus yo‘nalishlari</td></tr>
+  </tbody></table></div>
+
+  <h3>Gipermatn — vebning «yuragi»</h3>
+  <p>Berners-Lining asosiy kashfiyoti — hujjatlarni <b>havolalar</b> bilan bog‘lash edi. Pastdagi kichik muharrirda oddiy gipermatnli sahifa bor. HTML kodidagi havola matnini o‘zgartiring yoki yangi bandni qo‘shing — o‘ng tomondagi natija darhol yangilanadi. Bu muharrir bilan butun kurs davomida ishlaysiz.</p>
+  <div class="w-web" data-title="Birinchi gipermatnli sahifa" data-height="230" data-rows="10"><script type="text/plain" class="html">
+<h1>Andijon davlat universiteti</h1>
+<p>Bu sahifa <b>gipermatn</b>: ko‘k so‘zlar — havolalar.</p>
+<ul>
+  <li><a href="https://uz.wikipedia.org/wiki/Andijon">Andijon haqida</a></li>
+  <li><a href="https://info.cern.ch">Birinchi veb-sayt</a></li>
+  <li><a href="#pastga">Sahifaning pastiga</a></li>
+</ul>
+<p id="pastga">Siz sahifaning pastidasiz 👋</p>
+  </script><script type="text/plain" class="css">
+h1 { color: #2563EB; font-size: 22px; }
+a { color: #DB2777; }
+  </script></div>
+
+  <div class="w-match" data-title="Xizmat va uning protokoli"><script type="application/json">
+  [["Veb-sahifani ochish","HTTP / HTTPS"],["Xat yuborish","SMTP"],["Pochta qutisidagi xatlarni o‘qish","IMAP / POP3"],["Domen nomini IP-manzilga aylantirish","DNS"],["Serverga fayl yuklash (eski usul)","FTP"],["Uzoqdagi serverga xavfsiz kirish","SSH"]]
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 1.2-mavzu"><script type="application/json">
+  [{"s":"Telegram’da xabar yozish ham WWW’dan foydalanish hisoblanadi.","a":false,"e":"Telegram ilovasi Internetdan foydalanadi, lekin o‘z protokoli bilan ishlaydi. Faqat brauzerda <code>web.telegram.org</code> ni ochsangiz, WWW ishlatgan bo‘lasiz."},
+   {"s":"Internet bo‘lmasa, WWW ham ishlamaydi.","a":true,"e":"WWW Internet infratuzilmasi ustiga qurilgan xizmat."},
+   {"s":"Gipermatn — boshqa hujjatlarga havolalari bor matn.","a":true,"e":"«Hyper» — «ustidan, chegaradan tashqari»: matndan boshqa matnga sakrash."},
+   {"s":"Brauzer faqat HTTP orqali ishlaydi va boshqa protokollarni bilmaydi.","a":false,"e":"Brauzer sahifa ochishdan oldin DNS so‘rov yuboradi, TCP yoki QUIC ulanish o‘rnatadi, TLS bilan shifrlaydi — ko‘plab protokollar birga ishlaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Arxitektura va protokollar" data-sub="1.3-mavzu">
+  <h2>Web arxitekturasi va asosiy protokollar (HTTP, DNS, TCP/IP)</h2>
+  <p class="lead-p">Veb — bu <b>mijoz</b> (brauzer) va <b>server</b> o‘rtasidagi suhbat. Suhbat tushunarli bo‘lishi uchun ikkala tomon bir xil qoidalarga — <b>protokollarga</b> amal qiladi. Har bir protokol o‘z ishini qiladi: biri manzil topadi, biri yetkazadi, biri mazmunni tushuntiradi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Protokol</strong> — kompyuterlar o‘rtasida ma’lumot almashish qoidalari to‘plami: xabar qanday ko‘rinishda bo‘lishi, kim birinchi gapirishi, xato bo‘lsa nima qilish kerakligi. Bu xuddi pochta qoidalariga o‘xshaydi: konvert, manzil, marka — hammasi kelishilgan.</p></div>
+
+  <h3>URL anatomiyasi</h3>
+  <p>Har bir veb-resursning yagona manzili — URL bor. Uni qismlarga ajratishni bilish dasturchi uchun majburiy: havola yozishda, xatolarni tuzatishda, server sozlashda kerak bo‘ladi. Quyidagi analizatorga istalgan manzilni yozing yoki misollardan birini tanlang.</p>
+  <div class="card" id="m01-url">
+    <style>
+      #m01-url input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:15px var(--f-mono)}
+      #m01-url .m01-ex{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+      #m01-url .m01-colored{font:16px/1.9 var(--f-mono);word-break:break-all;margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--surface-2)}
+      #m01-url .m01-colored span{padding:2px 3px;border-radius:5px}
+      #m01-url .p1{background:rgba(37,99,235,.22)}#m01-url .p2{background:rgba(219,39,119,.2)}#m01-url .p3{background:rgba(180,83,9,.22)}#m01-url .p4{background:rgba(5,150,105,.2)}#m01-url .p5{background:rgba(124,58,237,.2)}#m01-url .p6{background:rgba(100,116,139,.25)}
+      #m01-url table td:first-child{white-space:nowrap}
+    </style>
+    <h4 style="margin-top:0">🔍 URL analizatori</h4>
+    <input type="text" value="https://my.gov.uz:443/uz/service/123?lang=uz&amp;tur=talaba#ariza" aria-label="URL">
+    <div class="m01-ex"></div>
+    <div class="m01-colored"></div>
+    <div class="table-wrap"><table><thead><tr><th>Qism</th><th>Qiymat</th><th>Vazifasi</th></tr></thead><tbody class="m01-tb"></tbody></table></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m01-url'); if(!w) return;
+    var inp=w.querySelector('input'), col=w.querySelector('.m01-colored'), tb=w.querySelector('.m01-tb'), ex=w.querySelector('.m01-ex');
+    ['https://kun.uz/news/2026/11/28/texnologiya','http://localhost:8080/admin/index.php?id=5','https://www.youtube.com/watch?v=abc123&t=42s','https://uzum.uz/uz/category/smartfonlar?sort=price#filtr','ftp://files.example.uz/darslik.pdf'].forEach(function(u){
+      var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=u.replace(/^\w+:\/\//,'').slice(0,22)+'…'; b.title=u;
+      b.addEventListener('click',function(){inp.value=u;run();}); ex.appendChild(b);
+    });
+    function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+    function run(){
+      var u; try{ u=new URL(inp.value.trim()); }catch(e){ col.innerHTML='<span style="color:var(--bad)">✕ Bu to‘g‘ri URL emas. Protokol (masalan, https://) bilan boshlang.</span>'; tb.innerHTML=''; return; }
+      var defp={'http:':'80','https:':'443','ftp:':'21'}[u.protocol]||'—';
+      var rows=[
+        ['p1','Protokol (sxema)',u.protocol.replace(':',''),'Qaysi qoidalar bilan gaplashish: http, https, ftp…'],
+        ['p2','Xost (domen)',u.hostname,'Serverning nomi. DNS uni IP-manzilga aylantiradi.'],
+        ['p3','Port',u.port||('(yozilmagan → sukut bo‘yicha '+defp+')'),'Serverdagi «eshik» raqami. http — 80, https — 443.'],
+        ['p4','Yo‘l (path)',u.pathname,'Server ichidagi resurs: papka va fayl.'],
+        ['p5','So‘rov (query)',u.search||'—','?kalit=qiymat juftliklari, & bilan ajratiladi. Serverga parametr beradi.'],
+        ['p6','Fragment (hash)',u.hash||'—','# dan keyingi qism. Serverga yuborilmaydi! Brauzer sahifadagi shu joyga o‘tadi.']
+      ];
+      var s='<span class="p1">'+esc(u.protocol)+'//</span><span class="p2">'+esc(u.hostname)+'</span>'+(u.port?'<span class="p3">:'+esc(u.port)+'</span>':'')+'<span class="p4">'+esc(u.pathname)+'</span>'+(u.search?'<span class="p5">'+esc(u.search)+'</span>':'')+(u.hash?'<span class="p6">'+esc(u.hash)+'</span>':'');
+      col.innerHTML=s;
+      var h=rows.map(function(r){return '<tr><td><span class="'+r[0]+'" style="padding:2px 6px;border-radius:5px">'+r[1]+'</span></td><td><code>'+esc(r[2])+'</code></td><td>'+r[3]+'</td></tr>';}).join('');
+      if(u.search){ var p=[]; u.searchParams.forEach(function(v,k){p.push('<code>'+esc(k)+'</code> = <code>'+esc(v)+'</code>');}); h+='<tr><td>Parametrlar</td><td colspan="2">'+p.join(' · ')+'</td></tr>'; }
+      tb.innerHTML=h;
+    }
+    inp.addEventListener('input',run); run();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Maslahat</span><p>Kimdir sizga «manzilning <code>#</code> dan keyingi qismini serverga yuboring» desa, bu imkonsiz: fragment brauzerda qoladi. Aksincha, <code>?</code> dan keyingi parametrlar serverga yetib boradi — shuning uchun parollarni hech qachon URL’ga yozmang.</p></div>
+
+  <h3>TCP/IP modeli: to‘rt qavatli «pirog»</h3>
+  <p>Tarmoq ishini osonlashtirish uchun vazifalar <b>qatlamlarga</b> bo‘lingan. Har bir qatlam faqat o‘z ishini qiladi va qo‘shni qatlamlar bilan gaplashadi. Brauzerdagi dasturchi HTTP bilan ishlaydi, kabel qanday ishlashini o‘ylamaydi — bu pastki qatlamlarning ishi.</p>
+  <div class="table-wrap"><div class="cap">1.3-jadval. TCP/IP modeli qatlamlari</div>
+  <table><thead><tr><th>Qatlam</th><th>Vazifasi</th><th>Protokollar</th><th>Pochta analogiyasi</th></tr></thead><tbody>
+    <tr><td><b>4. Ilova (Application)</b></td><td>Dasturlar o‘rtasidagi «mazmunli» suhbat</td><td>HTTP, HTTPS, DNS, SMTP, FTP, SSH</td><td>Xatning matni</td></tr>
+    <tr><td><b>3. Transport</b></td><td>Ma’lumotni bo‘laklash, yetkazishni nazorat qilish, portlar</td><td>TCP (ishonchli), UDP (tez), QUIC</td><td>Buyurtma xat: «yetib keldi» tilxati</td></tr>
+    <tr><td><b>2. Internet (tarmoq)</b></td><td>Paketni IP-manzil bo‘yicha marshrutlash</td><td>IPv4, IPv6, ICMP</td><td>Konvertdagi manzil va pochta bo‘limlari</td></tr>
+    <tr><td><b>1. Kanal (Link)</b></td><td>Bitta tarmoq ichida fizik uzatish</td><td>Ethernet, Wi-Fi, 4G/5G</td><td>Pochtachi, mashina, poyezd</td></tr>
+  </tbody></table></div>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">TCP — ishonchli</h4><p style="margin:0">Ulanishdan oldin «uch tomonlama qo‘l berish» (SYN → SYN-ACK → ACK) bo‘ladi. Yo‘qolgan paket qayta yuboriladi, tartib saqlanadi. Veb-sahifa, fayl, to‘lov uchun.</p></div>
+    <div class="card"><h4 style="margin-top:0">UDP — tez</h4><p style="margin:0">Ulanishsiz, tasdiqsiz «yubor va unut». Bir-ikki paket yo‘qolsa ham, kechikmaslik muhim bo‘lgan joyda: video qo‘ng‘iroq, onlayn o‘yin, DNS so‘rovlari.</p></div>
+  </div>
+
+  <h3>DNS: Internetning telefon kitobi</h3>
+  <p>Odamlarga <code>kun.uz</code> ni eslab qolish oson, kompyuterlarga esa raqam kerak. DNS — butun dunyoga tarqalgan, <b>ierarxik</b> ma’lumotlar bazasi. Domen nomi o‘ngdan chapga o‘qiladi: avval ildiz (<code>.</code>), so‘ng yuqori darajali domen (<code>.uz</code>), keyin ikkinchi daraja (<code>gov.uz</code>) va hokazo.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 680 230" role="img" aria-label="DNS ierarxiyasi">
+      <style>
+        .m01d-b{fill:var(--surface,#fff);stroke:var(--accent,#2563EB);stroke-width:2}
+        .m01d-t{font:600 14px var(--f-mono,monospace);fill:var(--text,#111)}
+        .m01d-s{font:11px var(--f-body,sans-serif);fill:var(--muted,#667)}
+        .m01d-l{stroke:var(--line-2,#99a);stroke-width:1.5}
+      </style>
+      <line class="m01d-l" x1="340" y1="48" x2="140" y2="98"/><line class="m01d-l" x1="340" y1="48" x2="340" y2="98"/><line class="m01d-l" x1="340" y1="48" x2="540" y2="98"/>
+      <line class="m01d-l" x1="340" y1="128" x2="250" y2="168"/><line class="m01d-l" x1="340" y1="128" x2="430" y2="168"/>
+      <line class="m01d-l" x1="140" y1="128" x2="90" y2="168"/>
+      <rect class="m01d-b" x="290" y="18" width="100" height="30" rx="10"/><text class="m01d-t" x="340" y="38" text-anchor="middle">. (ildiz)</text>
+      <rect class="m01d-b" x="90" y="98" width="100" height="30" rx="10"/><text class="m01d-t" x="140" y="118" text-anchor="middle">.com</text>
+      <rect class="m01d-b" x="290" y="98" width="100" height="30" rx="10" style="stroke:#DB2777"/><text class="m01d-t" x="340" y="118" text-anchor="middle">.uz</text>
+      <rect class="m01d-b" x="490" y="98" width="100" height="30" rx="10"/><text class="m01d-t" x="540" y="118" text-anchor="middle">.org</text>
+      <rect class="m01d-b" x="30" y="168" width="120" height="30" rx="10"/><text class="m01d-t" x="90" y="188" text-anchor="middle">google.com</text>
+      <rect class="m01d-b" x="190" y="168" width="120" height="30" rx="10" style="stroke:#DB2777"/><text class="m01d-t" x="250" y="188" text-anchor="middle">gov.uz</text>
+      <rect class="m01d-b" x="370" y="168" width="120" height="30" rx="10"/><text class="m01d-t" x="430" y="188" text-anchor="middle">kun.uz</text>
+      <text class="m01d-s" x="250" y="216" text-anchor="middle">my.gov.uz — 3-daraja</text>
+      <text class="m01d-s" x="600" y="38">ildiz serverlari</text><text class="m01d-s" x="600" y="118" text-anchor="start">TLD</text>
+      <text class="m01d-s" x="510" y="188">2-daraja domenlar</text>
+    </svg>
+    <figcaption><b>1.2-rasm.</b> DNS ierarxiyasi: <code>my.gov.uz.</code> o‘ngdan chapga — ildiz → uz → gov → my</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">1.4-jadval. Ko‘p ishlatiladigan DNS yozuvlari</div>
+  <table><thead><tr><th>Yozuv</th><th>Ma’nosi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td><code>A</code></td><td>Domen → IPv4 manzil</td><td><code>adu.uz → 185.x.x.x</code></td></tr>
+    <tr><td><code>AAAA</code></td><td>Domen → IPv6 manzil</td><td><code>example.uz → 2001:db8::5</code></td></tr>
+    <tr><td><code>CNAME</code></td><td>Taxallus: bir nom boshqasiga ishora qiladi</td><td><code>www.adu.uz → adu.uz</code></td></tr>
+    <tr><td><code>MX</code></td><td>Domen pochtasini qabul qiluvchi server</td><td><code>adu.uz → mail.adu.uz</code></td></tr>
+    <tr><td><code>NS</code></td><td>Domen uchun javobgar DNS serverlar</td><td><code>adu.uz → ns1.provayder.uz</code></td></tr>
+    <tr><td><code>TXT</code></td><td>Ixtiyoriy matn (domen egasini tasdiqlash, pochta himoyasi)</td><td><code>"v=spf1 …"</code></td></tr>
+  </tbody></table></div>
+  <div class="callout note"><span class="ct">Kesh va TTL</span><p>Har safar butun ierarxiyani aylanib chiqish sekin bo‘lardi. Shuning uchun javoblar brauzer, operatsion tizim va provayder serverlarida <b>keshlanadi</b>. Har bir yozuvning <b>TTL</b> (Time To Live) qiymati bor — u keshda necha soniya saqlanishini bildiradi. Sayt boshqa serverga ko‘chsa, ba’zi foydalanuvchilarda eski manzil bir muddat «yashab» turishining sababi shu.</p></div>
+
+  <h3>Simulyator: so‘rovning sayohati</h3>
+  <p>Endi hammasini birlashtiramiz. «Keyingi qadam» tugmasini bosib, <code>https://my.gov.uz</code> ochilishini kuzating. Keyin «DNS keshda bor» belgisini yoqib, qaytadan boshlang — qaysi qadamlar tushib qolganini ko‘rasiz.</p>
+  <div class="card" id="m01-trip">
+    <style>
+      #m01-trip svg{width:100%;height:auto;display:block;background:var(--surface-2);border-radius:12px}
+      #m01-trip .m01n rect{fill:var(--surface);stroke:var(--line-2);stroke-width:1.5;transition:stroke .3s,fill .3s}
+      #m01-trip .m01n.on rect{stroke:var(--accent);stroke-width:3;fill:rgba(var(--accent-rgb),.12)}
+      #m01-trip .m01n text{font:600 12px var(--f-body);fill:var(--text)}
+      #m01-trip .m01n .ic{font-size:18px}
+      #m01-trip .m01ln{stroke:var(--line-2);stroke-width:1.5;stroke-dasharray:4 4}
+      #m01-trip .m01-pkt{transition:transform .8s ease-in-out}
+      #m01-trip .m01-log{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--code-bg);color:#CFFFE3;font:13px/1.6 var(--f-mono);min-height:110px;max-height:220px;overflow:auto;white-space:pre-wrap}
+      #m01-trip .m01-st{font-weight:700;margin:10px 0 4px}
+      #m01-trip .m01-ctr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+      #m01-trip .m01-ms{margin-left:auto;font:700 14px var(--f-mono);color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">🚀 my.gov.uz ochilishi: qadamma-qadam</h4>
+    <svg viewBox="0 0 700 260" aria-label="So‘rov sayohati">
+      <line class="m01ln" x1="80" y1="130" x2="260" y2="60"/><line class="m01ln" x1="260" y1="60" x2="440" y2="30"/><line class="m01ln" x1="260" y1="60" x2="440" y2="100"/><line class="m01ln" x1="260" y1="60" x2="620" y2="65"/><line class="m01ln" x1="80" y1="130" x2="620" y2="200"/>
+      <g class="m01n" data-n="b"><rect x="20" y="100" width="120" height="60" rx="12"/><text x="80" y="126" text-anchor="middle" class="ic">💻</text><text x="80" y="148" text-anchor="middle">Brauzer</text></g>
+      <g class="m01n" data-n="r"><rect x="200" y="30" width="120" height="60" rx="12"/><text x="260" y="56" text-anchor="middle" class="ic">📒</text><text x="260" y="78" text-anchor="middle">DNS resolver</text></g>
+      <g class="m01n" data-n="root"><rect x="390" y="5" width="100" height="50" rx="12"/><text x="440" y="27" text-anchor="middle">Ildiz (.)</text><text x="440" y="45" text-anchor="middle" style="font-weight:400">server</text></g>
+      <g class="m01n" data-n="tld"><rect x="390" y="75" width="100" height="50" rx="12"/><text x="440" y="97" text-anchor="middle">.uz TLD</text><text x="440" y="115" text-anchor="middle" style="font-weight:400">server</text></g>
+      <g class="m01n" data-n="auth"><rect x="560" y="40" width="120" height="50" rx="12"/><text x="620" y="62" text-anchor="middle">gov.uz NS</text><text x="620" y="80" text-anchor="middle" style="font-weight:400">vakolatli</text></g>
+      <g class="m01n" data-n="s"><rect x="560" y="170" width="120" height="60" rx="12"/><text x="620" y="196" text-anchor="middle" class="ic">🗄️</text><text x="620" y="218" text-anchor="middle">Veb-server</text></g>
+      <g class="m01-pkt" transform="translate(80,130)"><circle r="11" fill="#DB2777"/><text y="4" text-anchor="middle" style="font:700 10px var(--f-mono);fill:#fff">✉</text></g>
+    </svg>
+    <div class="m01-ctr">
+      <button class="btn sm primary m01-next" type="button">Keyingi qadam ▶</button>
+      <button class="btn sm m01-auto" type="button">⏵ Avto</button>
+      <button class="btn sm m01-reset" type="button">↺ Qaytadan</button>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="m01-cache"> DNS keshda bor</label>
+      <span class="m01-ms">0 ms</span>
+    </div>
+    <div class="m01-st">Boshlash uchun «Keyingi qadam» ni bosing.</div>
+    <div class="m01-log"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m01-trip'); if(!w) return;
+    var P={b:[80,130],r:[260,60],root:[440,30],tld:[440,100],auth:[620,65],s:[620,200]};
+    var ALL=[
+      {dns:1,to:'r',ms:2,t:'1. Brauzer resolverdan so‘raydi',l:'brauzer → resolver: «my.gov.uz ning IP-manzili qanday?» (UDP, 53-port)'},
+      {dns:1,to:'root',ms:12,t:'2. Resolver ildiz serveriga murojaat qiladi',l:'resolver → ildiz: «my.gov.uz?»\nildiz → resolver: «Bilmayman, lekin .uz serverlari mana bular»'},
+      {dns:1,to:'tld',ms:18,t:'3. .uz serveriga murojaat',l:'resolver → .uz TLD: «my.gov.uz?»\n.uz → resolver: «gov.uz uchun javobgar NS serverlarni so‘rang»'},
+      {dns:1,to:'auth',ms:15,t:'4. Vakolatli DNS server javob beradi',l:'resolver → gov.uz NS: «my.gov.uz?»\nNS → resolver: «A yozuv: 213.230.x.x, TTL=3600»'},
+      {dns:1,to:'b',ms:3,t:'5. IP-manzil brauzerga qaytadi va keshlanadi',l:'resolver → brauzer: 213.230.x.x (endi 1 soat keshda saqlanadi)'},
+      {to:'s',ms:20,t:'6. TCP ulanish (3 tomonlama qo‘l berish)',l:'brauzer → server: SYN\nserver → brauzer: SYN-ACK\nbrauzer → server: ACK   (443-port)'},
+      {to:'b',ms:25,t:'7. TLS: shifrlangan kanal o‘rnatiladi',l:'server sertifikat yuboradi → brauzer tekshiradi 🔒\nkalitlar kelishiladi — bundan keyingi hamma narsa shifrlangan'},
+      {to:'s',ms:10,t:'8. HTTP so‘rov yuboriladi',l:'GET /uz HTTP/1.1\nHost: my.gov.uz\nAccept-Language: uz\nUser-Agent: Chrome/…'},
+      {to:'b',ms:60,t:'9. Server javob qaytaradi',l:'HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\n\n<!DOCTYPE html><html lang="uz">…'},
+      {to:'b',ms:80,t:'10. Brauzer sahifani chizadi',l:'HTML → DOM daraxti, CSS → stillar, JS ishga tushadi\nqo‘shimcha CSS/JS/rasmlar uchun yangi so‘rovlar… 🎉 sahifa tayyor'}
+    ];
+    var pk=w.querySelector('.m01-pkt'), log=w.querySelector('.m01-log'), st=w.querySelector('.m01-st'), msEl=w.querySelector('.m01-ms'), cache=w.querySelector('.m01-cache');
+    var steps, i, ms, timer=null;
+    function nodes(on){ [].forEach.call(w.querySelectorAll('.m01n'),function(g){ g.classList.toggle('on', on.indexOf(g.getAttribute('data-n'))>=0); }); }
+    function reset(){ stop(); steps=ALL.filter(function(s){return !(s.dns&&cache.checked);}); i=0; ms=0; msEl.textContent='0 ms'; pk.setAttribute('transform','translate(80,130)'); pk.style.transform='translate(80px,130px)'; log.textContent=cache.checked?'(DNS javobi keshda bor — 1–5 qadamlar o‘tkazib yuboriladi)\n':''; st.textContent='Boshlash uchun «Keyingi qadam» ni bosing.'; nodes(['b']); }
+    function next(){
+      if(i>=steps.length){ st.textContent='✅ Tayyor! Jami ≈ '+ms+' ms. Keshni yoqib/o‘chirib, farqni solishtiring.'; stop(); return; }
+      var s=steps[i++], p=P[s.to]; ms+=s.ms; msEl.textContent='≈ '+ms+' ms';
+      pk.style.transform='translate('+p[0]+'px,'+p[1]+'px)';
+      nodes(['b',s.to]); st.textContent=s.t; log.textContent+=s.l+'\n\n'; log.scrollTop=log.scrollHeight;
+    }
+    function stop(){ if(timer){clearInterval(timer);timer=null;} }
+    w.querySelector('.m01-next').addEventListener('click',function(){stop();next();});
+    w.querySelector('.m01-auto').addEventListener('click',function(){ stop(); timer=setInterval(next,1300); next(); });
+    w.querySelector('.m01-reset').addEventListener('click',reset);
+    cache.addEventListener('change',reset);
+    reset();
+  })();
+  </script>
+  <p style="font-size:.9rem;color:var(--muted)">Eslatma: millisekundlar taxminiy va o‘quv maqsadida berilgan; haqiqiy vaqt masofa, provayder va server yuklamasiga bog‘liq. IP-manzil ham shartli ko‘rsatilgan.</p>
+
+  <h3>HTTP: so‘rov va javob</h3>
+  <p>HTTP — <b>matnli</b> protokol: so‘rov ham, javob ham odam o‘qiy oladigan qatorlardan iborat (HTTP/2 va HTTP/3 da ular ikkilik ko‘rinishda uzatiladi, lekin mazmuni bir xil). So‘rov <b>metod</b>, <b>yo‘l</b> va <b>sarlavhalar</b> (headers) dan, javob esa <b>holat kodi</b>, sarlavhalar va <b>tana</b> (body) dan iborat.</p>
+  <div class="grid c2">
+    <pre class="code"><span class="code-cap">so‘rov (request)</span><span class="tk">GET</span> /uz/service/123 HTTP/1.1
+Host: my.gov.uz
+User-Agent: Mozilla/5.0 … Chrome/…
+Accept: text/html
+Accept-Language: uz,ru;q=0.8
+Cookie: session=a7f3…</pre>
+    <pre class="code"><span class="code-cap">javob (response)</span>HTTP/1.1 <span class="tn">200</span> OK
+Content-Type: text/html; charset=utf-8
+Content-Length: 18452
+Cache-Control: max-age=600
+
+<span class="tc">&lt;!DOCTYPE html&gt;</span>
+<span class="tc">&lt;html lang="uz"&gt; …</span></pre>
+  </div>
+  <div class="grid c2">
+    <div class="table-wrap"><div class="cap">1.5-jadval. Asosiy HTTP metodlari</div>
+    <table><thead><tr><th>Metod</th><th>Ma’nosi</th><th>Misol</th></tr></thead><tbody>
+      <tr><td><code>GET</code></td><td>Resursni olish</td><td>Sahifani ochish</td></tr>
+      <tr><td><code>POST</code></td><td>Yangi ma’lumot yuborish</td><td>Ariza topshirish</td></tr>
+      <tr><td><code>PUT</code> / <code>PATCH</code></td><td>Mavjudini yangilash</td><td>Profilni tahrirlash</td></tr>
+      <tr><td><code>DELETE</code></td><td>O‘chirish</td><td>Izohni o‘chirish</td></tr>
+    </tbody></table></div>
+    <div class="table-wrap"><div class="cap">1.6-jadval. Holat kodlari guruhlari</div>
+    <table><thead><tr><th>Kod</th><th>Ma’nosi</th><th>Misol</th></tr></thead><tbody>
+      <tr><td><code>1xx</code></td><td>Axborot</td><td>101 Switching Protocols</td></tr>
+      <tr><td><code>2xx</code></td><td>Muvaffaqiyat</td><td>200 OK, 201 Created</td></tr>
+      <tr><td><code>3xx</code></td><td>Yo‘naltirish</td><td>301 Moved, 304 Not Modified</td></tr>
+      <tr><td><code>4xx</code></td><td>Mijoz xatosi</td><td>404 Not Found, 403 Forbidden</td></tr>
+      <tr><td><code>5xx</code></td><td>Server xatosi</td><td>500 Internal Server Error, 503</td></tr>
+    </tbody></table></div>
+  </div>
+
+  <h3>HTTP versiyalari: 1.1 dan 3 gacha</h3>
+  <div class="table-wrap"><div class="cap">1.7-jadval. HTTP evolyutsiyasi</div>
+  <table><thead><tr><th>Versiya</th><th>Yil</th><th>Asosiy yangilik</th><th>Transport</th></tr></thead><tbody>
+    <tr><td>HTTP/0.9, 1.0</td><td>1991, 1996</td><td>Har bir fayl uchun yangi ulanish</td><td>TCP</td></tr>
+    <tr><td>HTTP/1.1</td><td>1997</td><td>Ulanishni qayta ishlatish (keep-alive), <code>Host</code> sarlavhasi — bitta IP’da ko‘p sayt</td><td>TCP</td></tr>
+    <tr><td>HTTP/2</td><td>2015</td><td>Bitta ulanishda parallel oqimlar (multiplexing), sarlavhalarni siqish, ikkilik format</td><td>TCP (+TLS)</td></tr>
+    <tr><td>HTTP/3</td><td>2022</td><td>QUIC protokoli: tezroq ulanish, bitta paket yo‘qolsa boshqa oqimlar to‘xtab qolmaydi</td><td>UDP ustida QUIC</td></tr>
+  </tbody></table></div>
+
+  <div class="w-quiz" data-title="Tez tekshiruv: 1.3-mavzu"><script type="application/json">
+  [{"q":"<code>https://kun.uz/news?id=7#izoh</code> manzilida serverga <b>yuborilmaydigan</b> qism qaysi?","o":["<code>#izoh</code>","<code>?id=7</code>","<code>/news</code>","<code>kun.uz</code>"],"a":0,"e":"Fragment (#…) faqat brauzerda ishlatiladi."},
+   {"q":"DNS’ning asosiy vazifasi nima?","o":["Domen nomini IP-manzilga aylantirish","Sahifani shifrlash","Paketlarni qayta yuborish","HTML’ni chizish"],"a":0,"e":"DNS — «telefon kitobi»."},
+   {"q":"Yo‘qolgan paketni qayta yuborib, tartibni kafolatlaydigan protokol?","o":["TCP","UDP","IP","DNS"],"a":0,"e":"TCP ishonchli yetkazishni ta’minlaydi."},
+   {"q":"Server «404» qaytardi. Bu nima degani?","o":["So‘ralgan resurs topilmadi","Server ishdan chiqdi","Hammasi joyida","Ruxsat yo‘q"],"a":0,"e":"4xx — mijoz xatosi, 404 — Not Found."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <p class="lead-p">Bu mavzudagi xatolar kodda emas, <b>tushunchada</b> bo‘ladi. Ular keyinchalik sayt sozlash va xatolarni qidirishda qimmatga tushadi.</p>
+  <div class="table-wrap"><table><thead><tr><th>Noto‘g‘ri fikr</th><th>Aslida</th></tr></thead><tbody>
+    <tr><td>«Internet va veb — bir narsa»</td><td>Internet — infratuzilma, veb — uning ustidagi xizmatlardan biri.</td></tr>
+    <tr><td>«Qulf belgisi 🔒 bor — demak, sayt ishonchli»</td><td>Qulf faqat ulanish <b>shifrlanganini</b> bildiradi. Firibgar sayt ham sertifikat olishi mumkin — domen nomini diqqat bilan tekshiring.</td></tr>
+    <tr><td>«Domen va IP-manzil — bir xil narsa»</td><td>Bitta IP’da yuzlab sayt (domen) bo‘lishi, bitta domen esa bir nechta IP’ga yo‘naltirilishi mumkin.</td></tr>
+    <tr><td>«Saytni boshqa serverga ko‘chirdim — hamma darhol yangisini ko‘radi»</td><td>DNS keshlari TTL tugaguncha eski manzilni berib turadi.</td></tr>
+    <tr><td><code>http://</code> va <code>https://</code> farqi yo‘q</td><td>HTTP’da parol va ma’lumotlar ochiq uzatiladi. Bugun HTTPS — majburiy standart.</td></tr>
+    <tr><td>«404 — server buzildi»</td><td>404 — mijoz noto‘g‘ri manzil so‘radi. Server buzilsa — 5xx kodlar.</td></tr>
+    <tr><td>URL’da bo‘sh joy va kirill harflarini to‘g‘ridan-to‘g‘ri yozish</td><td>Ular kodlanadi: bo‘sh joy → <code>%20</code>. Fayl va papka nomlarida lotin harf, raqam va <code>-</code> ishlating.</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li>Veb = HTML + URL + HTTP. Tim Berners-Li, CERN, 1989–1991.</li>
+    <li>Web 1.0 — o‘qish, Web 2.0 — o‘qish + yozish, Web 3.0 — semantik / markazlashmagan.</li>
+    <li>Internet — tarmoqlar tarmog‘i (TCP/IP); WWW — uning ustidagi xizmat (HTTP).</li>
+    <li>URL: <code>protokol://domen:port/yo‘l?so‘rov#fragment</code>.</li>
+    <li>DNS: domen → IP; ierarxiya: ildiz → TLD → 2-daraja; javoblar TTL bo‘yicha keshlanadi.</li>
+    <li>TCP/IP: ilova → transport → internet → kanal. TCP ishonchli, UDP tez.</li>
+    <li>HTTP: metod (GET, POST…) + sarlavhalar; javob: holat kodi (2xx, 3xx, 4xx, 5xx) + tana.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">🏛️</span><b>my.gov.uz</b>Ariza topshirish — <code>POST</code> so‘rov, holatni ko‘rish — <code>GET</code>. Hammasi HTTPS orqali.</div>
+    <div><span class="e">📺</span><b>YouTube havolasi</b><code>?t=42s</code> — so‘rov parametri: video 42-soniyadan boshlanadi.</div>
+    <div><span class="e">🎮</span><b>Onlayn o‘yin</b>Harakatlar UDP orqali — bitta paket yo‘qolsa ham, kechikishdan yaxshiroq.</div>
+  </div>
+  <div class="w-match" data-title="Atama va uning vazifasi"><script type="application/json">
+  [["DNS","domen nomini IP-manzilga aylantiradi"],["TCP","ma’lumotni to‘liq va tartibda yetkazadi"],["IP","paketni manzilga yo‘naltiradi"],["HTTP","brauzer va server o‘rtasidagi so‘rov–javob qoidalari"],["TLS","ulanishni shifrlaydi"],["TTL","DNS javobi keshda qancha saqlanishi"]]
+  </script></div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"<code>my.gov.uz</code> da «gov» — ikkinchi darajali domen.","a":true,"e":"O‘ngdan: uz — yuqori daraja (TLD), gov — ikkinchi, my — uchinchi daraja."},
+   {"s":"HTTP/3 TCP o‘rniga QUIC protokolidan foydalanadi.","a":true,"e":"QUIC UDP ustida ishlaydi va o‘zi ishonchlilikni ta’minlaydi."},
+   {"s":"HTTPS saytning firibgar emasligini kafolatlaydi.","a":false,"e":"U faqat ulanish shifrlanganini kafolatlaydi."},
+   {"s":"<code>POST</code> so‘rovi odatda serverga ma’lumot yuborish uchun ishlatiladi.","a":true,"e":"Forma yuborish, fayl yuklash, ro‘yxatdan o‘tish."},
+   {"s":"Port raqami yozilmagan <code>https://</code> manzili 80-portga ulanadi.","a":false,"e":"HTTPS uchun sukut bo‘yicha port — 443; 80 — oddiy HTTP uchun."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="1-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"World Wide Web g‘oyasini kim va qayerda taklif qilgan?","o":["Tim Berners-Li, CERN","Bill Geyts, Microsoft","Brendan Eyx, Netscape","Vint Serf, ARPANET"],"a":0,"e":"1989-yil, CERN (Shveytsariya)."},
+   {"q":"Vebning uchta asosiy texnologiyasi qaysilar?","o":["HTML, URL, HTTP","CSS, JS, PHP","TCP, UDP, IP","DNS, FTP, SMTP"],"a":0,"e":"Hujjat tili, manzillash va uzatish protokoli."},
+   {"q":"Web 2.0 ning asosiy belgisi qaysi?","o":["Foydalanuvchilar kontent yaratadi","Faqat statik matnli sahifalar","Saytlar faqat blokcheynda","Brauzerlar yo‘q"],"a":0,"e":"Ijtimoiy tarmoqlar, bloglar, izohlar."},
+   {"q":"Internet va WWW haqida to‘g‘ri fikr?","o":["WWW — Internet ustidagi xizmatlardan biri","Internet — WWW ning bir qismi","Ular sinonim","WWW Internetdan oldin paydo bo‘lgan"],"a":0,"e":"Internet — infratuzilma, WWW — xizmat."},
+   {"q":"<code>http://localhost:8080/admin</code> da port qaysi?","o":["8080","80","443","localhost"],"a":0,"e":"Port ikki nuqtadan keyin yoziladi."},
+   {"q":"DNS so‘rovida resolver birinchi bo‘lib kimga murojaat qiladi (kesh bo‘sh bo‘lsa)?","o":["Ildiz (root) serverga","To‘g‘ridan-to‘g‘ri veb-serverga","Brauzerga","Pochta serveriga"],"a":0,"e":"Ildiz → TLD → vakolatli server."},
+   {"q":"Video qo‘ng‘iroqlar va onlayn o‘yinlarda ko‘pincha qaysi transport protokoli ishlatiladi?","o":["UDP","TCP","HTTP","SMTP"],"a":0,"e":"Kechikmaslik ishonchlilikdan muhimroq."},
+   {"q":"Qaysi DNS yozuvi domenni IPv4 manzilga bog‘laydi?","o":["A","MX","CNAME","AAAA"],"a":0,"e":"AAAA — IPv6, MX — pochta, CNAME — taxallus."},
+   {"q":"Holat kodi <code>500</code> nimani bildiradi?","o":["Serverning ichki xatosi","Sahifa topilmadi","Muvaffaqiyatli javob","Yo‘naltirish"],"a":0,"e":"5xx — server tomonidagi xatolar."},
+   {"q":"HTTP/1.1 dagi qaysi yangilik bitta IP-manzilda ko‘p sayt joylashtirishga imkon berdi?","o":["Host sarlavhasi","QUIC","Cookie","DELETE metodi"],"a":0,"e":"Server <code>Host</code> sarlavhasiga qarab qaysi sayt so‘ralganini biladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Veb qachon, kim tomonidan va qanday maqsadda yaratilgan?</summary><p>1989-yilda Tim Berners-Li CERN’da olimlar hujjat almashishi uchun gipermatnli tizim taklif qildi; 1990-yilda birinchi brauzer va server ishladi, 1991-yilda veb ommaga ochildi.</p></details>
+    <details class="qa"><summary>Web 1.0, Web 2.0 va Web 3.0 ning farqlarini misollar bilan tushuntiring.</summary><p>1.0 — statik, «faqat o‘qish» sahifalari; 2.0 — foydalanuvchi kontenti, ijtimoiy tarmoqlar, AJAX; 3.0 — semantik/SI asosidagi va blokcheynga tayangan markazlashmagan veb g‘oyalari.</p></details>
+    <details class="qa"><summary>Internet va WWW ning farqi nimada?</summary><p>Internet — TCP/IP asosidagi global tarmoqlar infratuzilmasi; WWW — shu infratuzilmada HTTP orqali ishlaydigan gipermatnli hujjatlar xizmati. E-pochta, messenjerlar, o‘yinlar ham Internetda, lekin ular veb emas.</p></details>
+    <details class="qa"><summary>URL qanday qismlardan iborat?</summary><p>Protokol (sxema), xost (domen), port, yo‘l, so‘rov parametrlari (<code>?</code> dan keyin) va fragment (<code>#</code> dan keyin). Fragment serverga yuborilmaydi.</p></details>
+    <details class="qa"><summary>DNS qanday ishlaydi? Domenlar ierarxiyasini tushuntiring.</summary><p>Resolver ildiz serverdan TLD serverlarini, TLD’dan vakolatli serverni bilib oladi va undan A/AAAA yozuvini oladi. Ierarxiya: ildiz → yuqori daraja (.uz) → ikkinchi daraja (gov.uz) → uchinchi daraja (my.gov.uz). Javoblar TTL bo‘yicha keshlanadi.</p></details>
+    <details class="qa"><summary>TCP/IP modelining qatlamlarini va har biridagi protokollarni ayting.</summary><p>Ilova (HTTP, DNS, SMTP), transport (TCP, UDP), internet (IP), kanal (Ethernet, Wi-Fi).</p></details>
+    <details class="qa"><summary>TCP va UDP qachon ishlatiladi?</summary><p>TCP — ma’lumot to‘liq va tartibda yetishi muhim bo‘lganda (sahifa, fayl, to‘lov); UDP — tezlik muhim bo‘lganda (video qo‘ng‘iroq, o‘yin, DNS).</p></details>
+    <details class="qa"><summary>HTTP so‘rov va javob qanday tuzilgan?</summary><p>So‘rov: metod, yo‘l, versiya, sarlavhalar, (ixtiyoriy) tana. Javob: versiya, holat kodi va matni, sarlavhalar, tana (HTML, JSON, rasm…).</p></details>
+    <details class="qa"><summary>Holat kodlarining beshta guruhini misollar bilan ayting.</summary><p>1xx axborot, 2xx muvaffaqiyat (200), 3xx yo‘naltirish (301), 4xx mijoz xatosi (404, 403), 5xx server xatosi (500, 503).</p></details>
+    <details class="qa"><summary>HTTP/2 va HTTP/3 qanday muammolarni hal qildi?</summary><p>HTTP/2 bitta ulanishda bir nechta parallel oqim va sarlavhalarni siqishni qo‘shdi. HTTP/3 UDP ustidagi QUIC’ga o‘tib, ulanishni tezlashtirdi va bitta yo‘qolgan paket boshqa oqimlarni to‘xtatib qo‘yishini bartaraf etdi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzulari: <b>«Web texnologiyalar tarixi va evolyutsiyasi (HTTP/1.1 dan HTTP/3 gacha rivojlanish) ni o‘rganish.»</b> (6 soat) va <b>«DNS tizimining ishlash prinsipi va domen nomlari ierarxiyasini tahlil qilish.»</b> (6 soat).</p>
+  <ol class="num-list">
+    <li>HTTP/1.1, HTTP/2 va HTTP/3 ni taqqoslovchi jadval tuzing (transport, ulanishlar soni, multiplexing, shifrlash, qachon qabul qilingan).</li>
+    <li>Brauzeringizda <b>DevTools → Network</b> panelini oching (F12), «Protocol» ustunini yoqing va 5 ta mashhur saytni oching. Qaysi biri qaysi HTTP versiyasida ishlayotganini ekran rasmi bilan qayd eting.</li>
+    <li>Variantingizdagi domen uchun <code>nslookup</code> buyrug‘i (Windows terminalida) yoki onlayn DNS tekshiruv xizmati yordamida A, MX va NS yozuvlarini toping va domen ierarxiyasini chizing.</li>
+  </ol>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>cmd — nslookup</span></div><pre>C:\&gt; nslookup -type=A kun.uz
+C:\&gt; nslookup -type=MX adu.uz
+C:\&gt; nslookup -type=NS gov.uz</pre></div>
+  <div class="w-variant" data-title="Individual topshiriq (domen)"><script type="application/json">
+  ["adu.uz — Andijon davlat universiteti","my.gov.uz — Yagona interaktiv davlat xizmatlari portali","kun.uz — yangiliklar sayti","uzum.uz — marketplace","lex.uz — qonunchilik ma’lumotlari bazasi","stat.uz — statistika qo‘mitasi","edu.uz — Oliy ta’lim vazirligi","click.uz — to‘lov tizimi","payme.uz — to‘lov tizimi","daryo.uz — yangiliklar sayti","olx.uz — e’lonlar sayti","wikipedia.org — erkin ensiklopediya"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>HTTP versiyalari taqqoslash jadvali to‘liq va aniq</td><td>1</td></tr>
+    <tr><td>Network panelidan olingan dalillar (ekran rasmlari) va xulosa</td><td>1</td></tr>
+    <tr><td>DNS yozuvlari to‘g‘ri topilgan va izohlangan</td><td>2</td></tr>
+    <tr><td>Domen ierarxiyasi sxemasi to‘g‘ri, manbalar ko‘rsatilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Vebning tug‘ilishi</b>1989-yil, CERN, Tim Berners-Li: HTML + URL + HTTP.</div>
+    <div><b>Evolyutsiya</b>Statik sahifalardan (1.0) ijtimoiy veb (2.0) va veb-ilovalargacha.</div>
+    <div><b>Internet ≠ WWW</b>Internet — yo‘llar, WWW — ulardagi xizmatlardan biri.</div>
+    <div><b>URL</b>protokol://domen:port/yo‘l?so‘rov#fragment — har bir qismning vazifasi bor.</div>
+    <div><b>DNS</b>Ierarxik «telefon kitobi»: ildiz → TLD → domen; TTL bilan keshlanadi.</div>
+    <div><b>TCP/IP</b>To‘rt qatlam; TCP ishonchli, UDP tez, IP yo‘naltiradi.</div>
+    <div><b>HTTP</b>So‘rov (metod + sarlavhalar) va javob (holat kodi + tana).</div>
+    <div><b>HTTP/1.1 → 3</b>Ulanishni qayta ishlatishdan QUIC’dagi tez va parallel uzatishgacha.</div>
+  </div>
+</section>

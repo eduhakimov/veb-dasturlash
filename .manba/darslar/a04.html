@@ -1,0 +1,746 @@
+<!--meta
+{
+  "lead": "HTML sahifaning «suyagi» tayyor — endi unga «kiyim» kiydiramiz. CSS’ni sahifaga ulashning uchta yo‘li bor: teg ichida (inline), sahifa ichida (internal) va alohida faylda (external). Bugun uchalasini jonli muharrirda sinaymiz, ular to‘qnashganda kim g‘olib chiqishini <b>Kaskad jangi</b> simulyatorida ko‘ramiz va rang, shrift, matn, fon kabi asosiy stillarni qo‘llab, rezyume sahifasini bezaymiz.",
+  "goals": [
+    "CSS’ni inline, internal va external usullarda ulay olasiz va har birining qachon o‘rinli ekanini asoslay olasiz",
+    "CSS qoidasini (selektor, xossa, qiymat) sintaktik xatosiz yoza olasiz",
+    "teg, class, id, guruh va avlod selektorlarini to‘g‘ri tanlay olasiz",
+    "kaskad tartibini (!important, o‘ziga xoslik, manba tartibi) hisobga olib, qaysi qoida ishlashini oldindan ayta olasiz",
+    "rang, fon, shrift, matn va havola holatlari (:hover) uchun asosiy xossalarni qo‘llay olasiz",
+    "tashqi CSS fayl keshlanishi sahifa tezligiga qanday ta’sir qilishini DevTools’da kuzata olasiz"
+  ],
+  "z": "Bitta fayl — butun sayt",
+  "pyto": "Laboratoriya qoidasi: avval <b>qaysi usul</b> (inline, internal, external), keyin <b>qaysi selektor</b>, oxirida <b>qaysi xossa</b>. 🧪 Tekshirish tugmasi brauzer haqiqatda hisoblagan qiymatni (computed style) tekshiradi — ko‘z bilan «o‘xshaydi» yetarli emas."
+}
+-->
+<div class="hook"><b class="q">Saytingizda 30 ta sahifa bor. Mijoz: «Tugmalar ko‘k emas, yashil bo‘lsin». Necha faylni tahrirlaysiz?</b><p>Agar stillar har bir tegning ichiga yozilgan bo‘lsa — 30 ta fayl va yuzlab qator. Agar ular bitta <code>style.css</code> faylida bo‘lsa — <b>bitta qator</b>. Bundan tashqari, brauzer bu faylni bir marta yuklab, keyingi 29 sahifada keshdan oladi — sayt tezroq ochiladi. Bugun CSS’ni sahifaga ulashning uch usulini sinab, nima uchun professional dasturchilar deyarli har doim uchinchisini tanlashini o‘z ko‘zingiz bilan ko‘rasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"CSS","d":"Cascading Style Sheets — kaskadli stil jadvallari. HTML elementlarining ko‘rinishini (rang, shrift, joylashuv) belgilovchi til."},
+   {"t":"Qoida (rule)","d":"Selektor + figurali qavsdagi deklaratsiyalar: <code>h1 { color: navy; }</code>."},
+   {"t":"Deklaratsiya","d":"<code>xossa: qiymat;</code> juftligi. Masalan, <code>font-size: 18px;</code>. Oxiridagi nuqtali vergul keyingisidan ajratadi."},
+   {"t":"Inline stil","d":"Tegning <code>style</code> atributidagi CSS: <code>&lt;p style=\"color:red\"&gt;</code>. Faqat shu bitta elementga ta’sir qiladi."},
+   {"t":"Internal (ichki) stil","d":"HTML hujjatining <code>&lt;head&gt;</code> qismidagi <code>&lt;style&gt;…&lt;/style&gt;</code> bloki. Faqat shu sahifaga ta’sir qiladi."},
+   {"t":"External (tashqi) stil","d":"Alohida <code>.css</code> fayl, sahifaga <code>&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;</code> bilan ulanadi. Ko‘p sahifaga bittadan."},
+   {"t":"Kaskad","d":"Bir elementga bir nechta qoida to‘g‘ri kelganda g‘olibni tanlash tartibi: muhimlik (!important) → o‘ziga xoslik → manba tartibi."},
+   {"t":"O‘ziga xoslik (specificity)","d":"Selektor «og‘irligi»: inline &gt; id &gt; class/:hover &gt; teg. <code>#logo</code> har doim <code>.sarlavha</code>dan kuchli."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Ish maqsadi</h4><p style="margin:0">CSS’ni HTML hujjatga ulashning uch usulini (inline, internal, external) amalda qo‘llash, ularning afzallik va kamchiliklarini taqqoslash, kaskad qoidalarini tushunish va asosiy stil xossalari (rang, fon, shrift, matn, havola holatlari) yordamida sahifani bezash ko‘nikmasini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter (yoki smartfon), zamonaviy brauzer (Chrome, Edge yoki Firefox) va shu sahifadagi jonli muharrir. Hisobot uchun: VS Code (yoki Notepad++), Live Server kengaytmasi, brauzerning DevTools paneli (F12).</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing va uch usulni taqqoslash jadvalini ko‘rib chiqing (10 daqiqa).</li>
+    <li>4.1 bo‘limidagi uchta namunaviy topshiriqni qadamma-qadam bajaring; «Kaskad jangi» va «Network paneli» simulyatorlarida tajriba o‘tkazing.</li>
+    <li>Sinov ishlarida natijani avval bashorat qiling, keyin tekshiring.</li>
+    <li>7 ta mustaqil topshiriqni bajaring va har birini 🧪 Tekshirish orqali tasdiqlang.</li>
+    <li>Bug hunt va Boss level (rezyume sahifasi) topshiriqlarini bajaring.</li>
+    <li>VS Code’da 3 sahifali mini-sayt yarating (pastdagi hisobot shakliga qarang) va hisobotni Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Mustaqil topshiriqlar: har biri uchun kod va «🎉 Barcha talablar bajarildi» ekran rasmi</li>
+    <li data-pts="1">VS Code’dagi loyiha tuzilmasi (index.html, about.html, contact.html, css/style.css) ekran rasmi</li>
+    <li data-pts="1">Uch usul taqqoslash jadvali: o‘z misollaringiz bilan</li>
+    <li data-pts="1">DevTools → Network: style.css birinchi va ikkinchi ochilishda (keshdan) — 2 ta ekran rasmi va xulosa</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>CSS qoidasi ikki qismdan iborat: <b>kimga</b> (selektor) va <b>nima</b> (deklaratsiyalar bloki).</p>
+  <figure class="fig">
+    <svg viewBox="0 0 640 150" role="img" aria-label="CSS qoidasining tuzilishi">
+      <g font-family="Fira Code, monospace" font-size="22">
+        <text x="40" y="78" fill="#DB2777">h1</text>
+        <text x="80" y="78" fill="#94A3B8">{</text>
+        <text x="110" y="78" fill="#2563EB">color</text><text x="178" y="78" fill="#94A3B8">:</text>
+        <text x="198" y="78" fill="#059669">navy</text><text x="252" y="78" fill="#94A3B8">;</text>
+        <text x="280" y="78" fill="#2563EB">font-size</text><text x="400" y="78" fill="#94A3B8">:</text>
+        <text x="420" y="78" fill="#059669">24px</text><text x="474" y="78" fill="#94A3B8">;</text>
+        <text x="500" y="78" fill="#94A3B8">}</text>
+      </g>
+      <g font-family="DM Sans, sans-serif" font-size="13">
+        <path d="M52 88 v20" stroke="#DB2777"/><text x="20" y="126" fill="#DB2777">selektor</text>
+        <path d="M140 88 v20" stroke="#2563EB"/><text x="115" y="126" fill="#2563EB">xossa</text>
+        <path d="M222 88 v20" stroke="#059669"/><text x="200" y="126" fill="#059669">qiymat</text>
+        <path d="M110 40 h400" stroke="#94A3B8" stroke-dasharray="4 3"/><text x="230" y="30" fill="#64748B">deklaratsiyalar bloki { … }</text>
+        <path d="M110 92 h150" stroke="#F59E0B" stroke-width="2"/><text x="290" y="126" fill="#D97706">1 ta deklaratsiya = xossa: qiymat;</text>
+      </g>
+    </svg>
+    <figcaption><b>4.1-rasm.</b> CSS qoidasining anatomiyasi</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">4.1-jadval. CSS’ni ulashning uch usuli</div>
+  <table><thead><tr><th>Usul</th><th>Qanday yoziladi</th><th>Ta’sir doirasi</th><th>Afzalligi</th><th>Kamchiligi</th></tr></thead><tbody>
+    <tr><td><b>Inline</b></td><td><code>&lt;p style="color:red"&gt;</code></td><td>Bitta element</td><td>Tez sinash; JavaScript dinamik stillari; HTML-xatlar (e-mail)</td><td>Qayta ishlatib bo‘lmaydi, HTML ifloslanadi, :hover va media so‘rov yozib bo‘lmaydi, juda «kuchli»</td></tr>
+    <tr><td><b>Internal</b></td><td><code>&lt;style&gt; p { … } &lt;/style&gt;</code> (head’da)</td><td>Bitta sahifa</td><td>Bitta sahifali loyiha, prototip; qo‘shimcha HTTP so‘rov yo‘q</td><td>Har sahifada takrorlanadi, keshlanmaydi</td></tr>
+    <tr><td><b>External</b></td><td><code>&lt;link rel="stylesheet" href="css/style.css"&gt;</code></td><td>Butun sayt</td><td>Bir joyda o‘zgartirish, kesh, jamoaviy ish, HTML toza</td><td>Birinchi ochilishda bitta qo‘shimcha so‘rov</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Kaskad — 3 savol</span><p>Bir elementga ikki qoida to‘g‘ri kelsa, brauzer ketma-ket so‘raydi: <b>1)</b> Qaysi biri <code>!important</code>? <b>2)</b> Qaysi selektor o‘ziga xosroq (inline &gt; <code>#id</code> &gt; <code>.class</code> &gt; <code>teg</code>)? <b>3)</b> Hammasi teng bo‘lsa — qaysi biri <b>keyinroq</b> yozilgan? Ulanish usuli (internal yoki external) o‘z-o‘zidan ustunlik bermaydi — faqat ular sahifada qaysi tartibda kelgani muhim.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"External CSS internal CSS’dan har doim kuchli.","a":false,"e":"Ulanish usuli ustunlik bermaydi. O‘ziga xoslik teng bo‘lsa, sahifada keyinroq kelgani yutadi."},
+   {"s":"Inline stil bilan <code>:hover</code> holatini yozib bo‘lmaydi.","a":true,"e":"style atributiga faqat deklaratsiyalar yoziladi — selektor ham, psevdo-klass ham, media so‘rov ham yo‘q."},
+   {"s":"<code>&lt;link&gt;</code> tegi odatda <code>&lt;head&gt;</code> ichiga yoziladi.","a":true,"e":"Shunda brauzer sahifani chizishdan oldin stillarni yuklaydi va «stilsiz miltillash» bo‘lmaydi."},
+   {"s":"Deklaratsiyadan keyingi nuqtali vergulni har doim tashlab ketish mumkin.","a":false,"e":"Faqat blokdagi oxirgi deklaratsiyada ixtiyoriy. Boshqa joyda tashlab ketilsa, keyingi qator ham buziladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Uch usul va asosiy stillar" data-sub="4.1-mavzu">
+  <h2>CSS integratsiya usullari (inline, internal, external) va asosiy stillarni qo‘llash</h2>
+  <p class="lead-p">Bitta «Andijon Tech Fest» e’lonini uch xil usulda bezaymiz. Har bir namunada kodni o‘zgartirib ko‘ring — natija darhol yangilanadi.</p>
+
+  <h3>Namunaviy topshiriq 1. Inline: tez, lekin «bir martalik»</h3>
+  <ol class="steps">
+    <li><div class="st-title">style atributini qo‘shing</div><p>Tegning ochilish qismiga <code>style="…"</code> yoziladi. Ichida — oddiy deklaratsiyalar, nuqtali vergul bilan ajratilgan.</p></li>
+    <li><div class="st-title">Qo‘shtirnoqlarga e’tibor</div><p>Atribut qo‘sh qo‘shtirnoqda bo‘lsa, ichidagi shrift nomini bitta qo‘shtirnoqqa oling: <code>style="font-family:'Segoe UI'"</code>.</p></li>
+    <li><div class="st-title">Muammoni his qiling</div><p>Endi ikkinchi e’londagi sanani ham xuddi shunday bo‘yash kerak — kodni nusxalaysiz. 30 ta e’lon bo‘lsa-chi? Mana inline’ning asosiy kamchiligi.</p></li>
+  </ol>
+  <div class="w-web" data-title="Namuna 1: inline stil" data-height="220">
+  <script type="text/plain" class="html">
+<h1 style="color:#2563EB; font-family:'Segoe UI', sans-serif">Andijon Tech Fest</h1>
+<p>Sana: <span style="background:#FEF3C7; font-weight:bold; padding:2px 6px">12-dekabr</span></p>
+<p>Joy: ADU, 1-bino, majlislar zali</p>
+<p>Sana (2-e’lon): <span>15-dekabr</span> ← buni ham bo‘yash uchun kodni nusxalash kerak</p>
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Internal: sahifa ichidagi «stil xonasi»</h3>
+  <ol class="steps">
+    <li><div class="st-title">&lt;style&gt; blokini yarating</div><p>Haqiqiy faylda u <code>&lt;head&gt;</code> ichida turadi. Jonli muharrirda HTML qismining boshiga yozamiz — brauzer uni baribir qabul qiladi.</p></li>
+    <li><div class="st-title">Class bilan qayta ishlatish</div><p>Sanalarga <code>class="sana"</code> bering va bitta qoida yozing: <code>.sana { … }</code>. Endi 2 ta e’lon ham, 200 tasi ham bitta qoida bilan bo‘yaladi.</p></li>
+    <li><div class="st-title">Cheklov</div><p>Bu qoida faqat <b>shu sahifada</b> ishlaydi. «Biz haqimizda» sahifasida xuddi shu blokni yana yozishga to‘g‘ri keladi.</p></li>
+  </ol>
+  <div class="w-web" data-title="Namuna 2: internal stil" data-height="240">
+  <script type="text/plain" class="html">
+<style>
+  h1 { color: #2563EB; font-family: 'Segoe UI', sans-serif; }
+  .sana { background: #FEF3C7; font-weight: bold; padding: 2px 6px; }
+  p { color: #334155; }
+</style>
+<h1>Andijon Tech Fest</h1>
+<p>Sana: <span class="sana">12-dekabr</span></p>
+<p>Joy: ADU, 1-bino, majlislar zali</p>
+<p>Sana (2-e’lon): <span class="sana">15-dekabr</span> ← endi bitta qoida yetarli</p>
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. External: bitta fayl — butun sayt</h3>
+  <ol class="steps">
+    <li><div class="st-title">Loyiha tuzilmasini yarating</div><p>VS Code’da papka oching va CSS uchun alohida papka yarating (pastdagi terminal oynasiga qarang).</p></li>
+    <li><div class="st-title">Har bir sahifaga link qo‘shing</div><p><code>&lt;head&gt;</code> ichiga: <code>&lt;link rel="stylesheet" href="css/style.css"&gt;</code>. Yo‘l <b>nisbiy</b>: HTML fayl turgan joydan hisoblanadi.</p></li>
+    <li><div class="st-title">Stillarni faylga ko‘chiring</div><p><code>&lt;style&gt;</code> ichidagi hamma narsa <code>style.css</code> fayliga ko‘chadi — faqat qoidalar, <code>&lt;style&gt;</code> tegisiz!</p></li>
+    <li><div class="st-title">Tekshiring</div><p>F12 → Network: <code>style.css</code> «200» holatida yuklanganini ko‘ring. 404 bo‘lsa — yo‘l noto‘g‘ri.</p></li>
+  </ol>
+  <pre class="term"><span class="tc">PS D:\saytlar\techfest&gt;</span> tree /F
+techfest
+│   index.html          ← &lt;link rel="stylesheet" href="css/style.css"&gt;
+│   dastur.html         ← xuddi shu link
+│   aloqa.html          ← xuddi shu link
+└───css
+        style.css       ← barcha stillar shu yerda</pre>
+  <p>Jonli muharrirda <b>CSS tabi aynan <code>style.css</code> fayl rolini o‘ynaydi</b>: u HTML’dan alohida yoziladi va sahifaga «ulanadi».</p>
+  <div class="w-web" data-title="Namuna 3: external stil (CSS tab = style.css)" data-height="240">
+  <script type="text/plain" class="html">
+<!-- index.html: haqiqiy faylda head ichida -->
+<!-- <link rel="stylesheet" href="css/style.css"> -->
+<h1>Andijon Tech Fest</h1>
+<p>Sana: <span class="sana">12-dekabr</span></p>
+<p>Joy: ADU, 1-bino, majlislar zali</p>
+<p><a href="#">Ro‘yxatdan o‘tish →</a></p>
+  </script>
+  <script type="text/plain" class="css">
+/* css/style.css */
+h1 { color: #2563EB; font-family: 'Segoe UI', sans-serif; }
+.sana { background: #FEF3C7; font-weight: bold; padding: 2px 6px; }
+p { color: #334155; }
+a { color: #DB2777; text-decoration: none; font-weight: bold; }
+a:hover { text-decoration: underline; }
+  </script></div>
+
+  <h3>Laboratoriya: Kaskad jangi ⚔️</h3>
+  <p>Sarlavha: <code>&lt;h1 id="logo" class="sarlavha"&gt;</code>. Unga to‘rtta manbadan rang qoidasi kelmoqda. Manbalarni yoqing/o‘chiring, <code>!important</code> qo‘shing va <code>&lt;link&gt;</code> bilan <code>&lt;style&gt;</code> tartibini almashtiring. O‘ngdagi panel — DevTools’dagi «Styles» paneliga o‘xshaydi: yutqazgan qoidalar ustidan chiziladi.</p>
+  <div class="card" id="a04-kaskad">
+    <style>
+      #a04-kaskad .a04-g{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+      @media (max-width:700px){#a04-kaskad .a04-g{grid-template-columns:1fr}}
+      #a04-kaskad .a04-src{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;font-size:.9rem}
+      #a04-kaskad .a04-src code{font-size:.82rem}
+      #a04-kaskad .a04-src small{color:var(--muted)}
+      #a04-kaskad .a04-imp{font:600 11px var(--f-mono);display:flex;gap:4px;align-items:center;white-space:nowrap}
+      #a04-kaskad .a04-prev{border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:#fff}
+      #a04-kaskad .a04-prev .a04-tb{padding:6px 10px;background:#F1F5F9;font:11px var(--f-mono);color:#475569}
+      #a04-kaskad .a04-prev .a04-hh{margin:18px 14px;font:800 28px 'Segoe UI',sans-serif;transition:color .3s}
+      #a04-kaskad .a04-dev{margin-top:10px;background:#0F172A;color:#CBD5E1;border-radius:12px;padding:10px 12px;font:12.5px/1.55 var(--f-mono)}
+      #a04-kaskad .a04-dev div{padding:2px 0}
+      #a04-kaskad .a04-dev .x{text-decoration:line-through;opacity:.5}
+      #a04-kaskad .a04-dev .w{color:#86EFAC}
+      #a04-kaskad .a04-why{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:.92rem}
+      #a04-kaskad .a04-sw{width:16px;height:16px;border-radius:4px;display:inline-block;vertical-align:-3px;margin-right:6px;border:1px solid rgba(0,0,0,.2)}
+    </style>
+    <h4 style="margin-top:0">⚔️ Kaskad jangi</h4>
+    <div class="a04-g">
+      <div>
+        <div class="a04-src"><input type="checkbox" data-s="ext" checked><span><b>style.css</b> (external)<br><code>.sarlavha { color: blue }</code></span><label class="a04-imp"><input type="checkbox" data-i="ext">!important</label></div>
+        <div class="a04-src"><input type="checkbox" data-s="int" checked><span><b>&lt;style&gt;</b> (internal)<br><code>h1 { color: green }</code></span><label class="a04-imp"><input type="checkbox" data-i="int">!important</label></div>
+        <div class="a04-src"><input type="checkbox" data-s="id"><span><b>&lt;style&gt;</b> (internal)<br><code>#logo { color: orange }</code></span><label class="a04-imp"><input type="checkbox" data-i="id">!important</label></div>
+        <div class="a04-src"><input type="checkbox" data-s="inl"><span><b>style=""</b> (inline)<br><code>style="color: red"</code></span><label class="a04-imp"><input type="checkbox" data-i="inl">!important</label></div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:.9rem;margin-top:6px"><input type="checkbox" data-o="swap"> <span>&lt;link&gt; ni &lt;style&gt; dan <b>keyin</b> yozish</span></label>
+      </div>
+      <div>
+        <div class="a04-prev"><div class="a04-tb">🌐 localhost/techfest/index.html</div><div class="a04-hh" id="a04-h" role="presentation">Andijon Tech Fest</div></div>
+        <div class="a04-dev"></div>
+      </div>
+    </div>
+    <div class="a04-why"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a04-kaskad'); if(!w) return;
+    var R={ext:{sel:'.sarlavha',sp:[0,1,0],c:'blue',hex:'#2563EB',nom:'style.css'},int:{sel:'h1',sp:[0,0,1],c:'green',hex:'#16A34A',nom:'&lt;style&gt;'},id:{sel:'#logo',sp:[1,0,0],c:'orange',hex:'#EA580C',nom:'&lt;style&gt;'},inl:{sel:'style=""',sp:[9,9,9],c:'red',hex:'#DC2626',nom:'inline'}};
+    function on(s){return w.querySelector('[data-s="'+s+'"]').checked;}
+    function imp(s){return w.querySelector('[data-i="'+s+'"]').checked;}
+    function cmp(a,b){ if(a.imp!==b.imp) return a.imp?1:-1; for(var i=0;i<3;i++){ if(a.sp[i]!==b.sp[i]) return a.sp[i]-b.sp[i]; } return a.ord-b.ord; }
+    function spt(r){ return r.k==='inl'?'inline':'('+r.sp.join(',')+')'; }
+    function upd(){
+      var swap=w.querySelector('[data-o="swap"]').checked;
+      var ordr=swap?{int:1,id:2,ext:3,inl:4}:{ext:1,int:2,id:3,inl:4};
+      var L=[];
+      ['ext','int','id','inl'].forEach(function(k){ if(on(k)){ var r=R[k]; L.push({k:k,sel:r.sel,sp:r.sp,c:r.c,hex:r.hex,nom:r.nom,imp:imp(k),ord:ordr[k]}); } });
+      L.sort(function(a,b){return cmp(b,a);});
+      var h=w.querySelector('#a04-h'), dev=w.querySelector('.a04-dev'), why=w.querySelector('.a04-why');
+      var html='<div style="color:#94A3B8">/* Styles — element.style va qoidalar (yuqorida — g‘olib) */</div>';
+      L.forEach(function(r,i){ html+='<div class="'+(i===0?'w':'x')+'"><span class="a04-sw" style="background:'+r.hex+'"></span>'+(r.k==='inl'?'element.style':r.sel)+' { color: '+r.c+(r.imp?' !important':'')+' } <span style="color:#64748B">— '+r.nom+', '+spt(r)+', tartib '+r.ord+'</span></div>'; });
+      html+='<div class="'+(L.length?'x':'w')+'"><span class="a04-sw" style="background:#111"></span>h1 { color: black } <span style="color:#64748B">— brauzer standarti</span></div>';
+      dev.innerHTML=html;
+      if(!L.length){ h.style.color='#111'; why.innerHTML='Hech qanday muallif qoidasi yo‘q — brauzerning standart (user-agent) stili ishlaydi: qora rang.'; return; }
+      var g=L[0]; h.style.color=g.hex;
+      var t='🏆 G‘olib: <b>'+(g.k==='inl'?'inline stil':g.sel)+'</b> → <b style="color:'+g.hex+'">'+g.c+'</b>. ';
+      if(L.length===1){ t+='Raqib yo‘q — yagona muallif qoidasi brauzer standartini yengadi.'; }
+      else { var s=L[1];
+        if(g.imp&&!s.imp) t+='Sabab: <code>!important</code> — kaskadning birinchi savoli. U o‘ziga xoslikdan ham, inline’dan ham ustun turadi (ehtiyot bo‘ling, uni bekor qilish qiyin!).';
+        else if(cmp({imp:false,sp:g.sp,ord:0},{imp:false,sp:s.sp,ord:0})!==0) t+='Sabab: o‘ziga xoslik '+spt(g)+' &gt; '+spt(s)+'. Manba tartibi bu yerda ahamiyatsiz'+(g.ord<s.ord?' — g‘olib hatto <b>oldinroq</b> yozilgan!':'.');
+        else t+='Sabab: o‘ziga xoslik teng '+spt(g)+', shuning uchun <b>keyinroq yozilgan</b> qoida yutdi (tartib '+g.ord+' &gt; '+s.ord+').';
+      }
+      why.innerHTML=t;
+    }
+    w.querySelectorAll('input').forEach(function(i){ i.addEventListener('change',upd); });
+    upd();
+  })();
+  </script>
+
+  <h3>Asosiy stillar: birinchi «garderob»</h3>
+  <p>Ushbu laboratoriyada eng ko‘p ishlatiladigan xossalar bilan ishlaymiz. Box model (margin/padding/border batafsil) — 5-laboratoriyada, ranglar va soyalar chuqurroq — 7-laboratoriyada.</p>
+  <div class="table-wrap"><div class="cap">4.2-jadval. Asosiy CSS xossalari</div>
+  <table><thead><tr><th>Guruh</th><th>Xossa</th><th>Misol</th><th>Nima qiladi</th></tr></thead><tbody>
+    <tr><td rowspan="2">Rang</td><td><code>color</code></td><td><code>color: #1E3A8A;</code></td><td>Matn rangi</td></tr>
+    <tr><td><code>background-color</code></td><td><code>background-color: #EFF6FF;</code></td><td>Fon rangi</td></tr>
+    <tr><td rowspan="4">Shrift</td><td><code>font-family</code></td><td><code>font-family: Georgia, serif;</code></td><td>Shrift oilasi (zaxira bilan)</td></tr>
+    <tr><td><code>font-size</code></td><td><code>font-size: 18px;</code></td><td>Harf o‘lchami</td></tr>
+    <tr><td><code>font-weight</code></td><td><code>font-weight: 700;</code> / <code>bold</code></td><td>Qalinlik</td></tr>
+    <tr><td><code>font-style</code></td><td><code>font-style: italic;</code></td><td>Kursiv</td></tr>
+    <tr><td rowspan="5">Matn</td><td><code>text-align</code></td><td><code>text-align: center;</code></td><td>Tekislash: left, right, center, justify</td></tr>
+    <tr><td><code>text-decoration</code></td><td><code>text-decoration: none;</code></td><td>Tagchiziq (havolalardan olib tashlash)</td></tr>
+    <tr><td><code>text-transform</code></td><td><code>text-transform: uppercase;</code></td><td>BOSH HARFLAR, kichik harflar</td></tr>
+    <tr><td><code>line-height</code></td><td><code>line-height: 1.6;</code></td><td>Qatorlar orasidagi masofa (birliksiz — shrift o‘lchamiga nisbatan)</td></tr>
+    <tr><td><code>letter-spacing</code></td><td><code>letter-spacing: 2px;</code></td><td>Harflar orasidagi masofa</td></tr>
+    <tr><td rowspan="3">Quti (qisqacha)</td><td><code>padding</code></td><td><code>padding: 16px;</code></td><td>Ichki bo‘shliq</td></tr>
+    <tr><td><code>border</code></td><td><code>border: 2px solid #2563EB;</code></td><td>Chegara: qalinlik, uslub, rang</td></tr>
+    <tr><td><code>border-radius</code></td><td><code>border-radius: 12px;</code></td><td>Burchaklarni yumaloqlash</td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">4.3-jadval. Asosiy selektorlar</div>
+  <table><thead><tr><th>Selektor</th><th>Misol</th><th>Kimni tanlaydi</th><th>O‘ziga xoslik</th></tr></thead><tbody>
+    <tr><td>Teg</td><td><code>p</code></td><td>Barcha paragraflar</td><td>(0,0,1)</td></tr>
+    <tr><td>Class</td><td><code>.narx</code></td><td><code>class="narx"</code> bo‘lgan hamma element</td><td>(0,1,0)</td></tr>
+    <tr><td>Id</td><td><code>#asosiy</code></td><td><code>id="asosiy"</code> bo‘lgan yagona element</td><td>(1,0,0)</td></tr>
+    <tr><td>Guruh</td><td><code>h2, h3</code></td><td>Ham h2, ham h3 (vergul — «va»)</td><td>har biri alohida</td></tr>
+    <tr><td>Avlod</td><td><code>nav a</code></td><td>nav ichidagi barcha a (bo‘sh joy — «ichidagi»)</td><td>(0,0,2)</td></tr>
+    <tr><td>Psevdo-klass</td><td><code>a:hover</code></td><td>Sichqoncha ustida turgan havola</td><td>(0,1,1)</td></tr>
+  </tbody></table></div>
+
+  <h3>Simulyator: Network paneli va kesh 📡</h3>
+  <p>Nega external CSS tezroq? Chunki brauzer <code>style.css</code> ni bir marta yuklab, <b>keshda</b> (cache) saqlaydi va keyingi sahifalarda qayta yuklamaydi. Quyidagi soddalashtirilgan DevTools «Network» panelida sayt bo‘ylab yuring va uzatilgan hajmni solishtiring. (Hajmlar — taxminiy o‘quv misoli: HTML ≈ 8 KB, stillar ≈ 30 KB.)</p>
+  <div class="card" id="a04-kesh">
+    <style>
+      #a04-kesh .a04-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+      #a04-kesh .a04-net{background:#0F172A;color:#CBD5E1;border-radius:12px;overflow:hidden;font:12.5px var(--f-mono)}
+      #a04-kesh .a04-net .h{display:grid;grid-template-columns:1.6fr .8fr .9fr .7fr;padding:6px 10px;background:#1E293B;color:#94A3B8}
+      #a04-kesh .a04-net .r{display:grid;grid-template-columns:1.6fr .8fr .9fr .7fr;padding:4px 10px;border-top:1px solid #1E293B}
+      #a04-kesh .a04-net .r.c{color:#86EFAC}
+      #a04-kesh .a04-net .sep{padding:3px 10px;color:#FBBF24;border-top:1px dashed #334155}
+      #a04-kesh .a04-body{max-height:230px;overflow:auto}
+      #a04-kesh .a04-sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+      #a04-kesh .a04-sum div{padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.9rem}
+      #a04-kesh .a04-sum b{font:700 1.3rem var(--f-mono);display:block}
+    </style>
+    <h4 style="margin-top:0">📡 DevTools → Network</h4>
+    <div class="a04-bar">
+      <button class="btn sm primary" type="button" data-m="ext">External (style.css)</button>
+      <button class="btn sm" type="button" data-m="int">Internal (har sahifada &lt;style&gt;)</button>
+      <span style="flex:1"></span>
+      <button class="btn sm" type="button" data-p="index.html">🏠 index.html</button>
+      <button class="btn sm" type="button" data-p="dastur.html">📅 dastur.html</button>
+      <button class="btn sm" type="button" data-p="aloqa.html">✉️ aloqa.html</button>
+      <button class="btn sm" type="button" data-r="hard">⟳ Ctrl+F5</button>
+      <button class="btn sm" type="button" data-r="clr">🗑 Tozalash</button>
+    </div>
+    <div class="a04-net"><div class="h"><span>Name</span><span>Status</span><span>Size</span><span>Time</span></div><div class="a04-body"></div></div>
+    <div class="a04-sum"><div>Uzatildi (tarmoq orqali)<b class="a04-t">0 KB</b></div><div>Ochilgan sahifalar<b class="a04-n">0</b></div></div>
+    <div class="a04-why" style="margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:.92rem">Usulni tanlang va sahifalarni oching.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a04-kesh'); if(!w) return;
+    var mode='ext', cached=false, tot=0, n=0, body=w.querySelector('.a04-body');
+    function row(nm,st,sz,tm,c){ body.insertAdjacentHTML('beforeend','<div class="r'+(c?' c':'')+'"><span>'+nm+'</span><span>'+st+'</span><span>'+sz+'</span><span>'+tm+'</span></div>'); body.scrollTop=1e5; }
+    function reset(){ body.innerHTML=''; tot=0; n=0; cached=false; show('Hisoblagichlar tozalandi. Kesh ham bo‘shatildi.'); }
+    function show(t){ w.querySelector('.a04-t').textContent=tot+' KB'; w.querySelector('.a04-n').textContent=n; w.querySelector('.a04-why').innerHTML=t; }
+    function open(p,hard){
+      n++; body.insertAdjacentHTML('beforeend','<div class="sep">— '+(hard?'Ctrl+F5: ':'')+p+' —</div>');
+      if(mode==='int'){ row(p,'200','38 KB',(60+Math.round(Math.random()*30))+' ms'); tot+=38; show('Internal: stillar har bir HTML ichida — har sahifada <b>38 KB</b> (8 KB matn + 30 KB stil) qayta yuklanadi. Keshlash imkoni yo‘q, chunki stil HTML bilan birga.'); return; }
+      row(p,'200','8 KB',(25+Math.round(Math.random()*15))+' ms'); tot+=8;
+      if(cached&&!hard){ row('style.css','200','(disk cache)','0 ms',true); show('✅ <code>style.css</code> <b>keshdan</b> olindi: 0 KB, 0 ms. Faqat 8 KB HTML yuklandi. Mana external CSS’ning kuchi!'); }
+      else { row('style.css','200','30 KB',(40+Math.round(Math.random()*25))+' ms'); tot+=30; cached=true; show(hard?'Ctrl+F5 keshni chetlab o‘tib, hammasini qayta yukladi (dasturchilar CSS’ni o‘zgartirgach shunday qiladi).':'Birinchi ochilish: <code>style.css</code> tarmoqdan yuklandi (30 KB) va keshga saqlandi. Endi boshqa sahifani oching.'); }
+    }
+    w.querySelectorAll('[data-m]').forEach(function(b){ b.addEventListener('click',function(){ mode=b.getAttribute('data-m'); w.querySelectorAll('[data-m]').forEach(function(x){x.classList.toggle('primary',x===b);}); reset(); }); });
+    w.querySelectorAll('[data-p]').forEach(function(b){ b.addEventListener('click',function(){ open(b.getAttribute('data-p'),false); }); });
+    w.querySelector('[data-r="hard"]').addEventListener('click',function(){ open('index.html',true); });
+    w.querySelector('[data-r="clr"]').addEventListener('click',reset);
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">CDN — kesh «steroidlarda»</span><p>Mashhur kutubxonalar (Bootstrap, Google Fonts) <b>CDN</b> (Content Delivery Network — kontent yetkazish tarmog‘i) orqali ulanadi: <code>&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/…/bootstrap.min.css"&gt;</code>. Fayl foydalanuvchiga eng yaqin serverdan keladi va brauzer keshida saqlanadi. Bu mavzuni mustaqil ishda chuqurroq o‘rganasiz.</p></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Kaskadni oldindan ayting"><script type="application/json">
+  [{"t":"Teng kuch — tartib hal qiladi","task":"<pre class=\"code\">&lt;style&gt; p { color: green } &lt;/style&gt;\n&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;  /* p { color: blue } */\n&lt;p&gt;Salom&lt;/p&gt;</pre>","predict":{"q":"Matn qaysi rangda?","o":["yashil","ko‘k","qora","aralash"],"a":1},"result":"<b>ko‘k</b>","why":"Ikkala selektor ham <code>p</code> — o‘ziga xoslik teng. <code>&lt;link&gt;</code> keyinroq kelgani uchun uning qoidasi yutadi.","more":"Odatda link’ni style’dan oldin yozishadi — shunda sahifaga xos tuzatishlar umumiy faylni «bosib» o‘tadi."},
+   {"t":"Class va teg","task":"<pre class=\"code\">.izoh { color: gray }\np { color: black }\n&lt;p class=\"izoh\"&gt;Matn&lt;/p&gt;</pre>","predict":{"q":"Rang?","o":["gray","black"],"a":0},"result":"<b>gray</b>","why":"Class (0,1,0) teg (0,0,1) dan kuchli. Tartib bu yerda ahamiyatsiz — p qoidasi keyinroq yozilgan bo‘lsa ham yutqazadi."},
+   {"t":"Inline va id","task":"<pre class=\"code\">#banner { background: yellow }\n&lt;div id=\"banner\" style=\"background: pink\"&gt;Aksiya&lt;/div&gt;</pre>","predict":{"q":"Fon rangi?","o":["yellow","pink"],"a":1},"result":"<b>pink</b>","why":"Inline stil har qanday selektordan kuchli (faqat <code>!important</code> uni yengishi mumkin).","more":"Shu sababli inline stil ko‘pincha «o‘zgartirib bo‘lmaydigan» bo‘lib qoladi — undan saqlaning."},
+   {"t":"Meros (inheritance)","task":"<pre class=\"code\">body { color: navy; font-family: Georgia }\n&lt;p&gt;Matn &lt;a href=\"#\"&gt;havola&lt;/a&gt;&lt;/p&gt;</pre>","predict":{"q":"Paragraf matni qanday rangda?","o":["navy","qora","ko‘k (havola kabi)"],"a":0},"result":"<b>navy</b>, shrift Georgia","why":"<code>color</code> va <code>font-family</code> meros bo‘lib o‘tadi: body’dan p’ga. Havola esa brauzerning o‘z stiliga ega (ko‘k), shuning uchun u merosni «bosib» ketadi.","more":"Havolani ham moslash uchun: <code>a { color: inherit }</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">Oson → qiyin tartibida 7 ta topshiriq. Har birida 🧪 Tekshirish brauzer <b>hisoblagan</b> qiymatlarni tekshiradi. Ranglarni aynan shartdagi HEX kod bilan yozing.</p>
+
+  <div class="w-web" data-title="1. Inline: aksiya belgisi" data-desc="Faqat inline usulda (style atributi): «−30%» yozuvi #DC2626 rangda, qalin (bold) va oq fon emas, #FEF2F2 fonda bo‘lsin. Boshqa matnlarga tegmang." data-height="180">
+  <script type="text/plain" class="html">
+<h2>Simsiz quloqchin</h2>
+<p>Narxi: 249 000 so‘m <span id="aksiya">−30%</span></p>
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return document.getElementById('aksiya').hasAttribute('style')","nom":"«−30%» uchun style atributi (inline) ishlatilgan"},
+    {"js":"return window.getComputedStyle(document.getElementById('aksiya')).color==='rgb(220, 38, 38)'","nom":"Matn rangi #DC2626"},
+    {"js":"return +window.getComputedStyle(document.getElementById('aksiya')).fontWeight>=700","nom":"Matn qalin (bold / 700)"},
+    {"js":"return window.getComputedStyle(document.getElementById('aksiya')).backgroundColor==='rgb(254, 242, 242)'","nom":"Fon rangi #FEF2F2"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<h2>Simsiz quloqchin</h2>
+<p>Narxi: 249 000 so‘m <span id="aksiya" style="color:#DC2626; font-weight:bold; background-color:#FEF2F2">−30%</span></p>
+  </script></div>
+
+  <div class="w-web" data-title="2. Internal: e’lonlar taxtasi" data-desc="HTML boshiga &lt;style&gt; bloki yozing (inline ishlatmang): h1 markazda (text-align) va #1E3A8A rangda; barcha p — #334155 rangda va 1.6 qator oralig‘ida (line-height)." data-height="220">
+  <script type="text/plain" class="html">
+<!-- shu yerga <style> … </style> yozing -->
+<h1>Kafedra e’lonlari</h1>
+<p>Dushanba kuni soat 14:00 da kafedra yig‘ilishi bo‘ladi.</p>
+<p>Kurs ishlarini topshirish muddati — 20-dekabr.</p>
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return !!document.body.querySelector('style')","nom":"HTML ichida <style> bloki bor"},
+    {"js":"return !document.querySelector('[style]')","nom":"Inline style atributlari ishlatilmagan"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('h1'));return s.textAlign==='center'&&s.color==='rgb(30, 58, 138)'","nom":"h1: markazda va #1E3A8A rangda"},
+    {"js":"var ps=document.querySelectorAll('p');return ps.length>=2&&[].every.call(ps,function(p){return window.getComputedStyle(p).color==='rgb(51, 65, 85)'})","nom":"Barcha p — #334155 rangda"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('p'));return Math.abs(parseFloat(s.lineHeight)/parseFloat(s.fontSize)-1.6)<0.05","nom":"p qator oralig‘i 1.6"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<style>
+  h1 { text-align: center; color: #1E3A8A; }
+  p { color: #334155; line-height: 1.6; }
+</style>
+<h1>Kafedra e’lonlari</h1>
+<p>Dushanba kuni soat 14:00 da kafedra yig‘ilishi bo‘ladi.</p>
+<p>Kurs ishlarini topshirish muddati — 20-dekabr.</p>
+  </script></div>
+
+  <div class="w-web" data-title="3. External: talaba vizitkasi" data-desc="Faqat CSS tabida (style.css) yozing: .vizitka — fon #EFF6FF, ichki bo‘shliq 16px, uzluksiz (solid) #2563EB chegara, 12px yumaloq burchak; .vizitka h2 — #1E3A8A rangda." data-height="220">
+  <script type="text/plain" class="html">
+<div class="vizitka">
+  <h2>Dilnoza Rahimova</h2>
+  <p>Kompyuter injiniringi, 3-kurs</p>
+  <p>📧 dilnoza@adu.uz</p>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+/* style.css — shu yerga yozing */
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return window.getComputedStyle(document.querySelector('.vizitka')).backgroundColor==='rgb(239, 246, 255)'","nom":".vizitka foni #EFF6FF"},
+    {"js":"return window.getComputedStyle(document.querySelector('.vizitka')).paddingTop==='16px'","nom":".vizitka ichki bo‘shlig‘i 16px"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.vizitka'));return s.borderTopStyle==='solid'&&s.borderTopColor==='rgb(37, 99, 235)'","nom":".vizitka chegarasi solid va #2563EB"},
+    {"js":"return window.getComputedStyle(document.querySelector('.vizitka')).borderTopLeftRadius==='12px'","nom":"Burchaklar 12px yumaloq"},
+    {"js":"return window.getComputedStyle(document.querySelector('.vizitka h2')).color==='rgb(30, 58, 138)'","nom":"Ism (h2) #1E3A8A rangda"},
+    {"js":"return !document.querySelector('[style]')&&!document.body.querySelector('style')","nom":"Faqat external: inline va <style> yo‘q"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<style>
+.vizitka { background-color: #EFF6FF; padding: 16px; border: 2px solid #2563EB; border-radius: 12px; }
+.vizitka h2 { color: #1E3A8A; }
+</style>
+<div class="vizitka">
+  <h2>Dilnoza Rahimova</h2>
+  <p>Kompyuter injiniringi, 3-kurs</p>
+  <p>📧 dilnoza@adu.uz</p>
+</div>
+  </script></div>
+
+  <div class="w-web" data-title="4. Selektorlar: mahsulotlar ro‘yxati" data-desc="CSS’da: barcha .narx elementlari #16A34A rangda va qalin; #tanlov (bitta element) foni #FEF3C7; h2 va h3 ga bitta guruh selektori bilan Georgia shrifti (zaxira — serif)." data-height="260">
+  <script type="text/plain" class="html">
+<h2>Kitob do‘koni</h2>
+<h3>Yangi kelganlar</h3>
+<ul>
+  <li>«O‘tkan kunlar» — <span class="narx">45 000 so‘m</span></li>
+  <li id="tanlov">«Sariq devni minib» — <span class="narx">38 000 so‘m</span> ⭐</li>
+  <li>«Dunyoning ishlari» — <span class="narx">52 000 so‘m</span></li>
+</ul>
+  </script>
+  <script type="text/plain" class="css">
+/* selektorlarni yozing */
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var n=document.querySelectorAll('.narx');return n.length===3&&[].every.call(n,function(e){var s=window.getComputedStyle(e);return s.color==='rgb(22, 163, 74)'&&+s.fontWeight>=700})","nom":"Barcha .narx — #16A34A va qalin"},
+    {"js":"return window.getComputedStyle(document.getElementById('tanlov')).backgroundColor==='rgb(254, 243, 199)'","nom":"#tanlov foni #FEF3C7"},
+    {"js":"return ['h2','h3'].every(function(t){return /georgia/i.test(window.getComputedStyle(document.querySelector(t)).fontFamily)})","nom":"h2 va h3 — Georgia shrifti"},
+    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/h2\\s*,\\s*h3|h3\\s*,\\s*h2/.test(r.selectorText)&&/serif/.test(r.style.fontFamily))ok=true})});return ok","nom":"h2, h3 bitta guruh selektorida, zaxira shrift serif"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<style>
+.narx { color: #16A34A; font-weight: bold; }
+#tanlov { background-color: #FEF3C7; }
+h2, h3 { font-family: Georgia, serif; }
+</style>
+<h2>Kitob do‘koni</h2>
+<h3>Yangi kelganlar</h3>
+<ul>
+  <li>«O‘tkan kunlar» — <span class="narx">45 000 so‘m</span></li>
+  <li id="tanlov">«Sariq devni minib» — <span class="narx">38 000 so‘m</span> ⭐</li>
+  <li>«Dunyoning ishlari» — <span class="narx">52 000 so‘m</span></li>
+</ul>
+  </script></div>
+
+  <div class="w-web" data-title="5. Matn tipografiyasi: blog posti" data-desc="CSS’da: body — Arial (zaxira sans-serif); .teg — katta harflar (text-transform: uppercase) va 2px harf oralig‘i; .muallif — kursiv va #64748B rang; blockquote — chapdan matn emas, markazda (text-align: center)." data-height="300">
+  <script type="text/plain" class="html">
+<article>
+  <span class="teg">frontend</span>
+  <h2>HTML’dan boshlang</h2>
+  <p class="muallif">Muallif: Sardor Aliyev</p>
+  <p>Veb-dasturlashni o‘rganishni qaysi tildan boshlash kerak? Javob oddiy.</p>
+  <blockquote>«Avval tuzilma, keyin ko‘rinish, so‘ng xulq-atvor.»</blockquote>
+</article>
+  </script>
+  <script type="text/plain" class="css">
+/* tipografiya */
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var f=window.getComputedStyle(document.body).fontFamily;return /arial/i.test(f)&&/sans-serif/.test(f)","nom":"body — Arial, zaxira sans-serif"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.teg'));return s.textTransform==='uppercase'&&s.letterSpacing==='2px'","nom":".teg — uppercase va 2px harf oralig‘i"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.muallif'));return s.fontStyle==='italic'&&s.color==='rgb(100, 116, 139)'","nom":".muallif — kursiv va #64748B"},
+    {"js":"return window.getComputedStyle(document.querySelector('blockquote')).textAlign==='center'","nom":"blockquote markazda"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<style>
+body { font-family: Arial, sans-serif; }
+.teg { text-transform: uppercase; letter-spacing: 2px; }
+.muallif { font-style: italic; color: #64748B; }
+blockquote { text-align: center; }
+</style>
+<article>
+  <span class="teg">frontend</span>
+  <h2>HTML’dan boshlang</h2>
+  <p class="muallif">Muallif: Sardor Aliyev</p>
+  <p>Veb-dasturlashni o‘rganishni qaysi tildan boshlash kerak? Javob oddiy.</p>
+  <blockquote>«Avval tuzilma, keyin ko‘rinish, so‘ng xulq-atvor.»</blockquote>
+</article>
+  </script></div>
+
+  <div class="w-web" data-title="6. Navigatsiya: havola holatlari" data-desc="CSS’da: nav fon rangi #0F172A; nav ichidagi havolalar (avlod selektori) oq (#FFFFFF), tagchiziqsiz, qalin; sichqoncha ustiga kelganda (:hover) rangi #FBBF24 bo‘lsin. Tekshiruv :hover qoidasini CSS ichidan qidiradi." data-height="200">
+  <script type="text/plain" class="html">
+<nav>
+  <a href="#">Bosh sahifa</a>
+  <a href="#">Dastur</a>
+  <a href="#">Spikerlar</a>
+  <a href="#">Aloqa</a>
+</nav>
+  </script>
+  <script type="text/plain" class="css">
+nav { padding: 12px; }
+nav a { margin-right: 14px; }
+/* davom ettiring */
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return window.getComputedStyle(document.querySelector('nav')).backgroundColor==='rgb(15, 23, 42)'","nom":"nav foni #0F172A"},
+    {"js":"var a=document.querySelectorAll('nav a');return a.length===4&&[].every.call(a,function(e){var s=window.getComputedStyle(e);return s.color==='rgb(255, 255, 255)'&&+s.fontWeight>=700})","nom":"Havolalar oq va qalin"},
+    {"js":"return [].every.call(document.querySelectorAll('nav a'),function(e){return window.getComputedStyle(e).textDecorationLine==='none'})","nom":"Havolalarda tagchiziq yo‘q"},
+    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/a:hover/.test(r.selectorText)&&r.style.color.replace(/\\s/g,'')==='rgb(251,191,36)')ok=true})});return ok","nom":"a:hover qoidasida rang #FBBF24"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<style>
+nav { padding: 12px; background-color: #0F172A; }
+nav a { margin-right: 14px; color: #FFFFFF; text-decoration: none; font-weight: bold; }
+nav a:hover { color: #FBBF24; }
+</style>
+<nav>
+  <a href="#">Bosh sahifa</a>
+  <a href="#">Dastur</a>
+  <a href="#">Spikerlar</a>
+  <a href="#">Aloqa</a>
+</nav>
+  </script></div>
+
+  <div class="w-web" data-title="7. Refaktoring: inline’dan external’ga" data-desc="Sahifani boshqa dasturchi faqat inline stillar va !important bilan yozgan. Barcha style atributlarini olib tashlang, ularni CSS tabiga class/teg selektorlari bilan ko‘chiring va !important ishlatmang. Ko‘rinish o‘zgarmasligi kerak: h1 #7C3AED rangda; ikkala .karta foni #F5F3FF; .karta ichidagi b — #DB2777." data-height="260">
+  <script type="text/plain" class="html">
+<h1 style="color:#7C3AED !important">Hakaton-2026</h1>
+<div class="karta" style="background-color:#F5F3FF; padding:10px">
+  <b style="color:#DB2777">1-bosqich:</b> jamoa tuzish
+</div>
+<div class="karta" style="background-color:#F5F3FF; padding:10px">
+  <b style="color:#DB2777">2-bosqich:</b> 48 soatlik marafon
+</div>
+  </script>
+  <script type="text/plain" class="css">
+/* barcha stillar shu yerda bo‘lishi kerak */
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return !document.querySelector('[style]')","nom":"Hech bir elementda style atributi qolmagan"},
+    {"js":"var bad=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.style)for(var i=0;i<r.style.length;i++)if(r.style.getPropertyPriority(r.style[i])==='important')bad=true})});return !bad","nom":"CSS’da !important yo‘q"},
+    {"js":"return window.getComputedStyle(document.querySelector('h1')).color==='rgb(124, 58, 237)'","nom":"h1 rangi #7C3AED saqlangan"},
+    {"js":"var k=document.querySelectorAll('.karta');return k.length===2&&[].every.call(k,function(e){var s=window.getComputedStyle(e);return s.backgroundColor==='rgb(245, 243, 255)'&&s.paddingTop==='10px'})","nom":"Ikkala .karta: fon #F5F3FF va padding 10px"},
+    {"js":"var b=document.querySelectorAll('.karta b');return b.length===2&&[].every.call(b,function(e){return window.getComputedStyle(e).color==='rgb(219, 39, 119)'})","nom":".karta b — #DB2777"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<style>
+h1 { color: #7C3AED; }
+.karta { background-color: #F5F3FF; padding: 10px; }
+.karta b { color: #DB2777; }
+</style>
+<h1>Hakaton-2026</h1>
+<div class="karta">
+  <b>1-bosqich:</b> jamoa tuzish
+</div>
+<div class="karta">
+  <b>2-bosqich:</b> 48 soatlik marafon
+</div>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>color = red;</code></td><td>Deklaratsiya e’tiborsiz qoldiriladi</td><td><code>color: red;</code> — ikki nuqta</td></tr>
+    <tr><td><code>color: red</code> (nuqtali vergulsiz) va keyin <code>font-size: 20px;</code></td><td>Ikkala qator ham buziladi: brauzer «red font-size: 20px» deb o‘qiydi</td><td>Har deklaratsiya oxirida <code>;</code></td></tr>
+    <tr><td><code>sarlavha { … }</code> (nuqtasiz)</td><td><code>&lt;sarlavha&gt;</code> tegini qidiradi — hech narsa topmaydi</td><td><code>.sarlavha { … }</code></td></tr>
+    <tr><td><code>colour</code>, <code>font-colour</code>, <code>text-color</code></td><td>Bunday xossa yo‘q — jim e’tiborsiz qoladi</td><td><code>color</code></td></tr>
+    <tr><td><code>&lt;link href="style.css"&gt;</code> (rel’siz)</td><td>Fayl stil sifatida ulanmaydi</td><td><code>rel="stylesheet"</code> majburiy</td></tr>
+    <tr><td><code>href="/css/style.css"</code> yoki <code>D:\sayt\style.css</code></td><td>Boshqa papkadan/kompyuterdan ochilganda 404</td><td>Nisbiy yo‘l: <code>css/style.css</code></td></tr>
+    <tr><td><code>style.css</code> ichida <code>&lt;style&gt;</code> tegi</td><td>Birinchi qoida buziladi</td><td>CSS faylda faqat qoidalar</td></tr>
+    <tr><td>Hamma joyda <code>!important</code></td><td>Keyin hech narsani o‘zgartirib bo‘lmaydi</td><td>Selektor o‘ziga xosligi bilan hal qiling</td></tr>
+  </tbody></table></div>
+  <div class="w-web" data-title="Bug hunt 🐞: 5 ta sintaksis xatosi" data-desc="CSS’da 5 ta xato bor, shuning uchun sahifa deyarli bezalmagan. Tuzating: h1 #0F766E rangda va 32px; .tavsif — #475569 rangda va 18px; .tugma foni #0F766E, matni oq." data-height="220">
+  <script type="text/plain" class="html">
+<h1>Choyxona «Bahor»</h1>
+<p class="tavsif">Andijonning eng mazali palovi — har kuni 11:00 dan.</p>
+<a class="tugma" href="#">Joy band qilish</a>
+  </script>
+  <script type="text/plain" class="css">
+h1 {
+  color = #0F766E;
+  font-size: 32px;
+}
+tavsif {
+  colour: #475569;
+  font-size: 18px;
+}
+.tugma {
+  background-color: #0F766E
+  color: #FFFFFF;
+  padding: 8px 14px;
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return window.getComputedStyle(document.querySelector('h1')).color==='rgb(15, 118, 110)'","nom":"h1 rangi #0F766E"},
+    {"js":"return window.getComputedStyle(document.querySelector('h1')).fontSize==='32px'","nom":"h1 o‘lchami 32px"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.tavsif'));return s.color==='rgb(71, 85, 105)'&&s.fontSize==='18px'","nom":".tavsif — #475569 va 18px"},
+    {"js":"return window.getComputedStyle(document.querySelector('.tugma')).backgroundColor==='rgb(15, 118, 110)'","nom":".tugma foni #0F766E"},
+    {"js":"return window.getComputedStyle(document.querySelector('.tugma')).color==='rgb(255, 255, 255)'","nom":".tugma matni oq"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<style>
+h1 {
+  color: #0F766E;
+  font-size: 32px;
+}
+.tavsif {
+  color: #475569;
+  font-size: 18px;
+}
+.tugma {
+  background-color: #0F766E;
+  color: #FFFFFF;
+  padding: 8px 14px;
+}
+</style>
+<h1>Choyxona «Bahor»</h1>
+<p class="tavsif">Andijonning eng mazali palovi — har kuni 11:00 dan.</p>
+<a class="tugma" href="#">Joy band qilish</a>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: rezyume (CV) sahifasi</h3>
+    <p>IT-Park’dagi stajirovkaga topshirish uchun rezyume sahifasini <b>faqat external</b> usulda (CSS tabi = <code>style.css</code>) bezang. HTML’ga tegmasangiz ham bo‘ladi — barcha ish selektorlarda. Talablar:</p>
+    <ul>
+      <li>body: shrift <code>'Segoe UI', Arial, sans-serif</code>, matn rangi <code>#1F2937</code>, qator oralig‘i 1.5;</li>
+      <li><code>header</code>: fon <code>#1E3A8A</code>, matn oq, markazda;</li>
+      <li><code>h2</code> sarlavhalar: rang <code>#1E3A8A</code>, katta harflar (uppercase);</li>
+      <li><code>.konikma</code> teglar: fon <code>#DBEAFE</code>, rang <code>#1E40AF</code>, burchaklar 999px (kapsula);</li>
+      <li>havolalar tagchiziqsiz, <code>:hover</code> holatida tagchiziqli;</li>
+      <li>hech qanday inline stil va <code>&lt;style&gt;</code> bloki yo‘q. <span class="xp">+60 XP</span></li>
+    </ul>
+    <div class="w-web" data-title="Rezyume sahifasi" data-height="420">
+    <script type="text/plain" class="html">
+<header>
+  <h1>Jasur Tursunov</h1>
+  <p>Junior frontend dasturchi · Andijon</p>
+</header>
+<main>
+  <section>
+    <h2>Men haqimda</h2>
+    <p>ADU «Kompyuter injiniringi» yo‘nalishi 3-kurs talabasi. Toza va tez ishlaydigan saytlar yaratishni yaxshi ko‘raman.</p>
+  </section>
+  <section>
+    <h2>Ko‘nikmalar</h2>
+    <span class="konikma">HTML5</span>
+    <span class="konikma">CSS3</span>
+    <span class="konikma">Git</span>
+    <span class="konikma">Figma</span>
+  </section>
+  <section>
+    <h2>Aloqa</h2>
+    <p>📧 <a href="mailto:jasur@adu.uz">jasur@adu.uz</a> · 💻 <a href="#">github.com/jasur</a></p>
+  </section>
+</main>
+    </script>
+    <script type="text/plain" class="css">
+/* style.css — rezyume dizayni */
+    </script>
+    <script type="application/json" class="talablar">[
+      {"js":"var s=window.getComputedStyle(document.body);return /segoe ui/i.test(s.fontFamily)&&/sans-serif/.test(s.fontFamily)&&s.color==='rgb(31, 41, 55)'","nom":"body: 'Segoe UI' … sans-serif, rang #1F2937"},
+      {"js":"var s=window.getComputedStyle(document.body);return Math.abs(parseFloat(s.lineHeight)/parseFloat(s.fontSize)-1.5)<0.05","nom":"body qator oralig‘i 1.5"},
+      {"js":"var s=window.getComputedStyle(document.querySelector('header'));return s.backgroundColor==='rgb(30, 58, 138)'&&s.textAlign==='center'&&window.getComputedStyle(document.querySelector('header h1')).color==='rgb(255, 255, 255)'","nom":"header: fon #1E3A8A, matn oq va markazda"},
+      {"js":"var h=document.querySelectorAll('h2');return h.length===3&&[].every.call(h,function(e){var s=window.getComputedStyle(e);return s.color==='rgb(30, 58, 138)'&&s.textTransform==='uppercase'})","nom":"h2: #1E3A8A va uppercase"},
+      {"js":"var k=document.querySelectorAll('.konikma');return k.length===4&&[].every.call(k,function(e){var s=window.getComputedStyle(e);return s.backgroundColor==='rgb(219, 234, 254)'&&s.color==='rgb(30, 64, 175)'&&parseFloat(s.borderTopLeftRadius)>=999})","nom":".konikma: fon #DBEAFE, rang #1E40AF, radius 999px"},
+      {"js":"return [].every.call(document.querySelectorAll('a'),function(e){return window.getComputedStyle(e).textDecorationLine==='none'})","nom":"Havolalar tagchiziqsiz"},
+      {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/:hover/.test(r.selectorText)&&/underline/.test(r.style.textDecoration+r.style.textDecorationLine))ok=true})});return ok","nom":":hover holatida tagchiziq"},
+      {"js":"return !document.querySelector('[style]')&&!document.body.querySelector('style')","nom":"Faqat external: inline va <style> yo‘q"}
+    ]</script>
+    <script type="text/plain" class="yechim">
+<style>
+body { font-family: 'Segoe UI', Arial, sans-serif; color: #1F2937; line-height: 1.5; }
+header { background-color: #1E3A8A; color: #FFFFFF; text-align: center; padding: 16px; }
+header h1 { margin: 0; }
+h2 { color: #1E3A8A; text-transform: uppercase; font-size: 18px; }
+.konikma { background-color: #DBEAFE; color: #1E40AF; border-radius: 999px; padding: 4px 12px; }
+a { text-decoration: none; color: #2563EB; }
+a:hover { text-decoration: underline; }
+</style>
+<header>
+  <h1>Jasur Tursunov</h1>
+  <p>Junior frontend dasturchi · Andijon</p>
+</header>
+<main>
+  <section>
+    <h2>Men haqimda</h2>
+    <p>ADU «Kompyuter injiniringi» yo‘nalishi 3-kurs talabasi. Toza va tez ishlaydigan saytlar yaratishni yaxshi ko‘raman.</p>
+  </section>
+  <section>
+    <h2>Ko‘nikmalar</h2>
+    <span class="konikma">HTML5</span>
+    <span class="konikma">CSS3</span>
+    <span class="konikma">Git</span>
+    <span class="konikma">Figma</span>
+  </section>
+  <section>
+    <h2>Aloqa</h2>
+    <p>📧 <a href="mailto:jasur@adu.uz">jasur@adu.uz</a> · 💻 <a href="#">github.com/jasur</a></p>
+  </section>
+</main>
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Saytning 30 ta sahifasi uchun umumiy dizaynni qaysi usulda ulash to‘g‘ri?","o":["External — bitta style.css va har sahifada link","Har sahifada internal &lt;style&gt;","Har bir tegga inline stil","Sahifalarni bitta faylga birlashtirish"],"a":0,"e":"Bitta faylni o‘zgartirish butun saytni yangilaydi, fayl esa keshlanadi."},
+   {"q":"<code>&lt;link&gt;</code> orqali CSS ulashda qaysi atribut majburiy?","o":["rel=\"stylesheet\"","type=\"css\"","src=\"style.css\"","media=\"all\""],"a":0,"e":"rel brauzerga bu fayl stil jadvali ekanini aytadi; manzil esa href’da."},
+   {"q":"<code>.izoh { color: gray }</code> va <code>p { color: black }</code>. <code>&lt;p class=\"izoh\"&gt;</code> qaysi rangda?","o":["gray","black","Qaysi biri keyin yozilganiga bog‘liq","Brauzer standarti"],"a":0,"e":"Class (0,1,0) tegdan (0,0,1) kuchli — tartib ahamiyatsiz."},
+   {"q":"Qaysi yozuv sintaktik jihatdan to‘g‘ri?","o":["<code>h1 { color: navy; font-size: 24px; }</code>","<code>h1 ( color: navy )</code>","<code>h1 { color = navy }</code>","<code>h1 { color: navy font-size: 24px }</code>"],"a":0,"e":"Figurali qavs, ikki nuqta va deklaratsiyalar orasida nuqtali vergul."},
+   {"q":"Nega external CSS bilan ikkinchi sahifa tezroq ochiladi?","o":["style.css brauzer keshidan olinadi","CSS fayl siqiladi","Ikkinchi sahifada CSS ishlamaydi","Server CSS’ni HTML ichiga qo‘shadi"],"a":0,"e":"Birinchi ochilishda yuklangan fayl keshda saqlanadi va qayta yuklanmaydi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>CSS’ni HTML’ga ulashning qanday usullari bor?</summary><p>Inline (<code>style</code> atributi), internal (<code>&lt;head&gt;</code>dagi <code>&lt;style&gt;</code>) va external (alohida .css fayl, <code>&lt;link rel="stylesheet" href="…"&gt;</code> bilan).</p></details>
+    <details class="qa"><summary>Inline stilning kamchiliklari nimada?</summary><p>Qayta ishlatib bo‘lmaydi, HTML ifloslanadi, psevdo-klass va media so‘rov yozib bo‘lmaydi, o‘ziga xosligi juda yuqori — keyin o‘zgartirish qiyin.</p></details>
+    <details class="qa"><summary>Internal stil qachon o‘rinli?</summary><p>Bitta sahifali loyiha, prototip, e-mail shablonlar yoki faqat bitta sahifaga xos kichik stillar uchun.</p></details>
+    <details class="qa"><summary>External CSS’ning afzalliklarini sanang.</summary><p>Butun sayt uchun bitta fayl, bir joyda o‘zgartirish, keshlash (tezlik), toza HTML, jamoada ishlash qulayligi.</p></details>
+    <details class="qa"><summary>CSS qoidasi qanday qismlardan iborat?</summary><p>Selektor va figurali qavsdagi deklaratsiyalar bloki; har deklaratsiya «xossa: qiymat;» ko‘rinishida.</p></details>
+    <details class="qa"><summary>Kaskad tartibini tushuntiring.</summary><p>Avval muhimlik (!important), keyin o‘ziga xoslik (inline &gt; id &gt; class &gt; teg), teng bo‘lsa — manba tartibi (keyinroq yozilgani yutadi).</p></details>
+    <details class="qa"><summary>Meros (inheritance) nima? Qaysi xossalar meros bo‘ladi?</summary><p>Ota elementning ba’zi xossalari bolalarga o‘tishi. Matnga oid xossalar (color, font-family, font-size, line-height) meros bo‘ladi; fon, chegara, padding — yo‘q.</p></details>
+    <details class="qa"><summary>Nisbiy va mutlaq yo‘l farqi nimada? Qaysi biri link uchun tavsiya etiladi?</summary><p>Nisbiy yo‘l (<code>css/style.css</code>) joriy fayl joyidan hisoblanadi va loyiha ko‘chirilganda ham ishlaydi; kompyuterdagi mutlaq yo‘l (<code>D:\…</code>) serverda ishlamaydi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Veb-ilovalarda unumdorlikni oshirish usullari (keshlash, CDN) ni o‘rganish.»</b> (6 soat). Bu laboratoriya bilan bog‘liq qismi — tashqi CSS fayllarining keshlanishi va kutubxonalarni CDN orqali ulash. Variantingiz bo‘yicha 3 sahifali mini-sayt yarating va tajriba o‘tkazing.</p>
+  <ol class="num-list">
+    <li>Variantingizdagi sayt uchun 3 ta HTML sahifa va bitta umumiy <code>css/style.css</code> yarating (VS Code + Live Server).</li>
+    <li>DevTools → Network’da «Disable cache» o‘chiq va yoqiq holatda sahifalarni ochib, <code>style.css</code> holatini (200, «memory/disk cache», 304) yozib oling.</li>
+    <li>Variantda ko‘rsatilgan kutubxona yoki shriftni CDN orqali ulang va uning yuklanish vaqtini o‘z faylingiz bilan solishtiring.</li>
+    <li>1–2 betlik hisobot: kesh qanday ishlaydi, CDN nima beradi, sizning saytingizda qancha trafik tejaldi (jadval bilan).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Kafedra sayti (Bosh sahifa, O‘qituvchilar, Aloqa); CDN: Google Fonts «Roboto».","Choyxona sayti (Menyu, Biz haqimizda, Band qilish); CDN: Google Fonts «Playfair Display».","IT-kurs markazi (Kurslar, Ustozlar, Ro‘yxat); CDN: Bootstrap CSS (jsDelivr).","Shaxsiy portfolio (Men haqimda, Loyihalar, Aloqa); CDN: Font Awesome ikonkalari.","Kitob do‘koni (Katalog, Yangiliklar, Savat); CDN: normalize.css.","Sport klubi (Mashg‘ulotlar, Trenerlar, Narxlar); CDN: Google Fonts «Montserrat».","Turistik firma (Turlar, Galereya, Aloqa); CDN: Animate.css.","Avtomaktab (Kurslar, Instruktorlar, Imtihon); CDN: Bootstrap Icons.","Shifoxona (Bo‘limlar, Shifokorlar, Qabul); CDN: Google Fonts «Inter».","Talabalar kengashi (E’lonlar, Tadbirlar, A’zolik); CDN: Pico.css.","Onlayn kutubxona (Kitoblar, Mualliflar, Qidiruv); CDN: Google Fonts «Merriweather».","Hakaton sayti (Dastur, Hakamlar, Ro‘yxat); CDN: Tailwind (Play CDN) — faqat tajriba uchun, xulosada nima uchun ishlab chiqarishda tavsiya etilmasligini yozing."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>3 sahifa bitta external CSS bilan to‘g‘ri ulangan (nisbiy yo‘l, rel="stylesheet")</td><td>2</td></tr>
+    <tr><td>Network panelidagi kesh tajribasi ekran rasmlari bilan hujjatlashtirilgan</td><td>1</td></tr>
+    <tr><td>CDN orqali kutubxona/shrift ulangan va o‘lchovlar solishtirilgan</td><td>1</td></tr>
+    <tr><td>Hisobot: kesh va CDN mohiyati aniq, jadval va xulosa bor</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Uch usul</b>Inline — bitta element, internal — bitta sahifa, external — butun sayt.</div>
+    <div><b>Professional tanlov</b>External CSS: bir joyda o‘zgartirish, toza HTML, kesh.</div>
+    <div><b>Qoida anatomiyasi</b>selektor { xossa: qiymat; } — ikki nuqta va nuqtali vergulni unutmang.</div>
+    <div><b>Selektorlar</b>teg, .class, #id, guruh (a, b), avlod (nav a), psevdo-klass (:hover).</div>
+    <div><b>Kaskad</b>!important → o‘ziga xoslik → tartib. Ulanish usuli o‘zi ustunlik bermaydi.</div>
+    <div><b>Meros</b>Matn xossalari (color, font) bolalarga o‘tadi; fon va chegara — yo‘q.</div>
+    <div><b>Kesh</b>style.css bir marta yuklanadi — keyingi sahifalar tezroq.</div>
+  </div>
+</section>

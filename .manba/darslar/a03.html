@@ -1,0 +1,756 @@
+<!--meta
+{
+  "lead": "Veb «to‘r» deb atalishining sababi — <b>havolalar</b>. Ular sahifalarni bir-biriga bog‘laydi, navigatsiya menyulari esa foydalanuvchini saytda adashtirmaydi. Bugun nisbiy yo‘llar navigatorida «../» sirini ochasiz, menyular galereyasida gorizontal, ochiluvchi, non ushoqlari va gamburger menyularni sinaysiz, oxirida esa universitet portalining to‘liq navigatsiyasini quraysiz.",
+  "goals": [
+    "a tegining href, target, rel, download atributlarini maqsadga mos qo‘llay olasiz",
+    "absolyut va nisbiy yo‘llarni farqlab, papkalar orasida to‘g‘ri nisbiy yo‘l (./, ../) yoza olasiz",
+    "sahifa ichidagi yakorlar (#id), mailto: va tel: havolalarini yarata olasiz",
+    "nav, ul, li, a asosida gorizontal, ochiluvchi va «non ushoqlari» menyularini tuza olasiz",
+    "aria-current, skip-link va :focus uslubi bilan navigatsiyani qulay (accessible) qila olasiz",
+    "singan havolalarni topib tuzata olasiz"
+  ],
+  "z": "Sahifalarni bog‘laymiz",
+  "pyto": "Havola yozishdan oldin har doim o‘zingizdan so‘rang: «Men hozir <b>qaysi papkadaman</b> va qayerga bormoqchiman?». Nisbiy yo‘llardagi xatolarning deyarli hammasi shu savolni unutishdan kelib chiqadi."
+}
+-->
+<div class="hook"><b class="q">Nega bitta nuqta va slesh saytni «sindirib» qo‘yadi?</b><p>Kompyuteringizda sayt mukammal ishlaydi. Xostingga yuklaysiz — rasmlar chiqmaydi, menyu bosilganda <code>404 Not Found</code>. Sabab ko‘pincha bitta: havola yo‘li noto‘g‘ri yozilgan — <code>C:\Users\Aziz\sayt\rasm.png</code>, <code>kurslar\veb.html</code> yoki ortiqcha <code>../</code>. Bugun havolalarni «ko‘r-ko‘rona» emas, xaritaga qarab yozishni o‘rganamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Gipermurojaat (havola, link)","d":"Bosilganda boshqa resursga o‘tkazuvchi element: <code>&lt;a href=\"manzil\"&gt;matn&lt;/a&gt;</code>. «a» — anchor (langar) so‘zidan."},
+   {"t":"href","d":"Hypertext REFerence — havola manzili: boshqa sayt, fayl, sahifadagi joy (#id), pochta (mailto:), telefon (tel:)."},
+   {"t":"Absolyut yo‘l","d":"To‘liq manzil: <code>https://adu.uz/uz/news</code>. Qayerdan bosilsa ham bir joyga olib boradi. Tashqi saytlar uchun."},
+   {"t":"Nisbiy yo‘l","d":"Joriy fayl joylashgan papkaga nisbatan yo‘l: <code>kurslar/veb.html</code>, <code>../index.html</code>. Sayt ichidagi havolalar uchun."},
+   {"t":"Yakor (anchor, #id)","d":"Sahifa ichidagi aniq joyga havola: <code>href=\"#aloqa\"</code> → <code>id=\"aloqa\"</code> bo‘lgan elementga sakraydi."},
+   {"t":"target va rel","d":"<code>target=\"_blank\"</code> — yangi tabda ochish; <code>rel=\"noopener noreferrer\"</code> — yangi sahifa eski sahifaga «qo‘l cho‘za olmasin»."},
+   {"t":"nav","d":"Asosiy navigatsiya bloklari uchun semantik teg. Ekran o‘quvchilar uni «navigatsiya» deb e’lon qiladi."},
+   {"t":"Non ushoqlari (breadcrumb)","d":"Joriy sahifaning saytdagi o‘rnini ko‘rsatuvchi zanjir: Bosh sahifa › Kurslar › Veb. Ertakdagi non ushoqlari kabi — orqaga yo‘lni ko‘rsatadi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">🎯 Ishning maqsadi</h4><p style="margin:0">Gipermurojaatlarning barcha turlarini (tashqi, ichki, nisbiy, yakor, pochta, telefon, yuklab olish) yaratish, ko‘p sahifali sayt papkalari orasida to‘g‘ri yo‘l yozish hamda turli navigatsiya menyularini semantik va qulay tarzda qurish ko‘nikmalarini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0">🧰 Jihozlar va dasturlar</h4><ul style="margin:0"><li>Brauzer, DevTools (Elements, Console)</li><li>VS Code + Live Server</li><li>Ushbu sahifadagi nisbiy yo‘llar navigatori va menyular galereyasi</li><li>Singan havolalarni tekshirish: validator.w3.org/checklink</li></ul></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing, isinish testini bajaring.</li>
+    <li>Namunaviy topshiriq 1: VS Code’da 3 sahifali sayt papkasini yarating va sahifalarni nisbiy havolalar bilan bog‘lang.</li>
+    <li>Nisbiy yo‘llar navigatorida kamida 8 ta ketma-ket to‘g‘ri javobga erishing.</li>
+    <li>Menyular galereyasidagi har bir menyu turini sinab, kodini o‘rganing; namunaviy topshiriq 2 ni bajaring.</li>
+    <li>1–8-mustaqil topshiriqlar, bug hunt va boss topshiriqni bajaring.</li>
+    <li>Hisobotni tayyorlab, Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, laboratoriya ishi raqami va mavzusi, F.I.Sh., guruh</li>
+    <li data-pts="1">3 sahifali sayt papkasi tuzilmasi (daraxt) va barcha havolalar ishlayotganini ko‘rsatuvchi ekran rasmlari</li>
+    <li data-pts="1">Nisbiy yo‘llar navigatoridagi natija (kamida 8 ta ketma-ket to‘g‘ri)</li>
+    <li data-pts="2">1–8-topshiriqlar va bug hunt: 🧪 Tekshirish natijalari (barcha talablar yashil)</li>
+    <li data-pts="2">Boss: portal navigatsiyasi kodi, kompyuter va telefon kengligidagi ko‘rinishi</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <pre class="code"><span class="code-cap">havola anatomiyasi</span>&lt;<span class="tk">a</span> href=<span class="ts">"https://lex.uz"</span> target=<span class="ts">"_blank"</span> rel=<span class="ts">"noopener noreferrer"</span>&gt;Qonunchilik bazasi&lt;/<span class="tk">a</span>&gt;
+ │      │                     │                  │                         └─ havola matni (nima ekanini aytsin!)
+ │      │                     │                  └─ xavfsizlik: yangi tab eski sahifani boshqara olmaydi
+ │      │                     └─ yangi tabda ochish
+ │      └─ manzil
+ └─ anchor (langar) elementi</pre>
+  <div class="table-wrap"><div class="cap">3.1-jadval. href turlari</div>
+  <table><thead><tr><th>Tur</th><th>Misol</th><th>Qayerga olib boradi</th></tr></thead><tbody>
+    <tr><td>Absolyut URL</td><td><code>https://kun.uz/news</code></td><td>Boshqa sayt (protokol shart!)</td></tr>
+    <tr><td>Nisbiy — shu papka</td><td><code>aloqa.html</code> yoki <code>./aloqa.html</code></td><td>Joriy fayl yonidagi fayl</td></tr>
+    <tr><td>Nisbiy — ichki papka</td><td><code>kurslar/veb.html</code></td><td>Joriy papka ichidagi «kurslar» papkasi</td></tr>
+    <tr><td>Nisbiy — yuqori papka</td><td><code>../index.html</code></td><td>Bir daraja yuqoridagi papka</td></tr>
+    <tr><td>Ildizga nisbatan</td><td><code>/css/style.css</code></td><td>Sayt ildizidan (serverda ishlaydi; <code>file://</code> da emas)</td></tr>
+    <tr><td>Yakor</td><td><code>#aloqa</code>, <code>boshqa.html#aloqa</code></td><td>id="aloqa" bo‘lgan joy</td></tr>
+    <tr><td>Pochta / telefon</td><td><code>mailto:info@adu.uz</code>, <code>tel:+998742234567</code></td><td>Pochta ilovasi / qo‘ng‘iroq</td></tr>
+    <tr><td>Yuklab olish</td><td><code>&lt;a href="reja.pdf" download&gt;</code></td><td>Faylni ochish o‘rniga yuklab oladi (o‘sha saytdagi fayllar uchun)</td></tr>
+  </tbody></table></div>
+  <div class="callout info"><span class="ct">Havola holatlari: LVHFA</span><p>CSS’da havola beshta holatda bo‘ladi va ular shu tartibda yoziladi: <code>:link</code> (ochilmagan), <code>:visited</code> (ochilgan), <code>:hover</code> (sichqoncha ustida), <code>:focus</code> (klaviatura bilan tanlangan), <code>:active</code> (bosilayotgan payt). Esda qolishi uchun: <b>L</b>ove <b>V</b>eb, <b>H</b>ate <b>F</b>ailed <b>A</b>nchors.</p></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"<code>&lt;a href=\"www.kun.uz\"&gt;</code> kun.uz saytiga olib boradi.","a":false,"e":"Protokol yo‘q — brauzer buni nisbiy yo‘l deb tushunadi va joriy papkadagi «www.kun.uz» nomli faylni qidiradi. To‘g‘risi: <code>https://kun.uz</code>."},
+   {"s":"<code>../</code> — bir daraja yuqoridagi papkani bildiradi.","a":true,"e":"<code>../../</code> — ikki daraja yuqori."},
+   {"s":"Havolalarda Windows uslubidagi teskari slesh (<code>kurslar\\veb.html</code>) ham to‘g‘ri ishlaydi.","a":false,"e":"URL’larda faqat oddiy slesh <code>/</code>. Ba’zi brauzerlar kompyuterda «tuzatib» yuborishi mumkin, lekin serverda havola sinadi."},
+   {"s":"Havola matni «bu yerga bosing» bo‘lishi qulaylik nuqtai nazaridan yaxshi.","a":false,"e":"Ekran o‘quvchilar havolalarni ro‘yxat qilib o‘qiydi: o‘nta «bu yerga bosing» hech narsa demaydi. Matn qayerga olib borishini aytsin: «Dars jadvalini yuklab olish (PDF)»."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Havolalar va menyular" data-sub="3.1-mavzu">
+  <h2>Gipermurojatlar va navigatsiya menyularini yaratish</h2>
+  <p class="lead-p">Sayt — bu sahifalar «shahri», havolalar — uning ko‘chalari, navigatsiya menyusi esa yo‘l belgilari. Avval sahifalarni papkalar bo‘ylab to‘g‘ri bog‘lashni, keyin foydalanuvchiga qulay menyular qurishni o‘rganamiz.</p>
+
+  <h3>Namunaviy topshiriq 1. Uch sahifali sayt</h3>
+  <p><b>Shart:</b> «IT-klub» sayti: bosh sahifa, kurslar sahifasi (alohida papkada) va aloqa sahifasi. Har bir sahifada boshqa ikkitasiga havola bo‘lsin, logotip rasmi esa barcha sahifalarda chiqsin.</p>
+  <div class="grid c2">
+    <div class="term"><div class="tbar"><i></i><i></i><i></i><span>papka tuzilmasi</span></div><pre>itklub/
+├── index.html          ← bosh sahifa
+├── aloqa.html
+├── rasmlar/
+│   └── logo.png
+└── kurslar/
+    └── veb.html        ← kurslar sahifasi</pre></div>
+    <div class="table-wrap"><div class="cap">3.2-jadval. Kim qayerga qanday yo‘l bilan boradi</div>
+    <table><thead><tr><th>Qayerdan</th><th>Qayerga</th><th>href / src</th></tr></thead><tbody>
+      <tr><td>index.html</td><td>veb.html</td><td><code>kurslar/veb.html</code></td></tr>
+      <tr><td>index.html</td><td>logo.png</td><td><code>rasmlar/logo.png</code></td></tr>
+      <tr><td>kurslar/veb.html</td><td>index.html</td><td><code>../index.html</code></td></tr>
+      <tr><td>kurslar/veb.html</td><td>logo.png</td><td><code>../rasmlar/logo.png</code></td></tr>
+      <tr><td>aloqa.html</td><td>veb.html</td><td><code>kurslar/veb.html</code></td></tr>
+    </tbody></table></div>
+  </div>
+  <ol class="steps">
+    <li><div class="st-title">Papkalarni yarating</div><p>VS Code’da <code>itklub</code> papkasini oching, ichida <code>rasmlar</code> va <code>kurslar</code> papkalarini yarating. Nomlar — kichik lotin harflarda, bo‘sh joysiz.</p></li>
+    <li><div class="st-title">Har bir faylga skelet</div><p><code>index.html</code>, <code>aloqa.html</code>, <code>kurslar/veb.html</code> — har biriga <code>!</code> + Tab, title’larni farqli qiling.</p></li>
+    <li><div class="st-title">«Men qayerdaman?» savoli</div><p><code>veb.html</code> — <code>kurslar</code> papkasi ichida. Bosh sahifaga borish uchun avval bir papka yuqoriga chiqish kerak: <code>../index.html</code>.</p></li>
+    <li><div class="st-title">VS Code yordami</div><p><code>href="</code> yozganingizda VS Code fayl nomlarini taklif qiladi. <code>../</code> yozsangiz, yuqori papka fayllari ro‘yxati chiqadi.</p></li>
+    <li><div class="st-title">Tekshiring</div><p>Live Server orqali oching va <b>har bir</b> havolani bosib ko‘ring. DevTools → Network’da qizil (404) qator bo‘lmasin.</p></li>
+  </ol>
+
+  <h3>Simulyator: nisbiy yo‘llar navigatori</h3>
+  <p>O‘yin qoidasi: siz <b>pushti</b> fayldasiz, <b>yashil</b> faylga havola yozishingiz kerak. Nisbiy yo‘lni kiriting va Enter bosing. Navigator brauzer qilganidek yo‘lni hisoblab, qayerga tushganingizni ko‘rsatadi. Daraxtdagi fayllarni bosib, o‘zingiz ham mashq tuzishingiz mumkin (birinchi bosish — joriy fayl, ikkinchisi — maqsad).</p>
+  <div class="card" id="a03-path">
+    <style>
+      #a03-path .a03p-g{display:grid;grid-template-columns:1fr 1.2fr;gap:14px}
+      @media (max-width:720px){#a03-path .a03p-g{grid-template-columns:1fr}}
+      #a03-path .a03p-tree{font:14px/1.85 var(--f-mono);padding:10px 12px;border-radius:12px;background:var(--surface-2)}
+      #a03-path .a03p-tree div{cursor:pointer;border-radius:6px;padding:0 6px;white-space:pre}
+      #a03-path .a03p-tree div:hover{background:var(--surface)}
+      #a03-path .a03p-tree .d{color:var(--muted);cursor:default}
+      #a03-path .a03p-tree .cur{background:rgba(219,39,119,.25);font-weight:700}
+      #a03-path .a03p-tree .tgt{background:rgba(5,150,105,.25);font-weight:700}
+      #a03-path .a03p-tree .hit{outline:2px dashed var(--warn)}
+      #a03-path .a03p-q{font-size:1rem;margin-bottom:8px}
+      #a03-path .a03p-in{display:flex;gap:6px}
+      #a03-path .a03p-in input{flex:1;padding:9px 11px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font:15px var(--f-mono)}
+      #a03-path .a03p-res{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);font-size:.95rem;min-height:3em}
+      #a03-path .a03p-sc{margin-top:8px;font:700 14px var(--f-mono);color:var(--accent)}
+      #a03-path .a03p-steps{font:13px var(--f-mono);color:var(--text-2);margin-top:6px;white-space:pre-wrap}
+    </style>
+    <h4 style="margin-top:0">🧭 Nisbiy yo‘llar navigatori</h4>
+    <div class="a03p-g">
+      <div class="a03p-tree"></div>
+      <div>
+        <div class="a03p-q"></div>
+        <div class="a03p-in"><input type="text" placeholder="masalan: ../index.html" aria-label="Nisbiy yo‘l" spellcheck="false"><button type="button" class="btn sm primary a03p-ok">Tekshirish</button></div>
+        <div class="row" style="margin-top:8px;gap:6px"><button type="button" class="btn sm a03p-new">🎲 Yangi mashq</button><button type="button" class="btn sm a03p-show">👁 Javobni ko‘rsatish</button></div>
+        <div class="a03p-res">Yo‘lni kiriting.</div>
+        <div class="a03p-steps"></div>
+        <div class="a03p-sc">Ketma-ket to‘g‘ri: 0 · Rekord: 0</div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a03-path'); if(!w) return;
+    var T=[['itklub/',0,1],['index.html',1],['aloqa.html',1],['css/',1,1],['css/style.css',2],['rasmlar/',1,1],['rasmlar/logo.png',2],['rasmlar/klub.jpg',2],['kurslar/',1,1],['kurslar/index.html',2],['kurslar/veb.html',2],['kurslar/python/',2,1],['kurslar/python/asoslar.html',3],['kurslar/python/vazifa.pdf',3]];
+    var files=T.filter(function(t){return !t[2];}).map(function(t){return t[0];});
+    var tree=w.querySelector('.a03p-tree'), q=w.querySelector('.a03p-q'), inp=w.querySelector('input'), res=w.querySelector('.a03p-res'), stp=w.querySelector('.a03p-steps'), sc=w.querySelector('.a03p-sc');
+    var cur, tgt, streak=0, best=0, pick=0;
+    T.forEach(function(t){ var d=document.createElement('div'); var nm=t[0]==='itklub/'?'itklub/':t[0].replace(/\/$/,'').split('/').pop()+(t[2]?'/':'');
+      d.textContent=new Array(t[1]+1).join('   ')+(t[2]?'📁 ':'📄 ')+nm; if(t[2]) d.className='d'; else { d.setAttribute('data-f',t[0]); d.addEventListener('click',function(){ if(pick===0){ cur=t[0]; tgt=null; pick=1; } else { if(t[0]===cur) return; tgt=t[0]; pick=0; } draw(); }); }
+      tree.appendChild(d); });
+    function draw(){ [].forEach.call(tree.querySelectorAll('[data-f]'),function(d){ var f=d.getAttribute('data-f'); d.classList.toggle('cur',f===cur); d.classList.toggle('tgt',f===tgt); d.classList.remove('hit'); });
+      q.innerHTML=tgt?'Siz: <b style="color:#DB2777">'+cur+'</b><br>Havola: → <b style="color:#059669">'+tgt+'</b>':'Siz: <b style="color:#DB2777">'+cur+'</b><br>Endi maqsad faylni bosing…'; res.textContent='Yo‘lni kiriting.'; stp.textContent=''; inp.value=''; }
+    function rel(a,b){ var A=a.split('/'), B=b.split('/'); A.pop(); var fn=B.pop(); var i=0; while(i<A.length&&i<B.length&&A[i]===B[i]) i++; var up=A.length-i, s=''; for(var k=0;k<up;k++) s+='../'; return s+B.slice(i).concat(fn).join('/'); }
+    function fresh(){ do{ cur=files[Math.floor(Math.random()*files.length)]; } while(/\.(png|jpg|css|pdf)$/.test(cur)); do{ tgt=files[Math.floor(Math.random()*files.length)]; } while(tgt===cur); pick=0; draw(); inp.focus(); }
+    function check(){ if(!tgt) return; var v=inp.value.trim(); if(!v){ res.textContent='Yo‘lni kiriting.'; return; }
+      if(/\\/.test(v)){ res.innerHTML='✕ Teskari slesh <code>\\</code> — URL’da faqat <code>/</code>.'; streak=0; return upd(); }
+      if(/^[a-z]+:|^\/\//i.test(v)){ res.innerHTML='✕ Bu absolyut manzil. Bu mashqda nisbiy yo‘l kerak.'; streak=0; return upd(); }
+      var base='https://sayt.uz/'+'itklub/'.replace('itklub/','')+cur, u=new URL(v,base), got=u.pathname.replace(/^\//,'');
+      var parts=cur.split('/'); parts.pop(); var log='📍 boshlanish papkasi: /'+parts.join('/')+(parts.length?'/':'')+'\n';
+      v.split('/').forEach(function(s,i,a){ if(s==='..'){ if(parts.length) parts.pop(); log+='  «..» → yuqoriga: /'+parts.join('/')+(parts.length?'/':'')+'\n'; } else if(s==='.'||s===''){ } else if(i<a.length-1){ parts.push(s); log+='  «'+s+'/» → ichiga: /'+parts.join('/')+'/\n'; } else log+='  «'+s+'» → fayl\n'; });
+      stp.textContent=log+'🎯 natija: /'+got;
+      [].forEach.call(tree.querySelectorAll('[data-f]'),function(d){ d.classList.toggle('hit',d.getAttribute('data-f')===got&&got!==tgt); });
+      if(got===tgt){ streak++; best=Math.max(best,streak); res.innerHTML='✅ To‘g‘ri! <code>'+v+'</code> aynan maqsadga olib boradi.'+(v!==rel(cur,tgt)?' (Qisqaroq varianti: <code>'+rel(cur,tgt)+'</code>)':''); setTimeout(fresh,1600); }
+      else { streak=0; res.innerHTML='✕ Bu yo‘l <code>/'+got+'</code> ga olib boradi'+(files.indexOf(got)<0?' — bunday fayl yo‘q → <b>404</b>':'')+'. Yana urinib ko‘ring.'; }
+      upd(); }
+    function upd(){ sc.textContent='Ketma-ket to‘g‘ri: '+streak+' · Rekord: '+best+(best>=8?' 🏆':''); }
+    w.querySelector('.a03p-ok').addEventListener('click',check);
+    inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); check(); } });
+    w.querySelector('.a03p-new').addEventListener('click',fresh);
+    w.querySelector('.a03p-show').addEventListener('click',function(){ if(tgt){ inp.value=rel(cur,tgt); streak=0; upd(); res.innerHTML='💡 Javob: <code>'+rel(cur,tgt)+'</code> (seriya qayta boshlandi)'; } });
+    fresh();
+  })();
+  </script>
+
+  <h3>Navigatsiya menyulari: nav + ul + li + a</h3>
+  <p>Deyarli barcha menyular bitta «formula» bilan quriladi: <code>nav</code> ichida ro‘yxat, ro‘yxat bandlarida havolalar. Nega ro‘yxat? Chunki menyu — bu haqiqatan ham <b>havolalar ro‘yxati</b>: ekran o‘quvchi «navigatsiya, 5 ta band» deb e’lon qiladi. Ko‘rinishni esa CSS beradi: <code>display:flex</code> qatorga tizadi, <code>list-style:none</code> nuqtalarni olib tashlaydi (CSS’ni 4–5-laboratoriyalarda chuqur o‘rganasiz).</p>
+  <pre class="code"><span class="code-cap">menyu formulasi</span>&lt;<span class="tk">nav</span> aria-label=<span class="ts">"Asosiy menyu"</span>&gt;
+  &lt;<span class="tk">ul</span> class=<span class="ts">"menyu"</span>&gt;
+    &lt;<span class="tk">li</span>&gt;&lt;<span class="tk">a</span> href=<span class="ts">"index.html"</span> aria-current=<span class="ts">"page"</span>&gt;Bosh sahifa&lt;/<span class="tk">a</span>&gt;&lt;/<span class="tk">li</span>&gt;
+    &lt;<span class="tk">li</span>&gt;&lt;<span class="tk">a</span> href=<span class="ts">"kurslar/index.html"</span>&gt;Kurslar&lt;/<span class="tk">a</span>&gt;&lt;/<span class="tk">li</span>&gt;
+    &lt;<span class="tk">li</span>&gt;&lt;<span class="tk">a</span> href=<span class="ts">"aloqa.html"</span>&gt;Aloqa&lt;/<span class="tk">a</span>&gt;&lt;/<span class="tk">li</span>&gt;
+  &lt;/<span class="tk">ul</span>&gt;
+&lt;/<span class="tk">nav</span>&gt;
+<span class="tc">/* CSS */</span>
+.menyu { display: flex; gap: 8px; list-style: none; padding: 0; }
+.menyu a[aria-current="page"] { background: #2563EB; color: #fff; }</pre>
+
+  <h3>Simulyator: menyular galereyasi</h3>
+  <p>Oltita mashhur navigatsiya turini jonli sinab ko‘ring: bandlarni bosing (faol band almashadi), ochiluvchi menyuga sichqonchani olib boring yoki <b>Tab</b> tugmasi bilan kiring, gamburgerni bosing. Har birining ostida minimal kodi bor.</p>
+  <div class="card" id="a03-gal">
+    <style>
+      #a03-gal .a03g-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+      #a03-gal .a03g-tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+      #a03-gal .a03g-stage{border:1px solid var(--line-2);border-radius:12px;background:#fff;color:#0f172a;padding:16px;min-height:170px;font-family:system-ui,sans-serif}
+      #a03-gal .a03g-desc{margin:8px 0;font-size:.93rem}
+      #a03-gal pre{max-height:240px;overflow:auto}
+      #a03-gal .dm ul{list-style:none;margin:0;padding:0}
+      #a03-gal .dm a{color:#1e293b;text-decoration:none;display:block;padding:8px 14px;border-radius:8px}
+      #a03-gal .dm a:hover{background:#e2e8f0}
+      #a03-gal .dm a:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+      #a03-gal .dm a[aria-current="page"]{background:#2563EB;color:#fff}
+      #a03-gal .g-h ul{display:flex;gap:6px;flex-wrap:wrap;background:#f1f5f9;padding:6px;border-radius:12px}
+      #a03-gal .g-v{display:flex;gap:14px}#a03-gal .g-v ul{width:180px;border-right:2px solid #e2e8f0;padding-right:8px}
+      #a03-gal .g-v ul a{margin-bottom:4px}#a03-gal .g-v p{margin:0;color:#475569}
+      #a03-gal .g-d>ul{display:flex;gap:6px;background:#0f172a;padding:6px;border-radius:12px}
+      #a03-gal .g-d>ul>li>a{color:#e2e8f0}#a03-gal .g-d>ul>li>a:hover{background:#1e293b}
+      #a03-gal .g-d li{position:relative}
+      #a03-gal .g-d li ul{display:none;position:absolute;top:100%;left:0;min-width:190px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:6px;box-shadow:0 10px 24px rgba(0,0,0,.15);z-index:2}
+      #a03-gal .g-d li:hover>ul,#a03-gal .g-d li:focus-within>ul{display:block}
+      #a03-gal .g-b ol{display:flex;flex-wrap:wrap;list-style:none;padding:0;margin:0;font-size:15px}
+      #a03-gal .g-b li+li::before{content:"›";margin:0 8px;color:#94a3b8}
+      #a03-gal .g-b a{display:inline;padding:0;color:#2563EB;text-decoration:underline}
+      #a03-gal .g-b [aria-current]{color:#475569;font-weight:600}
+      #a03-gal .g-m details{border:1px solid #cbd5e1;border-radius:10px;max-width:260px}
+      #a03-gal .g-m summary{cursor:pointer;padding:10px 14px;font-weight:700;list-style:none}
+      #a03-gal .g-m summary::-webkit-details-marker{display:none}
+      #a03-gal .g-m details[open] summary{border-bottom:1px solid #e2e8f0}
+      #a03-gal .g-p ul{display:flex;gap:4px}#a03-gal .g-p a{border:1px solid #cbd5e1;min-width:38px;text-align:center;padding:6px 10px}
+      #a03-gal .g-p a[aria-disabled="true"]{color:#94a3b8;pointer-events:none}
+    </style>
+    <h4 style="margin-top:0">🗂️ Menyular galereyasi</h4>
+    <div class="a03g-tabs"></div>
+    <div class="a03g-stage"></div>
+    <div class="a03g-desc"></div>
+    <pre class="code a03g-code"></pre>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a03-gal'); if(!w) return;
+    var G=[
+      {n:'Gorizontal',c:'g-h',d:'Eng keng tarqalgan sayt sarlavhasi menyusi. <code>display:flex</code> bandlarni qatorga tizadi; faol band <code>aria-current="page"</code> bilan belgilanadi.',
+       h:'<nav aria-label="Asosiy menyu">\n  <ul>\n    <li><a href="#" aria-current="page">Bosh sahifa</a></li>\n    <li><a href="#">Kurslar</a></li>\n    <li><a href="#">Yangiliklar</a></li>\n    <li><a href="#">Aloqa</a></li>\n  </ul>\n</nav>',
+       css:'nav ul { display: flex; gap: 6px; list-style: none; }\na[aria-current="page"] { background: #2563EB; color: #fff; }'},
+      {n:'Vertikal (yon panel)',c:'g-v',d:'Shaxsiy kabinet va admin panellarda: bo‘limlar ko‘p bo‘lsa, yon tomonda ustun qilib joylanadi.',
+       h:'<nav aria-label="Kabinet">\n  <ul>\n    <li><a href="#" aria-current="page">📊 Baholarim</a></li>\n    <li><a href="#">📅 Dars jadvali</a></li>\n    <li><a href="#">📝 Topshiriqlar</a></li>\n    <li><a href="#">⚙️ Sozlamalar</a></li>\n  </ul>\n</nav>\n<p>Tanlangan bo‘lim mazmuni shu yerda.</p>',
+       css:'nav ul { width: 180px; list-style: none; }'},
+      {n:'Ochiluvchi (dropdown)',c:'g-d',d:'Ichki ro‘yxat <code>li</code> ichida; sukut bo‘yicha <code>display:none</code>, <code>li:hover</code> va <code>li:focus-within</code> da ko‘rinadi. <b>focus-within</b> tufayli klaviatura (Tab) bilan ham ochiladi.',
+       h:'<nav aria-label="Asosiy menyu">\n  <ul>\n    <li><a href="#">Bosh sahifa</a></li>\n    <li><a href="#">Fakultetlar ▾</a>\n      <ul>\n        <li><a href="#">Fizika-matematika</a></li>\n        <li><a href="#">Filologiya</a></li>\n        <li><a href="#">Tarix</a></li>\n      </ul>\n    </li>\n    <li><a href="#">Qabul</a></li>\n  </ul>\n</nav>',
+       css:'li { position: relative; }\nli ul { display: none; position: absolute; top: 100%; }\nli:hover > ul,\nli:focus-within > ul { display: block; }'},
+      {n:'Non ushoqlari',c:'g-b',d:'Foydalanuvchiga «qayerdaman» degan savolga javob beradi. Tartib muhim — shuning uchun <code>ol</code>. Oxirgi band — havola emas, <code>aria-current="page"</code>. Ajratuvchi «›» CSS’dagi <code>::before</code> bilan qo‘shiladi.',
+       h:'<nav aria-label="Non ushoqlari">\n  <ol>\n    <li><a href="#">Bosh sahifa</a></li>\n    <li><a href="#">Kurslar</a></li>\n    <li><a href="#">Veb dasturlash</a></li>\n    <li aria-current="page">3-laboratoriya</li>\n  </ol>\n</nav>',
+       css:'ol { display: flex; list-style: none; }\nli + li::before { content: "›"; margin: 0 8px; }'},
+      {n:'Gamburger (mobil)',c:'g-m',d:'Tor ekranlarda menyu «☰» tugmasi ortiga yashiriladi. Eng sodda variant JavaScript’siz — <code>details</code>/<code>summary</code> elementlari bilan. Keyinchalik media so‘rovlar (6-laboratoriya) bilan faqat telefonda ko‘rsatiladi.',
+       h:'<nav aria-label="Mobil menyu">\n  <details>\n    <summary>☰ Menyu</summary>\n    <ul>\n      <li><a href="#">Bosh sahifa</a></li>\n      <li><a href="#">Kurslar</a></li>\n      <li><a href="#">Aloqa</a></li>\n    </ul>\n  </details>\n</nav>',
+       css:'summary { cursor: pointer; list-style: none; }'},
+      {n:'Sahifalash',c:'g-p',d:'Uzun ro‘yxatlar (yangiliklar, mahsulotlar) sahifalarga bo‘linadi. Joriy sahifa — <code>aria-current="page"</code>, mavjud bo‘lmagan «oldingi» — <code>aria-disabled</code>.',
+       h:'<nav aria-label="Sahifalar">\n  <ul>\n    <li><a aria-disabled="true">«</a></li>\n    <li><a href="#" aria-current="page">1</a></li>\n    <li><a href="#">2</a></li>\n    <li><a href="#">3</a></li>\n    <li><a href="#">»</a></li>\n  </ul>\n</nav>',
+       css:'ul { display: flex; gap: 4px; list-style: none; }'}
+    ];
+    var tabs=w.querySelector('.a03g-tabs'), st=w.querySelector('.a03g-stage'), ds=w.querySelector('.a03g-desc'), cd=w.querySelector('.a03g-code');
+    function show(i){ var g=G[i]; [].forEach.call(tabs.children,function(b,j){b.classList.toggle('on',j===i);}); st.innerHTML='<div class="dm '+g.c+'">'+g.h+'</div>'; ds.innerHTML=g.d; cd.textContent=g.h+'\n\n/* CSS (asosiysi) */\n'+g.css; }
+    G.forEach(function(g,i){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=g.n; b.addEventListener('click',function(){show(i);}); tabs.appendChild(b); });
+    st.addEventListener('click',function(e){ var a=e.target.closest('a'); if(!a) return; e.preventDefault(); if(a.closest('li ul')&&a.closest('.g-d')) return; var nav=a.closest('nav'); if(a.getAttribute('aria-disabled')) return;
+      if(nav.closest('.g-b')){ return; }
+      [].forEach.call(nav.querySelectorAll('a[aria-current]'),function(x){x.removeAttribute('aria-current');}); a.setAttribute('aria-current','page'); });
+    show(0);
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 2. Sahifa sarlavhasidagi menyu</h3>
+  <ol class="steps">
+    <li><div class="st-title">Semantika</div><p><code>header</code> ichida logotip-havola (<code>&lt;a href="index.html"&gt;&lt;img alt="IT-klub"&gt;&lt;/a&gt;</code>) va <code>nav aria-label="Asosiy menyu"</code>.</p></li>
+    <li><div class="st-title">Ro‘yxat</div><p><code>nav&gt;ul&gt;li*4&gt;a</code> — Emmet bilan bir zumda. Har bir havolaga aniq matn.</p></li>
+    <li><div class="st-title">Joriy sahifa</div><p>Qaysi sahifadasiz — o‘sha havolaga <code>aria-current="page"</code>. CSS uni ajratib ko‘rsatadi, ekran o‘quvchi esa «joriy sahifa» deb o‘qiydi.</p></li>
+    <li><div class="st-title">Klaviatura</div><p><b>Tab</b> tugmasi bilan menyu bo‘ylab yuring: har bir havola aniq belgilanishi (<code>:focus-visible</code>) kerak. Sichqonchasiz foydalanuvchilarni unutmang.</p></li>
+  </ol>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Havolalar qayerga olib boradi?"><script type="application/json">
+  [{"t":"Yuqori papkaga chiqish","task":"<p>Fayl: <code>sayt/kurslar/python/asoslar.html</code>. Unda havola: <code>&lt;a href=\"../veb.html\"&gt;</code></p>","predict":{"q":"Brauzer qaysi faylni ochadi?","o":["sayt/veb.html","sayt/kurslar/veb.html","sayt/kurslar/python/veb.html","sayt/kurslar/python/../veb.html — xato"],"a":1},"result":"<code>sayt/kurslar/veb.html</code>","why":"Boshlanish papkasi — <code>kurslar/python/</code>. «..» bir daraja yuqoriga — <code>kurslar/</code> ga chiqaradi.","more":"Ikki daraja yuqoriga (<code>sayt/</code>) chiqish uchun <code>../../veb.html</code>."},
+   {"t":"Protokolsiz tashqi havola","task":"<p><code>sayt/index.html</code> da: <code>&lt;a href=\"kun.uz\"&gt;Yangiliklar&lt;/a&gt;</code></p>","predict":{"q":"Bosilganda nima bo‘ladi?","o":["kun.uz sayti ochiladi","sayt/kun.uz degan fayl qidiriladi → 404","Brauzer o‘zi https:// qo‘shadi","Hech narsa"],"a":1},"result":"<code>…/sayt/kun.uz</code> → 404","why":"Protokolsiz yozuv nisbiy yo‘l hisoblanadi. Manzil satriga yozganda brauzer taxmin qiladi, havolada esa — yo‘q.","more":"Tashqi saytlarga doim <code>https://</code> bilan."},
+   {"t":"Mavjud bo‘lmagan yakor","task":"<p><code>&lt;a href=\"#aloqa\"&gt;Aloqa&lt;/a&gt;</code>, sahifada esa <code>&lt;section id=\"Aloqa\"&gt;</code></p>","predict":{"q":"Bosilganda sahifa aloqa bo‘limiga sakraydimi?","o":["Ha, katta-kichik harf ahamiyatsiz","Yo‘q — id katta-kichik harfga sezgir, mos element topilmaydi","Sahifa qayta yuklanadi","Xato chiqadi"],"a":1},"result":"Hech qayerga sakramaydi (manzil satriga faqat #aloqa qo‘shiladi)","why":"id qiymatlari harfga sezgir: <code>aloqa</code> ≠ <code>Aloqa</code>.","more":"id’larni har doim kichik harf va defis bilan yozing: <code>id=\"aloqa-bolimi\"</code>."},
+   {"t":"href’siz havola","task":"<p><code>&lt;a&gt;Kurslar&lt;/a&gt;</code> — href yo‘q. Sahifada Tab tugmasi bilan yuring.</p>","predict":{"q":"Tab bilan bu «havola»ga o‘tish mumkinmi?","o":["Ha","Yo‘q — href’siz a havola emas, fokus olmaydi","Faqat Chrome’da","Faqat ikki marta bosilsa"],"a":1},"result":"Fokus olmaydi, kursor ham «qo‘lcha» bo‘lmaydi","why":"href bo‘lmagan a — shunchaki «joy egallovchi» element. U klaviatura bilan tanlanmaydi va bosilganda hech qayerga bormaydi.","more":"Harakat (tugma vazifasi) kerak bo‘lsa — <code>&lt;button&gt;</code>, boshqa joyga o‘tish kerak bo‘lsa — <code>&lt;a href&gt;</code>."}]
+  </script></div>
+
+  <h3>Mustaqil topshiriqlar</h3>
+  <p class="lead-p">Sakkizta topshiriq — oson → qiyin. Natija oynasidagi havolalarni bosmang (u boshqa sahifaga o‘tib ketadi; shunday bo‘lsa, kodga bitta bo‘sh joy qo‘shing — oyna yangilanadi). Tekshiruvchi havolalarni bosmasdan, kodini tahlil qiladi.</p>
+
+  <div class="w-web" data-title="1. Foydali saytlar: tashqi havolalar" data-height="220" data-rows="12" data-desc="Talabalar uchun foydali kamida 4 ta saytga havolalar ro‘yxati (ul). Barcha havolalar https:// bilan; yangi tabda ochilsin (target=&quot;_blank&quot;) va rel=&quot;noopener noreferrer&quot; bo‘lsin. Havola matnlari mazmunli bo‘lsin («bu yerga bosing» emas)."><script type="text/plain" class="html">
+<h2>Foydali saytlar</h2>
+<ul>
+  <li><a href="www.lex.uz">bu yerga bosing</a></li>
+</ul>
+  </script><script type="application/json" class="talablar">
+  [{"sel":"ul li a","min":4,"nom":"Ro‘yxatda kamida 4 ta havola"},
+   {"js":"var a=document.querySelectorAll('ul a'); for(var i=0;i<a.length;i++){ if(!/^https:\\/\\//.test(a[i].getAttribute('href')||'')) return false; } return a.length>0","nom":"Barcha havolalar https:// bilan boshlanadi"},
+   {"js":"var a=document.querySelectorAll('ul a'); for(var i=0;i<a.length;i++){ if(a[i].target!=='_blank') return false; } return a.length>0","nom":"Barchasi yangi tabda (target=\"_blank\")"},
+   {"js":"var a=document.querySelectorAll('a[target=_blank]'); for(var i=0;i<a.length;i++){ var r=(a[i].rel||'').split(/\\s+/); if(r.indexOf('noopener')<0||r.indexOf('noreferrer')<0) return false; } return a.length>0","nom":"rel=\"noopener noreferrer\" bor"},
+   {"js":"var a=document.querySelectorAll('a'); for(var i=0;i<a.length;i++){ var t=a[i].textContent.trim().toLowerCase(); if(t.length<4 || /bu yerga|shu yerga|bosing|havola|link/.test(t)) return false; } return a.length>0","nom":"Havola matnlari mazmunli"}]
+  </script><script type="text/plain" class="yechim">
+<h2>Foydali saytlar</h2>
+<ul>
+  <li><a href="https://lex.uz" target="_blank" rel="noopener noreferrer">Qonunchilik ma’lumotlari bazasi</a></li>
+  <li><a href="https://my.gov.uz" target="_blank" rel="noopener noreferrer">Davlat xizmatlari portali</a></li>
+  <li><a href="https://developer.mozilla.org" target="_blank" rel="noopener noreferrer">MDN veb-hujjatlari</a></li>
+  <li><a href="https://www.w3schools.com" target="_blank" rel="noopener noreferrer">W3Schools darsliklari</a></li>
+</ul>
+  </script></div>
+
+  <div class="w-web" data-title="2. Mundarija: sahifa ichidagi yakorlar" data-height="260" data-rows="16" data-desc="Uzun maqola uchun mundarija: nav ichida kamida 3 ta href=&quot;#…&quot; havola; ularga mos id’li 3 ta section (har birida h2). Har bir bo‘lim oxirida «↑ Yuqoriga» havolasi id=&quot;yuqori&quot; elementga (masalan, h1’ga) olib borsin."><script type="text/plain" class="html">
+<h1>Andijon haqida</h1>
+<nav>
+  <a href="#tarix">Tarix</a>
+</nav>
+<section>
+  <h2>Tarix</h2>
+  <p>Qadimiy shahar...</p>
+</section>
+  </script><script type="text/plain" class="css">
+section { min-height: 160px; border-top: 1px solid #e2e8f0; }
+nav a { margin-right: 10px; }
+  </script><script type="application/json" class="talablar">
+  [{"sel":"nav a[href^=\"#\"]","min":3,"nom":"Mundarijada kamida 3 ta yakor havola"},
+   {"js":"var a=document.querySelectorAll('a[href^=\"#\"]'); for(var i=0;i<a.length;i++){ var id=a[i].getAttribute('href').slice(1); if(!id || !document.getElementById(id)) return false; } return a.length>=3","nom":"Har bir #havolaning mos id’li elementi bor"},
+   {"js":"var s=document.querySelectorAll('section[id]'); if(s.length<3) return false; for(var i=0;i<s.length;i++){ if(!s[i].querySelector('h2')) return false; } return true","nom":"id’li kamida 3 ta section, har birida h2"},
+   {"js":"var y=document.getElementById('yuqori'); return !!y && document.querySelectorAll('section a[href=\"#yuqori\"]').length>=3","nom":"Har bir bo‘limda «↑ Yuqoriga» → #yuqori"}]
+  </script><script type="text/plain" class="yechim">
+<style>
+section { min-height: 160px; border-top: 1px solid #e2e8f0; }
+nav a { margin-right: 10px; }
+</style>
+<h1 id="yuqori">Andijon haqida</h1>
+<nav aria-label="Mundarija">
+  <a href="#tarix">Tarix</a>
+  <a href="#taomlar">Taomlar</a>
+  <a href="#sport">Sport</a>
+</nav>
+<section id="tarix">
+  <h2>Tarix</h2>
+  <p>Andijon — Farg‘ona vodiysining qadimiy shaharlaridan biri.</p>
+  <a href="#yuqori">↑ Yuqoriga</a>
+</section>
+<section id="taomlar">
+  <h2>Taomlar</h2>
+  <p>Andijon palovi va somsasi mashhur.</p>
+  <a href="#yuqori">↑ Yuqoriga</a>
+</section>
+<section id="sport">
+  <h2>Sport</h2>
+  <p>«Andijon» futbol klubi muxlislari ko‘p.</p>
+  <a href="#yuqori">↑ Yuqoriga</a>
+</section>
+  </script></div>
+
+  <div class="w-web" data-title="3. Aloqa bloki: pochta, telefon, yuklab olish" data-height="200" data-rows="10" data-desc="Kafedra aloqa bloki (address tegi ichida): mailto: havolasi (mavzu — subject parametri bilan), tel: havolasi +998 bilan, o‘quv rejasini yuklab olish havolasi (download atributi bilan)."><script type="text/plain" class="html">
+<h3>Kafedra bilan aloqa</h3>
+<p>Email: kafedra@adu.uz</p>
+<p>Telefon: 74 223 45 67</p>
+  </script><script type="application/json" class="talablar">
+  [{"sel":"address","nom":"Aloqa ma’lumotlari address tegi ichida"},
+   {"js":"var a=document.querySelector('a[href^=\"mailto:\"]'); return !!a && /^mailto:[^@\\s]+@[^@\\s]+\\.[a-z]{2,}/i.test(a.getAttribute('href'))","nom":"mailto: havolasi to‘g‘ri email bilan"},
+   {"js":"var a=document.querySelector('a[href^=\"mailto:\"]'); return !!a && /[?&]subject=/.test(a.getAttribute('href'))","nom":"Xat mavzusi (?subject=…) berilgan"},
+   {"js":"var a=document.querySelector('a[href^=\"tel:\"]'); return !!a && /^tel:\\+998\\d{9}$/.test(a.getAttribute('href').replace(/[\\s-]/g,''))","nom":"tel: havolasi +998 va 9 raqam bilan"},
+   {"js":"var a=document.querySelector('a[download]'); return !!a && !!a.getAttribute('href')","nom":"download atributli yuklab olish havolasi"}]
+  </script><script type="text/plain" class="yechim">
+<h3>Kafedra bilan aloqa</h3>
+<address>
+  <p>Email: <a href="mailto:kafedra@adu.uz?subject=Talaba%20murojaati">kafedra@adu.uz</a></p>
+  <p>Telefon: <a href="tel:+998742234567">+998 74 223 45 67</a></p>
+  <p><a href="oquv-reja.pdf" download>O‘quv rejasini yuklab olish (PDF)</a></p>
+</address>
+  </script></div>
+
+  <div class="w-web" data-title="4. Nisbiy yo‘llar: kurslar/veb.html sahifasi" data-height="200" data-rows="10" data-desc="Tasavvur qiling, bu kod itklub/kurslar/veb.html faylida (yuqoridagi navigator daraxti). Uchta element yozing: id=&quot;bosh&quot; havola → itklub/index.html; id=&quot;asoslar&quot; havola → itklub/kurslar/python/asoslar.html; id=&quot;logo&quot; rasm → itklub/rasmlar/logo.png. Faqat nisbiy yo‘llar (http va «/» bilan boshlanmasin)."><script type="text/plain" class="html">
+<img id="logo" src="" alt="IT-klub logotipi">
+<a id="bosh" href="">Bosh sahifa</a>
+<a id="asoslar" href="">Python asoslari</a>
+  </script><script type="application/json" class="talablar">
+  [{"js":"var e=document.getElementById('bosh'), h=e&&e.getAttribute('href'); return !!h && !/^(\\/|[a-z]+:)/i.test(h) && new URL(h,'https://s.uz/itklub/kurslar/veb.html').pathname==='/itklub/index.html'","nom":"#bosh → ../index.html (bosh sahifa)"},
+   {"js":"var e=document.getElementById('asoslar'), h=e&&e.getAttribute('href'); return !!h && !/^(\\/|[a-z]+:)/i.test(h) && new URL(h,'https://s.uz/itklub/kurslar/veb.html').pathname==='/itklub/kurslar/python/asoslar.html'","nom":"#asoslar → python/asoslar.html"},
+   {"js":"var e=document.getElementById('logo'), h=e&&e.getAttribute('src'); return !!h && !/^(\\/|[a-z]+:)/i.test(h) && new URL(h,'https://s.uz/itklub/kurslar/veb.html').pathname==='/itklub/rasmlar/logo.png'","nom":"#logo → ../rasmlar/logo.png"},
+   {"js":"var a=document.querySelectorAll('[href],[src]'); for(var i=0;i<a.length;i++){ var v=a[i].getAttribute('href')||a[i].getAttribute('src')||''; if(v.indexOf('\\\\')>=0 || v.indexOf(' ')>=0) return false; } return true","nom":"Yo‘llarda teskari slesh va bo‘sh joy yo‘q"}]
+  </script><script type="text/plain" class="yechim">
+<img id="logo" src="../rasmlar/logo.png" alt="IT-klub logotipi">
+<a id="bosh" href="../index.html">Bosh sahifa</a>
+<a id="asoslar" href="python/asoslar.html">Python asoslari</a>
+  </script></div>
+
+  <div class="w-web" data-title="5. Gorizontal menyu va faol sahifa" data-height="200" data-rows="14" data-desc="nav (aria-label bilan) ichida ul va kamida 5 ta li &gt; a. CSS’da ro‘yxatni gorizontal qiling (display: flex) va nuqtalarni olib tashlang (list-style: none). «Kurslar» bandi aria-current=&quot;page&quot; bilan belgilansin va fon rangi boshqalardan farq qilsin."><script type="text/plain" class="html">
+<nav>
+  <ul>
+    <li><a href="index.html">Bosh sahifa</a></li>
+    <li><a href="kurslar.html">Kurslar</a></li>
+  </ul>
+</nav>
+  </script><script type="text/plain" class="css">
+nav ul {
+  gap: 6px;
+  padding: 0;
+}
+nav a {
+  display: block;
+  padding: 8px 14px;
+  border-radius: 8px;
+  color: #1e293b;
+  text-decoration: none;
+}
+/* faol band uchun qoidani shu yerga yozing */
+  </script><script type="application/json" class="talablar">
+  [{"js":"var n=document.querySelector('nav'); return !!n && (n.getAttribute('aria-label')||'').trim().length>2","nom":"nav aria-label bilan"},
+   {"sel":"nav ul li a","min":5,"nom":"Kamida 5 ta menyu bandi (li > a)"},
+   {"js":"var u=document.querySelector('nav ul'); return !!u && window.getComputedStyle(u).display==='flex'","nom":"Menyu gorizontal: display: flex"},
+   {"js":"var u=document.querySelector('nav ul'); return !!u && window.getComputedStyle(u).listStyleType==='none'","nom":"Nuqtalar olib tashlangan: list-style: none"},
+   {"js":"var c=document.querySelectorAll('nav a[aria-current=\"page\"]'); return c.length===1 && /kurs/i.test(c[0].textContent)","nom":"Faqat «Kurslar» bandida aria-current=\"page\""},
+   {"js":"var c=document.querySelector('nav a[aria-current=\"page\"]'), o=document.querySelector('nav a:not([aria-current])'); if(!c||!o) return false; return window.getComputedStyle(c).backgroundColor!==window.getComputedStyle(o).backgroundColor","nom":"Faol band fon rangi bilan ajralib turadi"}]
+  </script><script type="text/plain" class="yechim">
+<style>
+nav ul {
+  display: flex;
+  list-style: none;
+  gap: 6px;
+  padding: 0;
+}
+nav a {
+  display: block;
+  padding: 8px 14px;
+  border-radius: 8px;
+  color: #1e293b;
+  text-decoration: none;
+}
+nav a[aria-current="page"] { background: #2563EB; color: #fff; }
+</style>
+<nav aria-label="Asosiy menyu">
+  <ul>
+    <li><a href="index.html">Bosh sahifa</a></li>
+    <li><a href="kurslar.html" aria-current="page">Kurslar</a></li>
+    <li><a href="ustozlar.html">Ustozlar</a></li>
+    <li><a href="yangiliklar.html">Yangiliklar</a></li>
+    <li><a href="aloqa.html">Aloqa</a></li>
+  </ul>
+</nav>
+  </script></div>
+
+  <div class="w-web" data-title="6. Non ushoqlari (breadcrumb)" data-height="160" data-rows="12" data-desc="nav aria-label=&quot;Non ushoqlari&quot; ichida ol va kamida 4 ta li: Bosh sahifa › Kurslar › Veb dasturlash › 3-laboratoriya. Oxirgi band havola emas va aria-current=&quot;page&quot; ga ega. Qolganlari — havolalar. Ajratuvchi «›» CSS’da li + li::before bilan qo‘shilsin."><script type="text/plain" class="html">
+<p>Bosh sahifa / Kurslar / Veb dasturlash / 3-laboratoriya</p>
+  </script><script type="text/plain" class="css">
+ol { display: flex; flex-wrap: wrap; list-style: none; padding: 0; }
+a { color: #2563EB; }
+  </script><script type="application/json" class="talablar">
+  [{"js":"var n=document.querySelector('nav[aria-label]'); return !!n && /non|breadcrumb/i.test(n.getAttribute('aria-label')) && !!n.querySelector('ol')","nom":"nav aria-label=\"Non ushoqlari\" ichida ol"},
+   {"sel":"nav ol > li","min":4,"nom":"Kamida 4 ta band"},
+   {"js":"var l=document.querySelectorAll('nav ol > li'); if(l.length<2) return false; for(var i=0;i<l.length-1;i++){ if(!l[i].querySelector('a[href]')) return false; } return true","nom":"Oxirgisidan boshqa barcha bandlar — havola"},
+   {"js":"var l=document.querySelectorAll('nav ol > li'), z=l[l.length-1]; return !!z && !z.querySelector('a') && (z.getAttribute('aria-current')==='page' || !!z.querySelector('[aria-current=\"page\"]'))","nom":"Oxirgi band havola emas, aria-current=\"page\""},
+   {"js":"var l=document.querySelectorAll('nav ol > li'); if(l.length<2) return false; var c=window.getComputedStyle(l[1],'::before').content; return !!c && c!=='none' && c!=='normal' && c!=='\"\"'","nom":"Ajratuvchi CSS ::before bilan"}]
+  </script><script type="text/plain" class="yechim">
+<style>
+ol { display: flex; flex-wrap: wrap; list-style: none; padding: 0; }
+a { color: #2563EB; }
+li + li::before { content: "›"; margin: 0 8px; color: #94a3b8; }
+</style>
+<nav aria-label="Non ushoqlari">
+  <ol>
+    <li><a href="../index.html">Bosh sahifa</a></li>
+    <li><a href="../kurslar/">Kurslar</a></li>
+    <li><a href="index.html">Veb dasturlash</a></li>
+    <li aria-current="page">3-laboratoriya</li>
+  </ol>
+</nav>
+  </script></div>
+
+  <div class="w-web" data-title="7. Ochiluvchi menyu (dropdown)" data-height="230" data-rows="16" data-desc="Gorizontal menyuda «Fakultetlar» bandi ichida (li ichida!) kamida 3 bandli ichki ul bo‘lsin. Ichki menyu sukut bo‘yicha yashirin (display: none) bo‘lib, li:hover va li:focus-within holatlarida ko‘rinsin."><script type="text/plain" class="html">
+<nav aria-label="Asosiy menyu">
+  <ul class="menyu">
+    <li><a href="#">Bosh sahifa</a></li>
+    <li><a href="#">Fakultetlar ▾</a></li>
+    <li><a href="#">Qabul</a></li>
+  </ul>
+</nav>
+  </script><script type="text/plain" class="css">
+.menyu { display: flex; gap: 4px; list-style: none; padding: 6px; margin: 0; background: #0f172a; border-radius: 10px; }
+.menyu a { display: block; padding: 8px 12px; color: #e2e8f0; text-decoration: none; }
+.menyu li { position: relative; }
+/* ichki menyu qoidalarini yozing */
+  </script><script type="application/json" class="talablar">
+  [{"js":"var s=document.querySelector('nav li > ul'); return !!s && s.querySelectorAll('li > a').length>=3","nom":"li ichida kamida 3 bandli ichki ro‘yxat"},
+   {"js":"var s=document.querySelector('nav li > ul'); return !!s && window.getComputedStyle(s).display==='none'","nom":"Ichki menyu sukut bo‘yicha yashirin"},
+   {"js":"var s=document.styleSheets; for(var i=0;i<s.length;i++){ var r; try{ r=s[i].cssRules; }catch(e){ continue; } for(var j=0;j<r.length;j++){ var t=r[j].selectorText||''; if(/li:hover/.test(t) && /ul/.test(t.split('li:hover')[1]||'') && /block|flex|grid/.test(r[j].style.display)) return true; } } return false","nom":"li:hover da ichki ul ko‘rinadi"},
+   {"js":"var s=document.styleSheets; for(var i=0;i<s.length;i++){ var r; try{ r=s[i].cssRules; }catch(e){ continue; } for(var j=0;j<r.length;j++){ var t=r[j].selectorText||''; if(/:focus-within/.test(t) && /block|flex|grid/.test(r[j].style.display)) return true; } } return false","nom":"Klaviatura uchun: li:focus-within da ham ko‘rinadi"}]
+  </script><script type="text/plain" class="yechim">
+<style>
+.menyu { display: flex; gap: 4px; list-style: none; padding: 6px; margin: 0; background: #0f172a; border-radius: 10px; }
+.menyu a { display: block; padding: 8px 12px; color: #e2e8f0; text-decoration: none; }
+.menyu li { position: relative; }
+.menyu li ul { display: none; position: absolute; top: 100%; left: 0; min-width: 180px; list-style: none; padding: 6px; background: #1e293b; border-radius: 8px; }
+.menyu li:hover > ul,
+.menyu li:focus-within > ul { display: block; }
+</style>
+<nav aria-label="Asosiy menyu">
+  <ul class="menyu">
+    <li><a href="#">Bosh sahifa</a></li>
+    <li><a href="#">Fakultetlar ▾</a>
+      <ul>
+        <li><a href="#">Fizika-matematika</a></li>
+        <li><a href="#">Filologiya</a></li>
+        <li><a href="#">Tarix</a></li>
+      </ul>
+    </li>
+    <li><a href="#">Qabul</a></li>
+  </ul>
+</nav>
+  </script></div>
+
+  <div class="w-web" data-title="8. Qulay navigatsiya: skip-link va fokus" data-height="230" data-rows="14" data-desc="Sahifadagi birinchi havola — «Asosiy mazmunga o‘tish» (href=&quot;#asosiy&quot;), u main id=&quot;asosiy&quot; ga olib borsin. CSS’da havolalar uchun :focus-visible (yoki :focus) qoidasi aniq outline bilan yozilsin. Menyuda kamida 3 ta havola bo‘lsin."><script type="text/plain" class="html">
+<header>
+  <nav aria-label="Asosiy menyu">
+    <a href="#">Bosh sahifa</a>
+    <a href="#">Kurslar</a>
+    <a href="#">Aloqa</a>
+  </nav>
+</header>
+<main>
+  <h1>Xush kelibsiz</h1>
+  <p>Tab tugmasini bosib, sahifa bo‘ylab yuring.</p>
+</main>
+  </script><script type="text/plain" class="css">
+nav a { margin-right: 12px; color: #2563EB; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; background: #111; color: #fff; padding: 8px; }
+  </script><script type="application/json" class="talablar">
+  [{"js":"var a=document.querySelector('a[href]'); return !!a && a.getAttribute('href')==='#asosiy'","nom":"Sahifadagi birinchi havola — #asosiy"},
+   {"js":"var m=document.getElementById('asosiy'); return !!m && m.tagName==='MAIN'","nom":"main id=\"asosiy\""},
+   {"js":"var s=document.styleSheets; for(var i=0;i<s.length;i++){ var r; try{ r=s[i].cssRules; }catch(e){ continue; } for(var j=0;j<r.length;j++){ var t=r[j].selectorText||''; if(/a[^,]*:focus(-visible)?/.test(t) && !/skip/.test(t) && /outline/.test(r[j].cssText)) return true; } } return false","nom":"Havolalar uchun :focus-visible/:focus outline qoidasi"},
+   {"sel":"nav a[href]","min":3,"nom":"Menyuda kamida 3 ta havola"}]
+  </script><script type="text/plain" class="yechim">
+<style>
+nav a { margin-right: 12px; color: #2563EB; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; background: #111; color: #fff; padding: 8px; }
+a:focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }
+</style>
+<a class="skip" href="#asosiy">Asosiy mazmunga o‘tish</a>
+<header>
+  <nav aria-label="Asosiy menyu">
+    <a href="#">Bosh sahifa</a>
+    <a href="#">Kurslar</a>
+    <a href="#">Aloqa</a>
+  </nav>
+</header>
+<main id="asosiy">
+  <h1>Xush kelibsiz</h1>
+  <p>Tab tugmasini bosib, sahifa bo‘ylab yuring.</p>
+</main>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>href="C:\Users\Aziz\sayt\index.html"</code></td><td>Faqat sizning kompyuteringizda ishlaydi</td><td>Nisbiy yo‘l: <code>index.html</code></td></tr>
+    <tr><td><code>href="kurslar\veb.html"</code></td><td>Serverda 404</td><td><code>kurslar/veb.html</code></td></tr>
+    <tr><td><code>href="www.kun.uz"</code></td><td>Nisbiy yo‘l deb tushuniladi → 404</td><td><code>https://kun.uz</code></td></tr>
+    <tr><td>Fayl nomida bo‘sh joy, katta harf: <code>Aloqa Sahifa.html</code></td><td><code>%20</code> kodlari, Linux serverda harf farqi tufayli 404</td><td><code>aloqa.html</code> — kichik harf, defis</td></tr>
+    <tr><td><code>target="_blank"</code> rel’siz</td><td>Eski brauzerlarda yangi tab eski sahifani almashtira oladi (tabnabbing)</td><td><code>rel="noopener noreferrer"</code></td></tr>
+    <tr><td>Havola matni: «bu yerga bosing»</td><td>Ekran o‘quvchi va qidiruv tizimlari uchun ma’nosiz</td><td>Mazmunli matn: «Dars jadvali (PDF)»</td></tr>
+    <tr><td>Menyuni <code>div</code>/<code>span</code> + onclick bilan qurish</td><td>Klaviatura bilan ishlamaydi, ekran o‘quvchi tanimaydi</td><td><code>nav &gt; ul &gt; li &gt; a[href]</code></td></tr>
+    <tr><td>Ochiluvchi menyu faqat <code>:hover</code> da</td><td>Klaviatura va sensorli ekranda ochilmaydi</td><td><code>:focus-within</code> ni ham qo‘shing</td></tr>
+  </tbody></table></div>
+  <div class="w-web" data-title="Bug hunt 🐞: singan havolalar" data-height="230" data-rows="14" data-desc="Bu kod itklub/index.html faylida. 5 ta xatoni tuzating: teskari slesh; fayl nomidagi bo‘sh joy (fayl aslida aloqa.html); protokolsiz tashqi havola; mos kelmaydigan yakor (#jadval ↔ id); rel’siz target=&quot;_blank&quot;."><script type="text/plain" class="html">
+<nav aria-label="Asosiy menyu">
+  <a href="kurslar\veb.html">Veb kursi</a>
+  <a href="Aloqa sahifa.html">Aloqa</a>
+  <a href="www.kun.uz" target="_blank">Yangiliklar</a>
+  <a href="#jadval">Dars jadvali</a>
+</nav>
+<section id="Jadval">
+  <h2>Dars jadvali</h2>
+  <p>Dushanba: Veb dasturlash, 210-xona.</p>
+</section>
+  </script><script type="application/json" class="talablar">
+  [{"js":"var a=document.querySelectorAll('a[href]'); for(var i=0;i<a.length;i++){ if(a[i].getAttribute('href').indexOf('\\\\')>=0) return false; } return a.length>=4","nom":"Teskari slesh yo‘q"},
+   {"js":"var a=document.querySelectorAll('a[href]'); for(var i=0;i<a.length;i++){ if(/\\s/.test(a[i].getAttribute('href'))) return false; } var l=[].filter.call(a,function(x){return /aloqa/i.test(x.textContent);})[0]; return !!l && l.getAttribute('href')==='aloqa.html'","nom":"Aloqa havolasi: aloqa.html (bo‘sh joysiz)"},
+   {"js":"var l=[].filter.call(document.querySelectorAll('a'),function(x){return /kun\\.uz/.test(x.getAttribute('href')||'');})[0]; return !!l && /^https:\\/\\//.test(l.getAttribute('href'))","nom":"Tashqi havola https:// bilan"},
+   {"js":"var a=document.querySelectorAll('a[href^=\"#\"]'); for(var i=0;i<a.length;i++){ if(!document.getElementById(a[i].getAttribute('href').slice(1))) return false; } return a.length>=1","nom":"Yakor mos id’ga olib boradi"},
+   {"js":"var a=document.querySelectorAll('a[target=_blank]'); for(var i=0;i<a.length;i++){ if(!/noopener/.test(a[i].rel)) return false; } return a.length>=1","nom":"target=\"_blank\" havolada rel=\"noopener …\""}]
+  </script><script type="text/plain" class="yechim">
+<nav aria-label="Asosiy menyu">
+  <a href="kurslar/veb.html">Veb kursi</a>
+  <a href="aloqa.html">Aloqa</a>
+  <a href="https://kun.uz" target="_blank" rel="noopener noreferrer">Yangiliklar</a>
+  <a href="#jadval">Dars jadvali</a>
+</nav>
+<section id="jadval">
+  <h2>Dars jadvali</h2>
+  <p>Dushanba: Veb dasturlash, 210-xona.</p>
+</section>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: talabalar portali navigatsiyasi</h3>
+    <p>Kod <code>portal/kurslar/veb.html</code> faylida turibdi deb hisoblang. Sahifaning to‘liq navigatsiya «skeleti»ni quring: birinchi element — skip-link (<code>#asosiy</code>); header’da logotip-havola (<code>../index.html</code>, ichida alt’li img); asosiy menyu (nav aria-label, ul, kamida 5 band, gorizontal flex, «Kurslar» — aria-current); «Kurslar» bandida kamida 3 bandli ochiluvchi menyu (hover + focus-within); non ushoqlari (ol, kamida 3 band, oxirgisi aria-current, ::before ajratuvchi); main#asosiy ichida mundarija (kamida 2 ta yakor, mos id’lar); footer’da mailto:, tel:+998… va kamida 2 ta ijtimoiy tarmoq havolasi (https, target _blank, rel noopener). <span class="xp">+80 XP</span></p>
+    <div class="w-web" data-title="Portal navigatsiyasi" data-height="420" data-rows="22"><script type="text/plain" class="html">
+<header>
+  <nav aria-label="Asosiy menyu">
+
+  </nav>
+</header>
+<main>
+  <h1>Veb dasturlash kursi</h1>
+</main>
+<footer></footer>
+    </script><script type="text/plain" class="css">
+body { font-family: system-ui, sans-serif; margin: 0; }
+header { display: flex; align-items: center; gap: 16px; padding: 8px 12px; background: #0f172a; }
+header img { height: 36px; }
+.menyu { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.menyu a { display: block; padding: 8px 12px; color: #e2e8f0; text-decoration: none; border-radius: 8px; }
+.menyu li { position: relative; }
+main, footer { padding: 12px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; background: #fff; padding: 6px; z-index: 9; }
+    </script><script type="application/json" class="talablar">
+    [{"js":"var a=document.querySelector('a[href]'); return !!a && a.getAttribute('href')==='#asosiy' && !!document.querySelector('main#asosiy')","nom":"Skip-link birinchi va main#asosiy bor"},
+     {"js":"var a=document.querySelector('header a[href] img[alt]'); if(!a) return false; var h=a.closest('a').getAttribute('href'); return new URL(h,'https://s.uz/portal/kurslar/veb.html').pathname==='/portal/index.html' && !/^(\\/|[a-z]+:)/i.test(h)","nom":"Logotip-havola ../index.html, img alt bilan"},
+     {"js":"var n=document.querySelector('header nav[aria-label]'); if(!n) return false; var u=n.querySelector('ul'); return !!u && u.children.length>=5 && window.getComputedStyle(u).display==='flex'","nom":"Asosiy menyu: kamida 5 band, gorizontal (flex)"},
+     {"js":"var c=document.querySelectorAll('header nav a[aria-current=\"page\"]'); return c.length===1 && /kurs/i.test(c[0].textContent)","nom":"«Kurslar» — aria-current=\"page\""},
+     {"js":"var s=document.querySelector('header nav li > ul'); if(!s || s.querySelectorAll('a').length<3) return false; if(window.getComputedStyle(s).display!=='none') return false; var ok1=false, ok2=false, ss=document.styleSheets; for(var i=0;i<ss.length;i++){ var r; try{ r=ss[i].cssRules; }catch(e){ continue; } for(var j=0;j<r.length;j++){ var t=r[j].selectorText||''; if(/:hover/.test(t)&&/block|flex|grid/.test(r[j].style.display)) ok1=true; if(/:focus-within/.test(t)&&/block|flex|grid/.test(r[j].style.display)) ok2=true; } } return ok1&&ok2","nom":"Ochiluvchi menyu (≥3 band): yashirin, hover va focus-within’da ko‘rinadi"},
+     {"js":"var b=null, n=document.querySelectorAll('nav[aria-label]'); for(var i=0;i<n.length;i++){ if(n[i].querySelector('ol')) b=n[i]; } if(!b) return false; var l=b.querySelectorAll('ol > li'), z=l[l.length-1]; if(l.length<3) return false; var c=window.getComputedStyle(l[1],'::before').content; return !z.querySelector('a') && z.getAttribute('aria-current')==='page' && c && c!=='none' && c!=='normal'","nom":"Non ushoqlari: ol, ≥3 band, oxirgisi aria-current, ::before"},
+     {"js":"var a=document.querySelectorAll('main a[href^=\"#\"]'); if(a.length<2) return false; for(var i=0;i<a.length;i++){ if(!document.getElementById(a[i].getAttribute('href').slice(1))) return false; } return true","nom":"main’da mundarija: ≥2 yakor, mos id’lar"},
+     {"js":"var f=document.querySelector('footer'); return !!f && !!f.querySelector('a[href^=\"mailto:\"]') && !!f.querySelector('a[href^=\"tel:+998\"]')","nom":"footer’da mailto: va tel:+998"},
+     {"js":"var a=document.querySelectorAll('footer a[href^=\"https://\"]'), n=0; for(var i=0;i<a.length;i++){ if(a[i].target==='_blank' && /noopener/.test(a[i].rel)) n++; } return n>=2","nom":"footer’da ≥2 ijtimoiy tarmoq havolasi (_blank + noopener)"},
+     {"js":"var a=document.querySelectorAll('[href]'); for(var i=0;i<a.length;i++){ var h=a[i].getAttribute('href'); if(h.indexOf('\\\\')>=0 || /\\s/.test(h) || /^www\\./.test(h)) return false; } return a.length>=12","nom":"Singan yo‘l yo‘q (\\, bo‘sh joy, www. siz protokol), jami ≥12 havola"}]
+    </script><script type="text/plain" class="yechim">
+<style>
+body { font-family: system-ui, sans-serif; margin: 0; }
+header { display: flex; align-items: center; gap: 16px; padding: 8px 12px; background: #0f172a; }
+header img { height: 36px; }
+.menyu { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.menyu a { display: block; padding: 8px 12px; color: #e2e8f0; text-decoration: none; border-radius: 8px; }
+.menyu a[aria-current="page"] { background: #2563EB; }
+.menyu li { position: relative; }
+.menyu li ul { display: none; position: absolute; top: 100%; left: 0; min-width: 170px; list-style: none; padding: 6px; background: #1e293b; border-radius: 8px; z-index: 5; }
+.menyu li:hover > ul, .menyu li:focus-within > ul { display: block; }
+.non ol { display: flex; flex-wrap: wrap; list-style: none; padding: 0; }
+.non li + li::before { content: "›"; margin: 0 8px; color: #94a3b8; }
+main, footer { padding: 12px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 8px; top: 8px; background: #fff; padding: 6px; z-index: 9; }
+a:focus-visible { outline: 3px solid #F59E0B; }
+</style>
+<a class="skip" href="#asosiy">Asosiy mazmunga o‘tish</a>
+<header>
+  <a href="../index.html"><img src="../rasmlar/logo.png" alt="ADU talabalar portali"></a>
+  <nav aria-label="Asosiy menyu">
+    <ul class="menyu">
+      <li><a href="../index.html">Bosh sahifa</a></li>
+      <li><a href="index.html" aria-current="page">Kurslar ▾</a>
+        <ul>
+          <li><a href="veb.html">Veb dasturlash</a></li>
+          <li><a href="python.html">Python</a></li>
+          <li><a href="malumotlar-bazasi.html">Ma’lumotlar bazasi</a></li>
+        </ul>
+      </li>
+      <li><a href="../ustozlar.html">Ustozlar</a></li>
+      <li><a href="../yangiliklar.html">Yangiliklar</a></li>
+      <li><a href="../aloqa.html">Aloqa</a></li>
+    </ul>
+  </nav>
+</header>
+<nav class="non" aria-label="Non ushoqlari">
+  <ol>
+    <li><a href="../index.html">Bosh sahifa</a></li>
+    <li><a href="index.html">Kurslar</a></li>
+    <li aria-current="page">Veb dasturlash</li>
+  </ol>
+</nav>
+<main id="asosiy">
+  <h1>Veb dasturlash kursi</h1>
+  <nav aria-label="Mundarija">
+    <a href="#maruzalar">Ma’ruzalar</a>
+    <a href="#lablar">Laboratoriyalar</a>
+  </nav>
+  <section id="maruzalar"><h2>Ma’ruzalar</h2><p>15 ta ma’ruza.</p></section>
+  <section id="lablar"><h2>Laboratoriyalar</h2><p>21 ta laboratoriya ishi.</p></section>
+</main>
+<footer>
+  <a href="mailto:portal@adu.uz">portal@adu.uz</a> ·
+  <a href="tel:+998742234567">+998 74 223 45 67</a> ·
+  <a href="https://t.me/adu_uz" target="_blank" rel="noopener noreferrer">Telegram</a> ·
+  <a href="https://www.instagram.com/adu_uz" target="_blank" rel="noopener noreferrer">Instagram</a>
+</footer>
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Fayl <code>sayt/blog/2026/post.html</code>. <code>sayt/index.html</code> ga to‘g‘ri nisbiy yo‘l qaysi?","o":["<code>../../index.html</code>","<code>../index.html</code>","<code>/index.html</code>","<code>index.html</code>"],"a":0,"e":"2026 → blog → sayt: ikki daraja yuqoriga."},
+   {"q":"Tashqi saytni yangi tabda xavfsiz ochish uchun qaysi juftlik kerak?","o":["<code>target=\"_blank\"</code> + <code>rel=\"noopener noreferrer\"</code>","<code>target=\"new\"</code> + <code>rel=\"external\"</code>","<code>download</code> + <code>target</code>","<code>href=\"_blank\"</code>"],"a":0,"e":"rel yangi tabning eski sahifaga kirishini to‘sadi."},
+   {"q":"Menyuda joriy sahifani bildirish uchun to‘g‘ri atribut?","o":["<code>aria-current=\"page\"</code>","<code>class=\"bosildi\"</code>","<code>current=\"true\"</code>","<code>selected</code>"],"a":0,"e":"Ham CSS uchun, ham ekran o‘quvchilar uchun."},
+   {"q":"Ochiluvchi menyu klaviatura bilan ham ochilishi uchun qaysi psevdoklass kerak?","o":["<code>:focus-within</code>","<code>:hover</code>","<code>:visited</code>","<code>:checked</code>"],"a":0,"e":"Ichidagi havola fokus olganda ota li ham «faol» bo‘ladi."},
+   {"q":"Non ushoqlari uchun nima uchun <code>ol</code> ishlatiladi?","o":["Bandlar tartibi muhim (ierarxiya bo‘yicha yo‘l)","Raqamlar chiqishi uchun","ul ishlamaydi","Faqat SEO uchun"],"a":0,"e":"Bosh sahifa → bo‘lim → sahifa — aniq tartib."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>a tegining asosiy atributlarini sanab, vazifasini ayting.</summary><p>href — manzil; target — qayerda ochiladi (_blank — yangi tab); rel — bog‘liqlik turi (noopener, noreferrer, nofollow); download — yuklab olish; title — qo‘shimcha izoh.</p></details>
+    <details class="qa"><summary>Absolyut va nisbiy yo‘llarning farqi nimada? Qaysi biri qachon ishlatiladi?</summary><p>Absolyut — protokol va domen bilan to‘liq manzil, tashqi saytlar uchun. Nisbiy — joriy faylga nisbatan, sayt ichidagi sahifa va fayllar uchun (sayt boshqa domenga ko‘chsa ham ishlayveradi).</p></details>
+    <details class="qa"><summary><code>./</code>, <code>../</code> va <code>/</code> bilan boshlanadigan yo‘llarni tushuntiring.</summary><p><code>./</code> — joriy papka; <code>../</code> — bir daraja yuqori papka; <code>/</code> — sayt ildizi (server kerak).</p></details>
+    <details class="qa"><summary>Sahifa ichidagi yakor qanday yaratiladi?</summary><p>Maqsad elementga <code>id</code> beriladi, havolada <code>href="#id"</code> yoziladi. Boshqa sahifadagi joyga: <code>sahifa.html#id</code>.</p></details>
+    <details class="qa"><summary>mailto: va tel: havolalariga misol keltiring.</summary><p><code>mailto:info@adu.uz?subject=Savol</code> — pochta ilovasini ochadi; <code>tel:+998742234567</code> — telefonda qo‘ng‘iroq qilishni taklif qiladi.</p></details>
+    <details class="qa"><summary>Nega menyular nav &gt; ul &gt; li &gt; a ko‘rinishida quriladi?</summary><p>Menyu — havolalar ro‘yxati; nav uni navigatsiya hududi sifatida belgilaydi. Bu semantika ekran o‘quvchilar, qidiruv tizimlari va klaviatura uchun to‘g‘ri ishlaydi.</p></details>
+    <details class="qa"><summary>Ochiluvchi menyuni faqat CSS bilan qanday qilish mumkin?</summary><p>Ichki ul li ichida joylashadi, <code>display:none</code>; <code>li:hover &gt; ul</code> va <code>li:focus-within &gt; ul</code> holatlarida <code>display:block</code>.</p></details>
+    <details class="qa"><summary>Skip-link nima va u kimga kerak?</summary><p>Sahifaning birinchi havolasi «Asosiy mazmunga o‘tish» — klaviatura va ekran o‘quvchi foydalanuvchilariga har sahifada menyuni qayta-qayta o‘tkazib yubormaslik imkonini beradi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Qidiruv tizimlari uchun optimallashtirish (SEO) ning asosiy omillarini o‘rganish.»</b> (6 soat). Havolalar va navigatsiya — SEO’ning muhim omillaridan: qidiruv robotlari saytni aynan havolalar bo‘ylab «aylanib» chiqadi.</p>
+  <ol class="num-list">
+    <li>Variantingizdagi mavzuda kamida 5 sahifali, kamida 2 darajali papka tuzilmasiga ega sayt yarating; barcha sahifalarda bir xil asosiy menyu (aria-current bilan) va non ushoqlari bo‘lsin.</li>
+    <li>Ichki bog‘lanish (internal linking) xaritasini chizing: qaysi sahifa qaysiga havola beradi. «Yetim» (hech kim havola bermagan) sahifa qolmasin.</li>
+    <li>SEO omillari bo‘yicha 1–2 sahifalik tahlil yozing: havola matni (anchor text), URL tuzilmasi, ichki va tashqi havolalar, <code>rel="nofollow"</code>, singan havolalar va 404, sayt xaritasi (15-ma’ruzaga ko‘prik).</li>
+    <li>Saytni validator.w3.org/checklink yoki DevTools Network yordamida singan havolalarga tekshiring va natijani ilova qiling.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (sayt mavzusi)"><script type="application/json">
+  ["Fakultet sayti: yo‘nalishlar va kafedralar","Shahar kutubxonasi: bo‘limlar va yangi kitoblar","IT-kurslar markazi: kurslar katalogi","Sport klubi: jamoalar, o‘yinlar jadvali, yangiliklar","Restoran: menyu bo‘limlari va filiallar","Sayyohlik agentligi: viloyatlar bo‘yicha turlar","Onlayn do‘kon katalogi: kategoriyalar va mahsulotlar","Maktab sayti: sinflar, o‘qituvchilar, tadbirlar","Tibbiyot markazi: bo‘limlar va shifokorlar","Muzey: zallar va eksponatlar","Talabalar jurnali: rubrikalar va maqolalar","Avtosalon: modellar va xizmatlar"]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Papka tuzilmasi va barcha nisbiy havolalar to‘g‘ri (singan havola yo‘q)</td><td>2</td></tr>
+    <tr><td>Navigatsiya: yagona menyu, aria-current, non ushoqlari, skip-link</td><td>1</td></tr>
+    <tr><td>Ichki bog‘lanish xaritasi, «yetim» sahifa yo‘q</td><td>1</td></tr>
+    <tr><td>SEO omillari tahlili asoslangan, manbalar ko‘rsatilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Havola</b><code>&lt;a href&gt;</code> + mazmunli matn; target va rel — yangi tab uchun.</div>
+    <div><b>Absolyut va nisbiy</b>Tashqi — <code>https://…</code>; ichki — joriy faylga nisbatan.</div>
+    <div><b>«Men qayerdaman?»</b><code>./</code> joriy, <code>../</code> yuqori; faqat <code>/</code>, hech qachon <code>\</code>.</div>
+    <div><b>Maxsus havolalar</b><code>#id</code>, <code>mailto:</code>, <code>tel:</code>, <code>download</code>.</div>
+    <div><b>Menyu formulasi</b>nav &gt; ul &gt; li &gt; a; flex bilan gorizontal; aria-current — joriy sahifa.</div>
+    <div><b>Menyu turlari</b>Gorizontal, vertikal, ochiluvchi, non ushoqlari, gamburger, sahifalash.</div>
+    <div><b>Qulaylik</b>Skip-link, :focus-visible, :focus-within — sichqonchasiz foydalanuvchilar uchun.</div>
+    <div><b>Singan havolalar</b>Network’dagi 404 va validator — muntazam tekshiring.</div>
+  </div>
+</section>

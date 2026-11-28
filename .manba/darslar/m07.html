@@ -1,0 +1,601 @@
+<!--meta
+{
+  "lead": "HTML — sahifaning skeleti, CSS — kiyimi. Endi unga <b>miya</b> qo‘shamiz. Instagram’dagi ❤️ bosilganda sanog‘i o‘zgarishi, Uzum savatchasidagi summa o‘zi qayta hisoblanishi, my.gov.uz formasidagi «telefon raqami noto‘g‘ri» ogohlantirishi — bularning hammasi <b>JavaScript</b>. Bu darsda o‘zgaruvchilar, ma’lumot turlari, operatorlar, shartlar, sikllar va funksiyalarni jonli muharrirda sinab o‘rganasiz.",
+  "goals": [
+    "let, const va var farqini tushuntirib, o‘zgaruvchini to‘g‘ri e’lon qila olasiz",
+    "JavaScript’ning 7 ta primitiv turi va obyekt turini typeof bilan aniqlay olasiz",
+    "arifmetik, taqqoslash va mantiqiy operatorlarni qo‘llab, == va === farqini misolda ko‘rsata olasiz",
+    "avtomatik tur o‘zgarishi (type coercion) sababli chiqadigan kutilmagan natijalarni oldindan ayta olasiz",
+    "if…else, switch, ternar operator va for/while sikllari bilan dastur oqimini boshqara olasiz",
+    "funksiyani e’lon qilish, ifoda va strelkali funksiya shakllarida yozib, natijani sahifaga chiqara olasiz"
+  ],
+  "z": "Sahifaga miya qo‘shamiz",
+  "pyto": "Studiya qoidasi: har bir misolni <b>buzib ko‘ring</b>. Sonni satrga, <code>===</code> ni <code>==</code> ga almashtiring — natija qanday o‘zgaradi? Brauzer konsoli (F12) va shu sahifadagi muharrirlar — eng xavfsiz tajriba maydoni: hech narsa sinmaydi, ↺ tugmasi hammasini qaytaradi."
+}
+-->
+<div class="hook"><b class="q">Nega ❤️ bosilganda Instagram sahifasi qayta yuklanmaydi?</b><p>2000-yillarning boshidagi saytlarda har bir tugma butun sahifani serverdan qayta yuklardi. Bugun esa yoqtirish, izoh yozish, savatchaga qo‘shish — hammasi bir zumda, sahifa «qimirlamay» bajariladi. Buning sababi — brauzer ichida ishlaydigan dasturlash tili <b>JavaScript</b>. U sahifadagi ma’lumotni eslab qoladi (o‘zgaruvchilar), hisoblaydi (operatorlar), qaror qabul qiladi (shartlar) va bir ishni ko‘p marta takrorlaydi (sikllar, funksiyalar). Bugun shu to‘rt g‘ishtni qo‘lga olamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval atamaning ma’nosini o‘zingiz eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="10 ta asosiy atama"><script type="application/json">
+  [
+   {"t":"JavaScript (JS)","d":"Brauzerda (va Node.js orqali serverda) ishlaydigan dasturlash tili. Veb-sahifani interaktiv qiladi: hodisalarga javob beradi, ma’lumotni o‘zgartiradi, serverga so‘rov yuboradi."},
+   {"t":"ECMAScript (ES)","d":"JavaScript tilining rasmiy standarti (Ecma International). ES6 = ES2015 — let/const, strelkali funksiyalar, shablon satrlar kabi zamonaviy imkoniyatlar shu versiyada qo‘shilgan."},
+   {"t":"O‘zgaruvchi (variable)","d":"Qiymatni saqlash uchun nomlangan «quti». JS’da <code>let</code>, <code>const</code> yoki eski <code>var</code> bilan e’lon qilinadi."},
+   {"t":"const","d":"Qayta tayinlab bo‘lmaydigan o‘zgaruvchi: <code>const narx = 12000;</code> Keyin <code>narx = 5</code> yozilsa — TypeError."},
+   {"t":"Primitiv tur","d":"Oddiy, bo‘linmas qiymat turi: string, number, bigint, boolean, undefined, null, symbol. Qolgan hamma narsa — object."},
+   {"t":"typeof","d":"Qiymat turini satr ko‘rinishida qaytaruvchi operator: <code>typeof 42</code> → <code>\"number\"</code>."},
+   {"t":"Tur o‘zgarishi (type coercion)","d":"JS’ning qiymatni avtomatik boshqa turga aylantirishi: <code>\"5\" - 2</code> → 3, lekin <code>\"5\" + 2</code> → <code>\"52\"</code>."},
+   {"t":"Qat’iy tenglik (===)","d":"Qiymat <b>va</b> turni tekshiradi, tur o‘zgartirmaydi. <code>5 === \"5\"</code> → false. Zamonaviy kodda doim shu ishlatiladi."},
+   {"t":"Funksiya (function)","d":"Nomlangan, qayta ishlatiladigan kod bloki. Parametr oladi, <code>return</code> bilan natija qaytaradi."},
+   {"t":"Shablon satr (template literal)","d":"Teskari qo‘shtirnoqli satr: <code>`Salom, ${ism}!`</code> — ichiga ifoda qo‘yish mumkin. Python’dagi f-satrning «egizagi»."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="O‘zgaruvchilar va turlar" data-sub="7.1-mavzu">
+  <h2>O‘zgaruvchilar, ma’lumotlar turlari, operatorlar</h2>
+  <p class="lead-p">JavaScript 1995-yilda Netscape kompaniyasida Brendan Eich tomonidan juda qisqa muddatda yaratilgan. Bugun u — brauzer tushunadigan yagona «tug‘ma» dasturlash tili: HTML tuzilmani, CSS ko‘rinishni, JS esa <b>xulq-atvorni</b> beradi.</p>
+
+  <div class="grid c3">
+    <div class="feature"><div class="ic">🦴</div><h4>HTML — skelet</h4><p>Nima bor: sarlavha, tugma, rasm, forma.</p></div>
+    <div class="feature"><div class="ic">🎨</div><h4>CSS — kiyim</h4><p>Qanday ko‘rinadi: rang, shrift, joylashuv, animatsiya.</p></div>
+    <div class="feature"><div class="ic">🧠</div><h4>JS — miya</h4><p>Nima qiladi: bosilganda hisoblaydi, tekshiradi, o‘zgartiradi.</p></div>
+  </div>
+
+  <h3>JavaScript qayerda ishlaydi?</h3>
+  <p>Kodni yozish va sinash uchun uchta joy bor. Birinchisi — har qanday brauzerdagi <b>dasturchi konsoli</b>: <kbd>F12</kbd> (yoki <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd>) → <b>Console</b> yorlig‘i. U yerda yozilgan har bir qator darhol bajariladi:</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>Chrome DevTools — Console</span></div><pre>&gt; 2 + 2
+&lt; 4
+&gt; "Andijon".length
+&lt; 7
+&gt; console.log("Salom, studiya!")
+  Salom, studiya!
+&lt; undefined</pre></div>
+  <p>Ikkinchisi — HTML sahifadagi <code>&lt;script&gt;</code> tegi (uni 9-laboratoriyada batafsil o‘rganasiz). Uchinchisi — serverdagi <b>Node.js</b> muhiti. Bu darslikda esa sizda yana bir joy bor: <b>jonli muharrir</b> — «brauzer ichidagi brauzer». Unda <code>console.log</code> natijasi ko‘rinmaydi, shuning uchun natijani to‘g‘ridan-to‘g‘ri sahifaga yozamiz: <code>document.getElementById("out").textContent = …</code>.</p>
+
+  <h3>O‘zgaruvchilar: let, const va var</h3>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>O‘zgaruvchi</strong> — dastur xotirasidagi qiymatga berilgan nom. JS’da u kalit so‘z bilan e’lon qilinadi: <code>let ball = 85;</code> Nuqtali vergul (<code>;</code>) ko‘p hollarda ixtiyoriy, lekin qo‘yish yaxshi odat.</p></div>
+  <div class="table-wrap"><div class="cap">7.1-jadval. O‘zgaruvchi e’lon qilishning uch usuli</div>
+  <table><thead><tr><th>Kalit so‘z</th><th>Qayta tayinlash</th><th>Ko‘rinish sohasi (scope)</th><th>Qachon ishlatiladi</th></tr></thead><tbody>
+    <tr><td><code>const</code></td><td>✕ mumkin emas</td><td>blok <code>{ }</code></td><td><b>Sukut bo‘yicha</b> — qiymat o‘zgarmasa (narx kursi, element havolasi)</td></tr>
+    <tr><td><code>let</code></td><td>✓ mumkin</td><td>blok <code>{ }</code></td><td>Qiymat o‘zgaradigan bo‘lsa (hisoblagich, ball, savatcha summasi)</td></tr>
+    <tr><td><code>var</code></td><td>✓ mumkin</td><td>butun funksiya</td><td>Eski kod (ES5 gacha). Yangi kodda ishlatmang — blokdan «sirg‘alib chiqadi»</td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">o‘zgaruvchilar</span><span class="tk">const</span> stipendiya = <span class="tn">720000</span>;     <span class="tc">// o‘zgarmaydi</span>
+<span class="tk">let</span> balans = <span class="tn">0</span>;                <span class="tc">// o‘zgaradi</span>
+balans = balans + stipendiya;    <span class="tc">// endi 720000</span>
+balans += <span class="tn">50000</span>;                <span class="tc">// qisqa yozuv: 770000</span>
+<span class="tk">let</span> talabaIsmi = <span class="ts">"Aziza"</span>;      <span class="tc">// camelCase — JS uslubi</span></pre>
+  <div class="callout note"><span class="ct">Nomlash uslubi</span><p>JS’da o‘zgaruvchilar <b>camelCase</b> uslubida yoziladi: birinchi so‘z kichik, keyingilarining bosh harfi katta — <code>talabaIsmi</code>, <code>umumiyNarx</code>. Nom harf, <code>_</code> yoki <code>$</code> bilan boshlanadi, raqam bilan boshlanmaydi; <code>let</code>, <code>class</code>, <code>if</code> kabi kalit so‘zlar nom bo‘lolmaydi. Katta-kichik harf farqlanadi: <code>ism</code> va <code>Ism</code> — ikki xil o‘zgaruvchi.</p></div>
+
+  <p>Endi birinchi JS kodingiz. Muharrirdagi <b>JS</b> yorlig‘ini oching, qiymatlarni o‘zgartiring — natija o‘ngda… aniqrog‘i, pastdagi «brauzer oynasida» darhol yangilanadi.</p>
+  <div class="w-web" data-title="Birinchi skript: talaba kartasi" data-height="200">
+  <script type="text/plain" class="html">
+<div class="karta">
+  <h3 id="ism">...</h3>
+  <p>Guruh: <b id="guruh">...</b></p>
+  <p>Oylik stipendiya: <b id="stip">...</b> so‘m</p>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.karta{max-width:320px;padding:16px 20px;border-radius:16px;color:#fff;
+  background:linear-gradient(135deg,#2563EB,#DB2777);font-family:system-ui}
+.karta h3{margin:0 0 8px}
+.karta p{margin:4px 0}
+  </script>
+  <script type="text/plain" class="js">
+const ism = "Aziza Karimova";
+const guruh = "KI-21";
+let stipendiya = 720000;
+stipendiya = stipendiya + 80000; // a’lochi ustamasi
+
+document.getElementById("ism").textContent = ism;
+document.getElementById("guruh").textContent = guruh;
+document.getElementById("stip").textContent = stipendiya;
+  </script></div>
+
+  <h3>Ma’lumot turlari</h3>
+  <p>JavaScript — <b>dinamik turlangan</b> til: o‘zgaruvchining turini yozmaysiz, uni qiymat belgilaydi va bitta o‘zgaruvchiga avval son, keyin satr yozish mumkin. Tillarda 8 ta tur bor: 7 ta <b>primitiv</b> va <b>object</b>.</p>
+  <div class="table-wrap"><div class="cap">7.2-jadval. JavaScript ma’lumot turlari</div>
+  <table><thead><tr><th>Tur</th><th>Misol</th><th><code>typeof</code> natijasi</th><th>Hayotdan</th></tr></thead><tbody>
+    <tr><td>string — satr</td><td><code>"Andijon"</code>, <code>'KI-21'</code>, <code>`Salom`</code></td><td><code>"string"</code></td><td>ism, manzil, xabar matni</td></tr>
+    <tr><td>number — son</td><td><code>42</code>, <code>3.14</code>, <code>-7</code>, <code>NaN</code>, <code>Infinity</code></td><td><code>"number"</code></td><td>narx, ball, harorat (butun va kasr — bitta tur!)</td></tr>
+    <tr><td>bigint — katta butun son</td><td><code>9007199254740993n</code></td><td><code>"bigint"</code></td><td>juda katta ID, kriptografiya</td></tr>
+    <tr><td>boolean — mantiqiy</td><td><code>true</code>, <code>false</code></td><td><code>"boolean"</code></td><td>onlaynmi? to‘landimi?</td></tr>
+    <tr><td>undefined</td><td><code>let x;</code></td><td><code>"undefined"</code></td><td>qiymat hali berilmagan</td></tr>
+    <tr><td>null</td><td><code>let tanlangan = null;</code></td><td><code>"object"</code> ⚠</td><td>«ataylab bo‘sh» qiymat</td></tr>
+    <tr><td>symbol</td><td><code>Symbol("id")</code></td><td><code>"symbol"</code></td><td>noyob kalitlar (kamdan-kam)</td></tr>
+    <tr><td>object — obyekt</td><td><code>{ism: "Aziz"}</code>, <code>[1, 2, 3]</code>, funksiyalar</td><td><code>"object"</code> / <code>"function"</code></td><td>talaba profili, mahsulotlar ro‘yxati</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Mashhur «xato»</span><p><code>typeof null</code> natijasi <code>"object"</code> — bu tilning ilk versiyasidan qolgan xato. Uni tuzatish millionlab eski saytlarni buzgani uchun standartda qoldirilgan. <code>null</code> ni tekshirish uchun <code>x === null</code> yozing.</p></div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>JS’da butun va kasr sonlar bitta <code>number</code> turida, 64 bitli IEEE 754 formatida saqlanadi. Shu sabab <code>0.1 + 0.2</code> natijasi <code>0.30000000000000004</code> chiqadi (Python’da ham xuddi shunday). Pul hisoblarida tiyinlarni butun son sifatida saqlash yoki <code>toFixed(2)</code> bilan yaxlitlash odat.</p></div>
+
+  <h3>Studiya: mini DevTools konsoli</h3>
+  <p>Quyida haqiqiy brauzer konsolining kichik nusxasi. Ifoda yozib <kbd>Enter</kbd> bosing yoki tayyor tugmalardan birini tanlang. Har bir natija yonida uning <b>turi</b> ko‘rsatiladi — rangiga e’tibor bering.</p>
+  <div class="card" id="m07-kon">
+    <style>
+      #m07-kon .m07-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+      #m07-kon .m07-chips button{font:600 .8rem var(--f-mono);padding:5px 9px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);cursor:pointer}
+      #m07-kon .m07-chips button:hover{border-color:var(--accent)}
+      #m07-kon .m07-scr{background:#0B1020;border-radius:14px;padding:10px 12px;height:250px;overflow:auto;font:14px/1.5 var(--f-mono);color:#CFD6F6}
+      #m07-kon .m07-scr .in{color:#93C5FD}
+      #m07-kon .m07-scr .in:before{content:"> ";color:#64748B}
+      #m07-kon .m07-scr .out:before{content:"< ";color:#64748B}
+      #m07-kon .m07-scr .err{color:#FB7185}
+      #m07-kon .m07-t{display:inline-block;margin-left:8px;padding:0 7px;border-radius:7px;font-size:.72rem;background:#1E293B;color:#94A3B8}
+      #m07-kon .t-string{color:#FDE68A}#m07-kon .t-number{color:#93C5FD}#m07-kon .t-boolean{color:#C4B5FD}#m07-kon .t-undefined,#m07-kon .t-null{color:#94A3B8}#m07-kon .t-object{color:#5EEAD4}#m07-kon .t-function{color:#F9A8D4}#m07-kon .t-bigint{color:#FDBA74}
+      #m07-kon .m07-row{display:flex;gap:8px;margin-top:8px}
+      #m07-kon .m07-row input{flex:1;font:14px var(--f-mono);padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+    </style>
+    <h4 style="margin-top:0">🖥 Mini DevTools Console</h4>
+    <div class="m07-chips"></div>
+    <div class="m07-scr" aria-live="polite"><div class="out" style="color:#64748B">// Ifoda yozing: masalan  "5" + 3</div></div>
+    <div class="m07-row"><input type="text" placeholder='typeof "salom"' aria-label="JS ifoda" spellcheck="false"><button class="btn sm primary" type="button">▶ Bajarish</button><button class="btn sm m07-clr" type="button">Tozalash</button></div>
+    <p style="margin:8px 0 0;font-size:.88rem;color:var(--muted)">Eslatma: <code>let x = 5</code> konsolda saqlanmaydi; qiymatni keyingi qatorlarda ishlatish uchun <code>var x = 5</code> yozing.</p>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m07-kon'); if(!w) return;
+    var scr=w.querySelector('.m07-scr'), inp=w.querySelector('input'), ch=w.querySelector('.m07-chips');
+    var pres=['"5" + 3','"5" - 3','"5" * "2"','true + 1','0.1 + 0.2','typeof null','typeof NaN','10 / 0','"10" / "abc"','[] + []','5 == "5"','5 === "5"','null ?? "standart"','2 ** 10','7 % 3','`Salom, ${"Aziz"}!`'];
+    pres.forEach(function(p){ var b=document.createElement('button'); b.type='button'; b.textContent=p; b.onclick=function(){ inp.value=p; run(); }; ch.appendChild(b); });
+    function esc(s){ return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
+    function fmt(v){
+      var t=v===null?'null':typeof v, s;
+      if(t==='string') s='"'+v+'"';
+      else if(t==='bigint') s=v.toString()+'n';
+      else if(t==='function') s='ƒ '+(v.name||'anonim')+'()';
+      else if(t==='object'){ try{ s=JSON.stringify(v); }catch(e){ s=String(v); } if(Array.isArray(v)) s=s; }
+      else s=String(v);
+      return '<span class="t-'+t+'">'+esc(s)+'</span><span class="m07-t">'+(v===null?'null («object»)':typeof v)+'</span>';
+    }
+    function add(cls,html){ var d=document.createElement('div'); d.className=cls; d.innerHTML=html; scr.appendChild(d); scr.scrollTop=scr.scrollHeight; }
+    function run(){
+      var src=inp.value.trim(); if(!src) return;
+      add('in',esc(src));
+      try{ var v=(0,eval)(src); add('out',fmt(v)); }
+      catch(e){ add('out err','Uncaught '+esc(e.name+': '+e.message)); }
+      inp.value='';
+    }
+    w.querySelector('.btn.primary').onclick=run;
+    inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); run(); } });
+    w.querySelector('.m07-clr').onclick=function(){ scr.innerHTML=''; };
+  })();
+  </script>
+
+  <h3>Operatorlar</h3>
+  <div class="table-wrap"><div class="cap">7.3-jadval. Asosiy operatorlar</div>
+  <table><thead><tr><th>Guruh</th><th>Operatorlar</th><th>Misol → natija</th></tr></thead><tbody>
+    <tr><td>Arifmetik</td><td><code>+ - * / % **</code></td><td><code>17 % 5</code> → 2 (qoldiq), <code>2 ** 3</code> → 8 (daraja), <code>7 / 2</code> → 3.5</td></tr>
+    <tr><td>Inkrement / dekrement</td><td><code>++ --</code></td><td><code>let i = 5; i++;</code> → i = 6</td></tr>
+    <tr><td>Tayinlash</td><td><code>= += -= *= /= %=</code></td><td><code>summa += narx</code> ≡ <code>summa = summa + narx</code></td></tr>
+    <tr><td>Taqqoslash</td><td><code>=== !== &lt; &gt; &lt;= &gt;=</code> (va eski <code>== !=</code>)</td><td><code>18 &gt;= 18</code> → true, <code>"a" &lt; "b"</code> → true</td></tr>
+    <tr><td>Mantiqiy</td><td><code>&amp;&amp;</code> (va), <code>||</code> (yoki), <code>!</code> (emas)</td><td><code>yosh &gt;= 18 &amp;&amp; pasport</code></td></tr>
+    <tr><td>Nullish birlashtirish</td><td><code>??</code></td><td><code>null ?? "Mehmon"</code> → "Mehmon"; <code>0 ?? 5</code> → 0</td></tr>
+    <tr><td>Satr ulash</td><td><code>+</code></td><td><code>"Salom, " + "Aziz"</code> → "Salom, Aziz"</td></tr>
+    <tr><td>Tur operatori</td><td><code>typeof</code></td><td><code>typeof 3.5</code> → "number"</td></tr>
+  </tbody></table></div>
+
+  <h3>Avtomatik tur o‘zgarishi va == / ===</h3>
+  <p>JavaScript xato bermaslikka harakat qiladi: turlar mos kelmasa, ularni o‘zi aylantiradi. <code>+</code> operatorida biror tomon satr bo‘lsa — <b>ulash</b>, qolgan arifmetik amallarda (<code>- * / %</code>) — <b>songa aylantirish</b>. Shu sabab <code>"5" + 3 = "53"</code>, lekin <code>"5" - 3 = 2</code>. Formadan kelgan qiymat (<code>input.value</code>) <b>har doim satr</b> — buni 9-ma’ruzada ko‘p uchratasiz.</p>
+  <p>Ikki xil tenglik bor: <code>==</code> (yumshoq) taqqoslashdan oldin turlarni aylantiradi, <code>===</code> (qat’iy) esa aylantirmaydi. Pastdagi jadvalda qiymatlar juftligini solishtiring: yashil katak — <code>true</code>. Rejimni almashtirib, qancha «g‘alati» moslik yo‘qolishini ko‘ring. Katakni bossangiz — izoh chiqadi.</p>
+  <div class="card" id="m07-teng">
+    <style>
+      #m07-teng .m07-wrap{overflow:auto}
+      #m07-teng table{border-collapse:collapse;font:13px var(--f-mono);margin:0 auto}
+      #m07-teng th,#m07-teng td{border:1px solid var(--line);padding:6px 8px;text-align:center;min-width:44px}
+      #m07-teng th{background:var(--surface-2);white-space:nowrap}
+      #m07-teng td{cursor:pointer}
+      #m07-teng td.on{background:rgba(52,211,153,.35)}
+      #m07-teng td.self{outline:2px solid rgba(var(--accent-rgb),.35);outline-offset:-2px}
+      #m07-teng .m07-info{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font-size:.95rem;min-height:44px}
+      #m07-teng .m07-cnt{font:700 1rem var(--f-mono);color:var(--accent)}
+    </style>
+    <h4 style="margin-top:0">⚖️ Tenglik laboratoriyasi</h4>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+      <button class="btn sm primary m07-b2" type="button">== yumshoq</button><button class="btn sm m07-b3" type="button">=== qat’iy</button>
+      <span>Rost juftliklar: <span class="m07-cnt">0</span></span>
+    </div>
+    <div class="m07-wrap"><table></table></div>
+    <div class="m07-info">Katakni bosing.</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m07-teng'); if(!w) return;
+    var V=[['0',0],['1',1],['""',''],['"0"','0'],['"1"','1'],['false',false],['true',true],['null',null],['undefined',undefined],['NaN',NaN],['[]',null]];
+    function val(i){ return V[i][0]==='[]'?[]:V[i][1]; }
+    var mode='==', tb=w.querySelector('table'), info=w.querySelector('.m07-info');
+    function eq(a,b){ return mode==='=='?(a==b):(a===b); }
+    function tname(x){ return x===null?'null':Array.isArray(x)?'array (object)':typeof x; }
+    function why(i,j,r){
+      var a=val(i),b=val(j),A=V[i][0],B=V[j][0];
+      var s='<b>'+A+' '+mode+' '+B+'</b> → <b>'+r+'</b>. Turlar: '+tname(a)+' va '+tname(b)+'. ';
+      if(mode==='===') return s+(tname(a)!==tname(b)?'Turlar har xil — qat’iy tenglik darhol false.':(A==='NaN'?'NaN hech narsaga, hatto o‘ziga ham teng emas!':(A==='[]'?'Har bir [] — alohida obyekt; obyektlar havolasi bo‘yicha solishtiriladi.':'Tur ham, qiymat ham bir xil.')));
+      if(A==='NaN'||B==='NaN') return s+'NaN hech qachon hech narsaga teng emas.';
+      if((a===null||a===undefined)||(b===null||b===undefined)) return s+'Qoida: null va undefined faqat bir-biriga (va o‘ziga) == teng, boshqa hech narsaga emas.';
+      if(tname(a)===tname(b)) return s+'Turlar bir xil — oddiy solishtirish.';
+      return s+'Turlar har xil — ikkalasi songa aylantiriladi: Number('+A+') = '+Number(a)+', Number('+B+') = '+Number(b)+'.';
+    }
+    function draw(){
+      var h='<tr><th>'+mode+'</th>'+V.map(function(v){return '<th>'+v[0]+'</th>';}).join('')+'</tr>', n=0;
+      for(var i=0;i<V.length;i++){ h+='<tr><th>'+V[i][0]+'</th>';
+        for(var j=0;j<V.length;j++){ var r=eq(val(i),val(j)); if(r) n++; h+='<td data-i="'+i+'" data-j="'+j+'" class="'+(r?'on':'')+(i===j?' self':'')+'">'+(r?'✓':'')+'</td>'; }
+        h+='</tr>'; }
+      tb.innerHTML=h; w.querySelector('.m07-cnt').textContent=n;
+    }
+    tb.addEventListener('click',function(e){ var td=e.target.closest('td'); if(!td) return; var i=+td.dataset.i,j=+td.dataset.j; info.innerHTML=why(i,j,eq(val(i),val(j))); });
+    w.querySelector('.m07-b2').onclick=function(){ mode='=='; this.classList.add('primary'); w.querySelector('.m07-b3').classList.remove('primary'); draw(); info.textContent='Yumshoq rejim: g‘alati mosliklarni toping — masalan, 0 va "" yoki false va "0".'; };
+    w.querySelector('.m07-b3').onclick=function(){ mode='==='; this.classList.add('primary'); w.querySelector('.m07-b2').classList.remove('primary'); draw(); info.textContent='Qat’iy rejim: faqat diagonal qoldi (NaN va [] dan tashqari). Shuning uchun doim === yozing!'; };
+    draw();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Oltin qoida</span><p>Har doim <code>===</code> va <code>!==</code> ishlating. Formadan kelgan satrni son bilan solishtirishdan oldin o‘zingiz aylantiring: <code>Number(input.value)</code>, <code>parseInt("25")</code>, <code>parseFloat("3.5")</code>. Aylantirib bo‘lmasa — <code>NaN</code> (Not a Number) chiqadi, uni <code>Number.isNaN(x)</code> bilan tekshiring.</p></div>
+
+  <h3>Mantiqiy operatorlar va «truthy / falsy»</h3>
+  <p>JS’da har qanday qiymat shartda <code>true</code> yoki <code>false</code> ga aylanadi. Faqat 8 ta qiymat <b>falsy</b> (yolg‘onga aylanadi): <code>false</code>, <code>0</code>, <code>-0</code>, <code>0n</code>, <code>""</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>. Qolgan hammasi — <b>truthy</b>, hatto <code>"0"</code>, <code>"false"</code>, <code>[]</code> va <code>{}</code> ham. <code>&amp;&amp;</code> va <code>||</code> esa natijada <code>true/false</code> emas, <b>operandlardan birini</b> qaytaradi:</p>
+  <pre class="code"><span class="code-cap">qisqa tutashuv (short-circuit)</span><span class="tk">const</span> ism = foydalanuvchiIsmi || <span class="ts">"Mehmon"</span>;   <span class="tc">// bo‘sh satr bo‘lsa — "Mehmon"</span>
+<span class="tk">const</span> soni = kiritilganSon ?? <span class="tn">1</span>;           <span class="tc">// faqat null/undefined bo‘lsa — 1 (0 saqlanadi!)</span>
+isLoggedIn &amp;&amp; korsatProfil();                <span class="tc">// chap true bo‘lsagina o‘ng bajariladi</span></pre>
+
+  <div class="w-trials" data-title="Bashorat qiling, keyin konsolda tekshiring"><script type="application/json">
+  [{"t":"Satr va son: qo‘shish","task":"<p>Yuqoridagi mini konsolda yozing: <code>\"10\" + 5 - 2</code></p>","predict":{"q":"Natija qanday?","o":["13","\"103\"","103","\"1052\""],"a":2},"result":"<code>103</code> (number)","why":"Chapdan o‘ngga: <code>\"10\" + 5</code> → <code>\"105\"</code> (ulash), keyin <code>\"105\" - 2</code> → 103 (ayirish songa aylantiradi).","more":"Bunday ifodalar real kodda xato manbai. Avval <code>Number(\"10\")</code> qiling."},
+   {"t":"typeof NaN","task":"<p>Yozing: <code>typeof NaN</code></p>","predict":{"q":"Nima chiqadi?","o":["\"NaN\"","\"undefined\"","\"number\"","\"object\""],"a":2},"result":"<code>\"number\"</code>","why":"NaN — «son emas» degan maxsus <b>son</b> qiymati. Masalan, <code>\"abc\" * 2</code> natijasi.","more":"Tekshirish: <code>Number.isNaN(x)</code>. <code>x === NaN</code> doim false!"},
+   {"t":"|| va ?? farqi","task":"<p>Yozing: <code>0 || 10</code>, keyin <code>0 ?? 10</code></p>","predict":{"q":"Natijalar qanday?","o":["10 va 10","0 va 0","10 va 0","0 va 10"],"a":2},"result":"<code>10</code> va <code>0</code>","why":"<code>||</code> har qanday falsy qiymatda (0 ham) o‘ng tomonni oladi, <code>??</code> esa faqat null/undefined da.","more":"Savatchadagi miqdor 0 bo‘lishi mumkin bo‘lsa — <code>??</code> ishlating."},
+   {"t":"const va o‘zgartirish","task":"<p>Konsolda yozing: <code>const k = 5; k = 6</code></p>","predict":{"q":"Nima bo‘ladi?","o":["k = 6 bo‘ladi","TypeError: Assignment to constant variable","Hech narsa","k = 11"],"a":1},"result":"<b>TypeError</b>: Assignment to constant variable.","why":"const bilan e’lon qilingan nomga qayta qiymat berib bo‘lmaydi.","more":"Lekin <code>const</code> massiv ichini o‘zgartirish mumkin: <code>const a = []; a.push(1)</code> — ruxsat (8-ma’ruza)."}]
+  </script></div>
+
+  <div class="w-tf" data-title="Tez tekshiruv: 7.1-mavzu"><script type="application/json">
+  [{"s":"<code>let</code> va <code>const</code> blok ko‘rinish sohasiga ega.","a":true,"e":"Ular faqat e’lon qilingan <code>{ }</code> bloki ichida ko‘rinadi. <code>var</code> esa funksiya sohasiga ega."},
+   {"s":"JavaScript’da butun va kasr sonlar uchun alohida turlar bor (int va float).","a":false,"e":"Ikkalasi ham bitta <code>number</code> turi. Juda katta butun sonlar uchun alohida <code>bigint</code> bor."},
+   {"s":"<code>\"7\" * \"3\"</code> natijasi 21 soni.","a":true,"e":"<code>*</code> operatori satrlarni songa aylantiradi. Faqat <code>+</code> satrni ulaydi."},
+   {"s":"<code>\"0\"</code> satri shartda false (falsy) bo‘ladi.","a":false,"e":"Bo‘sh bo‘lmagan har qanday satr — truthy. Faqat <code>\"\"</code> falsy."},
+   {"s":"<code>null == undefined</code> → true, <code>null === undefined</code> → false.","a":true,"e":"Yumshoq tenglikda null va undefined bir-biriga teng; qat’iyda — turlari har xil."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Shartlar, sikllar, funksiyalar" data-sub="7.2-mavzu">
+  <h2>Boshqaruv tuzilmalari va funksiyalar</h2>
+  <p class="lead-p">Dastur odatda yuqoridan pastga qator-qator bajariladi. <b>Boshqaruv tuzilmalari</b> bu oqimni o‘zgartiradi: shartlar — «qaysi yo‘ldan borish», sikllar — «necha marta takrorlash», funksiyalar esa kodni nomlangan, qayta ishlatiladigan «tugma»ga aylantiradi.</p>
+
+  <h3>Shartlar: if, else if, else</h3>
+  <p>Universitet baholash tizimini olaylik: 86–100 ball — «a’lo» (5), 71–85 — «yaxshi» (4), 55–70 — «qoniqarli» (3), 55 dan kam — «qoniqarsiz» (2). JS’da bu shunday yoziladi (Python’dan farqi: shart <b>qavsda</b>, blok <b>figurali qavsda</b>, chekinish majburiy emas, lekin o‘qish uchun shart):</p>
+  <pre class="code"><span class="code-cap">if … else if … else</span><span class="tk">if</span> (ball &gt;= <span class="tn">86</span>) {
+  baho = <span class="tn">5</span>;
+} <span class="tk">else if</span> (ball &gt;= <span class="tn">71</span>) {
+  baho = <span class="tn">4</span>;
+} <span class="tk">else if</span> (ball &gt;= <span class="tn">55</span>) {
+  baho = <span class="tn">3</span>;
+} <span class="tk">else</span> {
+  baho = <span class="tn">2</span>;
+}</pre>
+  <p>Ikki tanlovli qisqa shart uchun <b>ternar operator</b> qulay: <code>shart ? agar_rost : agar_yolgon</code>. Masalan: <code>const holat = ball &gt;= 55 ? "o‘tdi" : "qayta topshirish";</code></p>
+  <p>Bitta o‘zgaruvchini ko‘p aniq qiymatlar bilan solishtirishda <code>switch</code> ishlatiladi. U qiymatlarni <b>===</b> bilan solishtiradi va har bir <code>case</code> oxirida <code>break</code> bo‘lmasa, keyingi case’ga «yiqilib» o‘tadi:</p>
+  <pre class="code"><span class="code-cap">switch</span><span class="tk">switch</span> (tolovTuri) {
+  <span class="tk">case</span> <span class="ts">"payme"</span>:
+  <span class="tk">case</span> <span class="ts">"click"</span>:
+    komissiya = <span class="tn">0</span>;  <span class="tc">// ikkala case uchun bir xil</span>
+    <span class="tk">break</span>;
+  <span class="tk">case</span> <span class="ts">"karta"</span>:
+    komissiya = <span class="tn">1</span>;
+    <span class="tk">break</span>;
+  <span class="tk">default</span>:
+    komissiya = <span class="tn">2</span>;
+}</pre>
+
+  <p>Endi o‘zingiz sinang: pastdagi muharrirda <code>ball</code> qiymatini o‘zgartiring (100, 86, 85, 55, 54) va natijani kuzating. Bu yerda tugma bosilishini ham ishlatdik — <code>onclick</code> ga funksiya beriladi (hodisalarni 9-ma’ruzada chuqur o‘rganamiz).</p>
+  <div class="w-web" data-title="Baho kalkulyatori (if…else)" data-height="190">
+  <script type="text/plain" class="html">
+<label>Ball: <input id="ball" type="number" value="78" min="0" max="100"></label>
+<button id="hisobla">Bahoni ko‘rish</button>
+<p id="natija">—</p>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+input{width:80px;padding:6px;font-size:1rem}
+button{padding:7px 14px;border:0;border-radius:8px;background:#2563EB;color:#fff;cursor:pointer}
+#natija{font-size:1.3rem;font-weight:700}
+  </script>
+  <script type="text/plain" class="js">
+document.getElementById("hisobla").onclick = function () {
+  const ball = Number(document.getElementById("ball").value);
+  let baho;
+  if (ball < 0 || ball > 100) {
+    baho = "Xato: 0–100 oralig‘ida kiriting";
+  } else if (ball >= 86) {
+    baho = "5 — a’lo 🎉";
+  } else if (ball >= 71) {
+    baho = "4 — yaxshi 👍";
+  } else if (ball >= 55) {
+    baho = "3 — qoniqarli";
+  } else {
+    baho = "2 — qoniqarsiz, qayta topshirish";
+  }
+  document.getElementById("natija").textContent = baho;
+};
+  </script></div>
+
+  <h3>Sikllar: for, while, do…while, for…of</h3>
+  <div class="table-wrap"><div class="cap">7.4-jadval. Sikl turlari</div>
+  <table><thead><tr><th>Sikl</th><th>Sintaksis</th><th>Qachon</th></tr></thead><tbody>
+    <tr><td><code>for</code></td><td><code>for (let i = 1; i &lt;= 10; i++) { … }</code></td><td>Takrorlar soni oldindan ma’lum (1 dan 10 gacha)</td></tr>
+    <tr><td><code>while</code></td><td><code>while (balans &lt; maqsad) { … }</code></td><td>Shart bajarilguncha, soni noma’lum</td></tr>
+    <tr><td><code>do…while</code></td><td><code>do { … } while (shart);</code></td><td>Kamida bir marta bajarilishi kerak (masalan, menyu)</td></tr>
+    <tr><td><code>for…of</code></td><td><code>for (const ism of ismlar) { … }</code></td><td>Massiv yoki satr elementlarini birma-bir olish</td></tr>
+  </tbody></table></div>
+  <p><code>break</code> siklni to‘xtatadi, <code>continue</code> joriy qadamni tashlab, keyingisiga o‘tadi. <code>for</code> sikli uch qismdan iborat: <b>boshlang‘ich qiymat</b>; <b>davom etish sharti</b>; <b>qadam</b>. Quyidagi misolda sikl HTML jadval qatorlarini «yasaydi» — veb-dasturlashda sikllarning eng ko‘p ishlatilishi aynan shu: ma’lumotdan HTML yaratish.</p>
+  <div class="w-web" data-title="Sikl HTML yasaydi: ko‘paytirish jadvali" data-height="300">
+  <script type="text/plain" class="html">
+<h3>7 ga ko‘paytirish jadvali</h3>
+<table id="jadval"></table>
+  </script>
+  <script type="text/plain" class="css">
+table{border-collapse:collapse;font-family:monospace;font-size:1rem}
+td{border:1px solid #CBD5E1;padding:4px 14px}
+tr:nth-child(even){background:#EEF2FF}
+  </script>
+  <script type="text/plain" class="js">
+const n = 7;
+let qatorlar = "";
+for (let i = 1; i <= 10; i++) {
+  qatorlar += `<tr><td>${n} × ${i}</td><td>${n * i}</td></tr>`;
+}
+document.getElementById("jadval").innerHTML = qatorlar;
+// Sinab ko‘ring: n ni 9 ga, i <= 10 ni i <= 12 ga almashtiring
+  </script></div>
+
+  <h3>Funksiyalar: uch xil yozuv</h3>
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Funksiya</strong> — ma’lum ishni bajaruvchi, nom berilgan va istalgancha chaqiriladigan kod bloki. U <b>parametrlar</b> orqali qiymat oladi va <code>return</code> bilan <b>natija qaytaradi</b>. <code>return</code> bo‘lmasa, funksiya <code>undefined</code> qaytaradi.</p></div>
+  <div class="grid c3">
+    <div class="card"><h4 style="margin-top:0">1. E’lon (declaration)</h4><pre class="code"><span class="tk">function</span> kvadrat(x) {
+  <span class="tk">return</span> x * x;
+}</pre><p style="margin:0">«Ko‘tariladi» (hoisting): e’londan oldin ham chaqirsa bo‘ladi.</p></div>
+    <div class="card"><h4 style="margin-top:0">2. Ifoda (expression)</h4><pre class="code"><span class="tk">const</span> kvadrat = <span class="tk">function</span> (x) {
+  <span class="tk">return</span> x * x;
+};</pre><p style="margin:0">O‘zgaruvchiga yozilgan funksiya; e’londan keyin ishlatiladi.</p></div>
+    <div class="card"><h4 style="margin-top:0">3. Strelkali (arrow)</h4><pre class="code"><span class="tk">const</span> kvadrat = x =&gt; x * x;
+<span class="tk">const</span> yigindi = (a, b) =&gt; a + b;</pre><p style="margin:0">ES6 dan. Bitta ifoda bo‘lsa, <code>return</code> va <code>{ }</code> shart emas.</p></div>
+  </div>
+  <p>Parametrga <b>standart qiymat</b> berish mumkin: <code>function salom(ism = "Mehmon") { … }</code>. Funksiya ichida <code>let/const</code> bilan e’lon qilingan o‘zgaruvchilar <b>lokal</b> — tashqaridan ko‘rinmaydi. Funksiya tashqi o‘zgaruvchilarni esa ko‘radi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 660 170" role="img" aria-label="Funksiya — kirish, ishlov, chiqish">
+      <g font-family="Fira Code, monospace" font-size="14">
+        <rect x="10" y="55" width="150" height="60" rx="12" fill="rgba(96,165,250,.15)" stroke="#60A5FA" stroke-width="2"/>
+        <text x="85" y="80" fill="#60A5FA" text-anchor="middle">argumentlar</text><text x="85" y="102" fill="#94A3B8" text-anchor="middle">(120000, 1)</text>
+        <path d="M165 85 H225" stroke="#94A3B8" stroke-width="2" marker-end="url(#m07ar)"/>
+        <rect x="230" y="30" width="200" height="110" rx="16" fill="rgba(244,114,182,.12)" stroke="#F472B6" stroke-width="2"/>
+        <text x="330" y="58" fill="#F472B6" text-anchor="middle" font-weight="700">komissiya(summa, foiz)</text>
+        <text x="330" y="88" fill="#CBD5E1" text-anchor="middle" font-size="13">summa * foiz / 100</text>
+        <text x="330" y="115" fill="#CBD5E1" text-anchor="middle" font-size="13">return …</text>
+        <path d="M435 85 H495" stroke="#94A3B8" stroke-width="2" marker-end="url(#m07ar)"/>
+        <rect x="500" y="55" width="150" height="60" rx="12" fill="rgba(52,211,153,.15)" stroke="#34D399" stroke-width="2"/>
+        <text x="575" y="80" fill="#34D399" text-anchor="middle">natija</text><text x="575" y="102" fill="#94A3B8" text-anchor="middle">1200</text>
+      </g>
+      <defs><marker id="m07ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#94A3B8"/></marker></defs>
+    </svg>
+    <figcaption><b>7.1-rasm.</b> Funksiya — «qora quti»: argument kiradi, <code>return</code> natijani chiqaradi</figcaption>
+  </figure>
+  <div class="w-web" data-title="Funksiyalar: o‘tkazma komissiyasi" data-height="230">
+  <script type="text/plain" class="html">
+<h3>💸 Kartadan kartaga o‘tkazma</h3>
+<label>Summa: <input id="summa" type="number" value="120000"></label>
+<button id="btn">Hisoblash</button>
+<pre id="chek"></pre>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+input{width:120px;padding:6px}
+button{padding:7px 14px;border:0;border-radius:8px;background:#DB2777;color:#fff}
+pre{background:#0F172A;color:#A7F3D0;padding:10px 14px;border-radius:10px;font-size:.95rem}
+  </script>
+  <script type="text/plain" class="js">
+// 1) e’lon qilingan funksiya, standart parametr bilan
+function komissiya(summa, foiz = 1) {
+  return summa * foiz / 100;
+}
+// 2) strelkali funksiya
+const formatla = son => son.toLocaleString("ru-RU") + " so‘m";
+
+document.getElementById("btn").onclick = () => {
+  const s = Number(document.getElementById("summa").value);
+  const k = komissiya(s);          // foiz berilmadi → 1
+  const jami = s + k;
+  document.getElementById("chek").textContent =
+    `O‘tkazma:  ${formatla(s)}\nKomissiya: ${formatla(k)}\nJami:      ${formatla(jami)}`;
+};
+  </script></div>
+
+  <h3>Callback va closure — kichik tanishuv</h3>
+  <p>JS’da funksiya — oddiy qiymat: uni o‘zgaruvchiga yozish, boshqa funksiyaga <b>argument</b> qilib berish mumkin. Boshqa funksiyaga berilgan funksiya <b>callback</b> deyiladi. Yuqorida <code>onclick = function(){…}</code> — aynan callback: «tugma bosilganda shuni chaqir». Funksiya o‘zi yaratilgan muhitdagi o‘zgaruvchilarni «eslab qolishi» esa <b>closure</b> (yopilma) deyiladi:</p>
+  <pre class="code"><span class="code-cap">closure — o‘z xotirasi bor hisoblagich</span><span class="tk">function</span> hisoblagichYarat() {
+  <span class="tk">let</span> son = <span class="tn">0</span>;              <span class="tc">// tashqaridan ko‘rinmaydi</span>
+  <span class="tk">return</span> () =&gt; ++son;       <span class="tc">// lekin ichki funksiya uni eslaydi</span>
+}
+<span class="tk">const</span> layk = hisoblagichYarat();
+layk(); layk();                <span class="tc">// 1, 2</span>
+<span class="tb">console</span>.log(layk());            <span class="tc">// 3</span></pre>
+  <p>Bu mavzular (callback, closure, Promise) mustaqil ishning asosiy mavzusi va 9-ma’ruzadagi asinxron dasturlashga ko‘prik.</p>
+
+  <div class="boss">
+    <h3>Mini-topshiriq: chegirma funksiyasi</h3>
+    <p>JS yorlig‘ida <code>function chegirma(narx, foiz)</code> funksiyasini yozing: u chegirmadan keyingi narxni qaytarsin (masalan, <code>chegirma(200000, 15)</code> → 170000). So‘ng shu funksiya yordamida <code>#yangi</code> elementiga <code>chegirma(250000, 20)</code> natijasini yozing. <span class="xp">+30 XP</span></p>
+    <div class="w-web" data-title="Uzum: chegirma narxi" data-height="170">
+    <script type="text/plain" class="html">
+<div class="tovar">
+  <h4>Simsiz quloqchin</h4>
+  <s>250 000 so‘m</s> → <b id="yangi">?</b> so‘m
+</div>
+    </script>
+    <script type="text/plain" class="css">
+.tovar{font-family:system-ui;padding:14px 18px;border:2px solid #7C3AED;border-radius:14px;max-width:280px}
+#yangi{color:#7C3AED;font-size:1.4rem}
+    </script>
+    <script type="text/plain" class="js">
+// chegirma funksiyasini shu yerga yozing
+
+    </script>
+    <script type="application/json" class="talablar">[
+      {"js":"return typeof window.chegirma === 'function'","nom":"chegirma nomli funksiya e’lon qilingan (function chegirma …)"},
+      {"js":"return window.chegirma(200000, 15) === 170000","nom":"chegirma(200000, 15) → 170000"},
+      {"js":"return window.chegirma(99000, 0) === 99000","nom":"chegirma(99000, 0) → 99000 (0% chegirma)"},
+      {"js":"return document.getElementById('yangi').textContent.replace(/\\s/g,'') === '200000'","nom":"#yangi elementida 200000 ko‘rinadi"}
+    ]</script>
+    <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga yoziladigan yechim:
+function chegirma(narx, foiz) {
+  return narx - narx * foiz / 100;
+}
+document.getElementById("yangi").textContent = chegirma(250000, 20);
+-->
+<div class="tovar">
+  <h4>Simsiz quloqchin</h4>
+  <s>250 000 so‘m</s> → <b id="yangi">?</b> so‘m
+</div>
+    </script></div>
+  </div>
+
+  <div class="w-order" data-title="Kod qatorlarini tartiblang" data-desc="Dastur 1 dan 5 gacha sonlar yig‘indisini hisoblab, sahifaga chiqarishi kerak."><script type="application/json">
+  ["<code>let summa = 0;</code>","<code>for (let i = 1; i &lt;= 5; i++) {</code>","<code>  summa += i;</code>","<code>}</code>","<code>document.body.textContent = `Yig‘indi: ${summa}`;</code>"]
+  </script></div>
+
+  <div class="w-match" data-title="Tuzilma va uning vazifasi"><script type="application/json">
+  [["<code>if…else if…else</code>","bir nechta shartdan birinchisi rost bo‘lganini bajarish"],["<code>switch</code>","bitta qiymatni ko‘p aniq variantlar bilan solishtirish"],["<code>a ? b : c</code>","ikki tanlovli qisqa shart (ternar)"],["<code>for</code>","takrorlar soni ma’lum bo‘lgan sikl"],["<code>while</code>","shart rost ekan takrorlanadigan sikl"],["<code>return</code>","funksiyadan natija qaytarish"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato kod</th><th>Nima bo‘ladi</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>if (yosh = 18)</code></td><td>Tayinlash! Shart doim truthy, yosh 18 ga aylanadi</td><td><code>if (yosh === 18)</code></td></tr>
+    <tr><td><code>input.value + 1</code> (value = "5")</td><td><code>"51"</code> — satr ulanadi</td><td><code>Number(input.value) + 1</code></td></tr>
+    <tr><td><code>const n = 0; n++;</code></td><td>TypeError: Assignment to constant variable</td><td>O‘zgaradigan qiymat uchun <code>let</code></td></tr>
+    <tr><td><code>Document.getElementById(…)</code></td><td>ReferenceError: Document is not defined</td><td><code>document</code> — kichik harf; JS katta-kichik harfga sezgir</td></tr>
+    <tr><td><code>for (let i = 0; i &lt; 10; i--)</code></td><td>Cheksiz sikl — sahifa qotadi</td><td>Qadam shartga qarab yo‘nalsin: <code>i++</code></td></tr>
+    <tr><td><code>switch</code> da <code>break</code> unutilgan</td><td>Keyingi case’lar ham bajariladi («yiqilish»)</td><td>Har case oxirida <code>break</code></td></tr>
+    <tr><td>Funksiyada <code>return</code> yo‘q</td><td>Natija <code>undefined</code></td><td><code>return natija;</code></td></tr>
+  </tbody></table></div>
+  <div class="w-web" data-title="Bug hunt 🐞: kafe hisobi" data-height="170" data-desc="Kod 3 ta taom narxini qo‘shib, 10% xizmat haqini qo‘shishi kerak: to‘g‘ri natija — «Jami: 66000 so‘m». Kodda 3 ta xato bor. Tuzating va 🧪 Tekshirish’ni bosing.">
+  <script type="text/plain" class="html">
+<input id="a" value="25000"> <input id="b" value="18000"> <input id="c" value="17000">
+<p id="jami">—</p>
+  </script>
+  <script type="text/plain" class="js">
+const a = document.getElementById("a").value;
+const b = document.getElementById("b").value;
+const c = document.getElementById("c").value;
+const summa = a + b + c;
+const xizmat = summa * 10 / 100;
+const jami = summa + xizmat;
+document.getElementByID("jami").textContent = "Jami: " + jami + " so‘m";
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return document.getElementById('jami').textContent.trim() === 'Jami: 66000 so‘m'","nom":"Sahifada «Jami: 66000 so‘m» chiqadi"},
+    {"js":"return ![].some.call(document.querySelectorAll('pre'),function(p){return p.textContent.indexOf('JS xato')===0;})","nom":"JS xatosi yo‘q"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- To‘g‘ri JS:
+const a = Number(document.getElementById("a").value);
+const b = Number(document.getElementById("b").value);
+const c = Number(document.getElementById("c").value);
+const summa = a + b + c;
+const xizmat = summa * 10 / 100;
+const jami = summa + xizmat;
+document.getElementById("jami").textContent = "Jami: " + jami + " so‘m";
+// Xatolar: 1) value — satr, Number() kerak (3 joyda); 2) getElementByID emas, getElementById.
+-->
+<input id="a" value="25000"> <input id="b" value="18000"> <input id="c" value="17000">
+<p id="jami">—</p>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="minut"><h4>// 1 DAQIQADA ESLAB QOLING</h4><ol>
+    <li><code>const</code> — sukut bo‘yicha, <code>let</code> — qiymat o‘zgarsa, <code>var</code> — ishlatmang.</li>
+    <li>7 primitiv: string, number, bigint, boolean, undefined, null, symbol + object. <code>typeof null</code> → "object".</li>
+    <li><code>+</code> satr bo‘lsa ulaydi, <code>- * /</code> songa aylantiradi. Formadan kelgan qiymat — satr.</li>
+    <li>Doim <code>===</code>. Falsy: false, 0, "", null, undefined, NaN (va -0, 0n).</li>
+    <li>Shartlar: if/else if/else, ternar <code>?:</code>, switch + break. Sikllar: for, while, do…while, for…of.</li>
+    <li>Funksiya: e’lon, ifoda, strelkali; <code>return</code> natijani qaytaradi; callback — argument sifatidagi funksiya.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">🛒</span><b>Uzum savatchasi</b>Har mahsulot narxi × soni sikl bilan qo‘shiladi, chegirma — funksiya, «bepul yetkazish» — shart.</div>
+    <div><span class="e">📝</span><b>my.gov.uz formasi</b>Telefon raqami 9 xonalimi? — if; xato bo‘lsa qizil yozuv — DOM.</div>
+    <div><span class="e">⚽</span><b>Futbol jadvali</b>G‘alaba 3, durang 1 ochko — switch; jadval qatorlari — for sikli.</div>
+  </div>
+  <div class="w-tf" data-title="To‘g‘rimi yoki noto‘g‘rimi?"><script type="application/json">
+  [{"s":"<code>const</code> bilan e’lon qilingan o‘zgaruvchiga keyin yangi qiymat berish mumkin.","a":false,"e":"Qayta tayinlash TypeError beradi."},
+   {"s":"<code>switch</code> qiymatlarni qat’iy tenglik (===) bilan solishtiradi.","a":true,"e":"Shuning uchun <code>case \"5\"</code> son 5 ga mos kelmaydi."},
+   {"s":"Strelkali funksiya <code>x =&gt; x * 2</code> ham qiymat qaytaradi, garchi <code>return</code> yozilmagan bo‘lsa ham.","a":true,"e":"Tanasi bitta ifoda bo‘lsa, u avtomatik qaytariladi."},
+   {"s":"<code>for…of</code> sikli massiv elementlarini birma-bir beradi.","a":true,"e":"<code>for (const x of [1,2,3])</code> — x navbat bilan 1, 2, 3."},
+   {"s":"<code>do…while</code> sikli shart yolg‘on bo‘lsa, bir marta ham bajarilmaydi.","a":false,"e":"do…while avval tanani bajaradi, keyin shartni tekshiradi — kamida bir marta."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Yakuniy test" data-sub="Nazorat">
+  <h2>Yakuniy test</h2>
+  <div class="w-quiz" data-title="7-ma’ruza bo‘yicha yakuniy test"><script type="application/json">
+  [{"q":"Qiymati o‘zgarmaydigan o‘zgaruvchi qaysi kalit so‘z bilan e’lon qilinadi?","o":["const","let","var","static"],"a":0,"e":"const — qayta tayinlab bo‘lmaydigan o‘zgaruvchi."},
+   {"q":"<code>typeof null</code> natijasi?","o":["\"object\"","\"null\"","\"undefined\"","\"number\""],"a":0,"e":"Tilning tarixiy xatosi — standartda saqlab qolingan."},
+   {"q":"<code>\"8\" - 3</code> natijasi?","o":["5","\"83\"","\"5\"","NaN"],"a":0,"e":"Ayirish satrni songa aylantiradi."},
+   {"q":"<code>\"8\" + 3</code> natijasi?","o":["\"83\"","11","\"11\"","Xato"],"a":0,"e":"+ operatorida bir tomon satr bo‘lsa — ulash."},
+   {"q":"Qaysi qiymat falsy EMAS?","o":["\"0\"","0","\"\"","null"],"a":0,"e":"Bo‘sh bo‘lmagan satr — truthy, hatto \"0\" ham."},
+   {"q":"<code>5 === \"5\"</code> natijasi?","o":["false","true","undefined","TypeError"],"a":0,"e":"Qat’iy tenglik turlarni ham tekshiradi: number ≠ string."},
+   {"q":"<code>for (let i = 0; i &lt; 3; i++)</code> sikli necha marta bajariladi?","o":["3","2","4","cheksiz"],"a":0,"e":"i = 0, 1, 2 — uch marta."},
+   {"q":"Strelkali funksiyaning to‘g‘ri yozuvi qaysi?","o":["<code>const f = (a, b) =&gt; a + b;</code>","<code>const f = (a, b) -&gt; a + b;</code>","<code>function =&gt; f(a, b)</code>","<code>const f = a, b =&gt; a + b;</code>"],"a":0,"e":"Bir nechta parametr qavsga olinadi, o‘q — =&gt;."},
+   {"q":"<code>0 ?? 7</code> natijasi?","o":["0","7","null","false"],"a":0,"e":"?? faqat null yoki undefined bo‘lsa o‘ng tomonni oladi."},
+   {"q":"Funksiyada <code>return</code> bo‘lmasa, u nimani qaytaradi?","o":["undefined","null","0","Xato beradi"],"a":0,"e":"Sukut bo‘yicha undefined."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>JavaScript veb-sahifada qanday vazifani bajaradi? HTML va CSS’dan farqi nimada?</summary><p>HTML — tuzilma, CSS — ko‘rinish, JS — xulq-atvor: hodisalarga javob beradi, ma’lumotni hisoblaydi va sahifani sahifa qayta yuklanmasdan o‘zgartiradi.</p></details>
+    <details class="qa"><summary>let, const va var o‘rtasidagi farqlarni ayting.</summary><p>const — qayta tayinlanmaydi; let — tayinlanadi; ikkalasi blok sohasiga ega. var — funksiya sohasiga ega, eski uslub, ko‘tariladi (hoisting) va blokdan tashqarida ham ko‘rinadi.</p></details>
+    <details class="qa"><summary>JavaScript’da qanday ma’lumot turlari bor?</summary><p>7 ta primitiv: string, number, bigint, boolean, undefined, null, symbol; hamda object (massivlar va funksiyalar ham obyekt).</p></details>
+    <details class="qa"><summary>undefined va null ning farqi nimada?</summary><p>undefined — qiymat hali berilmagan (tizim tomonidan); null — dasturchi «ataylab bo‘sh» deb belgilagan qiymat.</p></details>
+    <details class="qa"><summary>Nima uchun <code>"5" + 2</code> va <code>"5" - 2</code> har xil natija beradi?</summary><p>+ da bir operand satr bo‘lsa, ikkinchisi ham satrga aylantirilib ulanadi ("52"); - esa faqat sonlar uchun, shuning uchun satr songa aylantiriladi (3).</p></details>
+    <details class="qa"><summary>== va === ning farqi nimada? Qaysi birini ishlatish tavsiya etiladi?</summary><p>== taqqoslashdan oldin turlarni aylantiradi, === aylantirmaydi va turni ham tekshiradi. Kutilmagan natijalarning oldini olish uchun === tavsiya etiladi.</p></details>
+    <details class="qa"><summary>Falsy qiymatlarni sanab bering.</summary><p>false, 0, -0, 0n, "" (bo‘sh satr), null, undefined, NaN.</p></details>
+    <details class="qa"><summary>switch operatorida break nima uchun kerak?</summary><p>break bo‘lmasa, mos case bajarilgandan keyin keyingi case’lar ham ketma-ket bajariladi (fall-through).</p></details>
+    <details class="qa"><summary>for, while va do…while sikllari qachon ishlatiladi?</summary><p>for — takrorlar soni ma’lum; while — shart bajarilguncha; do…while — kamida bir marta bajarilishi kerak bo‘lganda.</p></details>
+    <details class="qa"><summary>Funksiya e’loni, funksiya ifodasi va strelkali funksiya qanday farqlanadi?</summary><p>E’lon ko‘tariladi va oldinroq chaqirilishi mumkin; ifoda va strelkali funksiya o‘zgaruvchiga yoziladi va e’londan keyin ishlatiladi. Strelkali funksiya qisqa yoziladi, bitta ifodani avtomatik qaytaradi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«JavaScript da Closure, Callback va Promise mexanizmlarini o‘rganish va misollar yozish.»</b> (6 soat). Bu darsda callback va closure bilan tanishdingiz; Promise’ni 9-ma’ruzada o‘rganasiz — mustaqil ishda uchalasini birlashtirasiz.</p>
+  <ol class="num-list">
+    <li>Closure: <code>hisoblagichYarat()</code> misolini kengaytiring — <code>oshir()</code>, <code>kamaytir()</code>, <code>tozala()</code> funksiyalarini qaytaruvchi obyekt yarating va tugmalarga ulang.</li>
+    <li>Callback: <code>bajar(son, amal)</code> funksiyasini yozing; <code>amal</code> — callback (kvadrat, ikkilantirish, teskari belgi). Uch xil callback bilan sinang.</li>
+    <li>Promise: <code>setTimeout</code> bilan 1 soniyadan keyin «Buyurtma tayyor» deb hal bo‘ladigan Promise yarating va <code>.then()</code> bilan natijani sahifaga chiqaring.</li>
+    <li>Quyidagi variant bo‘yicha kichik sahifa tayyorlang (HTML + CSS + JS), unda callback yoki closure albatta ishlatilsin.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Payme komissiyasi: summa kiritiladi, to‘lov turi (karta, hamyon, xalqaro) bo‘yicha komissiya switch bilan hisoblanadi; formatlash — alohida funksiya.","Stipendiya kalkulyatori: o‘rtacha ball bo‘yicha (if…else) stipendiya foizini hisoblovchi funksiya va semestrlik jami summa.","Taksi narxi: masofa va tarif (kunduz/tun) — strelkali funksiya; minimal to‘lov — ternar operator bilan.","Ko‘paytirish jadvali generatori: n kiritiladi, for sikli bilan HTML jadval yaratiladi; juft natijalar boshqa rangda.","FizzBuzz studiyasi: 1–100 sonlarni sahifaga chiqaring; 3 ga karrali — «Fizz», 5 ga — «Buzz», ikkalasiga — «FizzBuzz».","Kommunal to‘lov: elektr sarfi bo‘yicha pog‘onali tarif funksiyasi (masalan, 200 kVt·soatgacha va undan yuqori alohida narx).","Kredit kalkulyatori: summa, yillik foiz va oylar soni bo‘yicha oylik to‘lovni hisoblovchi funksiya (oddiy foiz).","Harorat konvertori: Selsiy ↔ Farengeyt ↔ Kelvin — har biri uchun alohida strelkali funksiya.","Closure hisoblagich: Instagram layk tugmasi — har bir post uchun alohida hisoblagich (closure) yarating.","Parol kuchi: parol uzunligi va belgilar turiga qarab «zaif / o‘rtacha / kuchli» — if…else if…else.","Yosh toifasi: tug‘ilgan yil kiritiladi; switch(true) yoki if bilan toifani va 2030-yildagi yoshini chiqaring.","Imtihon natijasi: 5 ta fan ballari sikl bilan yig‘iladi, o‘rtacha ball va baho funksiya bilan chiqariladi."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Sahifa xatosiz ishlaydi, natija to‘g‘ri (konsolda xato yo‘q)</td><td>2</td></tr>
+    <tr><td>Kamida bitta funksiya (parametr va return bilan) va bitta shart/sikl to‘g‘ri qo‘llangan</td><td>1</td></tr>
+    <tr><td>Callback yoki closure ishlatilgan va izohda tushuntirilgan</td><td>1</td></tr>
+    <tr><td>Kod toza: const/let to‘g‘ri tanlangan, === ishlatilgan, camelCase nomlar, sahifa chiroyli bezatilgan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>JS — miya</b>HTML tuzilma, CSS ko‘rinish, JS xulq-atvor beradi; brauzer konsoli (F12) — birinchi tajriba maydoni.</div>
+    <div><b>const / let</b>Sukut bo‘yicha const, o‘zgarsa let; var — eski uslub.</div>
+    <div><b>8 ta tur</b>7 primitiv + object; typeof bilan tekshiriladi, typeof null — "object".</div>
+    <div><b>Tur o‘zgarishi</b>"5"+3 = "53", "5"-3 = 2; formadan kelgan qiymatni Number() bilan aylantiring.</div>
+    <div><b>=== doim</b>Qat’iy tenglik kutilmagan mosliklardan saqlaydi.</div>
+    <div><b>Shartlar</b>if/else if/else, ternar ?:, switch (=== va break).</div>
+    <div><b>Sikllar</b>for, while, do…while, for…of; sikl bilan HTML yasash — vebdagi eng ko‘p uslub.</div>
+    <div><b>Funksiyalar</b>E’lon, ifoda, strelkali; parametr, standart qiymat, return; callback va closure.</div>
+  </div>
+</section>

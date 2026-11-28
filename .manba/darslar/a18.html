@@ -1,0 +1,953 @@
+<!--meta
+{
+  "lead": "HEMIS’ga bir marta kirasiz — keyin baholar, jadval, to‘lovlar sahifalari parolni qayta so‘ramaydi. Telegram’da «Faol seanslar» ro‘yxatini ko‘rgansiz. Bularning hammasi <b>sessiya</b> tufayli. Bugun PHP’da sessiya ochish, foydalanuvchini parol bilan tanish (autentifikatsiya), sahifalarni himoyalash va xavfsiz chiqishni yozasiz; «Sessiya laboratoriyasi»da esa sessiyani o‘g‘irlash va fiksatsiya hujumlarini o‘z ko‘zingiz bilan ko‘rasiz.",
+  "goals": [
+    "session_start(), $_SESSION va PHPSESSID cookie’sining birgalikda qanday ishlashini tushuntira olasiz",
+    "password_hash() / password_verify() bilan xavfsiz login sahifasini va session_regenerate_id(true) bilan sessiya fiksatsiyasidan himoyani yoza olasiz",
+    "auth.php «qo‘riqchi» fayli orqali sahifalarni faqat kirgan foydalanuvchilar va kerakli rol uchun ochiq qila olasiz",
+    "chiqish (logout) jarayonini to‘liq yozasiz: $_SESSION tozalash, cookie’ni o‘chirish, session_destroy()",
+    "HttpOnly, Secure, SameSite cookie parametrlari va faolsizlik muddati (timeout) nima uchun kerakligini asoslay olasiz",
+    "mijoz tomonida login formasi, parol kuchi o‘lchagichi, urinishlar cheklovi va rollar bo‘yicha ruxsat mantiqini JavaScript’da yozib, avtomatik tekshiruvdan o‘tkaza olasiz"
+  ],
+  "z": "Kim siz va nimaga haqqingiz bor?",
+  "pyto": "Ikki savolni adashtirmang: <b>autentifikatsiya</b> — «Siz kimsiz?» (login + parol), <b>avtorizatsiya</b> — «Sizga nima mumkin?» (rol, ruxsatlar). Bugungi laboratoriyada ikkalasini ham yozasiz. Va yodda tuting: parol hech qachon ochiq holda saqlanmaydi — faqat <code>password_hash()</code>!"
+}
+-->
+<div class="hook"><b class="q">HTTP «xotirasiz» bo‘lsa, HEMIS sizni qanday taniydi?</b><p>HTTP protokoli har bir so‘rovni alohida, «yangi tanish» sifatida qabul qiladi: server oldingi so‘rovda kim kelganini eslamaydi. Unda nega HEMIS’da bir marta parol kiritsangiz, keyingi 20 ta sahifa sizni «Aziza Karimova» deb taniydi? Sir oddiy: server sizga birinchi kirishda maxsus <b>chipta</b> — tasodifiy identifikator beradi, brauzer uni har so‘rovda <b>cookie</b> sifatida qaytaradi. Bu chiptani kim qo‘lga kiritsa — o‘sha «siz» bo‘ladi. Bugun chiptani to‘g‘ri berish, to‘g‘ri tekshirish va o‘g‘irlatmaslikni o‘rganasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Avval ma’nosini eslab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Sessiya (session)","d":"Bir foydalanuvchining ketma-ket so‘rovlarini bog‘laydigan, <b>serverda</b> saqlanadigan ma’lumotlar to‘plami. PHP’da standart holatda fayllarda turadi: <code>sess_&lt;id&gt;</code>."},
+   {"t":"PHPSESSID","d":"Sessiya identifikatori yoziladigan cookie’ning standart nomi. Brauzerda faqat shu tasodifiy satr turadi — ma’lumotlarning o‘zi serverda."},
+   {"t":"$_SESSION","d":"Joriy sessiya ma’lumotlari massivi. <code>session_start()</code> dan keyin ishlaydi: <code>$_SESSION['user_id'] = 7;</code> — keyingi sahifalarda ham mavjud."},
+   {"t":"Autentifikatsiya / avtorizatsiya","d":"Autentifikatsiya — shaxsni tasdiqlash (login + parol). Avtorizatsiya — tasdiqlangan foydalanuvchiga nima ruxsat etilganini tekshirish (rol: talaba, admin)."},
+   {"t":"password_hash() / password_verify()","d":"Parolni bir tomonlama xeshlash (standart — bcrypt, har safar yangi «tuz» bilan) va kiritilgan parolni shu xesh bilan solishtirish. Ochiq parol bazada saqlanmaydi."},
+   {"t":"session_regenerate_id(true)","d":"Sessiya identifikatorini yangisiga almashtiradi, eski faylni o‘chiradi. Login’dan keyin chaqiriladi — sessiya fiksatsiyasi hujumini to‘xtatadi."},
+   {"t":"HttpOnly · Secure · SameSite","d":"Cookie bayroqlari: HttpOnly — JavaScript (<code>document.cookie</code>) o‘qiy olmaydi; Secure — faqat HTTPS orqali; SameSite=Lax/Strict — boshqa saytdan kelgan so‘rovlarga cookie qo‘shilmaydi."},
+   {"t":"Sessiya o‘g‘irlash / fiksatsiya","d":"O‘g‘irlash (hijacking) — begona odam sizning PHPSESSID ingizni qo‘lga kiritadi. Fiksatsiya (fixation) — hujumchi sizga oldindan o‘zi bilgan ID ni «tiqishtiradi» va siz kirgach, undan foydalanadi."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Laboratoriya ishi haqida" data-sub="Kirish">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Ishning maqsadi</h4><p>PHP sessiyalari bilan ishlash va oddiy, lekin xavfsiz autentifikatsiya tizimini yaratish: login, himoyalangan sahifalar, rollar, chiqish, faolsizlik muddati. Sessiyaga qarshi asosiy hujumlarni (o‘g‘irlash, fiksatsiya) va ulardan himoyani amalda ko‘rish. Mijoz tomonidagi interfeys mantiqini JavaScript’da yozish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Jihozlar va dasturlar</h4><p>Kompyuter yoki smartfon, zamonaviy brauzer. HTML/CSS/JS topshiriqlari shu sahifada ishlaydi. PHP qismi uchun: <b>XAMPP</b> yoki <b>OpenServer</b> (Apache + PHP 8.x + MySQL/MariaDB), phpMyAdmin, VS Code. Brauzerning DevTools paneli (F12 → Application → Cookies) — sessiya cookie’sini kuzatish uchun.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>«Nazariy eslatma»ni o‘qing va sessiya zanjirini sxemada kuzating.</li>
+    <li>«Sessiya laboratoriyasi»da kirish, sahifalar orasida yurish, vaqtni oldinga surish, chiqishni sinang; so‘ng ikkala hujumni himoya yoqilgan va o‘chirilgan holatda takrorlang.</li>
+    <li>Namunaviy topshiriq bo‘yicha XAMPP’da <code>sessiya.php</code>, <code>login.php</code>, <code>auth.php</code>, <code>profil.php</code>, <code>logout.php</code> fayllarini yozing; DevTools’da PHPSESSID o‘zgarishini kuzating.</li>
+    <li>Sinov ishlarida natijani avval bashorat qiling, keyin tekshiring.</li>
+    <li>8 ta mustaqil topshiriqni bajaring va har birida <b>🧪 Tekshirish</b> ni bosing.</li>
+    <li>Boss level’ni yeching va hisobotni tayyorlang.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, laboratoriya ishi raqami va mavzusi, F.I.Sh., guruh</li>
+    <li data-pts="2">PHP fayllar kodi izohlari bilan; <code>foydalanuvchilar</code> jadvalining tuzilishi (parol ustuni — xesh)</li>
+    <li data-pts="2">DevTools ekran rasmlari: login’dan oldin va keyin PHPSESSID qiymati (regenerate ishlagani), HttpOnly belgisi</li>
+    <li data-pts="2">Sinov: noto‘g‘ri parol, himoyalangan sahifaga kirmasdan kirish urinishi, rol yetmasligi, chiqishdan keyin «Orqaga» tugmasi</li>
+    <li data-pts="2">Mustaqil topshiriqlar va Boss level’ning 🧪 natijalari (barcha talablar yashil)</li>
+    <li data-pts="1">Xulosa: «Sessiya laboratoriyasi»dagi ikki hujum va ularni to‘xtatgan himoya choralari</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p class="lead-p">Sessiya — «garderob tizimi»: siz paltoni (ma’lumotlarni) topshirasiz, qo‘lingizga faqat <b>raqamli jeton</b> (PHPSESSID) berishadi. Palto garderobda (serverda) qoladi, jetonni yo‘qotsangiz — kim topsa, paltoni o‘sha oladi.</p>
+  <figure class="fig">
+    <svg viewBox="0 0 760 250" role="img" aria-label="Sessiya zanjiri">
+      <defs><marker id="a18ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#60A5FA"/></marker></defs>
+      <g font-family="DM Sans, Segoe UI, sans-serif" font-size="13" fill="currentColor">
+        <rect x="10" y="20" width="170" height="210" rx="16" fill="#60A5FA" fill-opacity=".1" stroke="#60A5FA"/>
+        <text x="95" y="46" text-anchor="middle" font-weight="700">🌐 Brauzer</text>
+        <text x="95" y="80" text-anchor="middle" font-family="Fira Code, monospace" font-size="11">🍪 PHPSESSID=</text>
+        <text x="95" y="96" text-anchor="middle" font-family="Fira Code, monospace" font-size="11">k3v9…q1</text>
+        <text x="95" y="130" text-anchor="middle" fill="#7C82A8">faqat jeton,</text><text x="95" y="146" text-anchor="middle" fill="#7C82A8">ma’lumot emas</text>
+        <rect x="580" y="20" width="170" height="210" rx="16" fill="#34D399" fill-opacity=".1" stroke="#34D399"/>
+        <text x="665" y="46" text-anchor="middle" font-weight="700">🖥 Server (PHP)</text>
+        <rect x="598" y="64" width="134" height="92" rx="10" fill="#0B1020" stroke="#34D399"/>
+        <text x="665" y="84" text-anchor="middle" fill="#34D399" font-family="Fira Code, monospace" font-size="11">sess_k3v9…q1</text>
+        <text x="665" y="106" text-anchor="middle" fill="#CFE3FF" font-family="Fira Code, monospace" font-size="10">user_id|i:7;</text>
+        <text x="665" y="122" text-anchor="middle" fill="#CFE3FF" font-family="Fira Code, monospace" font-size="10">ism|s:5:"Aziza";</text>
+        <text x="665" y="138" text-anchor="middle" fill="#CFE3FF" font-family="Fira Code, monospace" font-size="10">rol|s:6:"talaba";</text>
+        <text x="665" y="185" text-anchor="middle" fill="#7C82A8">session.save_path</text><text x="665" y="201" text-anchor="middle" fill="#7C82A8">(masalan, C:\xampp\tmp)</text>
+        <line x1="180" y1="70" x2="576" y2="70" stroke="#60A5FA" stroke-width="2" marker-end="url(#a18ar)"/>
+        <text x="378" y="62" text-anchor="middle">① POST /login.php (login, parol)</text>
+        <line x1="576" y1="110" x2="184" y2="110" stroke="#34D399" stroke-width="2" marker-end="url(#a18ar)"/>
+        <text x="378" y="102" text-anchor="middle">② Set-Cookie: PHPSESSID=k3v9…q1; HttpOnly</text>
+        <line x1="180" y1="160" x2="576" y2="160" stroke="#60A5FA" stroke-width="2" marker-end="url(#a18ar)"/>
+        <text x="378" y="152" text-anchor="middle">③ GET /profil.php + Cookie: PHPSESSID=k3v9…q1</text>
+        <line x1="576" y1="200" x2="184" y2="200" stroke="#34D399" stroke-width="2" marker-end="url(#a18ar)"/>
+        <text x="378" y="192" text-anchor="middle">④ session_start() faylni o‘qiydi → «Salom, Aziza!»</text>
+      </g>
+    </svg>
+    <figcaption><b>18.1-rasm.</b> Sessiya zanjiri: brauzerda faqat identifikator, ma’lumotlar — serverdagi faylda</figcaption>
+  </figure>
+  <div class="table-wrap"><div class="cap">18.1-jadval. Sessiya va autentifikatsiya uchun asosiy funksiyalar</div>
+  <table><thead><tr><th>Funksiya</th><th>Vazifasi</th><th>Qachon</th></tr></thead><tbody>
+    <tr><td><code>session_set_cookie_params([...])</code></td><td>Sessiya cookie’si bayroqlari: <code>httponly</code>, <code>secure</code>, <code>samesite</code>, <code>lifetime</code></td><td><code>session_start()</code> dan <b>oldin</b></td></tr>
+    <tr><td><code>session_start()</code></td><td>Sessiyani ochadi yoki mavjudini cookie bo‘yicha tiklaydi</td><td>Har bir sahifa boshida, hech narsa chiqarilmasdan oldin</td></tr>
+    <tr><td><code>session_regenerate_id(true)</code></td><td>Yangi ID beradi, eski sessiya faylini o‘chiradi</td><td>Muvaffaqiyatli login’dan (va rol o‘zgarganidan) keyin</td></tr>
+    <tr><td><code>password_hash($p, PASSWORD_DEFAULT)</code></td><td>Parol xeshi (bcrypt, <code>$2y$…</code>, 60 belgi)</td><td>Ro‘yxatdan o‘tishda, parol o‘zgartirishda</td></tr>
+    <tr><td><code>password_verify($p, $hash)</code></td><td>Kiritilgan parolni xesh bilan solishtiradi (true/false)</td><td>Login’da</td></tr>
+    <tr><td><code>session_unset()</code> / <code>$_SESSION = []</code></td><td>Sessiya o‘zgaruvchilarini tozalaydi</td><td>Chiqishda</td></tr>
+    <tr><td><code>session_destroy()</code></td><td>Serverdagi sessiya faylini o‘chiradi</td><td>Chiqishda (cookie’ni ham o‘chiring!)</td></tr>
+  </tbody></table></div>
+  <div class="table-wrap"><div class="cap">18.2-jadval. php.ini dagi muhim sessiya sozlamalari</div>
+  <table><thead><tr><th>Sozlama</th><th>Standart</th><th>Tavsiya</th></tr></thead><tbody>
+    <tr><td><code>session.name</code></td><td><code>PHPSESSID</code></td><td>O‘zgartirish mumkin (masalan, <code>HEMISSID</code>)</td></tr>
+    <tr><td><code>session.gc_maxlifetime</code></td><td><code>1440</code> soniya (24 daqiqa)</td><td>Muddati o‘tgan fayllar «axlat yig‘uvchi» (GC) ishlaganda o‘chadi — bu ehtimollikka bog‘liq, shuning uchun faolsizlik muddatini kodda ham tekshiring</td></tr>
+    <tr><td><code>session.cookie_httponly</code></td><td>o‘chiq</td><td>Yoqing (<code>1</code>)</td></tr>
+    <tr><td><code>session.cookie_secure</code></td><td>o‘chiq</td><td>HTTPS saytda yoqing</td></tr>
+    <tr><td><code>session.cookie_samesite</code></td><td>bo‘sh</td><td><code>Lax</code> yoki <code>Strict</code></td></tr>
+    <tr><td><code>session.use_strict_mode</code></td><td><code>0</code></td><td><code>1</code> — server o‘zi bermagan ID ni qabul qilmaydi</td></tr>
+    <tr><td><code>session.use_only_cookies</code></td><td><code>1</code></td><td>Shunday qoldiring — ID URL’da yurmasin</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Sessiya ma’lumotlari (ism, rol) brauzerning cookie’sida saqlanadi.","a":false,"e":"Brauzerda faqat identifikator (PHPSESSID) turadi. Ma’lumotlar serverdagi sessiya faylida."},
+   {"s":"<code>session_start()</code> dan oldin <code>echo</code> qilish mumkin, faqat ogohlantirish chiqadi va hammasi ishlaydi.","a":false,"e":"Sarlavhalar allaqachon yuborilgani uchun Set-Cookie yuborilmaydi — sessiya cookie’si o‘rnatilmaydi, ya’ni sessiya keyingi sahifada yo‘qoladi."},
+   {"s":"Bir xil parolga <code>password_hash()</code> ikki marta chaqirilsa, ikki xil natija chiqadi.","a":true,"e":"Har safar yangi tasodifiy «tuz» (salt) qo‘shiladi. <code>password_verify()</code> tuzni xeshning o‘zidan o‘qib oladi."},
+   {"s":"HttpOnly bayrog‘i cookie’ni JavaScript’dan yashiradi, lekin brauzer uni serverga baribir yuboradi.","a":true,"e":"Aynan shu: XSS orqali <code>document.cookie</code> bilan o‘g‘irlab bo‘lmaydi, sayt esa odatdagidek ishlayveradi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Sessiya va autentifikatsiya" data-sub="18-lab">
+  <h2>PHP sessiyalarni boshqarish va oddiy foydalanuvchi autentifikatsiyasi</h2>
+  <p class="lead-p">Avval simulyatorda sessiyaning «ichki hayotini» kuzatamiz: cookie qachon paydo bo‘ladi, serverdagi fayl nimani saqlaydi, identifikator qachon almashadi va hujumchi qanday qilib «siz» bo‘lib oladi.</p>
+
+  <h3>Laboratoriya: «Sessiya laboratoriyasi»</h3>
+  <p>Chapda — qurbon (Aziza) brauzeri va uning DevTools paneli. O‘ngda — serverdagi sessiya fayllari va hujumchi brauzeri. Login: <code>aziza</code>, parol: <code>Qwerty_2026</code>. Tajriba rejasi: <b>1)</b> kiring va PHPSESSID almashganini ko‘ring; <b>2)</b> «+10 daqiqa» bilan vaqtni suring; <b>3)</b> himoyalarni o‘chirib, «Fiksatsiya» va «XSS o‘g‘irlash» hujumlarini sinang; <b>4)</b> himoyalarni yoqib, takrorlang.</p>
+  <div class="card" id="a18-lab">
+    <style>
+      #a18-lab .a18-g{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+      @media (max-width:800px){#a18-lab .a18-g{grid-template-columns:1fr}}
+      #a18-lab .a18-win{border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:var(--surface)}
+      #a18-lab .a18-bar{display:flex;align-items:center;gap:6px;padding:7px 10px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+      #a18-lab .a18-bar i{width:10px;height:10px;border-radius:50%;background:#FF5F57;flex:none}
+      #a18-lab .a18-bar i:nth-child(2){background:#FEBC2E}#a18-lab .a18-bar i:nth-child(3){background:#28C840}
+      #a18-lab .a18-url{flex:1;min-width:0;font:12px var(--f-mono);padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #a18-lab .a18-nav{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;border-bottom:1px dashed var(--line)}
+      #a18-lab .a18-page{padding:14px;min-height:150px}
+      #a18-lab .a18-page input{padding:6px 9px;border-radius:8px;border:1px solid var(--line-2);background:var(--bg);color:var(--text);font:inherit;width:100%;margin:3px 0 8px}
+      #a18-lab .a18-dev{border-top:1px solid var(--line);background:#0B1020;color:#CFE3FF;font:12px/1.5 var(--f-mono);padding:8px 10px}
+      #a18-lab .a18-dev table{width:100%;border-collapse:collapse;margin:4px 0}
+      #a18-lab .a18-dev td,#a18-lab .a18-dev th{border:1px solid #1B2440;padding:3px 6px;text-align:left;word-break:break-all}
+      #a18-lab .a18-dev th{color:#7C82A8;font-weight:600}
+      #a18-lab .a18-files{font:12px/1.5 var(--f-mono);background:#0B1020;color:#CFE3FF;border-radius:12px;padding:10px;min-height:90px}
+      #a18-lab .a18-files div{padding:4px 6px;border-radius:6px;margin-bottom:4px;background:rgba(255,255,255,.04);word-break:break-all}
+      #a18-lab .a18-files b{color:#34D399}
+      #a18-lab .a18-log{font:12px/1.5 var(--f-mono);padding:8px 10px;border-radius:10px;background:var(--surface-2);max-height:150px;overflow:auto;margin-top:8px}
+      #a18-lab .a18-log .r{color:#F43F5E}#a18-lab .a18-log .g{color:#10B981}#a18-lab .a18-log .y{color:#F59E0B}
+      #a18-lab .a18-ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+      #a18-lab .a18-clock{font:700 .9rem var(--f-mono);padding:4px 10px;border-radius:999px;background:var(--surface-2)}
+      #a18-lab .a18-att{border-color:#F43F5E}
+      #a18-lab .a18-att .a18-bar{background:rgba(244,63,94,.12)}
+      #a18-lab .a18-alert{padding:10px 12px;border-radius:10px;margin:0}
+      #a18-lab .a18-alert.r{background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.5)}
+      #a18-lab .a18-alert.g{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.5)}
+    </style>
+    <h4 style="margin-top:0">🔐 Sessiya laboratoriyasi</h4>
+    <div class="a18-ctrl">
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="a18-regen" checked> <code>session_regenerate_id(true)</code> login’da</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="a18-http" checked> HttpOnly</label>
+      <button class="btn sm a18-time" type="button">⏩ +10 daqiqa</button>
+      <span class="a18-clock">⏱ 00:00</span>
+      <button class="btn sm a18-reset" type="button">↺ Boshidan</button>
+    </div>
+    <div class="a18-g">
+      <div class="a18-win">
+        <div class="a18-bar"><i></i><i></i><i></i><span class="a18-url">https://hemis.adu.uz/login.php</span></div>
+        <div class="a18-nav"><b style="font-size:.85rem">👩‍🎓 Aziza brauzeri:</b><button class="btn sm" type="button" data-go="login">login.php</button><button class="btn sm" type="button" data-go="profil">profil.php</button><button class="btn sm" type="button" data-go="logout">logout.php</button></div>
+        <div class="a18-page"></div>
+        <div class="a18-dev"><div>🛠 DevTools → Application → Cookies</div><table><thead><tr><th>Name</th><th>Value</th><th>HttpOnly</th><th>SameSite</th></tr></thead><tbody class="a18-ck"></tbody></table><div>&gt; document.cookie<br><span class="a18-js" style="color:#FDE68A"></span></div></div>
+      </div>
+      <div>
+        <b>🗄 Server: session.save_path</b>
+        <div class="a18-files"></div>
+        <div class="a18-win a18-att" style="margin-top:10px">
+          <div class="a18-bar"><i></i><i></i><i></i><span class="a18-url a18-aurl">🕵 hujumchi brauzeri</span></div>
+          <div class="a18-nav"><button class="btn sm a18-fix" type="button">🕵 Fiksatsiya: o‘z ID’ini tiqishtirish</button><button class="btn sm a18-xss" type="button">🍪 XSS: cookie o‘g‘irlash</button><button class="btn sm a18-aprof" type="button">➡ profil.php ni ochish</button></div>
+          <div class="a18-page a18-apage" style="min-height:70px">Hujumchida hozircha cookie yo‘q.</div>
+        </div>
+        <div class="a18-log"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a18-lab'); if(!w) return;
+    var $=function(s){return w.querySelector(s);};
+    var USER={login:'aziza',parol:'Qwerty_2026',id:7,ism:'Aziza',rol:'talaba'};
+    var S;
+    function reset(){ S={t:0,vc:{tema:'dark'},ac:{},files:{},page:'login',msg:''}; $('.a18-log').innerHTML=''; log('Brauzer ochildi. Cookie’da faqat tema=dark (sayt mavzusi).'); render(); }
+    function sid(){var a='0123456789abcdefghijklmnopqrstuv',s='';for(var i=0;i<26;i++)s+=a[Math.floor(Math.random()*32)];return s;}
+    function bl(s){return new TextEncoder().encode(String(s)).length;}
+    function ser(d){var o='';Object.keys(d).forEach(function(k){var v=d[k];o+=k+'|'+(typeof v==='number'?'i:'+v+';':'s:'+bl(v)+':"'+v+'";');});return o||'(bo‘sh)';}
+    function log(t,c){var d=document.createElement('div');if(c)d.className=c;d.textContent='['+clk()+'] '+t;$('.a18-log').appendChild(d);$('.a18-log').scrollTop=1e9;}
+    function clk(){var m=Math.floor(S.t/60),s=S.t%60;return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+    function gc(){Object.keys(S.files).forEach(function(id){ if(S.t-S.files[id].mtime>1440){ delete S.files[id]; log('GC: sess_'+id.slice(0,8)+'… o‘chirildi (1440 s dan ortiq faolsiz)','y'); } });}
+    // session_start() modeli (use_strict_mode = 0, standart)
+    function start(jar,who){
+      var id=jar.PHPSESSID;
+      if(id && S.files[id]){ return id; }
+      if(id){ S.files[id]={data:{},mtime:S.t}; log(who+': noma’lum ID '+id.slice(0,8)+'… qabul qilindi (use_strict_mode=0) — yangi fayl ochildi','y'); return id; }
+      id=sid(); jar.PHPSESSID=id; S.files[id]={data:{},mtime:S.t};
+      log(who+': yangi sessiya → Set-Cookie: PHPSESSID='+id.slice(0,8)+'…'); return id;
+    }
+    function go(p,post){
+      gc();
+      var url=$('.a18-url');
+      if(p==='login'){
+        var id=start(S.vc,'Aziza'); S.files[id].mtime=S.t;
+        if(post){
+          if(post.l.trim().toLowerCase()===USER.login && post.p===USER.parol){
+            if($('.a18-regen').checked){ var old=id; delete S.files[old]; id=sid(); S.vc.PHPSESSID=id; S.files[id]={data:{},mtime:S.t}; log('session_regenerate_id(true): '+old.slice(0,8)+'… → '+id.slice(0,8)+'… (eski fayl o‘chirildi)','g'); }
+            else log('⚠ ID almashtirilmadi: '+id.slice(0,8)+'… login’dan keyin ham o‘sha','r');
+            S.files[id].data={user_id:USER.id,ism:USER.ism,rol:USER.rol,oxirgi:S.t};
+            log('password_verify() ✓ → $_SESSION to‘ldirildi → 303 Location: profil.php','g');
+            return go('profil');
+          }
+          S.msg='Login yoki parol noto‘g‘ri'; log('password_verify() ✕ — parol noto‘g‘ri','r');
+        }
+        S.page='login'; url.textContent='https://hemis.adu.uz/login.php';
+      } else if(p==='profil'){
+        var id2=start(S.vc,'Aziza'), f=S.files[id2];
+        url.textContent='https://hemis.adu.uz/profil.php';
+        if(!f.data.user_id){ S.msg='Avval tizimga kiring'; log('auth.php: $_SESSION[\'user_id\'] yo‘q → 302 Location: login.php','y'); S.page='login'; url.textContent='https://hemis.adu.uz/login.php'; }
+        else if(S.t-f.data.oxirgi>900){ delete S.files[id2]; delete S.vc.PHPSESSID; S.msg='Sessiya muddati tugadi (15 daqiqa faolsizlik). Qayta kiring.'; log('auth.php: 15 daqiqadan ortiq faolsiz → session_destroy() → login.php','y'); S.page='login'; url.textContent='https://hemis.adu.uz/login.php?muddat=1'; }
+        else { f.data.oxirgi=S.t; f.mtime=S.t; S.page='profil'; log('GET /profil.php + Cookie → sess_'+id2.slice(0,8)+'… o‘qildi → 200 OK'); }
+      } else if(p==='logout'){
+        var id3=S.vc.PHPSESSID;
+        if(id3){ delete S.files[id3]; delete S.vc.PHPSESSID; log('logout.php: $_SESSION = [] → cookie o‘chirildi → session_destroy() → login.php','g'); }
+        S.msg='Tizimdan chiqdingiz'; S.page='login'; url.textContent='https://hemis.adu.uz/login.php';
+      }
+      render();
+    }
+    function render(){
+      var pg=$('.a18-page');
+      if(S.page==='login'){
+        pg.innerHTML=(S.msg?'<p class="a18-alert '+(S.msg==='Tizimdan chiqdingiz'?'g':'r')+'"></p>':'')+'<b>HEMIS — kirish</b><br><label>Login<input class="a18-l" value="aziza"></label><label>Parol<input class="a18-p" type="password" value="Qwerty_2026"></label><button class="btn sm primary a18-in" type="button">Kirish</button>';
+        if(S.msg) pg.querySelector('.a18-alert').textContent=S.msg;
+        pg.querySelector('.a18-in').addEventListener('click',function(){ S.msg=''; log('POST /login.php'); go('login',{l:pg.querySelector('.a18-l').value,p:pg.querySelector('.a18-p').value}); });
+      } else {
+        var f0=S.files[S.vc.PHPSESSID]; if(!f0||!f0.data.user_id){ S.page='login'; return render(); } var d=f0.data;
+        pg.innerHTML='<p class="a18-alert g" style="margin-bottom:8px">👋 Salom, <b class="a18-nm"></b>! Rol: <code class="a18-rl"></code></p><div style="font-size:.9rem">📊 GPA: 4.6 · 📅 Bugun 3 juft dars · 💳 Kontrakt: to‘langan</div>';
+        pg.querySelector('.a18-nm').textContent=d.ism; pg.querySelector('.a18-rl').textContent=d.rol;
+      }
+      S.msg='';
+      var http=$('.a18-http').checked, ck='';
+      Object.keys(S.vc).forEach(function(k){ var h=(k==='PHPSESSID'&&http); ck+='<tr><td>'+k+'</td><td>'+S.vc[k]+'</td><td>'+(h?'✓':'')+'</td><td>Lax</td></tr>'; });
+      $('.a18-ck').innerHTML=ck||'<tr><td colspan="4">(cookie yo‘q)</td></tr>';
+      $('.a18-js').textContent='"'+Object.keys(S.vc).filter(function(k){return !(k==='PHPSESSID'&&http);}).map(function(k){return k+'='+S.vc[k];}).join('; ')+'"';
+      var fl=$('.a18-files'); fl.innerHTML='';
+      var ids=Object.keys(S.files); if(!ids.length) fl.innerHTML='<div>(sessiya fayllari yo‘q)</div>';
+      ids.forEach(function(id){ var dv=document.createElement('div'); var who=(id===S.vc.PHPSESSID?' ← Aziza':'')+(id===S.ac.PHPSESSID?' ← 🕵 hujumchi':''); dv.innerHTML='<b></b><span></span><br><span class="c"></span>'; dv.querySelector('b').textContent='sess_'+id; dv.querySelector('span').textContent=who+' (o‘zgargan: '+Math.floor((S.t-S.files[id].mtime)/60)+' daq. oldin)'; dv.querySelector('.c').textContent=ser(S.files[id].data); fl.appendChild(dv); });
+      $('.a18-clock').textContent='⏱ '+clk();
+      $('.a18-aurl').textContent='🕵 hujumchi brauzeri — cookie: '+(S.ac.PHPSESSID?'PHPSESSID='+S.ac.PHPSESSID.slice(0,8)+'…':'yo‘q');
+    }
+    w.querySelectorAll('[data-go]').forEach(function(b){ b.addEventListener('click',function(){ S.msg=''; log('GET /'+b.dataset.go+'.php'); go(b.dataset.go); }); });
+    $('.a18-time').addEventListener('click',function(){ S.t+=600; log('… 10 daqiqa o‘tdi (hech qanday so‘rov yo‘q)'); gc(); render(); });
+    $('.a18-reset').addEventListener('click',reset);
+    $('.a18-http').addEventListener('change',render);
+    $('.a18-fix').addEventListener('click',function(){
+      var id='hack'+sid().slice(4); S.vc.PHPSESSID=id; S.ac.PHPSESSID=id;
+      log('🕵 Hujumchi Aziza brauzeriga PHPSESSID='+id.slice(0,8)+'… cookie’sini o‘rnatdi (masalan, zaif subdomen yoki ochiq Wi‑Fi orqali). Endi Aziza kirishini kutadi.','r');
+      $('.a18-apage').textContent='ID tayyor: '+id.slice(0,8)+'… Aziza login qilgach, «profil.php ni ochish»ni bosing.'; render();
+    });
+    $('.a18-xss').addEventListener('click',function(){
+      var http=$('.a18-http').checked;
+      if(!S.vc.PHPSESSID){ $('.a18-apage').textContent='Aziza brauzerida sessiya cookie’si hali yo‘q.'; return; }
+      if(http){ $('.a18-apage').textContent='Zararli skript document.cookie ni yubordi: "tema=dark" — PHPSESSID ko‘rinmadi (HttpOnly). Hujum muvaffaqiyatsiz ✋'; log('🍪 XSS: document.cookie → PHPSESSID yo‘q (HttpOnly himoya qildi)','g'); }
+      else { S.ac.PHPSESSID=S.vc.PHPSESSID; $('.a18-apage').textContent='Zararli skript yubordi: "tema=dark; PHPSESSID='+S.vc.PHPSESSID+'" 😈 Endi «profil.php ni ochish»ni bosing.'; log('🍪 XSS: PHPSESSID hujumchiga yuborildi! (HttpOnly o‘chiq)','r'); }
+      render();
+    });
+    $('.a18-aprof').addEventListener('click',function(){
+      gc(); var ap=$('.a18-apage');
+      if(!S.ac.PHPSESSID){ ap.textContent='Cookie yo‘q → 302 login.php. Hujumchi parolni bilmaydi.'; return; }
+      var f=S.files[S.ac.PHPSESSID];
+      if(f&&f.data.user_id&&S.t-f.data.oxirgi<=900){ f.data.oxirgi=S.t; f.mtime=S.t; ap.innerHTML='<p class="a18-alert r">😱 «Salom, '+f.data.ism+'!» — hujumchi parolsiz Aziza kabinetiga kirdi!</p>'; log('🕵 Hujumchi Aziza sessiyasi bilan profil.php ni ochdi — SESSIYA O‘G‘IRLANDI','r'); }
+      else { ap.textContent='302 → login.php: bu ID bo‘yicha kirgan foydalanuvchi yo‘q. Hujum muvaffaqiyatsiz ✋'; log('🕵 Hujumchi urinishi: sessiyada user_id yo‘q','g'); }
+      render();
+    });
+    reset();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Kuzating</span><p><b>Fiksatsiya:</b> regenerate o‘chiq bo‘lsa, Aziza hujumchi tiqishtirgan ID bilan kiradi va bu ID «kirgan» holatga o‘tadi — hujumchi parolsiz kiradi. Regenerate yoqilganda login paytida ID almashadi, hujumchining qo‘lidagi eski ID esa bo‘sh qoladi. <b>O‘g‘irlash:</b> HttpOnly yoqilganda <code>document.cookie</code> da PHPSESSID umuman ko‘rinmaydi. <b>Vaqt:</b> 15 daqiqa so‘rovsiz qolsangiz, ilova sizni chiqarib yuboradi; 24 daqiqadan (1440 s) keyin esa GC faylni o‘chiradi.</p></div>
+
+  <h3>Namunaviy topshiriq. Mini-kabinet: login → himoyalangan sahifa → chiqish</h3>
+  <p><b>Shart:</b> <code>foydalanuvchilar</code> jadvalidagi talaba login va parol bilan kiradi; <code>profil.php</code> ni faqat kirgan foydalanuvchi, <code>admin.php</code> ni faqat admin ko‘radi; 15 daqiqa faolsizlikdan keyin sessiya tugaydi; chiqishda sessiya to‘liq yo‘q qilinadi.</p>
+  <ol class="steps">
+    <li><div class="st-title">Jadval va parol xeshi</div><p>Parol ustuni <code>VARCHAR(255)</code> — xesh uzunligi algoritm o‘zgarsa ham sig‘sin. Test foydalanuvchi uchun xeshni bir marta PHP’da hosil qiling: <code>echo password_hash('Qwerty_2026', PASSWORD_DEFAULT);</code> va natijani INSERT qiling.</p></li>
+    <li><div class="st-title">Umumiy boshlovchi fayl: <code>sessiya.php</code></div><p>Cookie bayroqlari va <code>session_start()</code> bitta joyda — har bir sahifa uni <code>require</code> qiladi. Shunda biror sahifada bayroqni unutib qo‘yish xavfi yo‘q.</p></li>
+    <li><div class="st-title">Login: tekshirish → regenerate → $_SESSION</div><p>Tayyorlangan so‘rov (prepared statement) bilan foydalanuvchini toping, <code>password_verify()</code> bilan solishtiring. Muvaffaqiyatda — <code>session_regenerate_id(true)</code>, keyin ma’lumotlar va PRG. Xato xabari bitta: «Login yoki parol noto‘g‘ri» — qaysi biri xatoligini aytmang.</p></li>
+    <li><div class="st-title">Qo‘riqchi: <code>auth.php</code></div><p>Himoyalangan har bir sahifa boshida <code>require 'auth.php';</code>. U kirganlikni, faolsizlik muddatini va (kerak bo‘lsa) rolni tekshiradi.</p></li>
+    <li><div class="st-title">Chiqish: uch qadam</div><p><code>$_SESSION = []</code> → sessiya cookie’sini o‘tgan vaqt bilan o‘chirish → <code>session_destroy()</code>. Faqat <code>session_destroy()</code> yetmaydi: joriy skriptda <code>$_SESSION</code> qoladi, brauzerda cookie qoladi.</p></li>
+    <li><div class="st-title">Sinov</div><p>DevTools’da login’dan oldingi va keyingi PHPSESSID ni yozib oling (farq qilishi kerak). Chiqqandan keyin «Orqaga» bosib <code>profil.php</code> ni yangilang — login sahifasiga qaytishi kerak.</p></li>
+  </ol>
+  <pre class="code"><span class="code-cap">jadval.sql</span><span class="tk">CREATE TABLE</span> foydalanuvchilar (
+  id         <span class="tk">INT AUTO_INCREMENT PRIMARY KEY</span>,
+  login      <span class="tk">VARCHAR</span>(<span class="tn">50</span>)  <span class="tk">NOT NULL UNIQUE</span>,
+  parol_hash <span class="tk">VARCHAR</span>(<span class="tn">255</span>) <span class="tk">NOT NULL</span>,          <span class="tc">-- ochiq parol EMAS!</span>
+  ism        <span class="tk">VARCHAR</span>(<span class="tn">100</span>) <span class="tk">NOT NULL</span>,
+  rol        <span class="tk">ENUM</span>(<span class="ts">'talaba'</span>, <span class="ts">'admin'</span>) <span class="tk">NOT NULL DEFAULT</span> <span class="ts">'talaba'</span>
+);</pre>
+  <pre class="code"><span class="code-cap">sessiya.php — har bir sahifa boshida</span><span class="tk">&lt;?php</span>
+<span class="tb">session_set_cookie_params</span>([
+    <span class="ts">'lifetime'</span> =&gt; <span class="tn">0</span>,                         <span class="tc">// brauzer yopilguncha</span>
+    <span class="ts">'path'</span>     =&gt; <span class="ts">'/'</span>,
+    <span class="ts">'secure'</span>   =&gt; <span class="tb">isset</span>($_SERVER[<span class="ts">'HTTPS'</span>]),    <span class="tc">// HTTPS’da — faqat shifrlangan kanal</span>
+    <span class="ts">'httponly'</span> =&gt; <span class="tk">true</span>,                      <span class="tc">// JS o‘qiy olmaydi</span>
+    <span class="ts">'samesite'</span> =&gt; <span class="ts">'Lax'</span>,
+]);
+<span class="tb">ini_set</span>(<span class="ts">'session.use_strict_mode'</span>, <span class="ts">'1'</span>);     <span class="tc">// server bermagan ID qabul qilinmaydi</span>
+<span class="tb">session_start</span>();</pre>
+  <pre class="code"><span class="code-cap">login.php</span><span class="tk">&lt;?php</span>
+<span class="tk">require</span> <span class="ts">'sessiya.php'</span>;
+<span class="tk">require</span> <span class="ts">'db.php'</span>;                              <span class="tc">// $pdo (13-ma’ruza, 19-laboratoriya)</span>
+
+$xato = <span class="ts">''</span>;
+<span class="tk">if</span> ($_SERVER[<span class="ts">'REQUEST_METHOD'</span>] === <span class="ts">'POST'</span>) {
+    $login = <span class="tb">trim</span>($_POST[<span class="ts">'login'</span>] ?? <span class="ts">''</span>);
+    $parol = $_POST[<span class="ts">'parol'</span>] ?? <span class="ts">''</span>;             <span class="tc">// parolni trim qilmaymiz!</span>
+
+    $st = $pdo-&gt;<span class="tb">prepare</span>(<span class="ts">'SELECT id, ism, rol, parol_hash FROM foydalanuvchilar WHERE login = ?'</span>);
+    $st-&gt;<span class="tb">execute</span>([$login]);
+    $u = $st-&gt;<span class="tb">fetch</span>();
+
+    <span class="tk">if</span> ($u &amp;&amp; <span class="tb">password_verify</span>($parol, $u[<span class="ts">'parol_hash'</span>])) {
+        <span class="tb">session_regenerate_id</span>(<span class="tk">true</span>);              <span class="tc">// fiksatsiyadan himoya</span>
+        $_SESSION[<span class="ts">'user_id'</span>] = $u[<span class="ts">'id'</span>];
+        $_SESSION[<span class="ts">'ism'</span>]     = $u[<span class="ts">'ism'</span>];
+        $_SESSION[<span class="ts">'rol'</span>]     = $u[<span class="ts">'rol'</span>];
+        $_SESSION[<span class="ts">'oxirgi'</span>]  = <span class="tb">time</span>();
+        $_SESSION[<span class="ts">'flash'</span>]   = <span class="ts">'Xush kelibsiz, '</span> . $u[<span class="ts">'ism'</span>] . <span class="ts">'!'</span>;
+        <span class="tb">header</span>(<span class="ts">'Location: profil.php'</span>, <span class="tk">true</span>, <span class="tn">303</span>);
+        <span class="tk">exit</span>;
+    }
+    $xato = <span class="ts">'Login yoki parol noto‘g‘ri'</span>;          <span class="tc">// qaysi biri — aytmaymiz</span>
+}
+<span class="tk">?&gt;</span>
+&lt;form method="post" action="login.php"&gt;
+  &lt;input name="login" autocomplete="username" required&gt;
+  &lt;input name="parol" type="password" autocomplete="current-password" required&gt;
+  &lt;button type="submit"&gt;Kirish&lt;/button&gt;
+  <span class="tk">&lt;?php if</span> ($xato): <span class="tk">?&gt;</span>&lt;p class="xato"&gt;<span class="tk">&lt;?=</span> <span class="tb">htmlspecialchars</span>($xato) <span class="tk">?&gt;</span>&lt;/p&gt;<span class="tk">&lt;?php endif; ?&gt;</span>
+&lt;/form&gt;</pre>
+  <pre class="code"><span class="code-cap">auth.php — qo‘riqchi</span><span class="tk">&lt;?php</span>
+<span class="tk">require_once</span> <span class="ts">'sessiya.php'</span>;
+<span class="tk">const</span> FAOLSIZLIK = <span class="tn">900</span>;                         <span class="tc">// 15 daqiqa</span>
+
+<span class="tk">if</span> (!<span class="tb">isset</span>($_SESSION[<span class="ts">'user_id'</span>])) {
+    <span class="tb">header</span>(<span class="ts">'Location: login.php'</span>);
+    <span class="tk">exit</span>;
+}
+<span class="tk">if</span> (<span class="tb">time</span>() - $_SESSION[<span class="ts">'oxirgi'</span>] &gt; FAOLSIZLIK) {
+    $_SESSION = [];
+    <span class="tb">session_destroy</span>();
+    <span class="tb">header</span>(<span class="ts">'Location: login.php?muddat=1'</span>);
+    <span class="tk">exit</span>;
+}
+$_SESSION[<span class="ts">'oxirgi'</span>] = <span class="tb">time</span>();                    <span class="tc">// faollikni yangilaymiz</span>
+
+<span class="tk">function</span> <span class="tb">talab_rol</span>(<span class="tk">string</span> $rol): <span class="tk">void</span> {          <span class="tc">// avtorizatsiya</span>
+    <span class="tk">if</span> ($_SESSION[<span class="ts">'rol'</span>] !== $rol) {
+        <span class="tb">http_response_code</span>(<span class="tn">403</span>);
+        <span class="tk">exit</span>(<span class="ts">'403 — Ruxsat yo‘q'</span>);
+    }
+}</pre>
+  <div class="grid c2">
+    <pre class="code"><span class="code-cap">profil.php</span><span class="tk">&lt;?php</span>
+<span class="tk">require</span> <span class="ts">'auth.php'</span>;
+$flash = $_SESSION[<span class="ts">'flash'</span>] ?? <span class="ts">''</span>;
+<span class="tk">unset</span>($_SESSION[<span class="ts">'flash'</span>]);    <span class="tc">// bir martalik</span>
+<span class="tk">?&gt;</span>
+&lt;p class="flash ok"&gt;<span class="tk">&lt;?=</span> <span class="tb">htmlspecialchars</span>($flash) <span class="tk">?&gt;</span>&lt;/p&gt;
+&lt;h2&gt;Salom, <span class="tk">&lt;?=</span> <span class="tb">htmlspecialchars</span>($_SESSION[<span class="ts">'ism'</span>]) <span class="tk">?&gt;</span>!&lt;/h2&gt;
+&lt;a href="logout.php"&gt;Chiqish&lt;/a&gt;</pre>
+    <pre class="code"><span class="code-cap">logout.php</span><span class="tk">&lt;?php</span>
+<span class="tk">require</span> <span class="ts">'sessiya.php'</span>;
+$_SESSION = [];                        <span class="tc">// 1) ma’lumotlar</span>
+<span class="tk">if</span> (<span class="tb">ini_get</span>(<span class="ts">'session.use_cookies'</span>)) {    <span class="tc">// 2) cookie</span>
+    $p = <span class="tb">session_get_cookie_params</span>();
+    <span class="tb">setcookie</span>(<span class="tb">session_name</span>(), <span class="ts">''</span>, <span class="tb">time</span>() - <span class="tn">42000</span>,
+        $p[<span class="ts">'path'</span>], $p[<span class="ts">'domain'</span>], $p[<span class="ts">'secure'</span>], $p[<span class="ts">'httponly'</span>]);
+}
+<span class="tb">session_destroy</span>();                     <span class="tc">// 3) server fayli</span>
+<span class="tb">header</span>(<span class="ts">'Location: login.php'</span>);
+<span class="tk">exit</span>;</pre>
+  </div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p><code>password_hash()</code> ning standart algoritmi — <b>bcrypt</b>; natija <code>$2y$</code> bilan boshlanadi, undan keyin «narx» (cost — hisoblash murakkabligi) keladi: PHP 8.4 dan boshlab standart qiymat <code>12</code>, undan oldin <code>10</code> edi. Shuning uchun parol tekshiruvini doim <code>password_verify()</code> ga topshiring va vaqti-vaqti bilan <code>password_needs_rehash()</code> bilan xeshni yangilang.</p></div>
+
+  <h3>Laboratoriya: parol xeshi qanday tuzilgan?</h3>
+  <p>Parol kiriting va <b>«Xeshlash»</b> ni bir necha marta bosing: bir xil parol har safar boshqacha ko‘rinadi, chunki tuz (salt) yangi. «Tekshirish» esa saqlangan xeshdagi tuzni olib, kiritilgan parolni qayta xeshlaydi va solishtiradi — <code>password_verify()</code> ham xuddi shunday ishlaydi. <i>Bu — tuzilmani ko‘rsatuvchi namuna: ichida SHA-256 ishlatilgan, haqiqiy bcrypt emas.</i></p>
+  <div class="card" id="a18-hash">
+    <style>
+      #a18-hash input{padding:7px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg);color:var(--text);font:14px var(--f-mono);width:100%}
+      #a18-hash .a18-h{margin-top:10px;padding:12px;border-radius:12px;background:#0B1020;font:14px/1.6 var(--f-mono);word-break:break-all;color:#CFE3FF}
+      #a18-hash .a18-h .p1{color:#F472B6}#a18-hash .a18-h .p2{color:#FBBF24}#a18-hash .a18-h .p3{color:#60A5FA}#a18-hash .a18-h .p4{color:#34D399}
+      #a18-hash .a18-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:.85rem;margin-top:8px}
+      #a18-hash .a18-res{margin-top:8px;font-weight:700}
+    </style>
+    <h4 style="margin-top:0">🧂 password_hash() — namuna tuzilishi</h4>
+    <div class="grid c2">
+      <label>Ro‘yxatdan o‘tishdagi parol<input class="a18-p1" value="Qwerty_2026"></label>
+      <label>Login paytida kiritilgan parol<input class="a18-p2" value="qwerty_2026"></label>
+    </div>
+    <div class="row" style="margin-top:10px;gap:8px"><button class="btn sm primary a18-do" type="button">🔒 Xeshlash</button><button class="btn sm a18-ver" type="button">✅ Tekshirish (verify)</button></div>
+    <div class="a18-h">—</div>
+    <div class="a18-leg"><span><b style="color:#F472B6">$2y$</b> algoritm</span><span><b style="color:#FBBF24">12$</b> narx (2¹² takror)</span><span><b style="color:#60A5FA">22 belgi</b> tuz</span><span><b style="color:#34D399">31 belgi</b> xesh</span></div>
+    <div class="a18-res"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a18-hash'); if(!w) return;
+    var A='./ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', saqlangan=null;
+    function b64(bytes,n){var s='';for(var i=0;i<n;i++)s+=A[bytes[i%bytes.length]%64];return s;}
+    function hash(parol,tuz){
+      if(!(window.crypto&&crypto.subtle)) return Promise.resolve(b64(new TextEncoder().encode(tuz+parol+'x'),31));
+      return crypto.subtle.digest('SHA-256',new TextEncoder().encode(tuz+'|'+parol)).then(function(b){return b64(new Uint8Array(b),31);});
+    }
+    function chiz(tuz,h){ var d=w.querySelector('.a18-h'); d.innerHTML='<span class="p1">$2y$</span><span class="p2">12$</span><span class="p3"></span><span class="p4"></span>'; d.querySelector('.p3').textContent=tuz; d.querySelector('.p4').textContent=h; }
+    w.querySelector('.a18-do').addEventListener('click',function(){
+      var r=new Uint8Array(22); crypto.getRandomValues(r); var tuz=b64(r,22);
+      hash(w.querySelector('.a18-p1').value,tuz).then(function(h){ saqlangan={tuz:tuz,h:h}; chiz(tuz,h); w.querySelector('.a18-res').textContent='Bazaga shu 60 belgilik satr yoziladi. Yana bir bosing — boshqacha chiqadi!'; });
+    });
+    w.querySelector('.a18-ver').addEventListener('click',function(){
+      var res=w.querySelector('.a18-res');
+      if(!saqlangan){ res.textContent='Avval «Xeshlash» ni bosing.'; return; }
+      hash(w.querySelector('.a18-p2').value,saqlangan.tuz).then(function(h){
+        res.textContent = h===saqlangan.h ? '✅ password_verify() → true: tuz saqlangan xeshdan olindi, natijalar mos.' : '❌ password_verify() → false: kiritilgan parolning xeshi mos kelmadi (katta-kichik harf ham muhim).';
+      });
+    });
+  })();
+  </script>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Sessiya tuzoqlari"><script type="application/json">
+  [{"t":"session_start() kech chaqirildi","task":"<pre class=\"code\">&lt;?php\necho '&lt;h1&gt;Kabinet&lt;/h1&gt;';\nsession_start();\n$_SESSION['ism'] = 'Aziza';</pre>","predict":{"q":"Nima bo‘ladi?","o":["Hammasi ishlaydi","Warning: headers already sent; sessiya cookie’si o‘rnatilmaydi","Fatal error","Sahifa bo‘sh chiqadi"],"a":1},"result":"<b>Warning: session_start(): Session cannot be started after headers have already been sent</b>","why":"<code>echo</code> bilan javob tanasi boshlangan — endi Set-Cookie sarlavhasini yuborib bo‘lmaydi. Keyingi sahifada sessiya «yo‘q» bo‘ladi.","more":"<code>session_start()</code> — fayldagi birinchi amallardan biri bo‘lsin."},
+   {"t":"Bir parol — ikki xesh","task":"<pre class=\"code\">$a = password_hash('Qwerty_2026', PASSWORD_DEFAULT);\n$b = password_hash('Qwerty_2026', PASSWORD_DEFAULT);\nvar_dump($a === $b, password_verify('Qwerty_2026', $b));</pre>","predict":{"q":"Natija?","o":["bool(true) bool(true)","bool(false) bool(true)","bool(false) bool(false)","bool(true) bool(false)"],"a":1},"result":"<code>bool(false) bool(true)</code>","why":"Har bir xeshda alohida tasodifiy tuz bor — satrlar har xil. <code>password_verify()</code> tuzni xeshning ichidan o‘qib, to‘g‘ri tekshiradi.","more":"Shu sababli login’da <code>WHERE parol_hash = password_hash(...)</code> deb qidirib bo‘lmaydi: avval login bo‘yicha topiladi, keyin verify."},
+   {"t":"session_destroy() dan keyin","task":"<pre class=\"code\">session_start();\n$_SESSION['ism'] = 'Aziza';\nsession_destroy();\necho $_SESSION['ism'] ?? 'yo‘q';</pre>","predict":{"q":"Ekranga nima chiqadi?","o":["yo‘q","Aziza","Warning","Bo‘sh satr"],"a":1},"result":"<code>Aziza</code>","why":"<code>session_destroy()</code> serverdagi sessiya ma’lumotini yo‘q qiladi, lekin joriy skriptdagi <code>$_SESSION</code> massivini tozalamaydi va brauzerdagi cookie’ni ham o‘chirmaydi.","more":"Shuning uchun logout’da uch qadam: <code>$_SESSION = []</code>, cookie o‘chirish, <code>session_destroy()</code>."},
+   {"t":"«Sehrli» xesh tuzog‘i","task":"<pre class=\"code\">// eski kod: md5 va == bilan solishtirish\nvar_dump('0e462097431906509019562988736854' == '0e830400451993494058024219903391');</pre>","predict":{"q":"PHP 8 da natija?","o":["bool(false)","bool(true)","Xato","null"],"a":1},"result":"<code>bool(true)</code>","why":"Ikkala satr ham «son ko‘rinishidagi satr» (0×10^…) — <code>==</code> ularni son sifatida solishtiradi: 0 == 0. Turli parollar «mos» deb topilishi mumkin!","more":"Parollar uchun faqat <code>password_hash</code>/<code>password_verify</code>; boshqa maxfiy qiymatlar uchun — <code>hash_equals()</code> va <code>===</code>."},
+   {"t":"Xato xabari ko‘p narsani aytadi","task":"<p>Login sahifasi: «Bunday login yo‘q» yoki «Parol noto‘g‘ri» deb ikki xil xabar chiqaradi.</p>","predict":{"q":"Bu nimaga yo‘l ochadi?","o":["Hech narsaga — foydalanuvchi uchun qulay","Hujumchi qaysi loginlar mavjudligini aniqlab oladi (foydalanuvchilarni sanash)","Parol bazadan o‘qiladi","Sessiya o‘g‘irlanadi"],"a":1},"result":"Foydalanuvchilarni sanash (user enumeration)","why":"Hujumchi minglab loginlarni sinab, «Parol noto‘g‘ri» deganlarini — mavjud hisoblarni — ajratib oladi, keyin faqat ularga parol tanlaydi.","more":"Bitta umumiy xabar: «Login yoki parol noto‘g‘ri»."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">8 ta topshiriq oson → qiyin tartibida — login interfeysi va autentifikatsiya mantiqining mijoz tomonidagi qismi. Har birida <b>🧪 Tekshirish</b> ni bosing. Bu muharrirlarda <code>document.cookie</code> va <code>localStorage</code> ishlatmang (ular darslik sahifasi bilan umumiy) — holatni JS o‘zgaruvchilarida saqlang, xuddi server <code>$_SESSION</code> da saqlagandek.</p>
+
+  <div class="w-web" data-title="1. To‘g‘ri login formasi" data-desc="Formani to‘g‘rilang: method=&quot;post&quot;, action=&quot;login.php&quot;. Login maydoni: name=&quot;login&quot;, autocomplete=&quot;username&quot;, required. Parol maydoni: type=&quot;password&quot;, name=&quot;parol&quot;, autocomplete=&quot;current-password&quot;, required. Har bir maydon id + label for bilan bog‘langan bo‘lsin. «Meni eslab qol» — checkbox name=&quot;eslab&quot;. Tugma type=&quot;submit&quot;." data-height="260">
+  <script type="text/plain" class="html">
+<h3>🎓 HEMIS — tizimga kirish</h3>
+<form>
+  Login: <input name="user">
+  Parol: <input name="pass">
+  <button>Kirish</button>
+</form>
+<p id="javob"></p>
+  </script>
+  <script type="text/plain" class="js">
+// ⚙ Server simulyatori
+document.addEventListener('submit', function (e) {
+  e.preventDefault();
+  var f = e.target;
+  document.getElementById('javob').textContent = (f.getAttribute('method') || 'GET').toUpperCase() + ' ' +
+    (f.getAttribute('action') || '?') + ' → ' + new URLSearchParams(new FormData(f)).toString();
+});
+  </script>
+  <script type="application/json" class="talablar">[
+   {"sel":"form[method=post i][action='login.php']","nom":"method=\"post\" va action=\"login.php\""},
+   {"sel":"input[name=login][autocomplete=username][required]","nom":"login: name, autocomplete=\"username\", required"},
+   {"sel":"input[type=password][name=parol][autocomplete=current-password][required]","nom":"parol: type=password, name, autocomplete=\"current-password\", required"},
+   {"js":"var ins=document.querySelectorAll('input[name=login], input[name=parol]'); if(ins.length<2) return false; for(var i=0;i<ins.length;i++){ if(!ins[i].id||!document.querySelector('label[for=\"'+ins[i].id+'\"]')) return false; } return true;","nom":"Ikkala maydon label for bilan bog‘langan"},
+   {"sel":"input[type=checkbox][name=eslab]","nom":"«Meni eslab qol» checkbox (name=\"eslab\")"},
+   {"js":"var b=document.querySelector('form button'); return !!b && b.getAttribute('type')==='submit';","nom":"Tugma type=\"submit\""}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<h3>🎓 HEMIS — tizimga kirish</h3>
+<form method="post" action="login.php">
+  <label for="login">Login:</label>
+  <input id="login" name="login" autocomplete="username" required>
+  <label for="parol">Parol:</label>
+  <input id="parol" type="password" name="parol" autocomplete="current-password" required>
+  <label><input type="checkbox" name="eslab"> Meni eslab qol</label>
+  <button type="submit">Kirish</button>
+</form>
+<p id="javob"></p>
+  </script></div>
+  <div class="callout note"><span class="ct">Eslatma</span><p><code>autocomplete="current-password"</code> parol menejerlariga «bu yerga saqlangan parolni qo‘y» deydi, ro‘yxatdan o‘tish formasida esa <code>new-password</code> yoziladi — brauzer kuchli parol taklif qiladi. Parol maydonini hech qachon <code>type="text"</code> qilmang va uni GET bilan yubormang — URL tarixda va server loglarida qoladi.</p></div>
+
+  <div class="w-web" data-title="2. cookieOl(): cookie satrini o‘qish" data-desc="Brauzer serverga «Cookie: PHPSESSID=k3v9q1; tema=dark; til=uz» ko‘rinishidagi sarlavha yuboradi. cookieOl(satr, nom) funksiyasini yozing: «; » bo‘yicha bo‘lib, nomi aynan nom ga teng juftlikning qiymatini qaytarsin (chetdagi bo‘shliqlar e’tiborsiz; qiymat decodeURIComponent dan o‘tsin; qiymat ichida «=» bo‘lishi mumkin). Topilmasa — null." data-height="170">
+  <script type="text/plain" class="html">
+<p>Cookie sarlavhasi: <code id="s">PHPSESSID=k3v9q1; tema=dark; til=uz</code></p>
+<p>PHPSESSID = <b id="n"></b></p>
+  </script>
+  <script type="text/plain" class="js">
+function cookieOl(satr, nom) {
+  // shu yerga yozing
+  return null;
+}
+
+document.getElementById('n').textContent = cookieOl(document.getElementById('s').textContent, 'PHPSESSID');
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"return typeof window.cookieOl==='function';","nom":"cookieOl funksiyasi mavjud"},
+   {"js":"var s='PHPSESSID=k3v9q1; tema=dark; til=uz'; return window.cookieOl(s,'PHPSESSID')==='k3v9q1' && window.cookieOl(s,'til')==='uz';","nom":"Birinchi va oxirgi cookie topiladi"},
+   {"js":"return window.cookieOl('tema=dark','til')===null && window.cookieOl('','tema')===null;","nom":"Topilmasa (yoki satr bo‘sh) → null"},
+   {"js":"return window.cookieOl('tema2=x; tema=dark','tema')==='dark' && window.cookieOl('xtema=1','tema')===null;","nom":"Nom aynan mos kelishi kerak (tema2, xtema emas)"},
+   {"js":"return window.cookieOl('  ism=Aziza%20Karimova ;tema=dark','ism')==='Aziza Karimova';","nom":"Bo‘shliqlar e’tiborsiz, qiymat decode qilinadi"},
+   {"js":"return window.cookieOl('token=YWJj==; a=1','token')==='YWJj==';","nom":"Qiymat ichidagi «=» saqlanadi"}
+  ]</script></div>
+  <details class="qa"><summary>💡 Yechim (JS)</summary>
+<pre class="code"><span class="tk">function</span> <span class="tb">cookieOl</span>(satr, nom) {
+  <span class="tk">var</span> qismlar = String(satr).split(<span class="ts">';'</span>);
+  <span class="tk">for</span> (<span class="tk">var</span> i = <span class="tn">0</span>; i &lt; qismlar.length; i++) {
+    <span class="tk">var</span> q = qismlar[i].trim(), j = q.indexOf(<span class="ts">'='</span>);
+    <span class="tk">if</span> (j &gt; <span class="tn">0</span> &amp;&amp; q.slice(<span class="tn">0</span>, j).trim() === nom) <span class="tk">return</span> decodeURIComponent(q.slice(j + <span class="tn">1</span>).trim());
+  }
+  <span class="tk">return null</span>;
+}
+<span class="tc">// PHP buni o‘zi qiladi: $_COOKIE['tema']</span></pre></details>
+
+  <div class="w-web" data-title="3. parolKuchi(): parol kuchi o‘lchagichi" data-desc="parolKuchi(p) 0–4 ball qaytarsin: uzunlik 6 dan kam bo‘lsa — har doim 0. Aks holda: +1 uzunlik ≥ 8; +1 ham kichik, ham katta lotin harfi bor; +1 raqam bor; +1 harf/raqam bo‘lmagan belgi bor. #parol ga har yozilganda (input hodisasi): #olchov kengligi ball×25 % bo‘lsin (style.width), #matn ga mos so‘z: 0 «Juda zaif», 1 «Zaif», 2 «O‘rtacha», 3 «Yaxshi», 4 «Kuchli»." data-height="200">
+  <script type="text/plain" class="html">
+<label for="parol">Yangi parol:</label>
+<input id="parol" type="password" autocomplete="new-password">
+<div class="shkala"><div id="olchov"></div></div>
+<p id="matn">Juda zaif</p>
+  </script>
+  <script type="text/plain" class="css">
+.shkala { height: 10px; background: #e5e7eb; border-radius: 6px; overflow: hidden; width: 260px; margin-top: 8px; }
+#olchov { height: 100%; width: 0; background: linear-gradient(90deg, #ef4444, #f59e0b, #22c55e); transition: width .3s; }
+  </script>
+  <script type="text/plain" class="js">
+function parolKuchi(p) {
+  // shu yerga yozing
+  return 0;
+}
+
+var SOZLAR = ['Juda zaif', 'Zaif', 'O‘rtacha', 'Yaxshi', 'Kuchli'];
+// #parol ga input hodisasini ulang
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"return typeof window.parolKuchi==='function';","nom":"parolKuchi funksiyasi mavjud"},
+   {"js":"return window.parolKuchi('Ab1!')===0 && window.parolKuchi('')===0 && window.parolKuchi('aB3$x')===0;","nom":"6 belgidan qisqa → 0 (belgilaridan qat’i nazar)"},
+   {"js":"return window.parolKuchi('qwerty')===0 && window.parolKuchi('qwertyui')===1 && window.parolKuchi('Qwertyui')===2;","nom":"Uzunlik va katta+kichik harf ballari"},
+   {"js":"return window.parolKuchi('Qwerty12')===3 && window.parolKuchi('Qwerty_2026')===4 && window.parolKuchi('123456')===1 && window.parolKuchi('12345678!')===3;","nom":"Raqam va maxsus belgi ballari"},
+   {"js":"var p=document.getElementById('parol'); p.value='Qwerty12'; p.dispatchEvent(new window.Event('input',{bubbles:true})); return document.getElementById('matn').textContent==='Yaxshi' && document.getElementById('olchov').style.width==='75%';","nom":"input: «Yaxshi» va kenglik 75%"},
+   {"js":"var p=document.getElementById('parol'); p.value='abc'; p.dispatchEvent(new window.Event('input',{bubbles:true})); return document.getElementById('matn').textContent==='Juda zaif' && document.getElementById('olchov').style.width==='0%';","nom":"Qisqa parol: «Juda zaif» va 0%"}
+  ]</script></div>
+  <details class="qa"><summary>💡 Yechim (JS)</summary>
+<pre class="code"><span class="tk">function</span> <span class="tb">parolKuchi</span>(p) {
+  <span class="tk">if</span> (p.length &lt; <span class="tn">6</span>) <span class="tk">return</span> <span class="tn">0</span>;
+  <span class="tk">var</span> b = <span class="tn">0</span>;
+  <span class="tk">if</span> (p.length &gt;= <span class="tn">8</span>) b++;
+  <span class="tk">if</span> (<span class="ts">/[a-z]/</span>.test(p) &amp;&amp; <span class="ts">/[A-Z]/</span>.test(p)) b++;
+  <span class="tk">if</span> (<span class="ts">/[0-9]/</span>.test(p)) b++;
+  <span class="tk">if</span> (<span class="ts">/[^A-Za-z0-9]/</span>.test(p)) b++;
+  <span class="tk">return</span> b;
+}
+document.getElementById(<span class="ts">'parol'</span>).addEventListener(<span class="ts">'input'</span>, <span class="tk">function</span> () {
+  <span class="tk">var</span> b = parolKuchi(<span class="tk">this</span>.value);
+  document.getElementById(<span class="ts">'olchov'</span>).style.width = (b * <span class="tn">25</span>) + <span class="ts">'%'</span>;
+  document.getElementById(<span class="ts">'matn'</span>).textContent = SOZLAR[b];
+});</pre></details>
+
+  <div class="w-web" data-title="4. kirish(): urinishlar cheklovi bilan login" data-desc="kirish(login, parol) yozing (server mantiqining modeli). Login trim + kichik harfga o‘tkaziladi. Agar bu login uchun ketma-ket xato urinishlar soni 3 ga yetgan bo‘lsa → «Hisob bloklandi» (parol to‘g‘ri bo‘lsa ham). Login topilmasa yoki parol noto‘g‘ri bo‘lsa → hisoblagich +1 va «Login yoki parol noto‘g‘ri» (ikki holatda bir xil xabar!). To‘g‘ri bo‘lsa → hisoblagich 0 ga tushadi va «OK». Ma’lumotlar tayyor: foydalanuvchilar va urinish obyekti." data-height="170">
+  <script type="text/plain" class="html">
+<pre id="sinov"></pre>
+  </script>
+  <script type="text/plain" class="js">
+// Haqiqiy tizimda parollar password_hash() bilan saqlanadi — bu yerda soddalik uchun ochiq
+var foydalanuvchilar = [
+  { login: 'aziza', parol: 'Qwerty_2026', ism: 'Aziza', rol: 'talaba' },
+  { login: 'admin', parol: 'Adm!n_2026', ism: 'Bobur', rol: 'admin' }
+];
+var urinish = {};   // { aziza: 0, admin: 2, ... }
+
+function kirish(login, parol) {
+  // shu yerga yozing
+  return '';
+}
+
+document.getElementById('sinov').textContent = [
+  kirish('aziza', '123'), kirish('aziza', 'Qwerty_2026')
+].join('\n');
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"return typeof window.kirish==='function';","nom":"kirish funksiyasi mavjud"},
+   {"js":"return window.kirish('aziza','Qwerty_2026')==='OK' && window.kirish('  AZIZA ','Qwerty_2026')==='OK';","nom":"To‘g‘ri login/parol → «OK» (login trim va kichik harf)"},
+   {"js":"return window.kirish('aziza','qwerty_2026')==='Login yoki parol noto‘g‘ri' && window.kirish('ghost','Qwerty_2026')==='Login yoki parol noto‘g‘ri' && window.kirish('aziza','Qwerty_2026')==='OK';","nom":"Noto‘g‘ri parol va noma’lum login — bir xil xabar"},
+   {"js":"window.kirish('aziza','x'); window.kirish('aziza','y'); return window.kirish('aziza','Qwerty_2026')==='OK' && window.kirish('aziza','x')!=='Hisob bloklandi' && window.kirish('aziza','y')!=='Hisob bloklandi' && window.kirish('aziza','Qwerty_2026')==='OK';","nom":"Muvaffaqiyatli kirish hisoblagichni nolga tushiradi"},
+   {"js":"window.kirish('admin','1'); window.kirish('admin','2'); window.kirish('admin','3'); return window.kirish('admin','Adm!n_2026')==='Hisob bloklandi';","nom":"3 ta xatodan keyin to‘g‘ri parol ham → «Hisob bloklandi»"},
+   {"js":"return window.kirish('aziza','Qwerty_2026')==='OK';","nom":"Boshqa foydalanuvchining bloki aziza’ga ta’sir qilmaydi"}
+  ]</script></div>
+  <details class="qa"><summary>💡 Yechim (JS)</summary>
+<pre class="code"><span class="tk">function</span> <span class="tb">kirish</span>(login, parol) {
+  login = String(login).trim().toLowerCase();
+  <span class="tk">if</span> ((urinish[login] || <span class="tn">0</span>) &gt;= <span class="tn">3</span>) <span class="tk">return</span> <span class="ts">'Hisob bloklandi'</span>;
+  <span class="tk">var</span> u = foydalanuvchilar.find(<span class="tk">function</span> (x) { <span class="tk">return</span> x.login === login; });
+  <span class="tk">if</span> (!u || u.parol !== parol) {              <span class="tc">// PHP: !password_verify($parol, $u['parol_hash'])</span>
+    urinish[login] = (urinish[login] || <span class="tn">0</span>) + <span class="tn">1</span>;
+    <span class="tk">return</span> <span class="ts">'Login yoki parol noto‘g‘ri'</span>;
+  }
+  urinish[login] = <span class="tn">0</span>;
+  <span class="tk">return</span> <span class="ts">'OK'</span>;
+}</pre></details>
+
+  <div class="w-web" data-title="5. ruxsat(): rollar bo‘yicha avtorizatsiya" data-desc="ruxsat(user, sahifa) true/false qaytarsin. user — null (mehmon) yoki {ism, rol}. Qoidalar: «bosh» — hammaga; «profil» — tizimga kirgan har kimga; «baholar» — rol «talaba» yoki «admin»; «admin» — faqat «admin»; boshqa har qanday sahifa — hech kimga (false). Pastda jadval avtomatik chiziladi." data-height="230">
+  <script type="text/plain" class="html">
+<table id="j" border="1" cellpadding="4"></table>
+  </script>
+  <script type="text/plain" class="js">
+function ruxsat(user, sahifa) {
+  // shu yerga yozing
+  return false;
+}
+
+var kimlar = [null, { ism: 'Aziza', rol: 'talaba' }, { ism: 'Dilshod', rol: 'oqituvchi' }, { ism: 'Bobur', rol: 'admin' }];
+var sahifalar = ['bosh', 'profil', 'baholar', 'admin'];
+var t = '<tr><th></th>' + sahifalar.map(function (s) { return '<th>' + s + '</th>'; }).join('') + '</tr>';
+kimlar.forEach(function (k) {
+  t += '<tr><th>' + (k ? k.rol : 'mehmon') + '</th>' + sahifalar.map(function (s) { return '<td>' + (ruxsat(k, s) ? '✅' : '⛔') + '</td>'; }).join('') + '</tr>';
+});
+document.getElementById('j').innerHTML = t;
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"return typeof window.ruxsat==='function';","nom":"ruxsat funksiyasi mavjud"},
+   {"js":"return window.ruxsat(null,'bosh')===true && window.ruxsat({rol:'admin'},'bosh')===true;","nom":"«bosh» — hammaga, mehmonga ham"},
+   {"js":"return window.ruxsat(null,'profil')===false && window.ruxsat({rol:'oqituvchi'},'profil')===true && window.ruxsat({rol:'talaba'},'profil')===true;","nom":"«profil» — faqat kirganlarga"},
+   {"js":"return window.ruxsat({rol:'talaba'},'baholar')===true && window.ruxsat({rol:'admin'},'baholar')===true && window.ruxsat({rol:'oqituvchi'},'baholar')===false && window.ruxsat(null,'baholar')===false;","nom":"«baholar» — talaba va admin"},
+   {"js":"return window.ruxsat({rol:'admin'},'admin')===true && window.ruxsat({rol:'talaba'},'admin')===false && window.ruxsat(null,'admin')===false;","nom":"«admin» — faqat admin"},
+   {"js":"return window.ruxsat({rol:'admin'},'sozlamalar')===false && window.ruxsat({rol:'admin'},'')===false;","nom":"Noma’lum sahifa — hech kimga (oq ro‘yxat tamoyili)"}
+  ]</script></div>
+  <details class="qa"><summary>💡 Yechim (JS)</summary>
+<pre class="code"><span class="tk">var</span> QOIDALAR = {
+  bosh:    <span class="tk">function</span> (u) { <span class="tk">return true</span>; },
+  profil:  <span class="tk">function</span> (u) { <span class="tk">return</span> !!u; },
+  baholar: <span class="tk">function</span> (u) { <span class="tk">return</span> !!u &amp;&amp; (u.rol === <span class="ts">'talaba'</span> || u.rol === <span class="ts">'admin'</span>); },
+  admin:   <span class="tk">function</span> (u) { <span class="tk">return</span> !!u &amp;&amp; u.rol === <span class="ts">'admin'</span>; }
+};
+<span class="tk">function</span> <span class="tb">ruxsat</span>(user, sahifa) {
+  <span class="tk">return</span> QOIDALAR.hasOwnProperty(sahifa) ? QOIDALAR[sahifa](user) : <span class="tk">false</span>;
+}</pre></details>
+
+  <div class="w-web" data-title="6. Kirish va chiqish: interfeys holatlari" data-desc="Submit’da (preventDefault): tekshir(login, parol) foydalanuvchini yoki null qaytaradi (tayyor). null bo‘lsa — #xabar ga «Login yoki parol noto‘g‘ri», parol maydonini tozalang. Topilsa — sessiya o‘zgaruvchisiga foydalanuvchini yozing, formani yashiring (hidden), #kabinet ni ko‘rsating, #ism ga textContent bilan ismni yozing, #xabar ni bo‘shating. #chiqish bosilganda: sessiya = null, #kabinet yashirinsin, forma ko‘rinsin va tozalansin (reset)." data-height="250" data-rows="12">
+  <script type="text/plain" class="html">
+<form id="kirish">
+  <input name="login" placeholder="login">
+  <input name="parol" type="password" placeholder="parol">
+  <button type="submit">Kirish</button>
+</form>
+<p id="xabar"></p>
+<div id="kabinet" hidden>
+  <p>👋 Xush kelibsiz, <b id="ism"></b>!</p>
+  <button id="chiqish" type="button">Chiqish</button>
+</div>
+  </script>
+  <script type="text/plain" class="js">
+var foydalanuvchilar = [{ login: 'aziza', parol: 'Qwerty_2026', ism: 'Aziza' }];
+function tekshir(login, parol) {
+  return foydalanuvchilar.find(function (u) { return u.login === login.trim().toLowerCase() && u.parol === parol; }) || null;
+}
+var sessiya = null;   // xuddi $_SESSION['user'] kabi
+
+var forma = document.getElementById('kirish');
+// shu yerdan davom ettiring
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"var f=document.getElementById('kirish'); var ev=new window.Event('submit',{cancelable:true,bubbles:true}); f.dispatchEvent(ev); return ev.defaultPrevented;","nom":"Forma sahifani yangilamaydi (preventDefault)"},
+   {"js":"var f=document.getElementById('kirish'); f.elements.login.value='aziza'; f.elements.parol.value='xato'; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.getElementById('xabar').textContent==='Login yoki parol noto‘g‘ri' && f.elements.parol.value==='' && document.getElementById('kabinet').hidden;","nom":"Noto‘g‘ri parol: xabar, parol maydoni tozalanadi"},
+   {"js":"var f=document.getElementById('kirish'); f.elements.login.value=' Aziza '; f.elements.parol.value='Qwerty_2026'; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return f.hidden===true && document.getElementById('kabinet').hidden===false && document.getElementById('ism').textContent==='Aziza' && document.getElementById('xabar').textContent==='';","nom":"To‘g‘ri: forma yashirin, kabinet va ism ko‘rinadi, xabar bo‘sh"},
+   {"js":"return !!window.sessiya && window.sessiya.ism==='Aziza';","nom":"sessiya o‘zgaruvchisida foydalanuvchi saqlangan"},
+   {"js":"document.getElementById('chiqish').click(); var f=document.getElementById('kirish'); return window.sessiya===null && document.getElementById('kabinet').hidden===true && f.hidden===false && f.elements.login.value==='' && f.elements.parol.value==='';","nom":"Chiqish: sessiya null, kabinet yashirin, forma toza"}
+  ]</script></div>
+  <details class="qa"><summary>💡 Yechim (JS)</summary>
+<pre class="code">forma.addEventListener(<span class="ts">'submit'</span>, <span class="tk">function</span> (e) {
+  e.preventDefault();
+  <span class="tk">var</span> u = tekshir(forma.elements.login.value, forma.elements.parol.value);
+  <span class="tk">var</span> xabar = document.getElementById(<span class="ts">'xabar'</span>);
+  <span class="tk">if</span> (!u) {
+    xabar.textContent = <span class="ts">'Login yoki parol noto‘g‘ri'</span>;
+    forma.elements.parol.value = <span class="ts">''</span>;
+    <span class="tk">return</span>;
+  }
+  sessiya = u;                                   <span class="tc">// PHP: $_SESSION['user_id'] = …</span>
+  xabar.textContent = <span class="ts">''</span>;
+  forma.hidden = <span class="tk">true</span>;
+  document.getElementById(<span class="ts">'kabinet'</span>).hidden = <span class="tk">false</span>;
+  document.getElementById(<span class="ts">'ism'</span>).textContent = u.ism;
+});
+document.getElementById(<span class="ts">'chiqish'</span>).addEventListener(<span class="ts">'click'</span>, <span class="tk">function</span> () {
+  sessiya = <span class="tk">null</span>;                                <span class="tc">// PHP: $_SESSION = []; session_destroy();</span>
+  document.getElementById(<span class="ts">'kabinet'</span>).hidden = <span class="tk">true</span>;
+  forma.hidden = <span class="tk">false</span>;
+  forma.reset();
+});</pre></details>
+
+  <div class="w-web" data-title="7. Faolsizlik muddati: faolmi() va qolganVaqt()" data-desc="Vaqtlar soniyalarda (PHP’dagi time() kabi). faolmi(oxirgi, hozir, limit) — oxirgi faollikdan beri o‘tgan vaqt limit dan oshmasa true (aynan limit — hali faol), aks holda false. qolganVaqt(oxirgi, hozir, limit) — qolgan vaqtni «MM:SS» ko‘rinishida qaytarsin (ikki xonali, masalan «04:05»); muddat tugagan bo‘lsa «00:00»." data-height="160">
+  <script type="text/plain" class="html">
+<p>Sessiya tugashiga: <b id="taymer">--:--</b></p>
+  </script>
+  <script type="text/plain" class="js">
+function faolmi(oxirgi, hozir, limit) {
+  // shu yerga yozing
+}
+function qolganVaqt(oxirgi, hozir, limit) {
+  // shu yerga yozing
+}
+
+var oxirgi = Math.floor(Date.now() / 1000);
+setInterval(function () {
+  document.getElementById('taymer').textContent = qolganVaqt(oxirgi, Math.floor(Date.now() / 1000), 900);
+}, 1000);
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"return typeof window.faolmi==='function' && typeof window.qolganVaqt==='function';","nom":"Ikkala funksiya mavjud"},
+   {"js":"return window.faolmi(1000,1900,900)===true && window.faolmi(1000,1000,900)===true;","nom":"Aynan limit chegarasida — hali faol"},
+   {"js":"return window.faolmi(1000,1901,900)===false && window.faolmi(0,5000,1440)===false;","nom":"Limitdan 1 soniya oshsa — faol emas"},
+   {"js":"return window.qolganVaqt(0,0,1440)==='24:00' && window.qolganVaqt(100,160,900)==='14:00';","nom":"qolganVaqt: «24:00», «14:00»"},
+   {"js":"return window.qolganVaqt(0,1435,1440)==='00:05' && window.qolganVaqt(0,655,900)==='04:05';","nom":"Ikki xonali format: «00:05», «04:05»"},
+   {"js":"return window.qolganVaqt(0,2000,1440)==='00:00' && window.qolganVaqt(0,1440,1440)==='00:00';","nom":"Muddat tugagan → «00:00»"}
+  ]</script></div>
+  <details class="qa"><summary>💡 Yechim (JS)</summary>
+<pre class="code"><span class="tk">function</span> <span class="tb">faolmi</span>(oxirgi, hozir, limit) {
+  <span class="tk">return</span> hozir - oxirgi &lt;= limit;             <span class="tc">// PHP: time() - $_SESSION['oxirgi'] &lt;= 900</span>
+}
+<span class="tk">function</span> <span class="tb">qolganVaqt</span>(oxirgi, hozir, limit) {
+  <span class="tk">var</span> q = Math.max(<span class="tn">0</span>, limit - (hozir - oxirgi));
+  <span class="tk">var</span> m = Math.floor(q / <span class="tn">60</span>), s = q % <span class="tn">60</span>;
+  <span class="tk">return</span> String(m).padStart(<span class="tn">2</span>, <span class="ts">'0'</span>) + <span class="ts">':'</span> + String(s).padStart(<span class="tn">2</span>, <span class="ts">'0'</span>);
+}</pre></details>
+
+  <div class="w-web" data-title="8. Flash xabarlar dizayni" data-desc="Flash — bir martalik xabar ($_SESSION['flash']). CSS yozing: .flash — ichki chekinish (padding) ≥ 8px, burchak radiusi ≥ 6px; .flash.ok — yashil fon (g kanal r va b dan katta); .flash.xato — qizg‘ish fon (r kanal g va b dan katta); bo‘sh .flash umuman ko‘rinmasin (:empty → display:none); .flash.xato da chap tomonda kamida 4px qalinlikdagi chegara." data-height="230">
+  <script type="text/plain" class="html">
+<p class="flash ok">Xush kelibsiz, Aziza!</p>
+<p class="flash xato">Login yoki parol noto‘g‘ri</p>
+<p class="flash" id="bosh"></p>
+<p>Pastdagi bo‘sh flash ko‘rinmasligi kerak ↑</p>
+  </script>
+  <script type="text/plain" class="css">
+/* shu yerga yozing */
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"var s=window.getComputedStyle(document.querySelector('.flash.ok')); return parseFloat(s.paddingTop)>=8 && parseFloat(s.borderTopLeftRadius)>=6;","nom":".flash: padding ≥ 8px, radius ≥ 6px"},
+   {"js":"var m=window.getComputedStyle(document.querySelector('.flash.ok')).backgroundColor.match(/\\d+/g).map(Number); return m[1]>m[0] && m[1]>m[2];","nom":".flash.ok — yashil fon"},
+   {"js":"var m=window.getComputedStyle(document.querySelector('.flash.xato')).backgroundColor.match(/\\d+/g).map(Number); return m[0]>m[1] && m[0]>m[2];","nom":".flash.xato — qizg‘ish fon"},
+   {"js":"return window.getComputedStyle(document.getElementById('bosh')).display==='none' && window.getComputedStyle(document.querySelector('.flash.ok')).display!=='none';","nom":"Bo‘sh .flash yashirin, to‘lasi ko‘rinadi"},
+   {"js":"var s=window.getComputedStyle(document.querySelector('.flash.xato')); return parseFloat(s.borderLeftWidth)>=3.5 && s.borderLeftStyle!=='none';","nom":".flash.xato — chapda ≥ 4px chegara"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<style>
+.flash { padding: 10px 14px; border-radius: 8px; }
+.flash:empty { display: none; }
+.flash.ok { background: #dcfce7; color: #166534; }
+.flash.xato { background: #fee2e2; color: #991b1b; border-left: 5px solid #dc2626; }
+</style>
+<p class="flash ok">Xush kelibsiz, Aziza!</p>
+<p class="flash xato">Login yoki parol noto‘g‘ri</p>
+<p class="flash" id="bosh"></p>
+<p>Pastdagi bo‘sh flash ko‘rinmasligi kerak ↑</p>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Parolni ochiq yoki <code>md5()</code>/<code>sha1()</code> bilan saqlash</td><td>Baza sizib chiqsa — barcha parollar bir zumda tiklanadi</td><td><code>password_hash()</code> + <code>password_verify()</code></td></tr>
+    <tr><td><code>session_start()</code> dan oldin HTML yoki bo‘sh qator</td><td>«headers already sent», sessiya cookie’si yo‘q</td><td><code>&lt;?php</code> fayl boshida, birinchi amal — <code>session_start()</code></td></tr>
+    <tr><td>Login’dan keyin <code>session_regenerate_id()</code> yo‘q</td><td>Sessiya fiksatsiyasi hujumi</td><td><code>session_regenerate_id(true)</code></td></tr>
+    <tr><td>Logout’da faqat <code>session_destroy()</code></td><td>Cookie brauzerda, <code>$_SESSION</code> skriptda qoladi</td><td><code>$_SESSION = []</code> + cookie o‘chirish + destroy</td></tr>
+    <tr><td>Himoyalangan sahifada <code>header('Location: login.php')</code> dan keyin <code>exit</code> yo‘q</td><td>Sahifaning qolgan qismi (maxfiy ma’lumot) baribir yuboriladi</td><td><code>header(…); exit;</code></td></tr>
+    <tr><td>«Bunday login yo‘q» / «Parol noto‘g‘ri» — alohida xabarlar</td><td>Hujumchi mavjud hisoblarni aniqlaydi</td><td>Yagona xabar</td></tr>
+    <tr><td>Rolni yashirin maydon yoki cookie’dan olish: <code>$_POST['rol']</code></td><td>Har kim o‘zini «admin» qilib yuboradi</td><td>Rol faqat bazadan, <code>$_SESSION</code> da saqlanadi</td></tr>
+    <tr><td>Urinishlar soni cheklanmagan</td><td>Parolni tanlash (brute force) hujumi</td><td>Cheklov, vaqtinchalik blok, CAPTCHA</td></tr>
+  </tbody></table></div>
+  <div class="w-match" data-title="Hujum va unga qarshi chora"><script type="application/json">
+  [["Sessiya fiksatsiyasi","<code>session_regenerate_id(true)</code> va <code>use_strict_mode=1</code>"],["XSS orqali cookie o‘g‘irlash","HttpOnly bayrog‘i (va chiqishni htmlspecialchars)"],["Ochiq Wi‑Fi’da cookie’ni tinglash","HTTPS + Secure bayrog‘i"],["Boshqa saytdan so‘rov yuborish (CSRF)","SameSite=Lax/Strict va CSRF token"],["Parolni tanlash (brute force)","Urinishlar cheklovi"],["Baza sizib chiqishi","password_hash() (bcrypt + tuz)"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: «HEMIS kabinet» — mini bir sahifali ilova</h3>
+    <p>HTML va ma’lumotlar tayyor. Kirish, chiqish, rollar, urinishlar cheklovi va flash xabarlarni JS’da yozing — xuddi PHP backend’dagi mantiq kabi <span class="xp">+70 XP</span></p>
+    <ol>
+      <li><b>Kirish</b> (<code>#kirish</code> submit, preventDefault): login trim + kichik harf. Shu login uchun 3 ta xato urinish bo‘lgan bo‘lsa — flash «Hisob bloklandi». Noto‘g‘ri bo‘lsa — hisoblagich +1, flash «Login yoki parol noto‘g‘ri». To‘g‘ri bo‘lsa — hisoblagich 0, <code>sessiya</code> = foydalanuvchi, forma yashirinadi, <code>#chiqish</code> ko‘rinadi, <code>#foydalanuvchi</code> = «ISM (rol)», flash «Xush kelibsiz, ISM!» (ok).</li>
+      <li><b>Menyu</b> (<code>button[data-sahifa]</code>): ruxsat qoidalari 5-topshiriqdagidek. Ruxsat bo‘lsa — <code>#kontent</code> = <code>SAHIFALAR[sahifa]</code>, flash bo‘shatiladi. Bo‘lmasa: mehmonga — «Avval tizimga kiring», kirganga — «Ruxsat yo‘q» (xato).</li>
+      <li><b>Chiqish</b> (<code>#chiqish</code>): <code>sessiya = null</code>, forma ko‘rinadi va tozalanadi, <code>#chiqish</code> yashirinadi, <code>#foydalanuvchi</code> = «Mehmon», <code>#kontent</code> = bosh sahifa matni, flash «Tizimdan chiqdingiz» (ok).</li>
+      <li><b>Flash</b>: <code>#flash</code> ning className — <code>flash ok</code> yoki <code>flash xato</code>; matn textContent bilan.</li>
+    </ol>
+    <div class="w-web" data-title="HEMIS kabinet" data-height="360" data-rows="16">
+    <script type="text/plain" class="html">
+<header>
+  <b>🎓 HEMIS</b> · <span id="foydalanuvchi">Mehmon</span>
+  <button id="chiqish" type="button" hidden>Chiqish</button>
+</header>
+<nav>
+  <button data-sahifa="bosh">Bosh sahifa</button>
+  <button data-sahifa="profil">Profil</button>
+  <button data-sahifa="baholar">Baholar</button>
+  <button data-sahifa="admin">Admin panel</button>
+</nav>
+<p id="flash" class="flash"></p>
+<form id="kirish">
+  <input name="login" placeholder="login" autocomplete="username">
+  <input name="parol" type="password" placeholder="parol" autocomplete="current-password">
+  <button type="submit">Kirish</button>
+</form>
+<main id="kontent">Andijon davlat universiteti talabalar portaliga xush kelibsiz!</main>
+    </script>
+    <script type="text/plain" class="css">
+nav button { margin: 4px 2px; }
+.flash { padding: 8px 12px; border-radius: 8px; }
+.flash:empty { display: none; }
+.flash.ok { background: #dcfce7; }
+.flash.xato { background: #fee2e2; }
+main { margin-top: 10px; padding: 10px; border: 1px dashed #94a3b8; border-radius: 8px; }
+    </script>
+    <script type="text/plain" class="js">
+var foydalanuvchilar = [
+  { login: 'aziza', parol: 'Qwerty_2026', ism: 'Aziza', rol: 'talaba' },
+  { login: 'admin', parol: 'Adm!n_2026', ism: 'Bobur', rol: 'admin' }
+];
+var SAHIFALAR = {
+  bosh: 'Andijon davlat universiteti talabalar portaliga xush kelibsiz!',
+  profil: 'Profil: guruh 721-23, kurs 3, ta’lim shakli — kunduzgi.',
+  baholar: 'Baholar: Veb dasturlash — 86, Ma’lumotlar bazasi — 91.',
+  admin: 'Admin panel: 1 254 ta talaba, 37 ta ochiq ariza.'
+};
+var sessiya = null;
+var urinish = {};
+
+// shu yerdan yozing: kirish, menyu, chiqish, flash
+    </script>
+    <script type="application/json" class="talablar">[
+     {"js":"return document.getElementById('foydalanuvchi').textContent==='Mehmon' && document.getElementById('chiqish').hidden===true;","nom":"Boshlanishda: «Mehmon», chiqish tugmasi yashirin"},
+     {"js":"var c=document.getElementById('chiqish'); if(!c.hidden) c.click(); document.querySelector('[data-sahifa=profil]').click(); var f=document.getElementById('flash'); return f.textContent==='Avval tizimga kiring' && f.classList.contains('xato');","nom":"Mehmon «Profil»ni bossa — «Avval tizimga kiring» (xato)"},
+     {"js":"var c=document.getElementById('chiqish'); if(!c.hidden) c.click(); document.querySelector('[data-sahifa=bosh]').click(); return document.getElementById('kontent').textContent===window.SAHIFALAR.bosh && document.getElementById('flash').textContent==='';","nom":"Bosh sahifa mehmonga ochiq, flash bo‘shatiladi"},
+     {"js":"var c=document.getElementById('chiqish'); if(!c.hidden) c.click(); var f=document.getElementById('kirish'); f.elements.login.value='aziza'; f.elements.parol.value='noto'; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var fl=document.getElementById('flash'); return fl.textContent==='Login yoki parol noto‘g‘ri' && fl.classList.contains('xato') && document.getElementById('foydalanuvchi').textContent==='Mehmon';","nom":"Noto‘g‘ri parol — xato flash, hali «Mehmon»"},
+     {"js":"var c=document.getElementById('chiqish'); if(!c.hidden) c.click(); var f=document.getElementById('kirish'); f.elements.login.value=' AZIZA '; f.elements.parol.value='Qwerty_2026'; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var fl=document.getElementById('flash'); return fl.textContent==='Xush kelibsiz, Aziza!' && fl.classList.contains('ok') && document.getElementById('foydalanuvchi').textContent==='Aziza (talaba)' && f.hidden===true && document.getElementById('chiqish').hidden===false;","nom":"To‘g‘ri kirish: flash ok, «Aziza (talaba)», forma yashirin, chiqish ko‘rinadi"},
+     {"js":"document.querySelector('[data-sahifa=admin]').click(); var a=document.getElementById('flash').textContent==='Ruxsat yo‘q'; document.querySelector('[data-sahifa=baholar]').click(); return a && document.getElementById('kontent').textContent===window.SAHIFALAR.baholar && document.getElementById('flash').textContent==='';","nom":"Talaba: admin panel — «Ruxsat yo‘q», baholar — ochiladi"},
+     {"js":"var c=document.getElementById('chiqish'); if(c.hidden) return false; c.click(); var f=document.getElementById('kirish'); return window.sessiya===null && document.getElementById('foydalanuvchi').textContent==='Mehmon' && document.getElementById('flash').textContent==='Tizimdan chiqdingiz' && f.hidden===false && f.elements.login.value==='' && document.getElementById('kontent').textContent===window.SAHIFALAR.bosh && c.hidden===true;","nom":"Chiqish: sessiya null, «Mehmon», flash, toza forma, bosh sahifa"},
+     {"js":"var c=document.getElementById('chiqish'); if(!c.hidden) c.click(); var f=document.getElementById('kirish'); function k(p){f.elements.login.value='admin'; f.elements.parol.value=p; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true}));} k('1'); k('2'); k('3'); k('Adm!n_2026'); return document.getElementById('flash').textContent==='Hisob bloklandi' && document.getElementById('foydalanuvchi').textContent==='Mehmon';","nom":"3 xatodan keyin admin bloklanadi"},
+     {"js":"var c=document.getElementById('chiqish'); if(!c.hidden) c.click(); var f=document.getElementById('kirish'); f.elements.login.value='aziza'; f.elements.parol.value='Qwerty_2026'; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.getElementById('foydalanuvchi').textContent==='Aziza (talaba)';","nom":"Blok faqat admin’ga tegishli — aziza kira oladi"}
+    ]</script></div>
+    <details class="qa"><summary>💡 Boss yechimi (JS) — faqat o‘zingiz yechgandan keyin</summary>
+<pre class="code"><span class="tk">var</span> $ = <span class="tk">function</span> (id) { <span class="tk">return</span> document.getElementById(id); };
+<span class="tk">function</span> <span class="tb">flash</span>(matn, tur) { $(<span class="ts">'flash'</span>).className = <span class="ts">'flash '</span> + (tur || <span class="ts">''</span>); $(<span class="ts">'flash'</span>).textContent = matn; }
+<span class="tk">function</span> <span class="tb">ruxsat</span>(u, s) {
+  <span class="tk">if</span> (s === <span class="ts">'bosh'</span>) <span class="tk">return true</span>;
+  <span class="tk">if</span> (s === <span class="ts">'profil'</span>) <span class="tk">return</span> !!u;
+  <span class="tk">if</span> (s === <span class="ts">'baholar'</span>) <span class="tk">return</span> !!u &amp;&amp; (u.rol === <span class="ts">'talaba'</span> || u.rol === <span class="ts">'admin'</span>);
+  <span class="tk">if</span> (s === <span class="ts">'admin'</span>) <span class="tk">return</span> !!u &amp;&amp; u.rol === <span class="ts">'admin'</span>;
+  <span class="tk">return false</span>;
+}
+$(<span class="ts">'kirish'</span>).addEventListener(<span class="ts">'submit'</span>, <span class="tk">function</span> (e) {
+  e.preventDefault();
+  <span class="tk">var</span> f = <span class="tk">this</span>, login = f.elements.login.value.trim().toLowerCase(), parol = f.elements.parol.value;
+  <span class="tk">if</span> ((urinish[login] || <span class="tn">0</span>) &gt;= <span class="tn">3</span>) <span class="tk">return</span> flash(<span class="ts">'Hisob bloklandi'</span>, <span class="ts">'xato'</span>);
+  <span class="tk">var</span> u = foydalanuvchilar.find(<span class="tk">function</span> (x) { <span class="tk">return</span> x.login === login &amp;&amp; x.parol === parol; });
+  <span class="tk">if</span> (!u) { urinish[login] = (urinish[login] || <span class="tn">0</span>) + <span class="tn">1</span>; <span class="tk">return</span> flash(<span class="ts">'Login yoki parol noto‘g‘ri'</span>, <span class="ts">'xato'</span>); }
+  urinish[login] = <span class="tn">0</span>; sessiya = u;
+  f.hidden = <span class="tk">true</span>; $(<span class="ts">'chiqish'</span>).hidden = <span class="tk">false</span>;
+  $(<span class="ts">'foydalanuvchi'</span>).textContent = u.ism + <span class="ts">' ('</span> + u.rol + <span class="ts">')'</span>;
+  flash(<span class="ts">'Xush kelibsiz, '</span> + u.ism + <span class="ts">'!'</span>, <span class="ts">'ok'</span>);
+});
+document.querySelectorAll(<span class="ts">'[data-sahifa]'</span>).forEach(<span class="tk">function</span> (b) {
+  b.addEventListener(<span class="ts">'click'</span>, <span class="tk">function</span> () {
+    <span class="tk">var</span> s = b.dataset.sahifa;
+    <span class="tk">if</span> (ruxsat(sessiya, s)) { $(<span class="ts">'kontent'</span>).textContent = SAHIFALAR[s]; flash(<span class="ts">''</span>); }
+    <span class="tk">else</span> flash(sessiya ? <span class="ts">'Ruxsat yo‘q'</span> : <span class="ts">'Avval tizimga kiring'</span>, <span class="ts">'xato'</span>);
+  });
+});
+$(<span class="ts">'chiqish'</span>).addEventListener(<span class="ts">'click'</span>, <span class="tk">function</span> () {
+  sessiya = <span class="tk">null</span>;
+  $(<span class="ts">'kirish'</span>).hidden = <span class="tk">false</span>; $(<span class="ts">'kirish'</span>).reset(); <span class="tk">this</span>.hidden = <span class="tk">true</span>;
+  $(<span class="ts">'foydalanuvchi'</span>).textContent = <span class="ts">'Mehmon'</span>;
+  $(<span class="ts">'kontent'</span>).textContent = SAHIFALAR.bosh;
+  flash(<span class="ts">'Tizimdan chiqdingiz'</span>, <span class="ts">'ok'</span>);
+});</pre></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Sessiya ma’lumotlari (masalan, <code>$_SESSION['rol']</code>) qayerda saqlanadi?","o":["Serverda (standart holatda — sessiya faylida)","Brauzer cookie’sida","URL’da","localStorage’da"],"a":0,"e":"Brauzerda faqat PHPSESSID identifikatori bo‘ladi."},
+   {"q":"Muvaffaqiyatli login’dan keyin darhol qaysi funksiya chaqirilishi kerak?","o":["<code>session_regenerate_id(true)</code>","<code>session_destroy()</code>","<code>session_unset()</code>","<code>setcookie()</code>"],"a":0,"e":"ID almashadi — oldindan «tiqishtirilgan» ID foydasiz bo‘lib qoladi."},
+   {"q":"Bazada parol ustunida nima saqlanadi?","o":["<code>password_hash()</code> natijasi","Ochiq parol","<code>md5($parol)</code>","<code>base64_encode($parol)</code>"],"a":0,"e":"Bcrypt + tuz; tekshirish — <code>password_verify()</code>."},
+   {"q":"HttpOnly bayrog‘i nimani taqiqlaydi?","o":["JavaScript orqali cookie’ni o‘qishni","Cookie’ni HTTP orqali yuborishni","Cookie’ni boshqa sahifalarga yuborishni","Cookie muddatini uzaytirishni"],"a":0,"e":"<code>document.cookie</code> da ko‘rinmaydi — XSS bilan o‘g‘irlab bo‘lmaydi."},
+   {"q":"To‘liq chiqish (logout) uchun qaysi to‘plam to‘g‘ri?","o":["<code>$_SESSION = []</code>, cookie’ni o‘chirish, <code>session_destroy()</code>","Faqat <code>session_destroy()</code>","Faqat sahifani yopish","<code>unset($_COOKIE)</code>"],"a":0,"e":"Server ma’lumoti, skriptdagi massiv va brauzer cookie’si — uchalasi ham tozalanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Nega HTTP’da sessiya kerak?</summary><p>HTTP holatsiz (stateless): har bir so‘rov mustaqil. Foydalanuvchini so‘rovlar orasida «eslab qolish» uchun server identifikator beradi va ma’lumotlarni o‘zida saqlaydi — bu sessiya.</p></details>
+    <details class="qa"><summary>Sessiya va cookie o‘rtasidagi farq nimada?</summary><p>Cookie — brauzerda saqlanadigan kichik matn, har so‘rovda serverga yuboriladi; foydalanuvchi uni ko‘ra va o‘zgartira oladi. Sessiya — serverda saqlanadi; brauzerda faqat uning ID si (odatda cookie’da) turadi.</p></details>
+    <details class="qa"><summary>Autentifikatsiya va avtorizatsiyani misol bilan farqlang.</summary><p>Autentifikatsiya: HEMIS’ga login va parol bilan kirish («siz Aziza ekansiz»). Avtorizatsiya: Aziza baholarini ko‘ra oladi, lekin admin panelga kira olmaydi («sizga mumkin/mumkin emas»).</p></details>
+    <details class="qa"><summary>password_hash() nima uchun har safar boshqa natija beradi va bu tekshirishga xalaqit qiladimi?</summary><p>Har safar yangi tasodifiy tuz qo‘shiladi. Tuz va algoritm parametrlari xesh satrining ichida saqlanadi, <code>password_verify()</code> ularni o‘qib, qayta hisoblaydi — tekshirishga xalaqit qilmaydi.</p></details>
+    <details class="qa"><summary>Sessiya fiksatsiyasi nima va qanday to‘xtatiladi?</summary><p>Hujumchi qurbonga o‘zi bilgan sessiya ID sini o‘rnatadi; qurbon kirgach, shu ID «kirgan» bo‘lib qoladi. To‘xtatish: login’da <code>session_regenerate_id(true)</code>, <code>session.use_strict_mode=1</code>, ID’ni URL’da yurgizmaslik.</p></details>
+    <details class="qa"><summary>auth.php qo‘riqchi fayli nimalarni tekshiradi?</summary><p>Foydalanuvchi kirganmi (<code>$_SESSION['user_id']</code>), faolsizlik muddati oshmaganmi (<code>time() - $_SESSION['oxirgi']</code>), kerak bo‘lsa — roli yetarlimi. Aks holda — login sahifasiga yo‘naltirish yoki 403 va <code>exit</code>.</p></details>
+    <details class="qa"><summary>session.gc_maxlifetime nima va unga to‘liq ishonish mumkinmi?</summary><p>Faolsiz sessiya fayli qancha vaqtdan keyin «axlat» hisoblanishini belgilaydi (standart 1440 s). Lekin o‘chirish GC ishga tushganda, ehtimollik bilan bo‘ladi — shuning uchun faolsizlik muddatini kodda o‘zingiz tekshirasiz.</p></details>
+    <details class="qa"><summary>Nega login xato xabari bitta bo‘lishi kerak?</summary><p>«Bunday login yo‘q» va «Parol noto‘g‘ri» xabarlari hujumchiga qaysi hisoblar mavjudligini bildiradi (foydalanuvchilarni sanash).</p></details>
+    <details class="qa"><summary>Secure va SameSite bayroqlari nimadan himoya qiladi?</summary><p>Secure — cookie faqat HTTPS orqali yuboriladi (ochiq tarmoqda tinglashdan himoya). SameSite=Lax/Strict — boshqa saytdan boshlangan so‘rovlarga cookie qo‘shilmaydi (CSRF xavfini kamaytiradi).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«CMS tizimlari (WordPress) va freymvorklar (Laravel) ning qiyosiy tahlili.»</b> (6 soat).</p>
+  <p>Bugungi laboratoriya nuqtai nazaridan solishtiring: siz qo‘lda yozgan login/sessiya/rollar tizimi WordPress va Laravel’da qanday tayyor holda berilgan? Masalan, WordPress’da foydalanuvchi rollari (Administrator, Editor, Author, Contributor, Subscriber) va <code>wp_login_form()</code>, Laravel’da esa <code>Auth</code> fasadi, <code>auth</code> middleware, Breeze/Fortify paketlari, <code>Hash::make()</code>. Qaysi himoyalar (regenerate, CSRF token, urinishlar cheklovi) «qutidan» tayyor, qaysilarini o‘zingiz yoqishingiz kerak?</p>
+  <ol class="num-list">
+    <li>Variantingizdagi jihat bo‘yicha qiyosiy jadval tuzing: qo‘lda yozilgan PHP / WordPress / Laravel (kamida 6 ta mezon).</li>
+    <li>Rasmiy hujjatlardan (wordpress.org, laravel.com) misol kod yoki sozlama keltiring va manbasini ko‘rsating.</li>
+    <li>O‘zingizning laboratoriya kodingizdagi mos qismni yonma-yon qo‘yib, nimasi yetishmasligini yozing.</li>
+    <li>1–2 sahifalik xulosa: qaysi loyiha uchun qaysi yondashuv to‘g‘ri (blog, universitet portali, onlayn do‘kon).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Parollarni saqlash: password_hash() / WordPress (wp_hash_password) / Laravel (Hash::make, bcrypt va argon2 sozlamasi).",
+   "Rollar va huquqlar: qo‘lda yozilgan rol ustuni / WordPress rollari va capabilities / Laravel Gate va Policy.",
+   "Login sahifasi: qo‘lda forma / wp-login.php va wp_login_form() / Laravel Breeze yoki Fortify.",
+   "Sessiya saqlash joyi: PHP fayl sessiyalari / WordPress auth cookie’lari / Laravel session driverlari (file, database, redis).",
+   "«Meni eslab qol»: qo‘lda token / WordPress remember cookie / Laravel remember_token ustuni.",
+   "Urinishlar cheklovi: qo‘lda hisoblagich / WordPress plaginlari (masalan, Limit Login Attempts) / Laravel RateLimiter va throttle middleware.",
+   "CSRF himoyasi: qo‘lda token / WordPress nonce’lari / Laravel @csrf va VerifyCsrfToken.",
+   "Parolni tiklash: email orqali token / WordPress lostpassword / Laravel Password Broker.",
+   "Ikki bosqichli autentifikatsiya (2FA): qo‘lda TOTP / WordPress plaginlari / Laravel Fortify two-factor.",
+   "Sahifalarni himoyalash: auth.php qo‘riqchi / is_user_logged_in() va current_user_can() / Laravel auth middleware.",
+   "Chiqish (logout): qo‘lda 3 qadam / wp_logout() / Auth::logout() + session()->invalidate() + regenerateToken().",
+   "Foydalanuvchini ro‘yxatdan o‘tkazish: qo‘lda forma va validatsiya / WordPress registration / Laravel RegisteredUserController va validatsiya qoidalari."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Qiyosiy jadval to‘liq va aniq (kamida 6 mezon, uchala yondashuv)</td><td>2</td></tr>
+    <tr><td>Rasmiy hujjatlardan misollar va manbalar</td><td>1</td></tr>
+    <tr><td>O‘z laboratoriya kodingiz bilan bog‘langan tahlil</td><td>1</td></tr>
+    <tr><td>Asoslangan xulosa va tavsiyalar</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Sessiya = jeton + server fayli</b>Brauzerda faqat PHPSESSID, ma’lumotlar serverda.</div>
+    <div><b>session_start() birinchi</b>Hech narsa chiqarilmasdan oldin; bayroqlar — undan ham oldin.</div>
+    <div><b>Parol — faqat xesh</b><code>password_hash()</code> saqlaydi, <code>password_verify()</code> tekshiradi.</div>
+    <div><b>Login’dan keyin regenerate</b><code>session_regenerate_id(true)</code> fiksatsiyani to‘xtatadi.</div>
+    <div><b>Qo‘riqchi fayl</b>auth.php: kirganmi, muddat, rol — aks holda yo‘naltirish va <code>exit</code>.</div>
+    <div><b>To‘liq logout</b><code>$_SESSION = []</code> + cookie o‘chirish + <code>session_destroy()</code>.</div>
+    <div><b>Cookie bayroqlari</b>HttpOnly, Secure, SameSite — o‘g‘irlash, tinglash va CSRF’ga qarshi.</div>
+    <div><b>Yagona xato va cheklov</b>«Login yoki parol noto‘g‘ri» + urinishlar cheklovi.</div>
+  </div>
+</section>

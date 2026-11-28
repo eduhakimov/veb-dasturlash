@@ -1,0 +1,670 @@
+<!--meta
+{
+  "lead": "Instagram’da yurakcha bosilganda «sakraydi», Telegram’da menyu silliq ochiladi, Uzum’da rasm slayderi o‘zi aylanadi. Bularning barchasi — <b>hodisa + holat + animatsiya</b> formulasi. Bugungi laboratoriyada o‘zingiz «like» tugmasi, akkordeon, tablar, modal oyna, tema almashtirgich, slayder va mini-viktorina yasaysiz. Har bir topshiriq jonli muharrirda avtomatik tekshiriladi.",
+  "goals": [
+    "addEventListener bilan click, input, keydown hodisalarini tutib, sahifa holatini o‘zgartira olasiz",
+    "classList, data-atributlar va hidden xossasi orqali «holat → ko‘rinish» bog‘lanishini quraolasiz",
+    "CSS transition va @keyframes animatsiyalarini JavaScript’dan boshqara olasiz",
+    "setTimeout, setInterval va requestAnimationFrame farqini bilib, oddiy animatsiyalar yarata olasiz",
+    "akkordeon, tablar, modal, slayder kabi tayyor UI komponentlarni noldan yig‘a olasiz",
+    "hodisalarni delegatsiya qilish va klaviatura bilan boshqarishni (Escape, strelkalar) qo‘llay olasiz"
+  ],
+  "z": "Hodisa → holat → ko‘rinish",
+  "pyto": "Qoidam oddiy: <b>JS faqat holatni o‘zgartiradi</b> (sinf qo‘shadi/olib tashlaydi), <b>chiroyni CSS chizadi</b> (transition, animation). Shunda kod qisqa, animatsiya silliq bo‘ladi. Topshiriqlarda HTML va CSS tayyor — siz JS yorlig‘ida ishlaysiz."
+}
+-->
+<div class="hook"><b class="q">Nega Instagram’dagi yurakcha qizarganda kichkina «sakrash» qiladi?</b><p>Bu bezak emas — bu <b>javob</b>: foydalanuvchi bosganini sezishi kerak. 100 millisekunddan uzoq kechikkan yoki «jonsiz» o‘zgarish ilovani sekin va buzuqdek ko‘rsatadi. Bunday javobni yaratish uchun uchta narsa kerak: <b>hodisani</b> tutish (click), <b>holatni</b> o‘zgartirish (yoqtirildi / yo‘q) va <b>ko‘rinishni</b> animatsiya bilan yangilash. Bugun shu uchlikni qo‘llaringiz bilan yetti marta yig‘asiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Hodisa (event)","d":"Brauzerda sodir bo‘lgan voqea: bosish (click), yozish (input), tugma (keydown), sichqon ustiga kelish (mouseenter), sahifa yuklanishi (DOMContentLoaded)."},
+   {"t":"addEventListener","d":"Elementga hodisa tinglovchisini ulash: <code>btn.addEventListener('click', () =&gt; { … })</code>. Bitta elementga bir nechta tinglovchi ulash mumkin."},
+   {"t":"classList","d":"Element sinflari bilan ishlash: <code>add</code>, <code>remove</code>, <code>toggle</code>, <code>contains</code>. Ko‘rinishni CSS sinf orqali boshqarishning eng toza yo‘li."},
+   {"t":"Hodisa delegatsiyasi","d":"Ko‘p elementga alohida tinglovchi o‘rniga ota elementga bitta tinglovchi ulab, <code>e.target.closest('.item')</code> bilan aniqlash."},
+   {"t":"CSS transition","d":"Xossa o‘zgarganda uni silliq o‘tkazish: <code>transition: transform .3s ease</code>. JS sinfni almashtiradi — CSS animatsiya qiladi."},
+   {"t":"@keyframes","d":"Bir necha bosqichli CSS animatsiya: <code>@keyframes sakra { 50% { transform: scale(1.3) } }</code>, <code>animation: sakra .4s</code>."},
+   {"t":"setTimeout / setInterval","d":"Kodni kechiktirib bir marta / har N ms da takroran bajarish. To‘xtatish: <code>clearTimeout</code>, <code>clearInterval</code>."},
+   {"t":"requestAnimationFrame","d":"Brauzer keyingi kadrni chizishdan oldin funksiyani chaqiradi (odatda ~60 marta/s). Silliq JS animatsiyalar uchun eng to‘g‘ri vosita."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish maqsadi va tartibi" data-sub="Laboratoriya">
+  <h2>Ish maqsadi, jihozlar va bajarish tartibi</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: Ishning maqsadi</h4><p>JavaScript hodisalari, DOM holati va CSS animatsiyalarini birlashtirib, zamonaviy saytlarda uchraydigan 7 ta interaktiv komponentni yaratish va ularni avtomatik testlar bilan tekshirish ko‘nikmasini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: Jihozlar va dasturlar</h4><ul><li>Zamonaviy brauzer (Chrome, Edge yoki Firefox) va DevTools (F12): <b>Console</b>, <b>Elements</b>, <b>Performance</b></li><li>Shu sahifadagi jonli muharrir (yoki VS Code + Live Server kengaytmasi)</li><li>Telefon (komponentlarni sensorli ekranda sinash uchun)</li></ul></div>
+  </div>
+  <ol class="steps">
+    <li><div class="st-title">Nazariy eslatmani o‘qing</div><p>Hodisalar radari va easing laboratoriyasida 5 daqiqa «o‘ynang».</p></li>
+    <li><div class="st-title">Namunaviy topshiriqni qadamma-qadam bajaring</div><p>«Like» tugmasi — barcha keyingi topshiriqlarning qolipi.</p></li>
+    <li><div class="st-title">Sinov ishlarida natijani oldindan ayting</div><p>Bashoratingiz va haqiqiy natijani solishtiring — xato bashoratlar eng ko‘p o‘rgatadi.</p></li>
+    <li><div class="st-title">7 ta mustaqil topshiriqni bajaring</div><p>Har birida <b>:ik-tekshir: Tekshirish</b> barcha talablar yashil bo‘lguncha. Har bir tayyor komponentning ekran rasmini oling.</p></li>
+    <li><div class="st-title">Bug hunt va Boss level</div><p>Xatoli kodni tuzating, so‘ng viktorina ilovasini yig‘ing.</p></li>
+    <li><div class="st-title">Hisobot tayyorlang va topshiring</div><p>Quyidagi shakl bo‘yicha; Discord’dagi dars postiga yuboring.</p></li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: ish raqami va nomi, F.I.Sh., guruh, sana</li>
+    <li data-pts="2">7 ta topshiriqning yakuniy JS kodi va «barcha talablar bajarildi» ekran rasmlari</li>
+    <li data-pts="1">Sinov ishlaridagi bashoratlaringiz va haqiqiy natijalar jadvali</li>
+    <li data-pts="1">Boss level: viktorina kodi va ishlash ekran rasmi (telefonda ham)</li>
+    <li data-pts="1">Xulosa: qaysi komponentda transition, qaysisida JS animatsiya to‘g‘ri tanlov va nega (3–5 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p class="lead-p">Har qanday interaktiv komponent bitta qolipga tushadi: <b>element topiladi → hodisa tinglanadi → holat o‘zgaradi → ko‘rinish yangilanadi</b>.</p>
+  <pre class="code"><span class="code-cap">universal qolip</span><span class="tk">const</span> btn = document.<span class="tb">querySelector</span>(<span class="ts">'#like'</span>);   <span class="tc">// 1. topish</span>
+<span class="tk">let</span> yoqdi = <span class="tk">false</span>;                                <span class="tc">// 2. holat</span>
+btn.<span class="tb">addEventListener</span>(<span class="ts">'click'</span>, () =&gt; {                <span class="tc">// 3. hodisa</span>
+  yoqdi = !yoqdi;                                     <span class="tc">// 4. holatni o‘zgartirish</span>
+  btn.classList.<span class="tb">toggle</span>(<span class="ts">'liked'</span>, yoqdi);             <span class="tc">// 5. ko‘rinishni yangilash</span>
+});</pre>
+  <div class="table-wrap"><div class="cap">12.1-jadval. Animatsiya vositasini tanlash</div>
+  <table><thead><tr><th>Vosita</th><th>Qachon</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>CSS <code>transition</code></td><td>Ikki holat orasida silliq o‘tish (JS faqat sinfni almashtiradi)</td><td>tugma rangi, menyu ochilishi, progress chizig‘i</td></tr>
+    <tr><td>CSS <code>@keyframes</code></td><td>Ko‘p bosqichli yoki takrorlanuvchi animatsiya</td><td>yurakcha «sakrashi», yuklanish spinneri</td></tr>
+    <tr><td><code>element.animate()</code> (Web Animations API)</td><td>Keyframes’ni JS’dan dinamik yaratish, to‘xtatish, teskari aylantirish</td><td>bosilgan joydan tarqaluvchi to‘lqin</td></tr>
+    <tr><td><code>requestAnimationFrame</code></td><td>Har kadrda hisoblash kerak bo‘lsa: fizika, o‘yin, sanoq</td><td>0 dan 12 500 gacha «yuguruvchi» hisoblagich</td></tr>
+    <tr><td><code>setInterval</code></td><td>Sekundlik taymerlar, avtomatik slayder (animatsiyaning o‘zi emas!)</td><td>Pomodoro taymer, 5 s da slayd almashishi</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Unumdorlik qoidasi</span><p>Silliq animatsiya uchun asosan <code>transform</code> va <code>opacity</code> ni o‘zgartiring — brauzer ularni sahifani qayta joylashtirmasdan (reflow’siz) chizadi. <code>width</code>, <code>top</code>, <code>left</code> animatsiyasi og‘irroq. Harakatni yoqtirmaydigan foydalanuvchilar uchun <code>@media (prefers-reduced-motion: reduce)</code> bilan animatsiyani qisqartiring.</p></div>
+
+  <h3>Hodisalar radari</h3>
+  <p>Pastdagi maydon bilan har xil ishlarni qiling: ustiga olib keling, bosing, ikki marta bosing, ichiga bosib klaviaturada yozing. Har bir hodisa jurnalga tushadi — <code>e.type</code>, koordinatalar va bosilgan tugma bilan.</p>
+  <div class="card" id="a12-radar">
+    <style>
+      #a12-radar .a12-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+      @media (max-width:700px){#a12-radar .a12-g{grid-template-columns:1fr}}
+      #a12-radar .a12-pad{height:200px;border-radius:16px;border:2px dashed var(--line-2);display:grid;place-items:center;text-align:center;font-weight:700;color:var(--text-2);cursor:pointer;user-select:none;outline:none;transition:background .2s,border-color .2s,transform .15s;background:var(--surface-2)}
+      #a12-radar .a12-pad:hover{border-color:var(--accent)}
+      #a12-radar .a12-pad:focus{border-style:solid;border-color:var(--accent-2);box-shadow:0 0 0 4px rgba(244,114,182,.2)}
+      #a12-radar .a12-pad.hit{transform:scale(.97)}
+      #a12-radar .a12-log{height:200px;overflow:auto;font:12.5px/1.6 var(--f-mono);padding:10px;border-radius:12px;background:var(--code-bg);color:#CFFFE3}
+      #a12-radar .a12-log b{color:#FBBF24}
+      #a12-radar .a12-ch{display:flex;gap:10px;flex-wrap:wrap;font:13px var(--f-mono);margin:8px 0}
+      #a12-radar .a12-ch label{display:flex;gap:4px;align-items:center}
+    </style>
+    <h4 style="margin-top:0">:ik-tarmoq: Hodisalar radari</h4>
+    <div class="a12-ch" id="a12-ch"></div>
+    <div class="a12-g">
+      <div class="a12-pad" id="a12-pad" tabindex="0">:ik-maqsad: Shu yerda harakat qiling<br><small>(bosib, keyin klaviaturada yozing)</small></div>
+      <div class="a12-log" id="a12-log" aria-live="polite"></div>
+    </div>
+    <div class="row" style="margin-top:8px"><button class="btn sm" type="button" id="a12-clr">:ik-axlat: Tozalash</button><span class="chip" id="a12-cnt">0 ta hodisa</span></div>
+  </div>
+  <script>
+  (function(){
+    var pad=document.getElementById('a12-pad'); if(!pad) return;
+    var log=document.getElementById('a12-log'), ch=document.getElementById('a12-ch'), n=0;
+    var T=['mouseenter','mouseleave','click','dblclick','contextmenu','pointerdown','pointerup','focus','blur','keydown','keyup','wheel'], on={mouseenter:1,mouseleave:1,click:1,dblclick:1,focus:1,blur:1,keydown:1};
+    T.forEach(function(t){ var l=document.createElement('label'); l.innerHTML='<input type="checkbox"'+(on[t]?' checked':'')+'> '+t; l.firstChild.addEventListener('change',function(){ on[t]=this.checked; }); ch.appendChild(l);
+      pad.addEventListener(t,function(e){ if(t==='contextmenu') e.preventDefault(); if(t==='wheel') e.preventDefault(); if(!on[t]) return; n++;
+        var d=''; if(e.clientX!==undefined && /mouse|click|pointer|wheel|menu/.test(t)){ var r=pad.getBoundingClientRect(); d=' x='+Math.round(e.clientX-r.left)+' y='+Math.round(e.clientY-r.top); }
+        if(e.key!==undefined) d=' key="'+e.key+'"'+(e.ctrlKey?' +Ctrl':'')+(e.shiftKey?' +Shift':'');
+        if(t==='wheel') d+=' deltaY='+Math.round(e.deltaY);
+        var line=document.createElement('div'); line.innerHTML='<b>'+t+'</b>'+d.replace(/</g,'&lt;'); log.appendChild(line); log.scrollTop=log.scrollHeight;
+        document.getElementById('a12-cnt').textContent=n+' ta hodisa';
+        if(t==='click'){ pad.classList.add('hit'); setTimeout(function(){ pad.classList.remove('hit'); },150); }
+      }, {passive:false});
+    });
+    document.getElementById('a12-clr').addEventListener('click',function(){ log.innerHTML=''; n=0; document.getElementById('a12-cnt').textContent='0 ta hodisa'; });
+  })();
+  </script>
+  <p>Kuzating: <b>dblclick</b> dan oldin ikkita <b>click</b> keladi; <b>focus</b> faqat <code>tabindex</code> bor element bosilganda; <b>keydown</b> faqat fokusdagi elementga keladi. Bu tartibni bilish modal va klaviatura boshqaruvini yozishda juda muhim.</p>
+
+  <h3>Easing laboratoriyasi</h3>
+  <p>Animatsiya vaqt bo‘yicha qanday tezlashishi <b>easing</b> (silliqlash funksiyasi) deyiladi. Bir xil 600 ms davomida «linear» robotdek, «ease-out» esa tabiiy ko‘rinadi. Funksiyani tanlang va ▶ bosing — chapda harakat, o‘ngda progress grafigi:</p>
+  <div class="card" id="a12-ease">
+    <style>
+      #a12-ease .a12-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+      #a12-ease select{font:13px var(--f-mono);padding:6px 9px;border-radius:9px;border:1px solid var(--line-2);background:var(--bg);color:var(--text)}
+      #a12-ease .a12-tr{position:relative;height:64px;border-radius:14px;background:var(--surface-2);margin:12px 0;overflow:hidden}
+      #a12-ease .a12-ball{position:absolute;left:8px;top:12px;width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 18px rgba(var(--accent-rgb),.4)}
+      #a12-ease canvas{width:100%;max-width:340px;height:auto;border-radius:12px;background:var(--surface-2);display:block}
+      #a12-ease .a12-g{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start}
+      @media (max-width:700px){#a12-ease .a12-g{grid-template-columns:1fr}}
+      #a12-ease pre{margin:0;font-size:12.5px}
+    </style>
+    <div class="a12-row">
+      <select id="a12-fn" aria-label="easing funksiyasi"><option value="linear">linear</option><option value="inQuad">easeInQuad</option><option value="outQuad" selected>easeOutQuad</option><option value="inOutCubic">easeInOutCubic</option><option value="outBack">easeOutBack</option><option value="outBounce">easeOutBounce</option><option value="outElastic">easeOutElastic</option></select>
+      <label>⏱ <input type="range" id="a12-dur" min="200" max="2000" step="100" value="800" aria-label="davomiylik"> <span id="a12-dv">800 ms</span></label>
+      <button class="btn sm primary" type="button" id="a12-play">▶ Ishga tushirish</button>
+    </div>
+    <div class="a12-g">
+      <div><div class="a12-tr"><div class="a12-ball" id="a12-ball"></div></div><pre class="code" id="a12-code"></pre></div>
+      <canvas id="a12-cv" width="340" height="220" aria-label="easing grafigi"></canvas>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var W=document.getElementById('a12-ease'); if(!W) return;
+    var E={linear:function(t){return t;},inQuad:function(t){return t*t;},outQuad:function(t){return t*(2-t);},inOutCubic:function(t){return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;},
+      outBack:function(t){var c1=1.70158,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2);},
+      outBounce:function(x){var n1=7.5625,d1=2.75;if(x<1/d1)return n1*x*x;if(x<2/d1)return n1*(x-=1.5/d1)*x+.75;if(x<2.5/d1)return n1*(x-=2.25/d1)*x+.9375;return n1*(x-=2.625/d1)*x+.984375;},
+      outElastic:function(x){var c4=2*Math.PI/3;return x===0?0:x===1?1:Math.pow(2,-10*x)*Math.sin((x*10-.75)*c4)+1;}};
+    var SRC={linear:'t',inQuad:'t * t',outQuad:'t * (2 - t)',inOutCubic:'t < .5 ? 4*t*t*t : 1 - (-2*t+2)**3 / 2',outBack:'1 + 2.70158*(t-1)**3 + 1.70158*(t-1)**2',outBounce:'/* bo‘lakli parabolalar */',outElastic:'2**(-10*t) * Math.sin((t*10 - .75) * 2*Math.PI/3) + 1'};
+    function g(i){return document.getElementById(i);}
+    var cv=g('a12-cv'), ctx=cv.getContext('2d'), ball=g('a12-ball'), raf=0;
+    function col(v){ return getComputedStyle(W).getPropertyValue(v).trim()||'#888'; }
+    function graph(p){ var f=E[g('a12-fn').value], w=cv.width, h=cv.height, pad=24; ctx.clearRect(0,0,w,h);
+      ctx.strokeStyle=col('--line-2'); ctx.lineWidth=1; ctx.strokeRect(pad,pad,w-2*pad,h-2*pad);
+      ctx.fillStyle=col('--muted'); ctx.font='11px monospace'; ctx.fillText('vaqt →',w-pad-46,h-8); ctx.fillText('progress',4,14);
+      ctx.strokeStyle=col('--accent'); ctx.lineWidth=2.5; ctx.beginPath();
+      for(var i=0;i<=100;i++){ var t=i/100, y=f(t), X=pad+t*(w-2*pad), Y=h-pad-y*(h-2*pad)*0.8-(h-2*pad)*0.1; if(i)ctx.lineTo(X,Y); else ctx.moveTo(X,Y); } ctx.stroke();
+      if(p!=null){ var y2=f(p); ctx.fillStyle=col('--accent-2'); ctx.beginPath(); ctx.arc(pad+p*(w-2*pad),h-pad-y2*(h-2*pad)*0.8-(h-2*pad)*0.1,6,0,7); ctx.fill(); } }
+    function code(){ g('a12-code').textContent="const dur = "+g('a12-dur').value+";\nconst ease = t => "+SRC[g('a12-fn').value]+";\nconst start = performance.now();\nfunction kadr(now) {\n  const t = Math.min((now - start) / dur, 1);\n  ball.style.transform = `translateX(${ease(t) * masofa}px)`;\n  if (t < 1) requestAnimationFrame(kadr);\n}\nrequestAnimationFrame(kadr);"; }
+    function play(){ cancelAnimationFrame(raf); var f=E[g('a12-fn').value], dur=+g('a12-dur').value, dist=ball.parentNode.clientWidth-56, st=performance.now();
+      (function k(now){ var t=Math.min((now-st)/dur,1); ball.style.transform='translateX('+(f(t)*dist)+'px)'; graph(t); if(t<1) raf=requestAnimationFrame(k); })(st); }
+    g('a12-fn').addEventListener('change',function(){ code(); graph(); ball.style.transform=''; });
+    g('a12-dur').addEventListener('input',function(){ g('a12-dv').textContent=this.value+' ms'; code(); });
+    g('a12-play').addEventListener('click',play);
+    code(); graph();
+  })();
+  </script>
+</section>
+
+<section class="sec" data-toc="Interaktiv elementlar" data-sub="12-laboratoriya">
+  <h2>JavaScript yordamida interaktiv elementlar va oddiy animatsiyalar yaratish</h2>
+  <p class="lead-p">Avval bitta komponentni birga, qadamma-qadam yig‘amiz. Keyin xuddi shu qolip bilan yettitasini mustaqil yasaysiz.</p>
+
+  <h3>Namunaviy topshiriq: «Like» tugmasi sakrash animatsiyasi bilan</h3>
+  <ol class="steps">
+    <li><div class="st-title">HTML: holat uchun joy</div><p>Tugma ichida yurakcha va sanoq: <code>&lt;button id="like"&gt;&lt;span class="yurak"&gt;:ik-yurak:&lt;/span&gt; &lt;span id="count"&gt;0&lt;/span&gt;&lt;/button&gt;</code>. Ekran o‘quvchilar uchun <code>aria-pressed="false"</code>.</p></li>
+    <li><div class="st-title">CSS: ikki holat va animatsiya</div><p><code>.liked</code> sinfi qizil rang beradi; <code>@keyframes sakra</code> yurakchani 1 → 1.35 → 1 masshtablaydi. JS bu yerda <b>hech narsa chizmaydi</b>.</p></li>
+    <li><div class="st-title">JS: hodisa → holat</div><p><code>click</code> da holatni teskarisiga o‘zgartiring, sanoqni ±1 qiling, <code>classList.toggle('liked', yoqdi)</code> va <code>aria-pressed</code> ni yangilang.</p></li>
+    <li><div class="st-title">Animatsiyani qayta ishga tushirish</div><p>Bir xil animatsiyani har bosishda qayta o‘ynatish uchun sinfni olib, keyingi kadrda qayta qo‘shamiz yoki <code>el.animate()</code> ishlatamiz.</p></li>
+    <li><div class="st-title">Sinash</div><p>Ikki marta bosing — sanoq 0 ga qaytishi kerak. Klaviaturadan (Tab → Enter/Space) ham ishlashini tekshiring: <code>&lt;button&gt;</code> buni bepul beradi, <code>&lt;div&gt;</code> esa yo‘q.</p></li>
+  </ol>
+  <div class="w-web" data-title="Namuna: tayyor Like tugmasi" data-height="150">
+  <script type="text/plain" class="html">
+<button id="like" aria-pressed="false"><span class="yurak">○</span> <span id="count">127</span></button>
+  </script>
+  <script type="text/plain" class="css">
+#like { font: 600 18px system-ui; padding: 10px 18px; border-radius: 999px; border: 2px solid #e5e7eb; background: #fff; cursor: pointer; transition: border-color .2s, color .2s; }
+#like.liked { color: #e11d48; border-color: #fecdd3; }
+.yurak { display: inline-block; }
+.sakra { animation: sakra .35s ease; }
+@keyframes sakra { 50% { transform: scale(1.35); } }
+  </script>
+  <script type="text/plain" class="js">
+const btn = document.querySelector('#like');
+const count = document.querySelector('#count');
+const yurak = btn.querySelector('.yurak');
+let yoqdi = false;
+
+btn.addEventListener('click', () => {
+  yoqdi = !yoqdi;
+  count.textContent = Number(count.textContent) + (yoqdi ? 1 : -1);
+  btn.classList.toggle('liked', yoqdi);
+  btn.setAttribute('aria-pressed', yoqdi);
+  yurak.textContent = yoqdi ? '●' : '○';
+  yurak.classList.remove('sakra');
+  requestAnimationFrame(() => yurak.classList.add('sakra'));   // animatsiyani qayta o‘ynatish
+});
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"setTimeout(…, 0)","task":"<pre class=\"code\">console.log('A');\nsetTimeout(() =&gt; console.log('B'), 0);\nconsole.log('C');</pre><p>DevTools Console’da bajaring.</p>","predict":{"q":"Chiqish tartibi?","o":["A B C","A C B","B A C","C A B"],"a":1},"result":"<code>A C B</code>","why":"setTimeout callback’i 0 ms bo‘lsa ham navbatga (task queue) qo‘yiladi va joriy kod tugagach bajariladi.","more":"Hodisa sikli (event loop): avval sinxron kod, keyin navbatdagi vazifalar."},
+   {"t":"display: none va transition","task":"<pre class=\"code\">.menyu { display: none; opacity: 0; transition: opacity .3s; }\n.menyu.ochiq { display: block; opacity: 1; }</pre>","predict":{"q":"Sinf qo‘shilganda menyu silliq paydo bo‘ladimi?","o":["Ha, 0.3 s da silliq","Yo‘q, birdan paydo bo‘ladi","Umuman ko‘rinmaydi","Faqat Firefox’da silliq"],"a":1},"result":"birdan paydo bo‘ladi","why":"display — animatsiya qilinmaydigan xossa; element bir kadrda «tug‘iladi» va opacity o‘tishi boshlanmay qoladi.","more":"Yechim: visibility + opacity, yoki max-height/transform animatsiyasi, yoki sinfni keyingi kadrda qo‘shish."},
+   {"t":"var va let sikl ichida","task":"<pre class=\"code\">for (var i = 1; i &lt;= 3; i++) {\n  setTimeout(() =&gt; console.log(i), 100);\n}</pre>","predict":{"q":"Konsolga nima chiqadi?","o":["1 2 3","4 4 4","3 3 3","0 1 2"],"a":1},"result":"<code>4 4 4</code>","why":"var bitta umumiy o‘zgaruvchi; callback’lar ishlaganda sikl tugagan va i = 4. Bu — closure tuzog‘i.","more":"<code>let i</code> har iteratsiyada yangi o‘zgaruvchi yaratadi → 1 2 3."},
+   {"t":"Hodisa ko‘tarilishi (bubbling)","task":"<pre class=\"code\">&lt;div id=\"ota\"&gt;&lt;button id=\"b\"&gt;Bos&lt;/button&gt;&lt;/div&gt;\nota.onclick = () =&gt; console.log('ota');\nb.onclick = () =&gt; console.log('tugma');</pre>","predict":{"q":"Tugma bosilsa?","o":["faqat «tugma»","«tugma», keyin «ota»","«ota», keyin «tugma»","faqat «ota»"],"a":1},"result":"<code>tugma</code>, <code>ota</code>","why":"Hodisa nishondan (target) ota elementlarga qarab ko‘tariladi. Delegatsiya aynan shunga asoslanadi.","more":"To‘xtatish: <code>e.stopPropagation()</code> (kamdan-kam kerak)."},
+   {"t":"setInterval to‘xtatilmasa","task":"<pre class=\"code\">btn.onclick = () =&gt; {\n  setInterval(() =&gt; sanoq++, 1000);\n};</pre><p>Tugma 3 marta bosildi.</p>","predict":{"q":"Sanoq sekundiga necha birlikka oshadi?","o":["1","3","0","Har safar qayta boshlanadi"],"a":1},"result":"sekundiga 3 taga","why":"Har bosishda yangi interval ishga tushdi va oldingisi to‘xtatilmadi.","more":"ID’ni saqlang va <code>clearInterval(id)</code> qiling, yoki ishlayotganini tekshiring."}]
+  </script></div>
+
+  <h3>Mustaqil topshiriqlar</h3>
+  <p class="lead-p">HTML va CSS tayyor — <b>JS</b> yorlig‘ini oching va kodni yozing. Talablar avtomatik tekshiriladi: test tugmalarni o‘zi «bosadi» va natijani o‘lchaydi. Yechim har bir topshiriq ostidagi yopiq blokda — avval o‘zingiz urinib ko‘ring!</p>
+
+  <div class="w-web" data-title="1. Like tugmasi" data-height="140" data-desc="<code>#like</code> bosilganda: <code>liked</code> sinfi qo‘shilsin/olib tashlansin, <code>#count</code> 1 ga oshsin/kamaysin, <code>aria-pressed</code> &quot;true&quot;/&quot;false&quot; bo‘lsin.">
+  <script type="text/plain" class="html">
+<button id="like" aria-pressed="false">● <span id="count">0</span></button>
+  </script>
+  <script type="text/plain" class="css">
+#like { font: 600 18px system-ui; padding: 10px 18px; border-radius: 999px; border: 2px solid #e5e7eb; background: #fff; cursor: pointer; color: #9ca3af; transition: .2s; }
+#like.liked { color: #e11d48; border-color: #fecdd3; transform: scale(1.05); }
+  </script>
+  <script type="text/plain" class="js">
+// 1) #like va #count ni toping
+// 2) click hodisasida holatni almashtiring
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var b=document.querySelector('#like'),c=document.querySelector('#count'); b.click(); return b.classList.contains('liked') && c.textContent.trim()==='1';","nom":"1-bosish: liked sinfi va sanoq 1"},{"js":"var b=document.querySelector('#like'); return b.getAttribute('aria-pressed')==='true';","nom":"aria-pressed=\"true\""},{"js":"var b=document.querySelector('#like'),c=document.querySelector('#count'); b.click(); return !b.classList.contains('liked') && c.textContent.trim()==='0' && b.getAttribute('aria-pressed')==='false';","nom":"2-bosish: hammasi qaytdi (0, liked yo‘q, false)"}]</script>
+  </div>
+  <details class="qa yech"><summary>:ik-yechim: Yechim (JS)</summary><pre class="code" data-l="js">const b = document.querySelector('#like');
+const c = document.querySelector('#count');
+let yoqdi = false;
+b.addEventListener('click', () =&gt; {
+  yoqdi = !yoqdi;
+  c.textContent = Number(c.textContent) + (yoqdi ? 1 : -1);
+  b.classList.toggle('liked', yoqdi);
+  b.setAttribute('aria-pressed', String(yoqdi));
+});</pre></details>
+
+  <div class="w-web" data-title="2. Akkordeon (FAQ)" data-height="260" data-desc="<code>.savol</code> tugmasi bosilganda uning <code>.item</code> elementiga <code>ochiq</code> sinfi qo‘shilsin. Bir vaqtda faqat <b>bitta</b> javob ochiq bo‘lsin; ochiq savol qayta bosilsa — yopilsin. Maslahat: ota <code>.faq</code> ga bitta tinglovchi (delegatsiya) va <code>e.target.closest('.item')</code>.">
+  <script type="text/plain" class="html">
+<div class="faq">
+  <div class="item"><button class="savol">Kontrakt qachongacha to‘lanadi?</button><div class="javob">Birinchi yarmi — 1-oktabrgacha, qolgani — 1-martgacha.</div></div>
+  <div class="item"><button class="savol">Yotoqxonaga qanday ariza beriladi?</button><div class="javob">my.edu.uz orqali, talaba ID raqami bilan.</div></div>
+  <div class="item"><button class="savol">Stipendiya qaysi kunlari?</button><div class="javob">Har oyning 10–15-sanalari oralig‘ida.</div></div>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.faq { max-width: 460px; font-family: system-ui; }
+.item { border: 1px solid #e5e7eb; border-radius: 10px; margin-bottom: 8px; overflow: hidden; }
+.savol { width: 100%; text-align: left; padding: 10px 14px; border: 0; background: #f8fafc; font-weight: 600; cursor: pointer; }
+.savol::after { content: "+"; float: right; transition: transform .25s; }
+.javob { max-height: 0; overflow: hidden; padding: 0 14px; color: #475569; transition: max-height .3s ease, padding .3s; }
+.item.ochiq .javob { max-height: 120px; padding: 10px 14px; }
+.item.ochiq .savol::after { transform: rotate(45deg); }
+  </script>
+  <script type="text/plain" class="js">
+const faq = document.querySelector('.faq');
+// delegatsiya: faq.addEventListener('click', e => { ... })
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var s=document.querySelectorAll('.savol'); s[0].click(); var it=document.querySelectorAll('.item'); return it[0].classList.contains('ochiq');","nom":"1-savol bosilsa — ochiladi"},{"js":"var s=document.querySelectorAll('.savol'), it=document.querySelectorAll('.item'); s[1].click(); return it[1].classList.contains('ochiq') && !it[0].classList.contains('ochiq');","nom":"2-savol ochilganda 1-si yopiladi"},{"js":"var s=document.querySelectorAll('.savol'), it=document.querySelectorAll('.item'); s[1].click(); return document.querySelectorAll('.item.ochiq').length===0;","nom":"ochiq savol qayta bosilsa — yopiladi"},{"js":"var s=document.querySelectorAll('.savol'), it=document.querySelectorAll('.item'); s[2].click(); s[0].click(); return document.querySelectorAll('.item.ochiq').length===1 && it[0].classList.contains('ochiq');","nom":"doim ko‘pi bilan bitta ochiq"}]</script>
+  </div>
+  <details class="qa yech"><summary>:ik-yechim: Yechim (JS)</summary><pre class="code" data-l="js">const faq = document.querySelector('.faq');
+faq.addEventListener('click', e =&gt; {
+  const savol = e.target.closest('.savol');
+  if (!savol) return;
+  const item = savol.closest('.item');
+  const ochiqmi = item.classList.contains('ochiq');
+  faq.querySelectorAll('.item.ochiq').forEach(x =&gt; x.classList.remove('ochiq'));
+  if (!ochiqmi) item.classList.add('ochiq');
+});</pre></details>
+
+  <div class="w-web" data-title="3. Tablar" data-height="220" data-desc="<code>[data-tab]</code> tugmasi bosilganda: shu tugmaga <code>active</code> sinfi (boshqalaridan olib tashlansin), <code>id</code>si tugmaning <code>data-tab</code> qiymatiga teng panel ko‘rinsin, qolgan <code>.panel</code>larga <code>hidden</code> berilsin.">
+  <script type="text/plain" class="html">
+<div class="tabs">
+  <button data-tab="dushanba" class="active">Dushanba</button>
+  <button data-tab="seshanba">Seshanba</button>
+  <button data-tab="chorshanba">Chorshanba</button>
+</div>
+<div class="panel" id="dushanba">1-juftlik: Veb dasturlash </div>
+<div class="panel" id="seshanba" hidden>2-juftlik: Ma’lumotlar bazasi </div>
+<div class="panel" id="chorshanba" hidden>3-juftlik: Ingliz tili </div>
+  </script>
+  <script type="text/plain" class="css">
+body { font-family: system-ui; }
+.tabs { display: flex; gap: 4px; border-bottom: 2px solid #e5e7eb; }
+.tabs button { padding: 8px 14px; border: 0; background: none; cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; color: #64748b; }
+.tabs button.active { border-color: #2563eb; color: #2563eb; font-weight: 700; }
+.panel { padding: 14px 4px; animation: kir .25s ease; }
+@keyframes kir { from { opacity: 0; transform: translateY(6px); } }
+  </script>
+  <script type="text/plain" class="js">
+// har bir [data-tab] tugmasiga click tinglovchi
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var b=document.querySelectorAll('[data-tab]'); b[1].click(); return !document.getElementById('seshanba').hidden && document.getElementById('dushanba').hidden && document.getElementById('chorshanba').hidden;","nom":"Seshanba bosilsa — faqat seshanba paneli ko‘rinadi"},{"js":"var b=document.querySelectorAll('[data-tab]'); return b[1].classList.contains('active') && !b[0].classList.contains('active');","nom":"active sinfi bosilgan tugmaga o‘tadi"},{"js":"var b=document.querySelectorAll('[data-tab]'); b[2].click(); b[0].click(); return !document.getElementById('dushanba').hidden && document.querySelectorAll('.panel:not([hidden])').length===1 && document.querySelectorAll('[data-tab].active').length===1;","nom":"bir necha marta almashtirish — doim bitta panel va bitta active"}]</script>
+  </div>
+  <details class="qa yech"><summary>:ik-yechim: Yechim (JS)</summary><pre class="code" data-l="js">const tugmalar = document.querySelectorAll('[data-tab]');
+tugmalar.forEach(btn =&gt; {
+  btn.addEventListener('click', () =&gt; {
+    tugmalar.forEach(b =&gt; b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.panel').forEach(p =&gt; {
+      p.hidden = p.id !== btn.dataset.tab;
+    });
+  });
+});</pre></details>
+
+  <div class="w-web" data-title="4. Modal oyna" data-height="260" data-desc="<code>#ochish</code> bosilganda <code>.modal</code> ga <code>open</code> sinfi qo‘shilsin; <code>#yopish</code> bosilganda, <b>Escape</b> tugmasi bosilganda va qorong‘i fon (<code>.modal</code> ning o‘zi, oynaning ichi emas) bosilganda olib tashlansin.">
+  <script type="text/plain" class="html">
+<button id="ochish">Ro‘yxatdan o‘tish</button>
+<div class="modal">
+  <div class="oyna">
+    <h3>Hackathon 2026</h3>
+    <p>Ro‘yxatdan o‘tish 1-dekabrgacha davom etadi.</p>
+    <button id="yopish">Yopish ✕</button>
+  </div>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+body { font-family: system-ui; }
+.modal { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: grid; place-items: center; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; }
+.modal.open { opacity: 1; visibility: visible; }
+.oyna { background: #fff; padding: 18px 22px; border-radius: 16px; max-width: 300px; transform: translateY(20px) scale(.96); transition: transform .25s; }
+.modal.open .oyna { transform: none; }
+button { padding: 8px 14px; border-radius: 8px; border: 0; background: #2563eb; color: #fff; cursor: pointer; }
+  </script>
+  <script type="text/plain" class="js">
+const modal = document.querySelector('.modal');
+  </script>
+  <script type="application/json" class="talablar">[{"js":"document.querySelector('#ochish').click(); return document.querySelector('.modal').classList.contains('open');","nom":"#ochish — modal ochiladi"},{"js":"document.querySelector('#yopish').click(); return !document.querySelector('.modal').classList.contains('open');","nom":"#yopish — yopiladi"},{"js":"var m=document.querySelector('.modal'); document.querySelector('#ochish').click(); document.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true})); return !m.classList.contains('open');","nom":"Escape — yopiladi"},{"js":"var m=document.querySelector('.modal'); document.querySelector('#ochish').click(); document.querySelector('.oyna').click(); var ichi=m.classList.contains('open'); m.click(); return ichi && !m.classList.contains('open');","nom":"oyna ichi bosilsa ochiq qoladi, fon bosilsa yopiladi"}]</script>
+  </div>
+  <details class="qa yech"><summary>:ik-yechim: Yechim (JS)</summary><pre class="code" data-l="js">const modal = document.querySelector('.modal');
+const och = () =&gt; modal.classList.add('open');
+const yop = () =&gt; modal.classList.remove('open');
+document.querySelector('#ochish').addEventListener('click', och);
+document.querySelector('#yopish').addEventListener('click', yop);
+modal.addEventListener('click', e =&gt; { if (e.target === modal) yop(); });
+document.addEventListener('keydown', e =&gt; { if (e.key === 'Escape') yop(); });</pre></details>
+
+  <div class="w-web" data-title="5. Tema almashtirgich (localStorage)" data-height="180" data-desc="<code>#tema</code> bosilganda <code>body</code> ga <code>dark</code> sinfi qo‘shilsin/olib tashlansin; tugma matni qorong‘i rejimda «:ik-quyosh: Yorug‘», yorug‘da «:ik-oy: Qorong‘i» bo‘lsin; tanlov <code>localStorage</code> ga <code>tema</code> kaliti bilan (&quot;dark&quot; yoki &quot;light&quot;) saqlansin. Sahifa ochilganda saqlangan tema qo‘llansin.">
+  <script type="text/plain" class="html">
+<button id="tema">Qorong‘i</button>
+<h3>Mening blogim</h3>
+<p>Tunda o‘qish uchun qorong‘i rejimni yoqing.</p>
+  </script>
+  <script type="text/plain" class="css">
+body { font-family: system-ui; background: #fff; color: #111827; transition: background .3s, color .3s; }
+body.dark { background: #0f172a; color: #e2e8f0; }
+#tema { padding: 7px 14px; border-radius: 999px; border: 1px solid #cbd5e1; background: transparent; color: inherit; cursor: pointer; }
+  </script>
+  <script type="text/plain" class="js">
+const btn = document.querySelector('#tema');
+// sahifa ochilganda: localStorage.getItem('tema')
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var d=document.body.classList.contains('dark'); document.querySelector('#tema').click(); return document.body.classList.contains('dark')!==d;","nom":"bosish dark sinfini almashtiradi"},{"js":"var d=document.body.classList.contains('dark'); return window.localStorage.getItem('tema')===(d?'dark':'light');","nom":"tanlov localStorage['tema'] ga saqlanadi"},{"js":"var d=document.body.classList.contains('dark'), t=document.querySelector('#tema').textContent; return d ? t.indexOf('Yorug')>=0 : t.indexOf('Qorong')>=0;","nom":"tugma matni holatga mos"},{"js":"var b=document.querySelector('#tema'); var d0=document.body.classList.contains('dark'); b.click(); b.click(); return document.body.classList.contains('dark')===d0 && window.localStorage.getItem('tema')===(d0?'dark':'light');","nom":"ikki bosish — asl holat (saqlangan qiymat ham)"}]</script>
+  </div>
+  <details class="qa yech"><summary>:ik-yechim: Yechim (JS)</summary><pre class="code" data-l="js">const btn = document.querySelector('#tema');
+function qollash(dark) {
+  document.body.classList.toggle('dark', dark);
+  btn.textContent = dark ? 'Yorug‘' : 'Qorong‘i';
+}
+qollash(localStorage.getItem('tema') === 'dark');
+btn.addEventListener('click', () =&gt; {
+  const dark = !document.body.classList.contains('dark');
+  qollash(dark);
+  localStorage.setItem('tema', dark ? 'dark' : 'light');
+});</pre></details>
+
+  <div class="w-web" data-title="6. Rasm slayderi (karusel)" data-height="250" data-desc="<code>.slide</code> lardan faqat bittasida <code>active</code> sinfi bo‘lsin. <code>#keyingi</code> / <code>#oldingi</code> keyingi/oldingi slaydga o‘tkazsin, chetlarda <b>aylanib</b> (oxirgidan keyin birinchi). <code>#hisob</code> «2 / 4» ko‘rinishida yangilansin. Klaviaturadagi ← va → strelkalari ham ishlasin.">
+  <script type="text/plain" class="html">
+<div class="slider">
+  <div class="slide active" style="background:#fde68a">ADU bosh binosi</div>
+  <div class="slide" style="background:#bfdbfe">Axborot-resurs markazi</div>
+  <div class="slide" style="background:#bbf7d0">Stadion</div>
+  <div class="slide" style="background:#fbcfe8">Bitiruv kechasi</div>
+</div>
+<div class="nav"><button id="oldingi">‹</button><span id="hisob">1 / 4</span><button id="keyingi">›</button></div>
+  </script>
+  <script type="text/plain" class="css">
+body { font-family: system-ui; }
+.slider { position: relative; height: 130px; border-radius: 14px; overflow: hidden; }
+.slide { position: absolute; inset: 0; display: grid; place-items: center; font: 700 20px system-ui; opacity: 0; transform: translateX(30px); transition: opacity .35s, transform .35s; }
+.slide.active { opacity: 1; transform: none; }
+.nav { display: flex; gap: 12px; align-items: center; justify-content: center; margin-top: 10px; }
+.nav button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid #cbd5e1; background: #fff; font-size: 20px; cursor: pointer; }
+  </script>
+  <script type="text/plain" class="js">
+const slaydlar = document.querySelectorAll('.slide');
+let joriy = 0;
+  </script>
+  <script type="application/json" class="talablar">[{"js":"document.querySelector('#keyingi').click(); var s=document.querySelectorAll('.slide'); return s[1].classList.contains('active') && document.querySelectorAll('.slide.active').length===1 && document.querySelector('#hisob').textContent.trim()==='2 / 4';","nom":"› — 2-slayd, hisob «2 / 4»"},{"js":"var k=document.querySelector('#keyingi'); k.click(); k.click(); k.click(); var s=document.querySelectorAll('.slide'); return s[0].classList.contains('active') && document.querySelector('#hisob').textContent.trim()==='1 / 4';","nom":"oxirgidan keyin — yana 1-slayd"},{"js":"document.querySelector('#oldingi').click(); var s=document.querySelectorAll('.slide'); return s[3].classList.contains('active') && document.querySelector('#hisob').textContent.trim()==='4 / 4';","nom":"1-slayddan ‹ — 4-slayd"},{"js":"document.dispatchEvent(new window.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true})); var s=document.querySelectorAll('.slide'); return s[0].classList.contains('active') && document.querySelectorAll('.slide.active').length===1;","nom":"→ strelkasi ham ishlaydi"}]</script>
+  </div>
+  <details class="qa yech"><summary>:ik-yechim: Yechim (JS)</summary><pre class="code" data-l="js">const slaydlar = document.querySelectorAll('.slide');
+let joriy = 0;
+function korsat(n) {
+  joriy = (n + slaydlar.length) % slaydlar.length;
+  slaydlar.forEach((s, i) =&gt; s.classList.toggle('active', i === joriy));
+  document.querySelector('#hisob').textContent = `${joriy + 1} / ${slaydlar.length}`;
+}
+document.querySelector('#keyingi').addEventListener('click', () =&gt; korsat(joriy + 1));
+document.querySelector('#oldingi').addEventListener('click', () =&gt; korsat(joriy - 1));
+document.addEventListener('keydown', e =&gt; {
+  if (e.key === 'ArrowRight') korsat(joriy + 1);
+  if (e.key === 'ArrowLeft') korsat(joriy - 1);
+});</pre></details>
+
+  <div class="w-web" data-title="7. Belgilar hisoblagichi va progress halqa" data-height="230" data-desc="<code>#matn</code> ga yozilganda (<code>input</code> hodisasi): <code>#qoldi</code> da qolgan belgilar soni (280 − uzunlik) chiqsin; <code>#bar</code> ning <code>style.width</code> foiz bilan (uzunlik/280·100, butun) yangilansin; 20 tadan kam qolsa <code>.hisob</code> ga <code>ogoh</code> sinfi qo‘shilsin, 0 dan kam bo‘lsa <code>#yubor</code> tugmasi <code>disabled</code> bo‘lsin.">
+  <script type="text/plain" class="html">
+<textarea id="matn" rows="3" placeholder="Nima yangiliklar?"></textarea>
+<div class="hisob"><div class="trek"><div id="bar"></div></div><span id="qoldi">280</span></div>
+<button id="yubor">Joylash</button>
+  </script>
+  <script type="text/plain" class="css">
+body { font-family: system-ui; }
+textarea { width: 100%; box-sizing: border-box; padding: 8px; border-radius: 10px; border: 1px solid #cbd5e1; }
+.hisob { display: flex; gap: 10px; align-items: center; margin: 6px 0; color: #64748b; }
+.trek { flex: 1; height: 6px; border-radius: 3px; background: #e2e8f0; overflow: hidden; }
+#bar { height: 100%; width: 0; background: #2563eb; transition: width .2s, background .2s; }
+.hisob.ogoh { color: #dc2626; } .hisob.ogoh #bar { background: #dc2626; }
+#yubor:disabled { opacity: .4; }
+  </script>
+  <script type="text/plain" class="js">
+const matn = document.querySelector('#matn');
+const MAX = 280;
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var m=document.querySelector('#matn'); m.value='Salom, ADU!'; m.dispatchEvent(new window.Event('input',{bubbles:true})); return document.querySelector('#qoldi').textContent.trim()==='269';","nom":"11 belgi → «269»"},{"js":"var m=document.querySelector('#matn'); m.value='x'.repeat(140); m.dispatchEvent(new window.Event('input',{bubbles:true})); return document.querySelector('#bar').style.width==='50%';","nom":"140 belgi → bar 50%"},{"js":"var m=document.querySelector('#matn'); m.value='x'.repeat(265); m.dispatchEvent(new window.Event('input',{bubbles:true})); var h=document.querySelector('.hisob'); var a=h.classList.contains('ogoh'); m.value='x'.repeat(100); m.dispatchEvent(new window.Event('input',{bubbles:true})); return a && !h.classList.contains('ogoh');","nom":"15 qolganda «ogoh», keyin yo‘qoladi"},{"js":"var m=document.querySelector('#matn'), y=document.querySelector('#yubor'); m.value='x'.repeat(300); m.dispatchEvent(new window.Event('input',{bubbles:true})); var a=y.disabled && document.querySelector('#qoldi').textContent.trim()==='-20'; m.value='ok'; m.dispatchEvent(new window.Event('input',{bubbles:true})); return a && !y.disabled;","nom":"limitdan oshsa tugma o‘chadi (−20), qaytsa yonadi"}]</script>
+  </div>
+  <details class="qa yech"><summary>:ik-yechim: Yechim (JS)</summary><pre class="code" data-l="js">const matn = document.querySelector('#matn');
+const MAX = 280;
+matn.addEventListener('input', () =&gt; {
+  const n = matn.value.length;
+  const qoldi = MAX - n;
+  document.querySelector('#qoldi').textContent = qoldi;
+  document.querySelector('#bar').style.width = Math.min(100, Math.round(n / MAX * 100)) + '%';
+  document.querySelector('.hisob').classList.toggle('ogoh', qoldi &lt; 20);
+  document.querySelector('#yubor').disabled = qoldi &lt; 0;
+});</pre></details>
+
+  <h3>Bonus: JS animatsiya — «yuguruvchi» hisoblagich</h3>
+  <p>Bu namuna avtomatik tekshirilmaydi (animatsiya vaqt talab qiladi), lekin <code>requestAnimationFrame</code> va easing qanday birlashishini ko‘rsatadi. «Qayta» tugmasini bosib, <code>dur</code> va <code>ease</code> ni o‘zgartirib ko‘ring.</p>
+  <div class="w-web" data-title="Namuna: statistika hisoblagichlari" data-height="170">
+  <script type="text/plain" class="html">
+<div class="stat"><b data-son="12500">0</b><span>talaba</span></div>
+<div class="stat"><b data-son="860">0</b><span>o‘qituvchi</span></div>
+<div class="stat"><b data-son="94">0</b><span>% bitiruvchi ish bilan</span></div>
+<button id="qayta">↻ Qayta</button>
+  </script>
+  <script type="text/plain" class="css">
+body { font-family: system-ui; display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.stat { padding: 12px 16px; border-radius: 14px; background: #eef2ff; text-align: center; min-width: 110px; }
+.stat b { display: block; font-size: 26px; color: #3730a3; font-variant-numeric: tabular-nums; }
+  </script>
+  <script type="text/plain" class="js">
+const ease = t => 1 - Math.pow(1 - t, 3);          // easeOutCubic
+function yugur(el, dur = 1500) {
+  const oxiri = Number(el.dataset.son), boshi = performance.now();
+  function kadr(now) {
+    const t = Math.min((now - boshi) / dur, 1);
+    el.textContent = Math.round(ease(t) * oxiri).toLocaleString('ru-RU');
+    if (t < 1) requestAnimationFrame(kadr);
+  }
+  requestAnimationFrame(kadr);
+}
+const hammasi = () => document.querySelectorAll('[data-son]').forEach(el => yugur(el));
+document.querySelector('#qayta').addEventListener('click', hammasi);
+hammasi();
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>btn.addEventListener('click', salom())</code></td><td>funksiya darhol bir marta bajariladi, bosishda hech narsa</td><td><code>addEventListener('click', salom)</code> — qavssiz</td></tr>
+    <tr><td><code>document.querySelector('.item').onclick</code> (ko‘p element)</td><td>faqat birinchisi ishlaydi</td><td><code>querySelectorAll</code> + <code>forEach</code> yoki delegatsiya</td></tr>
+    <tr><td>Skript <code>&lt;head&gt;</code> da, element hali yo‘q</td><td><code>null</code> — Cannot read properties of null</td><td><code>defer</code> atributi yoki skriptni <code>&lt;/body&gt;</code> oldiga</td></tr>
+    <tr><td>Uslubni JS’da yozish: <code>el.style.color = 'red'</code> hamma joyda</td><td>CSS va JS chalkashadi, animatsiya yo‘q</td><td><code>classList.toggle('xato')</code>, uslub CSS’da</td></tr>
+    <tr><td><code>display: none</code> ni transition qilish</td><td>animatsiya ishlamaydi</td><td><code>opacity</code> + <code>visibility</code> / <code>transform</code></td></tr>
+    <tr><td><code>setInterval</code> ID’si saqlanmagan</td><td>intervallar ko‘payib, tezlashib ketadi</td><td><code>const id = setInterval(…)</code>, <code>clearInterval(id)</code></td></tr>
+    <tr><td><code>&lt;div onclick&gt;</code> tugma sifatida</td><td>klaviatura va ekran o‘quvchilar uchun ishlamaydi</td><td>haqiqiy <code>&lt;button&gt;</code></td></tr>
+  </tbody></table></div>
+  <div class="w-web" data-title="Bug hunt : Pomodoro taymer" data-height="190" data-desc="«Boshlash» bosilganda taymer har soniyada 1 ga kamayishi, «To‘xtatish» uni to‘xtatishi, «Qayta» 25:00 ga qaytarishi kerak. Kodda 4 ta xato bor: ishga tushirib, Console xabarlari va testlar bo‘yicha toping. (Testlar vaqtni kutmaydi — ular holatni tekshiradi.)">
+  <script type="text/plain" class="html">
+<div id="vaqt">25:00</div>
+<button id="start">▶ Boshlash</button>
+<button id="stop">⏸ To‘xtatish</button>
+<button id="reset">↺ Qayta</button>
+  </script>
+  <script type="text/plain" class="css">
+body { font-family: system-ui; text-align: center; }
+#vaqt { font: 700 44px ui-monospace, monospace; margin: 6px 0 12px; font-variant-numeric: tabular-nums; }
+button { padding: 7px 12px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; }
+  </script>
+  <script type="text/plain" class="js">
+let qoldi = 25 * 60;
+let id = null;
+function chiz() {
+  const m = Math.floor(qoldi / 60), s = qoldi % 60;
+  document.querySelector('#vaqt').textContent = `${m}:${s}`;
+}
+function tik() { qoldi--; chiz(); }
+document.querySelector('#start').addEventListener('click', () => {
+  id = setInterval(tik(), 1000);
+});
+document.querySelector('#stop').addEventListener('click', () => clearInterval());
+document.querySelector('#reset').addEventListener('click', () => { qoldi = 25 * 60; chiz(); });
+window.taymer = { tik, holat: () => ({ qoldi, ishlayapti: id !== null }) };
+  </script>
+  <script type="application/json" class="talablar">[{"js":"window.taymer.tik(); return document.querySelector('#vaqt').textContent.trim()==='24:59';","nom":"1 soniyadan keyin «24:59» (soniya ikki xonali)"},{"js":"var t=window.taymer; for(var i=0;i<54;i++) t.tik(); return document.querySelector('#vaqt').textContent.trim()==='24:05';","nom":"«24:05» — nol bilan to‘ldirilgan"},{"js":"var a=window.taymer.holat().qoldi; document.querySelector('#start').click(); var b=window.taymer.holat(); return b.ishlayapti && b.qoldi===a;","nom":"Boshlash darhol 1 soniyani «yemaydi» va interval ishga tushadi"},{"js":"document.querySelector('#stop').click(); return window.taymer.holat().ishlayapti===false;","nom":"To‘xtatish intervalni to‘xtatadi (id = null)"},{"js":"var n=0, o=window.setInterval; window.setInterval=function(){ n++; return o.apply(window, arguments); }; try { document.querySelector('#start').click(); document.querySelector('#start').click(); } finally { window.setInterval=o; } document.querySelector('#stop').click(); return n===1 && window.taymer.holat().ishlayapti===false;","nom":"ikki marta Boshlash — ikkita interval paydo bo‘lmaydi"}]</script>
+  </div>
+  <details class="qa yech"><summary>:ik-yechim: Yechim (JS)</summary><pre class="code" data-l="js">let qoldi = 25 * 60;
+let id = null;
+function chiz() {
+  const m = Math.floor(qoldi / 60), s = qoldi % 60;
+  document.querySelector('#vaqt').textContent = `${m}:${String(s).padStart(2, '0')}`;
+}
+function tik() { qoldi--; chiz(); }
+document.querySelector('#start').addEventListener('click', () =&gt; {
+  if (id !== null) return;
+  id = setInterval(tik, 1000);
+});
+document.querySelector('#stop').addEventListener('click', () =&gt; { clearInterval(id); id = null; });
+document.querySelector('#reset').addEventListener('click', () =&gt; { qoldi = 25 * 60; chiz(); });
+window.taymer = { tik, holat: () =&gt; ({ qoldi, ishlayapti: id !== null }) };</pre></details>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: «Bilimdon» viktorina ilovasi</h3>
+    <p><code>savollar</code> massivi tayyor. Ilova bitta savolni ko‘rsatadi: <code>#savol</code> da matn, <code>#variantlar</code> ichida har bir variant uchun <code>&lt;button class="variant"&gt;</code>. Variant bosilganda: to‘g‘ri bo‘lsa unga <code>togri</code>, noto‘g‘ri bo‘lsa <code>xato</code> sinfi (to‘g‘ri javob esa baribir <code>togri</code> bilan belgilansin), boshqa variantlar <code>disabled</code> bo‘lsin, <code>#ball</code> yangilansin. <code>#keyingi</code> keyingi savolga o‘tkazadi. Savollar tugagach <code>#natija</code> da «Natija: 2 / 3» chiqsin. <span class="xp">+80 XP</span></p>
+    <div class="w-web" data-title="Bilimdon viktorina" data-height="300">
+    <script type="text/plain" class="html">
+<div class="karta">
+  <div class="yuqori"><span id="nomer">1 / 3</span><span>Ball: <b id="ball">0</b></span></div>
+  <h3 id="savol"></h3>
+  <div id="variantlar"></div>
+  <button id="keyingi">Keyingi →</button>
+  <p id="natija"></p>
+</div>
+    </script>
+    <script type="text/plain" class="css">
+body { font-family: system-ui; }
+.karta { max-width: 420px; padding: 16px; border-radius: 16px; background: #f8fafc; }
+.yuqori { display: flex; justify-content: space-between; color: #64748b; }
+#variantlar { display: grid; gap: 8px; margin: 10px 0; }
+.variant { padding: 10px; border-radius: 10px; border: 2px solid #e2e8f0; background: #fff; text-align: left; cursor: pointer; transition: transform .15s, border-color .2s; }
+.variant:hover:not(:disabled) { transform: translateX(4px); border-color: #93c5fd; }
+.variant.togri { border-color: #16a34a; background: #dcfce7; }
+.variant.xato { border-color: #dc2626; background: #fee2e2; animation: silkin .3s; }
+@keyframes silkin { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+#keyingi { padding: 8px 14px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; }
+    </script>
+    <script type="text/plain" class="js">
+const savollar = [
+  { q: "HTML’da eng katta sarlavha tegi?", v: ["<h6>", "<h1>", "<head>"], t: 1 },
+  { q: "CSS’da elementni yashirib, joyini saqlaydigan xossa?", v: ["display: none", "visibility: hidden", "opacity: 2"], t: 1 },
+  { q: "JS’da hodisa tinglovchisini ulovchi metod?", v: ["addEventListener", "onListen", "attachClick"], t: 0 }
+];
+let i = 0, ball = 0;
+// ko‘rsat(), tanla(), keyingi tugmasi …
+    </script>
+    <script type="application/json" class="talablar">[{"js":"return document.querySelector('#savol').textContent.indexOf('sarlavha')>=0 && document.querySelectorAll('#variantlar .variant').length===3;","nom":"1-savol va 3 ta variant chizildi"},{"js":"var v=document.querySelectorAll('.variant'); v[1].click(); return v[1].classList.contains('togri') && document.querySelector('#ball').textContent.trim()==='1' && v[0].disabled && v[2].disabled;","nom":"to‘g‘ri javob: togri sinfi, ball 1, qolganlar disabled"},{"js":"document.querySelector('#keyingi').click(); var v=document.querySelectorAll('.variant'); return document.querySelector('#savol').textContent.indexOf('yashirib')>=0 && v.length===3 && !v[0].disabled;","nom":"Keyingi → 2-savol, variantlar yangi"},{"js":"var v=document.querySelectorAll('.variant'); v[0].click(); return v[0].classList.contains('xato') && v[1].classList.contains('togri') && document.querySelector('#ball').textContent.trim()==='1';","nom":"noto‘g‘ri javob: xato + to‘g‘risi ko‘rsatiladi, ball o‘zgarmaydi"},{"js":"document.querySelector('#keyingi').click(); document.querySelectorAll('.variant')[0].click(); document.querySelector('#keyingi').click(); return /2\\s*\\/\\s*3/.test(document.querySelector('#natija').textContent);","nom":"oxirida «Natija: 2 / 3»"},{"js":"return document.querySelector('#nomer').textContent.trim()==='3 / 3' || document.querySelector('#natija').textContent.length>0;","nom":"savol raqami yangilanib boradi"}]</script>
+    </div>
+    <details class="qa yech"><summary>:ik-yechim: Yechim (JS)</summary><pre class="code" data-l="js">const savollar = [
+  { q: "HTML’da eng katta sarlavha tegi?", v: ["&lt;h6&gt;", "&lt;h1&gt;", "&lt;head&gt;"], t: 1 },
+  { q: "CSS’da elementni yashirib, joyini saqlaydigan xossa?", v: ["display: none", "visibility: hidden", "opacity: 2"], t: 1 },
+  { q: "JS’da hodisa tinglovchisini ulovchi metod?", v: ["addEventListener", "onListen", "attachClick"], t: 0 }
+];
+let i = 0, ball = 0;
+const $ = s =&gt; document.querySelector(s);
+function korsat() {
+  const s = savollar[i];
+  $('#nomer').textContent = `${i + 1} / ${savollar.length}`;
+  $('#savol').textContent = s.q;
+  $('#variantlar').innerHTML = '';
+  s.v.forEach((matn, k) =&gt; {
+    const b = document.createElement('button');
+    b.className = 'variant';
+    b.textContent = matn;
+    b.addEventListener('click', () =&gt; tanla(k));
+    $('#variantlar').appendChild(b);
+  });
+}
+function tanla(k) {
+  const tugmalar = document.querySelectorAll('.variant');
+  const t = savollar[i].t;
+  tugmalar.forEach(b =&gt; b.disabled = true);
+  tugmalar[t].classList.add('togri');
+  if (k === t) ball++; else tugmalar[k].classList.add('xato');
+  $('#ball').textContent = ball;
+}
+$('#keyingi').addEventListener('click', () =&gt; {
+  i++;
+  if (i &lt; savollar.length) korsat();
+  else $('#natija').textContent = `Natija: ${ball} / ${savollar.length}`;
+});
+korsat();</pre></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Ko‘p elementli ro‘yxatga bitta tinglovchi ulab, bosilgan elementni aniqlash usuli?","o":["Hodisa delegatsiyasi: ota + e.target.closest()","Har biriga onclick yozish","setInterval bilan tekshirish","CSS :hover"],"a":0,"e":"Hodisa ko‘tariladi (bubbling), ota uni ushlaydi."},
+   {"q":"Silliq animatsiya uchun qaysi xossalarni o‘zgartirish eng arzon?","o":["transform va opacity","width va height","top va left","margin va padding"],"a":0,"e":"Ular reflow (qayta joylashtirish) talab qilmaydi."},
+   {"q":"<code>setInterval(tik(), 1000)</code> dagi xato nima?","o":["tik darhol chaqiriladi, intervalga undefined beriladi","1000 juda kichik","setInterval faqat strelkali funksiya oladi","xato yo‘q"],"a":0,"e":"Funksiyaning o‘zini berish kerak: setInterval(tik, 1000)."},
+   {"q":"Har kadrda pozitsiyani hisoblaydigan JS animatsiya uchun eng to‘g‘ri vosita?","o":["requestAnimationFrame","setTimeout(…, 1)","while (true)","alert()"],"a":0,"e":"rAF brauzerning chizish sikli bilan sinxron, fon yorlig‘ida to‘xtaydi."},
+   {"q":"Modal oynani Escape bilan yopish uchun qaysi hodisani tinglaysiz?","o":["document’da keydown va e.key === 'Escape'","modal’da click","window’da resize","input’da change"],"a":0,"e":"Klaviatura hodisalari fokusdagi elementdan document’gacha ko‘tariladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Interaktiv komponentning «hodisa → holat → ko‘rinish» qolipini tushuntiring.</summary><p>JS hodisani tinglaydi, holat o‘zgaruvchisini yangilaydi va ko‘rinishni sinf/atribut orqali yangilaydi; chiroy va animatsiyani CSS bajaradi.</p></details>
+    <details class="qa"><summary>Hodisa ko‘tarilishi (bubbling) va delegatsiya nima?</summary><p>Hodisa nishondan ota elementlarga ko‘tariladi; delegatsiyada ota elementga bitta tinglovchi ulanib, <code>e.target.closest()</code> bilan haqiqiy element aniqlanadi — yangi qo‘shilgan elementlar ham avtomatik ishlaydi.</p></details>
+    <details class="qa"><summary>classList.toggle ning ikkinchi argumenti nima beradi?</summary><p>Majburiy holat: <code>toggle('liked', true)</code> qo‘shadi, <code>false</code> — olib tashlaydi. Holat o‘zgaruvchisi bilan sinxronlashda qulay.</p></details>
+    <details class="qa"><summary>transition va @keyframes animatsiyalarining farqi?</summary><p>transition ikki holat orasidagi o‘tish (xossa o‘zgarganda); keyframes — ko‘p bosqichli, takrorlanadigan, holat o‘zgarishisiz ham ishlaydigan animatsiya.</p></details>
+    <details class="qa"><summary>setTimeout, setInterval va requestAnimationFrame qachon ishlatiladi?</summary><p>setTimeout — kechiktirilgan bir martalik ish; setInterval — davriy (taymer, avtoslayder); rAF — har kadrdagi animatsiya hisob-kitobi.</p></details>
+    <details class="qa"><summary>Nega display: none animatsiya qilinmaydi va uning o‘rniga nima ishlatiladi?</summary><p>display diskret xossa — oraliq qiymati yo‘q. O‘rniga opacity + visibility, transform yoki max-height animatsiyasi.</p></details>
+    <details class="qa"><summary>Slayderda «aylanib» o‘tish (oxirgidan birinchiga) qanday hisoblanadi?</summary><p><code>(n + soni) % soni</code> — manfiy indeksni ham to‘g‘ri aylantiradi.</p></details>
+    <details class="qa"><summary>Foydalanuvchi tanlovini sahifa yangilanganda ham saqlash uchun nima ishlatiladi?</summary><p><code>localStorage.setItem/getItem</code> — brauzerda kalit-qiymat ko‘rinishida doimiy saqlanadi; ochilishda o‘qib, holat qo‘llanadi.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«JavaScript da Closure, Callback va Promise mexanizmlarini o‘rganish va misollar yozish.»</b> (6 soat). Bugun siz callback’larni (har bir <code>addEventListener</code>), closure’larni (<code>yoqdi</code>, <code>joriy</code> o‘zgaruvchilarini «eslab qolgan» funksiyalar) va taymerlarni allaqachon ishlatdingiz.</p>
+  <pre class="code"><span class="code-cap">Promise bilan «kutish» va ketma-ket animatsiya</span><span class="tk">const</span> kut = ms =&gt; <span class="tk">new</span> <span class="tb">Promise</span>(ok =&gt; <span class="tb">setTimeout</span>(ok, ms));
+<span class="tk">async function</span> <span class="tb">svetofor</span>(chiroq) {
+  <span class="tk">for</span> (<span class="tk">const</span> rang <span class="tk">of</span> [<span class="ts">'red'</span>, <span class="ts">'yellow'</span>, <span class="ts">'green'</span>]) {
+    chiroq.style.background = rang;
+    <span class="tk">await</span> <span class="tb">kut</span>(<span class="tn">1000</span>);          <span class="tc">// callback’siz «uxlash»</span>
+  }
+}</pre>
+  <ol class="num-list">
+    <li>Closure, callback va Promise tushunchalarini o‘z misollaringiz bilan izohlang; «callback do‘zaxi» (callback hell) muammosini va uni Promise/async-await qanday hal qilishini ko‘rsating.</li>
+    <li>Variantingizdagi komponentni yarating: unda kamida bitta closure, bitta callback va bitta Promise (yoki async/await) bo‘lsin.</li>
+    <li>Komponentni telefonda sinab, ekran yozuvini (GIF yoki video) hisobotga qo‘shing.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq (komponent)"><script type="application/json">
+  ["Svetofor: Promise asosidagi ketma-ket rang almashinuvi, «To‘xtatish» tugmasi bilan.","Qidiruv maydoni: debounce (closure + setTimeout) bilan — yozish to‘xtagach 300 ms dan keyin natija.","Toast bildirishnomalar: chiqib, 3 s dan keyin silliq yo‘qoluvchi xabarlar navbati (Promise).","Yulduzcha reyting (1–5): hover’da oldindan ko‘rish, bosishda tanlash, klaviatura bilan.","«Teskari sanoq» taymeri: berilgan sanagacha kun/soat/daqiqa, tugaganda konfetti animatsiyasi.","Rasm galereyasi: kichik rasm bosilsa lightbox ochiladi, ←/→ va Escape bilan boshqarish.","Matn yozuvchi effekt (typewriter): async/await bilan harfma-harf chiqish va o‘chirish.","Sudrab tartiblanadigan ro‘yxat (drag and drop) — vazifalar ro‘yxati.","Akkordeon menyu: ichma-ich bo‘limlar, holat localStorage’da saqlanadi.","Pomodoro: 25/5 daqiqa sikli, tugaganda ovozli signal va sarlavhada vaqt.","Xotira o‘yini (juft kartalar): kartalar aylanadi, 1 s dan keyin teskari qaytadi (setTimeout/Promise).","Progress-qadamlar (stepper): ro‘yxatdan o‘tish formasi 3 bosqichli, animatsion o‘tishlar bilan."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Closure, callback, Promise to‘g‘ri izohlangan, callback hell misoli bor</td><td>1</td></tr>
+    <tr><td>Komponent to‘liq ishlaydi, uchala mexanizm ishlatilgan</td><td>2</td></tr>
+    <tr><td>Animatsiya silliq (transform/opacity), prefers-reduced-motion hisobga olingan</td><td>1</td></tr>
+    <tr><td>Klaviatura bilan boshqarish va kod sifati (nomlar, izohlar)</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Qolip</b>Topish → tinglash → holatni o‘zgartirish → ko‘rinishni yangilash.</div>
+    <div><b>JS holat, CSS chiroy</b>classList.toggle + transition/@keyframes — eng toza yo‘l.</div>
+    <div><b>Delegatsiya</b>Ota elementga bitta tinglovchi + e.target.closest().</div>
+    <div><b>Klaviatura</b>Escape, strelkalar, haqiqiy &lt;button&gt; — hamma uchun qulay interfeys.</div>
+    <div><b>Taymerlar</b>setInterval ID’sini saqlang va tozalang; ikki marta ishga tushishdan himoya.</div>
+    <div><b>rAF + easing</b>Har kadrdagi JS animatsiyalar uchun; t = (now − start) / dur.</div>
+    <div><b>Unumdorlik</b>transform va opacity; prefers-reduced-motion’ni hurmat qiling.</div>
+  </div>
+</section>

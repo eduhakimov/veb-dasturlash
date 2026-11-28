@@ -1,0 +1,707 @@
+<!--meta
+{
+  "lead": "Har qanday veb-ilovaning «ichi» — ma’lumotlar: talabalar ro‘yxati, savatchadagi mahsulotlar, kanal postlari. Bugungi laboratoriyada <b>massivlar</b> va <b>obyektlar</b> ustida haqiqiy amallarni bajarasiz: saralash, filtrlash, guruhlash, statistika hisoblash va natijani sahifaga chiqarish. So‘rov konstruktori studiyasida kod yozmasdan turib zanjir quriladi — keyin xuddi shuni o‘zingiz 8 ta avtomatik tekshiriladigan topshiriqda yozasiz.",
+  "goals": [
+    "massiv va obyektlarni yaratib, elementlar va xossalarga murojaat qila, ularni qo‘sha, o‘zgartira va o‘chira olasiz",
+    "map, filter, reduce, sort, find, some/every metodlarini zanjir qilib, ma’lumotdan kerakli natijani ola olasiz",
+    "obyektlar massivini xossa bo‘yicha saralab, guruhlab, statistika (soni, yig‘indi, o‘rtacha, maksimum) hisoblay olasiz",
+    "destrukturizatsiya, spread va Object.keys/values/entries bilan obyektlarni qulay qayta ishlay olasiz",
+    "qayta ishlangan ma’lumotni map + join yordamida HTML ro‘yxat va jadval ko‘rinishida chiqara olasiz"
+  ],
+  "z": "Ma’lumotni so‘zlatamiz",
+  "pyto": "Laboratoriya sirri: har bir masalani <b>«nima kiradi → nima chiqadi»</b> deb yozing. Massiv kirib massiv chiqsa — map yoki filter; massiv kirib bitta qiymat chiqsa — reduce (yoki find); tartib kerak bo‘lsa — sort. Shu jadvalni yodlang — masalalarning 80 foizi hal."
+}
+-->
+<div class="hook"><b class="q">Guruh sardori 30 talabaning ballarini qo‘lda saralab chiqishi kerakmi?</b><p>Dekanatdan Excel fayl keldi: 30 ta talaba, har birida ism, guruh, viloyat va ball. Vazifa: eng yaxshi uchtalik, har viloyatdan nechta talaba, o‘rtacha ball va 55 dan past ball olganlar ro‘yxati. Qo‘lda — 30 daqiqa, JavaScript bilan — <b>4 qator</b>. Chunki ma’lumot massiv ichidagi obyektlar ko‘rinishida bo‘lsa, <code>filter</code>, <code>sort</code>, <code>map</code> va <code>reduce</code> hamma ishni qiladi. Bugun shu «to‘rt qahramon»ni amalda ishlatamiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Obyektlar massivi","d":"Har bir elementi obyekt bo‘lgan massiv: <code>[{ism:\"Aziza\", ball:87}, …]</code>. Jadval ma’lumotining JS’dagi ko‘rinishi: massiv — qatorlar, xossalar — ustunlar."},
+   {"t":"Callback","d":"Massiv metodiga beriladigan funksiya: <code>arr.filter(t =&gt; t.ball &gt;= 55)</code> dagi strelkali funksiya."},
+   {"t":"Akkumulyator","d":"<code>reduce</code> dagi to‘planuvchi qiymat: <code>(s, x) =&gt; s + x</code> da <code>s</code>. Boshlang‘ich qiymati ikkinchi argument."},
+   {"t":"Taqqoslash funksiyasi","d":"sort uchun: <code>(a, b) =&gt; a.ball - b.ball</code>. Manfiy — a oldinda, musbat — b oldinda, 0 — o‘zgarmaydi."},
+   {"t":"Destrukturizatsiya","d":"<code>const {ism, ball} = talaba;</code>, <code>const [birinchi, ikkinchi] = top;</code> — xossa va elementlarni o‘zgaruvchilarga ajratish."},
+   {"t":"Spread (...)","d":"Massiv yoki obyektni «yoyish»: <code>[...a, ...b]</code> — birlashtirish, <code>{...t, ball: 90}</code> — nusxa + o‘zgartirish."},
+   {"t":"Object.entries","d":"Obyektni <code>[kalit, qiymat]</code> juftliklari massiviga aylantiradi — obyektni map/forEach bilan aylanib chiqish uchun."},
+   {"t":"Mutatsiya","d":"Asl massiv yoki obyektni joyida o‘zgartirish (push, sort, splice, xossaga yozish). Kutilmagan xatolarning manbai bo‘lishi mumkin."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Ishning maqsadi</h4><p>JavaScript massiv va obyektlari ustida asosiy amallarni (yaratish, o‘zgartirish, qidirish, saralash, filtrlash, guruhlash, agregatsiya) bajarish va natijani veb-sahifada ko‘rsatish ko‘nikmasini shakllantirish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Jihozlar va dasturlar</h4><p>Kompyuter, brauzer va DevTools konsoli (<code>console.table()</code> obyektlar massivini jadval qilib ko‘rsatadi!). Topshiriqlar shu sahifadagi jonli muharrirda.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>«Nazariy eslatma»dagi metodlar shpargalkasini o‘qing.</li>
+    <li>So‘rov konstruktori studiyasida 3 ta so‘rov tuzing va hosil bo‘lgan JS kodini daftarga yozing.</li>
+    <li>Uchta namunaviy topshiriqni bajaring: reyting jadvali, mahsulot obyekti, guruhlash.</li>
+    <li>Sinov ishlarida natijani bashorat qiling, so‘ng konsolda tekshiring.</li>
+    <li>8 ta mustaqil topshiriqni bajaring (🧪 Tekshirish — barcha talablar yashil).</li>
+    <li>Boss level’ni yeching, hisobot tayyorlang.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: fan, laboratoriya ishi raqami va mavzusi, F.I.Sh., guruh</li>
+    <li data-pts="2">Studiyada tuzilgan 3 ta so‘rov: maqsadi (so‘z bilan), hosil bo‘lgan kod va natija</li>
+    <li data-pts="3">Mustaqil topshiriqlar kodi va 🧪 Tekshirish natijalari</li>
+    <li data-pts="2">Boss level kodi va sahifa ekran rasmi</li>
+    <li data-pts="2">Xulosa: qaysi metod qaysi holatda ishlatilishi bo‘yicha o‘z jadvalingiz (kirish → chiqish)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <div class="table-wrap"><div class="cap">10.1-jadval. Qaysi metodni tanlash kerak? (kirish → chiqish)</div>
+  <table><thead><tr><th>Vazifa</th><th>Metod</th><th>Natija turi</th><th>Misol</th></tr></thead><tbody>
+    <tr><td>Har bir elementni o‘zgartirish</td><td><code>map</code></td><td>shu uzunlikdagi massiv</td><td><code>ballar.map(b =&gt; b + 5)</code></td></tr>
+    <tr><td>Shartga moslarini qoldirish</td><td><code>filter</code></td><td>qisqaroq massiv</td><td><code>t.filter(x =&gt; x.ball &lt; 55)</code></td></tr>
+    <tr><td>Bitta qiymatga yig‘ish</td><td><code>reduce</code></td><td>son, satr, obyekt…</td><td><code>t.reduce((s, x) =&gt; s + x.ball, 0)</code></td></tr>
+    <tr><td>Birinchi moslarini topish</td><td><code>find</code> / <code>findIndex</code></td><td>element / indeks (yo‘q bo‘lsa undefined / −1)</td><td><code>t.find(x =&gt; x.id === 7)</code></td></tr>
+    <tr><td>«Birortasi bormi?» / «Hammasimi?»</td><td><code>some</code> / <code>every</code></td><td>true / false</td><td><code>t.some(x =&gt; x.ball === 100)</code></td></tr>
+    <tr><td>Tartiblash</td><td><code>sort</code> (+ taqqoslash funksiyasi)</td><td>o‘sha massiv (mutatsiya!)</td><td><code>[...t].sort((a, b) =&gt; b.ball - a.ball)</code></td></tr>
+    <tr><td>Bo‘lak olish</td><td><code>slice</code></td><td>yangi massiv</td><td><code>top.slice(0, 3)</code> — birinchi uchta</td></tr>
+    <tr><td>Satrga yig‘ish</td><td><code>join</code></td><td>satr</td><td><code>html.join("")</code></td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">obyektlar bilan</span><span class="tk">const</span> t = { ism: <span class="ts">"Aziza"</span>, guruh: <span class="ts">"KI-21"</span>, ball: <span class="tn">87</span> };
+<span class="tk">const</span> { ism, ball } = t;                 <span class="tc">// destrukturizatsiya</span>
+<span class="tk">const</span> yangi = { ...t, ball: <span class="tn">92</span> };        <span class="tc">// nusxa + o‘zgartirish (t o‘zgarmaydi)</span>
+Object.keys(t);     <span class="tc">// ["ism", "guruh", "ball"]</span>
+Object.values(t);   <span class="tc">// ["Aziza", "KI-21", 87]</span>
+Object.entries(t);  <span class="tc">// [["ism","Aziza"], ["guruh","KI-21"], ["ball",87]]</span>
+<span class="tk">for</span> (<span class="tk">const</span> [k, v] <span class="tk">of</span> Object.entries(t)) { … }</pre>
+  <div class="callout tip"><span class="ct">Konsol sirri</span><p>DevTools konsolida <code>console.table(talabalar)</code> yozing — obyektlar massivi chiroyli jadval bo‘lib chiqadi. Ma’lumotni tekshirishning eng tez usuli.</p></div>
+</section>
+
+<section class="sec" data-toc="Massiv va obyekt amallari" data-sub="10.1-mavzu">
+  <h2>JavaScript massivlar, obyektlar va ular ustida amallar bajarish</h2>
+  <p class="lead-p">Barcha namunalar bitta ma’lumotlar to‘plami ustida: «Kompyuter injiniringi» yo‘nalishi talabalari (ismlar va ballar o‘quv uchun to‘qilgan).</p>
+
+  <h3>Studiya: so‘rov konstruktori</h3>
+  <p>Excel’dagi filtr va saralashning JavaScript’dagi ekvivalenti. Bosqichlarni sozlang — pastda hosil bo‘lgan <b>haqiqiy JS kodi</b> va natija jadvali ko‘rinadi. Kodni nusxalab, konsolda ham ishlatsa bo‘ladi.</p>
+  <div class="card" id="a10-sorov">
+    <style>
+      #a10-sorov .a10-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px 14px;margin-bottom:10px}
+      #a10-sorov .a10-ctl fieldset{border:1px solid var(--line);border-radius:12px;padding:6px 10px 10px;margin:0}
+      #a10-sorov legend{font:700 .8rem var(--f-mono);color:var(--accent);padding:0 4px}
+      #a10-sorov select,#a10-sorov input{padding:4px 6px;border-radius:7px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);font-size:.85rem;margin:2px 0}
+      #a10-sorov input[type=number]{width:64px}
+      #a10-sorov pre{margin:0 0 10px;white-space:pre-wrap}
+      #a10-sorov table{border-collapse:collapse;width:100%;font-size:.9rem}
+      #a10-sorov th,#a10-sorov td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}
+      #a10-sorov th{background:var(--surface-2)}
+      #a10-sorov .a10-agg{margin-top:10px;padding:10px 14px;border-radius:12px;background:rgba(52,211,153,.14);font:700 1rem var(--f-mono)}
+    </style>
+    <h4 style="margin-top:0">🧮 So‘rov konstruktori</h4>
+    <div class="a10-ctl">
+      <fieldset><legend>filter</legend>
+        <select class="a10-ff"><option value="">— yo‘q —</option><option value="ball">ball</option><option value="guruh">guruh</option><option value="viloyat">viloyat</option></select>
+        <select class="a10-fo"><option value="&gt;=">&gt;=</option><option value="&lt;">&lt;</option><option value="===">===</option></select>
+        <input class="a10-fv" value="71" size="8" aria-label="qiymat">
+      </fieldset>
+      <fieldset><legend>sort</legend>
+        <select class="a10-sf"><option value="">— yo‘q —</option><option value="ball" selected>ball</option><option value="ism">ism</option></select>
+        <select class="a10-sd"><option value="desc">kamayish</option><option value="asc">o‘sish</option></select>
+      </fieldset>
+      <fieldset><legend>slice</legend>
+        birinchi <input type="number" class="a10-lim" min="0" max="12" value="0"> ta <small>(0 — hammasi)</small>
+      </fieldset>
+      <fieldset><legend>reduce / agregat</legend>
+        <select class="a10-ag"><option value="">— yo‘q —</option><option value="count">soni (length)</option><option value="sum">ballar yig‘indisi</option><option value="avg">o‘rtacha ball</option><option value="max">eng yuqori ball</option><option value="group">viloyat bo‘yicha soni</option></select>
+      </fieldset>
+    </div>
+    <pre class="code a10-code"></pre>
+    <div class="table-wrap" style="margin:0"><table class="a10-tb"></table></div>
+    <div class="a10-agg" hidden></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a10-sorov'); if(!w) return;
+    var D=[{ism:'Aziza',guruh:'KI-21',viloyat:'Andijon',ball:87},{ism:'Bekzod',guruh:'KI-21',viloyat:'Namangan',ball:92},{ism:'Dilnoza',guruh:'KI-22',viloyat:'Andijon',ball:54},{ism:'Sardor',guruh:'KI-22',viloyat:'Farg‘ona',ball:75},{ism:'Malika',guruh:'KI-21',viloyat:'Andijon',ball:68},{ism:'Jasur',guruh:'KI-23',viloyat:'Namangan',ball:81},{ism:'Nodira',guruh:'KI-23',viloyat:'Farg‘ona',ball:96},{ism:'Otabek',guruh:'KI-22',viloyat:'Andijon',ball:49},{ism:'Shahzoda',guruh:'KI-23',viloyat:'Andijon',ball:73},{ism:'Ulug‘bek',guruh:'KI-21',viloyat:'Farg‘ona',ball:88}];
+    function q(c){ return w.querySelector(c); }
+    function esc(s){ return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
+    function run(){
+      var a=D.slice(), code='const natija = talabalar', ff=q('.a10-ff').value, fo=q('.a10-fo').value, fv=q('.a10-fv').value.trim(), sf=q('.a10-sf').value, sd=q('.a10-sd').value, lim=+q('.a10-lim').value||0, ag=q('.a10-ag').value;
+      if(ff){ var num=(ff==='ball'), v=num?Number(fv):fv, lit=num?String(v):'"'+fv+'"';
+        a=a.filter(function(t){ var x=t[ff]; return fo==='>='?x>=v:fo==='<'?x<v:x===v; });
+        code+='\n  .filter(t => t.'+ff+' '+fo+' '+lit+')'; }
+      if(sf){ a=a.slice().sort(function(x,y){ var r=sf==='ball'?x.ball-y.ball:x.ism.localeCompare(y.ism); return sd==='asc'?r:-r; });
+        code+='\n  .slice().sort((a, b) => '+(sf==='ball'?(sd==='asc'?'a.ball - b.ball':'b.ball - a.ball'):(sd==='asc'?'a.ism.localeCompare(b.ism)':'b.ism.localeCompare(a.ism)'))+')'; }
+      if(lim>0){ a=a.slice(0,lim); code+='\n  .slice(0, '+lim+')'; }
+      var box=q('.a10-agg'); box.hidden=true;
+      if(ag){ var r;
+        if(ag==='count'){ r=a.length; code+=';\nconst soni = natija.length;'; }
+        if(ag==='sum'){ r=a.reduce(function(s,t){return s+t.ball;},0); code+=';\nconst jami = natija.reduce((s, t) => s + t.ball, 0);'; }
+        if(ag==='avg'){ r=a.length?+(a.reduce(function(s,t){return s+t.ball;},0)/a.length).toFixed(1):0; code+=';\nconst ortacha = natija.reduce((s, t) => s + t.ball, 0) / natija.length;'; }
+        if(ag==='max'){ r=a.length?a.reduce(function(m,t){return Math.max(m,t.ball);},-Infinity):'—'; code+=';\nconst eng = Math.max(...natija.map(t => t.ball));'; }
+        if(ag==='group'){ r=JSON.stringify(a.reduce(function(o,t){ o[t.viloyat]=(o[t.viloyat]||0)+1; return o; },{})); code+=';\nconst guruhlar = natija.reduce((o, t) => {\n  o[t.viloyat] = (o[t.viloyat] || 0) + 1;\n  return o;\n}, {});'; }
+        box.hidden=false; box.textContent='→ '+r; }
+      else code+=';';
+      q('.a10-code').textContent=code;
+      q('.a10-tb').innerHTML='<tr><th>#</th><th>ism</th><th>guruh</th><th>viloyat</th><th>ball</th></tr>'+(a.length?a.map(function(t,i){ return '<tr><td>'+(i+1)+'</td><td>'+esc(t.ism)+'</td><td>'+t.guruh+'</td><td>'+esc(t.viloyat)+'</td><td><b>'+t.ball+'</b></td></tr>'; }).join(''):'<tr><td colspan="5">Bo‘sh massiv: []</td></tr>');
+    }
+    w.addEventListener('input',run); w.addEventListener('change',run); run();
+  })();
+  </script>
+
+  <h3>Namunaviy topshiriq 1. Reyting jadvali</h3>
+  <ol class="steps">
+    <li><div class="st-title">Nusxa olib saralang</div><p><code>sort</code> asl massivni o‘zgartiradi. Asl tartib keyin kerak bo‘lishi mumkin — avval nusxa: <code>[...talabalar].sort((a, b) =&gt; b.ball - a.ball)</code>.</p></li>
+    <li><div class="st-title">map bilan HTML qatorlar</div><p>Har bir obyekt → <code>&lt;tr&gt;</code> satri; indeks <code>i</code> — o‘rin raqami uchun (<code>i + 1</code>).</p></li>
+    <li><div class="st-title">join("") va innerHTML</div><p>Qatorlar massivini bitta satrga yig‘ib, <code>tbody</code> ga yozamiz. Medal: <code>["🥇","🥈","🥉"][i] ?? ""</code>.</p></li>
+  </ol>
+  <div class="w-web" data-title="Namuna 1: reyting jadvali" data-height="290">
+  <script type="text/plain" class="html">
+<h3>🏆 KI yo‘nalishi reytingi</h3>
+<table><thead><tr><th>O‘rin</th><th>Talaba</th><th>Guruh</th><th>Ball</th></tr></thead><tbody id="tb"></tbody></table>
+<p id="izoh"></p>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px 10px;border-bottom:1px solid #E2E8F0;text-align:left}
+th{background:#EEF2FF}
+tr.past td{color:#DC2626}
+  </script>
+  <script type="text/plain" class="js">
+const talabalar = [
+  { ism: "Aziza",   guruh: "KI-21", ball: 87 },
+  { ism: "Bekzod",  guruh: "KI-21", ball: 92 },
+  { ism: "Dilnoza", guruh: "KI-22", ball: 54 },
+  { ism: "Sardor",  guruh: "KI-22", ball: 75 },
+  { ism: "Nodira",  guruh: "KI-23", ball: 96 }
+];
+const medal = ["🥇", "🥈", "🥉"];
+const saralangan = [...talabalar].sort((a, b) => b.ball - a.ball);
+
+document.getElementById("tb").innerHTML = saralangan
+  .map((t, i) => `<tr class="${t.ball < 55 ? "past" : ""}">
+      <td>${i + 1} ${medal[i] ?? ""}</td><td>${t.ism}</td><td>${t.guruh}</td><td>${t.ball}</td></tr>`)
+  .join("");
+
+const ortacha = talabalar.reduce((s, t) => s + t.ball, 0) / talabalar.length;
+document.getElementById("izoh").textContent =
+  `O‘rtacha ball: ${ortacha.toFixed(1)}. Asl massiv birinchi elementi hali ham: ${talabalar[0].ism}`;
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Mahsulot obyekti va Object.entries</h3>
+  <p>Onlayn do‘kondagi mahsulot sahifasida «Xususiyatlar» jadvali bor. Xususiyatlar obyektda saqlanadi — uni <code>Object.entries</code> bilan jadvalga aylantiramiz. Obyektga yangi xossa qo‘shish, o‘chirish va <code>?.</code> bilan xavfsiz murojaatni ham ko‘ring.</p>
+  <div class="w-web" data-title="Namuna 2: obyekt → xususiyatlar jadvali" data-height="290">
+  <script type="text/plain" class="html">
+<div class="karta">
+  <h3 id="nom"></h3>
+  <b id="narx"></b>
+  <table id="xus"></table>
+  <p id="kafolat"></p>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.karta{font-family:system-ui;border:1px solid #E2E8F0;border-radius:14px;padding:12px 16px;max-width:380px}
+#narx{color:#7C3AED;font-size:1.3rem}
+td{padding:4px 10px;border-bottom:1px dashed #E2E8F0}
+td:first-child{color:#64748B}
+  </script>
+  <script type="text/plain" class="js">
+const telefon = {
+  nom: "Smartfon X12",
+  narx: 3490000,
+  xususiyatlar: { ekran: "6.5″", xotira: "128 GB", batareya: "5000 mAh", kamera: "50 MP" }
+};
+// 1) yangi xossa qo‘shish va o‘chirish
+telefon.xususiyatlar.rang = "qora";
+delete telefon.xususiyatlar.kamera;
+
+// 2) destrukturizatsiya
+const { nom, narx, xususiyatlar } = telefon;
+document.getElementById("nom").textContent = nom;
+document.getElementById("narx").textContent = narx.toLocaleString("ru-RU") + " so‘m";
+
+// 3) Object.entries → jadval qatorlari
+document.getElementById("xus").innerHTML = Object.entries(xususiyatlar)
+  .map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join("");
+
+// 4) mavjud bo‘lmagan ichki xossaga xavfsiz murojaat
+document.getElementById("kafolat").textContent =
+  "Kafolat: " + (telefon.kafolat?.muddat ?? "ma’lumot yo‘q");
+  </script></div>
+
+  <h3>Namunaviy topshiriq 3. reduce bilan guruhlash</h3>
+  <ol class="steps">
+    <li><div class="st-title">Akkumulyator — bo‘sh obyekt</div><p><code>reduce((acc, t) =&gt; { … }, {})</code> — boshlang‘ich qiymat <code>{}</code>.</p></li>
+    <li><div class="st-title">Kalit bo‘yicha sanash</div><p><code>acc[t.viloyat] = (acc[t.viloyat] || 0) + 1;</code> — kalit yo‘q bo‘lsa 0 dan boshlanadi.</p></li>
+    <li><div class="st-title">Akkumulyatorni qaytaring</div><p><code>return acc;</code> — unutilsa, keyingi qadamda <code>undefined</code> bo‘lib qoladi (eng ko‘p uchraydigan xato).</p></li>
+  </ol>
+  <div class="w-web" data-title="Namuna 3: viloyatlar bo‘yicha guruhlash" data-height="220">
+  <script type="text/plain" class="html">
+<h3>📍 Talabalar qayerdan?</h3>
+<div id="diagramma"></div>
+  </script>
+  <script type="text/plain" class="css">
+body{font-family:system-ui}
+.qator{display:flex;align-items:center;gap:8px;margin:6px 0}
+.qator span{width:90px}
+.bar{height:20px;border-radius:6px;background:linear-gradient(90deg,#2563EB,#DB2777);color:#fff;font-size:.8rem;padding-left:6px}
+  </script>
+  <script type="text/plain" class="js">
+const talabalar = [
+  { ism: "Aziza", viloyat: "Andijon" }, { ism: "Bekzod", viloyat: "Namangan" },
+  { ism: "Dilnoza", viloyat: "Andijon" }, { ism: "Sardor", viloyat: "Farg‘ona" },
+  { ism: "Malika", viloyat: "Andijon" }, { ism: "Jasur", viloyat: "Namangan" }
+];
+const soni = talabalar.reduce((acc, t) => {
+  acc[t.viloyat] = (acc[t.viloyat] || 0) + 1;
+  return acc;
+}, {});
+// soni = { Andijon: 3, Namangan: 2, "Farg‘ona": 1 }
+
+document.getElementById("diagramma").innerHTML = Object.entries(soni)
+  .sort((a, b) => b[1] - a[1])
+  .map(([v, n]) => `<div class="qator"><span>${v}</span><div class="bar" style="width:${n * 60}px">${n}</div></div>`)
+  .join("");
+  </script></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin konsolda tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"sort mutatsiyasi","task":"<pre class=\"code\">const a = [3, 1, 2];\nconst b = a.sort();\nconsole.log(a, a === b);</pre>","predict":{"q":"Nima chiqadi?","o":["[3, 1, 2] false","[1, 2, 3] true","[1, 2, 3] false","[3, 1, 2] true"],"a":1},"result":"<code>[1, 2, 3] true</code>","why":"sort asl massivni joyida saralaydi va o‘sha massivning o‘zini qaytaradi.","more":"Aslini saqlash uchun: <code>[...a].sort()</code> yoki ES2023 dagi <code>a.toSorted()</code>."},
+   {"t":"find topmasa","task":"<pre class=\"code\">[5, 8, 12].find(x =&gt; x &gt; 20)</pre>","predict":{"q":"Natija?","o":["-1","null","undefined","[]"],"a":2},"result":"<code>undefined</code>","why":"find topilmasa undefined, findIndex esa −1 qaytaradi.","more":"Ishlatishdan oldin tekshiring: <code>const t = arr.find(…); if (t) { … }</code>"},
+   {"t":"Spread nusxa chuqurmi?","task":"<pre class=\"code\">const a = { ism: \"Aziz\", baho: [5, 4] };\nconst b = { ...a };\nb.baho.push(3);\nconsole.log(a.baho.length);</pre>","predict":{"q":"Nima chiqadi?","o":["2","3","undefined","Xato"],"a":1},"result":"<code>3</code>","why":"Spread — sayoz (shallow) nusxa: ichki massiv havolasi ikkala obyektda bir xil.","more":"Chuqur nusxa: <code>structuredClone(a)</code>."},
+   {"t":"map indeks bilan","task":"<pre class=\"code\">[\"a\", \"b\", \"c\"].map((x, i) =&gt; x + i).join(\"\")</pre>","predict":{"q":"Natija?","o":["\"abc\"","\"a0b1c2\"","\"012\"","[\"a0\",\"b1\",\"c2\"]"],"a":1},"result":"<code>\"a0b1c2\"</code>","why":"map callback’ining ikkinchi argumenti — indeks; join satrga yig‘adi.","more":"Uchinchi argument — massivning o‘zi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">8 ta topshiriq. Ko‘pchiligida funksiya yozasiz — nomi aynan shartdagidek bo‘lsin, 🧪 Tekshirish uni turli massivlar bilan chaqiradi. Funksiya <b>asl massivni o‘zgartirmasin</b> (mutatsiyasiz).</p>
+
+  <div class="w-web" data-title="1. Juftlar" data-height="100" data-desc="function juftlar(arr) — massivdagi juft sonlarni yangi massivda qaytarsin (filter). Asl massiv o‘zgarmasin.">
+  <script type="text/plain" class="html">
+<p>juftlar([3, 8, 10, 7, 4]) → <b id="n">?</b></p>
+  </script>
+  <script type="text/plain" class="js">
+function juftlar(arr) {
+
+}
+document.getElementById("n").textContent = JSON.stringify(juftlar([3, 8, 10, 7, 4]));
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return JSON.stringify(window.juftlar([3,8,10,7,4]))==='[8,10,4]'","nom":"[3,8,10,7,4] → [8,10,4]"},
+    {"js":"return JSON.stringify(window.juftlar([1,3,5]))==='[]' && JSON.stringify(window.juftlar([]))==='[]'","nom":"juft yo‘q yoki bo‘sh → []"},
+    {"js":"var a=[2,5,6]; window.juftlar(a); return JSON.stringify(a)==='[2,5,6]'","nom":"asl massiv o‘zgarmaydi"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+function juftlar(arr) {
+  return arr.filter(x => x % 2 === 0);
+}
+document.getElementById("n").textContent = JSON.stringify(juftlar([3, 8, 10, 7, 4]));
+-->
+<p>juftlar([3, 8, 10, 7, 4]) → <b id="n">?</b></p>
+  </script></div>
+
+  <div class="w-web" data-title="2. O‘rtacha baho" data-height="100" data-desc="function ortacha(baholar) — o‘rtacha qiymatni 1 xona aniqlikda SON sifatida qaytarsin (masalan, [5,4,4] → 4.3). Bo‘sh massiv uchun 0.">
+  <script type="text/plain" class="html">
+<p>ortacha([5, 4, 4]) → <b id="n">?</b></p>
+  </script>
+  <script type="text/plain" class="js">
+function ortacha(baholar) {
+
+}
+document.getElementById("n").textContent = ortacha([5, 4, 4]);
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return window.ortacha([5,4,4])===4.3","nom":"[5,4,4] → 4.3 (son)"},
+    {"js":"return window.ortacha([5,5])===5 && window.ortacha([3,4])===3.5","nom":"[5,5] → 5, [3,4] → 3.5"},
+    {"js":"return window.ortacha([])===0","nom":"[] → 0"},
+    {"js":"return typeof window.ortacha([2,3,3])==='number'","nom":"natija turi — number"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+function ortacha(baholar) {
+  if (baholar.length === 0) return 0;
+  const s = baholar.reduce((a, b) => a + b, 0);
+  return Number((s / baholar.length).toFixed(1));
+}
+document.getElementById("n").textContent = ortacha([5, 4, 4]);
+-->
+<p>ortacha([5, 4, 4]) → <b id="n">?</b></p>
+  </script></div>
+
+  <div class="w-web" data-title="3. Tanishtiruv (destrukturizatsiya)" data-height="100" data-desc="function tanishtir(t) — obyektdan ism, familiya, kurs xossalarini destrukturizatsiya bilan olib, «Aziza Karimova, 3-kurs» satrini qaytarsin. kurs bo‘lmasa — «1-kurs» (standart qiymat).">
+  <script type="text/plain" class="html">
+<p id="n">?</p>
+  </script>
+  <script type="text/plain" class="js">
+function tanishtir(t) {
+
+}
+document.getElementById("n").textContent = tanishtir({ ism: "Aziza", familiya: "Karimova", kurs: 3 });
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return window.tanishtir({ism:'Aziza',familiya:'Karimova',kurs:3})==='Aziza Karimova, 3-kurs'","nom":"«Aziza Karimova, 3-kurs»"},
+    {"js":"return window.tanishtir({familiya:'Toshev',ism:'Jasur',kurs:2,guruh:'KI-24'})==='Jasur Toshev, 2-kurs'","nom":"xossalar tartibi va qo‘shimcha xossa xalaqit bermaydi"},
+    {"js":"return window.tanishtir({ism:'Malika',familiya:'Olimova'})==='Malika Olimova, 1-kurs'","nom":"kurs yo‘q → «1-kurs»"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+function tanishtir(t) {
+  const { ism, familiya, kurs = 1 } = t;
+  return `${ism} ${familiya}, ${kurs}-kurs`;
+}
+document.getElementById("n").textContent = tanishtir({ ism: "Aziza", familiya: "Karimova", kurs: 3 });
+-->
+<p id="n">?</p>
+  </script></div>
+
+  <div class="w-web" data-title="4. Savatcha jami" data-height="100" data-desc="function savatJami(savat) — {soni, summa} obyektini qaytarsin: soni — barcha mahsulotlar sonlari yig‘indisi, summa — narx × soni yig‘indisi.">
+  <script type="text/plain" class="html">
+<p id="n">?</p>
+  </script>
+  <script type="text/plain" class="js">
+function savatJami(savat) {
+
+}
+const r = savatJami([{ nom: "Non", narx: 4000, soni: 3 }, { nom: "Sut", narx: 12000, soni: 2 }]) || {};
+document.getElementById("n").textContent = `${r.soni} ta, ${r.summa} so‘m`;
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var r=window.savatJami([{nom:'Non',narx:4000,soni:3},{nom:'Sut',narx:12000,soni:2}]); return r.soni===5 && r.summa===36000","nom":"Non×3 + Sut×2 → {soni: 5, summa: 36000}"},
+    {"js":"var r=window.savatJami([]); return r.soni===0 && r.summa===0","nom":"bo‘sh savat → {soni: 0, summa: 0}"},
+    {"js":"var r=window.savatJami([{nom:'Choy',narx:28000,soni:1}]); return r.soni===1 && r.summa===28000","nom":"bitta mahsulot"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+function savatJami(savat) {
+  return savat.reduce((acc, m) => ({
+    soni: acc.soni + m.soni,
+    summa: acc.summa + m.narx * m.soni
+  }), { soni: 0, summa: 0 });
+}
+const r = savatJami([{ nom: "Non", narx: 4000, soni: 3 }, { nom: "Sut", narx: 12000, soni: 2 }]);
+document.getElementById("n").textContent = `${r.soni} ta, ${r.summa} so‘m`;
+-->
+<p id="n">?</p>
+  </script></div>
+
+  <div class="w-web" data-title="5. Kontakt qidiruvi" data-height="100" data-desc="function qidir(kontaktlar, soz) — ismida soz uchraydigan kontaktlarning ISMLARI massivini qaytarsin; katta-kichik harf farqlanmasin, soz chetidagi bo‘sh joylar e’tiborga olinmasin.">
+  <script type="text/plain" class="html">
+<p id="n">?</p>
+  </script>
+  <script type="text/plain" class="js">
+const kontaktlar = [
+  { ism: "Aziza", tel: "+998901112233" }, { ism: "Azamat", tel: "+998935556677" },
+  { ism: "Bekzod", tel: "+998971234567" }, { ism: "Nazira", tel: "+998998887766" }
+];
+function qidir(kontaktlar, soz) {
+
+}
+document.getElementById("n").textContent = (qidir(kontaktlar, "az") || []).join(", ");
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var k=[{ism:'Aziza'},{ism:'Azamat'},{ism:'Bekzod'},{ism:'Nazira'}]; return JSON.stringify(window.qidir(k,'az'))==='[\"Aziza\",\"Azamat\",\"Nazira\"]'","nom":"«az» → Aziza, Azamat, Nazira"},
+    {"js":"var k=[{ism:'Aziza'},{ism:'Azamat'},{ism:'Bekzod'},{ism:'Nazira'}]; return JSON.stringify(window.qidir(k,'  BEK '))==='[\"Bekzod\"]'","nom":"«  BEK » → Bekzod (harf va bo‘sh joyga sezgir emas)"},
+    {"js":"var k=[{ism:'Aziza'},{ism:'Bekzod'}]; return JSON.stringify(window.qidir(k,'xyz'))==='[]'","nom":"topilmasa → []"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+const kontaktlar = [
+  { ism: "Aziza", tel: "+998901112233" }, { ism: "Azamat", tel: "+998935556677" },
+  { ism: "Bekzod", tel: "+998971234567" }, { ism: "Nazira", tel: "+998998887766" }
+];
+function qidir(kontaktlar, soz) {
+  const s = soz.trim().toLowerCase();
+  return kontaktlar
+    .filter(k => k.ism.toLowerCase().includes(s))
+    .map(k => k.ism);
+}
+document.getElementById("n").textContent = qidir(kontaktlar, "az").join(", ");
+-->
+<p id="n">?</p>
+  </script></div>
+
+  <div class="w-web" data-title="6. Guruhlar bo‘yicha sanash" data-height="100" data-desc="function guruhla(talabalar) — har bir guruhda nechta talaba borligini obyekt ko‘rinishida qaytarsin: {&quot;KI-21&quot;: 2, &quot;KI-22&quot;: 1}. reduce ishlating.">
+  <script type="text/plain" class="html">
+<p id="n">?</p>
+  </script>
+  <script type="text/plain" class="js">
+function guruhla(talabalar) {
+
+}
+document.getElementById("n").textContent = JSON.stringify(
+  guruhla([{ ism: "Aziza", guruh: "KI-21" }, { ism: "Bekzod", guruh: "KI-21" }, { ism: "Sardor", guruh: "KI-22" }])
+);
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var r=window.guruhla([{ism:'A',guruh:'KI-21'},{ism:'B',guruh:'KI-21'},{ism:'C',guruh:'KI-22'}]); return r['KI-21']===2 && r['KI-22']===1 && Object.keys(r).length===2","nom":"{KI-21: 2, KI-22: 1}"},
+    {"js":"var r=window.guruhla([]); return r && typeof r==='object' && Object.keys(r).length===0","nom":"bo‘sh massiv → {}"},
+    {"js":"var r=window.guruhla([{guruh:'X'},{guruh:'Y'},{guruh:'X'},{guruh:'Z'},{guruh:'X'}]); return r.X===3 && r.Y===1 && r.Z===1","nom":"{X: 3, Y: 1, Z: 1}"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+function guruhla(talabalar) {
+  return talabalar.reduce((acc, t) => {
+    acc[t.guruh] = (acc[t.guruh] || 0) + 1;
+    return acc;
+  }, {});
+}
+document.getElementById("n").textContent = JSON.stringify(
+  guruhla([{ ism: "Aziza", guruh: "KI-21" }, { ism: "Bekzod", guruh: "KI-21" }, { ism: "Sardor", guruh: "KI-22" }])
+);
+-->
+<p id="n">?</p>
+  </script></div>
+
+  <div class="w-web" data-title="7. Arzon mahsulotlar ro‘yxati (DOM)" data-height="200" data-desc="mahsulotlar massividan narxi 300000 dan kichiklarini olib, narx bo‘yicha o‘sish tartibida saralang va #royxat ga «Nom — narx so‘m» ko‘rinishidagi li elementlari sifatida chiqaring (masalan «Sichqoncha — 99000 so‘m»). Asl massiv tartibi o‘zgarmasin.">
+  <script type="text/plain" class="html">
+<h4>300 000 so‘mgacha</h4>
+<ul id="royxat"></ul>
+  </script>
+  <script type="text/plain" class="js">
+const mahsulotlar = [
+  { nom: "Simsiz quloqchin", narx: 249000 },
+  { nom: "Smart soat", narx: 520000 },
+  { nom: "Sichqoncha", narx: 99000 },
+  { nom: "Kolonka", narx: 315000 },
+  { nom: "Powerbank", narx: 185000 }
+];
+// shu yerdan davom ettiring
+
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return document.querySelectorAll('#royxat li').length===3","nom":"#royxat da 3 ta li"},
+    {"js":"var l=document.querySelectorAll('#royxat li'); return l.length===3 && l[0].textContent.trim()==='Sichqoncha — 99000 so‘m' && l[1].textContent.trim()==='Powerbank — 185000 so‘m' && l[2].textContent.trim()==='Simsiz quloqchin — 249000 so‘m'","nom":"tartib va format: Sichqoncha, Powerbank, Simsiz quloqchin"},
+    {"js":"var t=document.getElementById('royxat').textContent; return t.indexOf('Smart soat')<0 && t.indexOf('Kolonka')<0","nom":"300000 dan qimmatlari (Smart soat, Kolonka) yo‘q"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+const mahsulotlar = [
+  { nom: "Simsiz quloqchin", narx: 249000 },
+  { nom: "Smart soat", narx: 520000 },
+  { nom: "Sichqoncha", narx: 99000 },
+  { nom: "Kolonka", narx: 315000 },
+  { nom: "Powerbank", narx: 185000 }
+];
+document.getElementById("royxat").innerHTML = mahsulotlar
+  .filter(m => m.narx < 300000)
+  .sort((a, b) => a.narx - b.narx)
+  .map(m => `<li>${m.nom} — ${m.narx} so‘m</li>`)
+  .join("");
+-->
+<h4>300 000 so‘mgacha</h4>
+<ul id="royxat"></ul>
+  </script></div>
+
+  <div class="w-web" data-title="8. Eng yaxshi uchtalik" data-height="100" data-desc="function top3(talabalar) — ball bo‘yicha eng yuqori 3 ta talabaning ISMLARINI massivda qaytarsin (kamayish tartibida). Asl massiv o‘zgarmasin. 3 tadan kam bo‘lsa — borlarini.">
+  <script type="text/plain" class="html">
+<p id="n">?</p>
+  </script>
+  <script type="text/plain" class="js">
+function top3(talabalar) {
+
+}
+document.getElementById("n").textContent = (top3([
+  { ism: "Aziza", ball: 87 }, { ism: "Bekzod", ball: 92 }, { ism: "Dilnoza", ball: 54 }, { ism: "Nodira", ball: 96 }
+]) || []).join(", ");
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"var a=[{ism:'Aziza',ball:87},{ism:'Bekzod',ball:92},{ism:'Dilnoza',ball:54},{ism:'Nodira',ball:96}]; return JSON.stringify(window.top3(a))==='[\"Nodira\",\"Bekzod\",\"Aziza\"]'","nom":"→ Nodira, Bekzod, Aziza"},
+    {"js":"var a=[{ism:'Aziza',ball:87},{ism:'Bekzod',ball:92},{ism:'Dilnoza',ball:54}]; window.top3(a); return a[0].ism==='Aziza' && a[2].ism==='Dilnoza'","nom":"asl massiv tartibi saqlanadi"},
+    {"js":"return JSON.stringify(window.top3([{ism:'Jasur',ball:70}]))==='[\"Jasur\"]' && JSON.stringify(window.top3([]))==='[]'","nom":"1 ta → [Jasur], bo‘sh → []"},
+    {"js":"var a=[{ism:'A',ball:9},{ism:'B',ball:100},{ism:'C',ball:10},{ism:'D',ball:11}]; return JSON.stringify(window.top3(a))==='[\"B\",\"D\",\"C\"]'","nom":"sonli saralash (9, 10, 11, 100 to‘g‘ri tartiblanadi)"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+function top3(talabalar) {
+  return [...talabalar]
+    .sort((a, b) => b.ball - a.ball)
+    .slice(0, 3)
+    .map(t => t.ism);
+}
+document.getElementById("n").textContent = top3([
+  { ism: "Aziza", ball: 87 }, { ism: "Bekzod", ball: 92 }, { ism: "Dilnoza", ball: 54 }, { ism: "Nodira", ball: 96 }
+]).join(", ");
+-->
+<p id="n">?</p>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td><code>reduce</code> ichida <code>return acc</code> yo‘q</td><td>keyingi qadamda acc = undefined → TypeError</td><td>har doim akkumulyatorni qaytaring</td></tr>
+    <tr><td><code>reduce</code> da boshlang‘ich qiymat yo‘q</td><td>bo‘sh massivda TypeError; obyektlar massivida birinchi obyekt «yig‘indi» bo‘lib qoladi</td><td><code>reduce(fn, 0)</code> yoki <code>reduce(fn, {})</code></td></tr>
+    <tr><td><code>talabalar.sort(…)</code> funksiya ichida</td><td>chaqiruvchining massivi buziladi</td><td><code>[...talabalar].sort(…)</code></td></tr>
+    <tr><td><code>map</code> da <code>{ }</code> + returnsiz</td><td>undefined’lar massivi</td><td><code>x =&gt; ({ … })</code> — obyektni qavsga oling</td></tr>
+    <tr><td><code>forEach</code> natijasini o‘zgaruvchiga yozish</td><td>doim undefined</td><td>yangi massiv kerak bo‘lsa — map/filter</td></tr>
+    <tr><td><code>obj.length</code></td><td>undefined — obyektda length yo‘q</td><td><code>Object.keys(obj).length</code></td></tr>
+    <tr><td><code>if (arr.find(x =&gt; x === 0))</code></td><td>topilgan 0 falsy — shart false bo‘ladi</td><td><code>arr.some(…)</code> yoki <code>!== undefined</code></td></tr>
+  </tbody></table></div>
+  <div class="w-web" data-title="Bug hunt 🐞: kanal statistikasi" data-height="130" data-desc="Kod postlar ko‘rishlari yig‘indisini va eng ko‘p ko‘rilgan post sarlavhasini chiqarishi kerak: «Jami: 9300, eng mashhur: Imtihon jadvali». 3 ta xato bor.">
+  <script type="text/plain" class="html">
+<p id="n">?</p>
+  </script>
+  <script type="text/plain" class="js">
+const postlar = [
+  { sarlavha: "Dars jadvali", korish: 2100 },
+  { sarlavha: "Imtihon jadvali", korish: 5400 },
+  { sarlavha: "Stipendiya", korish: 1800 }
+];
+const jami = postlar.reduce((s, p) => { s + p.korish });
+const eng = postlar.sort((a, b) => a.korish - b.korish)[0];
+document.getElementById("n").textContent = `Jami: ${jami}, eng mashhur: ${eng.sarlavha}`;
+  </script>
+  <script type="application/json" class="talablar">[
+    {"js":"return document.getElementById('n').textContent.trim()==='Jami: 9300, eng mashhur: Imtihon jadvali'","nom":"«Jami: 9300, eng mashhur: Imtihon jadvali»"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<!-- To‘g‘ri JS:
+const postlar = [
+  { sarlavha: "Dars jadvali", korish: 2100 },
+  { sarlavha: "Imtihon jadvali", korish: 5400 },
+  { sarlavha: "Stipendiya", korish: 1800 }
+];
+const jami = postlar.reduce((s, p) => s + p.korish, 0);
+const eng = [...postlar].sort((a, b) => b.korish - a.korish)[0];
+document.getElementById("n").textContent = `Jami: ${jami}, eng mashhur: ${eng.sarlavha}`;
+// Xatolar: 1) reduce: { } ichida return yo‘q; 2) boshlang‘ich qiymat 0 yo‘q; 3) saralash yo‘nalishi teskari (b - a kerak) — va nusxa oling.
+-->
+<p id="n">?</p>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: Telegram kanal hisobot paneli</h3>
+    <p>Universitet kanali postlari massivi berilgan. Talablar: <span class="xp">+80 XP</span></p>
+    <ul>
+      <li><code>function statistika(postlar)</code> — <code>{ jami, ortacha, eng }</code> obyektini qaytarsin: <code>jami</code> — ko‘rishlar yig‘indisi, <code>ortacha</code> — o‘rtacha ko‘rish (<code>Math.round</code>), <code>eng</code> — eng ko‘p ko‘rilgan post sarlavhasi. Bo‘sh massiv uchun <code>{ jami: 0, ortacha: 0, eng: null }</code>.</li>
+      <li><code>#top</code> ga eng ko‘p ko‘rilgan 3 ta postni <code>&lt;li&gt;Sarlavha — N&lt;/li&gt;</code> ko‘rinishida chiqaring (kamayish tartibida).</li>
+      <li><code>#layk</code> ga layklar soni 100 dan ko‘p bo‘lgan postlar sonini yozing.</li>
+      <li>Asl <code>postlar</code> massivi o‘zgarmasin.</li>
+    </ul>
+    <div class="w-web" data-title="Kanal hisobot paneli" data-height="260" data-rows="16">
+    <script type="text/plain" class="html">
+<h3>📊 @adu_ki kanali</h3>
+<p>Jami ko‘rishlar: <b id="jami">?</b> · o‘rtacha: <b id="ortacha">?</b></p>
+<p>100+ layk olgan postlar: <b id="layk">?</b></p>
+<ol id="top"></ol>
+    </script>
+    <script type="text/plain" class="css">
+body{font-family:system-ui}
+#top li{padding:4px 0}
+    </script>
+    <script type="text/plain" class="js">
+const postlar = [
+  { sarlavha: "Dars jadvali o‘zgardi", korish: 2100, layk: 85 },
+  { sarlavha: "Imtihon jadvali", korish: 5400, layk: 240 },
+  { sarlavha: "Stipendiya to‘landi", korish: 3900, layk: 310 },
+  { sarlavha: "Hackathon e’loni", korish: 1600, layk: 120 },
+  { sarlavha: "Kutubxona ish vaqti", korish: 900, layk: 30 }
+];
+function statistika(postlar) {
+
+}
+// sahifaga chiqarish
+    </script>
+    <script type="application/json" class="talablar">[
+      {"js":"var p=[{sarlavha:'A',korish:100,layk:1},{sarlavha:'B',korish:300,layk:2},{sarlavha:'C',korish:201,layk:3}]; var r=window.statistika(p); return r.jami===601 && r.ortacha===200 && r.eng==='B'","nom":"statistika: jami 601, ortacha 200, eng «B»"},
+      {"js":"var r=window.statistika([]); return r.jami===0 && r.ortacha===0 && r.eng===null","nom":"bo‘sh massiv → {0, 0, null}"},
+      {"js":"var p=[{sarlavha:'A',korish:5,layk:1},{sarlavha:'B',korish:9,layk:1}]; window.statistika(p); return p[0].sarlavha==='A'","nom":"statistika asl massivni o‘zgartirmaydi"},
+      {"js":"return document.getElementById('jami').textContent.replace(/\\s/g,'')==='13900' && document.getElementById('ortacha').textContent.replace(/\\s/g,'')==='2780'","nom":"Sahifada jami 13900, o‘rtacha 2780"},
+      {"js":"var l=document.querySelectorAll('#top li'); return l.length===3 && l[0].textContent.trim()==='Imtihon jadvali — 5400' && l[1].textContent.trim()==='Stipendiya to‘landi — 3900' && l[2].textContent.trim()==='Dars jadvali o‘zgardi — 2100'","nom":"#top: 3 ta post to‘g‘ri tartib va formatda"},
+      {"js":"return document.getElementById('layk').textContent.trim()==='3'","nom":"#layk = 3"}
+    ]</script>
+    <script type="text/plain" class="yechim">
+<!-- JS yorlig‘iga:
+const postlar = [
+  { sarlavha: "Dars jadvali o‘zgardi", korish: 2100, layk: 85 },
+  { sarlavha: "Imtihon jadvali", korish: 5400, layk: 240 },
+  { sarlavha: "Stipendiya to‘landi", korish: 3900, layk: 310 },
+  { sarlavha: "Hackathon e’loni", korish: 1600, layk: 120 },
+  { sarlavha: "Kutubxona ish vaqti", korish: 900, layk: 30 }
+];
+function statistika(postlar) {
+  if (postlar.length === 0) return { jami: 0, ortacha: 0, eng: null };
+  const jami = postlar.reduce((s, p) => s + p.korish, 0);
+  const eng = postlar.reduce((m, p) => (p.korish > m.korish ? p : m));
+  return { jami, ortacha: Math.round(jami / postlar.length), eng: eng.sarlavha };
+}
+const st = statistika(postlar);
+document.getElementById("jami").textContent = st.jami;
+document.getElementById("ortacha").textContent = st.ortacha;
+document.getElementById("layk").textContent = postlar.filter(p => p.layk > 100).length;
+document.getElementById("top").innerHTML = [...postlar]
+  .sort((a, b) => b.korish - a.korish)
+  .slice(0, 3)
+  .map(p => `<li>${p.sarlavha} — ${p.korish}</li>`)
+  .join("");
+-->
+<h3>📊 @adu_ki kanali</h3>
+<p>Jami ko‘rishlar: <b id="jami">?</b> · o‘rtacha: <b id="ortacha">?</b></p>
+<p>100+ layk olgan postlar: <b id="layk">?</b></p>
+<ol id="top"></ol>
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Massivdan bitta son (masalan, yig‘indi) olish uchun qaysi metod?","o":["reduce","map","filter","forEach"],"a":0,"e":"reduce massivni bitta qiymatga yig‘adi."},
+   {"q":"<code>[{n:1},{n:2}].map(x =&gt; x.n * 10)</code> natijasi?","o":["[10, 20]","[{n:10},{n:20}]","30","[1, 2]"],"a":0,"e":"map har obyektdan yangi qiymat (son) yasaydi."},
+   {"q":"Asl massivni buzmasdan saralash?","o":["<code>[...a].sort(fn)</code>","<code>a.sort(fn)</code>","<code>a.sort(fn).slice()</code>","<code>sort(a)</code>"],"a":0,"e":"Avval nusxa, keyin sort. a.sort().slice() — a baribir saralanib bo‘ladi."},
+   {"q":"Obyektning kalit-qiymat juftliklarini massiv qilib beradigan metod?","o":["Object.entries","Object.keys","Object.values","Object.assign"],"a":0,"e":"entries → [[kalit, qiymat], …]."},
+   {"q":"<code>const {ism, yosh = 18} = {ism: \"Aziz\"}</code> dan keyin yosh nechaga teng?","o":["18","undefined","null","Xato"],"a":0,"e":"Destrukturizatsiyadagi standart qiymat xossa yo‘q bo‘lganda ishlatiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Obyektlar massivi nima va u jadval ma’lumotiga qanday mos keladi?</summary><p>Har bir element obyekt bo‘lgan massiv: massiv — jadval qatorlari, obyekt xossalari — ustunlar.</p></details>
+    <details class="qa"><summary>map, filter, reduce, find metodlarini «kirish → chiqish» bo‘yicha farqlang.</summary><p>map: massiv → shu uzunlikdagi massiv; filter: massiv → qisqaroq massiv; reduce: massiv → bitta qiymat; find: massiv → bitta element yoki undefined.</p></details>
+    <details class="qa"><summary>sort uchun taqqoslash funksiyasi qanday ishlaydi?</summary><p>(a, b) qaytargan son manfiy bo‘lsa a oldinga, musbat — b oldinga, 0 — tartib saqlanadi. a.ball − b.ball — o‘sish, b.ball − a.ball — kamayish.</p></details>
+    <details class="qa"><summary>Mutatsiya nima va undan qanday saqlanish mumkin?</summary><p>Asl massiv/obyektni o‘zgartirish. Spread nusxa ([...a], {...o}), slice, map/filter kabi yangi massiv qaytaruvchi metodlar ishlatiladi.</p></details>
+    <details class="qa"><summary>reduce yordamida guruhlash qanday amalga oshiriladi?</summary><p>Akkumulyator — bo‘sh obyekt; har elementda acc[kalit] = (acc[kalit] || 0) + 1; oxirida acc qaytariladi.</p></details>
+    <details class="qa"><summary>Destrukturizatsiya va standart qiymatlarga misol keltiring.</summary><p><code>const {ism, kurs = 1} = t;</code>, <code>const [a, b] = arr;</code>, funksiya parametrida: <code>function f({ism, kurs = 1}) {…}</code></p></details>
+    <details class="qa"><summary>Spread nusxa nega «sayoz» deyiladi?</summary><p>Faqat birinchi daraja nusxalanadi; ichki obyekt va massivlar havola bo‘yicha qoladi. Chuqur nusxa — structuredClone.</p></details>
+    <details class="qa"><summary>Ma’lumotni sahifaga chiqarishning umumiy sxemasini ayting.</summary><p>filter/sort → map (HTML satrlar) → join("") → innerHTML (foydalanuvchi matni bo‘lsa — textContent yoki tozalash).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«XML va JSON formatlarini taqqoslash, ularning veb xizmatlardagi o‘rnini o‘rganish.»</b> (6 soat). Laboratoriyadagi obyektlar massivlari — aslida JSON; mustaqil ishda ma’lumotni JSON va XML ko‘rinishida ifodalab, JS bilan qayta ishlaysiz.</p>
+  <ol class="num-list">
+    <li>Variantingizdagi ma’lumotni (kamida 8 ta yozuv) <b>JSON</b> fayl ko‘rinishida tayyorlang va xuddi shu ma’lumotni <b>XML</b> ko‘rinishida yozing.</li>
+    <li>Sahifada JSON satrni <code>JSON.parse</code> qiling va variantdagi 3 ta so‘rovni (filter/sort/reduce) bajarib, natijani jadval qilib chiqaring.</li>
+    <li>Ixtiyoriy (+): XML satrni <code>DOMParser</code> bilan o‘qib, <code>querySelectorAll</code> orqali xuddi shu ma’lumotni oling va ikki usulni kod hajmi bo‘yicha solishtiring.</li>
+  </ol>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Kutubxona: kitoblar (nom, muallif, yil, janr, mavjud). So‘rovlar: janr bo‘yicha soni; 2000-yildan keyingilar; eng eski kitob.","Futbol ligasi: jamoalar (nom, o‘yin, g‘alaba, durang, mag‘lubiyat). Ochkolar (map), jadval (sort), eng ko‘p durang.","Onlayn do‘kon: mahsulotlar (nom, kategoriya, narx, reyting). Kategoriya bo‘yicha o‘rtacha narx; reyting ≥ 4.5; eng arzon 3 ta.","Avtobus yo‘nalishlari: (raqam, bekatlar soni, uzunlik km, interval daq). Eng uzun yo‘nalish; jami bekatlar; interval ≤ 10.","Imtihon natijalari: talabalar (ism, fan, ball). Fan bo‘yicha o‘rtacha; 55 dan pastlar; har fanning eng yaxshisi.","Kinoteatr: seanslar (film, zal, vaqt, sotilgan, sig‘im). Bandlik foizi (map); to‘lgan seanslar; film bo‘yicha jami tomoshabin.","Ob-havo arxivi: kunlar (sana, harorat, yog‘in mm). O‘rtacha harorat; yomg‘irli kunlar; eng issiq 3 kun.","Kafe buyurtmalari: (stol, taomlar massivi, summa, vaqt). Stol bo‘yicha jami; eng katta buyurtma; 12:00–14:00 dagilar.","Sport zali: a’zolar (ism, yosh, abonement turi, tashriflar). Tur bo‘yicha soni; faol (≥ 12 tashrif); o‘rtacha yosh.","Telegram kanal: postlar (sarlavha, ko‘rish, layk, sana). Engagement (layk/ko‘rish %) map; top-3; oy bo‘yicha guruhlash.","Talabalar turar joyi: xonalar (raqam, qavat, sig‘im, band). Bo‘sh joylar soni; qavat bo‘yicha bandlik; to‘lgan xonalar.","Mobil ilovalar reytingi: (nom, kategoriya, yuklab olish, baho). Kategoriya bo‘yicha jami yuklab olish; baho ≥ 4.7; eng mashhur."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Ma’lumot JSON va XML ko‘rinishida to‘g‘ri yozilgan; ikkalasining farqlari 4–5 jumlada izohlangan</td><td>2</td></tr>
+    <tr><td>3 ta so‘rov to‘g‘ri metodlar bilan bajarilgan (filter/sort/reduce), asl massiv o‘zgarmagan</td><td>1</td></tr>
+    <tr><td>Natija sahifada jadval ko‘rinishida chiqarilgan</td><td>1</td></tr>
+    <tr><td>Kod toza, funksiyalarga ajratilgan, izohli</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Kirish → chiqish</b>Massiv → massiv: map/filter; massiv → qiymat: reduce/find; tartib: sort.</div>
+    <div><b>Zanjir</b>filter → sort → slice → map → join — bitta ifodada butun hisobot.</div>
+    <div><b>reduce</b>Yig‘indi, maksimum, guruhlash; boshlang‘ich qiymat va return acc.</div>
+    <div><b>Mutatsiyasiz</b>[...a].sort(), {...o, x: 1} — asl ma’lumotni saqlang.</div>
+    <div><b>Obyektlar</b>Destrukturizatsiya, standart qiymat, ?. va ??, Object.entries.</div>
+    <div><b>DOM’ga chiqarish</b>map + join + innerHTML; konsolda — console.table.</div>
+  </div>
+</section>

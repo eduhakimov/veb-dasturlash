@@ -1,0 +1,797 @@
+<!--meta
+{
+  "lead": "Uzum yoki my.gov.uz saytini avval kompyuterda, keyin telefonda oching: menyu yig‘ilib qoladi, kartalar bir ustunga tushadi, matn kichrayib ketmaydi. Bu sehr emas — <b>responsive dizayn</b>. Bugungi laboratoriyada bitta HTML sahifani telefon, planshet va noutbukka moslashtirasiz: <b>viewport meta</b>, suyuq konteyner, <b>mobil birinchi</b> yondashuv va <b>media so‘rovlar</b> bilan. Qurilma simulyatorida natijani 320 dan 1440 pikselgacha «cho‘zib» ko‘rasiz.",
+  "goals": [
+    "viewport meta tegining vazifasini tushuntirib, uni har bir sahifaga to‘g‘ri qo‘sha olasiz",
+    "rasm va konteynerlarni max-width, foiz va clamp() yordamida «suyuq» qila olasiz",
+    "mobil birinchi (min-width) va desktop birinchi (max-width) yondashuvlarini farqlab, mobil birinchi uslubda CSS yoza olasiz",
+    "@media sintaksisini (media turi, xususiyat, and, vergul) to‘g‘ri yozib, 2–3 ta tanaffus nuqtasi (breakpoint) tanlay olasiz",
+    "prefers-color-scheme, orientation va print kabi media xususiyatlarini qo‘llay olasiz",
+    "tayyor sahifani DevTools’ning qurilma rejimida turli kengliklarda sinab, hisobot tayyorlay olasiz"
+  ],
+  "z": "Bitta kod — hamma ekran",
+  "pyto": "Laboratoriya qoidasi: CSS yozishni <b>eng tor ekrandan</b> boshlang (320–375 px). Avval hammasi bir ustunda chiroyli turgan bo‘lsin, keyin <code>@media (min-width: …)</code> bilan kenglik qo‘shing. Har bir talabdan keyin 🧪 Tekshirish tugmasini bosing."
+}
+-->
+<div class="hook"><b class="q">Nega ba’zi saytlarni telefonda ochsangiz, hammasi chumolidek mayda ko‘rinadi?</b><p>Chunki sahifada bitta qator yo‘q: <code>&lt;meta name="viewport"&gt;</code>. Bu qatorsiz telefon brauzeri «bu sayt kompyuter uchun» deb o‘ylaydi, sahifani taxminan 980 piksel kenglikda chizadi va keyin kichraytirib ekranga sig‘diradi. Natijada matnni o‘qish uchun barmoqlar bilan kattalashtirishga to‘g‘ri keladi. Bugun bu muammoni bir qator bilan hal qilasiz, so‘ng sahifani har qanday ekranga «oqib» moslashadigan qilasiz.</p></div>
+
+<section class="sec" data-toc="Tayanch iboralar" data-sub="Lugʻat">
+  <h2>Tayanch iboralar</h2>
+  <p class="lead-p">Atamani avval o‘zingiz izohlab ko‘ring, keyin kartani bosib tekshiring.</p>
+  <div class="w-flip" data-title="8 ta atama"><script type="application/json">
+  [
+   {"t":"Responsive dizayn (Responsive Web Design)","d":"Sahifa tuzilishi ekran kengligiga qarab avtomatik moslashadigan dizayn. Atamani 2010-yilda Ethan Marcotte taklif qilgan."},
+   {"t":"Viewport (ko‘rish maydoni)","d":"Brauzer oynasida sahifa chiziladigan qism. Telefonda u <code>&lt;meta name=\"viewport\"&gt;</code> bilan boshqariladi."},
+   {"t":"Mobil birinchi (Mobile First)","d":"Avval tor ekran uchun asosiy CSS yoziladi, keyin <code>min-width</code> media so‘rovlari bilan kattaroq ekranlarga qo‘shimchalar qo‘shiladi."},
+   {"t":"Desktop birinchi (Desktop First)","d":"Avval katta ekran uchun yoziladi, keyin <code>max-width</code> so‘rovlari bilan kichik ekranlar uchun «qisqartiriladi»."},
+   {"t":"Media so‘rov (media query)","d":"Shart bajarilganda ishlaydigan CSS bloki: <code>@media (min-width: 600px) { … }</code>."},
+   {"t":"Tanaffus nuqtasi (breakpoint)","d":"Maket o‘zgaradigan kenglik: masalan, 600px da kartalar 1 ustundan 2 ustunga o‘tadi."},
+   {"t":"Suyuq maket (fluid layout)","d":"Qat’iy piksel o‘rniga foiz, <code>fr</code>, <code>vw</code>, <code>max-width</code> ishlatilgan maket — u oyna bilan birga cho‘ziladi."},
+   {"t":"clamp()","d":"Qiymatni chegaralovchi CSS funksiya: <code>clamp(min, afzal, max)</code>. Masalan, <code>font-size: clamp(1.5rem, 4vw, 3rem)</code>."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ish tartibi" data-sub="Laboratoriya">
+  <h2>Laboratoriya ishi haqida</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Ish maqsadi</h4><p style="margin:0">Mobil birinchi yondashuv asosida bitta sahifani telefon, planshet va kompyuter ekranlariga moslashtirish; viewport meta, suyuq o‘lchamlar va media so‘rovlardan to‘g‘ri foydalanish ko‘nikmasini hosil qilish.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Jihozlar va dasturlar</h4><p style="margin:0">Kompyuter (yoki smartfon), zamonaviy brauzer (Chrome, Edge, Firefox) va uning DevTools paneli (F12 → qurilma rejimi, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>). Ixtiyoriy: VS Code + Live Server kengaytmasi, haqiqiy telefon.</p></div>
+  </div>
+  <h3>Bajarish tartibi</h3>
+  <ol class="num-list">
+    <li>Nazariy eslatmani o‘qing va qurilma simulyatorida kenglikni 320 dan 1440 gacha suring (10 daqiqa).</li>
+    <li>6.1 bo‘limidagi namunaviy topshiriqlarni bajaring: viewport, suyuq rasm, suyuq konteyner, mobil birinchi kartalar.</li>
+    <li>6.2 bo‘limida media so‘rovlar sintaksisini o‘rganing, sinov ishlarida natijani oldindan ayting.</li>
+    <li>Mustaqil topshiriqlarni (7 ta) bajaring va har birini 🧪 Tekshirish bilan sinang.</li>
+    <li>Boss level — «Choyxona menyusi» sahifasini to‘liq responsive qiling.</li>
+    <li>Natijani DevTools qurilma rejimida 3 xil kenglikda (masalan, 375, 768, 1280) rasmga oling va hisobotni Discord’dagi dars postiga yuboring.</li>
+  </ol>
+  <h3>Hisobot shakli</h3>
+  <ul class="checklist">
+    <li data-pts="1">Titul: F.I.Sh., guruh, laboratoriya ishi nomi va sanasi</li>
+    <li data-pts="1">Har bir mustaqil topshiriqning CSS kodi va «Barcha talablar bajarildi» ekran rasmi</li>
+    <li data-pts="1">Boss level sahifasining 375, 768 va 1280 px kengliklardagi ekran rasmlari</li>
+    <li data-pts="1">Tanlangan tanaffus nuqtalari jadvali: kenglik → maketda nima o‘zgaradi</li>
+    <li data-pts="1">Xulosa: mobil birinchi yondashuvning desktop birinchidan afzalligi (3–5 gap)</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="Nazariy eslatma" data-sub="Takrorlash">
+  <h2>Nazariy eslatma</h2>
+  <p>Ma’ruzada (5-ma’ruza) CSS selektorlari, box model, Flexbox, Grid va media so‘rovlar bilan tanishgansiz. Laboratoriyada kerak bo‘ladigan hamma narsa bitta jadvalda:</p>
+  <div class="table-wrap"><div class="cap">6.1-jadval. Responsive sahifaning 5 ta g‘ishti</div>
+  <table><thead><tr><th>G‘isht</th><th>Kod</th><th>Nima uchun</th></tr></thead><tbody>
+    <tr><td>Viewport meta</td><td><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code></td><td>Telefon sahifani o‘z haqiqiy kengligida chizadi</td></tr>
+    <tr><td>Suyuq rasm</td><td><code>img { max-width: 100%; height: auto; }</code></td><td>Rasm konteynerdan chiqib ketmaydi, proporsiya saqlanadi</td></tr>
+    <tr><td>Suyuq konteyner</td><td><code>.container { max-width: 1100px; margin: 0 auto; padding: 0 16px; }</code></td><td>Kichik ekranda to‘liq kenglik, kattada markazda chegaralangan</td></tr>
+    <tr><td>Moslashuvchan o‘lchov</td><td><code>%</code>, <code>fr</code>, <code>rem</code>, <code>vw</code>, <code>clamp()</code></td><td>O‘lcham ekran yoki shriftga nisbatan hisoblanadi</td></tr>
+    <tr><td>Media so‘rov</td><td><code>@media (min-width: 600px) { … }</code></td><td>Ma’lum kenglikdan boshlab maketni o‘zgartiradi</td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">mobil birinchi skelet</span><span class="tc">/* 1) Asos: telefon (hech qanday @media yo‘q) */</span>
+.cards { display: grid; grid-template-columns: 1fr; gap: 16px; }
+
+<span class="tc">/* 2) Planshet: 600px va undan keng */</span>
+<span class="tk">@media</span> (min-width: <span class="tn">600px</span>) {
+  .cards { grid-template-columns: repeat(<span class="tn">2</span>, 1fr); }
+}
+
+<span class="tc">/* 3) Kompyuter: 900px va undan keng */</span>
+<span class="tk">@media</span> (min-width: <span class="tn">900px</span>) {
+  .cards { grid-template-columns: repeat(<span class="tn">3</span>, 1fr); }
+}</pre>
+  <div class="table-wrap"><div class="cap">6.2-jadval. Keng tarqalgan tanaffus nuqtalari (qat’iy qoida emas — kontentga qarab tanlanadi)</div>
+  <table><thead><tr><th>Kenglik</th><th>Odatiy qurilma</th><th>Odatiy maket</th></tr></thead><tbody>
+    <tr><td>0 – 599 px</td><td>telefon (portret)</td><td>1 ustun, menyu ustma-ust yoki yig‘ilgan</td></tr>
+    <tr><td>600 – 899 px</td><td>katta telefon (albom), kichik planshet</td><td>2 ustun, menyu bir qatorda</td></tr>
+    <tr><td>900 – 1199 px</td><td>planshet (albom), kichik noutbuk</td><td>3 ustun, yon panel paydo bo‘lishi mumkin</td></tr>
+    <tr><td>1200 px va undan katta</td><td>noutbuk, monitor</td><td>4 ustun, konteyner markazda chegaralangan</td></tr>
+  </tbody></table></div>
+  <div class="w-tf" data-title="Isinish: 4 ta fikr"><script type="application/json">
+  [{"s":"Viewport meta bo‘lmasa, telefon brauzeri sahifani odatda taxminan 980px kenglikda chizib, keyin kichraytiradi.","a":true,"e":"Shu sababli eski saytlar telefonda mayda ko‘rinadi. <code>width=device-width</code> buni to‘g‘rilaydi."},
+   {"s":"Mobil birinchi yondashuvda asosan <code>max-width</code> media so‘rovlari ishlatiladi.","a":false,"e":"Mobil birinchi — <code>min-width</code>: «shu kenglikdan boshlab qo‘shimcha qo‘sh». <code>max-width</code> — desktop birinchiga xos."},
+   {"s":"<code>img { max-width: 100%; }</code> kichik rasmni konteyner kengligigacha cho‘zib yuboradi.","a":false,"e":"<code>max-width</code> faqat chegaralaydi: kichik rasm o‘z o‘lchamida qoladi. Cho‘zadigan — <code>width: 100%</code>."},
+   {"s":"Bir nechta media so‘rov bir vaqtda bajarilsa, ulardagi qoidalar oddiy kaskad tartibida (keyingisi g‘olib) qo‘llanadi.","a":true,"e":"Media so‘rov o‘ziga xos ustuvorlik bermaydi. Shu sabab mobil birinchida so‘rovlar kichikdan kattaga tartiblanadi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Responsive va mobil birinchi" data-sub="6.1-mavzu">
+  <h2>Responsive dizayn va mobil birinchi yondashuv</h2>
+  <p class="lead-p">Responsive sahifa — bu uchta alohida sayt emas, balki <b>bitta HTML va bitta CSS</b>, u ekranga qarab o‘zini qayta joylashtiradi. Mobil birinchi yondashuvda biz eng qiyin holatdan — tor ekrandan — boshlaymiz: u yerda faqat eng muhim narsa sig‘adi, shuning uchun kontent ustuvorligi o‘z-o‘zidan aniq bo‘ladi.</p>
+
+  <div class="callout def"><span class="ct">Ta’rif</span><p><strong>Mobil birinchi yondashuv (Mobile First)</strong> — dizayn va CSS’ni avval eng kichik ekran uchun yaratib, so‘ng ekran kattalashgani sari <code>@media (min-width: …)</code> bloklari orqali murakkablik qo‘shib borish usuli. Bu g‘oyani dizayner Luke Wroblewski ommalashtirgan.</p></div>
+
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">📱 Mobil birinchi</h4><pre class="code">.nav { flex-direction: column; }
+<span class="tk">@media</span> (min-width: <span class="tn">768px</span>) {
+  .nav { flex-direction: row; }
+}</pre><p style="margin:0">Asos — oddiy; kattalashganda qo‘shiladi. Telefon kamroq CSS «bekor qiladi».</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--warn)">🖥 Desktop birinchi</h4><pre class="code">.nav { flex-direction: row; }
+<span class="tk">@media</span> (max-width: <span class="tn">767.98px</span>) {
+  .nav { flex-direction: column; }
+}</pre><p style="margin:0">Asos — murakkab; kichraygan sari «olib tashlanadi». Telefon hamma narsani yuklab, so‘ng qayta yozadi.</p></div>
+  </div>
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Google saytlarni asosan ularning <b>mobil versiyasi</b> bo‘yicha indekslaydi (mobile-first indexing). Telefonda yomon ko‘rinadigan sayt qidiruv natijalarida ham yutqazishi mumkin. O‘zbekistonda ham internet foydalanuvchilarining katta qismi saytlarga aynan smartfondan kiradi.</p></div>
+
+  <h3>Namunaviy topshiriq 1. Viewport va suyuq rasm</h3>
+  <p><b>Shart:</b> «Andijon IT-park» yangiliklar sahifasida 900 piksellik banner bor. Telefonda banner ekrandan chiqib ketadi va gorizontal aylantirish paydo bo‘ladi. Tuzating.</p>
+  <ol class="steps">
+    <li><div class="st-title">Viewport meta qo‘shing</div><p>Haqiqiy loyihada u <code>&lt;head&gt;</code> ichida turadi: <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code>. <code>width=device-width</code> — «sahifa kengligi = qurilma kengligi», <code>initial-scale=1</code> — boshlang‘ich masshtab 100%.</p></li>
+    <li><div class="st-title">Rasmni «suyuq» qiling</div><p><code>img { max-width: 100%; height: auto; }</code> — rasm hech qachon ota-elementidan keng bo‘lmaydi, balandlik esa proporsional kichrayadi.</p></li>
+    <li><div class="st-title">Foydalanuvchi masshtabini taqiqlamang</div><p><code>user-scalable=no</code> yoki <code>maximum-scale=1</code> yozmang: ko‘zi zaif foydalanuvchilar matnni kattalashtira olmay qoladi.</p></li>
+    <li><div class="st-title">Sinang</div><p>Pastdagi muharrirda CSS’dagi qoidani o‘chirib-yoqib, natija oynasidagi farqni kuzating.</p></li>
+  </ol>
+  <div class="w-web" data-title="Namuna 1: suyuq banner" data-height="300" data-desc="CSS tabidagi img qoidasini o‘chirib ko‘ring — banner oynadan chiqib ketadi va pastda aylantirish chizig‘i paydo bo‘ladi.">
+  <script type="text/plain" class="html">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<h2>IT-park yangiliklari</h2>
+<img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='240'><rect width='900' height='240' fill='%232563EB'/><text x='450' y='135' font-size='48' fill='white' text-anchor='middle' font-family='sans-serif'>Hackathon 2026</text></svg>" alt="Banner">
+<p>Ro‘yxatdan o‘tish davom etmoqda. Jamoangizni tuzing!</p>
+  </script>
+  <script type="text/plain" class="css">
+img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+  </script></div>
+
+  <h3>Namunaviy topshiriq 2. Suyuq konteyner</h3>
+  <p><b>Shart:</b> katta monitorda matn qatorlari 1800 piksellik bo‘lib ketmasin (o‘qish qiyin), telefonda esa chetlarda ozgina bo‘shliq qolsin.</p>
+  <ol class="steps">
+    <li><div class="st-title">Kenglikni cheklang</div><p><code>max-width: 960px</code> — konteyner hech qachon 960px dan keng bo‘lmaydi, tor ekranda esa avtomatik torayadi (<code>width</code> berilmagan blok o‘z-o‘zidan 100% bo‘ladi).</p></li>
+    <li><div class="st-title">Markazlang</div><p><code>margin: 0 auto</code> — chap va o‘ng tashqi bo‘shliq teng taqsimlanadi.</p></li>
+    <li><div class="st-title">Ichki bo‘shliq</div><p><code>padding: 0 16px</code> — telefonda matn ekran chetiga yopishib qolmaydi. <code>box-sizing: border-box</code> padding kenglikka qo‘shilib ketmasligini ta’minlaydi.</p></li>
+  </ol>
+  <pre class="code"><span class="code-cap">universal konteyner</span>.container {
+  max-width: <span class="tn">960px</span>;
+  margin: <span class="tn">0</span> auto;
+  padding: <span class="tn">0 16px</span>;
+  box-sizing: border-box;
+}</pre>
+
+  <h3>Namunaviy topshiriq 3. Mobil birinchi kartalar</h3>
+  <p><b>Shart:</b> «Uzum Market» uslubidagi mahsulot kartalari telefonda 1 ustunda, 600px dan 2 ustunda, 900px dan 3 ustunda tursin.</p>
+  <ol class="steps">
+    <li><div class="st-title">Asos — telefon</div><p>Media so‘rovsiz yozilgan qoida hamma ekranlarga tegishli: <code>.cards { display: grid; grid-template-columns: 1fr; gap: 12px; }</code></p></li>
+    <li><div class="st-title">Birinchi tanaffus</div><p><code>@media (min-width: 600px)</code> ichida faqat <b>o‘zgaradigan</b> narsani yozing: <code>grid-template-columns: repeat(2, 1fr);</code></p></li>
+    <li><div class="st-title">Ikkinchi tanaffus — pastda</div><p><code>@media (min-width: 900px)</code> blokini birinchisidan <b>keyin</b> yozing: 1000px da ikkala so‘rov ham rost, kaskadda keyingisi g‘olib.</p></li>
+    <li><div class="st-title">Sinang</div><p>Natija oynasi taxminan 600–700px. Brauzer oynasini toraytirib-kengaytirib ko‘ring yoki pastdagi qurilma simulyatoridan foydalaning.</p></li>
+  </ol>
+  <div class="w-web" data-title="Namuna 3: 1 → 2 → 3 ustun" data-height="330" data-desc="Brauzer oynasini toraytiring: kartalar ustunlari soni o‘zgaradi. 600px qiymatini 500px ga almashtirib ko‘ring.">
+  <script type="text/plain" class="html">
+<div class="cards">
+  <div class="card">📱 Smartfon<br><b>2 499 000 so‘m</b></div>
+  <div class="card">🎧 Quloqchin<br><b>189 000 so‘m</b></div>
+  <div class="card">⌚ Soat<br><b>450 000 so‘m</b></div>
+  <div class="card">💻 Noutbuk<br><b>7 900 000 so‘m</b></div>
+  <div class="card">🖱 Sichqoncha<br><b>95 000 so‘m</b></div>
+  <div class="card">🔋 Powerbank<br><b>210 000 so‘m</b></div>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.cards { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.card  { padding: 14px; border-radius: 12px; background: #EEF2FF; }
+
+@media (min-width: 600px) {
+  .cards { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 900px) {
+  .cards { grid-template-columns: repeat(3, 1fr); }
+}
+  </script></div>
+
+  <h3>Laboratoriya: qurilma simulyatori 📐</h3>
+  <p>Bu — «brauzer ichidagi brauzer». Slayderni suring yoki tayyor qurilmani tanlang: ichki oyna haqiqatan shu kenglikda chiziladi va uning media so‘rovlari ishlaydi. Pastdagi kodda <b>hozir faol</b> bo‘lgan qatorlar yonadi. «Mobil birinchi» va «Desktop birinchi» rejimlarini almashtiring: tashqi ko‘rinish bir xil, kod esa teskari mantiq bilan yozilgan. «Viewport meta yo‘q» belgisini qo‘ysangiz, telefon sahifani 980px deb chizib kichraytirib yuborishini ko‘rasiz.</p>
+  <div class="card" id="a06-sim">
+    <style>
+      #a06-sim .a06-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+      #a06-sim .a06-top .btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+      #a06-sim input[type=range]{width:100%;accent-color:var(--accent);margin:10px 0 0}
+      #a06-sim .a06-ruler{position:relative;height:30px;margin:4px 0 10px;border-radius:8px;background:var(--surface-2);font:600 .72rem var(--f-mono);overflow:hidden}
+      #a06-sim .a06-zone{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;color:var(--text-2);border-right:1px dashed var(--line-2);white-space:nowrap}
+      #a06-sim .a06-zone.on{background:rgba(var(--accent-rgb),.18);color:var(--accent)}
+      #a06-sim .a06-mark{position:absolute;top:0;bottom:0;width:3px;background:var(--accent-2);border-radius:2px}
+      #a06-sim .a06-chrome{border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:var(--surface)}
+      #a06-sim .a06-bar{display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--surface-2);border-bottom:1px solid var(--line);font:600 .8rem var(--f-mono)}
+      #a06-sim .a06-bar i{width:10px;height:10px;border-radius:50%;display:inline-block}
+      #a06-sim .a06-url{flex:1;padding:3px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--text-2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+      #a06-sim .a06-stage{padding:12px;background:repeating-linear-gradient(45deg,transparent 0 10px,rgba(var(--accent-rgb),.05) 10px 20px);overflow:hidden}
+      #a06-sim .a06-box{overflow:hidden;margin:0 auto;border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+      #a06-sim iframe{border:0;background:#fff;display:block;transform-origin:0 0}
+      #a06-sim .a06-code{margin-top:12px;font:.82rem/1.55 var(--f-mono);background:var(--code-bg);color:#CBD5E1;border-radius:12px;padding:10px 0;overflow:auto}
+      #a06-sim .a06-code span{display:block;padding:0 12px;white-space:pre}
+      #a06-sim .a06-code span.on{background:rgba(52,211,153,.18);color:#fff}
+      #a06-sim .a06-code span.off{opacity:.45}
+      #a06-sim .a06-info{margin-top:8px;font:600 .9rem var(--f-mono);color:var(--text-2)}
+      #a06-sim label{font-size:.9rem;display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+    </style>
+    <h4 style="margin-top:0">📐 Qurilma simulyatori</h4>
+    <div class="a06-top">
+      <button class="btn sm a06-mf on" type="button">📱 Mobil birinchi</button>
+      <button class="btn sm a06-df" type="button">🖥 Desktop birinchi</button>
+      <span style="flex:1"></span>
+      <label><input type="checkbox" class="a06-nometa"> Viewport meta yo‘q</label>
+    </div>
+    <div class="a06-top" style="margin-top:8px">
+      <button class="btn sm a06-dev" type="button" data-w="360">Galaxy A 360</button>
+      <button class="btn sm a06-dev" type="button" data-w="390">iPhone 390</button>
+      <button class="btn sm a06-dev" type="button" data-w="768">Planshet 768</button>
+      <button class="btn sm a06-dev" type="button" data-w="1024">Planshet albom 1024</button>
+      <button class="btn sm a06-dev" type="button" data-w="1366">Noutbuk 1366</button>
+    </div>
+    <input type="range" min="320" max="1440" value="390" aria-label="Ekran kengligi">
+    <div class="a06-ruler"></div>
+    <div class="a06-chrome">
+      <div class="a06-bar"><i style="background:#FB7185"></i><i style="background:#FBBF24"></i><i style="background:#34D399"></i><span class="a06-url">https://uzum-demo.uz/katalog</span><span class="a06-w">390px</span></div>
+      <div class="a06-stage"><div class="a06-box"><iframe title="Qurilma oldindan ko‘rish" tabindex="-1"></iframe></div></div>
+    </div>
+    <div class="a06-info"></div>
+    <div class="a06-code"></div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a06-sim'); if(!w) return;
+    var fr=w.querySelector('iframe'), sl=w.querySelector('input[type=range]'), box=w.querySelector('.a06-box'), stage=w.querySelector('.a06-stage');
+    var code=w.querySelector('.a06-code'), info=w.querySelector('.a06-info'), ruler=w.querySelector('.a06-ruler'), nm=w.querySelector('.a06-nometa');
+    var mode='mf', H=380, MIN=320, MAX=1440;
+    var base='body{margin:0;font-family:system-ui,sans-serif;background:#F8FAFC;color:#0F172A}.top{background:#7C3AED;color:#fff;padding:10px 14px}.top b{display:block;font-size:20px}.nav{display:flex;gap:6px;margin-top:8px}.nav a{background:rgba(255,255,255,.18);color:#fff;padding:6px 10px;border-radius:8px;text-decoration:none;font-size:14px}.wrap{padding:12px}.badge{display:inline-block;margin-bottom:10px;padding:4px 10px;border-radius:999px;background:#FDE68A;font-weight:700;font-size:14px}.cards{display:grid;gap:10px}.c{background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:12px;font-size:15px}.c div{height:56px;border-radius:8px;background:#EDE9FE;margin-bottom:8px;font-size:30px;text-align:center;line-height:56px}';
+    var MF=[
+      ['/* asos: telefon */',''],
+      ['.nav{flex-direction:column}','b'],
+      ['.cards{grid-template-columns:1fr}','b'],
+      ['.badge::after{content:"📱 Telefon: 1 ustun"}','b'],
+      ['@media (min-width:600px){','600'],
+      ['  .nav{flex-direction:row}','600'],
+      ['  .cards{grid-template-columns:repeat(2,1fr)}','600'],
+      ['  .badge::after{content:"📟 Planshet: 2 ustun"}','600'],
+      ['}','600'],
+      ['@media (min-width:900px){','900'],
+      ['  .cards{grid-template-columns:repeat(3,1fr)}','900'],
+      ['  .badge::after{content:"💻 Noutbuk: 3 ustun"}','900'],
+      ['}','900'],
+      ['@media (min-width:1200px){','1200'],
+      ['  .wrap{max-width:1100px;margin:0 auto}','1200'],
+      ['  .cards{grid-template-columns:repeat(4,1fr)}','1200'],
+      ['  .badge::after{content:"🖥 Katta ekran: 4 ustun"}','1200'],
+      ['}','1200']];
+    var DF=[
+      ['/* asos: katta ekran */',''],
+      ['.nav{flex-direction:row}','b'],
+      ['.wrap{max-width:1100px;margin:0 auto}','b'],
+      ['.cards{grid-template-columns:repeat(4,1fr)}','b'],
+      ['.badge::after{content:"🖥 Katta ekran: 4 ustun"}','b'],
+      ['@media (max-width:1199.98px){','-1200'],
+      ['  .cards{grid-template-columns:repeat(3,1fr)}','-1200'],
+      ['  .badge::after{content:"💻 Noutbuk: 3 ustun"}','-1200'],
+      ['}','-1200'],
+      ['@media (max-width:899.98px){','-900'],
+      ['  .cards{grid-template-columns:repeat(2,1fr)}','-900'],
+      ['  .badge::after{content:"📟 Planshet: 2 ustun"}','-900'],
+      ['}','-900'],
+      ['@media (max-width:599.98px){','-600'],
+      ['  .nav{flex-direction:column}','-600'],
+      ['  .cards{grid-template-columns:1fr}','-600'],
+      ['  .badge::after{content:"📱 Telefon: 1 ustun"}','-600'],
+      ['}','-600']];
+    var items=['🍉 Tarvuz','📱 Smartfon','🎧 Quloqchin','👟 Krossovka','📚 Kitob','⌚ Soat','🧸 O‘yinchoq','☕ Choynak'];
+    function page(){
+      var L=mode==='mf'?MF:DF, css=base+L.map(function(x){return x[0];}).join('\n');
+      var c=items.map(function(t){return '<div class="c"><div>'+t.split(' ')[0]+'</div>'+t.split(' ').slice(1).join(' ')+'<br><b>'+(Math.floor(Math.random()*90)+10)+' 000 so‘m</b></div>';}).join('');
+      return '<!doctype html><html><head><meta charset="utf-8"><style>'+css+'</style></head><body><div class="top"><b>uzum-demo</b><nav class="nav"><a href="#">Katalog</a><a href="#">Savat</a><a href="#">Profil</a></nav></div><div class="wrap"><span class="badge"></span><div class="cards">'+c+'</div></div></body></html>';
+    }
+    function faol(tag,v){ if(tag==='b'||tag==='') return true; var n=parseInt(tag,10); return n>0? v>=n : v<-n; }
+    function chiz(){
+      var L=mode==='mf'?MF:DF, v=+sl.value;
+      code.innerHTML=''; L.forEach(function(x){ var s=document.createElement('span'); s.textContent=x[0]; s.className=x[1]===''?'':(faol(x[1],v)?'on':'off'); code.appendChild(s); });
+    }
+    function lay(){
+      var v=+sl.value, noMeta=nm.checked && v<980, lw=noMeta?980:v;
+      var avail=Math.max(200, stage.clientWidth-24), sc=Math.min(1,avail/v)*(v/lw);
+      fr.style.width=lw+'px'; fr.style.height=(H/(v/lw))+'px'; fr.style.transform='scale('+sc+')';
+      box.style.width=(lw*sc)+'px'; box.style.height=(H*Math.min(1,avail/v))+'px';
+      w.querySelector('.a06-w').textContent=v+'px';
+      var z=v<600?'Telefon (0–599)':v<900?'Planshet (600–899)':v<1200?'Noutbuk (900–1199)':'Katta ekran (1200+)';
+      info.textContent='Ekran: '+v+'px → zona: '+z+(noMeta?'  ⚠ meta yo‘q: sahifa 980px deb chizilib, '+Math.round(v/980*100)+'% ga kichraytirildi!':'')+(mode==='mf'?'  · rejim: min-width':'  · rejim: max-width');
+      var zs=ruler.querySelectorAll('.a06-zone'); var cuts=[320,600,900,1200,1440];
+      for(var i=0;i<zs.length;i++){ zs[i].classList.toggle('on', v>=cuts[i] && (v<cuts[i+1] || (i===3))); }
+      ruler.querySelector('.a06-mark').style.left='calc('+((v-MIN)/(MAX-MIN)*100)+'% - 1px)';
+      chiz();
+    }
+    (function(){ var cuts=[320,600,900,1200,1440], nom=['📱 0–599','📟 600','💻 900','🖥 1200+'];
+      for(var i=0;i<4;i++){ var d=document.createElement('div'); d.className='a06-zone'; d.style.left=((cuts[i]-MIN)/(MAX-MIN)*100)+'%'; d.style.width=((cuts[i+1]-cuts[i])/(MAX-MIN)*100)+'%'; d.textContent=nom[i]; ruler.appendChild(d); }
+      var m=document.createElement('div'); m.className='a06-mark'; ruler.appendChild(m); })();
+    function rejim(m){ mode=m; w.querySelector('.a06-mf').classList.toggle('on',m==='mf'); w.querySelector('.a06-df').classList.toggle('on',m==='df'); fr.srcdoc=page(); lay(); }
+    w.querySelector('.a06-mf').addEventListener('click',function(){rejim('mf');});
+    w.querySelector('.a06-df').addEventListener('click',function(){rejim('df');});
+    [].forEach.call(w.querySelectorAll('.a06-dev'),function(b){ b.addEventListener('click',function(){ sl.value=b.getAttribute('data-w'); lay(); }); });
+    sl.addEventListener('input',lay); nm.addEventListener('change',lay); window.addEventListener('resize',lay);
+    rejim('mf');
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Kuzating</span><p>Ikkala rejimda 599 → 600 piksel chegarasida kartalar soni bir xil o‘zgaradi. Lekin mobil birinchida telefon atigi 4 qator asos CSS’ni o‘qiydi, desktop birinchida esa barcha katta ekran qoidalarini o‘qib, keyin ularni <b>uchta</b> media so‘rov bilan bekor qiladi. Mobil birinchi kod odatda qisqaroq va telefonda «arzonroq».</p></div>
+
+  <h3>Sinov ishlari: avval bashorat, keyin tekshiruv</h3>
+  <div class="w-trials" data-title="Natijani oldindan ayting"><script type="application/json">
+  [{"t":"Viewport meta yo‘q","task":"<p>Sahifada <code>@media (max-width: 600px) { body { background: yellow; } }</code> bor, lekin viewport meta <b>yo‘q</b>. Sahifa 390px kenglikdagi telefonda ochildi.</p>","predict":{"q":"Fon sariq bo‘ladimi?","o":["Ha, 390 &lt; 600","Yo‘q — brauzer sahifani taxminan 980px deb hisoblaydi","Faqat albom holatida","Brauzerga bog‘liq emas, xato chiqadi"],"a":1},"result":"Fon sariq <b>bo‘lmaydi</b>.","why":"Meta tegsiz mobil brauzer «virtual» kenglikni (odatda 980px) oladi va media so‘rovlar shu kenglik bo‘yicha tekshiriladi.","more":"Simulyatorda «Viewport meta yo‘q» belgisini qo‘yib, buni ko‘zingiz bilan ko‘ring."},
+   {"t":"Media so‘rovlar tartibi","task":"<pre class=\"code\">@media (min-width: 900px) { .cards { grid-template-columns: repeat(3, 1fr); } }\n@media (min-width: 600px) { .cards { grid-template-columns: repeat(2, 1fr); } }</pre><p>Oyna kengligi 1000px.</p>","predict":{"q":"Nechta ustun bo‘ladi?","o":["3","2","1","4"],"a":1},"result":"<b>2 ustun</b>","why":"1000px da ikkala shart ham rost. Ustuvorlik bir xil, shuning uchun kodda keyin yozilgani g‘olib. Mobil birinchida min-width so‘rovlarini o‘sish tartibida yozing.","more":"Desktop birinchida esa max-width so‘rovlari kamayish tartibida yoziladi."},
+   {"t":"width yoki max-width?","task":"<p>Konteyner kengligi 600px, ichidagi rasm asl o‘lchami 200px. CSS: <code>img { width: 100%; }</code></p>","predict":{"q":"Rasm qanday ko‘rinadi?","o":["200px — o‘z o‘lchamida","600px ga cho‘zilib, xiralashadi","Ko‘rinmaydi","100px"],"a":1},"result":"Rasm <b>600px</b> gacha cho‘ziladi.","why":"<code>width: 100%</code> rasmni majburan konteyner kengligiga keltiradi. <code>max-width: 100%</code> esa faqat yuqori chegarani qo‘yadi.","more":"Ikkalasida ham <code>height: auto</code> proporsiyani saqlaydi."},
+   {"t":"em media so‘rovda","task":"<p><code>html { font-size: 20px; }</code> va <code>@media (min-width: 40em) { … }</code>. Brauzer sozlamalari standart.</p>","predict":{"q":"So‘rov qaysi kenglikdan ishlaydi?","o":["800px","640px","400px","40px"],"a":1},"result":"<b>640px</b> dan (40 × 16).","why":"Media so‘rovdagi <code>em</code> sahifadagi <code>html</code> shriftiga emas, brauzerning boshlang‘ich shrift o‘lchamiga (odatda 16px) nisbatan hisoblanadi.","more":"Foydalanuvchi brauzerda shriftni kattalashtirsa, em’dagi tanaffuslar ham unga moslashadi — bu foydali xususiyat."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Media so‘rovlar" data-sub="6.2-mavzu">
+  <h2>Media so‘rovlardan foydalanish</h2>
+  <p class="lead-p">Media so‘rov — CSS’ning «agar» operatori: <i>agar</i> ekran kamida 768px bo‘lsa, menyuni bir qatorga qo‘y; <i>agar</i> foydalanuvchi qorong‘i rejimni yoqqan bo‘lsa, fonni to‘q qil; <i>agar</i> sahifa chop etilayotgan bo‘lsa, tugmalarni yashir.</p>
+
+  <div class="callout def"><span class="ct">Sintaksis</span><p><code>@media [media-turi] [and (xususiyat: qiymat)] { CSS qoidalari }</code>. Media turi: <code>all</code> (sukut bo‘yicha), <code>screen</code>, <code>print</code>. Shartlar <code>and</code> bilan birlashtiriladi, vergul esa «yoki» degani; <code>not</code> butun so‘rovni inkor qiladi.</p></div>
+  <div class="table-wrap"><div class="cap">6.3-jadval. Amaliyotda eng ko‘p ishlatiladigan media xususiyatlari</div>
+  <table><thead><tr><th>So‘rov</th><th>Ma’nosi</th><th>Hayotiy misol</th></tr></thead><tbody>
+    <tr><td><code>(min-width: 768px)</code></td><td>kenglik ≥ 768px</td><td>menyu bir qatorga o‘tadi</td></tr>
+    <tr><td><code>(max-width: 599.98px)</code></td><td>kenglik ≤ 599.98px</td><td>desktop birinchida telefon qoidalari</td></tr>
+    <tr><td><code>(min-width: 600px) and (max-width: 899.98px)</code></td><td>oraliq</td><td>faqat planshet uchun maxsus qoida</td></tr>
+    <tr><td><code>(orientation: landscape)</code></td><td>kenglik balandlikdan katta</td><td>video pleyerni to‘liq kenglikka yoyish</td></tr>
+    <tr><td><code>(prefers-color-scheme: dark)</code></td><td>tizimda qorong‘i rejim yoqilgan</td><td>Telegram, YouTube kabi to‘q mavzu</td></tr>
+    <tr><td><code>(hover: hover)</code></td><td>qurilmada sichqoncha bor</td><td>hover-effektlarni faqat kompyuterda yoqish</td></tr>
+    <tr><td><code>(prefers-reduced-motion: reduce)</code></td><td>foydalanuvchi harakatni kamaytirishni so‘ragan</td><td>animatsiyalarni o‘chirish (8-laboratoriyada kerak bo‘ladi)</td></tr>
+    <tr><td><code>print</code></td><td>chop etish (yoki PDF ga saqlash)</td><td>chiptani chop etishda menyu va reklamani yashirish</td></tr>
+  </tbody></table></div>
+  <div class="callout note"><span class="ct">Nega 599.98px?</span><p>Agar mobil qoida <code>max-width: 600px</code>, katta qoida <code>min-width: 600px</code> bo‘lsa, aynan 600px da <b>ikkalasi</b> ham ishlaydi. Kasr qiymat chegaralarning ustma-ust tushishini oldini oladi. Mobil birinchida faqat <code>min-width</code> ishlatsangiz, bu muammo umuman yo‘q.</p></div>
+
+  <h3>Namunaviy topshiriq 4. Menyu: ustundan qatorga</h3>
+  <p><b>Shart:</b> universitet sayti menyusi telefonda ustma-ust (bosish oson katta tugmalar), 768px dan boshlab bir qatorda tursin.</p>
+  <ol class="steps">
+    <li><div class="st-title">Ro‘yxat belgilarini olib tashlang</div><p><code>nav ul { list-style: none; padding: 0; margin: 0; }</code></p></li>
+    <li><div class="st-title">Asos — ustun</div><p><code>nav ul { display: flex; flex-direction: column; gap: 6px; }</code>. Telefonda har bir havola kamida 44px balandlikda bo‘lsa, barmoq bilan bosish qulay.</p></li>
+    <li><div class="st-title">Tanaffus — qator</div><p><code>@media (min-width: 768px) { nav ul { flex-direction: row; } }</code></p></li>
+  </ol>
+  <div class="w-web" data-title="Namuna 4: moslashuvchan menyu" data-height="260" data-desc="768px ni 500px ga o‘zgartiring — natija oynasida menyu darhol bir qatorga o‘tadi.">
+  <script type="text/plain" class="html">
+<nav>
+  <ul>
+    <li><a href="#">Bosh sahifa</a></li>
+    <li><a href="#">Fakultetlar</a></li>
+    <li><a href="#">Qabul 2026</a></li>
+    <li><a href="#">Aloqa</a></li>
+  </ul>
+</nav>
+  </script>
+  <script type="text/plain" class="css">
+nav ul { list-style: none; padding: 0; margin: 0;
+         display: flex; flex-direction: column; gap: 6px; }
+nav a  { display: block; padding: 12px 16px; border-radius: 10px;
+         background: #1E3A8A; color: #fff; text-decoration: none; }
+
+@media (min-width: 768px) {
+  nav ul { flex-direction: row; }
+}
+  </script></div>
+
+  <h3>Namunaviy topshiriq 5. Qorong‘i rejim va chop etish</h3>
+  <p><b>Shart:</b> sahifa telefonning qorong‘i rejimiga moslashsin; chop etilganda esa menyu va tugmalar qog‘ozga chiqmasin.</p>
+  <ol class="steps">
+    <li><div class="st-title">Ranglarni bitta joyda saqlang</div><p>CSS o‘zgaruvchilari: <code>:root { --fon: #fff; --matn: #111; }</code>, <code>body { background: var(--fon); color: var(--matn); }</code>.</p></li>
+    <li><div class="st-title">Qorong‘i rejimda faqat o‘zgaruvchilarni almashtiring</div><p><code>@media (prefers-color-scheme: dark) { :root { --fon: #0F172A; --matn: #E2E8F0; } }</code></p></li>
+    <li><div class="st-title">Chop etish uslubi</div><p><code>@media print { nav, .btn { display: none; } }</code> — chipta yoki ma’lumotnoma toza chiqadi.</p></li>
+    <li><div class="st-title">DevTools’da sinang</div><p>Chrome: <b>F12 → ⋮ → More tools → Rendering</b> → «Emulate CSS media feature prefers-color-scheme» va «print».</p></li>
+  </ol>
+  <div class="w-web" data-title="Namuna 5: qorong‘i rejim" data-height="220" data-desc="Kompyuteringiz yoki telefoningizda qorong‘i rejimni yoqing — natija oynasi ham to‘q bo‘ladi.">
+  <script type="text/plain" class="html">
+<h3>my.gov.uz — ariza holati</h3>
+<p>Arizangiz ko‘rib chiqilmoqda. Taxminiy muddat: 3 ish kuni.</p>
+<button class="btn">Chop etish</button>
+  </script>
+  <script type="text/plain" class="css">
+:root { --fon: #FFFFFF; --matn: #0F172A; --urg: #2563EB; }
+body  { background: var(--fon); color: var(--matn); }
+.btn  { background: var(--urg); color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; }
+
+@media (prefers-color-scheme: dark) {
+  :root { --fon: #0F172A; --matn: #E2E8F0; --urg: #60A5FA; }
+}
+@media print {
+  .btn { display: none; }
+}
+  </script></div>
+
+  <div class="callout info"><span class="ct">Bilasizmi?</span><p>Zamonaviy brauzerlar (2023-yildan beri) media so‘rovlarning qisqa «oraliq» yozuvini ham tushunadi: <code>@media (width &gt;= 600px)</code> yoki <code>@media (600px &lt;= width &lt; 900px)</code>. Bu laboratoriyada klassik <code>min-width</code> / <code>max-width</code> yozuvidan foydalanamiz — u hamma joyda ishlaydi va avtomatik tekshiruv ham aynan uni kutadi.</p></div>
+
+  <div class="w-match" data-title="So‘rov va vazifasi"><script type="application/json">
+  [["<code>(min-width: 1024px)</code>","yon panelni faqat katta ekranda ko‘rsatish"],["<code>(prefers-color-scheme: dark)</code>","tizimdagi to‘q mavzuga moslashish"],["<code>print</code>","chop etishda menyuni yashirish"],["<code>(orientation: landscape)</code>","telefon yonboshiga burilganda maketni o‘zgartirish"],["<code>(hover: hover)</code>","hover-effektni faqat sichqonchali qurilmada yoqish"]]
+  </script></div>
+
+  <h3>Sinov ishlari: media so‘rovlar</h3>
+  <div class="w-trials" data-title="Bashorat qiling"><script type="application/json">
+  [{"t":"Vergul — «yoki»","task":"<pre class=\"code\">@media (max-width: 500px), print {\n  .reklama { display: none; }\n}</pre><p>Sahifa 1280px monitorda printerga chop etilmoqda.</p>","predict":{"q":"Reklama qog‘ozga chiqadimi?","o":["Ha, kenglik 500 dan katta","Yo‘q — vergul «yoki» degani, print sharti rost","Faqat rangli printerda","Xato: vergul ishlatib bo‘lmaydi"],"a":1},"result":"Reklama <b>chiqmaydi</b>.","why":"Vergul bilan ajratilgan so‘rovlardan bittasi rost bo‘lsa yetarli."},
+   {"t":"Ustuvorlik","task":"<pre class=\"code\">@media (min-width: 600px) { p { color: red; } }\np { color: blue; }</pre><p>Oyna kengligi 800px.</p>","predict":{"q":"Paragraf qaysi rangda?","o":["Qizil","Ko‘k","Qora","Binafsha"],"a":1},"result":"<b>Ko‘k</b>","why":"Media so‘rov qoidaning ustuvorligini oshirmaydi: selektorlar bir xil, oxirgi yozilgan <code>p { color: blue }</code> g‘olib.","more":"Shuning uchun media so‘rovlar odatda asosiy qoidalardan <b>keyin</b>, fayl oxirida yoziladi."},
+   {"t":"and bilan oraliq","task":"<pre class=\"code\">@media (min-width: 600px) and (max-width: 899.98px) {\n  .tip::after { content: \"Planshet\"; }\n}</pre><p>Oyna kengligi 900px.</p>","predict":{"q":"«Planshet» yozuvi chiqadimi?","o":["Ha","Yo‘q"],"a":1},"result":"<b>Chiqmaydi</b>.","why":"900 &gt; 899.98 — ikkinchi shart yolg‘on, <code>and</code> esa ikkalasi ham rost bo‘lishini talab qiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Mustaqil topshiriqlar" data-sub="Amaliyot">
+  <h2>Mustaqil topshiriqlar</h2>
+  <p class="lead-p">7 ta topshiriq — osondan qiyinga. HTML tayyor, asosan <b>CSS</b> tabida ishlaysiz. Media so‘rovlarni klassik <code>(min-width: …)</code> yozuvida bering. 🧪 Tekshirish tugmasi kodingizni CSS obyekt modeli (CSSOM) orqali o‘qiydi, shuning uchun natija oynasining kengligiga bog‘liq emas.</p>
+
+  <div class="w-web" data-title="1. Viewport va suyuq rasm" data-height="280" data-desc="HTML ning eng boshiga viewport meta tegini qo‘shing (width=device-width, initial-scale=1). CSS’da barcha rasmlarni suyuq qiling: max-width 100%, height auto.">
+  <script type="text/plain" class="html">
+<h2>Andijon — Bobur shahri</h2>
+<img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='260'><rect width='1000' height='260' fill='%2310B981'/><text x='500' y='145' font-size='44' fill='white' text-anchor='middle' font-family='sans-serif'>Bobur bog‘i</text></svg>" alt="Bobur bog‘i">
+<p>Sayohat rejangizni tuzing!</p>
+  </script>
+  <script type="text/plain" class="css">
+/* rasm qoidasini yozing */
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var m=document.querySelector('meta[name=viewport]');return !!m && (m.getAttribute('content')||'').replace(/ /g,'').indexOf('width=device-width')>-1","nom":"viewport meta: width=device-width"},{"js":"var m=document.querySelector('meta[name=viewport]');return !!m && (m.getAttribute('content')||'').replace(/ /g,'').indexOf('initial-scale=1')>-1","nom":"viewport meta: initial-scale=1"},{"js":"return window.getComputedStyle(document.querySelector('img')).maxWidth==='100%'","nom":"img: max-width 100%"},{"js":"var i=document.querySelector('img');return i.getBoundingClientRect().width<=document.documentElement.clientWidth","nom":"Rasm oynadan chiqib ketmaydi"},{"js":"var i=document.querySelector('img');return Math.abs(i.getBoundingClientRect().height/i.getBoundingClientRect().width-0.26)<0.02","nom":"Proporsiya saqlangan (height: auto)"}]</script>
+  <script type="text/plain" class="yechim">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<h2>Andijon — Bobur shahri</h2>
+<img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1000' height='260'><rect width='1000' height='260' fill='%2310B981'/><text x='500' y='145' font-size='44' fill='white' text-anchor='middle' font-family='sans-serif'>Bobur bog‘i</text></svg>" alt="Bobur bog‘i">
+<p>Sayohat rejangizni tuzing!</p>
+<style>
+img { max-width: 100%; height: auto; }
+</style>
+  </script></div>
+
+  <div class="w-web" data-title="2. Suyuq konteyner" data-height="240" data-desc=".container: eng ko‘pi bilan 960px keng, markazda (margin chap va o‘ng — auto), chetlarda kamida 12px ichki bo‘shliq, box-sizing: border-box.">
+  <script type="text/plain" class="html">
+<div class="container">
+  <h2>Stipendiya kalkulyatori</h2>
+  <p>Bu matn katta monitorda juda uzun qatorlarga cho‘zilib ketmasligi, telefonda esa ekran chetiga yopishmasligi kerak. Konteyner shuni hal qiladi.</p>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.container {
+  background: #EFF6FF;
+}
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.container')).maxWidth==='960px'","nom":"max-width: 960px"},{"js":"var A=[];for(var s of document.styleSheets){for(var r of s.cssRules)A.push(r)}return A.some(function(r){return r.selectorText==='.container'&&r.style.getPropertyValue('margin-left')==='auto'&&r.style.getPropertyValue('margin-right')==='auto'})","nom":"margin: 0 auto (markazda)"},{"js":"return parseFloat(window.getComputedStyle(document.querySelector('.container')).paddingLeft)>=12","nom":"Chap/o‘ng ichki bo‘shliq ≥ 12px"},{"js":"return window.getComputedStyle(document.querySelector('.container')).boxSizing==='border-box'","nom":"box-sizing: border-box"}]</script>
+  <script type="text/plain" class="yechim">
+<div class="container">
+  <h2>Stipendiya kalkulyatori</h2>
+  <p>Bu matn katta monitorda juda uzun qatorlarga cho‘zilib ketmasligi, telefonda esa ekran chetiga yopishmasligi kerak. Konteyner shuni hal qiladi.</p>
+</div>
+<style>
+.container {
+  background: #EFF6FF;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+</style>
+  </script></div>
+
+  <div class="w-web" data-title="3. Mobil birinchi kartalar" data-height="320" data-desc=".cards: asosda (media so‘rovsiz) grid va 1 ustun. Kamida ikkita min-width so‘rovida ustunlar sonini oshiring (masalan, 600px → 2, 900px → 3). max-width so‘rovlarini ishlatmang.">
+  <script type="text/plain" class="html">
+<div class="cards">
+  <div class="card">🎬 Kino</div><div class="card">⚽ Futbol</div><div class="card">🎵 Musiqa</div>
+  <div class="card">📚 Kitob</div><div class="card">🎮 O‘yin</div><div class="card">✈ Sayohat</div>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.card { padding: 16px; border-radius: 12px; background: #FCE7F3; font-size: 18px; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.cards')).display==='grid'","nom":".cards — display: grid"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='.cards'&&r.style.getPropertyValue('grid-template-columns'))return true}}return false","nom":"Asosda (media so‘rovsiz) grid-template-columns berilgan"},{"js":"var n=0;for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('min-width')>-1){for(var q of r.cssRules){if(q.selectorText&&q.selectorText.indexOf('.cards')>-1&&q.style.getPropertyValue('grid-template-columns'))n++}}}}return n>=2","nom":"Kamida 2 ta min-width so‘rovida .cards ustunlari o‘zgaradi"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('max-width')>-1)return false}}return true","nom":"max-width so‘rovi yo‘q (mobil birinchi)"}]</script>
+  <script type="text/plain" class="yechim">
+<div class="cards">
+  <div class="card">🎬 Kino</div><div class="card">⚽ Futbol</div><div class="card">🎵 Musiqa</div>
+  <div class="card">📚 Kitob</div><div class="card">🎮 O‘yin</div><div class="card">✈ Sayohat</div>
+</div>
+<style>
+.card { padding: 16px; border-radius: 12px; background: #FCE7F3; font-size: 18px; }
+.cards { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 600px) {
+  .cards { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 900px) {
+  .cards { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+  </script></div>
+
+  <div class="w-web" data-title="4. Menyu: ustundan qatorga" data-height="260" data-desc="nav ul: belgilar yo‘q (list-style: none), flex konteyner. Asosda flex-direction: column, (min-width: 768px) so‘rovida — row. Havolalar blok ko‘rinishida, padding bilan.">
+  <script type="text/plain" class="html">
+<nav>
+  <ul>
+    <li><a href="#">Yangiliklar</a></li>
+    <li><a href="#">Jadval</a></li>
+    <li><a href="#">Kutubxona</a></li>
+    <li><a href="#">Hemis</a></li>
+  </ul>
+</nav>
+  </script>
+  <script type="text/plain" class="css">
+nav a { color: #fff; background: #0F766E; text-decoration: none; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('nav ul')).listStyleType==='none'","nom":"Ro‘yxat belgilari olib tashlangan"},{"js":"return window.getComputedStyle(document.querySelector('nav ul')).display==='flex'","nom":"nav ul — display: flex"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='nav ul'&&r.style.getPropertyValue('flex-direction')==='column')return true}}return false","nom":"Asosda flex-direction: column"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('min-width')>-1){for(var q of r.cssRules){if(q.selectorText==='nav ul'&&q.style.getPropertyValue('flex-direction')==='row')return true}}}}return false","nom":"min-width so‘rovida flex-direction: row"},{"js":"var a=window.getComputedStyle(document.querySelector('nav a'));return a.display==='block'&&parseFloat(a.paddingTop)>=8","nom":"Havolalar: display block, padding ≥ 8px"}]</script>
+  <script type="text/plain" class="yechim">
+<nav>
+  <ul>
+    <li><a href="#">Yangiliklar</a></li>
+    <li><a href="#">Jadval</a></li>
+    <li><a href="#">Kutubxona</a></li>
+    <li><a href="#">Hemis</a></li>
+  </ul>
+</nav>
+<style>
+nav a { color: #fff; background: #0F766E; text-decoration: none; display: block; padding: 12px 16px; border-radius: 8px; }
+nav ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+@media (min-width: 768px) {
+  nav ul { flex-direction: row; }
+}
+</style>
+  </script></div>
+
+  <div class="w-web" data-title="5. Suyuq tipografiya" data-height="260" data-desc="h1 shrifti clamp() bilan berilsin (masalan, clamp(1.5rem, 4vw + 1rem, 3rem)) — u 24px dan kichik va 48px dan katta bo‘lmasin. Paragraf kengligi max-width bilan ch birligida cheklansin (60–75ch), qator oralig‘i 1.5–1.7.">
+  <script type="text/plain" class="html">
+<h1>Yoshlar daftari 2026</h1>
+<p>Responsive sahifada sarlavha telefonda ham, katta monitorda ham mutanosib ko‘rinishi kerak. clamp() funksiyasi shriftni ekran kengligiga qarab silliq o‘zgartiradi, lekin uni belgilangan chegaralardan chiqarmaydi. Uzun matn qatori esa 60–75 belgidan oshmasa, o‘qish ancha qulay bo‘ladi.</p>
+  </script>
+  <script type="text/plain" class="css">
+h1 { font-size: 64px; }
+p  { }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='h1'&&r.style.getPropertyValue('font-size').indexOf('clamp(')>-1)return true}}return false","nom":"h1 font-size — clamp() bilan"},{"js":"var f=parseFloat(window.getComputedStyle(document.querySelector('h1')).fontSize);return f>=24&&f<=48","nom":"h1 shrifti 24–48px oralig‘ida"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='p'&&/ch$/.test(r.style.getPropertyValue('max-width')))return true}}return false","nom":"p — max-width ch birligida"},{"js":"var c=window.getComputedStyle(document.querySelector('p'));var k=parseFloat(c.lineHeight)/parseFloat(c.fontSize);return k>=1.5&&k<=1.7","nom":"Qator oralig‘i 1.5–1.7"}]</script>
+  <script type="text/plain" class="yechim">
+<h1>Yoshlar daftari 2026</h1>
+<p>Responsive sahifada sarlavha telefonda ham, katta monitorda ham mutanosib ko‘rinishi kerak. clamp() funksiyasi shriftni ekran kengligiga qarab silliq o‘zgartiradi, lekin uni belgilangan chegaralardan chiqarmaydi. Uzun matn qatori esa 60–75 belgidan oshmasa, o‘qish ancha qulay bo‘ladi.</p>
+<style>
+h1 { font-size: clamp(1.5rem, 4vw + 1rem, 3rem); }
+p  { max-width: 65ch; line-height: 1.6; }
+</style>
+  </script></div>
+
+  <div class="w-web" data-title="6. Yon panel faqat katta ekranda" data-height="280" data-desc=".sidebar asosda yashirin (display: none). (min-width: 1024px) so‘rovida: .sidebar ko‘rinadi (display: block) va .layout ikki ustunli grid bo‘ladi (masalan, 240px 1fr).">
+  <script type="text/plain" class="html">
+<div class="layout">
+  <aside class="sidebar">📂 Kategoriyalar<br>• Telefonlar<br>• Maishiy texnika<br>• Kiyim</aside>
+  <main class="content"><h3>Mahsulotlar</h3><p>Telefonda yon panel joyni egallamasin — u faqat keng ekranda chiqadi.</p></main>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.sidebar { background: #FEF3C7; padding: 12px; border-radius: 10px; }
+.content { background: #F1F5F9; padding: 12px; border-radius: 10px; }
+.layout  { display: grid; gap: 12px; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='.sidebar'&&r.style.getPropertyValue('display')==='none')return true}}return false","nom":"Asosda .sidebar — display: none"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&/min-width: *1024px/.test(r.media.mediaText)){for(var q of r.cssRules){if(q.selectorText==='.sidebar'&&q.style.getPropertyValue('display')&&q.style.getPropertyValue('display')!=='none')return true}}}}return false","nom":"(min-width: 1024px) da .sidebar ko‘rinadi"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&/min-width: *1024px/.test(r.media.mediaText)){for(var q of r.cssRules){if(q.selectorText==='.layout'&&q.style.getPropertyValue('grid-template-columns').split(' ').length>=2)return true}}}}return false","nom":"(min-width: 1024px) da .layout — 2 ustunli grid"},{"js":"return window.getComputedStyle(document.querySelector('.layout')).display==='grid'","nom":".layout — grid"}]</script>
+  <script type="text/plain" class="yechim">
+<div class="layout">
+  <aside class="sidebar">📂 Kategoriyalar<br>• Telefonlar<br>• Maishiy texnika<br>• Kiyim</aside>
+  <main class="content"><h3>Mahsulotlar</h3><p>Telefonda yon panel joyni egallamasin — u faqat keng ekranda chiqadi.</p></main>
+</div>
+<style>
+.sidebar { background: #FEF3C7; padding: 12px; border-radius: 10px; display: none; }
+.content { background: #F1F5F9; padding: 12px; border-radius: 10px; }
+.layout  { display: grid; gap: 12px; }
+@media (min-width: 1024px) {
+  .layout  { grid-template-columns: 240px 1fr; }
+  .sidebar { display: block; }
+}
+</style>
+  </script></div>
+
+  <div class="w-web" data-title="7. Qorong‘i rejim va chop etish" data-height="240" data-desc="Ranglar :root dagi --fon va --matn o‘zgaruvchilarida. (prefers-color-scheme: dark) so‘rovida ularni to‘q fon / och matnga almashtiring. print so‘rovida nav va .btn yashirilsin (display: none).">
+  <script type="text/plain" class="html">
+<nav>🏠 Bosh sahifa · 🎫 Chiptalar · 👤 Kabinet</nav>
+<h3>Poyezd chiptasi: Andijon → Toshkent</h3>
+<p>Vagon 5, o‘rin 23. Jo‘nash: 07:30.</p>
+<button class="btn">Chop etish</button>
+  </script>
+  <script type="text/plain" class="css">
+:root { --fon: #FFFFFF; --matn: #111827; }
+body { background: var(--fon); color: var(--matn); }
+.btn { padding: 10px 16px; border-radius: 8px; border: 0; background: #2563EB; color: #fff; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('prefers-color-scheme: dark')>-1)return true}}return false","nom":"(prefers-color-scheme: dark) so‘rovi bor"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('prefers-color-scheme: dark')>-1){for(var q of r.cssRules){if(q.style&&q.style.getPropertyValue('--fon'))return true}}}}return false","nom":"Qorong‘i rejimda --fon o‘zgaradi"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('prefers-color-scheme: dark')>-1){for(var q of r.cssRules){if(q.style&&q.style.getPropertyValue('--matn'))return true}}}}return false","nom":"Qorong‘i rejimda --matn o‘zgaradi"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('print')>-1){for(var q of r.cssRules){if(q.selectorText&&q.selectorText.indexOf('nav')>-1&&q.selectorText.indexOf('.btn')>-1&&q.style.getPropertyValue('display')==='none')return true}}}}return false","nom":"print: nav va .btn yashirin"}]</script>
+  <script type="text/plain" class="yechim">
+<nav>🏠 Bosh sahifa · 🎫 Chiptalar · 👤 Kabinet</nav>
+<h3>Poyezd chiptasi: Andijon → Toshkent</h3>
+<p>Vagon 5, o‘rin 23. Jo‘nash: 07:30.</p>
+<button class="btn">Chop etish</button>
+<style>
+:root { --fon: #FFFFFF; --matn: #111827; }
+body { background: var(--fon); color: var(--matn); }
+.btn { padding: 10px 16px; border-radius: 8px; border: 0; background: #2563EB; color: #fff; }
+@media (prefers-color-scheme: dark) {
+  :root { --fon: #0F172A; --matn: #E5E7EB; }
+}
+@media print {
+  nav, .btn { display: none; }
+}
+</style>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Ko‘p uchraydigan xatolar" data-sub="Ogohlantirish">
+  <h2>Ko‘p uchraydigan xatolar</h2>
+  <div class="table-wrap"><table><thead><tr><th>Xato</th><th>Oqibati</th><th>To‘g‘risi</th></tr></thead><tbody>
+    <tr><td>Viewport meta unutilgan</td><td>telefonda sahifa mayda, media so‘rovlar ishlamaydi</td><td><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code></td></tr>
+    <tr><td><code>@media (min-width:600px)</code> → <code>@media min-width: 600px</code></td><td>qavssiz — so‘rov butunlay e’tiborsiz qoldiriladi</td><td>xususiyat har doim qavs ichida</td></tr>
+    <tr><td><code>@media (min-width: 600)</code></td><td>birlik yo‘q — so‘rov noto‘g‘ri</td><td><code>600px</code> (yoki <code>37.5em</code>)</td></tr>
+    <tr><td>so‘rov ichida yopilmagan <code>}</code></td><td>keyingi barcha CSS so‘rov ichiga «yutilib» ketadi</td><td>har bir <code>@media { … }</code> bloki o‘z qavsi bilan yopilsin</td></tr>
+    <tr><td>min-width so‘rovlari kamayish tartibida</td><td>katta so‘rov kichigi tomonidan «bosib» ketiladi</td><td>mobil birinchida: 600 → 900 → 1200</td></tr>
+    <tr><td><code>width: 1200px</code> bilan qat’iy konteyner</td><td>telefonda gorizontal aylantirish paydo bo‘ladi</td><td><code>max-width: 1200px</code> + <code>margin: 0 auto</code></td></tr>
+    <tr><td><code>user-scalable=no</code></td><td>foydalanuvchi matnni kattalashtira olmaydi (qulaylik buziladi)</td><td>masshtabni taqiqlamang</td></tr>
+  </tbody></table></div>
+  <div class="w-web" data-title="Bug hunt 🐞: 4 ta xato" data-height="260" data-desc="Bu CSS’da 4 ta xato bor: kartalar 600px dan 2 ustun, 900px dan 3 ustun bo‘lishi kerak edi, rasm suyuq bo‘lishi kerak edi. Xatolarni topib tuzating.">
+  <script type="text/plain" class="html">
+<div class="cards"><div>A</div><div>B</div><div>C</div><div>D</div><div>E</div><div>F</div></div>
+<img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='120'><rect width='1200' height='120' fill='%23F59E0B'/></svg>" alt="lenta">
+  </script>
+  <script type="text/plain" class="css">
+.cards { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.cards div { background: #DBEAFE; padding: 12px; border-radius: 8px; }
+img { width: 1200px; }
+
+@media (min-width: 900px) {
+  .cards { grid-template-columns: repeat(3, 1fr); }
+}
+@media min-width: 600px {
+  .cards { grid-template-columns: repeat(2, 1fr); }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var i=document.querySelector('img');return i.getBoundingClientRect().width<=document.documentElement.clientWidth","nom":"Rasm oynadan chiqmaydi"},{"js":"var n=[];for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('min-width')>-1)n.push(parseFloat(r.media.mediaText.split(':')[1]))}}return n.length>=2&&n.indexOf(600)>-1&&n.indexOf(900)>-1","nom":"600px va 900px so‘rovlari to‘g‘ri yozilgan"},{"js":"var n=[];for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('min-width')>-1)n.push(parseFloat(r.media.mediaText.split(':')[1]))}}return n.indexOf(600)>-1&&n.indexOf(600)<n.indexOf(900)","nom":"So‘rovlar o‘sish tartibida (600 → 900)"}]</script>
+  <script type="text/plain" class="yechim">
+<div class="cards"><div>A</div><div>B</div><div>C</div><div>D</div><div>E</div><div>F</div></div>
+<img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='120'><rect width='1200' height='120' fill='%23F59E0B'/></svg>" alt="lenta">
+<style>
+.cards { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.cards div { background: #DBEAFE; padding: 12px; border-radius: 8px; }
+img { max-width: 100%; height: auto; }
+
+@media (min-width: 600px) {
+  .cards { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 900px) {
+  .cards { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="Loyiha">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>Boss level: «Choyxona menyusi» — to‘liq responsive sahifa</h3>
+    <p>Andijondagi choyxona uchun bitta sahifali menyu sayti yarating. Mijozlar uni asosan telefondan QR-kod orqali ochadi, lekin u kassadagi planshet va kompyuterda ham chiroyli ko‘rinishi kerak. <span class="xp">+80 XP</span></p>
+    <ul>
+      <li>viewport meta (<code>width=device-width, initial-scale=1</code>) va suyuq rasm;</li>
+      <li><code>.menu</code> — grid; asosda 1 ustun, kamida ikkita <code>min-width</code> tanaffusda ko‘proq ustun; <code>max-width</code> so‘rovlarisiz (mobil birinchi);</li>
+      <li><code>nav</code> flex konteyner: asosda ustun, <code>min-width</code> so‘rovida qator;</li>
+      <li><code>h1</code> shrifti <code>clamp()</code> bilan;</li>
+      <li><code>.container</code> — <code>max-width</code> va markazda;</li>
+      <li>qorong‘i rejim uchun <code>(prefers-color-scheme: dark)</code> so‘rovi.</li>
+    </ul>
+    <div class="w-web" data-title="Choyxona menyusi" data-height="380" data-rows="14">
+    <script type="text/plain" class="html">
+<div class="container">
+  <header>
+    <h1>☕ «Bobur» choyxonasi</h1>
+    <nav><a href="#">Taomlar</a><a href="#">Ichimliklar</a><a href="#">Shirinliklar</a></nav>
+  </header>
+  <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1100' height='280'><rect width='1100' height='280' fill='%23B45309'/><text x='550' y='160' font-size='56' fill='white' text-anchor='middle' font-family='sans-serif'>Osh • Somsa • Choy</text></svg>" alt="Choyxona banneri">
+  <section class="menu">
+    <div class="item">🍚 Andijon oshi — 35 000</div>
+    <div class="item">🥟 Tandir somsa — 8 000</div>
+    <div class="item">🍢 Kabob — 18 000</div>
+    <div class="item">🥗 Achchiq-chuchuk — 10 000</div>
+    <div class="item">🍵 Ko‘k choy — 5 000</div>
+    <div class="item">🍯 Holva — 12 000</div>
+  </section>
+</div>
+    </script>
+    <script type="text/plain" class="css">
+/* Mobil birinchi: avval telefon uchun yozing */
+.item { padding: 14px; border-radius: 12px; background: #FFF7ED; border: 1px solid #FED7AA; }
+nav a { padding: 10px 14px; background: #B45309; color: #fff; border-radius: 8px; text-decoration: none; }
+    </script>
+    <script type="application/json" class="talablar">[{"js":"var m=document.querySelector('meta[name=viewport]');return !!m && (m.getAttribute('content')||'').replace(/ /g,'').indexOf('width=device-width')>-1","nom":"Viewport meta"},{"js":"return window.getComputedStyle(document.querySelector('img')).maxWidth==='100%'","nom":"Suyuq rasm (max-width: 100%)"},{"js":"return window.getComputedStyle(document.querySelector('.menu')).display==='grid'","nom":".menu — grid"},{"js":"var n=0;for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('min-width')>-1){for(var q of r.cssRules){if(q.selectorText&&q.selectorText.indexOf('.menu')>-1&&q.style.getPropertyValue('grid-template-columns'))n++}}}}return n>=2","nom":"≥ 2 ta min-width tanaffusda .menu ustunlari o‘zgaradi"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('max-width')>-1)return false}}return true","nom":"max-width so‘rovlari yo‘q (mobil birinchi)"},{"js":"var b=false,m=false;for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='nav'&&r.style.getPropertyValue('flex-direction')==='column')b=true;if(r.media&&r.media.mediaText.indexOf('min-width')>-1){for(var q of r.cssRules){if(q.selectorText==='nav'&&q.style.getPropertyValue('flex-direction')==='row')m=true}}}}return b&&m&&window.getComputedStyle(document.querySelector('nav')).display==='flex'","nom":"nav: flex, asosda column, min-width da row"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='h1'&&r.style.getPropertyValue('font-size').indexOf('clamp(')>-1)return true}}return false","nom":"h1 — clamp()"},{"js":"var c=window.getComputedStyle(document.querySelector('.container'));if(c.maxWidth==='none')return false;for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='.container'&&r.style.getPropertyValue('margin-left')==='auto')return true}}return false","nom":".container — max-width va markazda"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('prefers-color-scheme: dark')>-1&&r.cssRules.length>0)return true}}return false","nom":"Qorong‘i rejim so‘rovi"}]</script>
+    <script type="text/plain" class="yechim">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<div class="container">
+  <header>
+    <h1>☕ «Bobur» choyxonasi</h1>
+    <nav><a href="#">Taomlar</a><a href="#">Ichimliklar</a><a href="#">Shirinliklar</a></nav>
+  </header>
+  <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1100' height='280'><rect width='1100' height='280' fill='%23B45309'/><text x='550' y='160' font-size='56' fill='white' text-anchor='middle' font-family='sans-serif'>Osh • Somsa • Choy</text></svg>" alt="Choyxona banneri">
+  <section class="menu">
+    <div class="item">🍚 Andijon oshi — 35 000</div>
+    <div class="item">🥟 Tandir somsa — 8 000</div>
+    <div class="item">🍢 Kabob — 18 000</div>
+    <div class="item">🥗 Achchiq-chuchuk — 10 000</div>
+    <div class="item">🍵 Ko‘k choy — 5 000</div>
+    <div class="item">🍯 Holva — 12 000</div>
+  </section>
+</div>
+<style>
+:root { --fon: #FFFFFF; --matn: #1C1917; }
+body { background: var(--fon); color: var(--matn); }
+.container { max-width: 1100px; margin: 0 auto; padding: 0 16px; box-sizing: border-box; }
+h1 { font-size: clamp(1.6rem, 5vw, 3rem); }
+img { max-width: 100%; height: auto; border-radius: 14px; }
+nav { display: flex; flex-direction: column; gap: 8px; }
+.menu { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 16px; }
+.item { padding: 14px; border-radius: 12px; background: #FFF7ED; border: 1px solid #FED7AA; }
+nav a { padding: 10px 14px; background: #B45309; color: #fff; border-radius: 8px; text-decoration: none; }
+@media (min-width: 600px) {
+  nav { flex-direction: row; }
+  .menu { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 960px) {
+  .menu { grid-template-columns: repeat(3, 1fr); }
+}
+@media (prefers-color-scheme: dark) {
+  :root { --fon: #1C1917; --matn: #FAFAF9; }
+  .item { background: #292524; border-color: #57534E; }
+}
+</style>
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustahkamlash" data-sub="Mashqlar">
+  <h2>Mustahkamlash</h2>
+  <div class="w-quiz" data-title="5 ta savol"><script type="application/json">
+  [{"q":"Mobil birinchi yondashuvda media so‘rovlar odatda qanday yoziladi?","o":["<code>min-width</code>, o‘sish tartibida","<code>max-width</code>, kamayish tartibida","<code>min-width</code>, kamayish tartibida","faqat <code>orientation</code> bilan"],"a":0,"e":"Asos — telefon; har bir min-width bloki kattaroq ekran uchun qo‘shimcha qo‘shadi."},
+   {"q":"Viewport meta tegidagi <code>width=device-width</code> nima qiladi?","o":["Sahifa kengligini qurilmaning haqiqiy ekran kengligiga tenglaydi","Sahifani 980px qiladi","Masshtabni taqiqlaydi","Rasmlarni kichraytiradi"],"a":0,"e":"Usiz brauzer «virtual» keng ekranni oladi."},
+   {"q":"<code>@media (min-width: 600px) and (max-width: 899.98px)</code> qaysi kenglikda ishlaydi?","o":["750px","599px","900px","1200px"],"a":0,"e":"Ikkala shart ham rost bo‘lishi kerak: 600 ≤ 750 ≤ 899.98."},
+   {"q":"Rasm konteynerdan chiqib ketmasligi uchun eng to‘g‘ri qoida?","o":["<code>img { max-width: 100%; height: auto; }</code>","<code>img { width: 1200px; }</code>","<code>img { width: 100vw; }</code>","<code>img { overflow: hidden; }</code>"],"a":0,"e":"max-width faqat yuqori chegarani qo‘yadi, height: auto proporsiyani saqlaydi."},
+   {"q":"Tizimda qorong‘i mavzu yoqilganini qaysi so‘rov aniqlaydi?","o":["<code>(prefers-color-scheme: dark)</code>","<code>(theme: dark)</code>","<code>(color: black)</code>","<code>dark-mode</code>"],"a":0,"e":"prefers-color-scheme — foydalanuvchi afzalligini bildiruvchi media xususiyat."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Nazorat savollari" data-sub="Savol-javob">
+  <h2>Nazorat savollari</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Responsive dizayn nima va u qaysi uchta asosga tayanadi?</summary><p>Sahifa maketining ekran kengligiga moslashishi. Asoslari: suyuq (nisbiy) maket, suyuq rasmlar va media so‘rovlar; bular viewport meta bilan birga ishlaydi.</p></details>
+    <details class="qa"><summary>Viewport meta tegi bo‘lmasa nima bo‘ladi?</summary><p>Mobil brauzer sahifani taxminan 980px kenglikda chizib, ekranga sig‘diradi: matn mayda bo‘ladi va kenglikka asoslangan media so‘rovlar telefon uchun ishlamaydi.</p></details>
+    <details class="qa"><summary>Mobil birinchi va desktop birinchi yondashuvlarining farqi nimada?</summary><p>Mobil birinchida asos CSS telefon uchun, kattaroq ekranlar <code>min-width</code> bilan qo‘shiladi. Desktop birinchida asos katta ekran uchun, kichik ekranlar <code>max-width</code> bilan qayta yoziladi.</p></details>
+    <details class="qa"><summary>Nega mobil birinchida min-width so‘rovlari o‘sish tartibida yoziladi?</summary><p>Katta kenglikda bir nechta so‘rov rost bo‘ladi; ustuvorlik bir xil bo‘lgani uchun keyin yozilgani g‘olib — eng katta tanaffus oxirida bo‘lishi kerak.</p></details>
+    <details class="qa"><summary>Tanaffus nuqtalarini qanday tanlash kerak?</summary><p>Qurilmalar nomiga emas, kontentga qarab: oynani asta kengaytirib, maket «buzila» yoki bo‘sh joy ortiqcha bo‘la boshlagan kenglikni tanlang. Keng tarqalgan qiymatlar: 600, 900, 1200px.</p></details>
+    <details class="qa"><summary>max-width: 100% va width: 100% ning rasm uchun farqi?</summary><p>max-width rasmni faqat kichraytiradi (konteynerdan katta bo‘lsa), width esa har doim konteyner kengligiga cho‘zadi — kichik rasm xiralashadi.</p></details>
+    <details class="qa"><summary>clamp() funksiyasi responsive tipografiyada qanday yordam beradi?</summary><p><code>clamp(min, afzal, max)</code> — afzal qiymat (masalan, vw ga bog‘liq) ekranga qarab o‘zgaradi, lekin min va max chegaralaridan chiqmaydi; media so‘rovlarsiz silliq o‘zgarish beradi.</p></details>
+    <details class="qa"><summary>Media so‘rovda vergul va <code>and</code> qanday ishlaydi?</summary><p><code>and</code> — barcha shartlar rost bo‘lishi kerak; vergul — so‘rovlardan bittasi rost bo‘lsa yetarli («yoki»).</p></details>
+    <details class="qa"><summary>Chop etish uchun maxsus uslubni qanday yozasiz?</summary><p><code>@media print { … }</code> ichida — masalan, menyu, tugma va reklamalarni <code>display: none</code> qilish, fonni oq qilish.</p></details>
+    <details class="qa"><summary>Responsive sahifani brauzerda qanday sinaysiz?</summary><p>DevTools’ning qurilma rejimi (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>): turli kengliklar, tayyor qurilmalar, burish; Rendering panelida qorong‘i rejim va print emulyatsiyasi; imkon bo‘lsa — haqiqiy telefon.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Mustaqil ish" data-sub="Topshiriq">
+  <h2>Mustaqil ish</h2>
+  <p>Fan dasturidagi mustaqil ta’lim mavzusi: <b>«Responsive dizayn strategiyalari (Mobile First, Desktop First) ni amaliy o‘rganish.»</b> (6 soat).</p>
+  <p>Variantingizdagi sahifani <b>ikki marta</b> yozing: <code>mf.html</code> (mobil birinchi, faqat <code>min-width</code>) va <code>df.html</code> (desktop birinchi, faqat <code>max-width</code>). Ikkala sahifa 375, 768 va 1280 px kengliklarda bir xil ko‘rinishi kerak. Keyin ikkala CSS faylidagi qatorlar sonini solishtiring va qaysi yondashuv qulayroq bo‘lganini 5–7 gapda yozing.</p>
+  <div class="w-variant" data-title="Individual topshiriq"><script type="application/json">
+  ["Onlayn do‘kon katalogi: 8 ta mahsulot kartasi (1 → 2 → 4 ustun), filtrlar paneli faqat ≥ 1024px da ko‘rinadi.",
+   "Universitet fakultetlari sahifasi: 6 ta fakultet kartasi, menyu telefonda ustma-ust, ≥ 768px da bir qatorda.",
+   "Kafe menyusi: taomlar ro‘yxati (1 → 2 → 3 ustun), narxlar jadvali telefonda kartalarga aylanadi.",
+   "Sport klubi jadvali: mashg‘ulotlar jadvali telefonda gorizontal aylantiriladigan blokda, ≥ 900px da to‘liq ko‘rinadi.",
+   "Shaxsiy portfolio: «Men haqimda» (rasm + matn) telefonda ustma-ust, ≥ 768px da yonma-yon; loyihalar 1 → 3 ustun.",
+   "Yangiliklar portali: asosiy yangilik + 6 ta kichik yangilik; ≥ 1200px da o‘ng tomonda «Eng ko‘p o‘qilgan» paneli.",
+   "Avtosalon: avtomobil kartalari (1 → 2 → 3 ustun), har bir kartada rasm suyuq, narx clamp() bilan kattalashadi.",
+   "Kutubxona: kitoblar galereyasi (2 → 4 → 6 ustun), qidiruv maydoni telefonda to‘liq kenglikda.",
+   "Sayohat agentligi: 4 ta tur paketi, telefonda vertikal, ≥ 900px da narxlarni taqqoslash jadvali.",
+   "Tadbir sahifasi (hackathon): jadval, spikerlar (1 → 2 → 4 ustun), qorong‘i rejim qo‘llab-quvvatlanadi.",
+   "Ob-havo sahifasi: 7 kunlik prognoz telefonda ro‘yxat, ≥ 768px da 7 ustunli qator; albom holatida alohida maket.",
+   "Ijtimoiy tarmoq profili: avatar, statistika (3 ta son), postlar to‘ri (1 → 2 → 3 ustun), print uslubida faqat profil ma’lumoti."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Baholash mezonlari (individual topshiriq)</div>
+  <table><thead><tr><th>Mezon</th><th>Ball</th></tr></thead><tbody>
+    <tr><td>Ikkala sahifa (mf/df) 375, 768, 1280 px da to‘g‘ri va bir xil ko‘rinadi (ekran rasmlari)</td><td>2</td></tr>
+    <tr><td>Viewport meta, suyuq rasm va konteyner to‘g‘ri; gorizontal aylantirish yo‘q</td><td>1</td></tr>
+    <tr><td>Media so‘rovlar to‘g‘ri tartibda; tanaffuslar kontentga qarab asoslangan</td><td>1</td></tr>
+    <tr><td>Ikki yondashuvni taqqoslovchi xulosa (qatorlar soni, qulaylik), kod toza va izohlangan</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Xulosa" data-sub="Yakun">
+  <h2>Xulosa</h2>
+  <div class="takeaways">
+    <div><b>Viewport meta</b><code>width=device-width, initial-scale=1</code> — har bir sahifaning birinchi qatorlaridan biri.</div>
+    <div><b>Suyuq rasm</b><code>max-width: 100%; height: auto</code> — rasm hech qachon chiqib ketmaydi.</div>
+    <div><b>Suyuq konteyner</b><code>max-width</code> + <code>margin: 0 auto</code> + <code>padding</code>.</div>
+    <div><b>Mobil birinchi</b>Asos — telefon; <code>min-width</code> so‘rovlari kichikdan kattaga.</div>
+    <div><b>Sintaksis</b><code>@media turi and (xususiyat: qiymat)</code>; vergul — «yoki»; qavs va birlik shart.</div>
+    <div><b>Kaskad</b>Media so‘rov ustuvorlik bermaydi — tartib hal qiladi.</div>
+    <div><b>Faqat kenglik emas</b><code>prefers-color-scheme</code>, <code>orientation</code>, <code>hover</code>, <code>print</code>.</div>
+    <div><b>Sinash</b>DevTools qurilma rejimi + haqiqiy telefon. Keyingi laboratoriyada — ranglar, shriftlar, fonlar va soyalar.</div>
+  </div>
+</section>
