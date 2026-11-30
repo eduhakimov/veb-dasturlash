@@ -1,0 +1,1691 @@
+<!doctype html>
+<html lang="zh" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>实验室 7. CSS特性：颜色，字体，背景，边界和阴影  开始学习Web编程</title>
+<meta name="description" content="两个网站可以使用相同的HTML，但一个看起来便宜，另一个看起来优质. 不同的是颜色，字体，背景，边框和阴影. 在今天的实验室中，你将扮演设计师角色：在HEX，RGB和HSL中提供品牌颜色，创建字体链条，调整背景图像">
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
+<link rel="canonical" href="https://eduhakimov.github.io/veb-dasturlash/zh/2_Laboratoriya_ishlari/07_CSS_xususiyatlari_ranglar_shriftlar_fonlar_chegaralar_va_soya.html">
+<meta name="theme-color" content="#FAFAFF">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=DM+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('vb26:theme')||'light')}catch(e){}</script>
+<script src="../../sayt.js" data-ks-ulangan></script>
+<style>
+/* ===== Kompyuter grafikasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px;overflow-wrap:anywhere}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:normal;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.topbar .brand{min-width:0;flex:0 1 auto;overflow:hidden}.topbar .brand>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.topbar .brand .logo{flex:none}.topbar .actions{flex:none}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:26px}
+.pager a{display:block;min-width:0;overflow-wrap:anywhere;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+@media (max-width:480px){.pager{grid-template-columns:minmax(0,1fr)}.pager .ph{display:none}.pager a.next{text-align:left}}
+.checklist li{flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}.checklist li>*{min-width:0}.checklist li .pts{min-width:0}.checklist li code{white-space:normal}.checklist li>.ct{flex:1 1 0;min-width:0}
+.pager a b{overflow-wrap:anywhere}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* telefon (375px) uchun himoya — vidjet ichidagi flex/grid bolalari toshmasin */
+.sec-head>div{min-width:0}.sec .card div,.sec .card label{min-width:0}.sec .card select,.sec .card input,.sec .card textarea{min-width:0;max-width:100%}.hook{overflow-wrap:anywhere}
+/* 390px: uzun variant/identifikatorlar katakni kengaytirmasin (tarjima-4 QA) */
+.ord-list{grid-template-columns:minmax(0,1fr)}
+.ord-list li>*{min-width:0}.ord-list li .t{min-width:0;overflow-wrap:anywhere}
+.q-opts{grid-template-columns:minmax(0,1fr)}
+.q-opt{min-width:0;overflow-wrap:anywhere}
+
+:root{--code-bg:#0B1020;--code-line:#1B2440}
+/* --- statik kod bloklari --- */
+pre.code,pre.pe-static{margin:14px 0;padding:14px 16px;border-radius:14px;background:var(--code-bg);border:1px solid var(--code-line);color:#E6EAFF;font:14px/1.6 var(--f-mono);overflow:auto;white-space:pre;tab-size:4}
+pre.code .cap,.code-cap{display:block;font:600 11px/1 var(--f-mono);color:#7A84A8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.tc{color:#6B7699;font-style:italic}.ts{color:#FDE68A}.tk{color:#C4B5FD;font-weight:600}.tb{color:#5EEAD4}.tn{color:#FDBA74}
+/* terminal ko'rinishidagi natija */
+.term{margin:12px 0;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:#05080F}
+.term .tbar{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#0E1426;font:600 12px var(--f-mono);color:#7A84A8}
+.term .tbar i{width:10px;height:10px;border-radius:50%;background:#FF5F57}.term .tbar i:nth-child(2){background:#FEBC2E}.term .tbar i:nth-child(3){background:#28C840}
+.term .tbar span{margin-left:8px}
+.term pre{margin:0;padding:12px 16px;color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap}
+
+/* --- Python vidjeti --- */
+.pyw .pe-wrap{display:flex;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:var(--code-bg);font:14px/1.55 var(--f-mono)}
+.pe-gut{flex:0 0 auto;padding:.65em .55em;text-align:right;color:#4B5577;background:#080D1C;user-select:none;overflow:hidden;min-width:2.6em}
+.pe-gut span{display:block;line-height:1.55}
+.pe-box{position:relative;flex:1;min-width:0}
+.pe-hl,.pe-ta{position:absolute;inset:0;margin:0;padding:.65em .9em;font:inherit;line-height:1.55;white-space:pre;overflow:auto;tab-size:4;border:0;letter-spacing:0;word-spacing:0}
+.pe-hl{color:#E6EAFF;pointer-events:none}
+.pe-ta{background:transparent;color:transparent;caret-color:var(--accent);resize:none;outline:none;-webkit-text-fill-color:transparent}
+.pe-ta::selection{background:rgba(var(--accent-rgb),.25);-webkit-text-fill-color:#fff}
+.pe-wrap:focus-within{border-color:rgba(var(--accent-rgb),.55);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12)}
+.pe-stdin{margin-top:10px}
+.pe-stdin label{display:block;font-size:.85rem;color:var(--text-2);margin-bottom:4px}
+.pe-stdin label small{color:var(--muted)}
+.pe-stdin textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:14px/1.5 var(--f-mono);padding:8px 10px;resize:vertical}
+.pe-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 10px}
+.pe-bar .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent));color:var(--bg);border-color:transparent;font-weight:700}
+.py-holat{font-size:.85rem;color:var(--muted);font-family:var(--f-mono)}
+.pe-out{margin:0;min-height:2.6em;max-height:340px;overflow:auto;padding:10px 14px;border-radius:12px;background:#05080F;border:1px solid var(--code-line);color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+.pe-out .pe-err{color:#FF8FA3}.pe-out .pe-in{color:#FACC15}.pe-ph{color:#4B5577;font-style:italic}
+.pe-hint{margin-top:10px;padding:10px 14px;border-radius:12px;background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.35);font-size:.94rem}
+.pe-hint .pe-q{color:var(--warn);font-weight:600}
+.pe-gui{margin-top:12px}
+.pe-turtle{display:block;margin:12px auto 0;max-width:100%;border-radius:12px;border:1px solid var(--line-2);background:#fff}
+.pe-tests{margin-top:10px}
+.pe-tsum{padding:10px 14px;border-radius:12px;font-weight:600;margin-bottom:8px}
+.pe-tsum.ok{background:rgba(var(--accent-rgb),.10);border:1px solid rgba(var(--accent-rgb),.45);color:var(--ok)}
+.pe-tsum.no{background:rgba(255,92,122,.08);border:1px solid rgba(255,92,122,.4);color:var(--bad)}
+details.pe-t{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--surface)}
+details.pe-t summary{cursor:pointer;padding:8px 12px;font-weight:600}
+details.pe-t.ok summary{color:var(--ok)}details.pe-t.no summary{color:var(--bad)}
+details.pe-t div{padding:0 12px 10px;display:grid;gap:4px}
+details.pe-t code{display:block;white-space:pre-wrap;padding:6px 10px;color:var(--text)}
+/* qadamma-qadam */
+.pe-iz{margin-top:14px;border:1px solid var(--line-2);border-radius:14px;padding:12px;background:var(--surface)}
+.iz-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.iz-n{font:600 .85rem var(--f-mono);color:var(--accent)}
+.iz-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+@media (max-width:760px){.iz-grid{grid-template-columns:1fr}}
+.iz-kod{max-height:320px;overflow:auto;border-radius:10px;background:var(--code-bg);padding:8px 0;font:13.5px/1.6 var(--f-mono);color:#E6EAFF}
+.iz-l{display:flex;gap:10px;padding:0 10px;border-left:3px solid transparent;white-space:pre}
+.iz-l code{background:none;padding:0;color:inherit;font:inherit}
+.iz-l.on{background:rgba(var(--accent-rgb),.14);border-left-color:var(--accent)}
+.iz-l.on .iz-no:before{content:"➜ ";color:var(--accent)}
+.iz-no{color:#4B5577;min-width:2.4em;text-align:right;user-select:none}
+.iz-stek{font-size:.85rem;color:var(--text-2);margin-bottom:6px}
+.iz-var{width:100%;border-collapse:collapse;font:13px var(--f-mono)}
+.iz-var th,.iz-var td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.iz-var th{background:var(--surface-2);font-family:var(--f-body);font-size:.8rem}
+.iz-var tr.yangi td{background:rgba(250,204,21,.14);transition:background .3s}
+.iz-var tr.glob td{background:var(--surface-2);color:var(--muted);font-size:.75rem}
+.iz-lab{margin:8px 0 4px;font-size:.8rem;color:var(--muted)}
+.iz-out{margin:0;padding:8px 10px;border-radius:8px;background:#05080F;color:#CFFFE3;font:13px/1.5 var(--f-mono);min-height:2em;max-height:140px;overflow:auto;white-space:pre-wrap}
+.iz-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.iz-nav input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+/* tkinter oynasi */
+.tk-oyna{display:inline-block;max-width:100%;border-radius:10px;overflow:hidden;border:1px solid #9aa3b5;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#f0f0f0;color:#111;font:14px "Segoe UI",system-ui,sans-serif;margin:0 12px 12px 0;vertical-align:top}
+.tk-sarl{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:6px 10px;background:#fff;border-bottom:1px solid #d5d8de;font-size:12.5px}
+.tk-b{display:flex;gap:12px}.tk-b i{display:block;width:10px;height:10px;border-radius:2px;border:1.5px solid #666}.tk-b i:last-child{border-color:#c33}
+.tk-ich{padding:10px;min-width:220px;min-height:60px;box-sizing:border-box;position:relative}
+.tk-ich.tk-grid,.tk-frame.tk-grid{display:grid;align-items:center;justify-items:start}
+.tkw{box-sizing:border-box;font:inherit;color:inherit}
+.tk-label{padding:2px 4px}
+.tk-btn{padding:5px 14px;border:1px solid #adadad;border-radius:3px;background:#e1e1e1;color:#111;cursor:pointer}
+.tk-btn:hover{background:#e5f1fb;border-color:#0078d7}.tk-btn:active{background:#cce4f7}
+.tk-entry,.tk-text,.tk-list,.tk-check input{font:inherit}
+.tk-entry{padding:4px 6px;border:1px solid #7a7a7a;background:#fff;color:#111;border-radius:2px}
+.tk-text{border:1px solid #7a7a7a;background:#fff;color:#111;padding:4px;min-width:30ch}
+.tk-list{border:1px solid #7a7a7a;background:#fff;color:#111;min-width:16ch}
+.tk-frame{display:block;padding:2px}
+.tk-lframe{border:1px solid #c6c6c6;border-radius:4px;padding:14px 8px 8px;position:relative;margin-top:8px}
+.tk-lframe:before{content:attr(data-t);position:absolute;top:-9px;left:8px;background:#f0f0f0;padding:0 4px;font-size:12px}
+.tk-check{display:inline-flex;align-items:center;gap:2px;cursor:pointer}
+.tk-canvas{border:1px solid #bbb;background:#fff}
+/* Z-avlod elementlari */
+.hook{position:relative;margin:4px 0 22px;padding:18px 20px 18px 64px;border-radius:18px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.10),rgba(167,139,250,.12));border:1px solid rgba(var(--accent-rgb),.28)}
+.hook:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2 4 14h7l-1 8 9-12h-7z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2 4 14h7l-1 8 9-12h-7z%22/%3E%3C/svg%3E") center/contain no-repeat;position:absolute;left:18px;top:16px;font-size:28px}
+.hook b.q{display:block;font-family:var(--f-display);font-size:1.08rem;margin-bottom:4px}
+.hook p{margin:.2em 0 0}
+.minut{margin:22px 0;padding:18px 20px;border-radius:18px;border:1px dashed rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.05)}
+.minut h4{margin:0 0 8px;font-family:var(--f-mono);color:var(--accent);font-size:.95rem;letter-spacing:.04em}
+.minut ol{margin:0;padding-left:1.3em}.minut li{margin:4px 0}
+.hayot{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.hayot>div{padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.hayot>div b{display:block;margin-bottom:4px}
+.hayot>div .e{font-size:1.6rem;line-height:1;display:block;margin-bottom:6px}
+.pyto{display:flex;gap:12px;align-items:flex-start;margin:16px 0;padding:12px 16px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.pyto:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z%22/%3E%3C/svg%3E") center/contain no-repeat;font-size:26px;line-height:1}
+.pyto p{margin:0}
+.xp{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.4);color:var(--warn);font:700 .8rem var(--f-mono)}
+.boss{margin:26px 0;padding:20px 22px;border-radius:20px;background:linear-gradient(135deg,rgba(255,92,122,.12),rgba(167,139,250,.14));border:1px solid rgba(255,92,122,.35)}
+.boss h3{margin-top:0}
+.boss h3:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;margin-right:.35em;}
+.xarita{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.xarita a,.xarita div{display:block;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text)}
+.xarita small{display:block;color:var(--muted);font-family:var(--f-mono);font-size:.75rem}
+@media (max-width:600px){.pe-out{font-size:13px}.pyw .pe-wrap{font-size:13px}.hook{padding-left:54px}}
+
+/* --- SQL va veb vidjetlari --- */
+.sql-out{margin-top:4px}.sql-nat{margin:0}.sql-nat table{font:13.5px var(--f-mono)}.sql-nat td,.sql-nat th{padding:6px 10px}
+.sql-n{display:block;color:var(--muted);font-size:.8rem;margin-top:4px}.nul{color:var(--muted)}
+.sql-jad{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.9rem}
+.web-tab{display:flex;gap:6px;margin-bottom:8px}
+.web-natija{display:block;width:100%;border:1px solid var(--line-2);border-radius:12px;background:#fff}
+.web-t{padding:6px 12px;border-radius:10px;margin:4px 0;font-size:.92rem}.web-t.ok{color:var(--ok);background:rgba(var(--accent-rgb),.06)}.web-t.no{color:var(--bad);background:rgba(255,92,122,.06)}
+/* 390px: uzun so'z/identifikatorlar chiqib ketmasin (tarjima-4 QA) */
+.minut li{overflow-wrap:anywhere}
+
+/* --- Moslashuvchanlik himoyasi (telefon 360px dan katta monitorgacha) --- */
+img,video,canvas,iframe{max-width:100%}
+img,video{height:auto}
+.sec{min-width:0;overflow-wrap:break-word}
+.sec .widget,.sec .card,.sec figure,.sec .tabs,.sec .grid>*{min-width:0;max-width:100%}
+.sec .widget,.sec figure{overflow-x:auto}
+.sec button,.sec .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.sec code,.sec kbd,.sec .menu{overflow-wrap:anywhere}
+.sec table{max-width:100%}
+.sec svg{max-width:100%}
+@media (max-width:820px){.sec [style*="width:"]{max-width:100%}.sec pre{max-width:100%}}
+@media (max-width:480px){.steps .st-check{flex:0 1 auto;white-space:normal;text-align:center}.steps>li{flex-wrap:wrap}.sec select{max-width:100%;min-width:0}}
+
+/* «Brauzer ichida brauzer — ijodkor studiyasi» mavzusi */
+:root{--accent:#60A5FA;--accent-2:#F472B6;--accent-rgb:96,165,250;--bg:#0D0F1A;--bg-2:#141729;--text:#EEF0FF;--text-2:#B3B8DA;--muted:#7C82A8;--code-bg:#0B1020;--code-line:#1B2440;--surface:rgba(255,255,255,.05);--surface-2:rgba(255,255,255,.085);--line:rgba(255,255,255,.12);--line-2:rgba(255,255,255,.22);
+  --ok:#34D399;--bad:#FB7185;--warn:#FBBF24;--info:#60A5FA;
+  --f-display:"Syne","Segoe UI",system-ui,sans-serif;--f-body:"DM Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--f-mono:"Fira Code",Consolas,Menlo,monospace}
+[data-theme="light"]{--accent:#2563EB;--accent-2:#DB2777;--accent-rgb:37,99,235;--bg:#FAFAFF;--bg-2:#F0F1FB;--text:#11142A;--text-2:#41466A;--muted:#767BA0;--code-bg:#0F172A;--code-line:#1B2440;--surface:#FFFFFF;--surface-2:rgba(0,0,0,.035);--line:rgba(20,30,60,.12);--line-2:rgba(20,30,60,.22);
+  --ok:#059669;--bad:#DC2626;--warn:#B45309;--info:#2563EB}
+body{background-image:radial-gradient(900px 420px at 100% -10%,rgba(236,72,153,.12),transparent 60%),radial-gradient(800px 420px at -10% 10%,rgba(37,99,235,.12),transparent 60%);background-attachment:fixed}
+.brand .logo{background:linear-gradient(135deg,var(--accent),var(--accent-2))!important;color:var(--bg)!important;font-weight:800}
+.hero h1{font-size:clamp(1.6rem,3.4vw,2.6rem)!important;line-height:1.15}
+.hero h1.uzun{font-size:clamp(1.35rem,2.6vw,2.05rem)!important}
+code{color:var(--accent)}
+.pyto:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 8h3.5a2 2 0 1 1 4 0H15v3.5a2 2 0 1 1 0 4V19H4z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 8h3.5a2 2 0 1 1 4 0H15v3.5a2 2 0 1 1 0 4V19H4z%22/%3E%3C/svg%3E") center/contain no-repeat}
+.pe-bar .btn.primary{color:#fff}
+[data-theme="dark"] .pe-bar .btn.primary{color:var(--bg)}
+
+
+/* QA: mobil toshishdan himoya (375px) */
+.sec-head>div{min-width:0}.sec h2,.sec h3{overflow-wrap:anywhere}
+.sec select,.sec input,.sec textarea{max-width:100%}
+.checklist li>*{min-width:0;overflow-wrap:anywhere}
+.sec li,.sec p{overflow-wrap:anywhere}
+.sec .card div,.sec .card label{min-width:0}.sec .card select,.sec .card input,.sec .card textarea{min-width:0;max-width:100%}
+.sec .card table{display:block;overflow-x:auto;max-width:100%}.sec div>b{overflow-wrap:anywhere}
+.m06-bar,.m07-row{flex-wrap:wrap}
+.hook,.hook .q{overflow-wrap:anywhere}.sec .card [class$="-fn"]{overflow-wrap:anywhere}
+
+</style>
+<link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/07_CSS_xususiyatlari_ranglar_shriftlar_fonlar_chegaralar_va_soya.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/2_Laboratoriya_ishlari/07_CSS_xususiyatlari_ranglar_shriftlar_fonlar_chegaralar_va_soya.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/2_Laboratoriya_ishlari/07_CSS_xususiyatlari_ranglar_shriftlar_fonlar_chegaralar_va_soya.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/2_Laboratoriya_ishlari/07_CSS_xususiyatlari_ranglar_shriftlar_fonlar_chegaralar_va_soya.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/07_CSS_xususiyatlari_ranglar_shriftlar_fonlar_chegaralar_va_soya.html">
+</head>
+<body data-prog="veb">
+<script type="application/json" id="lesson-meta">{"id": "A07", "kind": "laboratoriya", "num": 7, "prog": "veb", "title": "CSS属性：颜色，字体，背景，边框和阴影", "lead": "两个网站可以用相同的HTML构建，但一个看起来\"便宜\"，另一个看起来\"优质\". <b>颜色，字体，背景，边框和阴影</b>在今天的实验室里，你将扮演一个\"设计师\"：在HEX，RGB和HSL中提供品牌颜色，创建字体链，调整背景图片，圆角并制作多层阴影. 在Shadow Boundary Studio中，你可以直接对每个设置进行定制，然后下载CSS.", "duration": "2 个学时（80 分钟）", "goals": ["rangni HEX, RGB(A) va HSL(A) ko‘rinishlarida bera olasiz, opacity va rgba() farqini tushuntira olasiz", "您可以使用字体家族链，字体重量，行高，字母间隔和网页字体 （@import， Google Fonts） 来装饰文本", "您可以使用 background-color， background-image， background-size， background-position 和 background-repeat 的属性", "您可以使用 border，border-radius 和 outline 来创建边界和圆形", "您可以使用box-shadow和text-shadow创建深度效果", "matn va fon rangi kontrastini WCAG talabi (≥ 4.5:1) bo‘yicha tekshirib, tuzata olasiz"], "plan": ["CSS属性：颜色，字体，背景，边框和阴影"], "file": "07_CSS_xususiyatlari_ranglar_shriftlar_fonlar_chegaralar_va_soya.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo"></></span><span>开始编程</span></a>
+  <span class="crumb">/ 实验室工作 / 7号</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="首页" title="首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="切换颜色主题" title="深色 / 浅色模式"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="目录">
+  <div class="toc-title">目录</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">掌握程度：<span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">实验室工作 · HTML · CSS · JS</span>
+  <h1>CSS属性：颜色，字体，背景，边框和阴影</h1>
+  <p class="lead">两个网站可以用相同的HTML构建，但一个看起来"便宜"，另一个看起来"优质". <b>颜色，字体，背景，边框和阴影</b>在今天的实验室里，你将扮演一个"设计师"：在HEX，RGB和HSL中提供品牌颜色，创建字体链，调整背景图片，圆角并制作多层阴影. 在Shadow Boundary Studio中，你可以直接对每个设置进行定制，然后下载CSS.</p>
+  <div class="meta">
+    <span class="chip">：双册： <b>实验室工作7</b></span>
+    <span class="chip">⏱ <b>2个学术小时 （80分钟）</b></span>
+    <span class="chip">🌐 <b>实时编辑</b> · 结果立即</span>
+    <span class="chip">设计模式： ON</span>
+  </div>
+  <div class="num">07</div>
+</header>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>rangni HEX, RGB(A) va HSL(A) ko‘rinishlarida bera olasiz, opacity va rgba() farqini tushuntira olasiz</li><li>您可以使用字体家族链，字体重量，行高，字母间隔和网页字体 （@import， Google Fonts） 来装饰文本</li><li>您可以使用 background-color， background-image， background-size， background-position 和 background-repeat 的属性</li><li>您可以使用 border，border-radius 和 outline 来创建边界和圆形</li><li>您可以使用box-shadow和text-shadow创建深度效果</li><li>matn va fon rangi kontrastini WCAG talabi (≥ 4.5:1) bo‘yicha tekshirib, tuzata olasiz</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>CSS属性：颜色，字体，背景，边框和阴影</li></ol></div></div><div class="pyto"><p>规则： 在此之前 <b>阅读时间：</b>然后是漂亮的. 在对比度器上检查每一对颜色，如果它低于4.5：1，最漂亮的按也没用. 让阴影变得"柔软和多层"：黑色和深色; 2005年风格 😉</p></div></section>
+<div class="hook"><b class="q">为什么你总是想按一下Pay或Click？</b><p>因为设计师们有意这样做：使用丰富的品牌颜色，白色和粗的字体，柔软的圆角，以及几乎不显眼的阴影，让它看起来像是从按键屏幕上稍微"升起".这一切都来自五个CSS组： <b>颜色，字体，背景，边框和阴影</b>今天，你在实验室里手工做这五个.</p></div>
+
+<section class="sec" data-toc="关键术语" data-sub="术语表">
+  <h2>关键术语</h2>
+  <p class="lead-p">记住我的名字，然后点击查看.</p>
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
+  [
+   {"t":"HEX rang","d":"十六位数记录： <code>#RRGGBB</code>. <code>#2563EB</code> 红色 25，绿色 63，蓝色 EB （0FF）. 简体形式： <code>#FFF</code>."},
+   {"t":"rgb() / rgba()","d":"Qizil, yashil, ko‘k kanallar 0–255; to‘rtinchi qiymat — shaffoflik (alpha) 0–1: <code>rgba(0, 0, 0, 0.5)</code>."},
+   {"t":"hsl()","d":"颜色的度 （hue，0360°），和度 （%），亮度 （lightness， %）. 这很方便在创建颜色选择."},
+   {"t":"字体堆 （font stack）","d":"<code>font-family: \"Inter\", Arial, sans-serif;</code> — birinchisi topilmasa keyingisi; oxirida umumiy oila (serif, sans-serif, monospace)."},
+   {"t":"line-height","d":"Qatorlar orasidagi masofa. Birliksiz <code>1.6</code> — shrift o‘lchamining 1.6 baravari; matn uchun 1.5–1.7 tavsiya etiladi."},
+   {"t":"background-size: cover","d":"背景画完全覆盖了块，保持比例，切除多余的部分. <code>包含</code> 图像看起来很完整，可能会有空白."},
+   {"t":"border-radius","d":"圆角的时间. <code>50%</code> 将一个方形变成一个圆 （avatars）."},
+   {"t":"box-shadow","d":"Blok soyasi: <code>x y blur spread rang</code>, <code>inset</code> — ichki soya; vergul bilan bir nechta qatlam."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="工作流程" data-sub="实验室">
+  <h2>关于实验课</h2>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 实验目的</h4><p style="margin:0">学习CSS的颜色，字体，背景，边框和阴影特征; 开发使用它们来创建易读 （足够对比） 和现代化的界面元素的能力.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 设备与软件</h4><p style="margin:0">电脑或智能手机，使用现代浏览器和DevTools （Elements → Styles面板中的颜色选择器和对比指标）. 可选：VS Code，谷歌字体网站，Figma.</p></div>
+  </div>
+  <h3>执行步骤</h3>
+  <ol class="num-list">
+    <li>阅读理论注释 ，然后根据第 7.1 节的五个组对模型进行调整 （20 分钟）.</li>
+    <li>在影子边界工作室学习至少三种现成的风格，然后自己创建一个.</li>
+    <li>通过对比度量测试您自己的品牌颜色.</li>
+    <li>完成7个独立的任务，并通过检查测试每一个.</li>
+    <li>总裁级别  全面打造产品卡</li>
+    <li>用下面的形式编写报告，并将其发送到 Discord 上的课堂.</li>
+  </ol>
+  <h3>报告格式</h3>
+  <ul class="checklist">
+    <li data-pts="1">标题页：姓名、小组、实验课名称和日期</li>
+    <li data-pts="1">每个独立任务的 CSS 代码和所有要求都实现了屏幕截图</li>
+    <li data-pts="1">您选择的品牌调色板： 35颜色 （HEX和HSL），每个文字/字体对的对比率</li>
+    <li data-pts="1">Boss level 卡的屏幕截图和在工作室创建的影子代码</li>
+    <li data-pts="1">总结：哪个特征为卡片增加了最多的属性 ，以及原因 （35句）</li>
+  </ul>
+</section>
+
+<section class="sec" data-toc="理论提示" data-sub="复习">
+  <h2>理论提示</h2>
+  <p>第6节讲述了颜色，字体和尺寸的理论.</p>
+  <div class="table-wrap"><div class="cap">表7.1. 五个实验室组</div>
+  <table><thead><tr><th>组</th><th>主要特点</th><th>示例</th></tr></thead><tbody>
+    <tr><td>颜色</td><td><code>颜色的</code>, <code>背景颜色</code>, <code>没有 opacity</code></td><td><code>color: #0F172A; background-color: rgba(37, 99, 235, .1);</code></td></tr>
+    <tr><td>字体</td><td><code>字体家族</code>, <code>字体大小</code>, <code>字体重量</code>, <code>字体样式</code>, <code>在线- height</code>, <code>字母间隔</code>, <code>转换字符</code></td><td><code>字体： 700 1.25rem/1.4 "Inter"，无形;</code></td></tr>
+    <tr><td>背景图片</td><td><code>背景图像</code>, <code>-给你一个</code>, <code>- 位置</code>, <code>-repeat 进行</code>, <code>-attachment （一个附件）</code></td><td><code>background： #1E293B url （（fon.jpg） center / 封面没有重复;</code></td></tr>
+    <tr><td>边界</td><td><code>边界</code>, <code>border-width/style/color （使用一个字符）</code>, <code>边界半径</code>, <code>在线</code></td><td><code>border： 1px solid #E2E8F0; 边框半径： 16px;</code></td></tr>
+    <tr><td>阴影的时间</td><td><code>盒子影子</code>, <code>文本影子</code></td><td><code>box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.12);</code></td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">qisqa yozuvlar (shorthand)</span><span class="tc">/* border: qalinlik  uslub  rang */</span>
+border: <span class="tn">2px</span> solid <span class="ts">#2563EB</span>;
+<span class="tc">/* font: [style] [weight] size/line-height family */</span>
+font: italic <span class="tn">600 18px/1.5</span> Georgia, serif;
+<span class="tc">/* background: rang rasm pozitsiya / o‘lcham takror */</span>
+background: <span class="ts">#0F172A</span> url(<span class="ts">"fon.jpg"</span>) center / cover no-repeat;
+<span class="tc">/* box-shadow: x y blur spread rang [, keyingi qatlam] */</span>
+box-shadow: <span class="tn">0 4px 12px 0</span> rgba(<span class="tn">0, 0, 0, .15</span>);</pre>
+  <div class="w-tf" data-title="热身：4 个想法"><script type="application/json">
+  [{"s":"<code>#FFF</code> va <code>#FFFFFF</code> bir xil rang.","a":true,"e":"三个字符的缩写HEX将每个字符加倍：F → FF."},
+   {"s":"<code>border: 2px #333;</code> yozuvi ko‘rinadigan chegara chizadi.","a":false,"e":"方法 （<code>固态的</code>, <code>划线式</code>） 没有，则按静音 <code>没有</code> 没有边界."},
+   {"s":"<code>盒子影子</code> 通过放大元素的位置，它可以将邻近的元素移动.","a":false,"e":"影子不会影响模型，它只是被画出来的，没有占用空间."},
+   {"s":"<code>字体家族</code> 在链的末端，一个共同家庭 （例如 <code>没有字体</code>） 建议写下来.","a":true,"e":"即使没有找到字体，浏览器至少会选择正确的字体."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="颜色，字体，背景，边框和阴影" data-sub="主题 7.1">
+  <h2>CSS属性：颜色，字体，背景，边框和阴影</h2>
+  <p class="lead-p">实验室的核心是五个步骤，每一步都包含一个简短的理论，一个示例任务和一个现场编辑.最后我们将它们整合到工作室和对比度器中.</p>
+
+  <h3>步骤 1.颜色：HEX，RGB （A），HSL</h3>
+  <div class="table-wrap"><div class="cap">表7.2. 一个颜色 四种不同的写法</div>
+  <table><thead><tr><th>记录</th><th>示例 （蓝色的品牌颜色）</th><th>何时方便</th></tr></thead><tbody>
+    <tr><td>名称</td><td><code>皇家蓝色</code></td><td>快速测试 （有140多种颜色）</td></tr>
+    <tr><td>HEX</td><td><code>#2563EB</code></td><td>最常见的是从设计模型 （Figma）</td></tr>
+    <tr><td>RGB / RGBA 标签</td><td><code>rgb （（37，99，235）） 没有</code>, <code>rgba （（37，99，235， .15）） 在</code></td><td>用于透明的背景和阴影</td></tr>
+    <tr><td>在HSL / HSLA</td><td><code>hsl ((221 , 83%, 53%)</code></td><td>一个颜色的明亮/直观变量：只改变L</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">opacity yoki rgba?</span><p><code>透明度： . 5</code> 整个元素 <b>包含文字和图片</b> 只有当背景需要变得透明时， <code>background-color： rgba（0， 0， 0， .5） 没有</code> 写下来：这将使得文字完全清晰.</p></div>
+  <h3>示例任务 1. 点击按和横幅</h3>
+  <ol class="steps">
+    <li><div class="st-title">品牌颜色</div><p>按的背景为蓝色 <code>#2563EB</code>， 文字白色. 将HEX从模型中移动</p></li>
+    <li><div class="st-title">更明亮的选择是HSL</div><p>按下的亮度背景：相同的色调 （221°），但亮度95%： <code>221 , 83% , 95%)</code>.</p></li>
+    <li><div class="st-title">在图像上调色</div><p>标签的文字可读取 <code>rgba （（0， 0， 0.45） 没有</code> 放在窗口上 <code>没有 opacity</code> 没有！</p></li>
+  </ol>
+  <div class="w-web" data-title="样本 1： 色彩" data-height="280" data-desc="试着把HSL的95%改成85%，rgb的.45改成8.5然后在屏幕上写Opacity： .5，看看文字会变暗吗？">
+  <script type="text/plain" class="html">
+<div class="banner"><div class="parda">To‘lovlar — bir zumda ⚡</div></div>
+<span class="yorliq">Yangi</span>
+<button class="btn">To‘lash</button>
+  </script>
+  <script type="text/plain" class="css">
+.banner { background: #F59E0B; border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+.parda  { background-color: rgba(0, 0, 0, .45); color: #fff; padding: 36px 20px; font-size: 22px; font-weight: 700; }
+.yorliq { background: hsl(221, 83%, 95%); color: hsl(221, 83%, 40%); padding: 4px 10px; border-radius: 999px; font-weight: 600; }
+.btn    { background: #2563EB; color: #FFFFFF; border: 0; padding: 12px 22px; border-radius: 10px; font-size: 16px; margin-left: 8px; }
+  </script></div>
+
+  <h3>步骤 2：字体</h3>
+  <p>字体： 网站的声音. 在文本站点上，通常只需要两个字体：标题字符和易读的文字. 最简单的方式是将Google Fonts中的网页字体连接到HTML中 <code>&lt;链接&gt;</code> 或在CSS中 <code>没有 @ import</code>.</p>
+  <div class="table-wrap"><div class="cap">表7.3 文本处理特性</div>
+  <table><thead><tr><th>特性</th><th>值</th><th>建议</th></tr></thead><tbody>
+    <tr><td><code>字体家族</code></td><td>链： <code>"蒙塞拉特"，阿里亚尔，无形</code></td><td>姓名以空格为副词;最后是共同的家族</td></tr>
+    <tr><td><code>字体大小</code></td><td><code>16px 的</code>, <code>一段时间</code>, <code>1.25 年</code></td><td>基本文本≥ 16px; <code>没有</code> 优先的</td></tr>
+    <tr><td><code>字体重量</code></td><td><code>400</code> （正常） 的 <code>600</code>, <code>700</code> （字段下） <code>800</code></td><td>只有连接的厚度才是真实的</td></tr>
+    <tr><td><code>在线- height</code></td><td><code>1.6</code> （没有单位）</td><td>本文 1.51.7 ，标题 1.11.3</td></tr>
+    <tr><td><code>字母间隔</code></td><td><code>.08em</code></td><td>对于小大字母记录</td></tr>
+    <tr><td><code>转换字符</code></td><td><code>没有 uppercase</code>, <code>大写</code></td><td>没有修改HTML文本</td></tr>
+  </tbody></table></div>
+  <h3>样本任务2 . 新闻标题</h3>
+  <ol class="steps">
+    <li><div class="st-title">连接网页字体</div><p>CSS boshida: <code>@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;800&amp;display=swap");</code> (internet kerak).</p></li>
+    <li><div class="st-title">写一个链条</div><p><code>字体家族："蒙塞拉特"，阿里亚尔，无形;</code> 即使没有互联网，页面也不会被破坏.</p></li>
+    <li><div class="st-title">层级</div><p>基克 （列名） 小，大字母，字符间宽;标题厚度800;文本400和 <code>在线高度： 1.6</code>.</p></li>
+  </ol>
+  <div class="w-web" data-title="样本 2： 字体设计" data-height="300" data-desc="删除 @ import 行：标题会转换为 Arial，而页面不会被破坏.">
+  <script type="text/plain" class="html">
+<span class="kicker">Sport · Futbol</span>
+<h1>«Andijon» yangi mavsumga tayyor</h1>
+<p>Jamoa yozgi yig‘inlarni muvaffaqiyatli yakunladi. Murabbiylar shtabi yosh futbolchilarga ko‘proq imkoniyat berishni rejalashtirmoqda. Muxlislar esa birinchi uy uchrashuvini sabrsizlik bilan kutmoqda.</p>
+  </script>
+  <script type="text/plain" class="css">
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;800&display=swap");
+body   { font-family: "Montserrat", Arial, sans-serif; color: #1E293B; }
+.kicker{ font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: #DC2626; font-weight: 800; }
+h1     { font-size: 30px; font-weight: 800; line-height: 1.15; margin: 6px 0 10px; }
+p      { font-size: 16px; line-height: 1.6; max-width: 60ch; }
+  </script></div>
+
+  <h3>第3步 背景</h3>
+  <p>背景多层：最下面 <code>背景颜色</code>， 包含一个或多个 <code>背景图像</code>. 即使图像未加载，也可以使用背景颜色来读取文本 <b>总是</b> 给我一个.</p>
+  <div class="grid c3">
+    <div class="feature"><div class="ic">⬛</div><h4>background-size</h4><p><code>封面</code> 完全覆盖 （切断）; <code>包含</code> 表示完整; <code>自动使用200px</code> 一个确切的尺寸.</p></div>
+    <div class="feature"><div class="ic">🎯</div><h4>background-position</h4><p><code>中心</code>, <code>上右侧</code>, <code>50% 30%</code> 图片中的哪个部分是可见的.</p></div>
+    <div class="feature"><div class="ic">🔁</div><h4>background-repeat</h4><p><code>没有重复</code>, <code>重复使用x</code>, <code>进行重复</code> 对于图案来说是很有用的.</p></div>
+  </div>
+  <div class="callout info"><span class="ct">这座桥</span><p><code>背景图像</code> 这不仅仅是一幅画， <b>梯度表示</b> 通过： <code>线性梯度 （（135deg， #2563EB， #DB2777）</code>所有类型的梯度 （半径，圆形，重复） 都在第8实验室进行了详细研究.</p></div>
+  <h3>样本任务3 ，旅行卡背景</h3>
+  <ol class="steps">
+    <li><div class="st-title">备份颜色</div><p><code>background-color： #0E7490; 在此位置上</code> 在图片上传之前还很漂亮.</p></li>
+    <li><div class="st-title">图片和位置</div><p><code>background-image： url （_ _ _） 没有</code>, <code>背景大小： cover</code>, <code>背景位置： center</code>, <code>背景重复： 不重复</code>.</p></li>
+    <li><div class="st-title">简短的记录</div><p>所有在一行： <code>background： #0E7490 url（...） center / 封面没有重复;</code> — <code>/</code> 标志区分位置和尺寸.</p></li>
+  </ol>
+  <div class="w-web" data-title="样本 3： 背景图" data-height="280" data-desc="把封面换成容器，把中心换成左上角，看一下差异. 如果删除重复无效会发生什么？">
+  <script type="text/plain" class="html">
+<div class="tur"><h3>Chorvoq — 2 kun</h3><p>Tog‘ havosi, suv sporti, yurish yo‘laklari</p></div>
+  </script>
+  <script type="text/plain" class="css">
+.tur {
+  min-height: 200px; padding: 20px; border-radius: 16px; color: #fff;
+  background: #0E7490 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='200'><rect width='400' height='200' fill='%2338BDF8'/><polygon points='0,200 120,60 220,200' fill='%23075985'/><polygon points='150,200 280,40 400,200' fill='%230C4A6E'/><circle cx='330' cy='45' r='22' fill='%23FDE68A'/></svg>") center / cover no-repeat;
+}
+.tur h3 { margin: 0 0 6px; font-size: 26px; }
+  </script></div>
+
+  <h3>第4步：设定界限</h3>
+  <p><code>边界</code> 风格是指一种形式，它包含了三个部分：厚度，样式和颜色. <code>固态的</code>, <code>划线式</code>, <code>标点的</code>, <code>这是一个 double</code> 每个方面都可以单独提供： <code>border-left： 4px 固体 #F59E0B</code> 这是一个经典的方法，用于块.</p>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0">border-radius</h4><p style="margin:0"><code>12px 的</code> 软卡; <code>没有99px</code> tabletka 的按; <code>50%</code> 圈子 （化身）; <code>20px 到 4px</code> 是对立的角.</p></div>
+    <div class="card"><h4 style="margin-top:0">outline</h4><p style="margin:0">不占空间的边界是表示键盘点数的. <code>没有</code> 如果写出了，一定要用另一个号来代替！</p></div>
+  </div>
+
+  <h3>第五步：阴影</h3>
+  <p>在现实世界中，影子不只是一个：近距离的阴影和长距离的延伸阴影. <b>两三层的</b> 它们可以使用柔软的阴影. <code>文本影子</code> 图像上面的文字是可以读到的.</p>
+  <pre class="code"><span class="code-cap">soya retseptlari</span><span class="tc">/* «Ko‘tarilgan» karta: yaqin + uzoq qatlam */</span>
+box-shadow: <span class="tn">0 1px 2px</span> rgba(<span class="tn">15,23,42,.08</span>), <span class="tn">0 10px 30px</span> rgba(<span class="tn">15,23,42,.12</span>);
+<span class="tc">/* Bosilgan maydon (inset) */</span>
+box-shadow: inset <span class="tn">0 2px 6px</span> rgba(<span class="tn">0,0,0,.15</span>);
+<span class="tc">/* Rasm ustidagi matn */</span>
+text-shadow: <span class="tn">0 2px 8px</span> rgba(<span class="tn">0,0,0,.6</span>);</pre>
+
+  <h3>实验室：影子和边界工作室</h3>
+  <p>这是一个小的Figma. 在左侧，按下设置，右边是图表实时转换，在底部是已成CSS ，你可以用一个键移动它. 从现有的样式开始，然后创建你自己的样式.</p>
+  <div class="card" id="a07-st">
+    <style>
+      #a07-st .a07-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+      @media (max-width:700px){#a07-st .a07-g{grid-template-columns:1fr}}
+      #a07-st .a07-row{display:grid;grid-template-columns:92px 1fr 52px;gap:8px;align-items:center;font-size:.86rem;margin:3px 0}
+      #a07-st .a07-row output{font:600 .8rem var(--f-mono);color:var(--accent);text-align:right}
+      #a07-st input[type=range]{width:100%;accent-color:var(--accent)}
+      #a07-st input[type=color]{width:100%;height:28px;border:1px solid var(--line);border-radius:6px;background:none;padding:0}
+      #a07-st select{width:100%;padding:4px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--text)}
+      #a07-st fieldset{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 10px}
+      #a07-st legend{font:700 .8rem var(--f-mono);color:var(--accent-2);padding:0 6px}
+      #a07-st .a07-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+      #a07-st .a07-tabs .btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+      #a07-st .a07-stage{display:flex;align-items:center;justify-content:center;min-height:300px;border-radius:14px;border:1px solid var(--line);transition:background .2s}
+      #a07-st .a07-card{width:210px;height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 1.1rem var(--f-body);text-align:center}
+      #a07-st .a07-card small{font-weight:500;font-size:.8rem;opacity:.75}
+      #a07-st pre{margin:10px 0 0;white-space:pre-wrap;font-size:.8rem}
+      #a07-st .a07-chk{display:inline-flex;gap:6px;align-items:center;font-size:.85rem;cursor:pointer}
+    </style>
+    <h4 style="margin-top:0">影子与边界工作室</h4>
+    <div class="a07-tabs">
+      <button class="btn sm a07-pre" type="button" data-p="karta">软卡</button>
+      <button class="btn sm a07-pre" type="button" data-p="neo">新形态</button>
+      <button class="btn sm a07-pre" type="button" data-p="neon">尼昂</button>
+      <button class="btn sm a07-pre" type="button" data-p="retro">复古 （坚固的阴影）</button>
+      <button class="btn sm a07-pre" type="button" data-p="ichki">内部 （插件）</button>
+    </div>
+    <div class="a07-g">
+      <div>
+        <fieldset><legend>阴影  一层</legend>
+          <div class="a07-row"><span>移动 X</span><input type="range" data-k="x1" min="-30" max="30"><output></output></div>
+          <div class="a07-row"><span>移动 Y</span><input type="range" data-k="y1" min="-30" max="40"><output></output></div>
+          <div class="a07-row"><span>灰色 （模糊）</span><input type="range" data-k="b1" min="0" max="60"><output></output></div>
+          <div class="a07-row"><span>扩展</span><input type="range" data-k="s1" min="-20" max="30"><output></output></div>
+          <div class="a07-row"><span>透明度</span><input type="range" data-k="a1" min="0" max="100"><output></output></div>
+          <div class="a07-row"><span>颜色：</span><input type="color" data-k="c1"><label class="a07-chk"><input type="checkbox" data-k="i1">inset</label></div>
+        </fieldset>
+        <fieldset><legend>阴影  第二层</legend>
+          <div class="a07-row"><span>喜欢的</span><label class="a07-chk"><input type="checkbox" data-k="on2"> 第二层</label><span></span></div>
+          <div class="a07-row"><span>移动 Y</span><input type="range" data-k="y2" min="-30" max="60"><output></output></div>
+          <div class="a07-row"><span>黑色的</span><input type="range" data-k="b2" min="0" max="80"><output></output></div>
+          <div class="a07-row"><span>透明度</span><input type="range" data-k="a2" min="0" max="100"><output></output></div>
+        </fieldset>
+        <fieldset><legend>边框和背景</legend>
+          <div class="a07-row"><span>半径</span><input type="range" data-k="r" min="0" max="80"><output></output></div>
+          <div class="a07-row"><span>厚度：</span><input type="range" data-k="bw" min="0" max="10"><output></output></div>
+          <div class="a07-row"><span>方式</span><select data-k="bs"><option>solid</option><option>dashed</option><option>dotted</option><option>double</option></select><span></span></div>
+          <div class="a07-row"><span>边框颜色</span><input type="color" data-k="bc"><span></span></div>
+          <div class="a07-row"><span>地图背景</span><input type="color" data-k="bg"><span></span></div>
+          <div class="a07-row"><span>屏幕背景</span><input type="color" data-k="st"><span></span></div>
+          <div class="a07-row"><span>字体颜色</span><input type="color" data-k="tc"><span></span></div>
+        </fieldset>
+      </div>
+      <div>
+        <div class="a07-stage"><div class="a07-card">一个地图<small>在工作室创建</small></div></div>
+        <pre class="code a07-out"></pre>
+        <div class="row" style="margin-top:8px"><button class="btn sm primary a07-copy" type="button">复制CSS</button> <span class="a07-msg" style="font-size:.85rem;color:var(--text-2)"></span></div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a07-st'); if(!w) return;
+    var P={
+      karta:{x1:0,y1:1,b1:3,s1:0,a1:10,c1:'#0f172a',i1:false,on2:true,y2:12,b2:32,a2:14,r:18,bw:1,bs:'solid',bc:'#e2e8f0',bg:'#ffffff',st:'#f1f5f9',tc:'#0f172a'},
+      neo:{x1:10,y1:10,b1:24,s1:0,a1:18,c1:'#64748b',i1:false,on2:false,y2:0,b2:0,a2:0,r:32,bw:0,bs:'solid',bc:'#e0e5ec',bg:'#e0e5ec',st:'#e0e5ec',tc:'#475569'},
+      neon:{x1:0,y1:0,b1:20,s1:2,a1:90,c1:'#22d3ee',i1:false,on2:true,y2:0,b2:60,a2:60,r:14,bw:2,bs:'solid',bc:'#67e8f9',bg:'#0b1020',st:'#020617',tc:'#a5f3fc'},
+      retro:{x1:8,y1:8,b1:0,s1:0,a1:100,c1:'#111827',i1:false,on2:false,y2:0,b2:0,a2:0,r:4,bw:3,bs:'solid',bc:'#111827',bg:'#fde047',st:'#fef9c3',tc:'#111827'},
+      ichki:{x1:0,y1:3,b1:10,s1:0,a1:25,c1:'#000000',i1:true,on2:false,y2:0,b2:0,a2:0,r:12,bw:1,bs:'solid',bc:'#cbd5e1',bg:'#f8fafc',st:'#ffffff',tc:'#334155'}
+    };
+    var S={}, card=w.querySelector('.a07-card'), stage=w.querySelector('.a07-stage'), out=w.querySelector('.a07-out');
+    function hex2rgba(h,a){ var n=parseInt(h.slice(1),16); return 'rgba('+(n>>16&255)+', '+(n>>8&255)+', '+(n&255)+', '+(+a/100).toFixed(2).replace(/0+$/,'').replace(/\.$/,'')+')'; }
+    function css(){
+      var l1=(S.i1?'inset ':'')+S.x1+'px '+S.y1+'px '+S.b1+'px '+S.s1+'px '+hex2rgba(S.c1,S.a1);
+      var sh=l1; if(S.on2){ sh+=',\n              0 '+S.y2+'px '+S.b2+'px 0 '+hex2rgba(S.c1,S.a2); }
+      if(S.p==='neo'){ sh+=',\n              -10px -10px 24px 0 rgba(255, 255, 255, 0.9)'; }
+      return {bs:sh, r:S.r+'px', b:(+S.bw?S.bw+'px '+S.bs+' '+S.bc:'none'), bg:S.bg, c:S.tc};
+    }
+    function draw(){
+      var c=css();
+      card.style.boxShadow=c.bs.replace(/\n\s*/g,' '); card.style.borderRadius=c.r; card.style.border=c.b; card.style.background=c.bg; card.style.color=c.c;
+      stage.style.background=S.st;
+      out.textContent='.karta {\n  background: '+c.bg+';\n  color: '+c.c+';\n  border: '+c.b+';\n  border-radius: '+c.r+';\n  box-shadow: '+c.bs+';\n}';
+      [].forEach.call(w.querySelectorAll('[data-k]'),function(el){ var o=el.parentNode.querySelector('output'); if(o&&el.type==='range'){ o.textContent=el.value+(el.getAttribute('data-k').charAt(0)==='a'?'%':'px'); } });
+    }
+    function load(name){ var p=P[name]; S={p:name}; for(var k in p) S[k]=p[k];
+      [].forEach.call(w.querySelectorAll('[data-k]'),function(el){ var k=el.getAttribute('data-k'); if(el.type==='checkbox') el.checked=!!S[k]; else el.value=S[k]; });
+      [].forEach.call(w.querySelectorAll('.a07-pre'),function(b){ b.classList.toggle('on',b.getAttribute('data-p')===name); });
+      draw(); }
+    [].forEach.call(w.querySelectorAll('[data-k]'),function(el){ el.addEventListener('input',function(){ var k=el.getAttribute('data-k'); S[k]=el.type==='checkbox'?el.checked:el.value; draw(); }); el.addEventListener('change',function(){ var k=el.getAttribute('data-k'); S[k]=el.type==='checkbox'?el.checked:el.value; draw(); }); });
+    [].forEach.call(w.querySelectorAll('.a07-pre'),function(b){ b.addEventListener('click',function(){ load(b.getAttribute('data-p')); }); });
+    w.querySelector('.a07-copy').addEventListener('click',function(){ var m=w.querySelector('.a07-msg'); try{ navigator.clipboard.writeText(out.textContent).then(function(){ m.textContent='✅复制到CSS标签中'; },function(){ m.textContent='选择并按Ctrl+C'; }); }catch(e){ m.textContent='选择并按Ctrl+C'; } });
+    load('karta');
+  })();
+  </script>
+
+  <h3>实验室：对比度器</h3>
+  <p>漂亮的配色并不总是可读.国际WCAG建议，平面文字必须具有至少 <b>4.5:1</b> （AA） 对于大文字 （厚度约为24px或18.7px） <b>3:1</b>，最高分级 （AAA）  7：1.测量器会计算颜色的比亮度，并立即显示结果.按"自动扩展"将文本的颜色调整为黑或白，直到达到AA等级.</p>
+  <div class="card" id="a07-kt">
+    <style>
+      #a07-kt .a07-kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+      #a07-kt label{display:block;font-size:.85rem;color:var(--text-2)}
+      #a07-kt input[type=color]{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;padding:0;background:none}
+      #a07-kt .a07-prev{margin-top:12px;border-radius:14px;padding:18px;border:1px solid var(--line)}
+      #a07-kt .a07-prev b{display:block;font-size:24px;margin-bottom:6px}
+      #a07-kt .a07-ratio{font:800 2rem var(--f-mono);color:var(--accent)}
+      #a07-kt .a07-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+      #a07-kt .a07-badges span{padding:4px 10px;border-radius:999px;font:700 .78rem var(--f-mono);border:1px solid var(--line)}
+      #a07-kt .a07-badges .ok{background:rgba(52,211,153,.15);color:var(--ok);border-color:var(--ok)}
+      #a07-kt .a07-badges .no{background:rgba(251,113,133,.12);color:var(--bad);border-color:var(--bad)}
+    </style>
+    <div class="a07-kg">
+      <div><label>文字颜色</label><input type="color" class="a07-fg" value="#9ca3af"></div>
+      <div><label>背景颜色</label><input type="color" class="a07-bgc" value="#ffffff"></div>
+      <div><div class="a07-ratio">—</div></div>
+      <div><button class="btn sm primary a07-fix" type="button">自动化 （AA）</button></div>
+    </div>
+    <div class="a07-badges"></div>
+    <div class="a07-prev"><b>奖学金已转移</b>你的卡片收到了1，050，000美金. 这种小字体的文字在4.5：1以下的对比度是令人眼花疲倦的.</div>
+    <pre class="code a07-kcode" style="margin-top:10px"></pre>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('a07-kt'); if(!w) return;
+    var fg=w.querySelector('.a07-fg'), bg=w.querySelector('.a07-bgc');
+    function rgb(h){ var n=parseInt(h.slice(1),16); return [n>>16&255,n>>8&255,n&255]; }
+    function lum(c){ var a=c.map(function(v){ v/=255; return v<=0.03928? v/12.92 : Math.pow((v+0.055)/1.055,2.4); }); return 0.2126*a[0]+0.7152*a[1]+0.0722*a[2]; }
+    function ratio(a,b){ var x=lum(rgb(a)), y=lum(rgb(b)); return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05); }
+    function hx(c){ return '#'+c.map(function(v){ v=Math.max(0,Math.min(255,Math.round(v))); return (v<16?'0':'')+v.toString(16); }).join(''); }
+    function upd(){
+      var r=ratio(fg.value,bg.value), p=w.querySelector('.a07-prev');
+      p.style.color=fg.value; p.style.background=bg.value;
+      w.querySelector('.a07-ratio').textContent=r.toFixed(2)+' : 1';
+      var t=[['AA oddiy matn ≥ 4.5',r>=4.5],['AA 大写 ≥ 3',r>=3],['AAA oddiy ≥ 7',r>=7]];
+      w.querySelector('.a07-badges').innerHTML=t.map(function(x){ return '<span class="'+(x[1]?'ok':'no')+'">'+(x[1]?'✓ ':'✕ ')+x[0]+'</span>'; }).join('');
+      w.querySelector('.a07-kcode').textContent='.matn {\n  color: '+fg.value+';\n  background-color: '+bg.value+';   /* kontrast '+r.toFixed(2)+':1 */\n}';
+    }
+    w.querySelector('.a07-fix').addEventListener('click',function(){
+      var c=rgb(fg.value), b=lum(rgb(bg.value)), dark=b>0.18, k=0;
+      while(ratio(hx(c),bg.value)<4.5 && k<120){ c=c.map(function(v){ return dark? v*0.96 : v+(255-v)*0.06; }); k++; }
+      fg.value=hx(c); upd();
+    });
+    fg.addEventListener('input',upd); bg.addEventListener('input',upd); upd();
+  })();
+  </script>
+
+  <h3>测试：先预测，再验证</h3>
+  <div class="w-trials" data-title="先说出结果"><script type="application/json">
+  [{"t":"透明度和文本","task":"<pre class=\"code\">.panel { background: #000; color: #fff; opacity: .5; }</pre><p>Panel ichida oq matn va rasm bor.</p>","predict":{"q":"什么是透明的？","o":["只有黑色的背景","背景，文字和图像都没有","Faqat matn","Hech narsa"],"a":1},"result":"全面板 <b>背景，文字和图像</b> 半透明的","why":"<code>没有 opacity</code> 它会影响元素及其后代.","more":"Faqat fon uchun: <code>background: rgba(0, 0, 0, .5)</code>."},
+   {"t":"Zanjirsiz shrift","task":"<pre class=\"code\">body { font-family: \"Gilroy\"; }</pre><p>Gilroy shrifti kompyuterda ham, sahifada ham ulanmagan.</p>","predict":{"q":"文字的字体是什么？","o":["Gilroy","在浏览器的默认字体中 （通常是号，例如Times New Roman）","Matn ko‘rinmaydi","Arial"],"a":1},"result":"浏览器的时间 <b>标准的</b> 在字体上.","why":"列表中没有找到单一的字体，也没有备份浏览器会选择它.","more":"Doim zanjir yozing: <code>\"Gilroy\", Arial, sans-serif</code>."},
+   {"t":"50% radius to‘rtburchakda","task":"<pre class=\"code\">.box { width: 200px; height: 100px; border-radius: 50%; }</pre>","predict":{"q":"形成什么样的形状？","o":["Doira","Ellips (oval)","带平角的矩形","什么都不会改变"],"a":1},"result":"<b>Ellips</b>","why":"百分比是以宽度和高度为单位计算的：水平半径100px，垂直50px.","more":"元素必须是圆形的正方形 （<code>面积比： 1</code>)."},
+   {"t":"阴影和相邻元素","task":"<p>Ikki karta ustma-ust turibdi, oralig‘i 10px. Yuqoridagisiga <code>box-shadow: 0 30px 40px rgba(0,0,0,.3)</code> qo‘shildi.</p>","predict":{"q":"下面的卡片可以向下移动吗？","o":["是的，大小为30px","影子不会占用空间，它会落在下面的卡片上 （或停留在底部）","是的，70px","卡片将保持并排"],"a":1},"result":"<b>Surilmaydi</b>.","why":"盒子影在模型中不会被添加到尺寸上，它只会被染.","more":"因此 ，阴影卡容器 <code>溢出： 隐藏</code> 影子可能会被遮住."},
+   {"t":"封面和容器","task":"<p>Blok 400×200, fon rasmi 200×200 kvadrat. <code>background-size: contain; background-repeat: no-repeat;</code></p>","predict":{"q":"Natija qanday?","o":["图片完全覆盖了块，顶部和底部被切断","图像的尺寸为200×200，并留有空白空间","图像可以扩展400×200","Rasm takrorlanadi"],"a":1},"result":"图像是完整的 <b>侧面的空白</b>.","why":"contain — rasm butunlay sig‘adigan eng katta o‘lcham; cover — blokni to‘liq qoplaydigan eng kichik o‘lcham (bu holda 400×400, yarmi kesiladi)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="自主任务" data-sub="实践">
+  <h2>自主任务</h2>
+  <p class="lead-p">7个任务 很容易完成. HTML已经准备好了，你 <b>CSS</b> 检查器会读取浏览器计算的最终值 （computed style）：不管你是用HEX，RGB还是HSL来输入颜色，只要结果相同就被接受.</p>
+
+  <div class="w-web" data-title="1 ， 品牌颜色" data-height="200" data-desc=".btn: fon #2563EB, matn oq (#FFFFFF), chegarasiz (border: 0 yoki none). h2 rangi #0F172A.">
+  <script type="text/plain" class="html">
+<h2>Kursga yozilish</h2>
+<button class="btn">Ro‘yxatdan o‘tish</button>
+  </script>
+  <script type="text/plain" class="css">
+.btn { padding: 12px 20px; border-radius: 10px; font-size: 16px; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.btn')).backgroundColor==='rgb(37, 99, 235)'","nom":".btn foni #2563EB"},{"js":"return window.getComputedStyle(document.querySelector('.btn')).color==='rgb(255, 255, 255)'","nom":".btn matni oq"},{"js":"return parseFloat(window.getComputedStyle(document.querySelector('.btn')).borderTopWidth)===0","nom":".btn chegarasiz"},{"js":"return window.getComputedStyle(document.querySelector('h2')).color==='rgb(15, 23, 42)'","nom":"h2 rangi #0F172A"}]</script>
+  <script type="text/plain" class="yechim">
+<h2>Kursga yozilish</h2>
+<button class="btn">Ro‘yxatdan o‘tish</button>
+<style>
+h2   { color: #0F172A; }
+.btn { padding: 12px 20px; border-radius: 10px; font-size: 16px;
+       background: #2563EB; color: #FFFFFF; border: 0; }
+</style>
+  </script></div>
+
+  <div class="w-web" data-title="2. 透明度： rgba 和 hsl" data-height="250" data-desc=".parda foni yarim shaffof qora: rgba(0, 0, 0, 0.5) — opacity ishlatmang (opacity 1 qolsin, matn aniq bo‘lsin). .badge foni yashil tusli (masalan, hsl(145, 63%, 42%)), matni oq.">
+  <script type="text/plain" class="html">
+<div class="rasm"><div class="parda">Navro‘z konserti — 21-mart <span class="badge">Bepul</span></div></div>
+  </script>
+  <script type="text/plain" class="css">
+.rasm  { background: #DB2777; border-radius: 14px; overflow: hidden; }
+.parda { color: #fff; padding: 40px 20px; font-size: 20px; font-weight: 700; opacity: .5; background: #000; }
+.badge { padding: 3px 10px; border-radius: 999px; font-size: 14px; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.parda')).backgroundColor==='rgba(0, 0, 0, 0.5)'","nom":".parda foni rgba(0, 0, 0, 0.5)"},{"js":"return window.getComputedStyle(document.querySelector('.parda')).opacity==='1'","nom":".parda da opacity ishlatilmagan (matn aniq)"},{"js":"var m=window.getComputedStyle(document.querySelector('.badge')).backgroundColor.match(/[0-9.]+/g).map(Number);return m.length>=3&&m[1]>m[0]+40&&m[1]>m[2]+20&&(m.length<4||m[3]>0.8)","nom":".badge foni yashil"},{"js":"return window.getComputedStyle(document.querySelector('.badge')).color==='rgb(255, 255, 255)'","nom":".badge matni oq"}]</script>
+  <script type="text/plain" class="yechim">
+<div class="rasm"><div class="parda">Navro‘z konserti — 21-mart <span class="badge">Bepul</span></div></div>
+<style>
+.rasm  { background: #DB2777; border-radius: 14px; overflow: hidden; }
+.parda { color: #fff; padding: 40px 20px; font-size: 20px; font-weight: 700; background-color: rgba(0, 0, 0, 0.5); }
+.badge { padding: 3px 10px; border-radius: 999px; font-size: 14px; background: hsl(145, 63%, 42%); color: #fff; }
+</style>
+  </script></div>
+
+  <div class="w-web" data-title="3 ， 字体设计" data-height="300" data-desc="body：一个字体链 （至少有2个名称，最后是sans-serif）. h1：厚度800. p：行间距1.51.7. .kicker：大文字转换和字母间隔.">
+  <script type="text/plain" class="html">
+<span class="kicker">Texnologiya</span>
+<h1>Toshkentda IT-festival boshlandi</h1>
+<p>Festivalda yuzlab yosh dasturchilar o‘z loyihalarini taqdim etmoqda. Tashkilotchilarga ko‘ra, eng yaxshi startaplar investorlar bilan uchrashish imkoniyatiga ega bo‘ladi.</p>
+  </script>
+  <script type="text/plain" class="css">
+body { color: #1F2937; }
+h1   { font-size: 28px; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var f=window.getComputedStyle(document.body).fontFamily;return f.indexOf(',')>-1&&/sans-serif$/.test(f.trim())","nom":"body： 链条，最后是无字体"},{"js":"return window.getComputedStyle(document.querySelector('h1')).fontWeight==='800'","nom":"h1 qalinligi 800"},{"js":"var c=window.getComputedStyle(document.querySelector('p'));var k=parseFloat(c.lineHeight)/parseFloat(c.fontSize);return k>=1.5&&k<=1.7","nom":"p: line-height 1.5–1.7"},{"js":"var c=window.getComputedStyle(document.querySelector('.kicker'));return c.textTransform==='uppercase'&&parseFloat(c.letterSpacing)>0","nom":".kicker: uppercase va letter-spacing"}]</script>
+  <script type="text/plain" class="yechim">
+<span class="kicker">Texnologiya</span>
+<h1>Toshkentda IT-festival boshlandi</h1>
+<p>Festivalda yuzlab yosh dasturchilar o‘z loyihalarini taqdim etmoqda. Tashkilotchilarga ko‘ra, eng yaxshi startaplar investorlar bilan uchrashish imkoniyatiga ega bo‘ladi.</p>
+<style>
+body    { color: #1F2937; font-family: "Segoe UI", Arial, sans-serif; }
+h1      { font-size: 28px; font-weight: 800; }
+p       { line-height: 1.6; }
+.kicker { text-transform: uppercase; letter-spacing: .1em; font-size: 12px; color: #2563EB; }
+</style>
+  </script></div>
+
+  <div class="w-web" data-title="4. 背景图" data-height="280" data-desc=".hero ga fon rasmi allaqachon berilgan. Uni to‘liq qoplaydigan (cover), markazlangan (center), takrorlanmaydigan (no-repeat) qiling va zaxira fon rangini bering. Balandligi kamida 180px bo‘lsin.">
+  <script type="text/plain" class="html">
+<div class="hero"><h2>Samarqand — 2 kunlik tur</h2></div>
+  </script>
+  <script type="text/plain" class="css">
+.hero {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='120'><rect width='160' height='120' fill='%231D4ED8'/><rect x='55' y='40' width='50' height='80' fill='%2360A5FA'/><circle cx='80' cy='40' r='25' fill='%2306B6D4'/></svg>");
+  color: #fff;
+  padding: 20px;
+  border-radius: 14px;
+}
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.hero')).backgroundSize==='cover'","nom":"background-size: cover"},{"js":"return window.getComputedStyle(document.querySelector('.hero')).backgroundPosition==='50% 50%'","nom":"background-position: center"},{"js":"return window.getComputedStyle(document.querySelector('.hero')).backgroundRepeat==='no-repeat'","nom":"background-repeat: no-repeat"},{"js":"var c=window.getComputedStyle(document.querySelector('.hero')).backgroundColor;return c!=='rgba(0, 0, 0, 0)'&&c!=='transparent'","nom":"有备份背景颜色"},{"js":"return document.querySelector('.hero').getBoundingClientRect().height>=180","nom":"Balandlik ≥ 180px"}]</script>
+  <script type="text/plain" class="yechim">
+<div class="hero"><h2>Samarqand — 2 kunlik tur</h2></div>
+<style>
+.hero {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='120'><rect width='160' height='120' fill='%231D4ED8'/><rect x='55' y='40' width='50' height='80' fill='%2360A5FA'/><circle cx='80' cy='40' r='25' fill='%2306B6D4'/></svg>");
+  background-color: #1E3A8A;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  min-height: 180px;
+  color: #fff;
+  padding: 20px;
+  border-radius: 14px;
+}
+</style>
+  </script></div>
+
+  <div class="w-web" data-title="5. 边界和圆形" data-height="260" data-desc=".card: 2px qalin, solid uslubdagi chegara va 16px radius. .avatar: doira (border-radius 50%) va 3px oq chegara. .eslatma: faqat chap tomonida 4px solid chegara.">
+  <script type="text/plain" class="html">
+<div class="card">
+  <div class="avatar">AZ</div>
+  <b>Aziza Karimova</b> · 3-kurs
+  <p class="eslatma">Ertaga soat 9:00 da laboratoriya!</p>
+</div>
+  </script>
+  <script type="text/plain" class="css">
+.card   { padding: 16px; background: #F8FAFC; max-width: 360px; }
+.avatar { width: 56px; height: 56px; background: #7C3AED; color: #fff; display: grid; place-items: center; font-weight: 800; margin-bottom: 8px; }
+.eslatma{ background: #FFFBEB; padding: 8px 12px; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var c=window.getComputedStyle(document.querySelector('.card'));return Math.abs(parseFloat(c.borderTopWidth)-2)<0.95&&c.borderTopStyle==='solid'","nom":".card: 2px solid chegara"},{"js":"return window.getComputedStyle(document.querySelector('.card')).borderTopLeftRadius==='16px'","nom":".card: radius 16px"},{"js":"var c=window.getComputedStyle(document.querySelector('.avatar'));return c.borderTopLeftRadius==='50%'&&Math.abs(parseFloat(c.borderTopWidth)-3)<0.95&&c.borderTopColor==='rgb(255, 255, 255)'","nom":".avatar: doira va 3px oq chegara"},{"js":"var c=window.getComputedStyle(document.querySelector('.eslatma'));return Math.abs(parseFloat(c.borderLeftWidth)-4)<0.95&&c.borderLeftStyle==='solid'&&c.borderTopStyle==='none'","nom":".eslatma: faqat chapda 4px chegara"}]</script>
+  <script type="text/plain" class="yechim">
+<div class="card">
+  <div class="avatar">AZ</div>
+  <b>Aziza Karimova</b> · 3-kurs
+  <p class="eslatma">Ertaga soat 9:00 da laboratoriya!</p>
+</div>
+<style>
+.card   { padding: 16px; background: #F8FAFC; max-width: 360px; border: 2px solid #CBD5E1; border-radius: 16px; }
+.avatar { width: 56px; height: 56px; background: #7C3AED; color: #fff; display: grid; place-items: center; font-weight: 800; margin-bottom: 8px;
+          border-radius: 50%; border: 3px solid #FFFFFF; }
+.eslatma{ background: #FFFBEB; padding: 8px 12px; border-left: 4px solid #F59E0B; }
+</style>
+  </script></div>
+
+  <div class="w-web" data-title="6. 多层阴影" data-height="280" data-desc=".card ga kamida 2 qatlamli box-shadow bering (vergul bilan). .card h3 ga text-shadow qo‘shing. .input ga ichki soya (inset) bering.">
+  <script type="text/plain" class="html">
+<div class="card">
+  <h3>Telegram kanal statistikasi</h3>
+  <p>Obunachilar: 12 480</p>
+  <input class="input" placeholder="Qidirish…">
+</div>
+  </script>
+  <script type="text/plain" class="css">
+body  { background: #F1F5F9; padding: 10px; }
+.card { background: #fff; border-radius: 16px; padding: 18px; max-width: 380px; }
+.input{ width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #CBD5E1; border-radius: 10px; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"var s=window.getComputedStyle(document.querySelector('.card')).boxShadow;return s!=='none'","nom":".card da box-shadow bor"},{"js":"var s=window.getComputedStyle(document.querySelector('.card')).boxShadow;return s.indexOf('px, ')>-1","nom":".card soyasi kamida 2 qatlamli"},{"js":"return window.getComputedStyle(document.querySelector('.card h3')).textShadow!=='none'","nom":"h3 da text-shadow"},{"js":"return window.getComputedStyle(document.querySelector('.input')).boxShadow.indexOf('inset')>-1","nom":".input — ichki (inset) soya"}]</script>
+  <script type="text/plain" class="yechim">
+<div class="card">
+  <h3>Telegram kanal statistikasi</h3>
+  <p>Obunachilar: 12 480</p>
+  <input class="input" placeholder="Qidirish…">
+</div>
+<style>
+body  { background: #F1F5F9; padding: 10px; }
+.card { background: #fff; border-radius: 16px; padding: 18px; max-width: 380px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, .08), 0 10px 30px rgba(15, 23, 42, .12); }
+.card h3 { text-shadow: 0 1px 2px rgba(0, 0, 0, .15); }
+.input{ width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #CBD5E1; border-radius: 10px;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, .08); }
+</style>
+  </script></div>
+
+  <div class="w-web" data-title="7 ， 纠正对比" data-height="240" data-desc="设计师选择了漂亮但难以读懂的颜色. 在 .btn 和 .reference 中，文字/背景对比度至少是 4.5：1 （请使用上面的对比度表）. 可以更改背景.">
+  <script type="text/plain" class="html">
+<p class="izoh">To‘lov muddati: 25-noyabrgacha. Kechiksangiz, jarima qo‘llanadi.</p>
+<button class="btn">Hozir to‘lash</button>
+  </script>
+  <script type="text/plain" class="css">
+body  { background: #FFFFFF; }
+.izoh { color: #A3A3A3; background: #FFFFFF; padding: 8px; }
+.btn  { color: #FFFFFF; background: #FDBA74; border: 0; padding: 12px 20px; border-radius: 10px; font-size: 16px; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"function L(c){var m=c.match(/[0-9.]+/g).slice(0,3).map(function(v){v=v/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});return 0.2126*m[0]+0.7152*m[1]+0.0722*m[2]}var s=window.getComputedStyle(document.querySelector('.izoh'));var a=L(s.color),b=L(s.backgroundColor);return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)>=4.5","nom":".izoh kontrasti ≥ 4.5:1"},{"js":"function L(c){var m=c.match(/[0-9.]+/g).slice(0,3).map(function(v){v=v/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});return 0.2126*m[0]+0.7152*m[1]+0.0722*m[2]}var s=window.getComputedStyle(document.querySelector('.btn'));var a=L(s.color),b=L(s.backgroundColor);return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)>=4.5","nom":".btn kontrasti ≥ 4.5:1"},{"js":"var s=window.getComputedStyle(document.querySelector('.izoh')).backgroundColor;var t=window.getComputedStyle(document.querySelector('.btn')).backgroundColor;return s!=='rgba(0, 0, 0, 0)'&&t!=='rgba(0, 0, 0, 0)'","nom":"背景是不透明的 （颜色明亮）"}]</script>
+  <script type="text/plain" class="yechim">
+<p class="izoh">To‘lov muddati: 25-noyabrgacha. Kechiksangiz, jarima qo‘llanadi.</p>
+<button class="btn">Hozir to‘lash</button>
+<style>
+body  { background: #FFFFFF; }
+.izoh { color: #525252; background: #FFFFFF; padding: 8px; }
+.btn  { color: #FFFFFF; background: #C2410C; border: 0; padding: 12px 20px; border-radius: 10px; font-size: 16px; }
+</style>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="常见错误" data-sub="注意">
+  <h2>常见错误</h2>
+  <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
+    <tr><td><code>颜色： 2563EB;</code></td><td><code>#</code> 没有 规则被忽略</td><td><code>color： #2563EB; 没有</code></td></tr>
+    <tr><td><code>#2563EBB</code> （7 个字符）</td><td>错误的HEX （将是3，4，6或8个字符）</td><td><code>#2563EB</code></td></tr>
+    <tr><td><code>border： 2px # 333; 没有</code></td><td>没有风格 → 不能划分边界</td><td><code>border： 2px 固体 # 333;</code></td></tr>
+    <tr><td><code>字体大小： 18 px;</code></td><td>数与单位之间的空白 错误</td><td><code>字体大小： 18px;</code></td></tr>
+    <tr><td>没有两层阴影</td><td>整个人 <code>盒子影子</code> 已取消</td><td><code>框影： 0 1px 2px ...， 0 8px 24px ...;</code></td></tr>
+    <tr><td>有背景图，没有背景颜色</td><td>如果图片未加载 ， 白色文本将消失</td><td>永远备份 <code>背景颜色</code></td></tr>
+    <tr><td><code>没有</code> 没有焦点替换符</td><td>无法查看键盘用户的位置</td><td><code>：focus-visible { 轮： 3px 固体 ... }</code></td></tr>
+  </tbody></table></div>
+  <div class="w-web" data-title="： 4个错误" data-height="240" data-desc="卡上有4个CSS错误：按应该是蓝色 （#2563EB），可以看到卡边框，影子应该是双层的，标题应该是22px.">
+  <script type="text/plain" class="html">
+<div class="card"><h2>Hemis: baholar</h2><p>Yangi baho qo‘yildi.</p><button class="btn">Ko‘rish</button></div>
+  </script>
+  <script type="text/plain" class="css">
+.card { padding: 16px; border-radius: 14px; max-width: 340px;
+        border: 1px #CBD5E1;
+        box-shadow: 0 1px 2px rgba(0,0,0,.08) 0 8px 24px rgba(0,0,0,.12); }
+.card h2 { font-size: 22 px; }
+.btn  { background: #2563EBB; color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; }
+  </script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.btn')).backgroundColor==='rgb(37, 99, 235)'","nom":"按背景 # 2563EB"},{"js":"return window.getComputedStyle(document.querySelector('.card')).borderTopStyle==='solid'","nom":"显示地图边界"},{"js":"return window.getComputedStyle(document.querySelector('.card')).boxShadow.indexOf('px, ')>-1","nom":"Soya — 2 qatlam"},{"js":"return window.getComputedStyle(document.querySelector('.card h2')).fontSize==='22px'","nom":"Sarlavha 22px"}]</script>
+  <script type="text/plain" class="yechim">
+<div class="card"><h2>Hemis: baholar</h2><p>Yangi baho qo‘yildi.</p><button class="btn">Ko‘rish</button></div>
+<style>
+.card { padding: 16px; border-radius: 14px; max-width: 340px;
+        border: 1px solid #CBD5E1;
+        box-shadow: 0 1px 2px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.12); }
+.card h2 { font-size: 22px; }
+.btn  { background: #2563EB; color: #fff; border: 0; padding: 10px 16px; border-radius: 8px; }
+</style>
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Boss level" data-sub="项目">
+  <h2>Boss level</h2>
+  <div class="boss">
+    <h3>主人级别： Uzum Market 的产品卡</h3>
+    <p>HTML 已经完成，它是"纯净的".把它变成一个有吸引力和可读的卡片，就像 Marketplace.当你满足所有要求时，你的卡片可以用于报告. <span class="xp">+ 80 XP 的时间</span></p>
+    <ul>
+      <li><code>标题：</code>： 字体链 （最后） <code>没有字体</code>） 和背景颜色;</li>
+      <li><code>.card</code>半径≥12px，1px的固体边界，至少2层阴影，白色背景;</li>
+      <li><code>.rasm</code>： 背景图 <code>封面</code> 和第 <code>中心</code>， 备份的背景颜色;</li>
+      <li><code>.chegirma</code>： 半透明的背景 （<code>rgba 没有</code>，第十四条 &lt; 1） 和"平板形 （半径≥999px或50%）;</li>
+      <li><code>.narx</code>： 厚度 ≥ 700; <code>.eski</code>标题： （<code>text-decoration： 通过线</code>);</li>
+      <li><code>.btn</code>：对比度≥4.5：1和圆角.</li>
+    </ul>
+    <div class="w-web" data-title="产品卡" data-height="460" data-rows="14">
+    <script type="text/plain" class="html">
+<div class="card">
+  <div class="rasm"><span class="chegirma">−25%</span></div>
+  <div class="ichi">
+    <div class="nom">Simsiz quloqchin «Bass Pro»</div>
+    <div><span class="narx">189 000 so‘m</span> <span class="eski">252 000</span></div>
+    <div class="reyting">★ 4.8 · 1 204 sharh</div>
+    <button class="btn">Savatga</button>
+  </div>
+</div>
+    </script>
+    <script type="text/plain" class="css">
+.card { width: 260px; overflow: hidden; }
+.rasm {
+  height: 170px; padding: 10px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='160'><rect width='200' height='160' fill='%23EDE9FE'/><path d='M60 95 a40 40 0 0 1 80 0' stroke='%237C3AED' stroke-width='10' fill='none'/><rect x='48' y='88' width='22' height='38' rx='8' fill='%237C3AED'/><rect x='130' y='88' width='22' height='38' rx='8' fill='%237C3AED'/></svg>");
+}
+.ichi { padding: 12px 14px 16px; }
+.btn  { color: #fff; background: #C4B5FD; border: 0; padding: 10px; width: 100%; font-size: 15px; }
+    </script>
+    <script type="application/json" class="talablar">[{"js":"var f=window.getComputedStyle(document.body).fontFamily;return f.indexOf(',')>-1&&/sans-serif$/.test(f.trim())","nom":"body： 字体链，最后是无形"},{"js":"var c=window.getComputedStyle(document.body).backgroundColor;return c!=='rgba(0, 0, 0, 0)'","nom":"body： 背景颜色"},{"js":"var c=window.getComputedStyle(document.querySelector('.card'));return parseFloat(c.borderTopLeftRadius)>=12&&c.borderTopStyle==='solid'&&parseFloat(c.borderTopWidth)>0.4&&parseFloat(c.borderTopWidth)<1.6","nom":".card: radius ≥ 12px, 1px solid chegara"},{"js":"var c=window.getComputedStyle(document.querySelector('.card'));return c.boxShadow.indexOf('px, ')>-1&&c.backgroundColor==='rgb(255, 255, 255)'","nom":".card: 2+ qatlamli soya, oq fon"},{"js":"var c=window.getComputedStyle(document.querySelector('.rasm'));return c.backgroundSize==='cover'&&c.backgroundPosition==='50% 50%'&&c.backgroundColor!=='rgba(0, 0, 0, 0)'","nom":".rasm: cover, center, zaxira rang"},{"js":"var c=window.getComputedStyle(document.querySelector('.chegirma'));var m=c.backgroundColor.match(/[0-9.]+/g);return m&&m.length===4&&+m[3]<1&&+m[3]>0&&(parseFloat(c.borderTopLeftRadius)>=999||c.borderTopLeftRadius==='50%')","nom":".chegirma: rgba fon va tabletka shakli"},{"js":"return +window.getComputedStyle(document.querySelector('.narx')).fontWeight>=700&&window.getComputedStyle(document.querySelector('.eski')).textDecorationLine.indexOf('line-through')>-1","nom":".narx qalin, .eski chizilgan"},{"js":"function L(c){var m=c.match(/[0-9.]+/g).slice(0,3).map(function(v){v=v/255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)});return 0.2126*m[0]+0.7152*m[1]+0.0722*m[2]}var s=window.getComputedStyle(document.querySelector('.btn'));var a=L(s.color),b=L(s.backgroundColor);return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)>=4.5&&parseFloat(s.borderTopLeftRadius)>0","nom":".btn: kontrast ≥ 4.5:1 va yumaloq"}]</script>
+    <script type="text/plain" class="yechim">
+<div class="card">
+  <div class="rasm"><span class="chegirma">−25%</span></div>
+  <div class="ichi">
+    <div class="nom">Simsiz quloqchin «Bass Pro»</div>
+    <div><span class="narx">189 000 so‘m</span> <span class="eski">252 000</span></div>
+    <div class="reyting">★ 4.8 · 1 204 sharh</div>
+    <button class="btn">Savatga</button>
+  </div>
+</div>
+<style>
+body  { font-family: "Segoe UI", Roboto, Arial, sans-serif; background: #F5F3FF; color: #1F2937; }
+.card { width: 260px; overflow: hidden; background: #FFFFFF; border: 1px solid #E9D5FF; border-radius: 18px;
+        box-shadow: 0 1px 2px rgba(76, 29, 149, .08), 0 12px 30px rgba(76, 29, 149, .14); }
+.rasm {
+  height: 170px; padding: 10px;
+  background-color: #EDE9FE;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='160'><rect width='200' height='160' fill='%23EDE9FE'/><path d='M60 95 a40 40 0 0 1 80 0' stroke='%237C3AED' stroke-width='10' fill='none'/><rect x='48' y='88' width='22' height='38' rx='8' fill='%237C3AED'/><rect x='130' y='88' width='22' height='38' rx='8' fill='%237C3AED'/></svg>");
+  background-size: cover; background-position: center; background-repeat: no-repeat;
+}
+.chegirma { background: rgba(220, 38, 38, .85); color: #fff; padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+.ichi  { padding: 12px 14px 16px; }
+.nom   { font-weight: 600; line-height: 1.35; margin-bottom: 6px; }
+.narx  { font-size: 20px; font-weight: 800; color: #6D28D9; }
+.eski  { text-decoration: line-through; color: #6B7280; font-size: 14px; }
+.reyting { color: #92400E; font-size: 14px; margin: 6px 0 12px; }
+.btn   { color: #fff; background: #6D28D9; border: 0; padding: 10px; width: 100%; font-size: 15px; font-weight: 700; border-radius: 12px; }
+</style>
+    </script></div>
+  </div>
+</section>
+
+<section class="sec" data-toc="巩固" data-sub="练习">
+  <h2>巩固</h2>
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
+  [{"q":"哪个写法是正确的，只是为了让背景变得半透明 （文字保持清晰）？","o":["<code>background-color: rgba(0, 0, 0, .5);</code>","<code>opacity: .5;</code>","<code>color: rgba(0, 0, 0, .5);</code>","<code>filter: blur(5px);</code>"],"a":0,"e":"透明度会影响整个元素，而 rgba 只会影响这个特性."},
+   {"q":"<code>border: 3px #2563EB;</code> natijasi?","o":["无法看到边框 没有风格","3px 蓝色边框","3px 的黑边框","仅限底线"],"a":0,"e":"none 在 border-style 静态中."},
+   {"q":"能让一个方形变成圆的特性？","o":["<code>border-radius: 50%;</code>","<code>border: circle;</code>","<code>shape: round;</code>","<code>outline-radius: 100%;</code>"],"a":0,"e":"半径的50%是圆的平方."},
+   {"q":"为了使背景图完全覆盖块？","o":["<code>background-size: cover;</code>","<code>background-size: contain;</code>","<code>background-repeat: repeat;</code>","<code>background-position: top;</code>"],"a":0,"e":"封面覆盖了，而容器完全容纳了."},
+   {"q":"简单文本的 WCAG AA 的最小对比率是多少？","o":["4.5 : 1","2 : 1","3 : 1","10 : 1"],"a":0,"e":"Oddiy matn — 4.5:1, yirik matn — 3:1, AAA — 7:1."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="复习题" data-sub="问答">
+  <h2>复习题</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>在CSS中，有哪些方法可以表示颜色？</summary><p>名称 （<code>删除</code>),HEX (<code>#FF0000</code>), <code>rgb()</code>/<code>rgba()</code>, <code>hsl()</code>/<code>hsla()</code>. 现代浏览器 <code>rgb （（255 0 0 / 50%） 的</code> 这样一来，他们就能理解新的语法.</p></details>
+    <details class="qa"><summary>什么是HSL的优势？</summary><p>颜色，度和亮度是分开的：只需改变L值就可以更轻松地选择比某个品牌颜色明暗或浅.</p></details>
+    <details class="qa"><summary>什么是 opacity 和 rgba （（） 的区别？</summary><p>opacity使整个元素 （包括里面的文字和图像） 变得透明; rgba（） 只能让一个属性 （例如背景颜色） 的颜色变得透明.</p></details>
+    <details class="qa"><summary>为什么我们需要字体链？</summary><p>如果第一个字体未被加载或安装，浏览器会接下来;最后的普通字体家族 （sans-serif） 总是可用.</p></details>
+    <details class="qa"><summary>为什么我们建议line-height没有单位？</summary><p>不统一的值是乘以每个元素的字体大小，并通过继承进行正确传递;在px或em中写出来时可能会产生代数不平衡.</p></details>
+    <details class="qa"><summary>在背景字符中，/是什么意思？</summary><p>分离位置和尺寸： <code>center / 封面</code> 位置中心，尺寸封面.</p></details>
+    <details class="qa"><summary>边框和轮的区别是什么？</summary><p>边框在模型中占用空间，并且是盒子模型的组成部分; 轮不占用空间，可能不受半径的影响，主要用于显示焦点.</p></details>
+    <details class="qa"><summary>盒子影子值包含哪些部分？</summary><p>[inset] x-siljish y-siljish xiralik yoyilish rang; bir nechta qatlam vergul bilan ajratiladi.</p></details>
+    <details class="qa"><summary>什么是对比率，它是如何检查的？</summary><p>文本和背景的比亮度 （1：1到21：1）.使用DevTools颜色选择器，在线对比检查器或同级别测量仪进行验证.</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="自主学习" data-sub="任务">
+  <h2>自主学习</h2>
+  <p>科目课程中的独立教育主题： <b>最终的独立项目：创建和维护一个完整的主题网站.</b> （6 小时）</p>
+  <p>这实验室将会为您的最终项目提供 <b>视觉风格阶段</b>准备您选择的网站的样式指南： <code>style.css</code> 在文件中 <code>： root 文件</code> 变量为4×6色调， 2个字体 （标题和文本），半径和阴影的格式以及3个这样装饰的组件 （按键，卡片，消息块）. 每一个文字/背景对应的对比值≥4.5：1.</p>
+  <div class="w-variant" data-title="个人任务"><script type="application/json">
+  ["咖啡馆或茶馆网站：温的棕色至黄色调色板，字体标题，菜单组件.",
+   "大学的网站：官方蓝色调板，新闻卡，公告区块.",
+   "健身俱乐部：充满活力的黄色黑色调板，热门标题，价格卡和\"注册\"按.",
+   "书店：软色背景，经典的平面文字和封面.",
+   "信息技术课程中心：黑色主题，虹彩的颜色，代码块样式和课程图.",
+   "鲜花商店：面色调板 （HSL版本），圆卡片，折扣.",
+   "旅行社：海蓝色调色板，一个巨大的背景图片的英雄块，以及文字影子.",
+   "个人投资组合：简约的黑白调色板 + 一个字体颜色，项目卡，形象圈.",
+   "汽车服务：灰色红色调板，厚边框和阴影的服务卡.",
+   "孩子们的学习中心：明亮但鲜明的颜色，大圆圈，玩具式按.",
+   "Tibbiyot klinikasi: tinch yashil-moviy palitra, o‘qilishi yuqori shriftlar (line-height 1.7), shifokor kartasi.",
+   "网络安全博客：黑色背景，单空间字体，边框左侧的警告区块和标题卡."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
+  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>调色板和字体：在root变量中，有3个组件正确地装饰</td><td>2</td></tr>
+    <tr><td>所有文本/背景对的对比度≥4.5：1 （如表所示）</td><td>1</td></tr>
+    <tr><td>背景，边界和阴影是正确的;阴影多层次且柔软</td><td>1</td></tr>
+    <tr><td>代码清晰，有说明;手册页面 （含颜色样本） 已准备好</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="小结" data-sub="总结">
+  <h2>小结</h2>
+  <div class="takeaways">
+    <div><b>颜色：</b>HEX是模型，rgba是透明度，hsl是选项.</div>
+    <div><b>不透明度 ≠ rgba</b>透明度可以使所有物质变得透明，而RGB只能让一种特性变得透明.</div>
+    <div><b>字体：</b>链条 + 整体家族;文字≥16px，line-height 1.51.7.</div>
+    <div><b>背景图片</b>总是备份颜色;图片的封面/容器，中心，不重复.</div>
+    <div><b>边界</b>厚度 + <b>模式</b> + 颜色;半径为50%的圆形;轮为焦点.</div>
+    <div><b>阴影的时间</b>柔和多层;不占用空间;内嵌内部的阴影.</div>
+    <div><b>没有对比</b>简体文本≥4.5：1 在图片之前阅读.</div>
+    <div><b>下一步：</b>在实验室8，你会用渐变，转移和动画来激活这些模式.</div>
+  </div>
+</section>
+<section class="final" id="natija">
+  <h2>你的本课成绩</h2>
+  <p style="color:var(--text-2);margin:0">成绩保存在此浏览器中。请阅读所有章节，完成练习和任务。</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>我的笔记</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
+</section>
+<nav class="pager"><a class="prev" href="06_Responsive_dizayn_va_mobil_birinchi_yondashuv_Media_sorovlard.html"><small>← 上一个课</small><b>实验室6：响应式设计和移动第一方法：使用媒体查询</b></a><a class="next" href="08_CSS_gradientlar_otishlar_va_kalit_kadrli_animatsiyalar_yarati.html"><small>下一个课 →</small><b>第8实验室工作. 创建CSS梯度，转换和关键图像动画</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 基于"入门网络编程"科目 （VT2606） · 安地州立大学 <a href="../index.html">课程页面</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">： 首页 · eduhakimov.github.io</a></footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>
+<script>
+/* ===== Dasturlash asoslari — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'vb26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'vb26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('vb26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('vb26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'章节'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' 个章节'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('标签页 '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'测试','检验你的知识');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">问题 '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>正确！</b> ':'<b>错误。</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← 上一页'); var nextBtn=el('button','btn sm primary','下一页 →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'结果':'下一页 →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'测试'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'优秀！你已经很好地掌握了本主题。':p>=71?'成绩不错。回顾一下你答错的题目。':p>=56?'及格。请再读一遍本主题。':'请重新阅读本主题，然后再做一次测试。';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' 个正确答案（共 '+data.length+' 题）</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ 重做</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='上次成绩：'+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'正确 / 错误','这个说法正确吗？');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">正确</button><button class="btn sm" type="button" data-v="0">错误</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'正确':'错误')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'正确/错误'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ 再来'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'匹配','配对');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','先点击左列中的一项，再点击右列中与之对应的一项。'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('请先从左列中选择'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>太棒了！</b> 全部配对完成。错误次数：'+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'匹配'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">哪个键？</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>正确：<b>'+right+'</b> / '+total+'</span><span>连对：<b>'+streak+'</b></span><span>最佳：<b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'快捷键'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'界面导览','点击各个圆点进行了解');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>选择一个圆点</b><p>点击图片上带编号的圆点——每个元素的作用会显示在这里。</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' 已学习'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'个人任务','查找你的题目');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">你在点名册中的序号：</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="例如 7"><button class="btn primary sm" type="button">显示</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('请输入数字');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">你的题目 — '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+' 号：按列表循环，对应第 '+(k+1)+' 题。</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','已完成'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ 已完成':'已完成'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' 分'):(n+' / '+items.length+' 已完成'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ /* li matnini bitta flex bandga o‘raymiz: ichidagi <code>/<b> alohida flex bo‘lib qolmasin (telefonda toshib ketadi) */
+    var ct=document.createElement('span'); ct.className='ct'; while(li.firstChild) ct.appendChild(li.firstChild); li.appendChild(ct);
+    li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' 分</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- JADVALLAR: .table-wrap siz jadvalni o‘rash (telefonda gorizontal aylantiriladi, sahifa toshmaydi) ---- */
+$$('table').forEach(function(t){ if(t.closest('.table-wrap,.widget,.pyw,pre')) return; var w=el('div','table-wrap',''); t.parentNode.insertBefore(w,t); w.appendChild(t); });
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">开始</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='继续';return;} bs[0].textContent='暂停'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='开始';toast('⏰ 时间到！');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='开始'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='正在保存…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ 已保存'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length+$$('.w-py').filter(function(w){return w.querySelector('script.testlar');}).length+$$('.w-sql').filter(function(w){return w.querySelector('script.yechim');}).length+$$('.w-web').filter(function(w){return w.querySelector('script.talablar');}).length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>已读章节</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>已完成的练习</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>练习总成绩</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>已完成的实践步骤</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd,.w-py,.w-sql,.w-web').forEach(function(w){ if(!w.id) return; var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('要删除本课的所有成绩和标记吗？')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='已完成：<b>'+d+' / '+data.length+'</b>'+(p?' · 预测正确：<b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'实验预测'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'全部收起':'全部展开'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>实验 '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ 任务——动手完成</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ 观察</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? 先做预测</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ 结果</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 为什么会这样？——解释</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ 再试一次</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">:ik-qalam: 我的观察与结论</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 查看结果与解释</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ 已完成':'已完成')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('先做预测，学习效果更好。仍要打开解释吗？')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ 已完成':'已完成'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+
+</script>
+<script src="../py.js?v=080afe63"></script>
+</body>
+</html>

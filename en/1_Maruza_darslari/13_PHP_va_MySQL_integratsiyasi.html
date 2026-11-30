@@ -1,0 +1,1865 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>13th lecture: Integration of PHP and MySQL An introduction to web programming</title>
+<meta name="description" content="You search for outbook in Uzum, and in less than a second you get 30 products with prices, images, and availability. This information is not written into HTML: it's stored in the database, while PHP extracts rows from the database on each query to retrieve the page.">
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
+<link rel="canonical" href="https://eduhakimov.github.io/veb-dasturlash/en/1_Maruza_darslari/13_PHP_va_MySQL_integratsiyasi.html">
+<meta name="theme-color" content="#FAFAFF">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=DM+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('vb26:theme')||'light')}catch(e){}</script>
+<script src="../../sayt.js" data-ks-ulangan></script>
+<style>
+/* ===== Kompyuter grafikasi — interaktiv dars dizayn tizimi ===== */
+:root{
+  --accent:#8B7CFF; --accent-2:#5EE6D0; --accent-rgb:139,124,255;
+  --bg:#0B0D14; --bg-2:#11141F; --surface:rgba(255,255,255,.045); --surface-2:rgba(255,255,255,.075);
+  --line:rgba(255,255,255,.10); --line-2:rgba(255,255,255,.18);
+  --text:#ECEEF6; --text-2:#B4B9CC; --muted:#7D8399;
+  --ok:#3DDC97; --bad:#FF6B7A; --warn:#FFC145; --info:#52B6FF;
+  --radius:18px; --radius-sm:12px;
+  --shadow:0 10px 40px rgba(0,0,0,.35);
+  --f-display:"Bahnschrift","Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  --f-body:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-mono:"Cascadia Code","Cascadia Mono",Consolas,"SFMono-Regular",Menlo,monospace;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F5F6FA; --bg-2:#FFFFFF; --surface:rgba(255,255,255,.75); --surface-2:rgba(20,24,40,.045);
+  --line:rgba(20,24,40,.10); --line-2:rgba(20,24,40,.18);
+  --text:#151826; --text-2:#41465A; --muted:#6B7085;
+  --shadow:0 10px 30px rgba(30,35,60,.10);
+  color-scheme:light;
+}
+/* dastur ranglari */
+body[data-prog="ps"]{--accent:#31A8FF;--accent-2:#7FD0FF;--accent-rgb:49,168,255}
+body[data-prog="ai"]{--accent:#FF9A00;--accent-2:#FFC766;--accent-rgb:255,154,0}
+body[data-prog="cdr"]{--accent:#3DD68C;--accent-2:#A6F0C6;--accent-rgb:61,214,140}
+body[data-prog="id"]{--accent:#FF3D7F;--accent-2:#FF9EBF;--accent-rgb:255,61,127}
+body[data-prog="gd"]{--accent:#8B7CFF;--accent-2:#5EE6D0;--accent-rgb:139,124,255}
+:root[data-theme="light"] body[data-prog="ps"]{--accent:#0A84D6}
+:root[data-theme="light"] body[data-prog="ai"]{--accent:#D97B00}
+:root[data-theme="light"] body[data-prog="cdr"]{--accent:#16A866}
+:root[data-theme="light"] body[data-prog="id"]{--accent:#E01F63}
+:root[data-theme="light"] body[data-prog="gd"]{--accent:#6A58F0}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--text);font:16.5px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(900px 600px at 85% -10%,rgba(var(--accent-rgb),.22),transparent 60%),
+   radial-gradient(700px 500px at -10% 30%,rgba(var(--accent-rgb),.10),transparent 60%),
+   radial-gradient(600px 600px at 60% 110%,rgba(94,230,208,.07),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.035;
+  background-image:linear-gradient(var(--text) 1px,transparent 1px),linear-gradient(90deg,var(--text) 1px,transparent 1px);background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+a{color:var(--accent)}
+img,svg{max-width:100%}
+::selection{background:rgba(var(--accent-rgb),.35)}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.2;letter-spacing:-.01em;margin:0}
+h2{font-size:clamp(1.55rem,2.6vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:650;margin:1.8em 0 .6em}
+h4{font-size:1.05rem;font-weight:650;margin:1.4em 0 .4em}
+p{margin:.7em 0}
+strong{color:var(--text);font-weight:650}
+kbd{font:600 .82em var(--f-mono);padding:.15em .5em;border-radius:7px;border:1px solid var(--line-2);border-bottom-width:3px;background:var(--surface-2);color:var(--text);white-space:nowrap}
+code{font:.88em var(--f-mono);background:var(--surface-2);padding:.1em .4em;border-radius:6px;overflow-wrap:anywhere}
+.menu{font:600 .86em var(--f-mono);color:var(--accent);background:rgba(var(--accent-rgb),.10);padding:.1em .5em;border-radius:6px;white-space:normal;overflow-wrap:anywhere;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+hr{border:0;border-top:1px solid var(--line);margin:2.5em 0}
+
+/* ===== Top bar ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:14px;padding:10px clamp(14px,3vw,28px);
+  background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font:700 .95rem var(--f-display);white-space:nowrap}
+.brand .logo{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;font-weight:800;font-size:.8rem}
+.topbar .crumb{color:var(--muted);font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.topbar .actions{display:flex;gap:8px;margin-left:auto}
+.topbar .brand{min-width:0;flex:0 1 auto;overflow:hidden}.topbar .brand>span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.topbar .brand .logo{flex:none}.topbar .actions{flex:none}
+.icon-btn{width:38px;height:38px;border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--text);display:grid;place-items:center;cursor:pointer;transition:.2s}
+.icon-btn:hover{border-color:rgba(var(--accent-rgb),.6);background:rgba(var(--accent-rgb),.12)}
+.icon-btn svg{width:18px;height:18px}
+.read-progress{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .1s}
+@media (max-width:640px){.topbar .crumb{display:none}}
+
+/* ===== Layout ===== */
+.layout{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(20px,3vw,44px);max-width:1320px;margin:0 auto;padding:0 clamp(14px,3vw,28px) 80px}
+@media (max-width:1020px){.layout{grid-template-columns:1fr}}
+.toc{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:18px 6px 18px 0;scrollbar-width:thin}
+.toc .toc-title{font:700 .72rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 10px 12px}
+.toc a{display:flex;gap:10px;align-items:flex-start;padding:7px 12px;border-radius:10px;color:var(--text-2);text-decoration:none;font-size:.9rem;line-height:1.4;border-left:2px solid transparent;transition:.15s}
+.toc a:hover{background:var(--surface);color:var(--text)}
+.toc a.active{color:var(--text);background:rgba(var(--accent-rgb),.10);border-left-color:var(--accent)}
+.toc a .dot{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;font-size:.6rem;color:transparent;transition:.2s}
+.toc a.seen .dot{background:var(--accent);border-color:var(--accent);color:#0B0D14}
+.toc .toc-progress{margin:16px 12px 0;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:.82rem;color:var(--text-2)}
+.toc .bar{height:6px;border-radius:9px;background:var(--surface-2);overflow:hidden;margin-top:8px}
+.toc .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .4s}
+@media (max-width:1020px){.toc{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);top:0;max-height:none;z-index:60;background:var(--bg-2);padding:20px 10px;transform:translateX(-102%);transition:transform .3s;box-shadow:var(--shadow)}
+  .toc.open{transform:none}}
+.toc-toggle{display:none}
+@media (max-width:1020px){.toc-toggle{display:grid}}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;opacity:0;pointer-events:none;transition:.3s}
+.scrim.show{opacity:1;pointer-events:auto}
+main{min-width:0}
+
+/* ===== Hero ===== */
+.hero{position:relative;margin:28px 0 10px;padding:clamp(26px,4vw,48px);border-radius:28px;overflow:hidden;border:1px solid var(--line);
+  background:linear-gradient(140deg,rgba(var(--accent-rgb),.20),rgba(var(--accent-rgb),.03) 55%),var(--surface)}
+.hero::after{content:"";position:absolute;right:-80px;top:-80px;width:340px;height:340px;border-radius:50%;
+  background:conic-gradient(from 200deg,var(--accent),var(--accent-2),transparent 70%);filter:blur(60px);opacity:.35;pointer-events:none}
+.hero .kicker{display:inline-flex;align-items:center;gap:8px;font:700 .76rem var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  padding:6px 12px;border-radius:99px;background:rgba(var(--accent-rgb),.12);border:1px solid rgba(var(--accent-rgb),.3)}
+.hero h1{font-size:clamp(1.9rem,4.4vw,3.2rem);font-weight:750;margin:18px 0 12px;max-width:22ch;position:relative;z-index:1}
+.hero .lead{font-size:1.1rem;color:var(--text-2);max-width:62ch;position:relative;z-index:1}
+.hero .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:99px;background:var(--surface);border:1px solid var(--line);font-size:.85rem;color:var(--text-2)}
+.chip b{color:var(--text);font-weight:650}
+.hero .num{position:absolute;right:clamp(16px,4vw,44px);bottom:-30px;font:800 clamp(7rem,16vw,12rem)/1 var(--f-display);color:transparent;-webkit-text-stroke:1.5px rgba(var(--accent-rgb),.35);pointer-events:none;user-select:none}
+
+/* ===== Sections ===== */
+.sec{margin-top:clamp(44px,6vw,72px);scroll-margin-top:80px}
+.sec-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.sec-head .sec-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:750 1rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:0 6px 24px rgba(var(--accent-rgb),.35)}
+.sec-head .sec-sub{display:block;font:600 .75rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:clamp(18px,2.6vw,28px);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.card + .card{margin-top:16px}
+.grid{display:grid;gap:16px}
+.grid.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid.c3{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.grid.c4{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.feature{padding:20px;border-radius:var(--radius);background:var(--surface);border:1px solid var(--line);transition:.25s;position:relative;overflow:hidden}
+.feature:hover{transform:translateY(-3px);border-color:rgba(var(--accent-rgb),.45)}
+.feature .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 1.1rem var(--f-display);margin-bottom:12px}
+.feature h4{margin:0 0 6px}
+.feature p{margin:0;color:var(--text-2);font-size:.94rem}
+.lead-p{font-size:1.08rem;color:var(--text-2)}
+ul.clean,ol.clean{padding-left:1.2em}
+ul.clean li,ol.clean li{margin:.35em 0}
+ol.num-list{counter-reset:n;list-style:none;padding:0;margin:1em 0;display:grid;gap:10px}
+ol.num-list>li{counter-increment:n;position:relative;padding:14px 16px 14px 58px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+ol.num-list>li::before{content:counter(n);position:absolute;left:14px;top:13px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.15);color:var(--accent);font:700 .9rem var(--f-display)}
+
+/* goals / plan */
+.plan{display:grid;gap:8px;counter-reset:p;margin:0;padding:0;list-style:none}
+.plan li{counter-increment:p;display:flex;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.plan li::before{content:counter(p,decimal-leading-zero);font:700 .85rem var(--f-mono);color:var(--accent)}
+
+/* ===== Callouts ===== */
+.callout{position:relative;margin:22px 0;padding:18px 20px 18px 64px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.callout::before{position:absolute;left:18px;top:17px;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font:700 1rem var(--f-display)}
+.callout .ct{display:block;font:700 .74rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:4px}
+.callout p:first-of-type{margin-top:0}.callout p:last-child{margin-bottom:0}
+.callout.def{border-color:rgba(var(--accent-rgb),.4);background:linear-gradient(120deg,rgba(var(--accent-rgb),.12),var(--surface))}
+.callout.def::before{content:"✎";background:rgba(var(--accent-rgb),.2);color:var(--accent)}.callout.def .ct{color:var(--accent)}
+.callout.tip{border-color:rgba(61,220,151,.35)}.callout.tip::before{content:"✓";background:rgba(61,220,151,.16);color:var(--ok)}.callout.tip .ct{color:var(--ok)}
+.callout.warn{border-color:rgba(255,193,69,.4)}.callout.warn::before{content:"!";background:rgba(255,193,69,.16);color:var(--warn)}.callout.warn .ct{color:var(--warn)}
+.callout.info{border-color:rgba(82,182,255,.35)}.callout.info::before{content:"?";background:rgba(82,182,255,.16);color:var(--info)}.callout.info .ct{color:var(--info)}
+.callout.note::before{content:"i";background:var(--surface-2);color:var(--text-2)}.callout.note .ct{color:var(--text-2)}
+.callout.bad{border-color:rgba(255,107,122,.4)}.callout.bad::before{content:"✕";background:rgba(255,107,122,.16);color:var(--bad)}.callout.bad .ct{color:var(--bad)}
+
+/* ===== Tables ===== */
+.table-wrap{overflow-x:auto;margin:20px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface)}
+.table-wrap .cap{padding:14px 18px 0;font:650 .9rem var(--f-display);color:var(--text-2)}
+table{width:100%;border-collapse:collapse;font-size:.94rem}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font:650 .78rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(var(--accent-rgb),.06)}
+td:first-child{font-weight:600;color:var(--text)}
+
+/* ===== Figures ===== */
+figure.fig{margin:26px 0;padding:clamp(14px,2vw,22px);border-radius:var(--radius);background:var(--surface);border:1px solid var(--line)}
+figure.fig svg{display:block;width:100%;height:auto}
+figure.fig figcaption{margin-top:12px;font-size:.88rem;color:var(--muted);text-align:center}
+figure.fig figcaption b{color:var(--accent)}
+.svg-text{fill:var(--text);font-family:var(--f-body)}
+.svg-muted{fill:var(--muted);font-family:var(--f-body)}
+.svg-accent{fill:var(--accent)}
+.svg-stroke{stroke:var(--line-2)}
+.svg-surface{fill:var(--surface-2)}
+
+/* ===== Tabs ===== */
+.tabs{margin:22px 0;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);overflow:hidden}
+.tabs .tab-list{display:flex;gap:4px;padding:6px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--surface-2);scrollbar-width:none}
+.tabs .tab-btn{flex:none;padding:9px 16px;border-radius:11px;border:0;background:transparent;color:var(--text-2);font:600 .9rem var(--f-body);cursor:pointer;transition:.2s}
+.tabs .tab-btn:hover{color:var(--text)}
+.tabs .tab-btn[aria-selected="true"]{background:var(--bg-2);color:var(--text);box-shadow:0 2px 10px rgba(0,0,0,.2),inset 0 -2px 0 var(--accent)}
+.tabs .tab{padding:clamp(16px,2.4vw,24px);display:none;animation:fade .3s}
+.tabs .tab.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ===== Accordion / QA ===== */
+details.acc,details.qa{margin:10px 0;border-radius:14px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .2s}
+details.acc[open],details.qa[open]{border-color:rgba(var(--accent-rgb),.45)}
+details.acc summary,details.qa summary{cursor:pointer;list-style:none;padding:14px 50px 14px 18px;font-weight:600;position:relative}
+details summary::-webkit-details-marker{display:none}
+details.acc summary::after,details.qa summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);color:var(--accent);font-weight:700;transition:.25s}
+details[open] summary::after{transform:translateY(-50%) rotate(45deg)}
+details.acc .acc-body,details.qa .acc-body{padding:0 18px 16px;color:var(--text-2)}
+details.qa summary{padding-left:56px}
+details.qa summary::before{content:attr(data-n);position:absolute;left:16px;top:13px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(var(--accent-rgb),.14);color:var(--accent);font:700 .8rem var(--f-display)}
+details.qa .acc-body::before{content:"Javob namunasi";display:block;font:700 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--ok);margin-bottom:4px}
+
+/* ===== Buttons ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:600 .92rem var(--f-body);cursor:pointer;transition:.2s;text-decoration:none}
+.btn:hover{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#0B0D14;border:0;box-shadow:0 6px 22px rgba(var(--accent-rgb),.35)}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.sm{padding:7px 12px;font-size:.84rem;border-radius:10px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* ===== Widget shell ===== */
+.widget{margin:26px 0;border-radius:22px;border:1px solid rgba(var(--accent-rgb),.3);background:linear-gradient(160deg,rgba(var(--accent-rgb),.09),var(--surface) 50%);padding:clamp(18px,2.6vw,28px);position:relative}
+.widget .w-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.widget .w-badge{font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;color:var(--accent);padding:5px 10px;border-radius:99px;background:rgba(var(--accent-rgb),.13)}
+.widget .w-title{font:700 1.12rem var(--f-display)}
+.widget .w-score{margin-left:auto;font:600 .88rem var(--f-body);color:var(--text-2)}
+.widget .w-desc{color:var(--text-2);margin:-6px 0 16px;font-size:.95rem}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:.93rem;display:none}
+.fb.show{display:block;animation:fade .3s}
+.fb.ok{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.35)}
+.fb.no{background:rgba(255,107,122,.10);border:1px solid rgba(255,107,122,.35)}
+
+/* quiz */
+.q-item{display:none}.q-item.on{display:block;animation:fade .3s}
+.q-num{font:600 .8rem var(--f-display);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.q-text{font:650 1.12rem/1.45 var(--f-display);margin:6px 0 16px}
+.q-opts{display:grid;gap:10px}
+.q-opt{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.97rem;cursor:pointer;transition:.18s;line-height:1.45}
+.q-opt:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6);transform:translateX(3px)}
+.q-opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font:700 .8rem var(--f-display);color:var(--text-2)}
+.q-opt.right{border-color:var(--ok);background:rgba(61,220,151,.12)}.q-opt.right .k{background:var(--ok);color:#0B0D14}
+.q-opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.10)}.q-opt.wrong .k{background:var(--bad);color:#0B0D14}
+.q-opt:disabled{cursor:default}
+.q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:10px;flex-wrap:wrap}
+.q-dots{display:flex;gap:5px;flex-wrap:wrap}
+.q-dots i{width:9px;height:9px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line-2)}
+.q-dots i.cur{background:var(--accent);border-color:var(--accent)}.q-dots i.ok{background:var(--ok);border-color:var(--ok)}.q-dots i.no{background:var(--bad);border-color:var(--bad)}
+.q-result{text-align:center;padding:16px 0;display:none}
+.q-result.on{display:block;animation:fade .4s}
+.q-ring{--p:0;width:130px;height:130px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--accent) calc(var(--p)*1%),var(--surface-2) 0)}
+.q-ring span{width:104px;height:104px;border-radius:50%;background:var(--bg-2);display:grid;place-items:center;font:750 1.8rem var(--f-display)}
+
+/* flip cards */
+.flip-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+.flip{perspective:1000px;height:170px;cursor:pointer;outline:none}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .55s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .ff,.flip .fbk{position:absolute;inset:0;border-radius:16px;padding:18px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;border:1px solid var(--line)}
+.flip .ff{background:linear-gradient(145deg,rgba(var(--accent-rgb),.18),var(--surface));text-align:center;align-items:center}
+.flip .ff b{font:700 1.12rem var(--f-display)}
+.flip .ff small{margin-top:8px;color:var(--muted);font-size:.75rem}
+.flip .fbk{transform:rotateY(180deg);background:var(--bg-2);font-size:.9rem;color:var(--text-2);line-height:1.5;overflow:auto}
+.flip:focus-visible .fi{outline:2px solid var(--accent);border-radius:16px}
+
+/* match */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:560px){.match-cols{grid-template-columns:1fr}}
+.match-cols .mc{display:grid;gap:9px;align-content:start}
+.m-item{padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.93rem;text-align:left;cursor:pointer;transition:.18s;line-height:1.4}
+.m-item:hover:not(:disabled){border-color:rgba(var(--accent-rgb),.6)}
+.m-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.18)}
+.m-item.done{border-color:var(--ok);background:rgba(61,220,151,.1);opacity:.75;cursor:default}
+.m-item.shake{animation:shake .4s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* true/false */
+.tf-item{display:flex;gap:14px;align-items:center;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:var(--surface);margin:9px 0;flex-wrap:wrap}
+.tf-item .tf-s{flex:1;min-width:220px}
+.tf-item .tf-b{display:flex;gap:6px}
+.tf-item.ok{border-color:var(--ok)}.tf-item.no{border-color:var(--bad)}
+.tf-item .tf-e{flex-basis:100%;font-size:.88rem;color:var(--text-2);display:none}
+.tf-item.ok .tf-e,.tf-item.no .tf-e{display:block}
+
+/* order */
+.ord-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ord-list li{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:grab;user-select:none;transition:border-color .2s,background .2s}
+.ord-list li.drag{opacity:.4}
+.ord-list li.ok{border-color:var(--ok);background:rgba(61,220,151,.08)}
+.ord-list li.no{border-color:var(--bad)}
+.ord-list .grip{color:var(--muted);font-size:1.1rem;letter-spacing:-2px}
+.ord-list .t{flex:1;font-size:.94rem}
+.ord-list .mv{display:flex;gap:4px}
+.ord-list .mv button{width:28px;height:28px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--text);cursor:pointer}
+
+/* kbd trainer */
+.kt-q{font:650 1.2rem var(--f-display);margin:4px 0 14px}
+.kt-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kt-opts button{padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;font:600 .95rem var(--f-mono);transition:.18s}
+.kt-opts button:hover:not(:disabled){border-color:var(--accent)}
+.kt-opts button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.kt-opts button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.kt-stats{display:flex;gap:16px;font-size:.88rem;color:var(--text-2);margin-top:14px;flex-wrap:wrap}
+.kt-stats b{color:var(--text)}
+
+/* hotspot map */
+.hs-wrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg-2)}
+.hs-wrap svg{display:block;width:100%;height:auto}
+.hs-dot{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:var(--accent);color:#0B0D14;font:800 .75rem var(--f-display);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6);animation:pulse 2.2s infinite;padding:0}
+.hs-dot.on{background:#fff;animation:none;box-shadow:0 0 0 6px rgba(var(--accent-rgb),.35)}
+.hs-dot.seen{background:var(--ok)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.6)}70%{box-shadow:0 0 0 14px rgba(var(--accent-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)}}
+.hs-info{margin-top:14px;padding:16px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-height:76px}
+.hs-info b{font:700 1.05rem var(--f-display);color:var(--accent)}
+.hs-info p{margin:4px 0 0;color:var(--text-2);font-size:.94rem}
+
+/* steps (practical) */
+.steps{list-style:none;margin:20px 0;padding:0;counter-reset:s;position:relative}
+.steps>li{counter-increment:s;position:relative;padding:0 0 22px 62px}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:var(--surface-2);border:1px solid var(--line-2);font:750 1rem var(--f-display);color:var(--text-2);transition:.25s;z-index:1}
+.steps>li::after{content:"";position:absolute;left:20px;top:46px;bottom:4px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li.done::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.steps>li.done::after{background:var(--ok)}
+.steps .st-card{padding:16px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--line);transition:.25s}
+.steps>li.done .st-card{border-color:rgba(61,220,151,.4)}
+.steps .st-title{font:700 1.05rem var(--f-display);margin:0 0 6px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.steps .st-check{flex:none;font:600 .78rem var(--f-body);padding:6px 10px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text-2);cursor:pointer;white-space:nowrap}
+.steps>li.done .st-check{background:rgba(61,220,151,.15);color:var(--ok);border-color:rgba(61,220,151,.4)}
+.steps .st-card p{margin:.4em 0;color:var(--text-2)}
+
+/* checklist */
+.checklist{list-style:none;padding:0;margin:16px 0;display:grid;gap:8px}
+.checklist li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);cursor:pointer;transition:.2s}
+.checklist li .box{flex:none;width:22px;height:22px;margin-top:2px;border-radius:7px;border:2px solid var(--line-2);display:grid;place-items:center;font-size:.75rem;color:transparent;transition:.2s}
+.checklist li.on{border-color:rgba(61,220,151,.4)}
+.checklist li.on .box{background:var(--ok);border-color:var(--ok);color:#0B0D14}
+.checklist li .pts{margin-left:auto;font:600 .8rem var(--f-mono);color:var(--muted);white-space:nowrap}
+.cl-sum{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:.92rem;color:var(--text-2)}
+.cl-sum .bar{flex:1;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.cl-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* variant picker */
+.vp-in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.vp-in input{width:120px;padding:11px 14px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:600 1rem var(--f-body)}
+.vp-out{margin-top:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.2),var(--surface));border:1px solid rgba(var(--accent-rgb),.4);display:none}
+.vp-out.on{display:block;animation:fade .35s}
+.vp-out .vn{font:700 .78rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.vp-out .vt{font:700 1.35rem var(--f-display);margin-top:4px}
+.vp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
+.vp-grid div{padding:9px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font-size:.86rem;color:var(--text-2)}
+.vp-grid div.hl{border-color:var(--accent);color:var(--text);background:rgba(var(--accent-rgb),.12)}
+.vp-grid div b{color:var(--accent);margin-right:6px}
+
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timer .tv{font:700 1.4rem var(--f-mono);min-width:5ch}
+
+/* notes */
+.notes-box textarea{width:100%;min-height:150px;padding:14px 16px;border-radius:14px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;resize:vertical}
+.notes-box .saved{font-size:.8rem;color:var(--muted);margin-top:6px}
+
+/* summary / key takeaways */
+.takeaways{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.takeaways div{padding:16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--accent);font-size:.94rem;color:var(--text-2)}
+.takeaways div b{display:block;color:var(--text);font-family:var(--f-display);margin-bottom:4px}
+
+/* do / dont */
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:20px 0}
+.dodont>div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.dodont .do{border-top:3px solid var(--ok)}.dodont .dont{border-top:3px solid var(--bad)}
+.dodont h4{margin:0 0 8px}.dodont .do h4{color:var(--ok)}.dodont .dont h4{color:var(--bad)}
+.dodont ul{margin:0;padding-left:1.1em;color:var(--text-2);font-size:.94rem}
+
+/* timeline */
+.timeline{position:relative;margin:22px 0;padding-left:28px}
+.timeline::before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--accent),var(--accent-2))}
+.timeline .tl{position:relative;margin-bottom:18px;padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.timeline .tl::before{content:"";position:absolute;left:-26px;top:18px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accent)}
+.timeline .tl .yr{font:700 .82rem var(--f-mono);color:var(--accent)}
+.timeline .tl h4{margin:2px 0 4px}
+.timeline .tl p{margin:0;color:var(--text-2);font-size:.93rem}
+
+/* demo playground */
+.demo{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.demo{grid-template-columns:1fr}}
+.demo .stage{border-radius:16px;border:1px solid var(--line);background:var(--bg-2);min-height:240px;display:grid;place-items:center;overflow:hidden;position:relative}
+.demo .controls{display:grid;gap:14px}
+.ctrl label{display:flex;justify-content:space-between;font-size:.86rem;color:var(--text-2);margin-bottom:5px}
+.ctrl label output{font:600 .84rem var(--f-mono);color:var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select,.inp{padding:9px 12px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.92rem}
+input[type=color]{width:44px;height:36px;border:1px solid var(--line-2);border-radius:10px;background:none;padding:2px;cursor:pointer}
+.seg{display:inline-flex;padding:4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);flex-wrap:wrap;gap:2px}
+.seg button{padding:7px 12px;border-radius:9px;border:0;background:transparent;color:var(--text-2);font:600 .85rem var(--f-body);cursor:pointer}
+.seg button.on{background:var(--bg-2);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.2)}
+
+/* result panel */
+.final{margin-top:60px;padding:clamp(22px,3vw,34px);border-radius:26px;border:1px solid rgba(var(--accent-rgb),.4);background:linear-gradient(140deg,rgba(var(--accent-rgb),.18),var(--surface) 60%)}
+.final h2{margin-bottom:6px}
+.final .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.final .stat{padding:16px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.final .stat b{display:block;font:750 1.7rem var(--f-display)}
+.final .stat span{font-size:.84rem;color:var(--muted)}
+.pager{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:26px}
+.pager a{display:block;min-width:0;overflow-wrap:anywhere;padding:18px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text);transition:.2s}
+.pager a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.pager a small{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+.pager a b{font-family:var(--f-display);font-weight:650}
+.pager a.next{text-align:right}
+.pager .ph{visibility:hidden}
+@media (max-width:480px){.pager{grid-template-columns:minmax(0,1fr)}.pager .ph{display:none}.pager a.next{text-align:left}}
+.checklist li{flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}.checklist li>*{min-width:0}.checklist li .pts{min-width:0}.checklist li code{white-space:normal}.checklist li>.ct{flex:1 1 0;min-width:0}
+.pager a b{overflow-wrap:anywhere}
+footer.foot{text-align:center;color:var(--muted);font-size:.82rem;padding:30px 0 10px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;padding:12px 18px;border-radius:14px;background:var(--bg-2);border:1px solid var(--line-2);box-shadow:var(--shadow);z-index:100;transition:.35s;font-size:.92rem}
+.toast.show{transform:translate(-50%,0);opacity:1}
+.to-top{position:fixed;right:18px;bottom:18px;z-index:40;opacity:0;pointer-events:none;transition:.3s}
+.to-top.show{opacity:1;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media print{.topbar,.toc,.to-top,.widget .btn,.pager{display:none!important}.layout{display:block}body{background:#fff;color:#000}}
+@media (max-width:600px){.menu,kbd{white-space:normal}}
+.demo .controls,.demo .stage{min-width:0}code{overflow-wrap:anywhere}
+
+/* ===== Sinov ishlari (Predict–Observe–Explain) ===== */
+.trials{display:grid;gap:16px}
+.tr-card{border-radius:20px;border:1px solid var(--line);background:var(--surface);overflow:hidden;transition:border-color .25s}
+.tr-card.done{border-color:rgba(61,220,151,.45)}
+.tr-head{display:flex;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;background:var(--surface-2)}
+.tr-no{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font:750 .95rem var(--f-display);color:#0B0D14;background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+.tr-card.done .tr-no{background:var(--ok)}
+.tr-ttl{flex:1;min-width:0;font:700 1.03rem/1.35 var(--f-display)}
+.tr-ttl small{display:block;font:600 .7rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.tr-tog{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--accent);font-weight:700;transition:transform .25s}
+.tr-card.open .tr-tog{transform:rotate(45deg)}
+.tr-body{display:none;padding:6px 18px 18px}
+.tr-card.open .tr-body{display:block;animation:fade .3s}
+.tr-part{margin-top:14px}
+.tr-lab{display:inline-flex;align-items:center;gap:6px;font:700 .7rem var(--f-display);letter-spacing:.13em;text-transform:uppercase;margin-bottom:6px}
+.tr-lab.t1{color:var(--accent)}.tr-lab.t2{color:var(--info)}.tr-lab.t3{color:var(--warn)}.tr-lab.t4{color:var(--ok)}.tr-lab.t5{color:var(--text-2)}
+.tr-part p{margin:.35em 0;color:var(--text-2)}
+.tr-part ol,.tr-part ul{margin:.3em 0;padding-left:1.25em;color:var(--text-2)}
+.tr-part li{margin:.25em 0}
+.tr-pred{display:grid;gap:8px}
+.tr-pred button{text-align:left;padding:10px 13px;border-radius:12px;border:1px solid var(--line);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;cursor:pointer;line-height:1.4}
+.tr-pred button:hover:not(:disabled){border-color:var(--accent)}
+.tr-pred button.right{border-color:var(--ok);background:rgba(61,220,151,.12)}
+.tr-pred button.wrong{border-color:var(--bad);background:rgba(255,107,122,.1)}
+.tr-reveal{display:none;margin-top:14px;padding:16px 18px;border-radius:16px;background:linear-gradient(140deg,rgba(61,220,151,.10),var(--surface));border:1px solid rgba(61,220,151,.3)}
+.tr-card.shown .tr-reveal{display:block;animation:fade .35s}
+.tr-reveal .tr-part:first-child{margin-top:0}
+.tr-note textarea{width:100%;min-height:74px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--bg-2);color:var(--text);font:inherit;font-size:.93rem;resize:vertical}
+.tr-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tr-sum{display:flex;align-items:center;gap:12px;margin-bottom:14px;font-size:.92rem;color:var(--text-2);flex-wrap:wrap}
+.tr-sum .bar{flex:1;min-width:120px;height:8px;border-radius:9px;background:var(--surface-2);overflow:hidden}
+.tr-sum .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .3s}
+
+/* telefon (375px) uchun himoya — vidjet ichidagi flex/grid bolalari toshmasin */
+.sec-head>div{min-width:0}.sec .card div,.sec .card label{min-width:0}.sec .card select,.sec .card input,.sec .card textarea{min-width:0;max-width:100%}.hook{overflow-wrap:anywhere}
+/* 390px: uzun variant/identifikatorlar katakni kengaytirmasin (tarjima-4 QA) */
+.ord-list{grid-template-columns:minmax(0,1fr)}
+.ord-list li>*{min-width:0}.ord-list li .t{min-width:0;overflow-wrap:anywhere}
+.q-opts{grid-template-columns:minmax(0,1fr)}
+.q-opt{min-width:0;overflow-wrap:anywhere}
+
+:root{--code-bg:#0B1020;--code-line:#1B2440}
+/* --- statik kod bloklari --- */
+pre.code,pre.pe-static{margin:14px 0;padding:14px 16px;border-radius:14px;background:var(--code-bg);border:1px solid var(--code-line);color:#E6EAFF;font:14px/1.6 var(--f-mono);overflow:auto;white-space:pre;tab-size:4}
+pre.code .cap,.code-cap{display:block;font:600 11px/1 var(--f-mono);color:#7A84A8;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px}
+.tc{color:#6B7699;font-style:italic}.ts{color:#FDE68A}.tk{color:#C4B5FD;font-weight:600}.tb{color:#5EEAD4}.tn{color:#FDBA74}
+/* terminal ko'rinishidagi natija */
+.term{margin:12px 0;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:#05080F}
+.term .tbar{display:flex;gap:6px;align-items:center;padding:8px 12px;background:#0E1426;font:600 12px var(--f-mono);color:#7A84A8}
+.term .tbar i{width:10px;height:10px;border-radius:50%;background:#FF5F57}.term .tbar i:nth-child(2){background:#FEBC2E}.term .tbar i:nth-child(3){background:#28C840}
+.term .tbar span{margin-left:8px}
+.term pre{margin:0;padding:12px 16px;color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap}
+
+/* --- Python vidjeti --- */
+.pyw .pe-wrap{display:flex;border-radius:14px;overflow:hidden;border:1px solid var(--code-line);background:var(--code-bg);font:14px/1.55 var(--f-mono)}
+.pe-gut{flex:0 0 auto;padding:.65em .55em;text-align:right;color:#4B5577;background:#080D1C;user-select:none;overflow:hidden;min-width:2.6em}
+.pe-gut span{display:block;line-height:1.55}
+.pe-box{position:relative;flex:1;min-width:0}
+.pe-hl,.pe-ta{position:absolute;inset:0;margin:0;padding:.65em .9em;font:inherit;line-height:1.55;white-space:pre;overflow:auto;tab-size:4;border:0;letter-spacing:0;word-spacing:0}
+.pe-hl{color:#E6EAFF;pointer-events:none}
+.pe-ta{background:transparent;color:transparent;caret-color:var(--accent);resize:none;outline:none;-webkit-text-fill-color:transparent}
+.pe-ta::selection{background:rgba(var(--accent-rgb),.25);-webkit-text-fill-color:#fff}
+.pe-wrap:focus-within{border-color:rgba(var(--accent-rgb),.55);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.12)}
+.pe-stdin{margin-top:10px}
+.pe-stdin label{display:block;font-size:.85rem;color:var(--text-2);margin-bottom:4px}
+.pe-stdin label small{color:var(--muted)}
+.pe-stdin textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line-2);background:var(--surface-2);color:var(--text);font:14px/1.5 var(--f-mono);padding:8px 10px;resize:vertical}
+.pe-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 10px}
+.pe-bar .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent));color:var(--bg);border-color:transparent;font-weight:700}
+.py-holat{font-size:.85rem;color:var(--muted);font-family:var(--f-mono)}
+.pe-out{margin:0;min-height:2.6em;max-height:340px;overflow:auto;padding:10px 14px;border-radius:12px;background:#05080F;border:1px solid var(--code-line);color:#CFFFE3;font:14px/1.55 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+.pe-out .pe-err{color:#FF8FA3}.pe-out .pe-in{color:#FACC15}.pe-ph{color:#4B5577;font-style:italic}
+.pe-hint{margin-top:10px;padding:10px 14px;border-radius:12px;background:rgba(250,204,21,.08);border:1px solid rgba(250,204,21,.35);font-size:.94rem}
+.pe-hint .pe-q{color:var(--warn);font-weight:600}
+.pe-gui{margin-top:12px}
+.pe-turtle{display:block;margin:12px auto 0;max-width:100%;border-radius:12px;border:1px solid var(--line-2);background:#fff}
+.pe-tests{margin-top:10px}
+.pe-tsum{padding:10px 14px;border-radius:12px;font-weight:600;margin-bottom:8px}
+.pe-tsum.ok{background:rgba(var(--accent-rgb),.10);border:1px solid rgba(var(--accent-rgb),.45);color:var(--ok)}
+.pe-tsum.no{background:rgba(255,92,122,.08);border:1px solid rgba(255,92,122,.4);color:var(--bad)}
+details.pe-t{border:1px solid var(--line);border-radius:10px;margin:6px 0;background:var(--surface)}
+details.pe-t summary{cursor:pointer;padding:8px 12px;font-weight:600}
+details.pe-t.ok summary{color:var(--ok)}details.pe-t.no summary{color:var(--bad)}
+details.pe-t div{padding:0 12px 10px;display:grid;gap:4px}
+details.pe-t code{display:block;white-space:pre-wrap;padding:6px 10px;color:var(--text)}
+/* qadamma-qadam */
+.pe-iz{margin-top:14px;border:1px solid var(--line-2);border-radius:14px;padding:12px;background:var(--surface)}
+.iz-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.iz-n{font:600 .85rem var(--f-mono);color:var(--accent)}
+.iz-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
+@media (max-width:760px){.iz-grid{grid-template-columns:1fr}}
+.iz-kod{max-height:320px;overflow:auto;border-radius:10px;background:var(--code-bg);padding:8px 0;font:13.5px/1.6 var(--f-mono);color:#E6EAFF}
+.iz-l{display:flex;gap:10px;padding:0 10px;border-left:3px solid transparent;white-space:pre}
+.iz-l code{background:none;padding:0;color:inherit;font:inherit}
+.iz-l.on{background:rgba(var(--accent-rgb),.14);border-left-color:var(--accent)}
+.iz-l.on .iz-no:before{content:"➜ ";color:var(--accent)}
+.iz-no{color:#4B5577;min-width:2.4em;text-align:right;user-select:none}
+.iz-stek{font-size:.85rem;color:var(--text-2);margin-bottom:6px}
+.iz-var{width:100%;border-collapse:collapse;font:13px var(--f-mono)}
+.iz-var th,.iz-var td{border:1px solid var(--line);padding:5px 8px;text-align:left}
+.iz-var th{background:var(--surface-2);font-family:var(--f-body);font-size:.8rem}
+.iz-var tr.yangi td{background:rgba(250,204,21,.14);transition:background .3s}
+.iz-var tr.glob td{background:var(--surface-2);color:var(--muted);font-size:.75rem}
+.iz-lab{margin:8px 0 4px;font-size:.8rem;color:var(--muted)}
+.iz-out{margin:0;padding:8px 10px;border-radius:8px;background:#05080F;color:#CFFFE3;font:13px/1.5 var(--f-mono);min-height:2em;max-height:140px;overflow:auto;white-space:pre-wrap}
+.iz-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.iz-nav input[type=range]{flex:1;min-width:120px;accent-color:var(--accent)}
+/* tkinter oynasi */
+.tk-oyna{display:inline-block;max-width:100%;border-radius:10px;overflow:hidden;border:1px solid #9aa3b5;box-shadow:0 10px 30px rgba(0,0,0,.35);background:#f0f0f0;color:#111;font:14px "Segoe UI",system-ui,sans-serif;margin:0 12px 12px 0;vertical-align:top}
+.tk-sarl{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:6px 10px;background:#fff;border-bottom:1px solid #d5d8de;font-size:12.5px}
+.tk-b{display:flex;gap:12px}.tk-b i{display:block;width:10px;height:10px;border-radius:2px;border:1.5px solid #666}.tk-b i:last-child{border-color:#c33}
+.tk-ich{padding:10px;min-width:220px;min-height:60px;box-sizing:border-box;position:relative}
+.tk-ich.tk-grid,.tk-frame.tk-grid{display:grid;align-items:center;justify-items:start}
+.tkw{box-sizing:border-box;font:inherit;color:inherit}
+.tk-label{padding:2px 4px}
+.tk-btn{padding:5px 14px;border:1px solid #adadad;border-radius:3px;background:#e1e1e1;color:#111;cursor:pointer}
+.tk-btn:hover{background:#e5f1fb;border-color:#0078d7}.tk-btn:active{background:#cce4f7}
+.tk-entry,.tk-text,.tk-list,.tk-check input{font:inherit}
+.tk-entry{padding:4px 6px;border:1px solid #7a7a7a;background:#fff;color:#111;border-radius:2px}
+.tk-text{border:1px solid #7a7a7a;background:#fff;color:#111;padding:4px;min-width:30ch}
+.tk-list{border:1px solid #7a7a7a;background:#fff;color:#111;min-width:16ch}
+.tk-frame{display:block;padding:2px}
+.tk-lframe{border:1px solid #c6c6c6;border-radius:4px;padding:14px 8px 8px;position:relative;margin-top:8px}
+.tk-lframe:before{content:attr(data-t);position:absolute;top:-9px;left:8px;background:#f0f0f0;padding:0 4px;font-size:12px}
+.tk-check{display:inline-flex;align-items:center;gap:2px;cursor:pointer}
+.tk-canvas{border:1px solid #bbb;background:#fff}
+/* Z-avlod elementlari */
+.hook{position:relative;margin:4px 0 22px;padding:18px 20px 18px 64px;border-radius:18px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.10),rgba(167,139,250,.12));border:1px solid rgba(var(--accent-rgb),.28)}
+.hook:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2 4 14h7l-1 8 9-12h-7z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M13 2 4 14h7l-1 8 9-12h-7z%22/%3E%3C/svg%3E") center/contain no-repeat;position:absolute;left:18px;top:16px;font-size:28px}
+.hook b.q{display:block;font-family:var(--f-display);font-size:1.08rem;margin-bottom:4px}
+.hook p{margin:.2em 0 0}
+.minut{margin:22px 0;padding:18px 20px;border-radius:18px;border:1px dashed rgba(var(--accent-rgb),.5);background:rgba(var(--accent-rgb),.05)}
+.minut h4{margin:0 0 8px;font-family:var(--f-mono);color:var(--accent);font-size:.95rem;letter-spacing:.04em}
+.minut ol{margin:0;padding-left:1.3em}.minut li{margin:4px 0}
+.hayot{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.hayot>div{padding:14px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.hayot>div b{display:block;margin-bottom:4px}
+.hayot>div .e{font-size:1.6rem;line-height:1;display:block;margin-bottom:6px}
+.pyto{display:flex;gap:12px;align-items:flex-start;margin:16px 0;padding:12px 16px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.pyto:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cpath d=%22M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z%22/%3E%3C/svg%3E") center/contain no-repeat;font-size:26px;line-height:1}
+.pyto p{margin:0}
+.xp{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(250,204,21,.12);border:1px solid rgba(250,204,21,.4);color:var(--warn);font:700 .8rem var(--f-mono)}
+.boss{margin:26px 0;padding:20px 22px;border-radius:20px;background:linear-gradient(135deg,rgba(255,92,122,.12),rgba(167,139,250,.14));border:1px solid rgba(255,92,122,.35)}
+.boss h3{margin-top:0}
+.boss h3:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M3 19h18M4 16 3 7l5 4 4-6 4 6 5-4-1 9z%22/%3E%3C/svg%3E") center/contain no-repeat;margin-right:.35em;}
+.xarita{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.xarita a,.xarita div{display:block;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--text)}
+.xarita small{display:block;color:var(--muted);font-family:var(--f-mono);font-size:.75rem}
+@media (max-width:600px){.pe-out{font-size:13px}.pyw .pe-wrap{font-size:13px}.hook{padding-left:54px}}
+
+/* --- SQL va veb vidjetlari --- */
+.sql-out{margin-top:4px}.sql-nat{margin:0}.sql-nat table{font:13.5px var(--f-mono)}.sql-nat td,.sql-nat th{padding:6px 10px}
+.sql-n{display:block;color:var(--muted);font-size:.8rem;margin-top:4px}.nul{color:var(--muted)}
+.sql-jad{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.9rem}
+.web-tab{display:flex;gap:6px;margin-bottom:8px}
+.web-natija{display:block;width:100%;border:1px solid var(--line-2);border-radius:12px;background:#fff}
+.web-t{padding:6px 12px;border-radius:10px;margin:4px 0;font-size:.92rem}.web-t.ok{color:var(--ok);background:rgba(var(--accent-rgb),.06)}.web-t.no{color:var(--bad);background:rgba(255,92,122,.06)}
+/* 390px: uzun so'z/identifikatorlar chiqib ketmasin (tarjima-4 QA) */
+.minut li{overflow-wrap:anywhere}
+
+/* --- Moslashuvchanlik himoyasi (telefon 360px dan katta monitorgacha) --- */
+img,video,canvas,iframe{max-width:100%}
+img,video{height:auto}
+.sec{min-width:0;overflow-wrap:break-word}
+.sec .widget,.sec .card,.sec figure,.sec .tabs,.sec .grid>*{min-width:0;max-width:100%}
+.sec .widget,.sec figure{overflow-x:auto}
+.sec button,.sec .btn{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.sec code,.sec kbd,.sec .menu{overflow-wrap:anywhere}
+.sec table{max-width:100%}
+.sec svg{max-width:100%}
+@media (max-width:820px){.sec [style*="width:"]{max-width:100%}.sec pre{max-width:100%}}
+@media (max-width:480px){.steps .st-check{flex:0 1 auto;white-space:normal;text-align:center}.steps>li{flex-wrap:wrap}.sec select{max-width:100%;min-width:0}}
+
+/* «Brauzer ichida brauzer — ijodkor studiyasi» mavzusi */
+:root{--accent:#60A5FA;--accent-2:#F472B6;--accent-rgb:96,165,250;--bg:#0D0F1A;--bg-2:#141729;--text:#EEF0FF;--text-2:#B3B8DA;--muted:#7C82A8;--code-bg:#0B1020;--code-line:#1B2440;--surface:rgba(255,255,255,.05);--surface-2:rgba(255,255,255,.085);--line:rgba(255,255,255,.12);--line-2:rgba(255,255,255,.22);
+  --ok:#34D399;--bad:#FB7185;--warn:#FBBF24;--info:#60A5FA;
+  --f-display:"Syne","Segoe UI",system-ui,sans-serif;--f-body:"DM Sans","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;--f-mono:"Fira Code",Consolas,Menlo,monospace}
+[data-theme="light"]{--accent:#2563EB;--accent-2:#DB2777;--accent-rgb:37,99,235;--bg:#FAFAFF;--bg-2:#F0F1FB;--text:#11142A;--text-2:#41466A;--muted:#767BA0;--code-bg:#0F172A;--code-line:#1B2440;--surface:#FFFFFF;--surface-2:rgba(0,0,0,.035);--line:rgba(20,30,60,.12);--line-2:rgba(20,30,60,.22);
+  --ok:#059669;--bad:#DC2626;--warn:#B45309;--info:#2563EB}
+body{background-image:radial-gradient(900px 420px at 100% -10%,rgba(236,72,153,.12),transparent 60%),radial-gradient(800px 420px at -10% 10%,rgba(37,99,235,.12),transparent 60%);background-attachment:fixed}
+.brand .logo{background:linear-gradient(135deg,var(--accent),var(--accent-2))!important;color:var(--bg)!important;font-weight:800}
+.hero h1{font-size:clamp(1.6rem,3.4vw,2.6rem)!important;line-height:1.15}
+.hero h1.uzun{font-size:clamp(1.35rem,2.6vw,2.05rem)!important}
+code{color:var(--accent)}
+.pyto:before{content:"";display:inline-block;width:1em;height:1em;vertical-align:-.15em;background-color:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 8h3.5a2 2 0 1 1 4 0H15v3.5a2 2 0 1 1 0 4V19H4z%22/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M4 8h3.5a2 2 0 1 1 4 0H15v3.5a2 2 0 1 1 0 4V19H4z%22/%3E%3C/svg%3E") center/contain no-repeat}
+.pe-bar .btn.primary{color:#fff}
+[data-theme="dark"] .pe-bar .btn.primary{color:var(--bg)}
+
+
+/* QA: mobil toshishdan himoya (375px) */
+.sec-head>div{min-width:0}.sec h2,.sec h3{overflow-wrap:anywhere}
+.sec select,.sec input,.sec textarea{max-width:100%}
+.checklist li>*{min-width:0;overflow-wrap:anywhere}
+.sec li,.sec p{overflow-wrap:anywhere}
+.sec .card div,.sec .card label{min-width:0}.sec .card select,.sec .card input,.sec .card textarea{min-width:0;max-width:100%}
+.sec .card table{display:block;overflow-x:auto;max-width:100%}.sec div>b{overflow-wrap:anywhere}
+.m06-bar,.m07-row{flex-wrap:wrap}
+.hook,.hook .q{overflow-wrap:anywhere}.sec .card [class$="-fn"]{overflow-wrap:anywhere}
+
+</style>
+<link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/1_Maruza_darslari/13_PHP_va_MySQL_integratsiyasi.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/1_Maruza_darslari/13_PHP_va_MySQL_integratsiyasi.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/1_Maruza_darslari/13_PHP_va_MySQL_integratsiyasi.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/1_Maruza_darslari/13_PHP_va_MySQL_integratsiyasi.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/1_Maruza_darslari/13_PHP_va_MySQL_integratsiyasi.html">
+</head>
+<body data-prog="veb">
+<script type="application/json" id="lesson-meta">{"id": "M13", "kind": "maruza", "num": 13, "prog": "veb", "title": "PHP and MySQL integration", "lead": "You search for noutbook in Uzum, and it returns 30 products with price, image, and stock availability in less than a second. <b>in the database</b> In this tutorial, you'll learn about MySQL/MariaDB, how to securely connect from PHP to a database via PDO, and four basic steps that can help you do it. <b>CRUD</b>You're going to learn a lot.", "duration": "2 academic hours (80 minutes)", "goals": ["Explain the origins of MySQL and MariaDB, client-server architecture, basic data types, and utf8mb4 encoding", "You can create databases and tables through phpMyAdmin and the console client", "You can connect from PHP to MySQL using PDO (DSN, error mode, encoding), catch errors with try/catch", "You can safely add user information to a query with prepared/execute requests", "SELECT natijasini fetch()/fetchAll() bilan olib, htmlspecialchars() orqali HTML jadvalga chiqara olasiz", "CRUD amallarini (INSERT, SELECT, UPDATE, DELETE) PHP’da yozib, lastInsertId(), rowCount() va tranzaksiyalardan foydalana olasiz"], "plan": ["MySQL/MariaDB", "Database connections and queries", "CRUD amallari"], "file": "13_PHP_va_MySQL_integratsiyasi.html"}</script>
+<header class="topbar">
+  <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
+  <a class="brand" href="../index.html"><span class="logo"></></span><span>Getting Started with Web Programming</span></a>
+  <span class="crumb">/ Lesson of the lecture / Lecture 13</span>
+  <div class="actions">
+    <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch color theme" title="Dark / light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+  </div>
+  <div class="read-progress"></div>
+</header>
+<div class="scrim"></div>
+<div class="layout">
+<aside class="toc" aria-label="Contents">
+  <div class="toc-title">Contents</div>
+  <nav id="tocList"></nav>
+  <div class="toc-progress">Mastery: <span id="tocPct"></span><div class="bar"><i id="tocBar"></i></div></div>
+</aside>
+<main>
+<header class="hero">
+  <span class="kicker">The lesson is in HTML · CSS · JS</span>
+  <h1>PHP and MySQL integration</h1>
+  <p class="lead">You search for noutbook in Uzum, and it returns 30 products with price, image, and stock availability in less than a second. <b>in the database</b> In this tutorial, you'll learn about MySQL/MariaDB, how to securely connect from PHP to a database via PDO, and four basic steps that can help you do it. <b>CRUD</b>You're going to learn a lot.</p>
+  <div class="meta">
+    <span class="chip">- two books: <b>Report No. 13 by the</b></span>
+    <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
+    <span class="chip">🌐 <b>The live editor</b> · result immediately</span>
+    <span class="chip">PHP asks, MySQL answers</span>
+  </div>
+  <div class="num">13</div>
+</header>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>Explain the origins of MySQL and MariaDB, client-server architecture, basic data types, and utf8mb4 encoding</li><li>You can create databases and tables through phpMyAdmin and the console client</li><li>You can connect from PHP to MySQL using PDO (DSN, error mode, encoding), catch errors with try/catch</li><li>You can safely add user information to a query with prepared/execute requests</li><li>SELECT natijasini fetch()/fetchAll() bilan olib, htmlspecialchars() orqali HTML jadvalga chiqara olasiz</li><li>CRUD amallarini (INSERT, SELECT, UPDATE, DELETE) PHP’da yozib, lastInsertId(), rowCount() va tranzaksiyalardan foydalana olasiz</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>MySQL/MariaDB</li><li>Database connections and queries</li><li>CRUD operations</li></ol></div></div><div class="pyto"><p>Hello, I'm going to introduce PHP and MySQL today. <b>Never paste a value from the user into an SQL string</b> only <code>?</code> or <code>Name of file:</code> This one habit can save your site from some of the worst attacks in history.</p></div></section>
+<div class="hook"><b class="q">Why aren't there separate HTML pages for each of the 1 million products on Vine?</b><p>Imagine: manually for each product <code>noutbuk-1.html</code>, <code>noutbuk-2.html</code>... thousands of files to edit when the price changes. <code>mahsulot.php?id=…</code>PHP . This is <code>and id</code> It's like, you know, if the price of a product changes one cell in the database, it updates everywhere instantly.</p></div>
+
+<section class="sec" data-toc="Key terms" data-sub="Glossary">
+  <h2>Key terms</h2>
+  <p class="lead-p">First, try to memorize the meaning of a term and then click on it to check.</p>
+  <div class="w-flip" data-title="10 key terms"><script type="application/json">
+  [
+   {"t":"MBBT (RDBMS)","d":"A relational database management system (RDBMS) that stores data in tables and performs SQL queries, such as MySQL, MariaDB, PostgreSQL, SQLite."},
+   {"t":"MySQL","d":"One of the most popular open-source RDBMSs, released in 1995 and now owned by Oracle."},
+   {"t":"MariaDB","d":"It's an open-source fork started by Michael Videnius, the cofounder of MySQL.It's almost fully compatible with MySQL: same commands, same PHP code."},
+   {"t":"phpMyAdmin","d":"A web application written in PHP for managing MySQL/MariaDB through the browser: creating databases and tables, viewing data, writing SQL. <code>http://localhost/phpmyadmin</code>."},
+   {"t":"PDO","d":"PHP Data Objects The only interface for PHP to work with databases. Using the same code, you can connect to MySQL, PostgreSQL, SQLite and others."},
+   {"t":"DSN","d":"Data Source Name — ulanish satri: <code>mysql:host=localhost;dbname=dokon;charset=utf8mb4</code>. Qaysi drayver, qaysi server, qaysi baza va kodlashni bildiradi."},
+   {"t":"Prepared statement","d":"So‘rov shabloni (<code>WHERE id = ?</code>) va qiymatlar alohida yuboriladi. Qiymat hech qachon SQL kodi sifatida talqin qilinmaydi — SQL in’yeksiyadan asosiy himoya."},
+   {"t":"CRUD","d":"Create, Read, Update, Delete The four basic actions that you can perform on data. In SQL: INSERT, SELECT, UPDATE, DELETE."},
+   {"t":"This is the primary key of AutoIncrement .","d":"Primary key A unique identifier column for each row (usually <code>and id</code>AUTO_INCREMENT MySQL itself assigns a number to the new row."},
+   {"t":"utf8mb4","d":"Full UTF-8 encoding in MySQL (up to 4 bytes per character): also supports the English ʻ symbol, Cyrillic and emoji 😀. <code>and utf8</code> actually 3 bytes <code>and utf8mb3</code> does not support emoji."}
+  ]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="MySQL/MariaDB" data-sub="Topic 13.1">
+  <h2>MySQL/MariaDB</h2>
+  <p class="lead-p">PHP shelf, database warehouse. The shelf goes to the warehouse for each order and retrieves the desired product. MySQL and MariaDB are the most popular repositories on the web.</p>
+
+  <div class="callout def"><span class="ct">Definition</span><p><strong>The MySQL</strong> and <strong>MariaDB is</strong> relational database management systems: data is interconnected <b>tables and</b>in (rows and columns) <b>SQL</b> It allows you to query in Structured Query Language (SQL). <b>the server</b> works as: a separate process (<code>mysqld is</code>) usually <b>3306</b>-waits for the customer's request at the port.</p></div>
+
+  <h3>A brief history: one father two daughters</h3>
+  <div class="table-wrap"><div class="cap">Table 13.1 Major milestones in the history of MySQL and MariaDB</div>
+  <table><thead><tr><th>Year</th><th>Event</th></tr></thead><tbody>
+    <tr><td>1995</td><td>MySQL AB is a Swedish company (M. Videnius, D. Aksmark, A. Larsson) that released MySQL in the name of My Videnius's daughter.</td></tr>
+    <tr><td>2000s</td><td>MySQL + PHP + Apache + Linux is equal to <b>LAMP</b> WordPress, the first version of Facebook, Wikipedia all grew out of this.</td></tr>
+    <tr><td>2008</td><td>Sun Microsystems has acquired MySQL AB.</td></tr>
+    <tr><td>2009</td><td>Project from Videnius MySQL <b>MariaDB is</b>The goal is to keep it open source forever.</td></tr>
+    <tr><td>2010</td><td>Oracle acquired Sun MySQL also moved to Oracle.</td></tr>
+    <tr><td>Today</td><td>MySQL 8.x and MariaDB 10.x/11.x are being developed in parallel. XAMPP, many Linux distributions and hosts offer MariaDB as standard.</td></tr>
+  </tbody></table></div>
+  <div class="callout tip"><span class="ct">Practical conclusion</span><p>In this discipline, the difference between MySQL and MariaDB is subtle: SQL commands, phpMyAdmin, and PHP code (<code>and mysql:</code> In XAMPP, if you click the MySQL button, it will actually start MariaDB.</p></div>
+
+  <h3>The client-server architecture</h3>
+  <figure class="fig">
+    <svg viewBox="0 0 760 230" role="img" aria-label="The MySQL client-server architecture">
+      <defs><marker id="m13ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#60A5FA"/></marker></defs>
+      <g font-family="DM Sans, Segoe UI, sans-serif" font-size="13" fill="currentColor">
+        <rect x="10" y="14" width="190" height="56" rx="12" fill="#60A5FA" fill-opacity=".12" stroke="#60A5FA"/><text x="105" y="38" text-anchor="middle" font-weight="700">PHP (PDO / mouse)</text><text x="105" y="57" text-anchor="middle" fill="#7C82A8">web site code</text>
+        <rect x="10" y="86" width="190" height="56" rx="12" fill="#F472B6" fill-opacity=".12" stroke="#F472B6"/><text x="105" y="110" text-anchor="middle" font-weight="700">phpMyAdmin</text><text x="105" y="129" text-anchor="middle" fill="#7C82A8">Browser-based control</text>
+        <rect x="10" y="158" width="190" height="56" rx="12" fill="#FBBF24" fill-opacity=".14" stroke="#FBBF24"/><text x="105" y="182" text-anchor="middle" font-weight="700">mysql (console)</text><text x="105" y="201" text-anchor="middle" fill="#7C82A8">mysql and root</text>
+        <rect x="330" y="50" width="190" height="130" rx="16" fill="#34D399" fill-opacity=".12" stroke="#34D399"/><text x="425" y="80" text-anchor="middle" font-weight="700">mysqld (server)</text><text x="425" y="102" text-anchor="middle" font-family="Fira Code, monospace">port number 3306</text><text x="425" y="126" text-anchor="middle" fill="#7C82A8">analyzes the survey,</text><text x="425" y="144" text-anchor="middle" fill="#7C82A8">He plans, he executes.</text><text x="425" y="162" text-anchor="middle" fill="#7C82A8">user rights</text>
+        <rect x="600" y="40" width="150" height="150" rx="16" fill="#A78BFA" fill-opacity=".12" stroke="#A78BFA"/><text x="675" y="68" text-anchor="middle" font-weight="700">The Disk</text><text x="675" y="94" text-anchor="middle" font-family="Fira Code, monospace" font-size="12">The InnoDB</text><text x="675" y="114" text-anchor="middle" fill="#7C82A8" font-size="12">the tables,</text><text x="675" y="132" text-anchor="middle" fill="#7C82A8" font-size="12">the indices,</text><text x="675" y="150" text-anchor="middle" fill="#7C82A8" font-size="12">the transaction journal is</text>
+        <line x1="200" y1="42" x2="326" y2="90" stroke="#60A5FA" stroke-width="2" marker-end="url(#m13ar)"/>
+        <line x1="200" y1="114" x2="326" y2="114" stroke="#60A5FA" stroke-width="2" marker-end="url(#m13ar)"/>
+        <line x1="200" y1="186" x2="326" y2="140" stroke="#60A5FA" stroke-width="2" marker-end="url(#m13ar)"/>
+        <line x1="520" y1="115" x2="596" y2="115" stroke="#34D399" stroke-width="2" marker-end="url(#m13ar)"/>
+        <text x="263" y="225" text-anchor="middle" fill="#7C82A8">customers (clients)</text>
+      </g>
+    </svg>
+    <figcaption><b>Figure 13.1 is shown below.</b> The MySQL/MariaDB server and the clients that connect to it. PHP is also a common client for</figcaption>
+  </figure>
+  <p>Key point: web server (Apache) and the base server <b>two different programs</b>. On a small site , they are on one computer (<code>localhost</code>PHP connects to the database through a network, with a login and password, just as a browser would connect to a web server.</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>The XAMPP Shell console client</span></div><pre>C:\xampp&gt; mysql -u root -p Enter password: MariaDB [(none) ]&gt; in Unix.&gt; USE closed; database changed MariaDB [closed]&gt; Empty set of tables</pre></div>
+
+  <h3>Table creation and data types</h3>
+  <pre class="code"><span class="code-cap">dokon.sql</span><span class="tk">Creating the table</span> products (            <span class="tk">INT UNSIGNED AUTO_INCREMENT PRIMARY KEY This key is used to</span>, name           <span class="tk">VARCHAR</span>(<span class="tn">150</span>)   <span class="tk">Not Null</span>, price          <span class="tk">DECIMAL</span>(<span class="tn">12</span>,<span class="tn">2</span>) <span class="tk">Not Null</span>,           <span class="tc">-- money is never FLOAT!</span>
+    number of          <span class="tk">The default value is NULL</span> <span class="tn">0</span>and category_id <span class="tk">INT Unsigned</span>, created    <span class="tk">time stamp .</span>,
+    <span class="tk">Foreign Key</span> (category_id) is <span class="tk">REFERENCES</span> the categories ((id)) <span class="tk">ENGINE</span>=InnoDB <span class="tk">Default charging</span>=utf8mb4;</pre>
+  <div class="table-wrap"><div class="cap">Table 13.2 - The most common MySQL types in web applications</div>
+  <table><thead><tr><th>Type</th><th>Why</th><th>Example</th></tr></thead><tbody>
+    <tr><td><code>INT</code>, <code>BIGINT</code></td><td>Whole numbers: id, number, age</td><td><code>The number is INT NOT NULL</code></td></tr>
+    <tr><td><code>DECIMAL ((p,s) is the</code></td><td>Clear fractions <b>money</b></td><td><code>the price is DECIMAL (((12,2)</code> → 6490000.00</td></tr>
+    <tr><td><code>(including VARCHAR)</code></td><td>Short text (up to n characters)</td><td>name, email, address</td></tr>
+    <tr><td><code>TEXT</code></td><td>Long text</td><td>the article, commentary, description</td></tr>
+    <tr><td><code>DATE</code>, <code>DATETIME</code>, <code>TIMESTAMP</code></td><td>Date and time</td><td><code>'2026-11-28 14:30:00'</code></td></tr>
+    <tr><td><code>ENUM('a','b')</code></td><td>One of the predefined values</td><td><code>state ENUM ((new, delivered))</code></td></tr>
+    <tr><td><code>BOOLEAN</code></td><td>Yes / no (actually <code>TINYINT ((1)) is the</code>: 0/1)</td><td><code>the active BOOLEAN DEFAULT 1 is</code></td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Attention</span><p>Encoding <b>from the beginning</b> <code>and utf8mb4</code> in the database, table and link (<code>charset=utf8mb4</code>Otherwise, instead of past days , use past days or <code>??????</code> InnoDB, on the other hand, supports standard "engine" - transactions and FOREIGN KEYs since MySQL 5.5.</p></div>
+
+  <h3>This is a phpMyAdmin simulator</h3>
+  <p>A simplified version of phpMyAdmin in XAMPP. Select the tables on the left and replace the top tabs: <b>View of</b> data, <b>Setting up</b> columns and keys, <b>SQL</b> The command that created the table. Click a column name Rows are sorted by this column (even <code>Order by</code>).</p>
+  <div class="card" id="m13-pma">
+    <style>
+      #m13-pma .m13-win{border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:var(--surface)}
+      #m13-pma .m13-bar{display:flex;align-items:center;gap:6px;padding:7px 10px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+      #m13-pma .m13-bar i{width:10px;height:10px;border-radius:50%;background:#FF5F57;flex:none}
+      #m13-pma .m13-bar i:nth-child(2){background:#FEBC2E}#m13-pma .m13-bar i:nth-child(3){background:#28C840}
+      #m13-pma .m13-url{flex:1;min-width:0;font:12px var(--f-mono);padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #m13-pma .m13-body{display:grid;grid-template-columns:190px minmax(0,1fr);min-height:300px}
+      @media (max-width:640px){#m13-pma .m13-body{grid-template-columns:1fr}}
+      #m13-pma .m13-tree{border-right:1px solid var(--line);padding:10px;font:13px var(--f-mono);background:var(--surface-2)}
+      #m13-pma .m13-tree div{padding:3px 6px;border-radius:6px;cursor:pointer}
+      #m13-pma .m13-tree div.on{background:var(--accent);color:#fff}
+      #m13-pma .m13-main{padding:10px;min-width:0}
+      #m13-pma .m13-info{font:12px var(--f-mono);color:var(--muted);margin-bottom:8px}
+      #m13-pma .m13-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:8px}
+      #m13-pma .m13-tabs button{border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;background:var(--surface-2);color:var(--text);padding:5px 12px;cursor:pointer;font:600 13px var(--f-body)}
+      #m13-pma .m13-tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+      #m13-pma .m13-out{overflow:auto;max-height:280px}
+      #m13-pma table{border-collapse:collapse;width:100%;font-size:.85rem}
+      #m13-pma th,#m13-pma td{border:1px solid var(--line);padding:4px 7px;text-align:left;white-space:nowrap}
+      #m13-pma th{background:var(--surface-2);cursor:pointer}
+      #m13-pma pre{margin:0;padding:10px;border-radius:10px;background:#0B1020;color:#CFE3FF;font:12.5px/1.55 var(--f-mono);white-space:pre-wrap}
+      #m13-pma .m13-sqlline{font:12px var(--f-mono);padding:6px 8px;border-radius:8px;background:rgba(52,211,153,.1);border:1px solid rgba(52,211,153,.4);margin-bottom:8px;word-break:break-all}
+    </style>
+    <div class="m13-win">
+      <div class="m13-bar"><i></i><i></i><i></i><span class="m13-url">http://localhost/phpmyadmin/index.php?db=dokon</span></div>
+      <div class="m13-body">
+        <div class="m13-tree"><b>other</b></div>
+        <div class="m13-main">
+          <div class="m13-info">The server is 127.0.0.1:3306 · MariaDB (XAMPP) · utf8mb4_unicode_ci</div>
+          <div class="m13-tabs"><button type="button" data-t="kor" class="on">View</button><button type="button" data-t="tuz">Configuration</button><button type="button" data-t="sql">SQL</button></div>
+          <div class="m13-out"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m13-pma'); if(!w) return;
+    var DB={
+      kategoriyalar:{cols:[['id','int(10) unsigned','Yo‘q','PRI','auto_increment'],['nom','varchar(80)','Yo‘q','UNI','']],
+        rows:[[1,'Noutbuklar'],[2,'Smartfonlar'],[3,'Quloqchinlar'],[4,'Kitoblar']],
+        sql:"CREATE TABLE kategoriyalar (\n  id  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,\n  nom VARCHAR(80) NOT NULL UNIQUE\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"},
+      mahsulotlar:{cols:[['id','int(10) unsigned','Yo‘q','PRI','auto_increment'],['nom','varchar(150)','Yo‘q','',''],['narx','decimal(12,2)','Yo‘q','',''],['soni','int(11)','Yo‘q','','DEFAULT 0'],['kategoriya_id','int(10) unsigned','Ha','MUL','→ kategoriyalar.id']],
+        rows:[[1,'Lenovo IdeaPad 3 noutbuk','6490000.00',12,1],[2,'HP 250 G9 noutbuk','5890000.00',0,1],[3,'Samsung Galaxy A35','4290000.00',25,2],[4,'Redmi Note 13','2790000.00',40,2],[5,'AirPods Pro from Apple','3190000.00',7,3],[6,'JBL Tune 520BT','590000.00',31,3],[7,'Past days (A. Qodiriy)','65000.00',120,4],[8,'Python. Basic course','89000.00',0,4]],
+        sql:"CREATE TABLE mahsulotlar (\n  id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,\n  nom           VARCHAR(150) NOT NULL,\n  narx          DECIMAL(12,2) NOT NULL,\n  soni          INT NOT NULL DEFAULT 0,\n  kategoriya_id INT UNSIGNED,\n  FOREIGN KEY (kategoriya_id) REFERENCES kategoriyalar(id)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"},
+      buyurtmalar:{cols:[['id','int(10) unsigned','Yo‘q','PRI','auto_increment'],['mahsulot_id','int(10) unsigned','Yo‘q','MUL','→ mahsulotlar.id'],['miqdor','int(11)','Yo‘q','',''],['telefon','varchar(13)','Yo‘q','',''],['holat','enum(\'yangi\',\'yo‘lda\',\'yetkazildi\')','Yo‘q','','DEFAULT \'yangi\''],['vaqt','timestamp','Yo‘q','','CURRENT_TIMESTAMP']],
+        rows:[[1,3,1,'+998901234567','yetkazildi','2026-11-20 10:15:02'],[2,6,2,'+998935550011','yo‘lda','2026-11-27 18:40:51'],[3,1,1,'+998977001122','yangi','2026-11-28 09:05:13']],
+        sql:"CREATE TABLE buyurtmalar (\n  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,\n  mahsulot_id INT UNSIGNED NOT NULL,\n  miqdor      INT NOT NULL,\n  telefon     VARCHAR(13) NOT NULL,\n  holat       ENUM('yangi','yo‘lda','yetkazildi') NOT NULL DEFAULT 'yangi',\n  vaqt        TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n  FOREIGN KEY (mahsulot_id) REFERENCES mahsulotlar(id)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"}
+    };
+    var st={t:'mahsulotlar',tab:'kor',sort:null,desc:false};
+    var tree=w.querySelector('.m13-tree'), out=w.querySelector('.m13-out'), url=w.querySelector('.m13-url');
+    Object.keys(DB).forEach(function(k){ var d=document.createElement('div'); d.textContent='▦ '+k; d.dataset.k=k; d.addEventListener('click',function(){st.t=k;st.sort=null;draw();}); tree.appendChild(d); });
+    w.querySelectorAll('.m13-tabs button').forEach(function(b){ b.addEventListener('click',function(){st.tab=b.dataset.t;draw();}); });
+    function cell(tag,txt){var e=document.createElement(tag);e.textContent=txt;return e;}
+    function draw(){
+      tree.querySelectorAll('div').forEach(function(d){d.classList.toggle('on',d.dataset.k===st.t);});
+      w.querySelectorAll('.m13-tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===st.tab);});
+      url.textContent='http://localhost/phpmyadmin/index.php?db=dokon&table='+st.t;
+      var T=DB[st.t]; out.innerHTML='';
+      if(st.tab==='sql'){ var p=document.createElement('pre'); p.textContent=T.sql; out.appendChild(p); return; }
+      var tb=document.createElement('table'), hr=document.createElement('tr');
+      if(st.tab==='tuz'){
+        ['#','Nomi','Turi','Null','Kalit','Qo‘shimcha'].forEach(function(h){hr.appendChild(cell('th',h));}); tb.appendChild(hr);
+        T.cols.forEach(function(c,i){ var r=document.createElement('tr'); r.appendChild(cell('td',i+1)); c.forEach(function(x,j){ var td=cell('td',x); if(j===3&&x==='PRI') td.textContent='🔑 PRI'; r.appendChild(td); }); tb.appendChild(r); });
+        out.appendChild(tb); return;
+      }
+      var rows=T.rows.slice();
+      if(st.sort!==null){ rows.sort(function(a,b){var x=a[st.sort],y=b[st.sort]; var nx=parseFloat(x),ny=parseFloat(y); var c=(!isNaN(nx)&&!isNaN(ny))?nx-ny:String(x).localeCompare(String(y)); return st.desc?-c:c;}); }
+      var line=document.createElement('div'); line.className='m13-sqlline'; line.textContent='SELECT * FROM `'+st.t+'`'+(st.sort!==null?' ORDER BY `'+T.cols[st.sort][0]+'`'+(st.desc?' DESC':' ASC'):'')+' LIMIT 0, 25;  ✓ '+rows.length+' ta qator ('+(Math.random()*0.002+0.0003).toFixed(4)+' s)';
+      out.appendChild(line);
+      T.cols.forEach(function(c,i){ var th=cell('th',c[0]+(st.sort===i?(st.desc?' ▼':' ▲'):'')); th.title='Sort by this column'; th.addEventListener('click',function(){ if(st.sort===i) st.desc=!st.desc; else {st.sort=i;st.desc=false;} draw(); }); hr.appendChild(th); });
+      tb.appendChild(hr);
+      rows.forEach(function(r){ var tr=document.createElement('tr'); r.forEach(function(x){tr.appendChild(cell('td',x));}); tb.appendChild(tr); });
+      out.appendChild(tb);
+    }
+    draw();
+  })();
+  </script>
+
+  <h3>Try SQL here</h3>
+  <p>The following editors are available in the browser <b>SQLite</b> Simple queries (SELECT, INSERT, UPDATE, DELETE, JOIN) are written in the same way as MySQL; the difference is mainly table creation: <code>INT AUTO_INCREMENT is the primary key</code> instead of SQLite <code>Primary Key</code> is written and <code>VARCHAR</code>/<code>DECIMAL</code> the types are kept simplified.</p>
+  <div class="w-sql" data-title="Creating a library table" data-desc="Create a table of books: id (INTEGER PRIMARY KEY), name (TEXT NOT NULL), author (TEXT NOT Null), year (INTEGER), number (INTEGER NOT NULL DEFAULT 1). The columns should be in exactly this order ." data-tekshir="SELECT name, pk, &quot;notnull&quot; FROM pragma_table_info('kitoblar') ORDER BY cid">
+  <script type="text/plain" class="baza">
+CREATE TABLE talabalar (id INTEGER PRIMARY KEY, ism TEXT);
+  </script>
+  <script type="text/plain" class="kod">
+CREATE TABLE kitoblar (
+  id INTEGER PRIMARY KEY,
+  nom TEXT NOT NULL
+);
+  </script>
+  <script type="text/plain" class="yechim">
+CREATE TABLE kitoblar (
+  id INTEGER PRIMARY KEY,
+  nom TEXT NOT NULL,
+  muallif TEXT NOT NULL,
+  yil INTEGER,
+  soni INTEGER NOT NULL DEFAULT 1
+);
+  </script></div>
+
+  <div class="w-tf" data-title="Quick check: Topic 13.1"><script type="application/json">
+  [{"s":"MariaDB is an open-source system started by the founder of MySQL, and it's almost fully compatible with MySQL.","a":true,"e":"A fork started by M. Videnius in 2009 that uses the same PHP code and SQL commands."},
+   {"s":"The MySQL server and the Apache webserver are one application.","a":false,"e":"They are separate processes: Apache (port 80/443) and mysqld (port 3306). PHP connects to the database as a client."},
+   {"s":"To save the price <code>FLOAT</code> It's the best choice.","a":false,"e":"FLOAT taxminiy son (0.1 + 0.2 muammosi). Pul uchun <code>DECIMAL(12,2)</code> — aniq."},
+   {"s":"Old in MySQL <code>and utf8</code> You can't save an emoji in the encoding.","a":true,"e":"It is 3 bytes (utf8mb3). Full UTF-8 <code>and utf8mb4</code>."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Connections and requests" data-sub="Topic 13.2">
+  <h2>Database connections and queries</h2>
+  <p class="lead-p">There are two modern ways to connect from PHP to MySQL: <b>with mouse</b> (for MySQL only) and <b>PDO</b> In this tutorial, we're going to use PDO - it's universal and easy to use with custom queries.</p>
+  <div class="table-wrap"><div class="cap">Table 13.3 . Muscle and PDO</div>
+  <table><thead><tr><th>Criterion</th><th>mysqli</th><th>PDO</th></tr></thead><tbody>
+    <tr><td>Which databases</td><td>MySQL/MariaDB only</td><td>MySQL, PostgreSQL, SQLite, SQL Server and many more.</td></tr>
+    <tr><td>Style</td><td>Procedural and Objective</td><td>Object only</td></tr>
+    <tr><td>Prepared queries</td><td>Bor (<code>?</code>, <code>bind_param</code>)</td><td>Bor (<code>?</code> and <code>Name of file:</code>, <code>execute (([...]) is the</code>)</td></tr>
+    <tr><td>Errors</td><td>The exception mode is standard since PHP 8.1</td><td>PHP from 8.0 <code>ERRMODE_EXCEPTION</code> the standard</td></tr>
+    <tr><td>When to choose it</td><td>Old projects, specific to MySQL</td><td>New projects, both inside frameworks like Laravel</td></tr>
+  </tbody></table></div>
+
+  <h3>Step 1: the connection file <code>The file name is:</code></h3>
+  <pre class="code"><span class="code-cap">db.php</span><span class="tk">&lt;?php</span>
+$dsn  = <span class="ts">'mysql:host=localhost;dbname=dokon;charset=utf8mb4'</span>;
+$user = <span class="ts">'root'</span>;          <span class="tc">// XAMPP’da standart; haqiqiy saytda — alohida, cheklangan foydalanuvchi</span>
+$pass = <span class="ts">''</span>;
+
+$opts = [
+    PDO::ATTR_ERRMODE            =&gt; PDO::ERRMODE_EXCEPTION,  <span class="tc">// xato → istisno</span>
+    PDO::ATTR_DEFAULT_FETCH_MODE =&gt; PDO::FETCH_ASSOC,        <span class="tc">// ['nom' =&gt; …] ko‘rinishida</span>
+    PDO::ATTR_EMULATE_PREPARES   =&gt; <span class="tk">false</span>,                  <span class="tc">// haqiqiy prepared statements</span>
+];
+
+<span class="tk">try</span> {
+    $pdo = <span class="tk">new</span> PDO($dsn, $user, $pass, $opts);
+} <span class="tk">catch</span> (PDOException $e) {
+    <span class="tb">error_log</span>($e-&gt;<span class="tb">getMessage</span>());                   <span class="tc">// tafsilot — faqat log faylga</span>
+    <span class="tb">http_response_code</span>(<span class="tn">500</span>);
+    <span class="tk">exit</span>(<span class="ts">'Baza bilan bog‘lanib bo‘lmadi. Keyinroq urinib ko‘ring.'</span>);
+}</pre>
+  <div class="callout warn"><span class="ct">Attention</span><p>The error message is<code>$ e-&gt;getMessage()</code>Don't show user: it may contain the server address, username and SQL partition. General message for user, log for programmer. <code>The file name is:</code> and ni on each page <code>Require ' db.php '; or</code> The password will be stored in a single file.</p></div>
+
+  <h3>Step 2: Send the request query (() and prepare ())</h3>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">query() without a variable</h4><pre class="code">$st = $pdo-&gt;<span class="tb">query</span>(<span class="ts">'SELECT id, nom FROM kategoriyalar ORDER BY nom'</span>);
+$kategoriyalar = $st-&gt;<span class="tb">fetchAll</span>();</pre><p style="margin:0">External value in the query <b>not available</b> is safe.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">A query with the value prepare() + execute()</h4><pre class="code">$st = $pdo-&gt;<span class="tb">prepare</span>(<span class="ts">'SELECT * FROM mahsulotlar WHERE nom LIKE ?'</span>);
+$st-&gt;<span class="tb">execute</span>([<span class="ts">'%'</span> . $q . <span class="ts">'%'</span>]);
+$natija = $st-&gt;<span class="tb">fetchAll</span>();</pre><p style="margin:0">Value from SQL <b>separately</b> will be sent.</p></div>
+  </div>
+  <div class="grid c2">
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">Never like this</h4><pre class="code">$q = $_GET[<span class="ts">'q'</span>];
+$sql = <span class="ts">"SELECT * FROM mahsulotlar
+        WHERE nom LIKE '%$q%'"</span>;   <span class="tc">// 💀</span>
+$pdo-&gt;<span class="tb">query</span>($sql);</pre><p style="margin:0"><code>and q</code> and <code>' OR '1' is equal to 1'</code> would break the query logic. <b>SQL injection</b> (For more information , see the box " What Does God Require of Us ?</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Named Substitutes</h4><pre class="code">$st = $pdo-&gt;<span class="tb">prepare</span>(
+  <span class="ts">'SELECT * FROM mahsulotlar
+   WHERE narx BETWEEN :min AND :max'</span>);
+$st-&gt;<span class="tb">execute</span>([<span class="ts">'min'</span> =&gt; <span class="tn">500000</span>, <span class="ts">'max'</span> =&gt; <span class="tn">3000000</span>]);</pre><p style="margin:0">If the value is large <code>Name of file:</code> It's easier to read.</p></div>
+  </div>
+
+  <h3>Step 3: Get the result and publish it</h3>
+  <div class="table-wrap"><div class="cap">Table 13.4 - The main methods of PDOSstatement</div>
+  <table><thead><tr><th>Method</th><th>What it returns</th><th>When</th></tr></thead><tbody>
+    <tr><td><code>fetch()</code></td><td>One row (massive) or <code>false is true</code></td><td>One entry: <code>Where id = ?</code></td></tr>
+    <tr><td><code>fetchAll()</code></td><td>All row arrays (if empty) <code>[]</code>)</td><td>Lists, tables</td></tr>
+    <tr><td><code>fetchColumn()</code></td><td>First column of the next row</td><td><code>SELECT COUNT ((*) is the number of ...</code></td></tr>
+    <tr><td><code>rowCount()</code></td><td>Number of rows affected by INSERT/UPDATE/DELETE</td><td>How many records were changed?</td></tr>
+    <tr><td><code>$pdo-&gt;lastInsertId()</code></td><td>The AUTO_INCREMENT given by the last INSERT</td><td>Redirect to new entry</td></tr>
+  </tbody></table></div>
+  <pre class="code"><span class="code-cap">qidiruv.php</span><span class="tk">&lt;?php</span>
+<span class="tk">require</span> <span class="ts">'db.php'</span>;
+$q = <span class="tb">trim</span>($_GET[<span class="ts">'q'</span>] ?? <span class="ts">''</span>);
+
+$st = $pdo-&gt;<span class="tb">prepare</span>(<span class="ts">'SELECT nom, narx, soni FROM mahsulotlar
+                       WHERE nom LIKE ? ORDER BY narx LIMIT 30'</span>);
+$st-&gt;<span class="tb">execute</span>([<span class="ts">'%'</span> . $q . <span class="ts">'%'</span>]);
+$natija = $st-&gt;<span class="tb">fetchAll</span>();
+<span class="tk">?&gt;</span>
+&lt;p&gt;«<span class="tk">&lt;?=</span> <span class="tb">htmlspecialchars</span>($q) <span class="tk">?&gt;</span>» bo‘yicha <span class="tk">&lt;?=</span> <span class="tb">count</span>($natija) <span class="tk">?&gt;</span> ta natija&lt;/p&gt;
+&lt;table&gt;
+<span class="tk">&lt;?php foreach</span> ($natija <span class="tk">as</span> $m): <span class="tk">?&gt;</span>
+  &lt;tr&gt;
+    &lt;td&gt;<span class="tk">&lt;?=</span> <span class="tb">htmlspecialchars</span>($m[<span class="ts">'nom'</span>]) <span class="tk">?&gt;</span>&lt;/td&gt;
+    &lt;td&gt;<span class="tk">&lt;?=</span> <span class="tb">number_format</span>($m[<span class="ts">'narx'</span>], <span class="tn">0</span>, <span class="ts">''</span>, <span class="ts">' '</span>) <span class="tk">?&gt;</span> so‘m&lt;/td&gt;
+    &lt;td&gt;<span class="tk">&lt;?=</span> $m[<span class="ts">'soni'</span>] &gt; <span class="tn">0</span> ? <span class="ts">'Bor'</span> : <span class="ts">'Tugagan'</span> <span class="tk">?&gt;</span>&lt;/td&gt;
+  &lt;/tr&gt;
+<span class="tk">&lt;?php endforeach; ?&gt;</span>
+&lt;/table&gt;</pre>
+
+  <h3>Laboratory: survey visit</h3>
+  <p>Click the Search button and see how the query progresses step by step: browser → Apache/PHP → PDO → MySQL → PHP → HTML → browser. At each stage, you'll be shown what is in the package. Change your search word (for example, <code>ear</code>, <code>A3</code>, <code>book</code>), and then by turning on the "Dangerous method" checkmark. <code>' OR '1' is equal to 1'</code> Write it down.</p>
+  <div class="card" id="m13-flow">
+    <style>
+      #m13-flow .m13-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+      #m13-flow .m13-row input[type=text]{flex:1;min-width:160px;padding:7px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg);color:var(--text);font:14px var(--f-mono)}
+      #m13-flow .m13-nodes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:8px 0}
+      @media (max-width:700px){#m13-flow .m13-nodes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+      #m13-flow .m13-n{padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:var(--surface-2);text-align:center;font-size:.78rem;transition:.25s}
+      #m13-flow .m13-n b{display:block;font-size:1.25rem}
+      #m13-flow .m13-n.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);transform:translateY(-3px);box-shadow:0 6px 18px rgba(var(--accent-rgb),.25)}
+      #m13-flow .m13-n.done{opacity:.6}
+      #m13-flow .m13-pkt{padding:12px;border-radius:12px;background:#0B1020;color:#CFE3FF;font:12.5px/1.55 var(--f-mono);white-space:pre-wrap;min-height:150px;max-height:300px;overflow:auto}
+      #m13-flow .m13-cap{font-weight:700;margin:6px 0}
+      #m13-flow .m13-bad{color:#FB7185}
+    </style>
+    <h4 style="margin-top:0">The query path is search.php?q=...</h4>
+    <div class="m13-row"><span>🔍</span><input type="text" class="m13-q" value="noutbuk" aria-label="search term"><button class="btn sm primary m13-go" type="button">Search</button><button class="btn sm m13-next" type="button">Keyingi qadam ▶</button><button class="btn sm m13-auto" type="button">▶▶ Auto</button></div>
+    <label style="display:flex;gap:6px;align-items:center;font-size:.9rem"><input type="checkbox" class="m13-xavf"> Dangerous method: pasting a value to an SQL string (concatenation)</label>
+    <div class="m13-nodes"></div>
+    <div class="m13-cap"></div>
+    <div class="m13-pkt">Click on the Search...</div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m13-flow'); if(!w) return;
+    var M=[['Lenovo IdeaPad 3 noutbuk',6490000,12],['HP 250 G9 noutbuk',5890000,0],['Samsung Galaxy A35',4290000,25],['Redmi Note 13',2790000,40],['AirPods Pro from Apple',3190000,7],['Listen to the JBL Tune 520BT',590000,31],['Past days book',65000,120],['ASUS VivoBook 15 is a notebook',7350000,5],['Xiaomi Buds 5 headphones',990000,18]];
+    var N=[['🌐','Brauzer'],['🪶','Apache'],['🐘','PHP'],['🔌','PDO'],['🗄','MySQL'],['🧩','HTML'],['🖥','Result']];
+    var box=w.querySelector('.m13-nodes'), pkt=w.querySelector('.m13-pkt'), cap=w.querySelector('.m13-cap'), qi=w.querySelector('.m13-q'), xv=w.querySelector('.m13-xavf');
+    N.forEach(function(n){ var d=document.createElement('div'); d.className='m13-n'; d.innerHTML='<b>'+n[0]+'</b>'+n[1]; box.appendChild(d); });
+    var steps=[], k=-1, timer=null;
+    function fmt(n){return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
+    function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c];});}
+    function build(){
+      var q=qi.value, bad=xv.checked, inj=/'/.test(q), hit;
+      var sqlTxt;
+      if(bad){ sqlTxt="SELECT nom, narx, soni FROM mahsulotlar\nWHERE nom LIKE '%"+q+"% of the ORDER BY price LIMIT 30"; }
+      else { sqlTxt="SELECT nom, narx, soni FROM mahsulotlar\nWHERE nom LIKE ? ORDER BY narx LIMIT 30"; }
+      var allRows = bad && /'\s*or\s*'?1'?\s*=\s*'?1/i.test(q);
+      if(allRows) hit=M.slice(); else if(bad&&inj) hit=null; else hit=M.filter(function(m){return m[0].toLowerCase().indexOf(q.toLowerCase())>=0;});
+      if(hit) hit.sort(function(a,b){return a[1]-b[1];});
+      var enc=encodeURIComponent(q).replace(/%20/g,'+');
+      steps=[
+        [0,'1 . Browser is sending a request','GET /qidiruv.php?q='+enc+' HTTP/1.1\nHost: dokon.uz\nAccept: text/html\n\n// Bo‘sh joy «+», maxsus belgilar %XX ko‘rinishida kodlanadi'],
+        [1,'Apache . php is transferred to PHP','Apache: «/qidiruv.php — .php kengaytmali fayl»\n→ PHP interpretatori ishga tushadi\n→ $_GET = [\'q\' => \''+q+'\']'],
+        [2,'3. generate the PHP query','require \'db.php\';            // PDO ulanishi\n$q = trim($_GET[\'q\'] ?? \'\');\n'+(bad?'// ⚠ XAVFLI: qiymat SQL matniga yopishtirildi\n$sql = "SELECT … WHERE nom LIKE \'%$q%\' …";\n$pdo->query($sql);':'$st = $pdo->prepare(\'SELECT … WHERE nom LIKE ? …\');\n$st->execute([\'%\' . $q . \'%\']);')],
+        [3,'4. sends to the PDO server (port 3306)',bad?('SQL matni (bitta satr):\n'+sqlTxt+(inj?'\n\n⚠ Qo‘shtirnoq so‘rov tuzilishini o‘zgartirdi! Kiritilgan matn endi SQL kodining bir qismi.':'')):('1) SQL shablon:\n'+sqlTxt+'\n2) Qiymat alohida: [\'%'+q+'%\']\n\n✓ Qiymat qanday bo‘lmasin, u faqat MA’LUMOT — kod sifatida o‘qilmaydi.')],
+        [4,'5. executes MySQL and returns a result',hit===null?'ERROR 1064 (42000): You have an error in your SQL syntax…\n\n// Qo‘shtirnoq tufayli so‘rov buzildi. Hujumchi shu xatolardan\n// baza tuzilishini «paypaslab» o‘rganadi.':((allRows?'⚠ WHERE sharti har doim TRUE bo‘lib qoldi → BARCHA qatorlar!\n\n':'')+hit.length+' rows in set\n+'+'-'.repeat(30)+'+\n'+hit.map(function(m){return '| '+m[0]+' | '+m[1]+' | '+m[2]+' |';}).join('\n'))],
+        [2,'6. PHP natijani massivga oladi: fetchAll()',hit===null?'PDOException → catch → User An error has occurred':'print_r($natija);\nArray\n(\n'+hit.slice(0,3).map(function(m,i){return '    ['+i+'] => Array ( [nom] => '+m[0]+' [narx] => '+m[1]+' [soni] => '+m[2]+' )';}).join('\n')+(hit.length>3?'\n    … yana '+(hit.length-3)+' ta':'')+'\n)'],
+        [5,'7. foreach + htmlspecialchars → HTML is used',hit===null?'<p>An error occurred. Please try again later.</p>':'<p>«'+esc(q)+'» bo‘yicha '+hit.length+' ta natija</p>\n<table>\n'+hit.slice(0,3).map(function(m){return '  <tr><td>'+esc(m[0])+'</td><td>'+fmt(m[1])+' so‘m</td><td>'+(m[2]>0?'Bor':'Tugagan')+'</td></tr>';}).join('\n')+(hit.length>3?'\n  …':'')+'\n</table>'],
+        [6,'8 Browser drawing a page',hit===null?'😕 Xatolik sahifasi':(hit.length?hit.map(function(m){return (m[2]>0?'🟢 ':'⚪ ')+m[0]+' — '+fmt(m[1])+' so‘m'+(m[2]>0?'':' (tugagan)');}).join('\n'):'Nothing found')+'\n\n⏱ Butun sayohat odatda bir necha o‘n millisekund davom etadi.']
+      ];
+      k=-1;
+    }
+    function show(){
+      var s=steps[k]; var nodes=box.querySelectorAll('.m13-n');
+      nodes.forEach(function(n,i){ n.classList.toggle('on',i===s[0]); });
+      cap.textContent=s[1]; pkt.textContent=s[2];
+      pkt.classList.toggle('m13-bad',/⚠|ERROR/.test(s[2]));
+    }
+    function next(){ if(!steps.length) build(); if(k<steps.length-1){k++; show(); return true;} return false; }
+    w.querySelector('.m13-go').addEventListener('click',function(){ clearInterval(timer); build(); next(); });
+    w.querySelector('.m13-next').addEventListener('click',function(){ clearInterval(timer); if(!next()){ build(); next(); } });
+    w.querySelector('.m13-auto').addEventListener('click',function(){ clearInterval(timer); build(); next(); timer=setInterval(function(){ if(!next()) clearInterval(timer); },1300); });
+    qi.addEventListener('input',function(){ steps=[]; });
+    xv.addEventListener('change',function(){ steps=[]; if(xv.checked&&qi.value.indexOf("'")<0) qi.value="' OR '1'='1"; });
+  })();
+  </script>
+
+  <h3>Practice the query</h3>
+  <p>In PHP <code>prepare()</code> Write the SELECT query to be written in here. Tables: <code>categories ((id, name)</code> and <code>products ((id, name, price, quantity and category_id)</code>. Displays the contents of the Tables button.</p>
+  <div class="w-sql" data-title="1 . Laptops in storage" data-desc="category_id = 1 (Notebooks) and is in the store (number &gt; 0) Outline the columns for name and price of products in order of increasing price.">
+  <script type="text/plain" class="baza">
+CREATE TABLE kategoriyalar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL);
+CREATE TABLE mahsulotlar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, narx INTEGER NOT NULL, soni INTEGER NOT NULL DEFAULT 0, kategoriya_id INTEGER REFERENCES kategoriyalar(id));
+INSERT INTO kategoriyalar VALUES (1,'Noutbuklar'),(2,'Smartfonlar'),(3,'Quloqchinlar'),(4,'Kitoblar');
+INSERT INTO mahsulotlar VALUES (1,'Lenovo IdeaPad 3 noutbuk',6490000,12,1),(2,'HP 250 G9 noutbuk',5890000,0,1),(3,'Samsung Galaxy A35',4290000,25,2),(4,'Redmi Note 13',2790000,40,2),(5,'Apple AirPods Pro',3190000,7,3),(6,'JBL Tune 520BT',590000,31,3),(7,'«O‘tkan kunlar» (A. Qodiriy)',65000,120,4),(8,'Python. Boshlang‘ich kurs',89000,0,4),(9,'ASUS VivoBook 15 noutbuk',7350000,5,1),(10,'Xiaomi Buds 5',990000,18,3);
+  </script>
+  <script type="text/plain" class="kod">
+SELECT nom, narx
+FROM mahsulotlar
+WHERE kategoriya_id = 1;
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT nom, narx
+FROM mahsulotlar
+WHERE kategoriya_id = 1 AND soni > 0
+ORDER BY narx;
+  </script></div>
+
+  <div class="w-sql" data-title="2 Search by LIKE and LIMIT" data-desc="Repeat the search.php operation: subtract columns for name and price of the 2 most expensive products with noutbuk in their names (decrease by value).">
+  <script type="text/plain" class="baza">
+CREATE TABLE kategoriyalar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL);
+CREATE TABLE mahsulotlar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, narx INTEGER NOT NULL, soni INTEGER NOT NULL DEFAULT 0, kategoriya_id INTEGER REFERENCES kategoriyalar(id));
+INSERT INTO kategoriyalar VALUES (1,'Noutbuklar'),(2,'Smartfonlar'),(3,'Quloqchinlar'),(4,'Kitoblar');
+INSERT INTO mahsulotlar VALUES (1,'Lenovo IdeaPad 3 noutbuk',6490000,12,1),(2,'HP 250 G9 noutbuk',5890000,0,1),(3,'Samsung Galaxy A35',4290000,25,2),(4,'Redmi Note 13',2790000,40,2),(5,'Apple AirPods Pro',3190000,7,3),(6,'JBL Tune 520BT',590000,31,3),(7,'«O‘tkan kunlar» (A. Qodiriy)',65000,120,4),(8,'Python. Boshlang‘ich kurs',89000,0,4),(9,'ASUS VivoBook 15 noutbuk',7350000,5,1),(10,'Xiaomi Buds 5',990000,18,3);
+  </script>
+  <script type="text/plain" class="kod">
+SELECT nom, narx FROM mahsulotlar
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT nom, narx FROM mahsulotlar
+WHERE nom LIKE '%noutbuk%'
+ORDER BY narx DESC
+LIMIT 2;
+  </script></div>
+
+  <div class="w-sql" data-title="3.JOIN: product and category" data-desc="Subtract the name (product) and the category (category) of cheaper products from 1,000,000, in ascending order of price. The column names are exactly: product, category (with AS).">
+  <script type="text/plain" class="baza">
+CREATE TABLE kategoriyalar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL);
+CREATE TABLE mahsulotlar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, narx INTEGER NOT NULL, soni INTEGER NOT NULL DEFAULT 0, kategoriya_id INTEGER REFERENCES kategoriyalar(id));
+INSERT INTO kategoriyalar VALUES (1,'Noutbuklar'),(2,'Smartfonlar'),(3,'Quloqchinlar'),(4,'Kitoblar');
+INSERT INTO mahsulotlar VALUES (1,'Lenovo IdeaPad 3 noutbuk',6490000,12,1),(2,'HP 250 G9 noutbuk',5890000,0,1),(3,'Samsung Galaxy A35',4290000,25,2),(4,'Redmi Note 13',2790000,40,2),(5,'Apple AirPods Pro',3190000,7,3),(6,'JBL Tune 520BT',590000,31,3),(7,'«O‘tkan kunlar» (A. Qodiriy)',65000,120,4),(8,'Python. Boshlang‘ich kurs',89000,0,4),(9,'ASUS VivoBook 15 noutbuk',7350000,5,1),(10,'Xiaomi Buds 5',990000,18,3);
+  </script>
+  <script type="text/plain" class="kod">
+SELECT m.nom AS mahsulot
+FROM mahsulotlar m
+  </script>
+  <script type="text/plain" class="yechim">
+SELECT m.nom AS mahsulot, k.nom AS kategoriya
+FROM mahsulotlar m
+JOIN kategoriyalar k ON k.id = m.kategoriya_id
+WHERE m.narx < 1000000
+ORDER BY m.narx;
+  </script></div>
+
+  <h3>Translate the result to HTML: JS twin of foreach</h3>
+  <p>PHP <code>fetchAll()</code> Imagine that the return came to a client as massive JSON (just like in AJAX). Extract it safely from the table This is a PHP template <code>foreach</code> + <code>htmlspecialchars()</code> And that's exactly what it is.</p>
+  <div class="w-web" data-title="table from fetchAll (()) result" data-desc="1) priceFormat(n) number, separated by a space of three digits, and add soums to the end: 6490000 → 6 490 000 soums. 2) clean out line ((rows) tbody#t and add tr for each product: cell 1 name, cell 2 priceFormat(price), cell 3 number &gt; If 0 is Bor (N) , otherwise Tugagan and tr ga no class. The texts are already called with only textContent! draw{output}." data-height="300" data-rows="12">
+  <script type="text/plain" class="html">
+<h3>🔍 «noutbuk» bo‘yicha natijalar</h3>
+<table border="1" cellpadding="6">
+  <thead><tr><th>Mahsulot</th><th>Narx</th><th>Holat</th></tr></thead>
+  <tbody id="t"></tbody>
+</table>
+  </script>
+  <script type="text/plain" class="css">
+table { border-collapse: collapse; }
+tr.yoq { color: #94a3b8; }
+  </script>
+  <script type="text/plain" class="js">
+// PHP: $natija = $st->fetchAll();  → JSON → shu massiv
+var natija = [
+  { nom: 'Lenovo IdeaPad 3 noutbuk', narx: 6490000, soni: 12 },
+  { nom: 'HP 250 G9 noutbuk', narx: 5890000, soni: 0 },
+  { nom: 'Chegirma! <b>noutbuk</b> sumkasi', narx: 990, soni: 3 },
+  { nom: 'ASUS VivoBook 15 noutbuk', narx: 7350000, soni: 5 }
+];
+
+function narxFormat(n) {
+  // shu yerga yozing
+  return String(n);
+}
+
+function chiz(rows) {
+  var t = document.getElementById('t');
+  // shu yerga yozing
+}
+
+chiz(natija);
+  </script>
+  <script type="application/json" class="talablar">[
+   {"js":"return window.narxFormat(6490000)==='6 490 000 so‘m' && window.narxFormat(65000)==='65 000 so‘m';","nom":"The priceFormat: 6 490 000 soums, 65 000 soums"},
+   {"js":"return window.narxFormat(990)==='990 so‘m' && window.narxFormat(1000)==='1 000 so‘m' && window.narxFormat(0)==='0 so‘m';","nom":"priceFormat: small numbers (990, 1 000, 0)"},
+   {"js":"return document.querySelectorAll('#t tr').length===4;","nom":"4 rows in a table"},
+   {"js":"var c=document.querySelectorAll('#t tr')[0].children; return c.length===3 && c[0].textContent==='Lenovo IdeaPad 3 noutbuk' && c[1].textContent==='6 490 000 so‘m' && c[2].textContent==='Bor (12 ta)';","nom":"The first row: name, price, Bor (12 pieces)"},
+   {"js":"var r=document.querySelectorAll('#t tr')[1]; return r.classList.contains('yoq') && r.children[2].textContent==='Tugagan' && !document.querySelectorAll('#t tr')[0].classList.contains('yoq');","nom":"soni = 0 → «Tugagan» va yoq klassi (faqat shu qatorda)"},
+   {"js":"var r=document.querySelectorAll('#t tr')[2]; return r.querySelector('b')===null && r.children[0].textContent.indexOf('<b>')>=0;","nom":"HTML characters output as text (no CSS)"},
+   {"js":"window.chiz([{nom:'X',narx:1,soni:1}]); var n=document.querySelectorAll('#t tr').length; window.chiz(window.natija); return n===1;","nom":"chiz() qayta chaqirilganda jadval tozalanadi"}
+  ]</script></div>
+  <details class="qa"><summary>Solution (JS) Try it yourself first</summary>
+<pre class="code"><span class="tk">function</span> <span class="tb">narxFormat</span>(n) {
+  <span class="tk">return</span> String(n).replace(<span class="ts">/\B(?=(\d{3})+(?!\d))/g</span>, <span class="ts">' '</span>) + <span class="ts">' so‘m'</span>;   <span class="tc">// PHP: number_format($n, 0, '', ' ')</span>
+}
+<span class="tk">function</span> <span class="tb">chiz</span>(rows) {
+  <span class="tk">var</span> t = document.getElementById(<span class="ts">'t'</span>);
+  t.innerHTML = <span class="ts">''</span>;
+  rows.forEach(<span class="tk">function</span> (m) {                              <span class="tc">// PHP: foreach ($natija as $m)</span>
+    <span class="tk">var</span> tr = document.createElement(<span class="ts">'tr'</span>);
+    [m.nom, narxFormat(m.narx), m.soni &gt; <span class="tn">0</span> ? <span class="ts">'Bor ('</span> + m.soni + <span class="ts">' ta)'</span> : <span class="ts">'Tugagan'</span>].forEach(<span class="tk">function</span> (x) {
+      <span class="tk">var</span> td = document.createElement(<span class="ts">'td'</span>);
+      td.textContent = x;                                    <span class="tc">// = htmlspecialchars()</span>
+      tr.appendChild(td);
+    });
+    <span class="tk">if</span> (m.soni &lt;= <span class="tn">0</span>) tr.classList.add(<span class="ts">'yoq'</span>);
+    t.appendChild(tr);
+  });
+}</pre></details>
+
+  <div class="w-trials" data-title="Predict: How will the PDO respond?"><script type="application/json">
+  [{"t":"Topilmagan yozuv","task":"<pre class=\"code\">$st = $pdo-&gt;prepare('SELECT * FROM mahsulotlar WHERE id = ?');\n$st-&gt;execute([999]);   // bunday id yo‘q\nvar_dump($st-&gt;fetch());</pre>","predict":{"q":"Natija?","o":["NULL","bool(false)","array(0) {}","PDOException"],"a":1},"result":"<code>bool(false)</code>","why":"<code>fetch()</code> qator qolmaganida <code>false</code> qaytaradi. Shuning uchun: <code>$m = $st-&gt;fetch(); if (!$m) { http_response_code(404); … }</code>","more":"<code>fetchAll()</code> esa bunday holatda bo‘sh massiv <code>[]</code> qaytaradi."},
+   {"t":"Noto‘g‘ri parol","task":"<pre class=\"code\">$pdo = new PDO('mysql:host=localhost;dbname=dokon', 'root', 'xato_parol');</pre>","predict":{"q":"What happens (no try/catch)?","o":["$pdo = null bo‘ladi","Fatal error: Uncaught PDOException: SQLSTATE[HY000] [1045] Access was denied...","Alert is displayed, script continues","None Check the connection later"],"a":1},"result":"<b>Fatal error: Uncaught PDOException is not supported</b> … <code>[1045] Access denied for user 'root'@'localhost'</code>","why":"The PDO constructor always throws an exception in connection failure. An uncaught exception stops the script and <code>display_errors</code> If enabled, will display the message.","more":"Therefore connect <code>try / catch</code> It's a general message to the user."},
+   {"t":"Kodlash ko‘rsatilmagan","task":"<p>DSN’da <code>charset=utf8mb4</code> yozilmagan, baza esa utf8mb4. Ba’zi eski sozlamalarda ulanish <code>latin1</code> bo‘lib qoladi.</p>","predict":{"q":"How should past days appear on the page?","o":["To‘g‘ri","The past few days or The past couple of days","Bo‘sh satr","PHP xatosi"],"a":1},"result":"Previous days or question marks","why":"The bytes are interpreted as other encoding krakozyabra (mojibake) appears.","more":"Doim: <code>…;charset=utf8mb4</code> DSN’da + <code>&lt;meta charset=\"utf-8\"&gt;</code> sahifada."},
+   {"t":"fetchColumn()","task":"<pre class=\"code\">$n = $pdo-&gt;query('SELECT COUNT(*) FROM mahsulotlar WHERE soni = 0')-&gt;fetchColumn();\necho \"Tugagan: $n ta\";</pre>","predict":{"q":"What's the result for each of these 10 product tables?","o":["Tugagan: 2 ta","Ended with Array ta","Tugagan: 1 ta","Error"],"a":0},"result":"<code>Tugagan: 2 ta</code>","why":"<code>fetchColumn()</code> birinchi qatorning birinchi ustunini — bu yerda COUNT natijasini — qaytaradi (HP 250 G9 va Python kitobi)."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="CRUD operations" data-sub="Topic 13.3">
+  <h2>CRUD operations</h2>
+  <p class="lead-p">Almost any web application Instagram, HEMIS, Uzum, library system does four things with the data: <b>create, read, update and delete</b>. English capital letters <b>CRUD</b>.</p>
+  <div class="table-wrap"><div class="cap">Table 13.5 Compatibility between CRUD, SQL and HTTP</div>
+  <table><thead><tr><th>Operation</th><th>SQL</th><th>HTTP as usual</th><th>From life</th></tr></thead><tbody>
+    <tr><td><b>C from</b>reate create</td><td><code>INSERT INTO ... VALUES ... is the value of</code></td><td><code>POST / books</code></td><td>Share a post to Instagram</td></tr>
+    <tr><td><b>R is</b>ead reading</td><td><code>SELECT ... FROM ... where</code></td><td><code>GET / books</code>, <code>GET /book.php?id=7 This is the</code></td><td>View the Tape</td></tr>
+    <tr><td><b>It is</b>pdate is updated</td><td><code>UPDATE ... SET ... WHERE ... is the name of this file</code></td><td><code>POST</code> (in the REST <code>PUT</code>/<code>PATCH</code>)</td><td>Edit the text of the post</td></tr>
+    <tr><td><b>D. Other</b>elete delete</td><td><code>DELETE FROM … WHERE …</code></td><td><code>POST</code> (in the REST <code>DELETE</code>)</td><td>Delete the post</td></tr>
+  </tbody></table></div>
+  <div class="callout warn"><span class="ct">Rule</span><p>The data <b>which changes</b> actions (C, U, D) are never a simple reference (<code>&lt;This is a href="ochir.php?id=7"&gt;</code>Search engines, the browser's "pre-load" function or an image tag on a third party site may automatically send such a link. <code>method="post"</code> form (and the CSRF token report 15).</p></div>
+
+  <h3>Four actions in PHP</h3>
+  <div class="tabs">
+    <div class="tab" data-label="C — INSERT"><pre class="code"><span class="code-cap">qosh.php</span>$st = $pdo-&gt;<span class="tb">prepare</span>(
+    <span class="ts">'INSERT INTO kitoblar (nom, muallif, yil, soni) VALUES (?, ?, ?, ?)'</span>);
+$st-&gt;<span class="tb">execute</span>([$nom, $muallif, $yil, $soni]);
+$yangiId = $pdo-&gt;<span class="tb">lastInsertId</span>();               <span class="tc">// masalan, "13"</span>
+<span class="tb">header</span>(<span class="ts">"Location: kitob.php?id=$yangiId"</span>, <span class="tk">true</span>, <span class="tn">303</span>);   <span class="tc">// PRG</span>
+<span class="tk">exit</span>;</pre></div>
+    <div class="tab" data-label="R — SELECT"><pre class="code"><span class="code-cap">kitob.php</span>$id = <span class="tb">filter_input</span>(INPUT_GET, <span class="ts">'id'</span>, FILTER_VALIDATE_INT);
+$st = $pdo-&gt;<span class="tb">prepare</span>(<span class="ts">'SELECT * FROM kitoblar WHERE id = ?'</span>);
+$st-&gt;<span class="tb">execute</span>([$id]);
+$kitob = $st-&gt;<span class="tb">fetch</span>();
+<span class="tk">if</span> (!$kitob) {
+    <span class="tb">http_response_code</span>(<span class="tn">404</span>);
+    <span class="tk">exit</span>(<span class="ts">'Kitob topilmadi'</span>);
+}
+<span class="tk">echo</span> <span class="tb">htmlspecialchars</span>($kitob[<span class="ts">'nom'</span>]);</pre></div>
+    <div class="tab" data-label="U — UPDATE"><pre class="code"><span class="code-cap">tahrir.php (POST)</span>$st = $pdo-&gt;<span class="tb">prepare</span>(
+    <span class="ts">'UPDATE kitoblar SET nom = ?, soni = ? WHERE id = ?'</span>);  <span class="tc">// WHERE — majburiy!</span>
+$st-&gt;<span class="tb">execute</span>([$nom, $soni, $id]);
+<span class="tk">echo</span> $st-&gt;<span class="tb">rowCount</span>() . <span class="ts">' ta yozuv yangilandi'</span>;</pre></div>
+    <div class="tab" data-label="D — DELETE"><pre class="code"><span class="code-cap">ochir.php (POST)</span>$st = $pdo-&gt;<span class="tb">prepare</span>(<span class="ts">'DELETE FROM kitoblar WHERE id = ?'</span>);
+$st-&gt;<span class="tb">execute</span>([$id]);
+<span class="tk">if</span> ($st-&gt;<span class="tb">rowCount</span>() === <span class="tn">0</span>) {
+    <span class="tk">echo</span> <span class="ts">'Bunday kitob yo‘q edi'</span>;
+}
+<span class="tc">// «Yumshoq o‘chirish» varianti:</span>
+<span class="tc">// UPDATE kitoblar SET ochirilgan = 1 WHERE id = ?</span></pre></div>
+  </div>
+
+  <h3>Laboratory: the CRUD studio</h3>
+  <p>A live model of the library admin panel. Add, edit, delete a workbook To the right is the browser initiator for each action <b>The HTTP request</b>, who performed it <b>The PHP code</b>, to MySQL <b>SQL</b> and result (<code>lastInsertId()</code>, <code>rowCount()</code>Then turn on the Forget WHERE sign and try editing one book...</p>
+  <div class="card" id="m13-crud">
+    <style>
+      #m13-crud .m13-cg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
+      @media (max-width:760px){#m13-crud .m13-cg{grid-template-columns:1fr}}
+      #m13-crud .m13-win{border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:var(--surface)}
+      #m13-crud .m13-bar{display:flex;align-items:center;gap:6px;padding:7px 10px;background:var(--surface-2);border-bottom:1px solid var(--line)}
+      #m13-crud .m13-bar i{width:10px;height:10px;border-radius:50%;background:#FF5F57;flex:none}
+      #m13-crud .m13-bar i:nth-child(2){background:#FEBC2E}#m13-crud .m13-bar i:nth-child(3){background:#28C840}
+      #m13-crud .m13-url{flex:1;min-width:0;font:12px var(--f-mono);padding:4px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #m13-crud .m13-pg{padding:12px}
+      #m13-crud table{border-collapse:collapse;width:100%;font-size:.85rem}
+      #m13-crud th,#m13-crud td{border-bottom:1px solid var(--line);padding:5px 6px;text-align:left}
+      #m13-crud td.a{white-space:nowrap}
+      #m13-crud tr.flash td{background:rgba(52,211,153,.18)}
+      #m13-crud tr.red td{background:rgba(244,63,94,.18)}
+      #m13-crud .m13-f{display:grid;grid-template-columns:2fr 1.5fr .8fr .6fr auto;gap:6px;margin-top:10px}
+      @media (max-width:560px){#m13-crud .m13-f{grid-template-columns:1fr 1fr}}
+      #m13-crud .m13-f input{min-width:0;padding:6px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--bg);color:var(--text);font:inherit;font-size:.85rem}
+      #m13-crud .m13-code{display:flex;flex-direction:column;gap:6px;min-width:0}
+      #m13-crud .m13-code div{font:600 .78rem var(--f-mono);color:var(--muted)}
+      #m13-crud .m13-code pre{margin:0;padding:9px 10px;border-radius:10px;background:#0B1020;color:#CFE3FF;font:12px/1.5 var(--f-mono);white-space:pre-wrap;word-break:break-word}
+      #m13-crud .m13-code pre.bad{outline:2px solid #F43F5E}
+    </style>
+    <div class="row" style="flex-wrap:wrap;gap:10px;margin-bottom:10px">
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="m13-nowhere"> Forgetting where (UPDATE/DELETE)</label>
+      <button class="btn sm m13-reset" type="button">Restore the database</button>
+    </div>
+    <div class="m13-cg">
+      <div class="m13-win">
+        <div class="m13-bar"><i></i><i></i><i></i><span class="m13-url">http://localhost/kutubxona/admin/kitoblar.php</span></div>
+        <div class="m13-pg">
+          <b>Library Books included</b>
+          <table><thead><tr><th>id</th><th>Name</th><th>Author</th><th>Year</th><th>Count</th><th></th></tr></thead><tbody class="m13-tb"></tbody></table>
+          <div class="m13-f"><input class="m13-nom" placeholder="Name"><input class="m13-mua" placeholder="Author"><input class="m13-yil" placeholder="Year" inputmode="numeric"><input class="m13-son" placeholder="Count" inputmode="numeric"><button class="btn sm primary m13-save" type="button">➕ Qo‘shish</button></div>
+        </div>
+      </div>
+      <div class="m13-code">
+        <div>1 . HTTP requested</div><pre class="m13-http">Do something...</pre>
+        <div>PHP (PDO) is</div><pre class="m13-php"></pre>
+        <div>3. SQL executed by MySQL</div><pre class="m13-sql"></pre>
+        <div>4 The result</div><pre class="m13-res"></pre>
+      </div>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var w=document.getElementById('m13-crud'); if(!w) return;
+    var $=function(s){return w.querySelector(s);};
+    var BOSH=[[1,'O‘tkan kunlar','Abdulla Qodiriy',1926,4],[2,'Mehrobdan chayon','Abdulla Qodiriy',1929,2],[3,'Riding the Yellow Giant','Xudoyberdi To‘xtaboyev',1968,6],[4,'Ufq','Said Ahmad',1964,3]];
+    var rows, nextId, edit=null, hl={};
+    function reset(){ rows=BOSH.map(function(r){return r.slice();}); nextId=5; edit=null; hl={}; $('.m13-save').textContent='➕ Qo‘shish'; ['nom','mua','yil','son'].forEach(function(k){$('.m13-'+k).value='';}); ['http','php','sql','res'].forEach(function(k){$('.m13-'+k).textContent=k==='http'?'Do something...':'';}); draw(); }
+    function q(s){return "'"+String(s).replace(/'/g,"''")+"'";}
+    function enc(s){return encodeURIComponent(s).replace(/%20/g,'+');}
+    function draw(){
+      var tb=$('.m13-tb'); tb.innerHTML='';
+      rows.forEach(function(r){
+        var tr=document.createElement('tr'); if(hl[r[0]]) tr.className=hl[r[0]];
+        r.forEach(function(x){var td=document.createElement('td'); td.textContent=x; tr.appendChild(td);});
+        var td=document.createElement('td'); td.className='a';
+        var e=document.createElement('button'); e.type='button'; e.className='btn sm'; e.textContent='✏'; e.title='Tahrirlash';
+        e.addEventListener('click',function(){ edit=r[0]; $('.m13-nom').value=r[1]; $('.m13-mua').value=r[2]; $('.m13-yil').value=r[3]; $('.m13-son').value=r[4]; $('.m13-save').textContent='💾 Saqlash (#'+r[0]+')';
+          show('GET /kutubxona/admin/tahrir.php?id='+r[0]+' HTTP/1.1',"$st = $pdo->prepare('SELECT * FROM kitoblar WHERE id = ?');\n$st->execute(["+r[0]+"]);\n$kitob = $st->fetch();   // forma shu qiymatlar bilan to‘ldiriladi","SELECT * FROM kitoblar WHERE id = "+r[0]+";","1 row → form completed (R read)",false); });
+        var d=document.createElement('button'); d.type='button'; d.className='btn sm'; d.textContent='🗑'; d.title='O‘chirish';
+        d.addEventListener('click',function(){ del(r[0]); });
+        td.appendChild(e); td.appendChild(d); tr.appendChild(td); tb.appendChild(tr);
+      });
+      if(!rows.length){ var tr=document.createElement('tr'); var c=document.createElement('td'); c.colSpan=6; c.textContent='Table is empty 😱 (SELECT * FROM books → 0 rows)'; tr.appendChild(c); tb.appendChild(tr); }
+      setTimeout(function(){ hl={}; },50);
+    }
+    function show(h,p,s,r,bad){ $('.m13-http').textContent=h; $('.m13-php').textContent=p; $('.m13-sql').textContent=s; $('.m13-res').textContent=r; $('.m13-sql').classList.toggle('bad',!!bad); $('.m13-res').classList.toggle('bad',!!bad); }
+    function del(id){
+      var nw=$('.m13-nowhere').checked, n;
+      var body='id='+id;
+      if(nw){ n=rows.length; rows=[]; }
+      else { n=rows.filter(function(r){return r[0]===id;}).length; rows=rows.filter(function(r){return r[0]!==id;}); }
+      show('POST /kutubxona/admin/ochir.php HTTP/1.1\nContent-Type: application/x-www-form-urlencoded\n\n'+body,
+        nw?"$st = $pdo->prepare('DELETE FROM kitoblar');   // 💀 WHERE yo‘q!\n$st->execute();":"$st = $pdo->prepare('DELETE FROM kitoblar WHERE id = ?');\n$st->execute(["+id+"]);",
+        nw?'DELETE FROM kitoblar;':'DELETE FROM kitoblar WHERE id = '+id+';',
+        '$st->rowCount() = '+n+(nw?'\n⚠ BARCHA kitoblar o‘chirildi! Zaxira nusxa (backup) bormi?..':' → 1 book deleted'),nw);
+      if(edit===id) reset2(); draw();
+    }
+    function reset2(){ edit=null; $('.m13-save').textContent='➕ Qo‘shish'; ['nom','mua','yil','son'].forEach(function(k){$('.m13-'+k).value='';}); }
+    $('.m13-save').addEventListener('click',function(){
+      var nom=$('.m13-nom').value.trim(), mua=$('.m13-mua').value.trim(), yil=parseInt($('.m13-yil').value,10), son=parseInt($('.m13-son').value,10);
+      if(!nom||!mua||isNaN(yil)||isNaN(son)){ show('(so‘rov yuborilmadi)','// Server tekshiruvi: barcha maydonlar to‘ldirilishi va yil, soni butun son bo‘lishi kerak','—','Validation error: Fill in the fields',true); return; }
+      var body='nom='+enc(nom)+'&muallif='+enc(mua)+'&yil='+yil+'&soni='+son;
+      if(edit===null){
+        var id=nextId++; rows.push([id,nom,mua,yil,son]); hl[id]='flash';
+        show('POST /kutubxona/admin/qosh.php HTTP/1.1\nContent-Type: application/x-www-form-urlencoded\n\n'+body,
+          "$st = $pdo->prepare('INSERT INTO kitoblar (nom, muallif, yil, soni) VALUES (?, ?, ?, ?)');\n$st->execute([$nom, $muallif, $yil, $soni]);\n$id = $pdo->lastInsertId();\nheader(\"Location: kitoblar.php\", true, 303);",
+          'INSERT INTO kitoblar (nom, muallif, yil, soni)\nVALUES ('+q(nom)+', '+q(mua)+', '+yil+', '+son+');\n-- qiymatlar SQL matniga emas, alohida yuborildi',
+          '$st->rowCount() = 1\n$pdo->lastInsertId() = "'+id+'"\n→ 303 → GET kitoblar.php (PRG)',false);
+      } else {
+        var nw=$('.m13-nowhere').checked, n=0;
+        rows.forEach(function(r){ if(nw||r[0]===edit){ r[1]=nom; r[2]=mua; r[3]=yil; r[4]=son; n++; hl[r[0]]=nw?'red':'flash'; } });
+        show('POST /kutubxona/admin/tahrir.php HTTP/1.1\nContent-Type: application/x-www-form-urlencoded\n\nid='+edit+'&'+body,
+          nw?"$st = $pdo->prepare('UPDATE kitoblar SET nom = ?, muallif = ?, yil = ?, soni = ?');   // 💀 WHERE yo‘q!\n$st->execute([$nom, $muallif, $yil, $soni]);":"$st = $pdo->prepare('UPDATE kitoblar SET nom = ?, muallif = ?, yil = ?, soni = ? WHERE id = ?');\n$st->execute([$nom, $muallif, $yil, $soni, $id]);",
+          'UPDATE kitoblar SET nom = '+q(nom)+', muallif = '+q(mua)+', yil = '+yil+', soni = '+son+(nw?';':'\nWHERE id = '+edit+';'),
+          '$st->rowCount() = '+n+(nw?'\n⚠ '+n+' The whole book was the same!':' → 1 book has been updated'),nw);
+        reset2();
+      }
+      draw();
+    });
+    $('.m13-reset').addEventListener('click',reset);
+    reset();
+  })();
+  </script>
+  <div class="callout tip"><span class="ct">Conclusion of the experiment</span><p>Without WHERE <code>UPDATE</code>/<code>DELETE</code> So, if you're going to make a mistake, it's one of the most costly mistakes that we can make. <code>WHERE</code> with the <code>SELECT</code> try it; make important changes <b>the transaction</b> run it internally; make regular backups of the database; in MySQL console <code>--safe-updates is not available</code> mode will not allow UPDATE/DELETE without a key.</p></div>
+
+  <h3>Transaction: All or nothing</h3>
+  <p>When an order is placed in the vineyard , two actions must be performed simultaneously: <b>and</b> If the second one ends with an error, the first one must also be canceled otherwise there will remain a arvoh order. InnoDB guarantees this by transaction:</p>
+  <pre class="code"><span class="code-cap">buyurtma.php</span><span class="tk">try</span> {
+    $pdo-&gt;<span class="tb">beginTransaction</span>();
+    $pdo-&gt;<span class="tb">prepare</span>(<span class="ts">'INSERT INTO buyurtmalar (mahsulot_id, miqdor, telefon) VALUES (?, ?, ?)'</span>)
+        -&gt;<span class="tb">execute</span>([$mid, $miqdor, $tel]);
+    $st = $pdo-&gt;<span class="tb">prepare</span>(<span class="ts">'UPDATE mahsulotlar SET soni = soni - ? WHERE id = ? AND soni &gt;= ?'</span>);
+    $st-&gt;<span class="tb">execute</span>([$miqdor, $mid, $miqdor]);
+    <span class="tk">if</span> ($st-&gt;<span class="tb">rowCount</span>() === <span class="tn">0</span>) {
+        <span class="tk">throw new</span> RuntimeException(<span class="ts">'Omborda yetarli emas'</span>);
+    }
+    $pdo-&gt;<span class="tb">commit</span>();                    <span class="tc">// ikkala o‘zgarish birga saqlanadi</span>
+} <span class="tk">catch</span> (Throwable $e) {
+    $pdo-&gt;<span class="tb">rollBack</span>();                  <span class="tc">// hech narsa o‘zgarmagandek</span>
+    $xato = <span class="ts">'Buyurtma rasmiylashmadi: '</span> . $e-&gt;<span class="tb">getMessage</span>();
+}</pre>
+
+  <h3>Exercise CRUD in SQL</h3>
+  <div class="w-sql" data-title="C: new product (INSERT)" data-desc="Write a query that qosh.php will do: Huawei MatePad 11 tablet into the category of Smartphones (category_id = 2) with price 3990000, plus 9. don't write id it is given automatically" data-tekshir="SELECT nom, narx, soni, kategoriya_id FROM mahsulotlar ORDER BY id">
+  <script type="text/plain" class="baza">
+CREATE TABLE mahsulotlar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, narx INTEGER NOT NULL, soni INTEGER NOT NULL DEFAULT 0, kategoriya_id INTEGER);
+INSERT INTO mahsulotlar VALUES (1,'Lenovo IdeaPad 3 noutbuk',6490000,12,1),(2,'HP 250 G9 noutbuk',5890000,0,1),(3,'Samsung Galaxy A35',4290000,25,2),(4,'Redmi Note 13',2790000,40,2),(5,'Apple AirPods Pro',3190000,7,3),(6,'JBL Tune 520BT',590000,31,3),(7,'«O‘tkan kunlar» (A. Qodiriy)',65000,120,4),(8,'Python. Boshlang‘ich kurs',89000,0,4);
+  </script>
+  <script type="text/plain" class="kod">
+INSERT INTO mahsulotlar (nom, narx, soni, kategoriya_id)
+VALUES ();
+  </script>
+  <script type="text/plain" class="yechim">
+INSERT INTO mahsulotlar (nom, narx, soni, kategoriya_id)
+VALUES ('Huawei MatePad 11', 3990000, 9, 2);
+  </script></div>
+
+  <div class="w-sql" data-title="U: goods arrived in the warehouse (UPDATE)" data-desc="For all the products that are out of stock (number = 0), there are 10 items in stock. Multiply them by 10." data-tekshir="SELECT id, soni FROM mahsulotlar ORDER BY id">
+  <script type="text/plain" class="baza">
+CREATE TABLE mahsulotlar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, narx INTEGER NOT NULL, soni INTEGER NOT NULL DEFAULT 0, kategoriya_id INTEGER);
+INSERT INTO mahsulotlar VALUES (1,'Lenovo IdeaPad 3 noutbuk',6490000,12,1),(2,'HP 250 G9 noutbuk',5890000,0,1),(3,'Samsung Galaxy A35',4290000,25,2),(4,'Redmi Note 13',2790000,40,2),(5,'Apple AirPods Pro',3190000,7,3),(6,'JBL Tune 520BT',590000,31,3),(7,'«O‘tkan kunlar» (A. Qodiriy)',65000,120,4),(8,'Python. Boshlang‘ich kurs',89000,0,4);
+  </script>
+  <script type="text/plain" class="kod">
+UPDATE mahsulotlar
+SET soni = soni + 10;
+  </script>
+  <script type="text/plain" class="yechim">
+UPDATE mahsulotlar
+SET soni = soni + 10
+WHERE soni = 0;
+  </script></div>
+
+  <div class="w-sql" data-title="U: price correction one product" data-desc="Bug hunt : The manager wanted to reduce the price of Redmi Note 13 (id = 4) by 2,490,000, but the written request changed the price of all products." data-tekshir="SELECT id, narx FROM mahsulotlar ORDER BY id">
+  <script type="text/plain" class="baza">
+CREATE TABLE mahsulotlar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, narx INTEGER NOT NULL, soni INTEGER NOT NULL DEFAULT 0, kategoriya_id INTEGER);
+INSERT INTO mahsulotlar VALUES (1,'Lenovo IdeaPad 3 noutbuk',6490000,12,1),(2,'HP 250 G9 noutbuk',5890000,0,1),(3,'Samsung Galaxy A35',4290000,25,2),(4,'Redmi Note 13',2790000,40,2),(5,'Apple AirPods Pro',3190000,7,3),(6,'JBL Tune 520BT',590000,31,3),(7,'«O‘tkan kunlar» (A. Qodiriy)',65000,120,4),(8,'Python. Boshlang‘ich kurs',89000,0,4);
+  </script>
+  <script type="text/plain" class="kod">
+UPDATE mahsulotlar SET narx = 2490000;
+  </script>
+  <script type="text/plain" class="yechim">
+UPDATE mahsulotlar SET narx = 2490000 WHERE id = 4;
+  </script></div>
+
+  <div class="w-sql" data-title="D: Delete completed books" data-desc="Delete products in the Books category (category_id = 4) that are not in the repository (number = 0). Keep finished products from other categories!" data-tekshir="SELECT id FROM mahsulotlar ORDER BY id">
+  <script type="text/plain" class="baza">
+CREATE TABLE mahsulotlar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, narx INTEGER NOT NULL, soni INTEGER NOT NULL DEFAULT 0, kategoriya_id INTEGER);
+INSERT INTO mahsulotlar VALUES (1,'Lenovo IdeaPad 3 noutbuk',6490000,12,1),(2,'HP 250 G9 noutbuk',5890000,0,1),(3,'Samsung Galaxy A35',4290000,25,2),(4,'Redmi Note 13',2790000,40,2),(5,'Apple AirPods Pro',3190000,7,3),(6,'JBL Tune 520BT',590000,31,3),(7,'«O‘tkan kunlar» (A. Qodiriy)',65000,120,4),(8,'Python. Boshlang‘ich kurs',89000,0,4);
+  </script>
+  <script type="text/plain" class="kod">
+DELETE FROM mahsulotlar WHERE soni = 0;
+  </script>
+  <script type="text/plain" class="yechim">
+DELETE FROM mahsulotlar WHERE kategoriya_id = 4 AND soni = 0;
+  </script></div>
+
+  <h3>Forms to edit and delete</h3>
+  <div class="w-web" data-title="Admin: edit and delete forms" data-desc="Delete now with a simple GET link this is dangerous. Fix: 1) Edit form: method=&quot;the post&quot;, action=&quot;and edit . php&quot;, hidden id (value=&quot;7&quot;), fields name=&quot;name&quot; (required) and name=&quot;number of&quot; (type=number, min=&quot;0&quot;2). Delete the link and replace it with a separate form: method=&quot;the post&quot;, action=&quot;open.php&quot;, hidden id=7 and type=&quot;Submit to&quot; button. on the page open.php without leaving a tag that leads to it" data-height="250">
+  <script type="text/plain" class="html">
+<h3>✏ «O‘tkan kunlar» (id = 7)</h3>
+<form>
+  Nomi: <input value="«O‘tkan kunlar» (A. Qodiriy)">
+  Soni: <input value="120">
+  <button>Saqlash</button>
+</form>
+<a href="ochir.php?id=7">🗑 O‘chirish</a>
+<p id="javob"></p>
+  </script>
+  <script type="text/plain" class="js">
+// ⚙ Server simulyatori: formalar yuborilmaydi
+document.addEventListener('submit', function (e) {
+  e.preventDefault();
+  var f = e.target;
+  document.getElementById('javob').textContent = (f.getAttribute('method') || 'get').toUpperCase() + ' ' +
+    (f.getAttribute('action') || '?') + ' → ' + new URLSearchParams(new FormData(f)).toString();
+});
+  </script>
+  <script type="application/json" class="talablar">[
+   {"sel":"form[method=post i][action='tahrir.php']","nom":"Tahrirlash formasi: POST → tahrir.php"},
+   {"sel":"form[action='tahrir.php'] input[type=hidden][name=id][value='7']","nom":"Tahrirlashda yashirin id = 7"},
+   {"js":"var f=document.querySelector('form[action=\"tahrir.php\"]'); if(!f) return false; var n=f.querySelector('input[name=nom]'), s=f.querySelector('input[name=soni]'); return !!n && n.required && !!s && s.type==='number' && s.getAttribute('min')==='0';","nom":"nom (required) va soni (number, min=0)"},
+   {"sel":"form[method=post i][action='ochir.php'] input[type=hidden][name=id][value='7']","nom":"O‘chirish — alohida POST forma, yashirin id = 7"},
+   {"js":"var b=document.querySelector('form[action=\"ochir.php\"] button'); return !!b && b.getAttribute('type')==='submit';","nom":"O‘chirish formasida type=\"submit\" tugma"},
+   {"js":"return document.querySelector('a[href*=\"ochir.php\"]')===null;","nom":"ochir.php ga GET havola qolmadi"}
+  ]</script>
+  <script type="text/plain" class="yechim">
+<h3>✏ «O‘tkan kunlar» (id = 7)</h3>
+<form method="post" action="tahrir.php">
+  <input type="hidden" name="id" value="7">
+  Nomi: <input name="nom" value="«O‘tkan kunlar» (A. Qodiriy)" required>
+  Soni: <input name="soni" type="number" min="0" value="120">
+  <button type="submit">Saqlash</button>
+</form>
+<form method="post" action="ochir.php">
+  <input type="hidden" name="id" value="7">
+  <button type="submit">🗑 O‘chirish</button>
+</form>
+<p id="javob"></p>
+  </script></div>
+
+  <div class="w-order" data-title="Save new order: sort the steps" data-desc="Get the order of actions in order.php to be correct"><script type="application/json">
+  ["<code>require 'db.php';</code> — PDO ulanishi","<code>$_POST</code> qiymatlarini olish va tekshirish","<code>$pdo-&gt;beginTransaction();</code>","<code>INSERT INTO commands are used ...</code> (prepare + execute)","<code>UPDATE mahsulotlar SET soni = soni - ? …</code>","<code>$pdo-&gt;commit();</code>","<code>header('Location: rahmat.php', true, 303); exit;</code>"]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Common mistakes" data-sub="Warning">
+  <h2>Common mistakes</h2>
+  <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
+    <tr><td><code>" ... where id = $id"</code> Paste value to the line</td><td>SQL injection, syntax error with aliases (O'Brien)</td><td><code>prepare{... where id = ?')</code> + <code>and execute ([$id])</code></td></tr>
+    <tr><td>In DSN <code>the impact</code> not available</td><td>Krakozyabra: Oâ€ ̃tkan is the most common</td><td><code>;charset=utf8mb4</code></td></tr>
+    <tr><td>Display the connection error</td><td>Login, server and SQL details visible to an attacker</td><td><code>try / catch</code>, log + common message</td></tr>
+    <tr><td><code>UPDATE</code>/<code>DELETE</code> in the <code>WHERE</code> forgotten</td><td>Changes/cuts all rows</td><td>Verify with SELECT first, transact, backup</td></tr>
+    <tr><td><code>fetch()</code> do not check the result</td><td>Trying to access array offset on value of type bool</td><td><code>if (!$m) { 404 }</code></td></tr>
+    <tr><td>Money is <code>FLOAT</code> to save</td><td>The optimization errors are: 0.1 + 0.2 ≠ 0.3</td><td><code>DECIMAL(12,2)</code></td></tr>
+    <tr><td>Delete by GET link</td><td>A robot or an unknown site sends a message</td><td>POST form (+ CSRF token) is used</td></tr>
+    <tr><td>The page <code>and root</code> connect to user</td><td>If the code is broken entire server databases are at risk</td><td>Only separate users with the required permissions</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Reinforcement" data-sub="Exercises">
+  <h2>Reinforcement</h2>
+  <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
+    <li>MySQL/MariaDB server on port 3306; PHP, phpMyAdmin, the console its clients.</li>
+    <li>Encoding everywhere <code>and utf8mb4</code>, money <code>DECIMAL</code>, engine InnoDB.</li>
+    <li>Connection: <code>This is a list of all the different ways $u, $p, $opts is credited in the database.</code> — <code>try / catch</code> It's in there.</li>
+    <li>External value → only <code>prepare()</code> + <code>execute (([...]) is the</code>; on exit <code>htmlspecialchars()</code>.</li>
+    <li><code>fetch()</code> single row or false; <code>fetchAll()</code> the massif; <code>rowCount()</code>, <code>lastInsertId()</code>.</li>
+    <li>CRUD = INSERT · SELECT · UPDATE · DELETE; modifying actions with POST, WHERE, when needed in the transaction.</li>
+  </ol></div>
+  <div class="hayot">
+    <div><span class="e">🛒</span><b>Grapes and raisins</b>Search SELECT + LIKE; add to cart INSERT; order transaction.  in search engines.</div>
+    <div><span class="e">🎓</span><b>HEMIS</b>The page of grades is JOIN'd SELECT; the teacher grade is INSERT/UPDATE.</div>
+    <div><span class="e">📸</span><b>This is Instagram</b>Posting C, tape R, editing U, deleting D.</div>
+  </div>
+  <div class="w-match" data-title="Task and PDO method"><script type="application/json">
+  [["Get a single product by id","<code>fetch()</code>"],["List of all products in the category","<code>fetchAll()</code>"],["Getting the number of finished products (COUNT)","<code>fetchColumn()</code>"],["ID assigned to the new workbook","<code>lastInsertId()</code>"],["How many rows were affected by UPDATE","<code>rowCount()</code>"],["Cancel both order and store changes","<code>rollBack()</code>"]]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Final test" data-sub="Review">
+  <h2>Final test</h2>
+  <div class="w-quiz" data-title="Final test for Lecture 13"><script type="application/json">
+  [{"q":"Which port does the MySQL server run on by default?","o":["3306","80","443","8080"],"a":0,"e":"80/443 web server (HTTP/HTTPS), 3306 MySQL/MariaDB. This is the most common type of database."},
+   {"q":"Which of these is true about MariaDB?","o":["An open-source fork launched by the founder of MySQL, almost fully compatible with MySQL","Commercial database from Microsoft","Graphical interfaces for SQLite only","This is a PHP library"],"a":0,"e":"2009-yilda M. Videnius boshlagan; XAMPP’da standart."},
+   {"q":"What's the best way to save money?","o":["DECIMAL(12,2)","FLOAT","VARCHAR(20)","TEXT"],"a":0,"e":"DECIMAL — aniq o‘nli kasr; FLOAT yaxlitlash xatolariga olib keladi."},
+   {"q":"What is the correct PDO DSN?","o":["<code>mysql:host=localhost;dbname=dokon;charset=utf8mb4</code>","<code>mysql://root@localhost/doc</code>","<code>host=localhost&amp;db=dokon</code>","<code>pdo:mysql:dokon</code>"],"a":0,"e":"The driver prefix, followed by the parameters separated by a semicolon."},
+   {"q":"How do I execute a query with user-entered value?","o":["<code>prepare()</code> + <code>execute([$qiymat])</code>","<code>query(\"… '$qiymat'\")</code>","<code>exec(\"… $qiymat\")</code>","<code>addslashes()</code> bilan satrga qo‘shib"],"a":0,"e":"In a prepared query, the value is sent separately from SQL."},
+   {"q":"<code>$st-&gt;fetch()</code> natija qolmaganida nima qaytaradi?","o":["<code>false</code>","<code>null</code>","<code>[]</code>","<code>0</code>"],"a":0,"e":"Shu sababli <code>if (!$m)</code> bilan 404 qaytariladi."},
+   {"q":"How do you get the AUTO_INCREMENT id of a new entry after INSERT?","o":["<code>$pdo-&gt;lastInsertId()</code>","<code>$st-&gt;rowCount()</code>","<code>SELECT MAX(id)</code> — doim ishonchli","<code>$st-&gt;fetch()</code>"],"a":0,"e":"<code>MAX(id)</code> parallel so‘rovlarda boshqa foydalanuvchining id sini qaytarishi mumkin."},
+   {"q":"<code>DELETE FROM kitoblar;</code> nima qiladi?","o":["Deletes all rows in the table","Delete the table completely (DROP)","Raises an error — WHERE is mandatory","Deletes only the first row"],"a":0,"e":"The table structure will remain, but all data will be deleted. Remember WHERE!"},
+   {"q":"Is the SQL command corresponding to U in CRUD?","o":["UPDATE","UNION","USE","UNIQUE"],"a":0,"e":"Create–INSERT, Read–SELECT, Update–UPDATE, Delete–DELETE."},
+   {"q":"What do you use to write an order and reduce inventory in the all-or-nothing way?","o":["Transaction: beginTransaction / commit / rollBack","Ikkita alohida query()","Sessiya","Indeks"],"a":0,"e":"Xato bo‘lsa rollBack() ikkala o‘zgarishni ham bekor qiladi."}]
+  </script></div>
+</section>
+
+<section class="sec" data-toc="Review questions" data-sub="Q&A">
+  <h2>Review questions</h2>
+  <div class="qa-list">
+    <details class="qa"><summary>Explain the relationship between MySQL and MariaDB.</summary><p>Both are relational MBBTs. MySQL was launched in 1995 and is now owned by Oracle. MariaDB is an open source fork started in 2009 by MySQL co-founder M. Videnius; it's almost fully compatible with SQL and PHP code.</p></details>
+    <details class="qa"><summary>What is the client-server architecture of MySQL?</summary><p><code>mysqld is</code> The server process (usually port 3306) receives and executes requests; PHP (PDO/mysql), phpMyAdmin, the console client are clients that connect to it with a login/password.</p></details>
+    <details class="qa"><summary>Why ? <code>and utf8mb4</code> What is the recommended dose?</summary><p>It supports full UTF-8 (up to 4 bytes): all languages and emoji. <code>and utf8</code> 3 bytes (utf8mb3) and cannot store some characters.</p></details>
+    <details class="qa"><summary>How is the connection to PDO written, and what parameters are important?</summary><p><code>new PDO (($dsn, $user, $pass, $opts) is the</code>; host, dbname and charset in the DSN; <code>ERRMODE_EXCEPTION</code>, <code>FETCH_ASSOC</code>, <code>EMULATE_PREPARES =&gt; false is true</code>; connecting <code>try / catch</code> It's in there.</p></details>
+    <details class="qa"><summary>What is a probate petition, and what protection does it afford?</summary><p>SQL template (<code>?</code> or <code>Name of file:</code> with) and the values are sent separately; the value is not interpreted as SQL code Protects against SQL injection.</p></details>
+    <details class="qa"><summary>What's the difference between fetch (), fetchAll (), and fetchColumn ()?</summary><p>fetch is a single row (or false), fetchAll is the array of all rows, and fetchColumn is the first column in the next row (e.g., COUNT result).</p></details>
+    <details class="qa"><summary>Link CRUD actions with SQL and HTTP.</summary><p>Create INSERT (POST), Read SELECT (GET), Update UPDATE (POST; PUT/PATCH at REST), Delete DELETE (POST; DELETE at REST).</p></details>
+    <details class="qa"><summary>Why can't a GET link perform the deletion operation?</summary><p>GET is considered secure: it can be invoked automatically by robots, preloaders, and tags on a foreign site.</p></details>
+    <details class="qa"><summary>When are rowCount() and lastInsertId (()) used?</summary><p>rowCount The number of rows that were affected by INSERT/UPDATE/DELETE (e.g., detecting the status "No record found"). lastInsertId The AUTO_INCREMENT value given in the last INSERT</p></details>
+    <details class="qa"><summary>What is a transaction and when do you need it?</summary><p>Performing multiple queries as a single unit: either commit all, or rollback none (e.g., writing orders and unloading from storage; money transfers).</p></details>
+  </div>
+</section>
+
+<section class="sec" data-toc="Independent work" data-sub="Assignment">
+  <h2>Independent work</h2>
+  <p>The subject of independent education in the science program is: <b>Developing a database schema for a simple blog system using PHP and MySQL.</b> (6 hours)</p>
+  <ol class="num-list">
+    <li>You should have at least 4 table designs for your blog: <code>users</code>, <code>articles</code>, <code>and categories</code>, <code>comments</code> (+ optional extra) The type of each column, <code>Primary Key</code>, <code>Foreign Key</code>, <code>Not Null</code>, <code>UNIQUE</code>, <code>DEFAULT</code> justify the limitations.</li>
+    <li>Draw an ER-diagram (draw.io or phpMyAdmin Designer section) specify the type of links (1:N, N:M).</li>
+    <li><code>blog.sql</code> write file: <code>create a database .</code>, all <code>Creating the table</code> and not less than 5 samples per table <code>INSERT</code>.</li>
+    <li>4 pages with PHP (PDO): list of articles (author and category with JOIN), one article + comments, add commentary (INSERT, POST), edit the article (UPDATE).</li>
+  </ol>
+  <div class="w-variant" data-title="Individual assignment (blog type and additional requirement)"><script type="application/json">
+  ["Universitet yangiliklari blogi + teglar (maqola_teglar N:M jadvali).",
+   "A separate table (language, code text) for the programming blog + code snippets.",
+   "A travel blog + a table of locations (city, country, coordinates) and ranking.",
+   "A cookery blog + recipe ingredients (quantity, unit of measure)",
+   "A blog of book reviews + a table of books and 15 rating.",
+   "Sports news blog + teams and game scores.",
+   "The student creative blog + moderation status (ENUM: pending, approved, rejected)",
+   "A technology review blog + products and a hot (like) table (a userarticle is a rare pair).",
+   "A photo blog + a table of images (file path, size, link to the article, serial number).",
+   "Ilmiy-ommabop blog + manbalar (adabiyotlar) jadvali va maqola–manba N:M bog‘lanishi.",
+   "Multi-author blog + roles (author, editor, admin) and version history of the article.",
+   "Podcast blog + episodes (audio file path, duration in seconds) and subscriber table."]
+  </script></div>
+  <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
+  <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
+    <tr><td>Schema valid: tables, types, keys and constraints based on utf8mb4, InnoDB</td><td>2</td></tr>
+    <tr><td>ER-diagram and links (1:N, N:M) are shown correctly</td><td>1</td></tr>
+    <tr><td><code>blog.sql</code> works without errors, standard data is entered</td><td>1</td></tr>
+    <tr><td>PHP pages with PDO and custom queries, output <code>htmlspecialchars()</code> through</td><td>1</td></tr>
+  </tbody></table></div>
+</section>
+
+<section class="sec" data-toc="Summary" data-sub="Wrap-up">
+  <h2>Summary</h2>
+  <div class="takeaways">
+    <div><b>This is MySQL/MariaDB</b>Relational MBBT, server on port 3306; MariaDB is an open fork compatible with MySQL.</div>
+    <div><b>The correct schema</b>InnoDB, utf8mb4, DECIMAL for money and PRIMARY/FOREIGN KEY for the currency.</div>
+    <div><b>PDO connection</b>DSN + ERRMODE_EXCEPTION + FETCH_ASSOC; try/catch and the common error message.</div>
+    <div><b>only prepare ())</b>External Values <code>?</code> / <code>Name of file:</code> through; no path to SQL injection.</div>
+    <div><b>The result → HTML</b>fetch / fetchAll / fetchColumn + foreach + htmlspecialchars is the name of this file type.</div>
+    <div><b>CRUD</b>INSERT · SELECT · UPDATE · DELETE; lastInsertId(), rowCount().</div>
+    <div><b>WHERE shield</b>Check with SELECT before UPDATE/DELETE; change only to POST.</div>
+    <div><b>The transaction</b>Related changes: beginTransaction → commit or rollBack</div>
+  </div>
+</section>
+<section class="final" id="natija">
+  <h2>Your lesson results</h2>
+  <p style="color:var(--text-2);margin:0">Your results are saved in this browser. Read all the sections and complete the exercises and assignments.</p>
+  <div class="stats" id="finalStats"></div>
+  <div id="finalList" class="row"></div>
+  <h3>My personal notes</h3>
+  <div class="notes-box"></div>
+  <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
+</section>
+<nav class="pager"><a class="prev" href="12_PHP_massivlar_va_satrlar.html"><small>← Previous lesson</small><b>Lecture 12: PHP arrays and rows</b></a><a class="next" href="14_PHP_veb_ilovalarni_ishlab_chiqish.html"><small>Next class →</small><b>14th paper . PHP web application development</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the science program " Introduction to Web Programming " (VT2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">: home: Home page · eduhakimov.github.io</a></footer>
+</main>
+</div>
+<button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>
+<script>
+/* ===== Dasturlash asoslari — interaktiv dars dvigateli ===== */
+(function(){
+"use strict";
+var META = {};
+try{ META = JSON.parse(document.getElementById('lesson-meta').textContent); }catch(e){}
+var LID = 'vb26:' + (META.id || location.pathname);
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(LID+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} },
+  set:function(k,v){ try{ localStorage.setItem(LID+':'+k, JSON.stringify(v)); }catch(e){} }
+};
+window.KG = {store:store, meta:META, toast:toast, shuffle:shuffle, prefix:'vb26:', setScore:function(a,b,c,d){setScore(a,b,c,d);}, refresh:function(){renderFinal();}};
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function el(tag,cls,html){var e=document.createElement(tag); if(cls)e.className=cls; if(html!=null)e.innerHTML=html; return e;}
+function shuffle(a){a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t;} return a;}
+function readJSON(w){ var s=w.querySelector('script[type="application/json"]'); if(!s) return null; try{return JSON.parse(s.textContent);}catch(e){ console.error('JSON xato', w, e); return null;} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var tt;
+function toast(msg){ var t=$('.toast'); if(!t){t=el('div','toast');document.body.appendChild(t);} t.innerHTML=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(function(){t.classList.remove('show');},2200); }
+
+/* ---- theme ---- */
+var root=document.documentElement;
+function applyTheme(t){ root.setAttribute('data-theme',t); try{localStorage.setItem('vb26:theme',t);}catch(e){} }
+var savedTheme='dark'; try{savedTheme=localStorage.getItem('vb26:theme')||'dark';}catch(e){}
+applyTheme(savedTheme);
+var tb=$('#themeBtn'); if(tb) tb.addEventListener('click',function(){applyTheme(root.getAttribute('data-theme')==='light'?'dark':'light');});
+
+/* ---- scores registry ---- */
+var SCORES = {}; // id -> {got,total,label}
+function setScore(id,got,total,label){ SCORES[id]={got:got,total:total,label:label}; store.set('score:'+id,SCORES[id]); renderFinal(); }
+
+/* ---- sections & toc ---- */
+var secs=$$('main .sec');
+var tocList=$('#tocList');
+secs.forEach(function(s,i){
+  if(!s.id) s.id='s'+(i+1);
+  var h=s.querySelector('h2');
+  if(h && !s.querySelector('.sec-head')){
+    var head=el('div','sec-head');
+    var no=el('div','sec-no', s.getAttribute('data-no') || String(i+1));
+    var wrap=el('div');
+    if(s.dataset.sub){ wrap.appendChild(el('span','sec-sub',esc(s.dataset.sub))); }
+    h.parentNode.insertBefore(head,h); wrap.appendChild(h); head.appendChild(no); head.appendChild(wrap);
+  }
+  if(tocList){
+    var a=el('a',null,'<span class="dot">✓</span><span>'+esc(s.dataset.toc || (h?h.textContent:'Section'))+'</span>');
+    a.href='#'+s.id; a.dataset.for=s.id; tocList.appendChild(a);
+  }
+});
+var seen=store.get('seen',{}); store.set('secTotal',secs.length);
+function markSeen(id){ if(!seen[id]){ seen[id]=1; store.set('seen',seen); } var a=$('.toc a[data-for="'+id+'"]'); if(a) a.classList.add('seen'); updateTocProg(); }
+function updateTocProg(){ var n=secs.filter(function(s){return seen[s.id];}).length; var p=secs.length?Math.round(n/secs.length*100):0; var b=$('#tocBar'); if(b) b.style.width=p+'%'; var t=$('#tocPct'); if(t) t.textContent=n+' / '+secs.length+' sections'; renderFinal(); }
+Object.keys(seen).forEach(function(id){var a=$('.toc a[data-for="'+id+'"]'); if(a)a.classList.add('seen');});
+if('IntersectionObserver' in window){
+  var io=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ $$('.toc a').forEach(function(a){a.classList.toggle('active',a.dataset.for===e.target.id);}); } }); },{rootMargin:'-30% 0px -60% 0px'});
+  secs.forEach(function(s){io.observe(s);});
+  var io2=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ var s=e.target; s._t=setTimeout(function(){markSeen(s.id);},2500);} else { clearTimeout(e.target._t);} }); },{threshold:.35});
+  secs.forEach(function(s){io2.observe(s);});
+}
+updateTocProg();
+var toc=$('.toc'), scrim=$('.scrim');
+var tg=$('#tocBtn'); if(tg) tg.addEventListener('click',function(){toc.classList.add('open');scrim.classList.add('show');});
+if(scrim) scrim.addEventListener('click',function(){toc.classList.remove('open');scrim.classList.remove('show');});
+$$('.toc a').forEach(function(a){a.addEventListener('click',function(){toc.classList.remove('open');scrim&&scrim.classList.remove('show');});});
+
+/* read progress + to top */
+var rp=$('.read-progress'), top=$('.to-top');
+window.addEventListener('scroll',function(){ var h=document.documentElement; var p=h.scrollTop/(h.scrollHeight-h.clientHeight)*100; if(rp) rp.style.width=p+'%'; if(top) top.classList.toggle('show',h.scrollTop>900); },{passive:true});
+if(top) top.addEventListener('click',function(){window.scrollTo({top:0});});
+
+/* ---- tabs ---- */
+$$('.tabs').forEach(function(t){
+  var tabs=$$(':scope > .tab',t); var list=el('div','tab-list'); list.setAttribute('role','tablist');
+  tabs.forEach(function(tab,i){ var b=el('button','tab-btn',esc(tab.dataset.label||('Tab '+(i+1)))); b.type='button'; b.setAttribute('role','tab');
+    b.addEventListener('click',function(){ tabs.forEach(function(x,j){x.classList.toggle('on',j===i); list.children[j].setAttribute('aria-selected',j===i);}); });
+    list.appendChild(b); });
+  t.insertBefore(list,t.firstChild); if(tabs.length){tabs[0].classList.add('on'); list.children[0].setAttribute('aria-selected','true');}
+});
+/* ---- qa numbering ---- */
+$$('.qa-list').forEach(function(l){ $$('details.qa',l).forEach(function(d,i){ var s=d.querySelector('summary'); if(s) s.setAttribute('data-n',i+1); }); });
+$$('details.qa, details.acc').forEach(function(d){ var s=d.querySelector('summary'); if(!s) return; if(!d.querySelector('.acc-body')){ var b=el('div','acc-body'); while(s.nextSibling) b.appendChild(s.nextSibling); d.appendChild(b);} });
+
+/* ---- widget shell helper ---- */
+var wcount=0;
+function shell(w,badge,defTitle){
+  wcount++; var id=w.id||('w'+wcount); w.id=id; w.classList.add('widget');
+  var head=el('div','w-head','<span class="w-badge">'+esc(badge)+'</span><span class="w-title">'+esc(w.dataset.title||defTitle)+'</span><span class="w-score"></span>');
+  w.insertBefore(head,w.firstChild);
+  if(w.dataset.desc){ head.insertAdjacentElement('afterend',el('p','w-desc',w.dataset.desc)); }
+  return id;
+}
+
+/* ---- QUIZ ---- */
+$$('.w-quiz').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Test','Test your knowledge');
+  var body=el('div'); w.appendChild(body);
+  var L='ABCDEFG'; var answers=[]; var cur=0;
+  var items=data.map(function(q,qi){
+    var it=el('div','q-item'); it.innerHTML='<div class="q-num">Question '+(qi+1)+' / '+data.length+'</div><div class="q-text">'+q.q+'</div>';
+    var opts=el('div','q-opts'); var order=shuffle(q.o.map(function(o,i){return i;}));
+    order.forEach(function(oi,k){ var b=el('button','q-opt','<span class="k">'+L[k]+'</span><span>'+q.o[oi]+'</span>'); b.type='button'; b.dataset.i=oi;
+      b.addEventListener('click',function(){ if(answers[qi]!=null) return; answers[qi]=oi;
+        $$('.q-opt',opts).forEach(function(x){x.disabled=true; if(+x.dataset.i===q.a) x.classList.add('right');});
+        if(oi!==q.a) b.classList.add('wrong');
+        var fb=it.querySelector('.fb'); fb.className='fb show '+(oi===q.a?'ok':'no'); fb.innerHTML=(oi===q.a?'<b>Correct!</b> ':'<b>Incorrect.</b> ')+(q.e||'');
+        dots(); nextBtn.disabled=false; upd(); });
+      opts.appendChild(b); });
+    it.appendChild(opts); it.appendChild(el('div','fb')); body.appendChild(it); return it; });
+  var nav=el('div','q-nav'); var dotsEl=el('div','q-dots'); var prevBtn=el('button','btn sm','← Previous'); var nextBtn=el('button','btn sm primary','Next →');
+  prevBtn.type=nextBtn.type='button';
+  nav.appendChild(prevBtn); nav.appendChild(dotsEl); nav.appendChild(nextBtn); w.appendChild(nav);
+  var res=el('div','q-result'); w.appendChild(res);
+  function dots(){ dotsEl.innerHTML=''; data.forEach(function(q,i){ var d=el('i'); if(answers[i]!=null) d.className=answers[i]===q.a?'ok':'no'; if(i===cur) d.classList.add('cur'); dotsEl.appendChild(d); }); }
+  function show(i){ cur=i; items.forEach(function(x,j){x.classList.toggle('on',j===i);}); prevBtn.disabled=i===0; nextBtn.disabled=answers[i]==null; nextBtn.textContent=i===data.length-1?'Result':'Next →'; dots(); }
+  function upd(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var done=answers.filter(function(a){return a!=null;}).length; $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'Test'); }
+  function finish(){ var got=answers.filter(function(a,i){return a===data[i].a;}).length; var p=Math.round(got/data.length*100);
+    items.forEach(function(x){x.classList.remove('on');}); nav.style.display='none';
+    var msg=p>=86?'Excellent! You have mastered the topic well.':p>=71?'Good result. Review the questions you got wrong.':p>=56?'Satisfactory. Read the topic through once more.':'Reread the topic and take the test again.';
+    res.innerHTML='<div class="q-ring" style="--p:'+p+'"><span>'+p+'%</span></div><h3 style="margin:0">'+got+' correct answers (out of '+data.length+')</h3><p style="color:var(--text-2)">'+msg+'</p><button class="btn" type="button">↻ Try again</button>';
+    res.classList.add('on'); res.querySelector('button').addEventListener('click',reset); }
+  function reset(){ answers=[]; res.classList.remove('on'); nav.style.display=''; items.forEach(function(it){ $$('.q-opt',it).forEach(function(b){b.disabled=false;b.classList.remove('right','wrong');}); var fb=it.querySelector('.fb'); fb.className='fb'; var o=it.querySelector('.q-opts'); shuffle($$('.q-opt',o)).forEach(function(b,k){ b.querySelector('.k').textContent=L[k]; o.appendChild(b);}); }); $('.w-score',w).textContent=''; show(0); }
+  prevBtn.addEventListener('click',function(){ if(cur>0) show(cur-1); });
+  nextBtn.addEventListener('click',function(){ if(cur<data.length-1) show(cur+1); else finish(); });
+  var prev=store.get('score:'+id,null); if(prev){ SCORES[id]=prev; $('.w-score',w).textContent='Previous result: '+prev.got+' / '+prev.total; }
+  show(0);
+});
+
+/* ---- TRUE / FALSE ---- */
+$$('.w-tf').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'True / False','Is the statement true?');
+  var got=0, done=0;
+  data.forEach(function(d){ var it=el('div','tf-item','<div class="tf-s">'+d.s+'</div><div class="tf-b"><button class="btn sm" type="button" data-v="1">True</button><button class="btn sm" type="button" data-v="0">False</button></div><div class="tf-e"></div>');
+    $$('button',it).forEach(function(b){ b.addEventListener('click',function(){ if(it.dataset.done) return; it.dataset.done=1; done++; var ok=(b.dataset.v==='1')===!!d.a; if(ok)got++; it.classList.add(ok?'ok':'no'); b.classList.add('primary');
+      $$('button',it).forEach(function(x){x.disabled=true;}); it.querySelector('.tf-e').innerHTML=(ok?'✓ ':'✕ ')+'<b>'+(d.a?'True':'Incorrect')+'.</b> '+(d.e||'');
+      $('.w-score',w).textContent=got+' / '+data.length; if(done===data.length) setScore(id,got,data.length,w.dataset.title||'True/False'); }); });
+    w.appendChild(it); });
+  var r=el('button','btn sm','↻ Again'); r.type='button'; r.style.marginTop='8px'; r.addEventListener('click',function(){ got=0;done=0; $$('.tf-item',w).forEach(function(it){ delete it.dataset.done; it.classList.remove('ok','no'); $$('button',it).forEach(function(x){x.disabled=false;x.classList.remove('primary');}); }); $('.w-score',w).textContent=''; }); w.appendChild(r);
+});
+
+/* ---- MATCH ---- */
+$$('.w-match').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Matching','Find the pair');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Click an item in the left column, then the matching item in the right column.'));
+  var cols=el('div','match-cols'); var L=el('div','mc'), R=el('div','mc'); cols.appendChild(L); cols.appendChild(R); w.appendChild(cols);
+  var fb=el('div','fb'); w.appendChild(fb);
+  var sel=null, matched=0, errors=0;
+  function build(){ L.innerHTML='';R.innerHTML=''; sel=null; matched=0; errors=0; fb.className='fb'; $('.w-score',w).textContent='';
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][0]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; $$('.m-item',L).forEach(function(x){x.classList.remove('sel');}); b.classList.add('sel'); sel=b; }); L.appendChild(b); });
+    shuffle(data.map(function(p,i){return i;})).forEach(function(i){ var b=el('button','m-item',data[i][1]); b.type='button'; b.dataset.i=i; b.addEventListener('click',function(){ if(b.disabled)return; if(!sel){ toast('Pick from the left column first'); return; }
+      if(sel.dataset.i===b.dataset.i){ sel.classList.remove('sel'); sel.classList.add('done'); b.classList.add('done'); sel.disabled=b.disabled=true; sel=null; matched++;
+        $('.w-score',w).textContent=matched+' / '+data.length;
+        if(matched===data.length){ var g=Math.max(0,data.length-errors); fb.className='fb show ok'; fb.innerHTML='<b>Well done!</b> Everything is matched. Mistakes: '+errors+'. <button class="btn sm" type="button">↻ Qayta</button>'; fb.querySelector('button').addEventListener('click',build); setScore(id,g,data.length,w.dataset.title||'Matching'); }
+      } else { errors++; b.classList.add('shake'); setTimeout(function(){b.classList.remove('shake');},420); } }); R.appendChild(b); });
+  }
+  build();
+});
+
+/* ---- ORDER ---- */
+$$('.w-order').forEach(function(w){
+  var data=readJSON(w); if(!data) return; var id=shell(w,'Sequence','Put in the correct order');
+  if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','Drag the items or use the ↑ ↓ buttons to put them in the right order, then click “Check”.'));
+  var ul=el('ul','ord-list'); w.appendChild(ul);
+  var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','Check'), rs=el('button','btn sm','↻ Shuffle'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
+  var fb=el('div','fb'); w.appendChild(fb); var dragEl=null;
+  function build(){ ul.innerHTML=''; fb.className='fb'; var idx=shuffle(data.map(function(d,i){return i;})); if(data.length>2 && idx.every(function(v,i){return v===i;})) idx.reverse();
+    idx.forEach(function(i){ var li=el('li',null,'<span class="grip">⋮⋮</span><span class="t">'+data[i]+'</span><span class="mv"><button type="button" aria-label="Yuqoriga">↑</button><button type="button" aria-label="Pastga">↓</button></span>'); li.dataset.i=i; li.draggable=true;
+      var bs=$$('.mv button',li); bs[0].addEventListener('click',function(){ if(li.previousElementSibling) ul.insertBefore(li,li.previousElementSibling); clr(); }); bs[1].addEventListener('click',function(){ if(li.nextElementSibling) ul.insertBefore(li.nextElementSibling,li); clr(); });
+      li.addEventListener('dragstart',function(){dragEl=li;li.classList.add('drag');}); li.addEventListener('dragend',function(){li.classList.remove('drag');dragEl=null;clr();});
+      li.addEventListener('dragover',function(e){ e.preventDefault(); if(!dragEl||dragEl===li) return; var r=li.getBoundingClientRect(); ul.insertBefore(dragEl, (e.clientY-r.top)>r.height/2?li.nextSibling:li); });
+      ul.appendChild(li); }); }
+  function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
+  chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
+    fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>Correct order!</b> Great job.':'<b>'+got+' / '+data.length+'</b> items are in the right place. Rearrange the ones marked in red.';
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'Sequence'); });
+  rs.addEventListener('click',build); build();
+});
+
+/* ---- FLIP CARDS ---- */
+$$('.w-flip').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
+  var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
+  data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
+  var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
+  a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
+  row.appendChild(a);row.appendChild(b);row.appendChild(s); w.appendChild(row);
+});
+
+/* ---- KEYBOARD TRAINER ---- */
+$$('.w-kbd').forEach(function(w){
+  var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
+  var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
+  var stats=el('div','kt-stats'); w.appendChild(stats);
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  w.appendChild(tbl);
+  function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
+    var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
+    box.innerHTML='<div class="q-num">Which key?</div><div class="kt-q">'+d.d+'</div>'; var o=el('div','kt-opts'); box.appendChild(o);
+    opts.forEach(function(k){ var b=el('button',null,esc(k)); b.type='button'; b.addEventListener('click',function(){ total++; var ok=k===d.k; if(ok){right++;streak++;best=Math.max(best,streak);} else streak=0;
+      $$('button',o).forEach(function(x){x.disabled=true; if(x.textContent===d.k) x.classList.add('right');}); if(!ok) b.classList.add('wrong');
+      upd(); setTimeout(next, ok?650:1500); }); o.appendChild(b); }); }
+  function upd(){ stats.innerHTML='<span>Correct: <b>'+right+'</b> / '+total+'</span><span>Streak: <b>'+streak+'</b></span><span>Best: <b>'+best+'</b></span>'; $('.w-score',w).textContent=total?Math.round(right/total*100)+'%':''; if(total>=data.length) setScore(id,Math.min(right,data.length),data.length,w.dataset.title||'Keyboard shortcuts'); }
+  upd(); next();
+});
+
+/* ---- HOTSPOT MAP ---- */
+$$('.w-hotspot').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Interface map','Click the dots to explore');
+  var svg=w.querySelector('svg'); var wrap=el('div','hs-wrap'); if(svg){ svg.parentNode.insertBefore(wrap,svg); wrap.appendChild(svg); } else w.appendChild(wrap);
+  var info=el('div','hs-info','<b>Pick a dot</b><p>Click the numbered dots on the image — what each element does will appear here.</p>'); w.appendChild(info);
+  var cnt=0;
+  data.forEach(function(d,i){ var b=el('button','hs-dot',String(i+1)); b.type='button'; b.style.left=d.x+'%'; b.style.top=d.y+'%'; b.title=d.t.replace(/<[^>]+>/g,'');
+    b.addEventListener('click',function(){ $$('.hs-dot',wrap).forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); if(!b.dataset.s){b.dataset.s=1;cnt++;} b.classList.add('seen'); info.innerHTML='<b>'+(i+1)+'. '+d.t+'</b><p>'+d.d+'</p>'; $('.w-score',w).textContent=cnt+' / '+data.length+' learned'; });
+    wrap.appendChild(b); });
+});
+
+/* ---- VARIANT PICKER ---- */
+$$('.w-variant').forEach(function(w){
+  var data=readJSON(w); if(!data) return; shell(w,'Individual assignment','Find your variant');
+  var inp=el('div','vp-in','<label for="'+w.id+'n">Your number in the class register:</label><input id="'+w.id+'n" type="number" min="1" max="99" placeholder="e.g., 7"><button class="btn primary sm" type="button">Show</button>');
+  var out=el('div','vp-out'); var grid=el('div','vp-grid'); w.appendChild(inp); w.appendChild(out); w.appendChild(grid);
+  data.forEach(function(v,i){ grid.appendChild(el('div',null,'<b>'+(i+1)+'</b>'+v)); });
+  function go(){ var n=parseInt(inp.querySelector('input').value,10); if(!n||n<1){toast('Enter a number');return;} var k=(n-1)%data.length; out.innerHTML='<div class="vn">Your variant — '+(k+1)+'</div><div class="vt">'+data[k]+'</div>'+(n>data.length?'<p style="margin:.4em 0 0;color:var(--text-2);font-size:.88rem">'+n+' — as the list repeats, this number matches variant '+(k+1)+'.</p>':''); out.classList.add('on'); $$('div',grid).forEach(function(d,i){d.classList.toggle('hl',i===k);}); store.set('variant',n); }
+  inp.querySelector('button').addEventListener('click',go); inp.querySelector('input').addEventListener('keydown',function(e){if(e.key==='Enter')go();});
+  var sv=store.get('variant',null); if(sv){ inp.querySelector('input').value=sv; go(); }
+});
+
+/* ---- STEPS ---- */
+$$('ol.steps').forEach(function(ol,oi){
+  var key='steps'+oi; var st=store.get(key,{});
+  $$(':scope > li',ol).forEach(function(li,i){ var title=li.querySelector('.st-title'); if(!title) return; var b=el('button','st-check','Done'); b.type='button'; title.appendChild(b);
+    function set(v){ li.classList.toggle('done',v); b.textContent=v?'✓ Done':'Done'; }
+    set(!!st[i]); b.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); set(st[i]); renderFinal(); }); });
+});
+
+/* ---- CHECKLIST ---- */
+$$('ul.checklist').forEach(function(ul,ci){
+  var key='cl'+ci; var st=store.get(key,{}); var items=$$(':scope > li',ul); var hasPts=items.some(function(li){return li.dataset.pts;});
+  var sum=el('div','cl-sum','<span class="v"></span><div class="bar"><i></i></div>'); ul.insertAdjacentElement('afterend',sum);
+  function upd(){ var tot=0,got=0,n=0; items.forEach(function(li,i){ var p=+(li.dataset.pts||1); tot+=p; if(st[i]){got+=p;n++;} }); sum.querySelector('.v').textContent=hasPts?(got+' / '+tot+' pts'):(n+' / '+items.length+' done'); sum.querySelector('i').style.width=(tot?got/tot*100:0)+'%'; renderFinal(); }
+  items.forEach(function(li,i){ /* li matnini bitta flex bandga o‘raymiz: ichidagi <code>/<b> alohida flex bo‘lib qolmasin (telefonda toshib ketadi) */
+    var ct=document.createElement('span'); ct.className='ct'; while(li.firstChild) ct.appendChild(li.firstChild); li.appendChild(ct);
+    li.insertAdjacentHTML('afterbegin','<span class="box">✓</span>'); if(li.dataset.pts) li.insertAdjacentHTML('beforeend','<span class="pts">'+li.dataset.pts+' pts</span>'); li.classList.toggle('on',!!st[i]);
+    li.addEventListener('click',function(){ st[i]=!st[i]; store.set(key,st); li.classList.toggle('on',st[i]); upd(); }); });
+  upd();
+});
+
+/* ---- JADVALLAR: .table-wrap siz jadvalni o‘rash (telefonda gorizontal aylantiriladi, sahifa toshmaydi) ---- */
+$$('table').forEach(function(t){ if(t.closest('.table-wrap,.widget,.pyw,pre')) return; var w=el('div','table-wrap',''); t.parentNode.insertBefore(w,t); w.appendChild(t); });
+
+/* ---- TIMER ---- */
+$$('.timer').forEach(function(t){
+  var mins=+(t.dataset.min||10); var left=mins*60, iv=null;
+  t.innerHTML='<span>⏱</span><span class="tv"></span><button class="btn sm" type="button">Start</button><button class="btn sm" type="button">↻</button>'+(t.dataset.label?'<span style="color:var(--text-2);font-size:.88rem">'+esc(t.dataset.label)+'</span>':'');
+  var tv=t.querySelector('.tv'), bs=$$('button',t);
+  function r(){ var m=Math.floor(left/60), s=left%60; tv.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; tv.style.color=left<60?'var(--bad)':''; }
+  bs[0].addEventListener('click',function(){ if(iv){clearInterval(iv);iv=null;bs[0].textContent='Continue';return;} bs[0].textContent='Pause'; iv=setInterval(function(){ left--; r(); if(left<=0){clearInterval(iv);iv=null;bs[0].textContent='Start';toast('⏰ Time’s up!');left=0;} },1000); });
+  bs[1].addEventListener('click',function(){ clearInterval(iv); iv=null; left=mins*60; bs[0].textContent='Start'; r(); }); r();
+});
+
+/* ---- NOTES ---- */
+$$('.notes-box').forEach(function(n,i){
+  var key='notes'+i; n.innerHTML='<textarea placeholder="Shu darsdan o\'zingiz uchun eslatmalar, savollar va g\'oyalarni yozing — ular shu brauzerda saqlanib qoladi."></textarea><div class="saved"></div>';
+  var ta=n.querySelector('textarea'), sv=n.querySelector('.saved'); ta.value=store.get(key,''); var to;
+  ta.addEventListener('input',function(){ clearTimeout(to); sv.textContent='Saving…'; to=setTimeout(function(){ store.set(key,ta.value); sv.textContent='✓ Saved'; },500); });
+});
+
+/* ---- FINAL PANEL ---- */
+function renderFinal(){
+  var f=$('#finalStats'); if(!f) return;
+  var ids=Object.keys(SCORES); var got=0,tot=0; ids.forEach(function(k){got+=SCORES[k].got; tot+=SCORES[k].total;});
+  var n=secs.filter(function(s){return seen[s.id];}).length;
+  var stepsDone=0, stepsTot=0; $$('ol.steps > li').forEach(function(li){ if(li.querySelector('.st-check')){stepsTot++; if(li.classList.contains('done'))stepsDone++;} });
+  var widgets=$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd').length+$$('.w-py').filter(function(w){return w.querySelector('script.testlar');}).length+$$('.w-sql').filter(function(w){return w.querySelector('script.yechim');}).length+$$('.w-web').filter(function(w){return w.querySelector('script.talablar');}).length;
+  var html='<div class="stat"><b>'+n+' / '+secs.length+'</b><span>sections read</span></div>'+
+    '<div class="stat"><b>'+ids.length+' / '+widgets+'</b><span>exercises completed</span></div>'+
+    '<div class="stat"><b>'+(tot?Math.round(got/tot*100):0)+'%</b><span>overall exercise score</span></div>';
+  if(stepsTot) html+='<div class="stat"><b>'+stepsDone+' / '+stepsTot+'</b><span>practical steps completed</span></div>';
+  f.innerHTML=html;
+  var list=$('#finalList'); if(list){ list.innerHTML=ids.map(function(k){var s=SCORES[k]; return '<span class="chip">'+esc(s.label)+': <b>'+s.got+'/'+s.total+'</b></span>';}).join(' '); }
+}
+$$('.w-quiz,.w-tf,.w-match,.w-order,.w-kbd,.w-py,.w-sql,.w-web').forEach(function(w){ if(!w.id) return; var p=store.get('score:'+w.id,null); if(p) SCORES[w.id]=p; });
+renderFinal();
+var rb=$('#resetBtn'); if(rb) rb.addEventListener('click',function(){ if(!confirm('Delete all results and marks for this lesson?')) return; try{ Object.keys(localStorage).forEach(function(k){ if(k.indexOf(LID+':')===0) localStorage.removeItem(k); }); }catch(e){} location.reload(); });
+var pb=$('#printBtn'); if(pb) pb.addEventListener('click',function(){window.print();});
+})();
+
+/* ---- SINOV ISHLARI (w-trials) — Bashorat → Kuzatish → Izoh ---- */
+(function(){
+var LIDp = (function(){ try{ return document.getElementById('lesson-meta') ? JSON.parse(document.getElementById('lesson-meta').textContent).id : location.pathname; }catch(e){ return location.pathname; } })();
+var PFX = (window.KG && window.KG.prefix) || '';
+function sget(k,d){ try{ var v=localStorage.getItem(PFX+LIDp+':'+k); return v===null?d:JSON.parse(v);}catch(e){return d;} }
+function sset(k,v){ try{ localStorage.setItem(PFX+LIDp+':'+k,JSON.stringify(v)); }catch(e){} }
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var blocks=document.querySelectorAll('.w-trials');
+Array.prototype.forEach.call(blocks,function(w,wi){
+  var sc=w.querySelector('script[type="application/json"]'); if(!sc) return; var data;
+  try{ data=JSON.parse(sc.textContent); }catch(e){ console.error('w-trials JSON xato',e); return; }
+  var key='trials'+wi, st=sget(key,{});
+  w.classList.add('widget');
+  var head=document.createElement('div'); head.className='w-head';
+  head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
+  w.insertBefore(head,w.firstChild);
+  var desc=document.createElement('p'); desc.className='w-desc';
+  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  head.insertAdjacentElement('afterend',desc);
+  var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
+  var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
+  function upd(){ var d=0,p=0,pr=0; data.forEach(function(x,i){ var s=st[i]||{}; if(s.done)d++; if(x.predict){p++; if(s.pick!=null && s.pick===x.predict.a) pr++;} });
+    sum.querySelector('.v').innerHTML='Done: <b>'+d+' / '+data.length+'</b>'+(p?' · Correct predictions: <b>'+pr+' / '+p+'</b>':'');
+    sum.querySelector('i').style.width=(d/data.length*100)+'%'; head.querySelector('.w-score').textContent=d+' / '+data.length;
+    if(window.KG && window.KG.setScore && p){ var answered=data.filter(function(x,i){return x.predict && (st[i]||{}).pick!=null;}).length; if(answered===p) window.KG.setScore(w.id||('trials'+wi),pr,p,'Experiment predictions'); }
+    if(window.KG && window.KG.refresh) window.KG.refresh(); }
+  sum.querySelector('button').onclick=function(){ var all=list.querySelectorAll('.tr-card'); var anyClosed=Array.prototype.some.call(all,function(c){return !c.classList.contains('open');}); Array.prototype.forEach.call(all,function(c){c.classList.toggle('open',anyClosed);}); this.textContent=anyClosed?'Collapse all':'Expand all'; };
+  data.forEach(function(x,i){
+    var s=st[i]||(st[i]={});
+    var c=document.createElement('div'); c.className='tr-card'+(s.done?' done':'')+(s.shown?' shown':'');
+    var h='<div class="tr-head"><span class="tr-no">'+(i+1)+'</span><div class="tr-ttl"><small>Experiment '+(i+1)+' / '+data.length+(x.time?' · ⏱ '+esc(x.time):'')+'</small>'+x.t+'</div><span class="tr-tog">+</span></div><div class="tr-body">';
+    h+='<div class="tr-part"><div class="tr-lab t1">▶ Task — complete it</div>'+x.task+'</div>';
+    if(x.observe) h+='<div class="tr-part"><div class="tr-lab t2">◉ Observe</div><p>'+x.observe+'</p></div>';
+    if(x.predict){ h+='<div class="tr-part"><div class="tr-lab t3">? Predict first</div><p>'+x.predict.q+'</p><div class="tr-pred">'+x.predict.o.map(function(o,k){return '<button type="button" data-k="'+k+'">'+o+'</button>';}).join('')+'</div></div>'; }
+    h+='<div class="tr-reveal"><div class="tr-part"><div class="tr-lab t4">✓ Result</div><p>'+(x.result||'')+'</p></div><div class="tr-part"><div class="tr-lab t4">💡 Why is that? — explanation</div>'+(/^\s*</.test(x.why||'')?x.why:'<p>'+(x.why||'')+'</p>')+'</div>'+(x.more?'<div class="tr-part"><div class="tr-lab t5">↻ Try again</div><p>'+x.more+'</p></div>':'')+'</div>';
+    h+='<div class="tr-part tr-note"><div class="tr-lab t5">:ik-qalam: My observations and conclusion</div><textarea placeholder="Nimani koʻrdingiz? Bashoratingiz toʻgʻri chiqdimi? Nima uchun?"></textarea></div>';
+    h+='<div class="tr-actions"><button class="btn sm tr-show" type="button">💡 Show result and explanation</button><button class="btn sm primary tr-done" type="button">'+(s.done?'✓ Done':'Done')+'</button></div></div>';
+    c.innerHTML=h; list.appendChild(c);
+    c.querySelector('.tr-head').onclick=function(){ c.classList.toggle('open'); };
+    var ta=c.querySelector('textarea'); ta.value=s.note||''; var to; ta.oninput=function(){ clearTimeout(to); to=setTimeout(function(){ s.note=ta.value; sset(key,st); },400); };
+    function reveal(){ c.classList.add('shown'); s.shown=1; sset(key,st); }
+    c.querySelector('.tr-show').onclick=function(){ if(x.predict && s.pick==null && !confirm('Predicting first makes learning more effective. Open the explanation anyway?')) return; reveal(); };
+    c.querySelector('.tr-done').onclick=function(){ s.done=!s.done; c.classList.toggle('done',!!s.done); this.textContent=s.done?'✓ Done':'Done'; sset(key,st); upd(); };
+    if(x.predict){ var bs=c.querySelectorAll('.tr-pred button');
+      function mark(){ Array.prototype.forEach.call(bs,function(b){ b.disabled=true; var k=+b.dataset.k; if(k===x.predict.a) b.classList.add('right'); else if(k===s.pick) b.classList.add('wrong'); }); }
+      Array.prototype.forEach.call(bs,function(b){ b.onclick=function(){ if(s.pick!=null) return; s.pick=+b.dataset.k; sset(key,st); mark(); reveal(); upd(); }; });
+      if(s.pick!=null) mark(); }
+  });
+  if(list.firstChild) list.firstChild.classList.add('open');
+  upd();
+});
+})();
+
+</script>
+<script src="../py.js?v=080afe63"></script>
+</body>
+</html>
