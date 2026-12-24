@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Лабораторная работа 16. Загрузка файлов PHP и их хранение на сервере Введение в веб-программирование</title>
-<meta name="description" content="HEMIS’ga ma’lumotnoma, my.gov.uz’ga ariza ilovasi, Uzum do‘koniga mahsulot rasmi, ish izlash saytiga rezyume PDF — bularning hammasi bitta mexanizm: forma → multipart so‘rov → $_FILES → tekshiruv → move_uploaded_file(). Bugun shu zanjirni boshidan oxirigacha yig‘asiz: mijoz qismini jonli muharrirda ">
+<title>Лабораторная работа 16. Загрузка файлов в PHP и их сохранение на сервере — Введение в веб-программирование</title>
+<meta name="description" content="Справка для HEMIS, приложение к заявлению на my.gov.uz, фото товара для магазина в Uzum, резюме в PDF для сайта поиска работы — всё это один механизм: форма → multipart-запрос → $_FILES → проверка → move_uploaded_file().">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/veb-dasturlash/ru/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html">
 <meta name="theme-color" content="#FAFAFF">
@@ -621,11 +621,11 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html">
 </head>
 <body data-prog="veb">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "veb", "title": "Загрузить файлы PHP и сохранить их на сервере", "lead": "HEMIS’ga ma’lumotnoma, my.gov.uz’ga ariza ilovasi, Uzum do‘koniga mahsulot rasmi, ish izlash saytiga rezyume PDF — bularning hammasi bitta mexanizm: <b>forma → multipart so‘rov → $_FILES → tekshiruv → move_uploaded_file()</b>. Bugun shu zanjirni boshidan oxirigacha yig‘asiz: mijoz qismini jonli muharrirda yozib, avtomatik tekshiruvdan o‘tkazasiz, server qismini esa «Fayl yuklash studiyasi» simulyatorida qadamma-qadam kuzatasiz.", "duration": "2 академических часа (80 минут)", "goals": ["fayl yuklovchi HTML formani (method=\"post\", enctype=\"multipart/form-data\", input type=\"file\") to‘g‘ri tuza olasiz", "$_FILES massivining tuzilishini (name, full_path, type, tmp_name, error, size) va UPLOAD_ERR_* xato kodlarini tushuntira olasiz", "upload.php skriptini yozib, faylni hajm, kengaytma va haqiqiy MIME turi bo‘yicha tekshirib, move_uploaded_file() bilan uploads/ papkasiga xavfsiz saqlay olasiz", "php.ini dagi file_uploads, upload_max_filesize, post_max_size, max_file_uploads sozlamalarining ta’sirini oldindan ayta olasiz", "на стороне браузера вы можете использовать JavaScript для проверки, очистки имени файла, форматирования объема, создания предварительного просмотра и зоны перетаскивания", "Вы можете объяснить , почему проверка на стороне клиента недостаточна и сервер должен постоянно перепроверять"], "plan": ["Загрузить файлы PHP и сохранить их на сервере"], "file": "16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "veb", "title": "Загрузка файлов в PHP и их сохранение на сервере", "lead": "Справка для HEMIS, приложение к заявлению на my.gov.uz, фото товара для магазина в Uzum, резюме в PDF для сайта поиска работы — всё это один механизм: <b>форма → multipart-запрос → $_FILES → проверка → move_uploaded_file()</b>. Сегодня вы соберёте эту цепочку от начала до конца: клиентскую часть напишете в живом редакторе и пройдёте автоматическую проверку, а серверную часть пошагово проследите в симуляторе «Студия загрузки файлов».", "duration": "2 академических часа (80 минут)", "goals": ["fayl yuklovchi HTML formani (method=\"post\", enctype=\"multipart/form-data\", input type=\"file\") to‘g‘ri tuza olasiz", "объяснять структуру массива $_FILES (name, full_path, type, tmp_name, error, size) и коды ошибок UPLOAD_ERR_*", "писать скрипт upload.php, проверяющий файл по размеру, расширению и настоящему MIME-типу и безопасно сохраняющий его в папку uploads/ с помощью move_uploaded_file()", "предсказывать влияние настроек file_uploads, upload_max_filesize, post_max_size, max_file_uploads из php.ini", "на стороне браузера вы можете использовать JavaScript для проверки, очистки имени файла, форматирования объема, создания предварительного просмотра и зоны перетаскивания", "Вы можете объяснить , почему проверка на стороне клиента недостаточна и сервер должен постоянно перепроверять"], "plan": ["Загрузка файлов в PHP и их сохранение на сервере"], "file": "16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo"></></span><span>Начало веб- программирования</span></a>
-  <span class="crumb">/ Лабораторное дело / 16-лабораторное дело</span>
+  <a class="brand" href="../index.html"><span class="logo"></></span><span>Введение в веб-программирование</span></a>
+  <span class="crumb">/ Лабораторная работа / Лабораторная работа 16</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Главная" title="Главная"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Сменить цветовую тему" title="Тёмный / светлый режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -642,18 +642,18 @@ code{color:var(--accent)}
 <main>
 <header class="hero">
   <span class="kicker">Лабораторная работа · HTML · CSS · JS</span>
-  <h1>Загрузить файлы PHP и сохранить их на сервере</h1>
-  <p class="lead">HEMIS’ga ma’lumotnoma, my.gov.uz’ga ariza ilovasi, Uzum do‘koniga mahsulot rasmi, ish izlash saytiga rezyume PDF — bularning hammasi bitta mexanizm: <b>forma → multipart so‘rov → $_FILES → tekshiruv → move_uploaded_file()</b>. Bugun shu zanjirni boshidan oxirigacha yig‘asiz: mijoz qismini jonli muharrirda yozib, avtomatik tekshiruvdan o‘tkazasiz, server qismini esa «Fayl yuklash studiyasi» simulyatorida qadamma-qadam kuzatasiz.</p>
+  <h1>Загрузка файлов в PHP и их сохранение на сервере</h1>
+  <p class="lead">Справка для HEMIS, приложение к заявлению на my.gov.uz, фото товара для магазина в Uzum, резюме в PDF для сайта поиска работы — всё это один механизм: <b>форма → multipart-запрос → $_FILES → проверка → move_uploaded_file()</b>. Сегодня вы соберёте эту цепочку от начала до конца: клиентскую часть напишете в живом редакторе и пройдёте автоматическую проверку, а серверную часть пошагово проследите в симуляторе «Студия загрузки файлов».</p>
   <div class="meta">
-    <span class="chip">: двухкнига: <b>Лабораторная работа No 16</b></span>
+    <span class="chip">:ik-kitob: <b>Лабораторная работа 16</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
-    <span class="chip">🌐 <b>Живой редактор</b> · результат незамедлительно</span>
-    <span class="chip">Файл прибыл сначала проверьте</span>
+    <span class="chip">🌐 <b>Живой редактор</b> · результат сразу</span>
+    <span class="chip">⚡ Пришёл файл — сначала проверь</span>
   </div>
   <div class="num">16</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете загрузить файл в HTML-форму (method="post", enctype="multipart/form-data", input type="file")</li><li>$_FILES massivining tuzilishini (name, full_path, type, tmp_name, error, size) va UPLOAD_ERR_* xato kodlarini tushuntira olasiz</li><li>upload.php skriptini yozib, faylni hajm, kengaytma va haqiqiy MIME turi bo‘yicha tekshirib, move_uploaded_file() bilan uploads/ papkasiga xavfsiz saqlay olasiz</li><li>php.ini dagi file_uploads, upload_max_filesize, post_max_size, max_file_uploads sozlamalarining ta’sirini oldindan ayta olasiz</li><li>на стороне браузера вы можете использовать JavaScript для проверки, очистки имени файла, форматирования объема, создания предварительного просмотра и зоны перетаскивания</li><li>Вы можете объяснить , почему проверка на стороне клиента недостаточна и сервер должен постоянно перепроверять</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Загрузить файлы PHP и сохранить их на сервере</li></ol></div></div><div class="pyto"><p>Это золотое правило лаборатории: <b>Никогда не доверяйте файлам , отправленным пользователем</b> ни имени, ни расширения, ни <code>type (тип)</code> Проверка в браузере - для удобства, проверка на сервере - для безопасности.</p></div></section>
-<div class="hook"><b class="q">Можно ли вместо аватара... захватить весь сайт?</b><p>Например, на студенческом сайте есть кнопка "Загрузить фотографию профиля". <code>Загрузки /</code> Один счастливый пользователь заменил картинку на <code>avatar.php (по умолчанию)</code> загружает файл с кодом PHP, и в браузере <code>сайт.ru/uploads/avatar.php</code> Сервер открыл этот файл не как изображение, <b>выполнено как приложение</b>... Загрузка файлов - одна из самых опасных дверей в веб-приложениях.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете загрузить файл в HTML-форму (method="post", enctype="multipart/form-data", input type="file")</li><li>объяснять структуру массива $_FILES (name, full_path, type, tmp_name, error, size) и коды ошибок UPLOAD_ERR_*</li><li>писать скрипт upload.php, проверяющий файл по размеру, расширению и настоящему MIME-типу и безопасно сохраняющий его в папку uploads/ с помощью move_uploaded_file()</li><li>предсказывать влияние настроек file_uploads, upload_max_filesize, post_max_size, max_file_uploads из php.ini</li><li>на стороне браузера вы можете использовать JavaScript для проверки, очистки имени файла, форматирования объема, создания предварительного просмотра и зоны перетаскивания</li><li>Вы можете объяснить , почему проверка на стороне клиента недостаточна и сервер должен постоянно перепроверять</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Загрузка файлов в PHP и их сохранение на сервере</li></ol></div></div><div class="pyto"><p>Это золотое правило лаборатории: <b>Никогда не доверяйте файлам , отправленным пользователем</b> ни имени, ни расширения, ни <code>type</code> Проверка в браузере - для удобства, проверка на сервере - для безопасности.</p></div></section>
+<div class="hook"><b class="q">Можно ли вместо аватара... захватить весь сайт?</b><p>Например, на студенческом сайте есть кнопка "Загрузить фотографию профиля". <code>uploads/</code> Один счастливый пользователь заменил картинку на <code>avatar.php</code> загружает файл с кодом PHP, и в браузере <code>sayt.uz/uploads/avatar.php</code> Сервер открыл этот файл не как изображение, <b>выполнено как приложение</b>... Загрузка файлов - одна из самых опасных дверей в веб-приложениях.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -661,27 +661,27 @@ code{color:var(--accent)}
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
    {"t":"multipart/form-data","d":"Кодировка (enctype), которая разделяет форму на части . Для отправки файла <b>обязательным</b>: это имя файла, а не его содержимое."},
-   {"t":"$_FILES","d":"Суперглобальный массив PHP: информация о каждом загруженном файле <code>name (по умолчанию)</code>, <code>full_path</code>, <code>type (тип)</code>, <code>tmp_name</code>, <code>ошибка</code>, <code>Вам</code> сохраняет информацию."},
+   {"t":"$_FILES","d":"Суперглобальный массив PHP: информация о каждом загруженном файле <code>name</code>, <code>full_path</code>, <code>type</code>, <code>tmp_name</code>, <code>error</code>, <code>size</code> сохраняет информацию."},
    {"t":"tmp_name (временный файл)","d":"Server faylni avval vaqtinchalik papkaga (masalan, <code>C:\\xampp\\tmp\\php3F2A.tmp</code>) yozadi. Skript tugashi bilan bu fayl <b>o‘chib ketadi</b> — uni ko‘chirib ulgurish kerak."},
    {"t":"move_uploaded_file()","d":"Перемещает временный файл в постоянное местоположение. Перемещает только действительно загруженный файл через HTTP POST это дополнительная защита."},
    {"t":"Тип MIME (media type)","d":"Fayl tarkibi turini bildiruvchi yozuv: <code>image/png</code>, <code>application/pdf</code>. <code>$_FILES[…]['type']</code> ni brauzer yuboradi — unga ishonib bo‘lmaydi; haqiqiy turni <code>finfo</code> fayl ichidan aniqlaydi."},
-   {"t":"Магические байты (magic bytes)","d":"Подпись в начале файла: PNG <code>89 50 4Е 47</code>, JPEG <code>ФФ Д8 ФФ</code>, PDF <code>25 50 44 46</code> Вы можете изменить расширение, но не подпись."},
+   {"t":"Магические байты (magic bytes)","d":"Подпись в начале файла: PNG <code>89 50 4E 47</code>, JPEG <code>FF D8 FF</code>, PDF <code>25 50 44 46</code> Вы можете изменить расширение, но не подпись."},
    {"t":"Коды UPLOAD_ERR_*","d":"<code>$_FILES[…]['error']</code> qiymati: 0 — OK, 1 — php.ini chegarasidan katta, 2 — MAX_FILE_SIZE dan katta, 3 — qisman, 4 — fayl tanlanmagan, 6 — tmp papka yo‘q, 7 — diskka yozib bo‘lmadi, 8 — kengaytma (extension) to‘xtatdi."},
    {"t":"Белый список","d":"Принцип принятия только разрешенных: jpg, png, webp , остальное нет. Более надежный, чем черный список (не .php)."}
   ]
   </script></div>
 </section>
 
-<section class="sec" data-toc="О лабораторной работе" data-sub="Вход">
+<section class="sec" data-toc="О лабораторной работе" data-sub="Введение">
   <h2>О лабораторной работе</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Цель работы</h4><p>Полное освоение механизма загрузки файлов со стороны клиента (HTML/JS) и сервера (PHP): создание форм, <code>$_ FILES</code> анализировать файл, проверять его по размеру, расширению и подлинному типу, хранить на сервере с защищенным именем и пользовательским интерфейсом загрузки (preview, drag&amp;drop, сообщения об ошибках).</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Цель работы</h4><p>Полное освоение механизма загрузки файлов со стороны клиента (HTML/JS) и сервера (PHP): создание форм, <code>$_FILES</code> анализировать файл, проверять его по размеру, расширению и подлинному типу, хранить на сервере с защищенным именем и пользовательским интерфейсом загрузки (preview, drag&amp;drop, сообщения об ошибках).</p></div>
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Оборудование и программы</h4><p>Компьютер или смартфон, современный браузер (Chrome, Edge, Firefox). HTML/CSS/JS-задания будут работать на этой странице. Для домашнего тестирования компонента PHP: <b>XAMPP</b> либо <b>OpenServer (открытый сервер)</b> (Apache + PHP 8.x), текстовый редактор VS Code . Папка проекта: <code>C:\xampp\htdocs\lab16\</code>.</p></div>
   </div>
   <h3>Порядок выполнения</h3>
   <ol class="num-list">
     <li>Прочитайте теоретическую заметку: на схеме проследите, как файл переходит из браузера на сервер.</li>
-    <li>Поэтапно выполните типовое задание: <code>index.html</code> и ~ ~ ~ статьями <code>загрузить . php</code> записывать (в XAMPP или в тетради).</li>
+    <li>Поэтапно выполните типовое задание: <code>index.html</code> и <code>upload.php</code> записывать (в XAMPP или в тетради).</li>
     <li>Попробуйте различные файлы и настройки php.ini в "Студии загрузки файлов", записывайте, что вы обнаружите при каждой проверке.</li>
     <li>В тестировании сначала предсказывайте результат, а затем проверяйте.</li>
     <li>Выполните 8 самостоятельных заданий , и в каждом <b>Проверка</b> Нажмите кнопку чтобы все требования были зелеными.</li>
@@ -690,7 +690,7 @@ code{color:var(--accent)}
   <h3>Форма отчёта</h3>
   <ul class="checklist">
     <li data-pts="1">Название: предмет, номер и тема лабораторной работы, Ф.И.О., группа</li>
-    <li data-pts="2"><code>index.html</code> (форма) и <code>загрузить . php</code> Кодекса Республики Узбекистан</li>
+    <li data-pts="2"><code>index.html</code> (форма) и <code>upload.php</code> Кодекса Республики Узбекистан</li>
     <li data-pts="2">Тестирование на XAMPP: успешная загрузка и по меньшей мере 3 ошибки (большой файл, неправильный тип, не выбранный файл)</li>
     <li data-pts="2">Результаты проверки (все требования зеленые) скриншотов независимых заданий</li>
     <li data-pts="2">Boss level: код панели загрузки и рабочий рисунок</li>
@@ -706,7 +706,7 @@ code{color:var(--accent)}
       <defs><marker id="a16ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#60A5FA"/></marker></defs>
       <g font-family="DM Sans, Segoe UI, sans-serif" font-size="13" fill="currentColor">
         <rect x="10" y="40" width="130" height="90" rx="14" fill="#60A5FA" fill-opacity=".12" stroke="#60A5FA"/>
-        <text x="75" y="70" text-anchor="middle" font-weight="700">Браузер</text><text x="75" y="92" text-anchor="middle">форма +</text><text x="75" y="110" text-anchor="middle">input type=file (по умолчанию)</text>
+        <text x="75" y="70" text-anchor="middle" font-weight="700">Браузер</text><text x="75" y="92" text-anchor="middle">форма +</text><text x="75" y="110" text-anchor="middle">input type=file</text>
         <rect x="190" y="40" width="140" height="90" rx="14" fill="#F472B6" fill-opacity=".12" stroke="#F472B6"/>
         <text x="260" y="70" text-anchor="middle" font-weight="700">HTTP POST</text><text x="260" y="92" text-anchor="middle">многочастие/</text><text x="260" y="110" text-anchor="middle">form-data</text>
         <rect x="380" y="40" width="140" height="90" rx="14" fill="#FBBF24" fill-opacity=".14" stroke="#FBBF24"/>
@@ -726,50 +726,51 @@ code{color:var(--accent)}
   </figure>
   <div class="table-wrap"><div class="cap">Таблица 16.1. Элементы $_FILES['picture']</div>
   <table><thead><tr><th>Ключ</th><th>Пример</th><th>Кто даст?</th><th>Можно ли им доверять?</th></tr></thead><tbody>
-    <tr><td><code>name (по умолчанию)</code></td><td><code>avatar.png</code></td><td>браузер (наименование на компьютере пользователя)</td><td>можно писать любое имя</td></tr>
-    <tr><td><code>full_path</code></td><td><code>изображения/avatar.png</code></td><td>браузер (загружается в папку; PHP 8.1+)</td><td>❌</td></tr>
-    <tr><td><code>type</code></td><td><code>изображение / png</code></td><td>браузер (обычно в зависимости от расширения)</td><td>легко подделывать</td></tr>
+    <tr><td><code>name</code></td><td><code>avatar.png</code></td><td>браузер (наименование на компьютере пользователя)</td><td>можно писать любое имя</td></tr>
+    <tr><td><code>full_path</code></td><td><code>rasmlar/avatar.png</code></td><td>браузер (загружается в папку; PHP 8.1+)</td><td>❌</td></tr>
+    <tr><td><code>type</code></td><td><code>image/png</code></td><td>браузер (обычно в зависимости от расширения)</td><td>легко подделывать</td></tr>
     <tr><td><code>tmp_name</code></td><td><code>C:\xampp\tmp\php3F2A.tmp</code></td><td>сервер (PHP)</td><td>✅</td></tr>
     <tr><td><code>error</code></td><td><code>0</code></td><td>сервер (PHP)</td><td>✅ проверяется в первую очередь</td></tr>
     <tr><td><code>size</code></td><td><code>184320</code> (байты)</td><td>сервер (PHP)</td><td>✅</td></tr>
   </tbody></table></div>
   <div class="table-wrap"><div class="cap">Настройки загрузки файлов (стандартные значения) в таблице 16.2</div>
   <table><thead><tr><th>Настройка</th><th>Стандарт</th><th>Значение</th></tr></thead><tbody>
-    <tr><td><code>file_uploads</code></td><td><code>Десять</code></td><td>Разрешено ли загружать файлы ?</td></tr>
-    <tr><td><code>upload_max_filesize</code></td><td><code>2M</code></td><td>Максимальный размер одного файла; если больше <code>ошибка = 1</code></td></tr>
-    <tr><td><code>post_max_size</code></td><td><code>8M</code></td><td>Размер запроса POST; если больше <code>$ _ POST (после</code> и <code>$_ FILES</code> и пусто!</td></tr>
+    <tr><td><code>file_uploads</code></td><td><code>On</code></td><td>Разрешено ли загружать файлы ?</td></tr>
+    <tr><td><code>upload_max_filesize</code></td><td><code>2M</code></td><td>Максимальный размер одного файла; если больше <code>error = 1</code></td></tr>
+    <tr><td><code>post_max_size</code></td><td><code>8M</code></td><td>Размер запроса POST; если больше <code>$_POST</code> и <code>$_FILES</code> и пусто!</td></tr>
     <tr><td><code>max_file_uploads</code></td><td><code>20</code></td><td>Сколько файлов можно загрузить в одном запросе</td></tr>
     <tr><td><code>upload_tmp_dir</code></td><td>(системный)</td><td>Папка временных файлов</td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">Правило</span><p><code>post_max_size</code> всегда <code>upload_max_filesize</code> от ~ ~ ~ 1 <b>большой</b> должен быть иначе текстовые поля, которые сопровождают файл в границе, также останутся неопределенными. После изменения php.ini вы можете перезагрузить Apache <b>перезапустить</b> (Панель управления XAMPP → Стоп → Старт).</p></div>
-  <div class="w-tf" data-title="Разминка: 4 утверждения"><script type="application/json">
+  <div class="callout warn"><span class="ct">Правило</span><p><code>post_max_size</code> всегда <code>upload_max_filesize</code> от 1 <b>большой</b> должен быть иначе текстовые поля, которые сопровождают файл в границе, также останутся неопределенными. После изменения php.ini вы можете перезагрузить Apache <b>перезапустить</b> (Панель управления XAMPP → Стоп → Старт).</p></div>
+  <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"<code>enctype</code> ko‘rsatilmagan formada <code>$_FILES</code> fayl tarkibini oladi, faqat sekinroq.","a":false,"e":"Usiz forma <code>application/x-www-form-urlencoded</code> bo‘lib yuboriladi: serverga faqat fayl <b>nomi</b> matn sifatida boradi, <code>$_FILES</code> bo‘sh qoladi."},
-   {"s":"<code>$_FILES['rasm']['type']</code> qiymati brauzerdan keladi va uni soxtalashtirish mumkin.","a":true,"e":"Таким образом , истинный вид <code>информационная</code> Мы можем определить это по содержанию файла."},
+   {"s":"<code>$_FILES['rasm']['type']</code> qiymati brauzerdan keladi va uni soxtalashtirish mumkin.","a":true,"e":"Таким образом , истинный вид <code>finfo</code> Мы можем определить это по содержанию файла."},
    {"s":"Временный файл остается в папке tmp даже после завершения сценария.","a":false,"e":"Agar <code>move_uploaded_file()</code> bilan ko‘chirilmasa, PHP so‘rov tugashi bilan uni o‘chirib yuboradi."},
    {"s":"Файл может быть загружен с запросом GET.","a":false,"e":"Fayl yuklash faqat <code>method=\"post\"</code> bilan ishlaydi. GET’da ma’lumot URL’da ketadi, u esa fayl uchun mos emas."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Загрузка и сохранение файлов" data-sub="Лаборатория No 16">
-  <h2>Загрузить файлы PHP и сохранить их на сервере</h2>
+  <h2>Загрузка файлов в PHP и их сохранение на сервере</h2>
   <p class="lead-p">Типовое задание: создадим страницу для студенческого портала Загрузка фотографий профиля. Требование: только JPG, PNG или WEBP, максимум 2 МБ, сохранить на сервере под случайным именем.</p>
 
   <h3>Типовое задание . Загрузить фотографию профиля</h3>
   <ol class="steps">
     <li><div class="st-title">Подготовить структуру папки</div><p>В XAMPP <code>htdocs\lab16\</code> открыть папку и в ней <code>uploads\</code> Создать папку.</p>
-<pre class="code"><span class="code-cap">структуру</span>lab16/ ── index.html      <span class="tc">← форма</span>
-── upload.php      <span class="tc">← Скрипт приемника</span>
-── загрузки/        <span class="tc">← сохраненные изображения</span></pre></li>
-    <li><div class="st-title">Запись формы (index.html)</div><p>Три обязательных вещи: <code>method="post"</code>, <code>enctype="multipart/form-data"</code> и ~ ~ ~ статьями <code>name (по умолчанию)</code> имеет атрибут <code>input type="файл"</code>. <code>name (по умолчанию)</code> Ключ в PHP: <code>$_FILES['rasm']</code>.</p>
-<pre class="code"><span class="code-cap">index.html</span>&lt;<span class="tk">формы</span> <span class="tb">action - действие</span>=<span class="ts">"upload.php"</span> <span class="tb">метод</span>=<span class="ts">"post"</span> <span class="tb">enctype (по умолчанию)</span>=<span class="ts">"multipart/form-data"</span>&gt;
-  &lt;<span class="tk">входный</span> <span class="tb">type (тип)</span>=<span class="ts">"hidden"</span> <span class="tb">name (по умолчанию)</span>=<span class="ts">"MAX_FILE_SIZE"</span> <span class="tb">value (значение)</span>=<span class="ts">"2097152"</span>&gt;  <span class="tc">&lt;!-- 2 МБ, ПОДНАЧАТЬ из площади файла --&gt;</span>
-  &lt;<span class="tk">label (название)</span> <span class="tb">для</span>=<span class="ts">"rasm"</span>&gt;Изображение профиля (JPG, PNG, WEBP; ≤ 2 МБ)&lt;/<span class="tk">label (название)</span>&gt;
-  &lt;<span class="tk">входный</span> <span class="tb">type (тип)</span>=<span class="ts">"file"</span> <span class="tb">id - это</span>=<span class="ts">"rasm"</span> <span class="tb">name (по умолчанию)</span>=<span class="ts">"rasm"</span> <span class="tb">принять</span>=<span class="ts">"image/jpeg,image/png,image/webp"</span> <span class="tb">Необходимо</span>&gt;
-  &lt;<span class="tk">кнопка</span> <span class="tb">type (тип)</span>=<span class="ts">"submit"</span>&gt;Загрузить&lt;/<span class="tk">кнопка</span>&gt;
-&lt;/<span class="tk">формы</span>&gt;</pre></li>
-    <li><div class="st-title">Проверить сначала код ошибки, а затем объем</div><p><code>ошибка</code> Если нет 0, то другие поля не являются достоверными (например, <code>tmp_name</code> Проверьте размер с помощью вашего лимита: php.ini может быть 8 Мб, а ваша страница должна иметь 2 МБ.</p></li>
-    <li><div class="st-title">Определить точный тип внутри файла</div><p><code>информационная</code> (расширение fileinfo) считывает волшебные байты файла и возвращает действительный тип MIME. <b>мы сами</b> отмечаем расширение, написанное пользователем, не используется вообще.</p></li>
-    <li><div class="st-title">Переместить с произвольным именем</div><p><code>bin2hex ((random_bytes))</code> Непредсказуемое название из 16 знаков шестнадцати. Это означает, что файлы с одинаковым именем могут быть перезаписаны и <code>../</code> и ложь.</p></li>
+<pre class="code"><span class="code-cap">структура</span>lab16/
+├── index.html      <span class="tc">← forma</span>
+├── upload.php      <span class="tc">← qabul qiluvchi skript</span>
+└── uploads/        <span class="tc">← saqlangan rasmlar</span></pre></li>
+    <li><div class="st-title">Запись формы (index.html)</div><p>Три обязательных вещи: <code>method="post"</code>, <code>enctype="multipart/form-data"</code> и <code>name</code> имеет атрибут <code>input type="file"</code>. <code>name</code> Ключ в PHP: <code>$_FILES['rasm']</code>.</p>
+<pre class="code"><span class="code-cap">index.html</span>&lt;<span class="tk">form</span> <span class="tb">action</span>=<span class="ts">"upload.php"</span> <span class="tb">method</span>=<span class="ts">"post"</span> <span class="tb">enctype</span>=<span class="ts">"multipart/form-data"</span>&gt;
+  &lt;<span class="tk">input</span> <span class="tb">type</span>=<span class="ts">"hidden"</span> <span class="tb">name</span>=<span class="ts">"MAX_FILE_SIZE"</span> <span class="tb">value</span>=<span class="ts">"2097152"</span>&gt;  <span class="tc">&lt;!-- 2 MB, fayl maydonidan OLDIN --&gt;</span>
+  &lt;<span class="tk">label</span> <span class="tb">for</span>=<span class="ts">"rasm"</span>&gt;Profil rasmi (JPG, PNG, WEBP; ≤ 2 MB)&lt;/<span class="tk">label</span>&gt;
+  &lt;<span class="tk">input</span> <span class="tb">type</span>=<span class="ts">"file"</span> <span class="tb">id</span>=<span class="ts">"rasm"</span> <span class="tb">name</span>=<span class="ts">"rasm"</span> <span class="tb">accept</span>=<span class="ts">"image/jpeg,image/png,image/webp"</span> <span class="tb">required</span>&gt;
+  &lt;<span class="tk">button</span> <span class="tb">type</span>=<span class="ts">"submit"</span>&gt;Yuklash&lt;/<span class="tk">button</span>&gt;
+&lt;/<span class="tk">form</span>&gt;</pre></li>
+    <li><div class="st-title">Проверить сначала код ошибки, а затем объем</div><p><code>error</code> Если нет 0, то другие поля не являются достоверными (например, <code>tmp_name</code> Проверьте размер с помощью вашего лимита: php.ini может быть 8 Мб, а ваша страница должна иметь 2 МБ.</p></li>
+    <li><div class="st-title">Определить точный тип внутри файла</div><p><code>finfo</code> (расширение fileinfo) считывает волшебные байты файла и возвращает действительный тип MIME. <b>мы сами</b> отмечаем расширение, написанное пользователем, не используется вообще.</p></li>
+    <li><div class="st-title">Переместить с произвольным именем</div><p><code>bin2hex(random_bytes(8))</code> Непредсказуемое название из 16 знаков шестнадцати. Это означает, что файлы с одинаковым именем могут быть перезаписаны и <code>../</code> и ложь.</p></li>
   </ol>
 <pre class="code"><span class="code-cap">upload.php</span><span class="tk">&lt;?php</span>
 <span class="tc">// upload.php — profil rasmini qabul qilib, uploads/ ga saqlaydi</span>
@@ -797,15 +798,23 @@ $papka = __DIR__ . <span class="ts">'/uploads/'</span>;
 } <span class="tk">else</span> {
     <span class="tk">echo</span> <span class="ts">'❌ Saqlab bo‘lmadi (papka bormi, yozish huquqi bormi?)'</span>;
 }</pre>
-  <div class="callout tip"><span class="ct">Консультация XAMPP</span><p><code>Класс " finfo " не найден</code> в случае ошибки <code>C:\xampp\php\php.ini</code> в файле <code>;extension=fileinfo</code> Удалить запятую в начале строки и перезапустить Apache.</p></div>
+  <div class="callout tip"><span class="ct">Консультация XAMPP</span><p><code>Class "finfo" not found</code> в случае ошибки <code>C:\xampp\php\php.ini</code> в файле <code>;extension=fileinfo</code> Удалить запятую в начале строки и перезапустить Apache.</p></div>
 
   <h3>Несколько файлов: teskari massiv</h3>
-  <p>Карусельный пост в Instagram или 5 изображений продукта на Vine несколько файлов с одной формой. <code>name="rasmlar[]"</code> и ~ ~ ~ статьями <code>multiple (множественный)</code> PHP выдает массив в неожиданном виде: сначала <b>ключ</b>, далее <b>No п / п</b>.</p>
+  <p>Карусельный пост в Instagram или 5 изображений продукта на Vine несколько файлов с одной формой. <code>name="rasmlar[]"</code> и <code>multiple</code> PHP выдает массив в неожиданном виде: сначала <b>ключ</b>, далее <b>No п / п</b>.</p>
   <div class="grid c2">
-<pre class="code"><span class="code-cap">print_r{$_FILES} (по умолчанию)</span>Массив ([изображения] =&gt; Массив ([name] =&gt; Массив ([0] =&gt; a.png [1] =&gt; b.jpg ) [type] =&gt; Массив ([0] =&gt; image/png [1] =&gt; image/jpeg ) [tmp_name] =&gt; Массив ([0] =&gt; ...\php1.tmp [1] =&gt; ...\php2.tmp ) [error] =&gt; Массив ([0] =&gt; 0 [1] =&gt; 0) [size] =&gt; Массив ([0] =&gt; 20480 [1] =&gt; 51200 )
+<pre class="code"><span class="code-cap">print_r($_FILES)</span>Array
+(
+    [rasmlar] =&gt; Array
+        (
+            [name] =&gt; Array ( [0] =&gt; a.png  [1] =&gt; b.jpg )
+            [type] =&gt; Array ( [0] =&gt; image/png [1] =&gt; image/jpeg )
+            [tmp_name] =&gt; Array ( [0] =&gt; …\php1.tmp [1] =&gt; …\php2.tmp )
+            [error] =&gt; Array ( [0] =&gt; 0 [1] =&gt; 0 )
+            [size] =&gt; Array ( [0] =&gt; 20480 [1] =&gt; 51200 )
         )
 )</pre>
-<pre class="code"><span class="code-cap">aylanib chiqish</span><span class="tk">foreach</span> ($_FILES[<span class="ts">'rasmlar'</span>][<span class="ts">'name'</span>] <span class="tk">as</span> $i =&gt; $asl) {
+<pre class="code"><span class="code-cap">обход</span><span class="tk">foreach</span> ($_FILES[<span class="ts">'rasmlar'</span>][<span class="ts">'name'</span>] <span class="tk">as</span> $i =&gt; $asl) {
     $xato = $_FILES[<span class="ts">'rasmlar'</span>][<span class="ts">'error'</span>][$i];
     $tmp  = $_FILES[<span class="ts">'rasmlar'</span>][<span class="ts">'tmp_name'</span>][$i];
     $hajm = $_FILES[<span class="ts">'rasmlar'</span>][<span class="ts">'size'</span>][$i];
@@ -815,7 +824,7 @@ $papka = __DIR__ . <span class="ts">'/uploads/'</span>;
   </div>
 
   <h3>Лаборатория: Студия загрузки файлов</h3>
-  <p>PHP не работает в браузере, но мы можем повторить его логику. <b>настоящий файл</b> выберите (он никуда не будет отправлен читается только несколько байтов в начале) или нажмите один из готовых демо-файлов. php.ini, отключив границу и проверки <code>загрузить . php</code> Понаблюдайте за тем, что он делает на каждом шагу. <b>красивая_картинка.jpg</b> протестировать демонстрацию с включенной и выключенной проверкой MIME.</p>
+  <p>PHP не работает в браузере, но мы можем повторить его логику. <b>настоящий файл</b> выберите (он никуда не будет отправлен читается только несколько байтов в начале) или нажмите один из готовых демо-файлов. php.ini, отключив границу и проверки <code>upload.php</code> Понаблюдайте за тем, что он делает на каждом шагу. <b>красивая_картинка.jpg</b> протестировать демонстрацию с включенной и выключенной проверкой MIME.</p>
   <div class="card" id="a16-st">
     <style>
       #a16-st{padding:0;overflow:hidden}
@@ -854,7 +863,7 @@ $papka = __DIR__ . <span class="ts">'/uploads/'</span>;
             <button class="btn sm" type="button" data-demo="pdf">резюме.pdf</button>
             <button class="btn sm" type="button" data-demo="mp4">🎬 уроки_видео.mp4</button>
           </div>
-          <div class="a16-chosen" id="a16-ch" style="margin-top:8px">Fayl tanlanmagan</div>
+          <div class="a16-chosen" id="a16-ch" style="margin-top:8px">Файл не выбран</div>
         </div>
         <div><h5>2. php.ini</h5>
           <label class="a16-opt">upload_max_filesize <select id="a16-lim"><option value="524288">512K</option><option value="2097152" selected>2M</option><option value="8388608">8M</option><option value="67108864">64M</option></select></label>
@@ -871,8 +880,9 @@ $papka = __DIR__ . <span class="ts">'/uploads/'</span>;
         <div class="a16-tabs"><b style="font-size:.9rem">Журнал сервера</b></div>
         <ol class="a16-steps" id="a16-log"><li>Выберите файл или нажмите кнопку демонстрации, а затем <b>▶ Отправить</b>.</li></ol>
         <h5>Запрос HTTP (начальник)</h5><pre id="a16-req">—</pre>
-        <h5>print_r{$_FILES} (по умолчанию)</h5><pre id="a16-dump">—</pre>
-        <h5>htdocs/lab16/uploads/</h5><pre id="a16-tree">uploads/ ── (пустой)</pre>
+        <h5>print_r{$_FILES}</h5><pre id="a16-dump">—</pre>
+        <h5>htdocs/lab16/uploads/</h5><pre id="a16-tree">uploads/
+└── (bo‘sh)</pre>
       </div>
     </div>
   </div>
@@ -904,7 +914,7 @@ $papka = __DIR__ . <span class="ts">'/uploads/'</span>;
     function kb(n){return n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';}
     function rnd(n){var s='';for(var i=0;i<n;i++){s+='0123456789abcdef'[Math.floor(Math.random()*16)];}return s;}
     function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-    function korsat(){ $('a16-ch').innerHTML = joriy ? '<b>'+esc(joriy.name)+'</b><br>'+kb(joriy.size)+' · тип , указанный браузером: '+esc(joriy.type||'(bo‘sh)')+'<br>boshidagi baytlar: '+hex(joriy.bytes) : 'Fayl tanlanmagan'; }
+    function korsat(){ $('a16-ch').innerHTML = joriy ? '<b>'+esc(joriy.name)+'</b><br>'+kb(joriy.size)+' · тип , указанный браузером: '+esc(joriy.type||'(bo‘sh)')+'<br>boshidagi baytlar: '+hex(joriy.bytes) : 'Файл не выбран'; }
     w.querySelectorAll('[data-demo]').forEach(function(b){ b.addEventListener('click',function(){ var d=DEMO[b.dataset.demo]; joriy={name:d.name,type:d.type,size:d.size,bytes:d.bytes.slice()}; $('a16-f').value=''; korsat(); }); });
     $('a16-f').addEventListener('change',function(){
       var f=this.files[0]; if(!f){joriy=null;korsat();return;}
@@ -939,7 +949,7 @@ $papka = __DIR__ . <span class="ts">'/uploads/'</span>;
       if(cExt){ if(['jpg','jpeg','png','webp'].indexOf(ext)<0){ q.push(['no','❌ Kengaytma «.'+esc(ext||'—')+'отсутствует в белом списке (jpg, jpeg, png, webp).']); return yur(q);} q.push(['ok','✅ Kengaytma «.'+esc(ext)+'» oq ro‘yxatda.']); }
       else q.push(['wr','⚠ Kengaytma tekshirilmadi.']);
       var mime=hidla(f.bytes), map={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
-      if(cMime){ if(!map[mime]){ q.push(['no','❌ <code>информационная</code>: подпись в файле <code>'+hex(f.bytes)+'</code> → haqiqiy tur <b>'+mime+'</b>. Brauzer «'+esc(f.type)+'ложный или неверный.'+(mime==='text/x-php'?' 🛡 <b>Нападение прекращено!</b> Это - PHP-код.':'')]); return yur(q);} q.push(['ok','✅ <code>информационная</code>: действительный вид <b>'+mime+'</b> (imzo '+hex(f.bytes).slice(0,11)+').']); }
+      if(cMime){ if(!map[mime]){ q.push(['no','❌ <code>finfo</code>: подпись в файле <code>'+hex(f.bytes)+'</code> → haqiqiy tur <b>'+mime+'</b>. Brauzer «'+esc(f.type)+'ложный или неверный.'+(mime==='text/x-php'?' 🛡 <b>Нападение прекращено!</b> Это - PHP-код.':'')]); return yur(q);} q.push(['ok','✅ <code>finfo</code>: действительный вид <b>'+mime+'</b> (imzo '+hex(f.bytes).slice(0,11)+').']); }
       else q.push(['wr','⚠ Haqiqiy tur tekshirilmadi — faqat foydalanuvchi so‘ziga ishonildi (<code>type = '+esc(f.type)+'</code>).']);
       var yangi=cRnd?rnd(16)+'.'+(map[mime]||ext||'bin'):f.name;
       if(!cRnd && saqlangan.indexOf(yangi)>=0) q.push(['wr','⚠ <code>uploads/'+esc(yangi)+'</code> уже существует старый файл <b>перезаписано</b>Утеряно изображение другого пользователя.']);
@@ -958,11 +968,11 @@ $papka = __DIR__ . <span class="ts">'/uploads/'</span>;
     }
   })();
   </script>
-  <div class="callout info"><span class="ct">Понаблюдайте</span><p>Расширение для beautiful_art.jpg, также прислано браузером <code>type (тип)</code> Но это не значит, что я должен рисовать. <b>байты внутри файла</b> (<code>3С 3Ф 70 68 70</code> = «&lt;"php) раскрывает истину. <code>информационная</code> обязательным.</p></div>
+  <div class="callout info"><span class="ct">Понаблюдайте</span><p>Расширение для beautiful_art.jpg, также прислано браузером <code>type</code> Но это не значит, что я должен рисовать. <b>байты внутри файла</b> (<code>3C 3F 70 68 70</code> = «&lt;"php) раскрывает истину. <code>finfo</code> обязательным.</p></div>
 
   <h3>Коды UPLOAD_ERR: настройка</h3>
   <div class="w-match" data-title="Код ошибки → причина"><script type="application/json">
-  [["<code>0</code> UPLOAD_ERR_OK","Xatosiz yuklandi"],["<code>1</code> UPLOAD_ERR_INI_SIZE","php.ini dagi upload_max_filesize dan katta"],["<code>2</code> UPLOAD_ERR_FORM_SIZE","Больше , чем форма MAX_FILE_SIZE"],["<code>3</code> UPLOAD_ERR_PARTIAL","Файл частично загружен (соединение прервано)"],["<code>4</code> UPLOAD_ERR_NO_FILE","Fayl tanlanmagan"],["<code>6</code> UPLOAD_ERR_NO_TMP_DIR","Временная папка отсутствует"],["<code>7</code> UPLOAD_ERR_CANT_WRITE","Не удалось записать на диск"]]
+  [["<code>0</code> UPLOAD_ERR_OK","Xatosiz yuklandi"],["<code>1</code> UPLOAD_ERR_INI_SIZE","php.ini dagi upload_max_filesize dan katta"],["<code>2</code> UPLOAD_ERR_FORM_SIZE","Больше , чем форма MAX_FILE_SIZE"],["<code>3</code> UPLOAD_ERR_PARTIAL","Файл частично загружен (соединение прервано)"],["<code>4</code> UPLOAD_ERR_NO_FILE","Файл не выбран"],["<code>6</code> UPLOAD_ERR_NO_TMP_DIR","Временная папка отсутствует"],["<code>7</code> UPLOAD_ERR_CANT_WRITE","Не удалось записать на диск"]]
   </script></div>
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
@@ -971,7 +981,7 @@ $papka = __DIR__ . <span class="ts">'/uploads/'</span>;
    {"t":"3 MB fayl, upload_max_filesize = 2M","task":"<p>Foydalanuvchi 3 MB rasm yukladi. php.ini da <code>upload_max_filesize = 2M</code>, <code>post_max_size = 8M</code>.</p><pre class=\"code\">echo $_FILES['rasm']['error'];</pre>","predict":{"q":"Nima chiqadi?","o":["0","1","2","4"],"a":1},"result":"<code>1</code> UPLOAD_ERR_INI_SIZE","why":"Fayl bitta fayl chegarasidan oshdi, lekin butun so‘rov 8M ga sig‘di — shuning uchun $_FILES bor, faqat xato kodi bilan.","more":"Studiyada limitni 2M qilib, 🎬 dars_video.mp4 ni yuboring."},
    {"t":"превысил post_max_size","task":"<p>20 MB video yuklandi. <code>upload_max_filesize = 64M</code>, lekin <code>post_max_size = 8M</code>.</p><pre class=\"code\">var_dump($_FILES, $_POST);</pre>","predict":{"q":"Natija qanday?","o":["$_FILES da error = 1","Ikkala massiv ham bo‘sh: array(0) {}","$_FILES to‘liq, $_POST bo‘sh","Brauzer yubormaydi"],"a":1},"result":"<code>array(0) {}</code> va <code>array(0) {}</code> (+ jurnalda «POST Content-Length exceeds the limit» ogohlantirishi)","why":"Запрос не принят вообще PHP оставляет обе суперглобали пустыми. Текстовые поля в формате также исчезнут!","more":"Tekshirish: <code>if (empty($_FILES) &amp;&amp; $_SERVER['CONTENT_LENGTH'] &gt; 0)</code> → «so‘rov juda katta»."},
    {"t":"Papka yo‘q","task":"<pre class=\"code\">move_uploaded_file($f['tmp_name'], 'rasmlar/' . $nom);\n// rasmlar/ papkasi yaratilmagan</pre>","predict":{"q":"Nima bo‘ladi?","o":["Автоматически создавать папку","возвращает false и Warning","Файл останется в tmp и будет перемещен позже","Fatal error"],"a":1},"result":"<code>false</code> + <code>Warning: move_uploaded_file(…): Failed to open stream: No such file or directory</code>","why":"move_uploaded_file papka yaratmaydi. Oldindan <code>is_dir()</code> + <code>mkdir()</code> yoki papkani qo‘lda yarating.","more":"tmp будет удален в конце запроса файл исчезнет."},
-   {"t":"доверять type","task":"<pre class=\"code\">if ($_FILES['rasm']['type'] === 'image/png') {\n    move_uploaded_file($tmp, 'uploads/' . $_FILES['rasm']['name']);\n}</pre><p>Hujumchi Postman orqali <code>shell.php</code> faylini <code>Content-Type: image/png</code> bilan yubordi.</p>","predict":{"q":"Fayl saqlanadimi?","o":["Нет, PHP определяет это","Ha, uploads/shell.php bo‘lib saqlanadi","Сохранится, но преобразуется в .png","Brauzer to‘xtatadi"],"a":1},"result":"Ha — <code>uploads/shell.php</code> serverda paydo bo‘ladi","why":"<code>type (тип)</code> текст, написанный клиентом. Дополнение было выбрано злоумышленником, так как сохранилось оригинальное имя. Две ошибки вместе полная захваченность сайта.","more":"Дело: finfo + белый список + расширение, которое мы установили + случайное имя + отключение выполнения PHP в uploads/."}]
+   {"t":"доверять type","task":"<pre class=\"code\">if ($_FILES['rasm']['type'] === 'image/png') {\n    move_uploaded_file($tmp, 'uploads/' . $_FILES['rasm']['name']);\n}</pre><p>Hujumchi Postman orqali <code>shell.php</code> faylini <code>Content-Type: image/png</code> bilan yubordi.</p>","predict":{"q":"Fayl saqlanadimi?","o":["Нет, PHP определяет это","Ha, uploads/shell.php bo‘lib saqlanadi","Сохранится, но преобразуется в .png","Brauzer to‘xtatadi"],"a":1},"result":"Ha — <code>uploads/shell.php</code> serverda paydo bo‘ladi","why":"<code>type</code> текст, написанный клиентом. Дополнение было выбрано злоумышленником, так как сохранилось оригинальное имя. Две ошибки вместе полная захваченность сайта.","more":"Дело: finfo + белый список + расширение, которое мы установили + случайное имя + отключение выполнения PHP в uploads/."}]
   </script></div>
 </section>
 
@@ -1077,9 +1087,9 @@ document.addEventListener('submit', function (e) { e.preventDefault(); alert('Yu
   <button type="submit">Ariza yuborish</button>
 </form>
   </script></div>
-  <div class="callout note"><span class="ct">Примечание</span><p><code>MAX_FILE_SIZE</code> только <b>консультативная</b>Файл PHP: <code>ошибка = 2</code> Это поле может быть удалено злоумышленником, поэтому оно не заменяет проверку сервера.</p></div>
+  <div class="callout note"><span class="ct">Примечание</span><p><code>MAX_FILE_SIZE</code> только <b>консультативная</b>Файл PHP: <code>error = 2</code> Это поле может быть удалено злоумышленником, поэтому оно не заменяет проверку сервера.</p></div>
 
-  <div class="w-web" data-title="4. проверкаFayl(): проверка со стороны клиента" data-desc="JS bo‘limida tekshirFayl(f) funksiyasini yozing. f — {name, size} obyekti. Qaytarsin (aynan shu tartibda tekshirib): size === 0 → «Fayl bo‘sh»; size > 2 MB (2·1024·1024 bayt) → «Fayl juda katta»; kengaytma (oxirgi nuqtadan keyingi qism, kichik harfda) jpg, jpeg, png, webp dan biri bo‘lmasa yoki nuqta umuman bo‘lmasa → «Ruxsat etilmagan tur»; aks holda → «OK». Pastdagi maydonda o‘z fayllaringiz bilan sinang." data-height="190">
+  <div class="w-web" data-title="4. проверкаFayl(): проверка со стороны клиента" data-desc="В разделе JS напишите функцию tekshirFayl(f). f — объект {name, size}. Она должна вернуть (проверяя именно в этом порядке): size === 0 → «Fayl bo‘sh»; size > 2 MB (2·1024·1024 байт) → «Fayl juda katta»; если расширение (часть после последней точки, в нижнем регистре) не входит в jpg, jpeg, png, webp или точки нет вовсе → «Ruxsat etilmagan tur»; иначе → «OK». Проверьте на своих файлах в поле ниже." data-height="190">
   <script type="text/plain" class="html">
 <input type="file" id="f">
 <p id="natija">Fayl tanlang…</p>
@@ -1151,9 +1161,9 @@ k.addEventListener('input', yangila); yangila();
   <span class="tk">if</span> (!asos) asos = <span class="ts">'fayl'</span>;
   <span class="tk">return</span> ext ? asos + <span class="ts">'.'</span> + ext : asos;                 <span class="tc">// 6</span>
 }</pre>
-<p>Определенность в PHP: <code>basename()</code>, <code>strtolower()</code>, <code>pathinfo()</code> и ~ ~ ~ статьями <code>preg_replace ({'/[^a-z0-9]+/', '-', $nom)</code>. Но наиболее достоверный как в типовом задании вообще <b>случайное имя</b> давать.</p></details>
+<p>Определенность в PHP: <code>basename()</code>, <code>strtolower()</code>, <code>pathinfo()</code> и <code>preg_replace('/[^a-z0-9]+/', '-', $nom)</code>. Но наиболее достоверный как в типовом задании вообще <b>случайное имя</b> давать.</p></details>
 
-  <div class="w-web" data-title="6. объемФормат ((): перевести байты на человеческий язык" data-desc="hajmFormat(bayt) yozing: 1024 dan kichik bo‘lsa — «N B» (masalan, «512 B»); 1024 ≤ bayt &lt; 1024·1024 bo‘lsa — KB, verguldan keyin 1 xona: «1.5 KB»; undan katta bo‘lsa — MB, 2 xona: «2.00 MB». Maslahat: toFixed()." data-height="150">
+  <div class="w-web" data-title="6. объемФормат ((): перевести байты на человеческий язык" data-desc="Напишите hajmFormat(bayt): меньше 1024 — «N B» (например, «512 B»); если 1024 ≤ bayt &lt; 1024·1024 — KB, 1 знак после запятой: «1.5 KB»; больше — MB, 2 знака: «2.00 MB». Подсказка: toFixed()." data-height="150">
   <script type="text/plain" class="html">
 <ul id="r"></ul>
   </script>
@@ -1181,7 +1191,7 @@ function hajmFormat(bayt) {
   <span class="tk">return</span> (bayt / <span class="tn">1048576</span>).toFixed(<span class="tn">2</span>) + <span class="ts">' MB'</span>;
 }</pre></details>
 
-  <div class="w-web" data-title="7 . Просмотр вживую: о выбранном файле" data-desc="#fayl maydoniga change hodisasini ulang. Fayl tanlanmasa (files bo‘sh) — #info ga «Fayl tanlanmagan». Tanlansa — «nom — hajm» (masalan, «a.png — 1.5 KB»; hajmFormat tayyor). Agar tekshirFayl() «OK» qaytarmasa, matn «nom — xato xabari» bo‘lsin va #info ga xato klassi qo‘shilsin; yaxshi faylda bu klass olib tashlansin (classList.toggle)." data-height="190">
+  <div class="w-web" data-title="7 . Просмотр вживую: о выбранном файле" data-desc="Подключите к полю #fayl событие change. Если файл не выбран (files пуст) — запишите в #info «Fayl tanlanmagan». Если выбран — «имя — размер» (например, «a.png — 1.5 KB»; hajmFormat готова). Если tekshirFayl() не вернула «OK», текст должен быть «имя — сообщение об ошибке» и к #info добавляется класс xato; для хорошего файла этот класс убирается (classList.toggle)." data-height="190">
   <script type="text/plain" class="html">
 <label for="fayl">Rasm tanlang:</label>
 <input type="file" id="fayl" accept="image/*">
@@ -1245,7 +1255,8 @@ var zona = document.getElementById('zona');
    {"js":"var z=document.getElementById('zona'),dt=new window.DataTransfer();dt.items.add(new window.File(['a'],'a.png'));dt.items.add(new window.File(['b'],'b.jpg'));z.dispatchEvent(new window.Event('dragover',{cancelable:true}));var e=new window.DragEvent('drop',{dataTransfer:dt,cancelable:true});z.dispatchEvent(e);return e.defaultPrevented && !z.classList.contains('ustida') && document.getElementById('natija').textContent.indexOf('2 ta fayl')>=0;","nom":"drop → 2 файла получены"}
   ]</script></div>
   <details class="qa"><summary>Решение (CSS + JS)</summary>
-<pre class="code"><span class="code-cap">CSS</span>.zona { border: <span class="tn">3px (по умолчанию)</span> dashed # 2563eb; border-radius: <span class="tn">16px (всего)</span>; накладка: <span class="tn">32px (по умолчанию)</span>; text-align: center; background: #f5f8ff; } .zona.ustida { background: #dbeafe; border-color: #db2777; }</pre>
+<pre class="code"><span class="code-cap">CSS</span>.zona { border: <span class="tn">3px</span> dashed #2563eb; border-radius: <span class="tn">16px</span>; padding: <span class="tn">32px</span>; text-align: center; background: #f5f8ff; }
+.zona.ustida { background: #dbeafe; border-color: #db2777; }</pre>
 <pre class="code"><span class="code-cap">JS</span>zona.addEventListener(<span class="ts">'dragover'</span>, <span class="tk">function</span> (e) { e.preventDefault(); zona.classList.add(<span class="ts">'ustida'</span>); });
 zona.addEventListener(<span class="ts">'dragleave'</span>, <span class="tk">function</span> () { zona.classList.remove(<span class="ts">'ustida'</span>); });
 zona.addEventListener(<span class="ts">'drop'</span>, <span class="tk">function</span> (e) {
@@ -1253,30 +1264,30 @@ zona.addEventListener(<span class="ts">'drop'</span>, <span class="tk">function<
   zona.classList.remove(<span class="ts">'ustida'</span>);
   document.getElementById(<span class="ts">'natija'</span>).textContent = e.dataTransfer.files.length + <span class="ts">' ta fayl qabul qilindi'</span>;
 });</pre>
-<p>Почему ? <code>драговер</code> в ~ ~ ~ декабре <code>preventDefault()</code>? Обычное поведение браузера удалить файл <b>раскрыть</b>Если вы не отмените, <code>drop (упасть)</code> не произойдет вообще.</p></details>
+<p>Почему ? <code>dragover</code> в декабре <code>preventDefault()</code>? Обычное поведение браузера удалить файл <b>раскрыть</b>Если вы не отмените, <code>drop</code> не произойдет вообще.</p></details>
 </section>
 
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td>В формате <code>enctype (по умолчанию)</code> ни одного</td><td><code>$_ FILES</code> пустое, только имя файла</td><td><code>enctype="multipart/form-data"</code> + <code>method="post"</code></td></tr>
-    <tr><td><code>input type="файл"</code> в ~ ~ ~ декабре <code>name (по умолчанию)</code> ни одного</td><td>Файл не может быть отправлен</td><td><code>name="rasm"</code> → <code>$_FILES['rasm']</code></td></tr>
-    <tr><td><code>ошибка</code> не проверяется</td><td>Пустой <code>tmp_name</code> Непонятно, как работать с Warnings</td><td>Birinchi qator: <code>if ($f['error'] !== UPLOAD_ERR_OK)</code></td></tr>
-    <tr><td><code>$_FILES[…]['type']</code> доверять</td><td>PHP-файл становится рисунком</td><td><code>finfo ((FILEINFO_MIME_TYPE)) (по умолчанию)</code> + белый список</td></tr>
-    <tr><td>Сохранить под оригинальным именем</td><td>Переписывание <code>../</code> нападение, <code>.php</code> файл</td><td><code>bin2hex ((random_bytes))</code> + выбранное расширение</td></tr>
+    <tr><td>В формате <code>enctype</code> ни одного</td><td><code>$_FILES</code> пустое, только имя файла</td><td><code>enctype="multipart/form-data"</code> + <code>method="post"</code></td></tr>
+    <tr><td><code>input type="file"</code> в декабре <code>name</code> ни одного</td><td>Файл не может быть отправлен</td><td><code>name="rasm"</code> → <code>$_FILES['rasm']</code></td></tr>
+    <tr><td><code>error</code> не проверяется</td><td>Пустой <code>tmp_name</code> Непонятно, как работать с Warnings</td><td>Первая строка: <code>if ($f['error'] !== UPLOAD_ERR_OK)</code></td></tr>
+    <tr><td><code>$_FILES[…]['type']</code> доверять</td><td>PHP-файл становится рисунком</td><td><code>finfo(FILEINFO_MIME_TYPE)</code> + белый список</td></tr>
+    <tr><td>Сохранить под оригинальным именем</td><td>Переписывание <code>../</code> нападение, <code>.php</code> файл</td><td><code>bin2hex(random_bytes(8))</code> + выбранное расширение</td></tr>
     <tr><td><code>copy()</code> либо <code>rename()</code> переносить с</td><td>Не загруженные файлы также могут быть перенесены</td><td><code>move_uploaded_file()</code></td></tr>
     <tr><td>Только проверка JS (клиента)</td><td>Исключение с помощью postman/curl</td><td>Всегда перепроверять на сервере</td></tr>
     <tr><td><code>post_max_size</code> &lt; <code>upload_max_filesize</code></td><td>В большом файле вся форма пуста</td><td><code>post_max_size</code> быть больше</td></tr>
   </tbody></table></div>
-  <div class="callout bad"><span class="ct">Опасный код</span><p><code>move_uploaded_file($_FILES['f']['tmp_name'], 'uploads/' . $_FILES['f']['name']);</code> — internetda eng ko‘p ko‘chiriladigan va eng xavfli qator. Uni ko‘rsangiz, darhol tuzating.</p></div>
-  <div class="callout tip"><span class="ct">Дополнительный щит</span><p>В Apache <code>Загрузки /</code> в папку <code>.htaccess</code> и запретить выполнение скриптов: <code>&lt;FilesMatch "\.(php файлы и фрагменты файлов) $"&gt; Require all denied (Все отклонено) &lt;/ ФайлыMatch&gt;</code>. Лучше всего скачать загруженные файлы с помощью веб-поискателя (<code>htdocs (по умолчанию)</code>) и передавать через PHP.</p></div>
+  <div class="callout bad"><span class="ct">Опасный код</span><p><code>move_uploaded_file($_FILES['f']['tmp_name'], 'uploads/' . $_FILES['f']['name']);</code> — самая копируемая и самая опасная строка в интернете. Увидели — сразу исправляйте.</p></div>
+  <div class="callout tip"><span class="ct">Дополнительный щит</span><p>В Apache <code>uploads/</code> в папку <code>.htaccess</code> и запретить выполнение скриптов: <code>&lt;FilesMatch "\.(php|phtml|phar)$"&gt; Require all denied &lt;/FilesMatch&gt;</code>. Лучше всего скачать загруженные файлы с помощью веб-поискателя (<code>htdocs</code>) и передавать через PHP.</p></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Проект">
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Уровень босса: Панель загрузки портфолио студента</h3>
-    <p>Создать полную панель загрузки. <b>Требования:</b> область файла <code>#fayllar</code> в форме (<code>method="post"</code>, <code>enctype="multipart/form-data"</code>), <code>multiple (множественный)</code> и ~ ~ ~ статьями <code>name="rasmlar[]"</code>. Каждый раз при выборе файлов <code>#royxat</code> <b>вновь</b> вычеркивается: каждый файл один <code>лийский</code>, в тексте наименование и <code>hajmFormat()</code>; <code>tekshirFayl()</code> Если OK - класс <code>стрелка</code>, в противном случае <code>ошибка</code> (и ошибочный текст). <code>#yubor</code> кнопка не содержит файла или хотя бы одна из них неверна <code>отключены</code>. Если все хорошо <code>#holat</code> N файлов готовых. <code>прогресс#прогресс</code> (max="100"); при нажатии кнопки она заполняется до 0 → 100 и выходит ✅ Загружено (симуляция, setInterval). <code>ли.ок</code> и ~ ~ ~ статьями <code>li.xato</code> чтобы они отличались по цвету. <span class="xp">+ 60 ОК</span></p>
+    <p>Создать полную панель загрузки. <b>Требования:</b> область файла <code>#fayllar</code> в форме (<code>method="post"</code>, <code>enctype="multipart/form-data"</code>), <code>multiple</code> и <code>name="rasmlar[]"</code>. Каждый раз при выборе файлов <code>#royxat</code> <b>вновь</b> вычеркивается: каждый файл один <code>li</code>, в тексте наименование и <code>hajmFormat()</code>; <code>tekshirFayl()</code> Если OK - класс <code>ok</code>, в противном случае <code>xato</code> (и ошибочный текст). <code>#yubor</code> кнопка не содержит файла или хотя бы одна из них неверна <code>disabled</code>. Если все хорошо <code>#holat</code> N файлов готовых. <code>progress#progress</code> (max="100"); при нажатии кнопки она заполняется до 0 → 100 и выходит ✅ Загружено (симуляция, setInterval). <code>li.ok</code> и <code>li.xato</code> чтобы они отличались по цвету. <span class="xp">+ 60 ОК</span></p>
     <div class="w-web" data-title="Панель загрузки портфолио" data-height="320" data-rows="12">
     <script type="text/plain" class="html">
 <h3>🎓 Portfolio: ishlaringiz rasmlari</h3>
@@ -1315,14 +1326,14 @@ document.addEventListener('submit', function (e) { e.preventDefault(); });
      {"js":"var u=document.getElementById('royxat'),a=document.createElement('li'),b=document.createElement('li');a.className='ok';b.className='xato';u.appendChild(a);u.appendChild(b);var r=window.getComputedStyle(a).color!==window.getComputedStyle(b).color;u.removeChild(a);u.removeChild(b);return r;","nom":"li.ok va li.xato ranglari farqli"}
     ]</script></div>
     <details class="qa"><summary>Решение (HTML + CSS + JS)</summary>
-<pre class="code"><span class="code-cap">HTML</span>&lt;<span class="tk">формы</span> <span class="tb">action - действие</span>=<span class="ts">"upload.php"</span> <span class="tb">метод</span>=<span class="ts">"post"</span> <span class="tb">enctype (по умолчанию)</span>=<span class="ts">"multipart/form-data"</span>&gt;
-  &lt;<span class="tk">входный</span> <span class="tb">type (тип)</span>=<span class="ts">"file"</span> <span class="tb">id - это</span>=<span class="ts">"fayllar"</span> <span class="tb">name (по умолчанию)</span>=<span class="ts">"rasmlar[]"</span> <span class="tb">multiple (множественный)</span> <span class="tb">принять</span>=<span class="ts">"image/png,image/jpeg,image/webp"</span>&gt;
-  &lt;<span class="tk">Ульский</span> <span class="tb">id - это</span>=<span class="ts">"royxat"</span>&gt;&lt;/<span class="tk">Ульский</span>&gt;
-  &lt;<span class="tk">Прогресс</span> <span class="tb">id - это</span>=<span class="ts">"progress"</span> <span class="tb">максимум</span>=<span class="ts">"100"</span> <span class="tb">value (значение)</span>=<span class="ts">"0"</span>&gt;&lt;/<span class="tk">Прогресс</span>&gt;
-  &lt;<span class="tk">кнопка</span> <span class="tb">type (тип)</span>=<span class="ts">"button"</span> <span class="tb">id - это</span>=<span class="ts">"yubor"</span> <span class="tb">отключены</span>&gt;Отправить&lt;/<span class="tk">кнопка</span>&gt;
-  &lt;<span class="tk">п . ~ ~ ~ г</span> <span class="tb">id - это</span>=<span class="ts">"holat"</span>&gt;&lt;/<span class="tk">п . ~ ~ ~ г</span>&gt;
-&lt;/<span class="tk">формы</span>&gt;</pre>
-<pre class="code"><span class="code-cap">CSS</span>li.ok { color: #047857; } li.error { color: #b00020; } (недоступная ссылка)</pre>
+<pre class="code"><span class="code-cap">HTML</span>&lt;<span class="tk">form</span> <span class="tb">action</span>=<span class="ts">"upload.php"</span> <span class="tb">method</span>=<span class="ts">"post"</span> <span class="tb">enctype</span>=<span class="ts">"multipart/form-data"</span>&gt;
+  &lt;<span class="tk">input</span> <span class="tb">type</span>=<span class="ts">"file"</span> <span class="tb">id</span>=<span class="ts">"fayllar"</span> <span class="tb">name</span>=<span class="ts">"rasmlar[]"</span> <span class="tb">multiple</span> <span class="tb">accept</span>=<span class="ts">"image/png,image/jpeg,image/webp"</span>&gt;
+  &lt;<span class="tk">ul</span> <span class="tb">id</span>=<span class="ts">"royxat"</span>&gt;&lt;/<span class="tk">ul</span>&gt;
+  &lt;<span class="tk">progress</span> <span class="tb">id</span>=<span class="ts">"progress"</span> <span class="tb">max</span>=<span class="ts">"100"</span> <span class="tb">value</span>=<span class="ts">"0"</span>&gt;&lt;/<span class="tk">progress</span>&gt;
+  &lt;<span class="tk">button</span> <span class="tb">type</span>=<span class="ts">"button"</span> <span class="tb">id</span>=<span class="ts">"yubor"</span> <span class="tb">disabled</span>&gt;Yuborish&lt;/<span class="tk">button</span>&gt;
+  &lt;<span class="tk">p</span> <span class="tb">id</span>=<span class="ts">"holat"</span>&gt;&lt;/<span class="tk">p</span>&gt;
+&lt;/<span class="tk">form</span>&gt;</pre>
+<pre class="code"><span class="code-cap">CSS</span>li.ok { color: #047857; }  li.xato { color: #b00020; }</pre>
 <pre class="code"><span class="code-cap">JS</span><span class="tk">var</span> inp = document.getElementById(<span class="ts">'fayllar'</span>), ul = document.getElementById(<span class="ts">'royxat'</span>),
     btn = document.getElementById(<span class="ts">'yubor'</span>), holat = document.getElementById(<span class="ts">'holat'</span>),
     pr = document.getElementById(<span class="ts">'progress'</span>);
@@ -1345,16 +1356,16 @@ btn.addEventListener(<span class="ts">'click'</span>, <span class="tk">function<
     <span class="tk">if</span> (pr.value &gt;= <span class="tn">100</span>) { clearInterval(t); holat.textContent = <span class="ts">'✅ Yuklandi'</span>; }
   }, <span class="tn">150</span>);
 });</pre></details>
-    <p><b>На дому (ХАМПП):</b> эта панель является настоящей <code>загрузить . php</code> подключить: вместо симуляции <code>fetch('upload.php', {method: 'POST', body: new FormData ((forma) })</code> отправить, а на сервере вы найдете несколько файлов в разделе <code>foreach (предварительно)</code> Проверьте и сохраните каждый файл, как в стандартном задании.</p>
+    <p><b>На дому (ХАМПП):</b> эта панель является настоящей <code>upload.php</code> подключить: вместо симуляции <code>fetch('upload.php', {method: 'POST', body: new FormData(forma)})</code> отправить, а на сервере вы найдете несколько файлов в разделе <code>foreach</code> Проверьте и сохраните каждый файл, как в стандартном задании.</p>
   </div>
 </section>
 
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какая пара обязательна для формы загрузки файла?","o":["<code>method=\"post\"</code> va <code>enctype=\"multipart/form-data\"</code>","<code>method=\"get\"</code> va <code>enctype=\"text/plain\"</code>","<code>action=\"upload.php\"</code> va <code>multiple</code>","<code>принять</code> и ~ ~ ~ статьями <code>Необходимо</code>"],"a":0,"e":"Содержимое файла передается только в кодировке POST и multipart."},
-   {"q":"<code>$_FILES['rasm']</code> elementlaridan qaysi biriga ishonish <b>mumkin emas</b>?","o":["<code>type</code>","<code>tmp_name</code>","<code>error</code>","<code>size</code>"],"a":0,"e":"<code>type (тип)</code> (и <code>name (по умолчанию)</code>их легко подделать."},
-   {"q":"<code>$_FILES['rasm']['error']</code> = 4 nimani bildiradi?","o":["Fayl tanlanmagan","Файл слишком большой","Файл частично загружен","Не удалось записать на диск"],"a":0,"e":"UPLOAD_ERR_NO_FILE = 4."},
+  [{"q":"Какая пара обязательна для формы загрузки файла?","o":["<code>method=\"post\"</code> va <code>enctype=\"multipart/form-data\"</code>","<code>method=\"get\"</code> va <code>enctype=\"text/plain\"</code>","<code>action=\"upload.php\"</code> va <code>multiple</code>","<code>accept</code> и <code>required</code>"],"a":0,"e":"Содержимое файла передается только в кодировке POST и multipart."},
+   {"q":"<code>$_FILES['rasm']</code> elementlaridan qaysi biriga ishonish <b>mumkin emas</b>?","o":["<code>type</code>","<code>tmp_name</code>","<code>error</code>","<code>size</code>"],"a":0,"e":"<code>type</code> (и <code>name</code>их легко подделать."},
+   {"q":"<code>$_FILES['rasm']['error']</code> = 4 nimani bildiradi?","o":["Файл не выбран","Файл слишком большой","Файл частично загружен","Не удалось записать на диск"],"a":0,"e":"UPLOAD_ERR_NO_FILE = 4."},
    {"q":"Как определить истинный тип файла в PHP?","o":["<code>(new finfo(FILEINFO_MIME_TYPE))-&gt;file($tmp)</code>","<code>$_FILES['rasm']['type']</code>","<code>pathinfo($nom, PATHINFO_EXTENSION)</code>","<code>filesize($tmp)</code>"],"a":0,"e":"finfo fayl ichidagi sehrli baytlarni o‘qiydi; kengaytma va type — foydalanuvchi so‘zi."},
    {"q":"Nega saqlashda <code>bin2hex(random_bytes(8))</code> kabi tasodifiy nom ishlatiladi?","o":["Для предотвращения переписывания, ../ и .php мошенничества","Уменьшить размер файла","Открыть браузер быстрее","PHP не поддерживает другое имя"],"a":0,"e":"Если сервер сам выбирает имя, все угрозы для имени пользователя уходят."}]
   </script></div>
@@ -1363,13 +1374,13 @@ btn.addEventListener(<span class="ts">'click'</span>, <span class="tk">function<
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Какие атрибуты должна иметь форма для загрузки файла?</summary><p><code>method="post"</code>, <code>enctype="multipart/form-data"</code> и ~ ~ ~ статьями <code>name (по умолчанию)</code> имеет атрибут <code>&lt;input type="файл"&gt;</code>. Добровольно: <code>принять</code>, <code>multiple (множественный)</code>, <code>Необходимо</code>, скрыть <code>MAX_FILE_SIZE</code>.</p></details>
-    <details class="qa"><summary>Как создается массив $_FILES?</summary><p>Для каждого поля файла: <code>name (по умолчанию)</code>, <code>full_path</code> (PHP 8.1+), <code>type (тип)</code>, <code>tmp_name</code>, <code>ошибка</code>, <code>Вам</code>. В нескольких файлах<code>name="x[]"</code>) каждый ключ содержит массив по порядковым номерам.</p></details>
+    <details class="qa"><summary>Какие атрибуты должна иметь форма для загрузки файла?</summary><p><code>method="post"</code>, <code>enctype="multipart/form-data"</code> и <code>name</code> имеет атрибут <code>&lt;input type="file"&gt;</code>. Добровольно: <code>accept</code>, <code>multiple</code>, <code>required</code>, скрыть <code>MAX_FILE_SIZE</code>.</p></details>
+    <details class="qa"><summary>Как создается массив $_FILES?</summary><p>Для каждого поля файла: <code>name</code>, <code>full_path</code> (PHP 8.1+), <code>type</code>, <code>tmp_name</code>, <code>error</code>, <code>size</code>. В нескольких файлах<code>name="x[]"</code>) каждый ключ содержит массив по порядковым номерам.</p></details>
     <details class="qa"><summary>Что будет с файлом tmp_name?</summary><p>Он хранится в папке сервера и удаляется по окончании скрипта. Для сохранения <code>move_uploaded_file()</code> В этом случае мы должны перенести его в постоянное место.</p></details>
     <details class="qa"><summary>В чем преимущество move_uploaded_file от copy?</summary><p>Перемещает только файл , загруженный через HTTP POST в текущем запросе (в <code>is_uploaded_file</code> Имеется проверка), поэтому вы не можете обмануть другие серверные файлы, назвав их загруженными.</p></details>
     <details class="qa"><summary>В чем разница между UPLOAD_ERR_INI_SIZE и UPLOAD_ERr_FORM_SIZE?</summary><p>1 файл в php.ini <code>upload_max_filesize</code> форма 2 ; <code>MAX_FILE_SIZE</code> больше, чем значение скрытого поля.</p></details>
-    <details class="qa"><summary>Что произойдет, если post_max_size превысит</summary><p><code>$ _ POST (после</code> и <code>$_ FILES</code> Это означает, что текст на этой форме будет пустым. <code>$_SERVER['CONTENT_LENGTH']</code> Именно так мы и делаем.</p></details>
-    <details class="qa"><summary>Почему недостаточно проверять тип файла по расширению или типу?</summary><p>И то и другое изменяется пользователем. Настоящий тип определяется подписью внутри файла (<code>информационная</code>) и сопоставляется с белым списком .</p></details>
+    <details class="qa"><summary>Что произойдет, если post_max_size превысит</summary><p><code>$_POST</code> и <code>$_FILES</code> Это означает, что текст на этой форме будет пустым. <code>$_SERVER['CONTENT_LENGTH']</code> Именно так мы и делаем.</p></details>
+    <details class="qa"><summary>Почему недостаточно проверять тип файла по расширению или типу?</summary><p>И то и другое изменяется пользователем. Настоящий тип определяется подписью внутри файла (<code>finfo</code>) и сопоставляется с белым списком .</p></details>
     <details class="qa"><summary>Какие меры безопасности вы используете при хранении загруженных файлов?</summary><p>Проверка кода ошибки и объема, finfo + белый список, произвольное имя и расширение, которое мы установили, запрет на выполнение скрипта в папке или сохранение вне веб-кода при выходе <code>htmlspecialchars()</code>.</p></details>
     <details class="qa"><summary>Зачем проверять со стороны клиента, если сервер все равно проверяет?</summary><p>Для удобства: пользователь сразу видит ошибку, не загружает слишком большой файл и экономит трафик. Но безопасность обеспечивает только сервер.</p></details>
   </div>
@@ -1379,8 +1390,8 @@ btn.addEventListener(<span class="ts">'click'</span>, <span class="tk">function<
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельного образования в программе предмета: <b>Изучение методов повышения производительности в веб-приложениях (кодирование, CDN).</b> Загруженные файлы - самый тяжелый ресурс на сайте: десятки изображений продуктов на странице Vine, сотни фотографий в ленте Instagram. <b>быстрая доставка</b> разработать и частично реализовать план:</p>
   <ol class="num-list">
-    <li><b>Увеличить:</b> создание миниатюрного изображения при загрузке Библиотека GD PHP (<code>создать изображениеfromjpeg</code>, <code>изображения</code>, <code>изображениеwebp</code>), создать хотя бы одно измерение в XAMPP.</li>
-    <li><b>Кэширование:</b> для файлов с неизменным именем (случайный или хеш) <code>Cache-Control: public, max-age=31536000, неизменный</code> объясните , почему заголовок безопасен; Apache <code>.htaccess</code> Запишите настройку в</li>
+    <li><b>Увеличить:</b> создание миниатюрного изображения при загрузке Библиотека GD PHP (<code>imagecreatefromjpeg</code>, <code>imagescale</code>, <code>imagewebp</code>), создать хотя бы одно измерение в XAMPP.</li>
+    <li><b>Кэширование:</b> для файлов с неизменным именем (случайный или хеш) <code>Cache-Control: public, max-age=31536000, immutable</code> объясните , почему заголовок безопасен; Apache <code>.htaccess</code> Запишите настройку в</li>
     <li><b>CDN:</b> Нарисуйте схему того, как работает CDN (пороговые серверы, кэш, origin), и обосновывайте, какие файлы будут доставлены через CDN на платформу вашего выбора.</li>
     <li>В DevTools → Сеть в браузере измерьте разницу во времени между первой и второй загрузкой изображения (с кэшем) и запишите ее в таблицу.</li>
   </ol>
@@ -1429,8 +1440,8 @@ btn.addEventListener(<span class="ts">'click'</span>, <span class="tk">function<
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
-<nav class="pager"><a class="prev" href="15_PHP_funksiyalar_massivlar_va_satrlar_bilan_ishlash.html"><small>← Предыдущий урок</small><b>Лабораторная работа 15. Работа с PHP-функциями, массивами и строками</b></a><a class="next" href="17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"><small>Следующий урок →</small><b>Лабораторная работа 17 . Обработка форм PHP и проверка данных</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · На основе программы " Введение в веб-программирование " (VT2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">Дом: Главная страница eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="15_PHP_funksiyalar_massivlar_va_satrlar_bilan_ishlash.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 15. Работа с функциями, массивами и строками в PHP</b></a><a class="next" href="17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"><small>Следующее занятие →</small><b>Лабораторная работа 17. Обработка форм в PHP и проверка данных</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Введение в веб-программирование» (VT2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab work 19 . Connecting to a MySQL database with PHP and performing CRUD queries Introduction to web programming</title>
-<meta name="description" content="Today, the site is memory. You connect to a MySQL database via PHP and write a complete CRUD application for the group journal adding, viewing, editing, deleting. You watch in a live simulator how the query travels from the browser through PHP and PDO to MySQL and how SQL injection locks the database">
+<title>Lab work 19. Connecting PHP to a MySQL database and performing CRUD queries — Introduction to Web Programming</title>
+<meta name="description" content="Today the site gets a “memory”. Connecting to a MySQL database through PHP, you write a complete CRUD application (add, view, edit, delete) for a group journal.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/veb-dasturlash/en/2_Laboratoriya_ishlari/19_PHP_bilan_MySQL_malumotlar_bazasiga_ulanish_va_CRUD_sorovlari.html">
 <meta name="theme-color" content="#FAFAFF">
@@ -621,11 +621,11 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/19_PHP_bilan_MySQL_malumotlar_bazasiga_ulanish_va_CRUD_sorovlari.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/2_Laboratoriya_ishlari/19_PHP_bilan_MySQL_malumotlar_bazasiga_ulanish_va_CRUD_sorovlari.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/2_Laboratoriya_ishlari/19_PHP_bilan_MySQL_malumotlar_bazasiga_ulanish_va_CRUD_sorovlari.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/2_Laboratoriya_ishlari/19_PHP_bilan_MySQL_malumotlar_bazasiga_ulanish_va_CRUD_sorovlari.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/19_PHP_bilan_MySQL_malumotlar_bazasiga_ulanish_va_CRUD_sorovlari.html">
 </head>
 <body data-prog="veb">
-<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "veb", "title": "Connect to a MySQL database using PHP and perform CRUD queries", "lead": "Today, the site can be stored in a PHP-based MySQL database for full group logging. <b>CRUD</b> You write an application to add, view, edit and delete. You watch the query go from your browser through PHP and PDO to MySQL in a live simulator, and then you can use it to create new applications. <b>SQL injection</b> You can see how it's going to \"close\" the database.", "duration": "2 academic hours (80 minutes)", "goals": ["You can write a connection file (DSN, utf8mb4, error mode) to the MySQL/MariaDB database through PDO", "You can create and test INSERT, SELECT, UPDATE, DELETE queries for the CRUD actions", "prepare() va execute() bilan tayyorlangan so‘rovlar yozib, SQL injection’ning oldini ola olasiz", "You can add, edit, delete forms and fill tables with the correct attributes to the HTML that PHP receives and returns", "chiqishni htmlspecialchars() bilan ekranlab, XSS hujumidan himoyalana olasiz", "In XAMPP, you can run the Group Journal mini-app and prepare a lab report"], "plan": ["Connect to a MySQL database using PHP and perform CRUD queries"], "file": "19_PHP_bilan_MySQL_malumotlar_bazasiga_ulanish_va_CRUD_sorovlari.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A19", "kind": "laboratoriya", "num": 19, "prog": "veb", "title": "Connecting PHP to a MySQL database and performing CRUD queries", "lead": "Today the site gets a “memory”. Connecting to a MySQL database through PHP, you write a complete <b>CRUD</b> application (add, view, edit, delete) for a group journal. In a live simulator you watch how a request travels from the browser through PHP and PDO to MySQL, and see with your own eyes how <b>SQL injection</b> can “devour” a database.", "duration": "2 academic hours (80 minutes)", "goals": ["You can write a connection file (DSN, utf8mb4, error mode) to the MySQL/MariaDB database through PDO", "You can create and test INSERT, SELECT, UPDATE, DELETE queries for the CRUD actions", "write prepared queries with prepare() and execute() to prevent SQL injection", "You can add, edit, delete forms and fill tables with the correct attributes to the HTML that PHP receives and returns", "protect against XSS attacks by escaping output with htmlspecialchars()", "In XAMPP, you can run the Group Journal mini-app and prepare a lab report"], "plan": ["Connecting PHP to a MySQL database and performing CRUD queries"], "file": "19_PHP_bilan_MySQL_malumotlar_bazasiga_ulanish_va_CRUD_sorovlari.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo"></></span><span>Getting Started with Web Programming</span></a>
-  <span class="crumb">/ Laboratory work / Laboratory work 19</span>
+  <a class="brand" href="../index.html"><span class="logo"></></span><span>Introduction to Web Programming</span></a>
+  <span class="crumb">/ Lab work / Lab work 19</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch color theme" title="Dark / light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -642,17 +642,17 @@ code{color:var(--accent)}
 <main>
 <header class="hero">
   <span class="kicker">Lab work · HTML · CSS · JS</span>
-  <h1>Connect to a MySQL database using PHP and perform CRUD queries</h1>
-  <p class="lead">Today, the site can be stored in a PHP-based MySQL database for full group logging. <b>CRUD</b> You write an application to add, view, edit and delete. You watch the query go from your browser through PHP and PDO to MySQL in a live simulator, and then you can use it to create new applications. <b>SQL injection</b> You can see how it's going to "close" the database.</p>
+  <h1>Connecting PHP to a MySQL database and performing CRUD queries</h1>
+  <p class="lead">Today the site gets a “memory”. Connecting to a MySQL database through PHP, you write a complete <b>CRUD</b> application (add, view, edit, delete) for a group journal. In a live simulator you watch how a request travels from the browser through PHP and PDO to MySQL, and see with your own eyes how <b>SQL injection</b> can “devour” a database.</p>
   <div class="meta">
-    <span class="chip">- two books: <b>Laboratory work 19</b></span>
+    <span class="chip">:ik-kitob: <b>Lab work 19</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">🌐 <b>The live editor</b> · result immediately</span>
-    <span class="chip">input setting, output screen</span>
+    <span class="chip">🌐 <b>Live editor</b> · instant result</span>
+    <span class="chip">⚡ Input is a parameter, output is the screen</span>
   </div>
   <div class="num">19</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can write a connection file (DSN, utf8mb4, error mode) to the MySQL/MariaDB database through PDO</li><li>You can create and test INSERT, SELECT, UPDATE, DELETE queries for the CRUD actions</li><li>prepare() va execute() bilan tayyorlangan so‘rovlar yozib, SQL injection’ning oldini ola olasiz</li><li>You can add, edit, delete forms and fill tables with the correct attributes to the HTML that PHP receives and returns</li><li>chiqishni htmlspecialchars() bilan ekranlab, XSS hujumidan himoyalana olasiz</li><li>In XAMPP, you can run the Group Journal mini-app and prepare a lab report</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Connect to a MySQL database using PHP and perform CRUD queries</li></ol></div></div><div class="pyto"><p>The two golden rules: <b>Never manually save user text to SQL</b> only <code>to prepare</code> + <code>to execute</code>. Exporting to HTML <b>always</b> <code>The Special Chars</code>If you get used to these two, it's going to shut down the two most dangerous attacks -- SQL injection and MSS.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can write a connection file (DSN, utf8mb4, error mode) to the MySQL/MariaDB database through PDO</li><li>You can create and test INSERT, SELECT, UPDATE, DELETE queries for the CRUD actions</li><li>write prepared queries with prepare() and execute() to prevent SQL injection</li><li>You can add, edit, delete forms and fill tables with the correct attributes to the HTML that PHP receives and returns</li><li>protect against XSS attacks by escaping output with htmlspecialchars()</li><li>In XAMPP, you can run the Group Journal mini-app and prepare a lab report</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Connecting PHP to a MySQL database and performing CRUD queries</li></ol></div></div><div class="pyto"><p>The two golden rules: <b>Never manually save user text to SQL</b> only <code>prepare</code> + <code>execute</code>. Exporting to HTML <b>always</b> <code>htmlspecialchars</code>If you get used to these two, it's going to shut down the two most dangerous attacks -- SQL injection and MSS.</p></div></section>
 <div class="hook"><b class="q">Where does your Grape Market basket live?</b><p>On the computer, you put a crossword in your shopping cart, close the browser, and then go to the phone where is on the crossword. <b>in the server database</b> stored. Add to each Cart <code>INSERT</code>, unlock the cart <code>SELECT</code>, change the number <code>UPDATE</code>, to delete <code>DELETE</code>. These four actions <b>CRUD</b> The heart of almost any web application. Today, you assemble the core yourself with PHP and MySQL.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -671,7 +671,7 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Procedure" data-sub="Laboratory">
+<section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>About the lab work</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0">🎯 Aim of the work</h4><p>Using the PDO extension of PHP, you can securely connect to MySQL (MariaDB) database and create a web application that performs full CRUD actions on Group Journal table: adding via form, viewing list, editing, deleting; SQL injection and HSS protection by screening custom queries and output.</p></div>
@@ -679,17 +679,17 @@ code{color:var(--accent)}
   </div>
   <h3>Procedure</h3>
   <ol class="steps">
-    <li><div class="st-title">Base and table</div><p>In phpMyAdmin <code>the journal</code> base and <code>and students</code> Create a table, add 5 by 7 entries.</p></li>
+    <li><div class="st-title">Base and table</div><p>In phpMyAdmin <code>jurnal</code> base and <code>talabalar</code> Create a table, add 5 by 7 entries.</p></li>
     <li><div class="st-title">Testing queries by drying</div><p>Write CRUD queries in the following SQL editors and run Checks.</p></li>
-    <li><div class="st-title">Connection and CRUD files</div><p><code>The file name is:</code>, <code>index.php is</code>, <code>to save.php</code>, <code>and edit . php</code>, <code>new.php</code>, <code>open.php</code> write the files based on a template.</p></li>
+    <li><div class="st-title">Connection and CRUD files</div><p><code>db.php</code>, <code>index.php</code>, <code>saqlash.php</code>, <code>tahrir.php</code>, <code>yangila.php</code>, <code>ochir.php</code> write the files based on a template.</p></li>
     <li><div class="st-title">Front-end feature</div><p>Create forms that PHP accepts and tables that PHP outputs in web editors (7 tasks).</p></li>
     <li><div class="st-title">Security experience</div><p>In the simulator, test the injection in both modes and record your results.</p></li>
     <li><div class="st-title">Boss and report</div><p>Complete the Mini-CRUD app, and prepare a report with screenshots of your running application in XAMPP.</p></li>
   </ol>
 </section>
 
-<section class="sec" data-toc="Theory note" data-sub="Review">
-  <h2>Theory note</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <p>As we've seen in Exhibit 13, PHP scripts don't load directly into the database, <b>the driver</b> A single user action follows the following path:</p>
   <figure class="fig">
     <svg viewBox="0 0 680 170" role="img" aria-label="The query path between the browser, PHP, PDO and MySQL">
@@ -713,10 +713,10 @@ code{color:var(--accent)}
   </figure>
   <div class="table-wrap"><div class="cap">Table 19.1 CRUD actions: SQL, HTTP and PHP files</div>
   <table><thead><tr><th>Operation</th><th>SQL</th><th>The HTTP method</th><th>PHP file (in our app)</th><th>Result of the PDO</th></tr></thead><tbody>
-    <tr><td><b>C from</b>reate add</td><td><code>INSERT INTO ... VALUES (?, ?, ?) is the number of values in each row.</code></td><td>POST</td><td><code>to save.php</code></td><td><code>lastInsertId()</code></td></tr>
-    <tr><td><b>R is</b>ead reading</td><td><code>SELECT ... FROM ... where</code></td><td>GET</td><td><code>index.php is</code>, <code>tahrir.php?id=7</code></td><td><code>fetchAll()</code> / <code>fetch()</code></td></tr>
-    <tr><td><b>It is</b>pdate is updated</td><td><code>UPDATE … SET … WHERE id = ?</code></td><td>POST</td><td><code>new.php</code></td><td><code>rowCount()</code></td></tr>
-    <tr><td><b>D. Other</b>elete delete</td><td><code>DELETE FROM … WHERE id = ?</code></td><td>POST</td><td><code>open.php</code></td><td><code>rowCount()</code></td></tr>
+    <tr><td><b>C from</b>reate add</td><td><code>INSERT INTO … VALUES (?, ?, ?)</code></td><td>POST</td><td><code>saqlash.php</code></td><td><code>lastInsertId()</code></td></tr>
+    <tr><td><b>R is</b>ead reading</td><td><code>SELECT … FROM … WHERE …</code></td><td>GET</td><td><code>index.php</code>, <code>tahrir.php?id=7</code></td><td><code>fetchAll()</code> / <code>fetch()</code></td></tr>
+    <tr><td><b>It is</b>pdate is updated</td><td><code>UPDATE … SET … WHERE id = ?</code></td><td>POST</td><td><code>yangila.php</code></td><td><code>rowCount()</code></td></tr>
+    <tr><td><b>D. Other</b>elete delete</td><td><code>DELETE FROM … WHERE id = ?</code></td><td>POST</td><td><code>ochir.php</code></td><td><code>rowCount()</code></td></tr>
   </tbody></table></div>
   <div class="callout warn"><p><b>Why isn't delete a GET link?</b> GET queries must be safe (not modifying data). Browser, search engine or link pre-loading extension <code>ochir.php?id=5</code> the record disappears without any reason. Data-modifying actions only POST.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
@@ -728,23 +728,28 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="The CRUD app" data-sub="Topic 19.1">
-  <h2>Connect to a MySQL database using PHP and perform CRUD queries</h2>
+  <h2>Connecting PHP to a MySQL database and performing CRUD queries</h2>
   <p class="lead-p">We'll build the "Group Journal" application step by step: first, a database, then a connection, and then each CRUD action in a separate file. <code>htdocs/jurnal/</code> save to the folder and <code>http://localhost/jurnal/</code> Open it through.</p>
 
   <h3>Sample assignment 1. database, table and connection file</h3>
   <ol class="steps">
-    <li><div class="st-title">Creating a database</div><p>Add the following script to phpMyAdmin → SQL section. <code>and utf8mb4</code> is required for proper storage of the English ʻ ʼ characters and emoji.</p></li>
-    <li><div class="st-title">Select column types</div><p><code>points</code> 0–100 — <code>TINYINT Unsigned</code> (0255) is sufficient; name <code>is used:</code>. in the form <code>maxlength</code> And that number should be the same.</p></li>
-    <li><div class="st-title">Export the connection to a single file</div><p><code>The file name is:</code> on each page <code>Required</code> If the password changes, you'll fix it in one place.</p></li>
+    <li><div class="st-title">Creating a database</div><p>Add the following script to phpMyAdmin → SQL section. <code>utf8mb4</code> is required for proper storage of the English ʻ ʼ characters and emoji.</p></li>
+    <li><div class="st-title">Select column types</div><p><code>ball</code> 0–100 — <code>TINYINT UNSIGNED</code> (0255) is sufficient; name <code>VARCHAR(100)</code>. in the form <code>maxlength</code> And that number should be the same.</p></li>
+    <li><div class="st-title">Export the connection to a single file</div><p><code>db.php</code> on each page <code>require</code> If the password changes, you'll fix it in one place.</p></li>
   </ol>
-  <pre class="code"><span class="code-cap">journal.sql MySQL or MariaDB</span><span class="tk">create a database</span> the journal <span class="tk">The character set</span> and utf8mb4 <span class="tk">COLLATE</span> utf8mb4_unicode_ci;
+  <pre class="code"><span class="code-cap">jurnal.sql — MySQL / MariaDB</span><span class="tk">CREATE DATABASE</span> jurnal <span class="tk">CHARACTER SET</span> utf8mb4 <span class="tk">COLLATE</span> utf8mb4_unicode_ci;
 <span class="tk">USE</span> jurnal;
-<span class="tk">Creating the table</span> students (id)         <span class="tb">INT Unsigned</span> <span class="tk">The primary key of AUTO_INCREMENT</span>, name        <span class="tb">VARCHAR</span>(<span class="tn">100</span>) <span class="tk">Not Null</span>, group      <span class="tb">VARCHAR</span>(<span class="tn">10</span>)  <span class="tk">Not Null</span>, points       <span class="tb">TINYINT Unsigned</span> <span class="tk">Not Null Default</span> <span class="tn">0</span>, created <span class="tb">TIMESTAMP</span> <span class="tk">DEFAULT</span> CURRENT_TIMESTAMP
+<span class="tk">CREATE TABLE</span> talabalar (
+  id         <span class="tb">INT UNSIGNED</span> <span class="tk">AUTO_INCREMENT PRIMARY KEY</span>,
+  ism        <span class="tb">VARCHAR</span>(<span class="tn">100</span>) <span class="tk">NOT NULL</span>,
+  guruh      <span class="tb">VARCHAR</span>(<span class="tn">10</span>)  <span class="tk">NOT NULL</span>,
+  ball       <span class="tb">TINYINT UNSIGNED</span> <span class="tk">NOT NULL DEFAULT</span> <span class="tn">0</span>,
+  yaratilgan <span class="tb">TIMESTAMP</span> <span class="tk">DEFAULT</span> CURRENT_TIMESTAMP
 );
-<span class="tk">Inserts the following:</span> students (name, group, points) <span class="tk">VALUES</span>
-  (<span class="ts">' Aziza Karimova ' is</span>, <span class="ts">'KI-21'</span>, <span class="tn">87</span>), (<span class="ts">' Bobur Toshpolatov '</span>, <span class="ts">'KI-22'</span>, <span class="tn">64</span>),
-  (<span class="ts">" Dilnoza Ergasheva " is the</span>, <span class="ts">'KI-21'</span>, <span class="tn">92</span>), (<span class="ts">" Jasur Kadyrov " is</span>, <span class="ts">'MT-21'</span>, <span class="tn">48</span>);</pre>
-  <pre class="code"><span class="code-cap">db.php — ulanish (bitta joyda)</span>&lt;?php
+<span class="tk">INSERT INTO</span> talabalar (ism, guruh, ball) <span class="tk">VALUES</span>
+  (<span class="ts">'Aziza Karimova'</span>, <span class="ts">'KI-21'</span>, <span class="tn">87</span>), (<span class="ts">'Bobur Toshpo‘latov'</span>, <span class="ts">'KI-22'</span>, <span class="tn">64</span>),
+  (<span class="ts">'Dilnoza Ergasheva'</span>, <span class="ts">'KI-21'</span>, <span class="tn">92</span>), (<span class="ts">'Jasur Qodirov'</span>, <span class="ts">'MT-21'</span>, <span class="tn">48</span>);</pre>
+  <pre class="code"><span class="code-cap">db.php — connection (in one place)</span>&lt;?php
 <span class="tc">// db.php — barcha sahifalar shu faylni require qiladi</span>
 $dsn   = <span class="ts">'mysql:host=localhost;dbname=jurnal;charset=utf8mb4'</span>;
 $user  = <span class="ts">'root'</span>;
@@ -761,13 +766,13 @@ $sozlama = [
     <span class="tb">http_response_code</span>(<span class="tn">500</span>);
     <span class="tk">exit</span>(<span class="ts">'Bazaga ulanib bo‘lmadi'</span>);   <span class="tc">// foydalanuvchiga parol va xato matnini ko‘rsatmang!</span>
 }</pre>
-  <div class="callout info"><p><b>PDO or mouse?</b> Both support customized queries. <b>with mouse</b> only for MySQL; <b>PDO</b> Single interface for more than 12 DBMSs, named substitutes (<code>:ism</code>) and convenient <code>execute (([...]) is the</code>In this lab, we use PDO; you can see the mouse equivalent in Control questions.</p></div>
+  <div class="callout info"><p><b>PDO or mouse?</b> Both support customized queries. <b>with mouse</b> only for MySQL; <b>PDO</b> Single interface for more than 12 DBMSs, named substitutes (<code>:ism</code>) and convenient <code>execute([...])</code>In this lab, we use PDO; you can see the mouse equivalent in Control questions.</p></div>
 
   <h3>Sample assignment 2 Read list page (index.php)</h3>
   <ol class="steps">
     <li><div class="st-title">Query and result</div><p>No user value <code>query()</code> That's enough. <code>fetchAll()</code> returns a list of associative arrays.</p></li>
-    <li><div class="st-title">Screen each output</div><p>Sometimes <code>&lt;the script&gt;</code> may also be a name (someone entered it from the form). <code>e()</code> auxiliary function <code>The Special Chars</code> The short name of the program.</p></li>
-    <li><div class="st-title">Actions for each row</div><p>Edit GET link (opens only), delete POST form + hide <code>and id</code>.</p></li>
+    <li><div class="st-title">Screen each output</div><p>Sometimes <code>&lt;script&gt;</code> may also be a name (someone entered it from the form). <code>e()</code> auxiliary function <code>htmlspecialchars</code> The short name of the program.</p></li>
+    <li><div class="st-title">Actions for each row</div><p>Edit GET link (opens only), delete POST form + hide <code>id</code>.</p></li>
   </ol>
   <pre class="code"><span class="code-cap">index.php — Read</span>&lt;?php
 <span class="tk">require</span> <span class="ts">'db.php'</span>;
@@ -795,7 +800,7 @@ $talabalar = $pdo-&gt;<span class="tb">query</span>(<span class="ts">'SELECT id,
   <h3>Example assignment 3 Create Save.php (check + PRG)</h3>
   <ol class="steps">
     <li><div class="st-title">POST only</div><p>If the file is opened directly (GET), we don't do anything.</p></li>
-    <li><div class="st-title">Server-side verification is required</div><p>In the Browser <code>required ...</code>, <code>thousand</code>, <code>max is</code> They can be deleted in 2 seconds with DevTools. <b>True or False</b> verification is in PHP.</p></li>
+    <li><div class="st-title">Server-side verification is required</div><p>In the Browser <code>required</code>, <code>min</code>, <code>max</code> They can be deleted in 2 seconds with DevTools. <b>True or False</b> verification is in PHP.</p></li>
     <li><div class="st-title">prepare + execute</div><p>SQL template only <code>?</code>. Values are separated in the array by either with an apostrophe Gulomov, <code>' OR 1=1</code> is also stored as plain text.</p></li>
     <li><div class="st-title">PRG</div><p>After Success <code>Location</code> We'll return it to the list with a header.</p></li>
   </ol>
@@ -822,7 +827,7 @@ $stmt-&gt;<span class="tb">execute</span>([$ism, $guruh, $ball]);
 <span class="tk">exit</span>;</pre>
 
   <h3>Sample assignment 4 Update and Delete</h3>
-  <p><code>tahrir.php?id=7</code> one entry <code>fetch()</code> bilan o‘qib, <b>pre-filled</b> issue a form; <code>new.php</code> POST to . Named Substitutes (<code>:ism</code>) makes it easier to read a multi-parameter query.</p>
+  <p><code>tahrir.php?id=7</code> reads a single record with <code>fetch()</code> and outputs a <b>pre-filled</b> form; the form POSTs to <code>yangila.php</code>. Named placeholders (<code>:ism</code>) make a query with many parameters easier to read.</p>
   <div class="tabs">
     <div class="tab" data-label="tahrir.php">
   <pre class="code">&lt;?php
@@ -862,7 +867,14 @@ $stmt-&gt;<span class="tb">execute</span>([<span class="ts">'ism'</span> =&gt; $
 <span class="tk">exit</span>;</pre>
     </div>
   </div>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>XAMPP Shell mysql-u root log is not supported</span></div><pre>MariaDB [Journal] is not supported&gt; SELECT id, name, score FROM students WHERE group = 'KI-21'; +----+-------------------+------+ ↓ id ↓ name ↓ score ↓ Aziz Karimova ↓ 87 ↓ 3 Dilnoza Ergasheva ↓ 92 ↓ 2 rows in set (0.001 sec)</pre></div>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>XAMPP Shell mysql-u root log is not supported</span></div><pre>MariaDB [jurnal]&gt; SELECT id, ism, ball FROM talabalar WHERE guruh = 'KI-21';
++----+-------------------+------+
+| id | ism               | ball |
++----+-------------------+------+
+|  1 | Aziza Karimova    |   87 |
+|  3 | Dilnoza Ergasheva |   92 |
++----+-------------------+------+
+2 rows in set (0.001 sec)</pre></div>
 
   <h3>Laboratory equipment: simulator of the PDO</h3>
   <p>Select the action (C, R, U, D), fill in the fields and click Send. Observe which step the query goes through, what PHP accepts, exactly how SQL went to MySQL, and how the table changed. Then observe mode <b>Linking of rows</b>Try the ready buttons.</p>
@@ -890,7 +902,7 @@ $stmt-&gt;<span class="tb">execute</span>([<span class="ts">'ism'</span> =&gt; $
     </div>
     <div class="a19-f">
       <label>ism<input class="a19-ism" value="Madina Yusupova"></label>
-      <label>guruh<input class="a19-guruh" value="KI-22"></label>
+      <label>group<input class="a19-guruh" value="KI-22"></label>
       <label>ball<input class="a19-ball" value="75"></label>
       <label>id<input class="a19-id" value="2"></label>
     </div>
@@ -909,7 +921,7 @@ $stmt-&gt;<span class="tb">execute</span>([<span class="ts">'ism'</span> =&gt; $
       <div class="a19-st">MySQL<small>the result</small></div>
     </div>
     <div class="a19-log">Select the action and click Send...</div>
-    <div class="table-wrap" style="margin-top:10px"><div class="cap">student table (within MySQL)</div><table><thead><tr><th>id</th><th>ism</th><th>guruh</th><th>ball</th></tr></thead><tbody class="a19-tb"></tbody></table></div>
+    <div class="table-wrap" style="margin-top:10px"><div class="cap">student table (within MySQL)</div><table><thead><tr><th>id</th><th>ism</th><th>group</th><th>ball</th></tr></thead><tbody class="a19-tb"></tbody></table></div>
   </div>
   <script>
   (function(){
@@ -1042,13 +1054,13 @@ $stmt-&gt;<span class="tb">execute</span>([<span class="ts">'ism'</span> =&gt; $
    {"t":"O‘zgarmagan UPDATE","task":"<pre class=\"code\">// id=1: ball hozir 87\n$stmt = $pdo-&gt;prepare('UPDATE talabalar SET ball = ? WHERE id = ?');\n$stmt-&gt;execute([87, 1]);\necho $stmt-&gt;rowCount();</pre>","predict":{"q":"Nima chiqadi?","o":["0","1","true","87"],"a":0},"result":"<code>0</code>","why":"MySQL in standard mode <b>truly changed</b> The value is the same as before, so it doesn't change.","more":"Demak, «rowCount() = 0 → yozuv topilmadi» degan xulosa har doim ham to‘g‘ri emas. Aniq bilish kerak bo‘lsa, avval SELECT qiling."},
    {"t":"Name with apostrophe and link","task":"<pre class=\"code\">$ism = \"G'ulomov\";\n$pdo-&gt;query(\"INSERT INTO talabalar (ism, guruh, ball)\n             VALUES ('$ism', 'KI-21', 70)\");</pre>","predict":{"q":"What happens if ERRMODE_EXCEPTION is enabled?","o":["PDOException: SQL syntax error was encountered","The name will be stored as G'ulomov","The name is stored as G","Nothing will happen"],"a":0},"result":"<b>PDOException is</b>SQLSTATE[42000] ... 1064 syntax error near 'ulomov', 'KI-21', 70)' is the following:","why":"In SQL <code>'G'</code> the row ends, remainder <code>ulomov'</code> This is the innocent look of injection.","more":"Yechim: <code>prepare('… VALUES (?, ?, ?)')</code> + <code>execute([$ism, 'KI-21', 70])</code>."},
    {"t":"AUTO_INCREMENT xotirasi","task":"<pre class=\"code\">// jadval bo‘sh, AUTO_INCREMENT = 1\nINSERT … ('A') ;  INSERT … ('B') ;  INSERT … ('C');\nDELETE FROM talabalar WHERE id = 3;\nINSERT … ('D');\necho $pdo-&gt;lastInsertId();</pre>","predict":{"q":"Which id does it come up with?","o":["4","3","1","0"],"a":0},"result":"<code>4</code>","why":"Hisoblagich faqat oldinga yuradi; o‘chirilgan 3 qayta berilmaydi. Shu sababli id’lar orasida «teshik» bo‘lishi normal.","more":"id is not a serial number <b>the identifier</b>. Count the table's serial number in PHP (1, 2, 3...), without changing id."},
-   {"t":"Ekranlangan chiqish","task":"<pre class=\"code\">$ism = '&lt;b&gt;Zo‘r&lt;/b&gt;';\necho htmlspecialchars($ism, ENT_QUOTES, 'UTF-8');</pre>","predict":{"q":"What's displayed in the browser?","o":["&lt;(b) the&gt;It ' s great&lt;and / b&gt; Tags as text","<b>It ' s great</b> bold writing","Awesome simple writing","Bo‘sh joy"],"a":0},"result":"Exactly on the page <code>&lt;(b) the&gt;It ' s great&lt;and / b&gt;</code> displaying text","why":"PHP <code>&amp;lt;b&amp;gt;Zo‘r&amp;lt;/b&amp;gt;</code> chiqardi; brauzer entitilarni belgiga aylantirib, matn sifatida ko‘rsatadi.","more":"In the same way <code>&lt;the script&gt;</code> It's not just about getting the job done, it's also about preventing MSD."}]
+   {"t":"Ekranlangan chiqish","task":"<pre class=\"code\">$ism = '&lt;b&gt;Zo‘r&lt;/b&gt;';\necho htmlspecialchars($ism, ENT_QUOTES, 'UTF-8');</pre>","predict":{"q":"What's displayed in the browser?","o":["&lt;b&gt;It ' s great&lt;and / b&gt; Tags as text","<b>It ' s great</b> bold writing","Awesome simple writing","Bo‘sh joy"],"a":0},"result":"Exactly on the page <code>&lt;b&gt;Zo‘r&lt;/b&gt;</code> displaying text","why":"PHP <code>&amp;lt;b&amp;gt;Zo‘r&amp;lt;/b&amp;gt;</code> chiqardi; brauzer entitilarni belgiga aylantirib, matn sifatida ko‘rsatadi.","more":"In the same way <code>&lt;script&gt;</code> It's not just about getting the job done, it's also about preventing MSD."}]
   </script></div>
 </section>
 
-<section class="sec" data-toc="Independent assignments" data-sub="Practice">
-  <h2>Independent assignments</h2>
-  <p class="lead-p">Two parts: <b>The</b> CRUD queries themselves (SQLite in the browser, SQL editor; different from MySQL: <code>AUTO_INCREMENT</code> instead of <code>AUTOINCREMENT</code>). <b>B. Other</b> PHP front-end: forms and spreadsheets (web editor).</p>
+<section class="sec" data-toc="Independent tasks" data-sub="Practice">
+  <h2>Independent tasks</h2>
+  <p class="lead-p">Two parts: <b>A</b> CRUD queries themselves (SQLite in the browser, SQL editor; different from MySQL: <code>AUTO_INCREMENT</code> instead of <code>AUTOINCREMENT</code>). <b>B</b> PHP front-end: forms and spreadsheets (web editor).</p>
   <h3>Part A. SQL: CRUD queries</h3>
 
   <div class="w-sql" data-title="A1 Read: group rating" data-desc="List the names and scores of students in the K-21, in descending order. (index.php?group=K-21 query)">
@@ -1119,7 +1131,7 @@ ORDER BY guruh;
   </script></div>
 
   <h3>Part B. Front-end: HTML that PHP receives and produces</h3>
-  <p>For PHP scripts to work , the HTML side must be clear: <code>name ...</code> attribute <code>$_ POST is</code> the key in <code>action</code> which file, <code>method</code> which massif (<code>$_ GET</code> / <code>$_ POST is</code>One letter error and PHP says Undefined array key.</p>
+  <p>For PHP scripts to work , the HTML side must be clear: <code>name</code> attribute <code>$_POST</code> the key in <code>action</code> which file, <code>method</code> which massif (<code>$_GET</code> / <code>$_POST</code>One letter error and PHP says Undefined array key.</p>
 
   <div class="w-web" data-title="B1. create: add form" data-desc="Make the form POST to save.php. Make sure that the field names match PHP's $_POST keys: name, group, score. Adjust browser verification to the database constraints." data-height="270" data-rows="14">
   <script type="text/plain" class="html">
@@ -1172,7 +1184,7 @@ button { padding: 9px; border: 0; border-radius: 8px; background: #2563EB; color
 </form>
   </script></div>
 
-  <div class="w-web" data-title="B2. read: foreach and htmlspecialchars (JS mirror)" data-desc="In the JS part, the student array is the fetchAll () result in PHP. 1) Write the function e () as htmlspecialchars ((..., ENT_QUOTES): &amp; &lt; &gt; &quot; ' belgilarini &amp;amp; &amp;lt; &amp;gt; &amp;quot; &amp;#039; ga almashtirsin. 2) Har bir talaba uchun #jadval ga qator qo‘shing: ism, guruh, ball va «tahrir.php?id=ID» havolasi. 3-talabaning ismiga e’tibor bering!" data-height="230" data-rows="16">
+  <div class="w-web" data-title="B2. read: foreach and htmlspecialchars (JS mirror)" data-desc="In the JS part, the array of students is the result of PHP's fetchAll(). 1) Write the function e() like htmlspecialchars(…, ENT_QUOTES): it must replace the characters &amp; &lt; &gt; &quot; ' with &amp;amp; &amp;lt; &amp;gt; &amp;quot; &amp;#039;. 2) For each student add a row to #jadval: name, group, score and a «tahrir.php?id=ID» link. Pay attention to the 3rd student's name!" data-height="230" data-rows="16">
   <script type="text/plain" class="html">
 <table>
   <thead><tr><th>Ism</th><th>Guruh</th><th>Ball</th><th>Amal</th></tr></thead>
@@ -1360,9 +1372,9 @@ input, select, button { padding: 7px 10px; border-radius: 8px; border: 1px solid
   <a href="index.php?saralash=ball&amp;tartib=desc">ball ↓</a> ·
   <a href="index.php?saralash=ism&amp;tartib=asc">ism A→Z</a></p>
   </script></div>
-  <div class="callout warn"><p><b>Important for PHP:</b> <code>and q</code> and <code>group</code> is the parameter (<code>WHERE name is LIKE ?</code> + <code>"%$q%"</code>) However , the column name and <code>ASC or DESC</code> and <b>cannot be given with a substitute</b> they are SQL itself. Check them against the whitelist: <code>$column = in_array{}$_GET['sorted by'], ['name','ball'], true) ? $_GET['s sorted by']: 'name';</code></p></div>
+  <div class="callout warn"><p><b>Important for PHP:</b> <code>q</code> and <code>guruh</code> is the parameter (<code>WHERE ism LIKE ?</code> + <code>"%$q%"</code>) However , the column name and <code>ASC/DESC</code> and <b>cannot be given with a substitute</b> they are SQL itself. Check them against the whitelist: <code>$ustun = in_array($_GET['saralash'], ['ism','ball'], true) ? $_GET['saralash'] : 'ism';</code></p></div>
 
-  <div class="w-web" data-title="B6 Mirroring the server check" data-desc="Repeat the checks from save.php in JavaScript (for a quick response to the user). Submit: 1) name (trimmed) with at least 3 characters; 2) group selected; 3) integer between 0 100 points (empty or 7.5 incorrect). Each error is #errored separately &lt;and the&gt; If you don't have a message, type Saved ✅ in #flash. Every time you send something new, delete the old messages." data-height="270" data-rows="16">
+  <div class="w-web" data-title="B6 Mirroring the server check" data-desc="Repeat the checks from save.php in JavaScript (for a quick response to the user). Submit: 1) name (trimmed) with at least 3 characters; 2) group selected; 3) integer between 0 100 points (empty or 7.5 incorrect). Each error is #errored separately &lt;li&gt; If you don't have a message, type Saved ✅ in #flash. Every time you send something new, delete the old messages." data-height="270" data-rows="16">
   <script type="text/plain" class="html">
 <form id="forma" novalidate>
   <input name="ism" placeholder="Ism familiya">
@@ -1457,18 +1469,18 @@ chiz();
 }
 document.querySelector('#oldingi').addEventListener('click', () =&gt; { if (sahifa &gt; 1) { sahifa--; chiz(); } });
 document.querySelector('#keyingi').addEventListener('click', () =&gt; { if (sahifa &lt; jamiSahifa) { sahifa++; chiz(); } });</pre>
-  <p>PHP’da xuddi shunday: <code>$offset = ($sahifa - 1) * 5;</code> va <code>$stmt = $pdo-&gt;prepare('SELECT * FROM talabalar ORDER BY id LIMIT ? OFFSET ?');</code> — <code>ATTR_EMULATE_PREPARES =&gt; false</code> bo‘lgani uchun butun sonlar to‘g‘ri bog‘lanadi.</p></details>
+  <p>The same in PHP: <code>$offset = ($sahifa - 1) * 5;</code> and <code>$stmt = $pdo-&gt;prepare('SELECT * FROM talabalar ORDER BY id LIMIT ? OFFSET ?');</code>: because <code>ATTR_EMULATE_PREPARES =&gt; false</code>, integers are bound correctly.</p></details>
 </section>
 
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td><code>" ... where id = $id"</code> Link to line</td><td>SQL injection, syntax error in names with apostrophes</td><td><code>prepare{... where id = ?')</code> + <code>and execute ([$id])</code></td></tr>
-    <tr><td>In DSN <code>the impact</code> not available</td><td>Toshpoʻlatov → Toshpo?latov or Toshpo¢â€¬Ëœlatov</td><td><code>…;charset=utf8mb4</code> and table utf8mb4</td></tr>
-    <tr><td><code>echo $t['ism'] is</code> without screening</td><td>Saved XSS: running a foreign script on every open user</td><td><code>&lt;?= e($t['ism']) is it?&gt;</code></td></tr>
-    <tr><td><code>UPDATE ... SET score is equal to 63</code> (NOT where)</td><td>Table of contents <b>all</b> change the entry</td><td>Always <code>Where id = ?</code>Try SELECT first</td></tr>
+    <tr><td><code>"… WHERE id = $id"</code> Link to line</td><td>SQL injection, syntax error in names with apostrophes</td><td><code>prepare('… WHERE id = ?')</code> + <code>execute([$id])</code></td></tr>
+    <tr><td>In DSN <code>charset</code> not available</td><td>Toshpoʻlatov → Toshpo?latov or Toshpo¢â€¬Ëœlatov</td><td><code>…;charset=utf8mb4</code> and table utf8mb4</td></tr>
+    <tr><td><code>echo $t['ism']</code> without screening</td><td>Saved XSS: running a foreign script on every open user</td><td><code>&lt;?= e($t['ism']) ?&gt;</code></td></tr>
+    <tr><td><code>UPDATE … SET ball = 63</code> (NOT where)</td><td>Table of contents <b>all</b> change the entry</td><td>Always <code>WHERE id = ?</code>Try SELECT first</td></tr>
     <tr><td>Delete with GET link</td><td>Delete the robot or preload records</td><td>POST form + hide id + confirm</td></tr>
-    <tr><td><code>value=Sardor Aliyev is</code> (without parentheses)</td><td>Only Sardor remains in the field, Aliyev unknown attribute</td><td><code>value="&lt;?= e($t['ism']) is it?&gt;"</code></td></tr>
+    <tr><td><code>value=Sardor Aliyev</code> (without parentheses)</td><td>Only Sardor remains in the field, Aliyev unknown attribute</td><td><code>value="&lt;?= e($t['ism']) ?&gt;"</code></td></tr>
     <tr><td>Do not redirect after POST</td><td>Press F5 to add an entry twice</td><td>PRG: <code>header('Location: index.php'); exit;</code></td></tr>
     <tr><td>Show error text to the user</td><td>The database name, user and file paths are visible</td><td><code>error_log()</code> and send a generic message to the user</td></tr>
   </tbody></table></div>
@@ -1521,9 +1533,9 @@ label { display: grid; gap: 4px; }
   <h2>Boss level</h2>
   <div class="boss">
     <h3>Boss level: Group magazine Full mini-CRUD</h3>
-    <p>Write a full CRUD application in the browser itself. <code>base of</code> where the array is a MySQL table, <code>keyingiId</code> AUTO_INCREMENT Calculator. Requirements include: <span class="xp">+ 80 of XP</span></p>
+    <p>Write a full CRUD application in the browser itself. <code>baza</code> where the array is a MySQL table, <code>keyingiId</code> AUTO_INCREMENT Calculator. Requirements include: <span class="xp">+ 80 of XP</span></p>
     <ul class="clean">
-      <li><b>Read by:</b> <code>chiz()</code> each recording <code>&lt;This is the data-id="ID"&gt;</code> name, group, score and two buttons <code>.tahrir</code>, <code>.ochir</code>. Name and group <b>screened</b>. <code>#soni</code> number of records, <code>#ortacha</code> average score (1 room: 81.0).</li>
+      <li><b>Read by:</b> <code>chiz()</code> each recording <code>&lt;tr data-id="ID"&gt;</code> name, group, score and two buttons <code>.tahrir</code>, <code>.ochir</code>. Name and group <b>screened</b>. <code>#soni</code> number of records, <code>#ortacha</code> average score (1 room: 81.0).</li>
       <li><b>Created ...</b> when the form is sent <code>#tid</code> if empty new record (id = nextId++)</li>
       <li><b>The update:</b> <code>.tahrir</code> completes the form with entry values (<code>#tid</code> id); when sent, this entry is updated without adding a new line; then the form and <code>#tid</code> It's going to get cleaned up.</li>
       <li><b>Delete the following</b> <code>.ochir</code> — <code>confirm()</code> The deleted id will not be used again.</li>
@@ -1624,7 +1636,7 @@ tbody.addEventListener('click', ev =&gt; {
 });
 qidiruv.addEventListener('input', chiz);
 chiz();</pre></details>
-    <p><b>The second stage (HAMPP):</b> Run the same application in a real database with 6 PHP files from sample assignments. <code>base of</code> in place of the array <code>and students</code> the table, <code>chiz()</code> in place <code>index.php is</code> of the <code>foreach</code>, search <code>WHERE name is LIKE ?</code>, mean <code>SELECT COUNT ((*), AVG ((ball)) is the number of</code>.</p>
+    <p><b>The second stage (HAMPP):</b> Run the same application in a real database with 6 PHP files from sample assignments. <code>baza</code> in place of the array <code>talabalar</code> the table, <code>chiz()</code> in place <code>index.php</code> of the <code>foreach</code>, search <code>WHERE ism LIKE ?</code>, mean <code>SELECT COUNT(*), AVG(ball)</code>.</p>
   </div>
 </section>
 
@@ -1632,7 +1644,7 @@ chiz();</pre></details>
   <h2>Lab report</h2>
   <p>The report will be submitted in PDF format (or with screenshots for the class post on Discord).</p>
   <ul class="checklist">
-    <li data-pts="10">Title, purpose of work <code>and students</code> the structure of a table (phpMyAdmin screenshot or CREATE TABLE)</li>
+    <li data-pts="10">Title, purpose of work <code>talabalar</code> the structure of a table (phpMyAdmin screenshot or CREATE TABLE)</li>
     <li data-pts="15">Part A: 5 SQL task codes and results</li>
     <li data-pts="20">Part B: 7 web quests and bug hunt code and screenshots of All requirements met</li>
     <li data-pts="15">PDO simulator experience: 3 states × 2 modes SQL text and result table, summary</li>
@@ -1656,15 +1668,15 @@ chiz();</pre></details>
   <h2>Review questions</h2>
   <div class="qa-list">
     <details class="qa"><summary>What is CRUD, and which SQL operator and HTTP method corresponds to each implementation?</summary><p>Create INSERT (POST), Read SELECT (GET), Update UPDATE (PUT/PATCH in POST, REST) and Delete DELETE (POST in REST). GET is not used to perform data-changing operations. It can also be used to create new or modified files.</p></details>
-    <details class="qa"><summary>What is the DNA and what are its components?</summary><p>Connection line: driver (<code>and mysql:</code>), the server (<code>host=localhost</code>, voluntary <code>port=3306</code>), the name of the base (<code>dbname=jurnal</code>) and coding (<code>charset=utf8mb4</code>The user and password are given to the PDO constructor separately.</p></details>
+    <details class="qa"><summary>What is the DNA and what are its components?</summary><p>Connection line: driver (<code>mysql:</code>), the server (<code>host=localhost</code>, voluntary <code>port=3306</code>), the name of the base (<code>dbname=jurnal</code>) and coding (<code>charset=utf8mb4</code>The user and password are given to the PDO constructor separately.</p></details>
     <details class="qa"><summary>What are the ERRMODE_EXCEPTION, FETCH_ASSOC, and EMULATE_PREPARES settings of a PDO?</summary><p>Errors are discarded as exceptions (the jim doesn't pass); the resulting rows become a column-named array; the query is actually generated on the server side, and the types of values are correctly linked.</p></details>
     <details class="qa"><summary>How does a ready-made query stop SQL injection?</summary><p>The SQL template is first sent to the server for analysis and a plan of execution. Values are then returned as separate data they cannot be modified in the query structure: <code>0 OR 1=1</code> It's just a text (or number).</p></details>
     <details class="qa"><summary>What is the difference between query (), prepare (), execute (), and exec ()?</summary><p><code>query()</code> for SELECT without parameters (returns the result); <code>exec()</code> Returns the number of rows affected by an unparametered change request; <code>prepare()</code>/<code>execute()</code> for any query that has user values.</p></details>
     <details class="qa"><summary>When is fetch() and fetchAll() used?</summary><p><code>fetch()</code> single line (e.g., by id in edit.php), if not found false <code>fetchAll()</code> A array of all rows (list page), even if it is an empty array.</p></details>
-    <details class="qa"><summary>What is HSS and where does CRUD appear in the application?</summary><p>The execution of HTML/JS code entered by a user in another user's browser.<code>echo $t['ism'] is</code>), it works on any viewer. <code>This is a list of all the different ways ENT_QUOTES, 'UTF-8' is credited in the database.</code>.</p></details>
+    <details class="qa"><summary>What is HSS and where does CRUD appear in the application?</summary><p>The execution of HTML/JS code entered by a user in another user's browser.<code>echo $t['ism']</code>), it works on any viewer. <code>htmlspecialchars(…, ENT_QUOTES, 'UTF-8')</code>.</p></details>
     <details class="qa"><summary>What is PRG (Post/Redirect/Get) for?</summary><p>If the POST is redirected to a GET page after it has been processed, pressing F5 or Back will not resend the form avoids duplicate entries and double billing errors.</p></details>
-    <details class="qa"><summary>How do you write the same thing with an INSERT mouse?</summary><p><code>$s = $mysqli-&gt;prepare('INSERT INTO talabalar (ism, guruh, ball) VALUES (?, ?, ?)'); $s-&gt;bind_param('ssi', $ism, $guruh, $ball); $s-&gt;execute();</code> — <code>'ssi'</code>: string, string, integer turlari. Yangi id: <code>$mysqli-&gt;insert_id</code>.</p></details>
-    <details class="qa"><summary>Why can't an ORDER BY column be given with a proxy, and how is this solved?</summary><p>Properties are only substitutions; column and table names are part of the query structure. Solution is a whitelist with permissible names <code>in_array ((..., true)</code> the investigation.</p></details>
+    <details class="qa"><summary>How do you write the same thing with an INSERT mouse?</summary><p><code>$s = $mysqli-&gt;prepare('INSERT INTO talabalar (ism, guruh, ball) VALUES (?, ?, ?)'); $s-&gt;bind_param('ssi', $ism, $guruh, $ball); $s-&gt;execute();</code>: <code>'ssi'</code> means string, string, integer types. The new id: <code>$mysqli-&gt;insert_id</code>.</p></details>
+    <details class="qa"><summary>Why can't an ORDER BY column be given with a proxy, and how is this solved?</summary><p>Properties are only substitutions; column and table names are part of the query structure. Solution is a whitelist with permissible names <code>in_array(…, true)</code> the investigation.</p></details>
   </div>
 </section>
 
@@ -1715,8 +1727,8 @@ chiz();</pre></details>
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"><small>← Previous lesson</small><b>Lab work 18 PHP session management and basic user authentication</b></a><a class="next" href="20_AJAX_yordamida_veb_sahifani_serverdan_malumotlar_bilan_yangil.html"><small>Next class →</small><b>Lab work 20 . Updating a web page with data from the server using AJAX (asynchronous query)</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the science program " Introduction to Web Programming " (VT2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">: home: Home page · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"><small>← Previous lesson</small><b>Lab work 18. Managing PHP sessions and simple user authentication</b></a><a class="next" href="20_AJAX_yordamida_veb_sahifani_serverdan_malumotlar_bilan_yangil.html"><small>Next lesson →</small><b>Lab work 20. Updating a web page with data from the server using AJAX (asynchronous request)</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Introduction to Web Programming” course syllabus (VT2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>

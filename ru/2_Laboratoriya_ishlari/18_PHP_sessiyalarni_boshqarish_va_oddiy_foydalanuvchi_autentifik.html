@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Лабораторная работа 18 . Управление сеансами PHP и аутентификация простых пользователей Введение в веб-программирование</title>
-<meta name="description" content="Вы входите в HEMIS один раз потом страницы с ценами, расписаниями и платежами не будут просить вас снова дать пароль. В Telegram вы увидите список &quot;активных сеансов&quot;. Все это из-за сеанса. Сегодня в PHP можно войти в систему, узнать пользователя по паролю (аутентификация), защитить страницу и получить доступ к безопасным">
+<title>Лабораторная работа 18. Управление сессиями в PHP и простая аутентификация пользователей — Введение в веб-программирование</title>
+<meta name="description" content="Вы входите в HEMIS один раз — потом страницы оценок, расписания и платежей не спрашивают пароль снова. Вы видели список «Активные сеансы» в Telegram. Всё это благодаря сессии.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/veb-dasturlash/ru/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html">
 <meta name="theme-color" content="#FAFAFF">
@@ -621,11 +621,11 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html">
 </head>
 <body data-prog="veb">
-<script type="application/json" id="lesson-meta">{"id": "A18", "kind": "laboratoriya", "num": 18, "prog": "veb", "title": "Управление сеансами PHP и аутентификация простых пользователей", "lead": "HEMIS’ga bir marta kirasiz — keyin baholar, jadval, to‘lovlar sahifalari parolni qayta so‘ramaydi. Telegram’da «Faol seanslar» ro‘yxatini ko‘rgansiz. Bularning hammasi <b>sessiya</b> tufayli. Bugun PHP’da sessiya ochish, foydalanuvchini parol bilan tanish (autentifikatsiya), sahifalarni himoyalash va xavfsiz chiqishni yozasiz; «Sessiya laboratoriyasi»da esa sessiyani o‘g‘irlash va fiksatsiya hujumlarini o‘z ko‘zingiz bilan ko‘rasiz.", "duration": "2 академических часа (80 минут)", "goals": ["session_start(), $_SESSION va PHPSESSID cookie’sining birgalikda qanday ishlashini tushuntira olasiz", "password_hash() / password_verify() bilan xavfsiz login sahifasini va session_regenerate_id(true) bilan sessiya fiksatsiyasidan himoyani yoza olasiz", "auth.php «qo‘riqchi» fayli orqali sahifalarni faqat kirgan foydalanuvchilar va kerakli rol uchun ochiq qila olasiz", "chiqish (logout) jarayonini to‘liq yozasiz: $_SESSION tozalash, cookie’ni o‘chirish, session_destroy()", "Вы можете обосновать, зачем вам нужны настройки HttpOnly, Secure, SameSite cookie и время ожидания", "Вы можете написать логику для входа на странице клиента, измерения силы пароля, ограничения попыток и роли в JavaScript и автоматически проверить"], "plan": ["Управление сеансами PHP и аутентификация простых пользователей"], "file": "18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A18", "kind": "laboratoriya", "num": 18, "prog": "veb", "title": "Управление сессиями в PHP и простая аутентификация пользователей", "lead": "Вы входите в HEMIS один раз — потом страницы оценок, расписания и платежей не спрашивают пароль снова. Вы видели список «Активные сеансы» в Telegram. Всё это благодаря <b>сессии</b>. Сегодня вы напишете на PHP открытие сессии, распознавание пользователя по паролю (аутентификацию), защиту страниц и безопасный выход; а в «Лаборатории сессий» своими глазами увидите атаки похищения и фиксации сессии.", "duration": "2 академических часа (80 минут)", "goals": ["объяснять, как вместе работают session_start(), $_SESSION и cookie PHPSESSID", "писать безопасную страницу входа с password_hash() / password_verify() и защиту от фиксации сессии с помощью session_regenerate_id(true)", "через файл-«охранник» auth.php открывать страницы только вошедшим пользователям с нужной ролью", "полностью писать процесс выхода (logout): очистка $_SESSION, удаление cookie, session_destroy()", "Вы можете обосновать, зачем вам нужны настройки HttpOnly, Secure, SameSite cookie и время ожидания", "Вы можете написать логику для входа на странице клиента, измерения силы пароля, ограничения попыток и роли в JavaScript и автоматически проверить"], "plan": ["Управление сессиями в PHP и простая аутентификация пользователей"], "file": "18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo"></></span><span>Начало веб- программирования</span></a>
-  <span class="crumb">/ Лабораторное дело / Лабораторные работы No 18</span>
+  <a class="brand" href="../index.html"><span class="logo"></></span><span>Введение в веб-программирование</span></a>
+  <span class="crumb">/ Лабораторная работа / Лабораторная работа 18</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Главная" title="Главная"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Сменить цветовую тему" title="Тёмный / светлый режим"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -642,17 +642,17 @@ code{color:var(--accent)}
 <main>
 <header class="hero">
   <span class="kicker">Лабораторная работа · HTML · CSS · JS</span>
-  <h1>Управление сеансами PHP и аутентификация простых пользователей</h1>
-  <p class="lead">HEMIS’ga bir marta kirasiz — keyin baholar, jadval, to‘lovlar sahifalari parolni qayta so‘ramaydi. Telegram’da «Faol seanslar» ro‘yxatini ko‘rgansiz. Bularning hammasi <b>sessiya</b> tufayli. Bugun PHP’da sessiya ochish, foydalanuvchini parol bilan tanish (autentifikatsiya), sahifalarni himoyalash va xavfsiz chiqishni yozasiz; «Sessiya laboratoriyasi»da esa sessiyani o‘g‘irlash va fiksatsiya hujumlarini o‘z ko‘zingiz bilan ko‘rasiz.</p>
+  <h1>Управление сессиями в PHP и простая аутентификация пользователей</h1>
+  <p class="lead">Вы входите в HEMIS один раз — потом страницы оценок, расписания и платежей не спрашивают пароль снова. Вы видели список «Активные сеансы» в Telegram. Всё это благодаря <b>сессии</b>. Сегодня вы напишете на PHP открытие сессии, распознавание пользователя по паролю (аутентификацию), защиту страниц и безопасный выход; а в «Лаборатории сессий» своими глазами увидите атаки похищения и фиксации сессии.</p>
   <div class="meta">
-    <span class="chip">: двухкнига: <b>Лабораторная работа No 18</b></span>
+    <span class="chip">:ik-kitob: <b>Лабораторная работа 18</b></span>
     <span class="chip">⏱ <b>2 академических часа (80 минут)</b></span>
-    <span class="chip">🌐 <b>Живой редактор</b> · результат незамедлительно</span>
-    <span class="chip">Кто вы и на что имеете право?</span>
+    <span class="chip">🌐 <b>Живой редактор</b> · результат сразу</span>
+    <span class="chip">⚡ Кто вы и на что имеете право?</span>
   </div>
   <div class="num">18</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>session_start(), $_SESSION va PHPSESSID cookie’sining birgalikda qanday ishlashini tushuntira olasiz</li><li>password_hash() / password_verify() bilan xavfsiz login sahifasini va session_regenerate_id(true) bilan sessiya fiksatsiyasidan himoyani yoza olasiz</li><li>auth.php «qo‘riqchi» fayli orqali sahifalarni faqat kirgan foydalanuvchilar va kerakli rol uchun ochiq qila olasiz</li><li>chiqish (logout) jarayonini to‘liq yozasiz: $_SESSION tozalash, cookie’ni o‘chirish, session_destroy()</li><li>Вы можете обосновать, зачем вам нужны настройки HttpOnly, Secure, SameSite cookie и время ожидания</li><li>Вы можете написать логику для входа на странице клиента, измерения силы пароля, ограничения попыток и роли в JavaScript и автоматически проверить</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Управление сеансами PHP и аутентификация простых пользователей</li></ol></div></div><div class="pyto"><p>Не путайте два вопроса: <b>аутентификация</b> Кто вы? (логин + пароль), <b>авторизация</b> Что вы можете сделать? (Рол, разрешения) Сегодня в лаборатории вы записываете и то, и другое. <code>password_hash()</code>!</p></div></section>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>объяснять, как вместе работают session_start(), $_SESSION и cookie PHPSESSID</li><li>писать безопасную страницу входа с password_hash() / password_verify() и защиту от фиксации сессии с помощью session_regenerate_id(true)</li><li>через файл-«охранник» auth.php открывать страницы только вошедшим пользователям с нужной ролью</li><li>полностью писать процесс выхода (logout): очистка $_SESSION, удаление cookie, session_destroy()</li><li>Вы можете обосновать, зачем вам нужны настройки HttpOnly, Secure, SameSite cookie и время ожидания</li><li>Вы можете написать логику для входа на странице клиента, измерения силы пароля, ограничения попыток и роли в JavaScript и автоматически проверить</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Управление сессиями в PHP и простая аутентификация пользователей</li></ol></div></div><div class="pyto"><p>Не путайте два вопроса: <b>аутентификация</b> Кто вы? (логин + пароль), <b>авторизация</b> Что вы можете сделать? (Рол, разрешения) Сегодня в лаборатории вы записываете и то, и другое. <code>password_hash()</code>!</p></div></section>
 <div class="hook"><b class="q">Если у вас есть HTTP memory, как HEMIS узнает вас?</b><p>Протокол HTTP воспринимает каждый запрос как отдельный, "новый знакомый": сервер не помнит, кто посетил его в предыдущем запросе. Так почему же вы ВСЕГДА вводите пароль и на следующие 20 страниц узнаете вас как Азизу Каримову? <b>билеты</b> предоставляет случайный идентификатор, который браузер использует при каждом запросе <b>файл cookie</b> Сегодня вы узнаете, как правильно передать билет, проверить его и не украсть.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
@@ -660,19 +660,19 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала запомните значение, а затем нажмите на карту и проверьте.</p>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Sessiya (session)","d":"Соединение последовательных запросов одного пользователя, <b>на сервере</b> набор данных , хранящийся в файлах PHP: <code>sess_&lt;id - это&gt;</code>."},
+   {"t":"Sessiya (session)","d":"Соединение последовательных запросов одного пользователя, <b>на сервере</b> набор данных , хранящийся в файлах PHP: <code>sess_&lt;id&gt;</code>."},
    {"t":"PHPSESSID","d":"Это стандартное имя cookie, в котором записывается идентификатор сеанса. В браузере будет только эта случайная строка Данные сами по себе на сервере."},
    {"t":"$_SESSION","d":"Joriy sessiya ma’lumotlari massivi. <code>session_start()</code> dan keyin ishlaydi: <code>$_SESSION['user_id'] = 7;</code> — keyingi sahifalarda ham mavjud."},
    {"t":"Autentifikatsiya / avtorizatsiya","d":"Аутентификация подтверждение личности (логин + пароль). Авторизация проверка того, что разрешено авторизованному пользователю (роль: студент , админ)."},
    {"t":"password_hash() / password_verify()","d":"Одностороннее кэширование пароля (стандарт bcrypt, с новым tuz каждый раз) и сравнение введенного пароля с этим хешем. Открытый пароль не хранится в базе данных."},
    {"t":"session_regenerate_id(true)","d":"Заменяет идентификатор сеанса на новый, удаляет старый файл. После входа вызовет и остановит атаку фиксации сеанса."},
-   {"t":"HttpOnly · Secure · SameSite (по умолчанию)","d":"Cookie bayroqlari: HttpOnly — JavaScript (<code>document.cookie</code>) o‘qiy olmaydi; Secure — faqat HTTPS orqali; SameSite=Lax/Strict — boshqa saytdan kelgan so‘rovlarga cookie qo‘shilmaydi."},
+   {"t":"HttpOnly · Secure · SameSite","d":"Cookie bayroqlari: HttpOnly — JavaScript (<code>document.cookie</code>) o‘qiy olmaydi; Secure — faqat HTTPS orqali; SameSite=Lax/Strict — boshqa saytdan kelgan so‘rovlarga cookie qo‘shilmaydi."},
    {"t":"Кража сеанса / фиксация","d":"Hijacking (угон) - это когда незнакомец получает ваш PHPSESSID. Fixation (фиксация) - атакующий вставляет вам заранее известный ему идентификатор и использует его, когда вы заходите внутрь."}
   ]
   </script></div>
 </section>
 
-<section class="sec" data-toc="О лабораторной работе" data-sub="Вход">
+<section class="sec" data-toc="О лабораторной работе" data-sub="Введение">
   <h2>О лабораторной работе</h2>
   <div class="grid c2">
     <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Цель работы</h4><p>Работа с PHP-сессиями и создание простой, но безопасной системы аутентификации: логин, защищенные страницы, роли, выход, время бездействия. Проверка основных атак на сессию (кража, фиксация) и защита от них в действии. Написание логики интерфейса клиентской стороны в JavaScript.</p></div>
@@ -682,7 +682,7 @@ code{color:var(--accent)}
   <ol class="num-list">
     <li>Прочитайте теоретическую заметку и проследите цепочку сеансов на схеме.</li>
     <li>Заходите в "лабораторию сеансов", перемещайтесь между страницами, перенесите время вперед, попробуйте выйти; затем повторите оба нападения с защитой включенной и отключенной.</li>
-    <li>В ГАМПП по типовому заданию <code>сеанс . php</code>, <code>логин . php</code>, <code>auth.php</code>, <code>профиль . php</code>, <code>logout.php (по умолчанию)</code> записывать файлы; следить за изменением PHPSESSID в DevTools</li>
+    <li>В ГАМПП по типовому заданию <code>sessiya.php</code>, <code>login.php</code>, <code>auth.php</code>, <code>profil.php</code>, <code>logout.php</code> записывать файлы; следить за изменением PHPSESSID в DevTools</li>
     <li>В тестировании сначала предсказывайте результат, а затем проверяйте.</li>
     <li>Выполните 8 самостоятельных заданий , и в каждом <b>Проверка</b> Нажмите на кнопку</li>
     <li>Решите Boss level и подготовьте отчёт.</li>
@@ -690,7 +690,7 @@ code{color:var(--accent)}
   <h3>Форма отчёта</h3>
   <ul class="checklist">
     <li data-pts="1">Название: предмет, номер и тема лабораторной работы, Ф.И.О., группа</li>
-    <li data-pts="2">Файлы PHP с комментариями кода; <code>пользователи</code> структуру таблицы (парольная графа хэш)</li>
+    <li data-pts="2">Файлы PHP с комментариями кода; <code>foydalanuvchilar</code> структуру таблицы (парольная графа хэш)</li>
     <li data-pts="2">Скриншоты DevTools: значение PHPSESSID до и после входа , HttpOnly</li>
     <li data-pts="2">Тестирование: неправильный пароль, попытка доступа к защищенной странице без входа на нее, недостаток роли, кнопка Назад после выхода</li>
     <li data-pts="2">Результаты независимых заданий и уровня Boss (все требования зеленые)</li>
@@ -721,9 +721,9 @@ code{color:var(--accent)}
         <line x1="180" y1="70" x2="576" y2="70" stroke="#60A5FA" stroke-width="2" marker-end="url(#a18ar)"/>
         <text x="378" y="62" text-anchor="middle">1 POST /login.php (логин, пароль)</text>
         <line x1="576" y1="110" x2="184" y2="110" stroke="#34D399" stroke-width="2" marker-end="url(#a18ar)"/>
-        <text x="378" y="102" text-anchor="middle">2 Set-Cookie: PHPSESSID=k3v9...q1; HttpOnly (по умолчанию)</text>
+        <text x="378" y="102" text-anchor="middle">2 Set-Cookie: PHPSESSID=k3v9...q1; HttpOnly</text>
         <line x1="180" y1="160" x2="576" y2="160" stroke="#60A5FA" stroke-width="2" marker-end="url(#a18ar)"/>
-        <text x="378" y="152" text-anchor="middle">3 GET /profil.php + Cookie: PHPSESSID=k3v9...q1 (по умолчанию)</text>
+        <text x="378" y="152" text-anchor="middle">3 GET /profil.php + Cookie: PHPSESSID=k3v9...q1</text>
         <line x1="576" y1="200" x2="184" y2="200" stroke="#34D399" stroke-width="2" marker-end="url(#a18ar)"/>
         <text x="378" y="192" text-anchor="middle">4 session_start() читает файл → Привет, Дорогая!</text>
       </g>
@@ -732,25 +732,25 @@ code{color:var(--accent)}
   </figure>
   <div class="table-wrap"><div class="cap">Таблица 18.1 . Основные функции для сессии и аутентификации</div>
   <table><thead><tr><th>Функция</th><th>Назначение</th><th>Когда</th></tr></thead><tbody>
-    <tr><td><code>session_set_cookie_params (([...]) - параметры файла cookie</code></td><td>Флаги сеансовых файлов: <code>httponly (по умолчанию)</code>, <code>Secure (безопасный)</code>, <code>самесцит</code>, <code>lifetime (жизнь)</code></td><td><code>session_start()</code> от ~ ~ ~ 1 <b>перед этим</b></td></tr>
+    <tr><td><code>session_set_cookie_params([...])</code></td><td>Флаги сеансовых файлов: <code>httponly</code>, <code>secure</code>, <code>samesite</code>, <code>lifetime</code></td><td><code>session_start()</code> от 1 <b>перед этим</b></td></tr>
     <tr><td><code>session_start()</code></td><td>Открыть или восстановить сеанс по файлу cookie</td><td>В начале каждой страницы, перед тем как что-либо удалить</td></tr>
     <tr><td><code>session_regenerate_id(true)</code></td><td>Вводит новый идентификатор, удаляет старый файл сеанса</td><td>После успешного входа (и смены роли)</td></tr>
-    <tr><td><code>password_hash (($p, PASSWORD_DEFAULT) (по умолчанию не используется)</code></td><td>Кэш пароля (bcrypt, <code>$2y$...</code>, 60 знаков)</td><td>При регистрации и изменении пароля</td></tr>
-    <tr><td><code>password_verify{$p, $hash} (проверка пароля)</code></td><td>Сравнивает введенный пароль с хешем (true/false)</td><td>Вход в систему</td></tr>
+    <tr><td><code>password_hash($p, PASSWORD_DEFAULT)</code></td><td>Кэш пароля (bcrypt, <code>$2y$…</code>, 60 знаков)</td><td>При регистрации и изменении пароля</td></tr>
+    <tr><td><code>password_verify($p, $hash)</code></td><td>Сравнивает введенный пароль с хешем (true/false)</td><td>Вход в систему</td></tr>
     <tr><td><code>session_unset()</code> / <code>$_SESSION = []</code></td><td>Очищает переменные сеансов</td><td>На выходе</td></tr>
     <tr><td><code>session_destroy()</code></td><td>Удалить файл сеанса сервера</td><td>При выходе (исключить куки!)</td></tr>
   </tbody></table></div>
   <div class="table-wrap"><div class="cap">Настройки важных сеансов в таблице 18.2. php.ini</div>
   <table><thead><tr><th>Настройка</th><th>Стандарт</th><th>Рекомендация</th></tr></thead><tbody>
-    <tr><td><code>session.name (название сессии)</code></td><td><code>PHPSESSID</code></td><td>Можно изменить (например, <code>HEMISSID</code>)</td></tr>
-    <tr><td><code>session.gc_maxlifetime (после окончания сеанса)</code></td><td><code>1440</code> секунды (24 минуты)</td><td>Просроченные файлы будут выключаться при работе Старого коллектора (GC) это зависит от вероятности, поэтому проверьте время простоя в коде</td></tr>
-    <tr><td><code>session.cookie_httponly (по умолчанию)</code></td><td>o‘chiq</td><td>Якинская (<code>1</code>)</td></tr>
-    <tr><td><code>session.cookie_secure (сеанс)</code></td><td>o‘chiq</td><td>Включить HTTPS на сайте</td></tr>
-    <tr><td><code>session.cookie_samesite (настоящий сайт)</code></td><td>bo‘sh</td><td><code>Лахская</code> либо <code>Строгое</code></td></tr>
-    <tr><td><code>session.use_strict_mode (по умолчанию)</code></td><td><code>0</code></td><td><code>1</code> Сервер не принимает идентификатор , который он сам не присвоил</td></tr>
-    <tr><td><code>session.use_only_cookies (настоящие)</code></td><td><code>1</code></td><td>Оставить как есть Не показывать ID в URL</td></tr>
+    <tr><td><code>session.name</code></td><td><code>PHPSESSID</code></td><td>Можно изменить (например, <code>HEMISSID</code>)</td></tr>
+    <tr><td><code>session.gc_maxlifetime</code></td><td><code>1440</code> секунды (24 минуты)</td><td>Просроченные файлы будут выключаться при работе Старого коллектора (GC) это зависит от вероятности, поэтому проверьте время простоя в коде</td></tr>
+    <tr><td><code>session.cookie_httponly</code></td><td>выключено</td><td>Якинская (<code>1</code>)</td></tr>
+    <tr><td><code>session.cookie_secure</code></td><td>выключено</td><td>Включить HTTPS на сайте</td></tr>
+    <tr><td><code>session.cookie_samesite</code></td><td>пусто</td><td><code>Lax</code> либо <code>Strict</code></td></tr>
+    <tr><td><code>session.use_strict_mode</code></td><td><code>0</code></td><td><code>1</code> Сервер не принимает идентификатор , который он сам не присвоил</td></tr>
+    <tr><td><code>session.use_only_cookies</code></td><td><code>1</code></td><td>Оставить как есть Не показывать ID в URL</td></tr>
   </tbody></table></div>
-  <div class="w-tf" data-title="Разминка: 4 утверждения"><script type="application/json">
+  <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
   [{"s":"Данные сеанса (имя, роль) хранятся в файле cookie браузера.","a":false,"e":"В браузере используется только идентификатор (PHPSESSID). Данные хранятся в файле сеанса на сервере."},
    {"s":"<code>session_start()</code> dan oldin <code>echo</code> qilish mumkin, faqat ogohlantirish chiqadi va hammasi ishlaydi.","a":false,"e":"Set-Cookie не будет отправлен, так как заголовки уже были отправлены Сеансовый cookie не будет установлен, то есть сеанс исчезнет на следующей странице."},
    {"s":"Bir xil parolga <code>password_hash()</code> ikki marta chaqirilsa, ikki xil natija chiqadi.","a":true,"e":"Har safar yangi tasodifiy «tuz» (salt) qo‘shiladi. <code>password_verify()</code> tuzni xeshning o‘zidan o‘qib oladi."},
@@ -759,11 +759,11 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="Сессия и аутентификация" data-sub="Лаборатория No 18">
-  <h2>Управление сеансами PHP и аутентификация простых пользователей</h2>
+  <h2>Управление сессиями в PHP и простая аутентификация пользователей</h2>
   <p class="lead-p">Сначала мы наблюдаем "внутреннюю жизнь" сеанса в симуляторе: когда появляется куки, что сохраняет файл на сервере, когда меняется идентификатор и как нападающий может быть "без".</p>
 
   <h3>Лаборатория: Сессионная лаборатория</h3>
-  <p>Слева браузер жертвы (Aziza) и его панель DevTools. Справа файлы сеанса сервера и браузер атакующего. Вход: <code>дорогая</code>, пароль: <code>Qwerty_2026</code>. План эксперимента: <b>1)</b> ввести и посмотреть , изменился ли PHPSESSID; <b>2)</b> Продвинуть время на +10 минут; <b>3)</b> отключить защиту и протестировать атаки Фиксация и ХСС воровство; <b>4)</b> Включите защиту и повторяйте.</p>
+  <p>Слева браузер жертвы (Aziza) и его панель DevTools. Справа файлы сеанса сервера и браузер атакующего. Вход: <code>aziza</code>, пароль: <code>Qwerty_2026</code>. План эксперимента: <b>1)</b> ввести и посмотреть , изменился ли PHPSESSID; <b>2)</b> Продвинуть время на +10 минут; <b>3)</b> отключить защиту и протестировать атаки Фиксация и ХСС воровство; <b>4)</b> Включите защиту и повторяйте.</p>
   <div class="card" id="a18-lab">
     <style>
       #a18-lab .a18-g{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
@@ -795,8 +795,8 @@ code{color:var(--accent)}
     </style>
     <h4 style="margin-top:0">Лаборатория сессии</h4>
     <div class="a18-ctrl">
-      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="a18-regen" checked> <code>session_regenerate_id (настоящее)</code> в логине</label>
-      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="a18-http" checked> HttpOnly (по умолчанию)</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="a18-regen" checked> <code>session_regenerate_id(true)</code> в логине</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="a18-http" checked> HttpOnly</label>
       <button class="btn sm a18-time" type="button">+ 10 минут</button>
       <span class="a18-clock">⏱ 00:00</span>
       <button class="btn sm a18-reset" type="button">↺ Сначала</button>
@@ -804,9 +804,9 @@ code{color:var(--accent)}
     <div class="a18-g">
       <div class="a18-win">
         <div class="a18-bar"><i></i><i></i><i></i><span class="a18-url">https://hemis.adu.uz/login.php</span></div>
-        <div class="a18-nav"><b style="font-size:.85rem">Браузер Aziza:</b><button class="btn sm" type="button" data-go="login">логин . php</button><button class="btn sm" type="button" data-go="profil">профиль . php</button><button class="btn sm" type="button" data-go="logout">logout.php (по умолчанию)</button></div>
+        <div class="a18-nav"><b style="font-size:.85rem">Браузер Aziza:</b><button class="btn sm" type="button" data-go="login">логин . php</button><button class="btn sm" type="button" data-go="profil">профиль . php</button><button class="btn sm" type="button" data-go="logout">logout.php</button></div>
         <div class="a18-page"></div>
-        <div class="a18-dev"><div>DevTools → Application → Cookies</div><table><thead><tr><th>Name</th><th>Value</th><th>HttpOnly (по умолчанию)</th><th>SameSite</th></tr></thead><tbody class="a18-ck"></tbody></table><div>&gt; document.cookie<br><span class="a18-js" style="color:#FDE68A"></span></div></div>
+        <div class="a18-dev"><div>DevTools → Application → Cookies</div><table><thead><tr><th>Name</th><th>Value</th><th>HttpOnly</th><th>SameSite</th></tr></thead><tbody class="a18-ck"></tbody></table><div>&gt; document.cookie<br><span class="a18-js" style="color:#FDE68A"></span></div></div>
       </div>
       <div>
         <b>Сервер: session.save_path</b>
@@ -919,22 +919,26 @@ code{color:var(--accent)}
     reset();
   })();
   </script>
-  <div class="callout tip"><span class="ct">Понаблюдайте</span><p><b>Fiksatsiya:</b> regenerate o‘chiq bo‘lsa, Aziza hujumchi tiqishtirgan ID bilan kiradi va bu ID «kirgan» holatga o‘tadi — hujumchi parolsiz kiradi. Regenerate yoqilganda login paytida ID almashadi, hujumchining qo‘lidagi eski ID esa bo‘sh qoladi. <b>O‘g‘irlash:</b> HttpOnly yoqilganda <code>document.cookie</code> da PHPSESSID umuman ko‘rinmaydi. <b>Vaqt:</b> 15 daqiqa so‘rovsiz qolsangiz, ilova sizni chiqarib yuboradi; 24 daqiqadan (1440 s) keyin esa GC faylni o‘chiradi.</p></div>
+  <div class="callout tip"><span class="ct">Понаблюдайте</span><p><b>Фиксация:</b> если regenerate выключен, Азиза входит с ID, подсунутым злоумышленником, и этот ID становится «вошедшим» — злоумышленник заходит без пароля. При включённом regenerate ID меняется при входе, а старый ID в руках злоумышленника остаётся пустым. <b>Похищение:</b> при включённом HttpOnly PHPSESSID вообще не виден в <code>document.cookie</code>. <b>Время:</b> если 15 минут нет запросов, приложение выведет вас; через 24 минуты (1440 с) GC удалит файл.</p></div>
 
   <h3>Типовое задание. Мини-кабинет: login → защищенная страница → выход</h3>
-  <p><b>Условие:</b> <code>пользователи</code> входит с логином и паролем студента , находящегося в таблице; <code>профиль . php</code> пользователь, который только вошел в <code>admin.php</code> После 15 минут бездействия сеанс завершается; при выходе он будет полностью удален.</p>
+  <p><b>Условие:</b> <code>foydalanuvchilar</code> входит с логином и паролем студента , находящегося в таблице; <code>profil.php</code> пользователь, который только вошел в <code>admin.php</code> После 15 минут бездействия сеанс завершается; при выходе он будет полностью удален.</p>
   <ol class="steps">
-    <li><div class="st-title">Кэш таблицы и пароля</div><p>Parol ustuni <code>VARCHAR(255)</code> — xesh uzunligi algoritm o‘zgarsa ham sig‘sin. Test foydalanuvchi uchun xeshni bir marta PHP’da hosil qiling: <code>echo password_hash('Qwerty_2026', PASSWORD_DEFAULT);</code> va natijani INSERT qiling.</p></li>
-    <li><div class="st-title">Общий исходный файл: <code>сеанс . php</code></div><p>Флаги cookie и <code>session_start()</code> в одном месте каждая страница <code>require (требуется)</code> Это означает, что вы не рискуете потерять флаг на странице.</p></li>
-    <li><div class="st-title">Вход в систему: проверка → regenerate → $_SESSION</div><p>Найти пользователя с готовым заявлением <code>password_verify()</code> По сравнению с успехом <code>session_regenerate_id (настоящее)</code>Логин или пароль недействительны Не сообщайте, какой из них неверен.</p></li>
-    <li><div class="st-title">Охраняющий: <code>auth.php</code></div><p>В начале каждой защищенной страницы <code>require ' auth.php ';</code>. Он проверяет доступ, время бездействия и (если необходимо) роль.</p></li>
-    <li><div class="st-title">Выход: три шага</div><p><code>$_SESSION = []</code> → Удалить сеансовые файлы cookie с отсрочкой → <code>session_destroy()</code>Только . <code>session_destroy()</code> недостаточно: текущий скрипт <code>$_ SESSION (на английском)</code> Он остается в браузере.</p></li>
-    <li><div class="st-title">Тест</div><p>Загрузить PHPSESSID до и после входа в DevTools (он должен отличаться). После выхода нажмите кнопку " Назад " <code>профиль . php</code> Обновление возвращается на страницу входа.</p></li>
+    <li><div class="st-title">Кэш таблицы и пароля</div><p>Столбец пароля — <code>VARCHAR(255)</code>, чтобы хеш помещался, даже если алгоритм изменится. Для тестового пользователя один раз получите хеш в PHP: <code>echo password_hash('Qwerty_2026', PASSWORD_DEFAULT);</code> и вставьте результат через INSERT.</p></li>
+    <li><div class="st-title">Общий исходный файл: <code>sessiya.php</code></div><p>Флаги cookie и <code>session_start()</code> в одном месте каждая страница <code>require</code> Это означает, что вы не рискуете потерять флаг на странице.</p></li>
+    <li><div class="st-title">Вход в систему: проверка → regenerate → $_SESSION</div><p>Найти пользователя с готовым заявлением <code>password_verify()</code> По сравнению с успехом <code>session_regenerate_id(true)</code>Логин или пароль недействительны Не сообщайте, какой из них неверен.</p></li>
+    <li><div class="st-title">Охраняющий: <code>auth.php</code></div><p>В начале каждой защищенной страницы <code>require 'auth.php';</code>. Он проверяет доступ, время бездействия и (если необходимо) роль.</p></li>
+    <li><div class="st-title">Выход: три шага</div><p><code>$_SESSION = []</code> → Удалить сеансовые файлы cookie с отсрочкой → <code>session_destroy()</code>Только . <code>session_destroy()</code> недостаточно: текущий скрипт <code>$_SESSION</code> Он остается в браузере.</p></li>
+    <li><div class="st-title">Тест</div><p>Загрузить PHPSESSID до и после входа в DevTools (он должен отличаться). После выхода нажмите кнопку " Назад " <code>profil.php</code> Обновление возвращается на страницу входа.</p></li>
   </ol>
-  <pre class="code"><span class="code-cap">jadval.sql</span><span class="tk">Создать таблицу</span> пользователей (id         <span class="tk">INT AUTO_INCREMENT PRIMARY KEY (первичный ключ)</span>, логин      <span class="tk">VARCHAR</span>(<span class="tn">50</span>)  <span class="tk">НОТ NULL UNIQUE</span>, пароль_ хеш <span class="tk">VARCHAR</span>(<span class="tn">255</span>) <span class="tk">НОТ NULL</span>,          <span class="tc">-- открытый пароль НЕ!</span>
-  название        <span class="tk">VARCHAR</span>(<span class="tn">100</span>) <span class="tk">НОТ NULL</span>, роль        <span class="tk">ENUM</span>(<span class="ts">'talaba'</span>, <span class="ts">'admin'</span>) <span class="tk">NOT NULL DEFAULT (по умолчанию)</span> <span class="ts">'talaba'</span>
+  <pre class="code"><span class="code-cap">jadval.sql</span><span class="tk">CREATE TABLE</span> foydalanuvchilar (
+  id         <span class="tk">INT AUTO_INCREMENT PRIMARY KEY</span>,
+  login      <span class="tk">VARCHAR</span>(<span class="tn">50</span>)  <span class="tk">NOT NULL UNIQUE</span>,
+  parol_hash <span class="tk">VARCHAR</span>(<span class="tn">255</span>) <span class="tk">NOT NULL</span>,          <span class="tc">-- ochiq parol EMAS!</span>
+  ism        <span class="tk">VARCHAR</span>(<span class="tn">100</span>) <span class="tk">NOT NULL</span>,
+  rol        <span class="tk">ENUM</span>(<span class="ts">'talaba'</span>, <span class="ts">'admin'</span>) <span class="tk">NOT NULL DEFAULT</span> <span class="ts">'talaba'</span>
 );</pre>
-  <pre class="code"><span class="code-cap">sessiya.php — har bir sahifa boshida</span><span class="tk">&lt;?php</span>
+  <pre class="code"><span class="code-cap">sessiya.php — в начале каждой страницы</span><span class="tk">&lt;?php</span>
 <span class="tb">session_set_cookie_params</span>([
     <span class="ts">'lifetime'</span> =&gt; <span class="tn">0</span>,                         <span class="tc">// brauzer yopilguncha</span>
     <span class="ts">'path'</span>     =&gt; <span class="ts">'/'</span>,
@@ -976,7 +980,7 @@ $xato = <span class="ts">''</span>;
   &lt;button type="submit"&gt;Kirish&lt;/button&gt;
   <span class="tk">&lt;?php if</span> ($xato): <span class="tk">?&gt;</span>&lt;p class="xato"&gt;<span class="tk">&lt;?=</span> <span class="tb">htmlspecialchars</span>($xato) <span class="tk">?&gt;</span>&lt;/p&gt;<span class="tk">&lt;?php endif; ?&gt;</span>
 &lt;/form&gt;</pre>
-  <pre class="code"><span class="code-cap">auth.php — qo‘riqchi</span><span class="tk">&lt;?php</span>
+  <pre class="code"><span class="code-cap">auth.php — охранная проверка</span><span class="tk">&lt;?php</span>
 <span class="tk">require_once</span> <span class="ts">'sessiya.php'</span>;
 <span class="tk">const</span> FAOLSIZLIK = <span class="tn">900</span>;                         <span class="tc">// 15 daqiqa</span>
 
@@ -1019,7 +1023,7 @@ $_SESSION = [];                        <span class="tc">// 1) ma’lumotlar</spa
 <span class="tb">header</span>(<span class="ts">'Location: login.php'</span>);
 <span class="tk">exit</span>;</pre>
   </div>
-  <div class="callout info"><span class="ct">Знаете ли вы?</span><p><code>password_hash()</code> стандартный алгоритм <b>bcrypt</b>; результат <code>$ 2 / год</code> начинается с prix, за которым следует cost (сложность вычисления стоимости): стандартное значение начиная с PHP 8.4 <code>12</code>, предшествующие <code>10</code> Вот почему я всегда рекомендую проверять пароли. <code>password_verify()</code> к настоящему Положению и периодически <code>password_needs_rehash()</code> Обновление кеша с помощью .</p></div>
+  <div class="callout info"><span class="ct">Знаете ли вы?</span><p><code>password_hash()</code> стандартный алгоритм <b>bcrypt</b>; результат <code>$2y$</code> начинается с prix, за которым следует cost (сложность вычисления стоимости): стандартное значение начиная с PHP 8.4 <code>12</code>, предшествующие <code>10</code> Вот почему я всегда рекомендую проверять пароли. <code>password_verify()</code> к настоящему Положению и периодически <code>password_needs_rehash()</code> Обновление кеша с помощью .</p></div>
 
   <h3>Лаборатория: как создается пароль?</h3>
   <p>Введите пароль и <b>Отметить</b> несколько раз: один и тот же пароль будет выглядеть по-другому каждый раз, потому что соль новая. Проверка вынимает соль из сохраненного кеша, перепроверяет введенный пароль и сравнивает его <code>password_verify()</code> и работает точно так же. <i>Это пример структуры , в которой используется SHA-256, а не настоящий bcrypt.</i></p>
@@ -1067,7 +1071,7 @@ $_SESSION = [];                        <span class="tc">// 1) ma’lumotlar</spa
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Сеансовые ловушки"><script type="application/json">
-  [{"t":"session_start() kech chaqirildi","task":"<pre class=\"code\">&lt;?php\necho '&lt;h1&gt;Kabinet&lt;/h1&gt;';\nsession_start();\n$_SESSION['ism'] = 'Aziza';</pre>","predict":{"q":"Nima bo‘ladi?","o":["Hammasi ishlaydi","Warning: headers already sent; sessiya cookie’si o‘rnatilmaydi","Fatal error","Очистить страницу"],"a":1},"result":"<b>Warning: session_start(): Session cannot be started after headers have already been sent</b>","why":"<code>эхо (echo)</code> На следующей странице будет нет сеанса.","more":"<code>session_start()</code> — fayldagi birinchi amallardan biri bo‘lsin."},
+  [{"t":"session_start() kech chaqirildi","task":"<pre class=\"code\">&lt;?php\necho '&lt;h1&gt;Kabinet&lt;/h1&gt;';\nsession_start();\n$_SESSION['ism'] = 'Aziza';</pre>","predict":{"q":"Nima bo‘ladi?","o":["Hammasi ishlaydi","Warning: headers already sent; sessiya cookie’si o‘rnatilmaydi","Fatal error","Очистить страницу"],"a":1},"result":"<b>Warning: session_start(): Session cannot be started after headers have already been sent</b>","why":"<code>echo</code> На следующей странице будет нет сеанса.","more":"<code>session_start()</code> — fayldagi birinchi amallardan biri bo‘lsin."},
    {"t":"Один пароль два хеша","task":"<pre class=\"code\">$a = password_hash('Qwerty_2026', PASSWORD_DEFAULT);\n$b = password_hash('Qwerty_2026', PASSWORD_DEFAULT);\nvar_dump($a === $b, password_verify('Qwerty_2026', $b));</pre>","predict":{"q":"Natija?","o":["bool(true) bool(true)","bool(false) bool(true)","bool(false) bool(false)","bool(true) bool(false)"],"a":1},"result":"<code>bool(false) bool(true)</code>","why":"Har bir xeshda alohida tasodifiy tuz bor — satrlar har xil. <code>password_verify()</code> tuzni xeshning ichidan o‘qib, to‘g‘ri tekshiradi.","more":"Shu sababli login’da <code>WHERE parol_hash = password_hash(...)</code> deb qidirib bo‘lmaydi: avval login bo‘yicha topiladi, keyin verify."},
    {"t":"session_destroy() dan keyin","task":"<pre class=\"code\">session_start();\n$_SESSION['ism'] = 'Aziza';\nsession_destroy();\necho $_SESSION['ism'] ?? 'yo‘q';</pre>","predict":{"q":"Что выведется на экран?","o":["yo‘q","Aziza","Warning","Bo‘sh satr"],"a":1},"result":"<code>Aziza</code>","why":"<code>session_destroy()</code> serverdagi sessiya ma’lumotini yo‘q qiladi, lekin joriy skriptdagi <code>$_SESSION</code> massivini tozalamaydi va brauzerdagi cookie’ni ham o‘chirmaydi.","more":"Shuning uchun logout’da uch qadam: <code>$_SESSION = []</code>, cookie o‘chirish, <code>session_destroy()</code>."},
    {"t":"Ловушка Magic","task":"<pre class=\"code\">// eski kod: md5 va == bilan solishtirish\nvar_dump('0e462097431906509019562988736854' == '0e830400451993494058024219903391');</pre>","predict":{"q":"В PHP 8 результат?","o":["bool(false)","bool(true)","Ошибка","null"],"a":1},"result":"<code>bool(true)</code>","why":"Ikkala satr ham «son ko‘rinishidagi satr» (0×10^…) — <code>==</code> ularni son sifatida solishtiradi: 0 == 0. Turli parollar «mos» deb topilishi mumkin!","more":"Parollar uchun faqat <code>password_hash</code>/<code>password_verify</code>; boshqa maxfiy qiymatlar uchun — <code>hash_equals()</code> va <code>===</code>."},
@@ -1077,7 +1081,7 @@ $_SESSION = [];                        <span class="tc">// 1) ma’lumotlar</spa
 
 <section class="sec" data-toc="Самостоятельные задания" data-sub="Практика">
   <h2>Самостоятельные задания</h2>
-  <p class="lead-p">8 ta topshiriq oson → qiyin tartibida — login interfeysi va autentifikatsiya mantiqining mijoz tomonidagi qismi. Har birida <b>🧪 Tekshirish</b> ni bosing. Bu muharrirlarda <code>document.cookie</code> va <code>localStorage</code> ishlatmang (ular darslik sahifasi bilan umumiy) — holatni JS o‘zgaruvchilarida saqlang, xuddi server <code>$_SESSION</code> da saqlagandek.</p>
+  <p class="lead-p">8 заданий от лёгких к сложным — клиентская часть интерфейса входа и логики аутентификации. В каждом нажимайте <b>🧪 Проверить</b>. В этих редакторах не используйте <code>document.cookie</code> и <code>localStorage</code> (они общие со страницей учебника) — храните состояние в переменных JS, так же как сервер хранит его в <code>$_SESSION</code>.</p>
 
   <div class="w-web" data-title="1 , Верная форма входа" data-desc="Исправление формы: method=&quot;после&quot;, action=&quot;логин . php&quot;Поле входа: name=&quot;логин&quot;, автозавершить=&quot;username - пользователь&quot;, required. Поле пароля: type=&quot;пароль&quot;, name=&quot;пароль&quot;, автозавершить=&quot;текущий пароль&quot;, required. Каждое поле соединено id + label for. Помни меня checkbox name=&quot;запомнить&quot;. Кнопка type=&quot;Submit (представить)&quot;." data-height="260">
   <script type="text/plain" class="html">
@@ -1118,7 +1122,7 @@ document.addEventListener('submit', function (e) {
 </form>
 <p id="javob"></p>
   </script></div>
-  <div class="callout note"><span class="ct">Примечание</span><p><code>autocomplete="current-password"</code> Он говорит менеджерам паролей: "Введите свой пароль, сохраненный здесь", а в регистрационной форме <code>новый пароль</code> " ", который предлагает браузер с надежным паролем. <code>type="text"</code> URL-адрес останется в истории и журналах сервера.</p></div>
+  <div class="callout note"><span class="ct">Примечание</span><p><code>autocomplete="current-password"</code> Он говорит менеджерам паролей: "Введите свой пароль, сохраненный здесь", а в регистрационной форме <code>new-password</code> " ", который предлагает браузер с надежным паролем. <code>type="text"</code> URL-адрес останется в истории и журналах сервера.</p></div>
 
   <div class="w-web" data-title="2. cookieOl(): читать строку куки" data-desc="Браузер отправляет на сервер заголовок в виде Cookie: PHPSESSID=k3v9q1; tema=dark; language=long. Введите функцию cookieOl (строка, имя): по порядку ; и возвращает значение пары имен, равных имени (игнорируйте пробелы во внешних параметрах; значение должно пройти через декодирующий компонент URICOMponent; значение может содержать =). Если не найдено, то null" data-height="170">
   <script type="text/plain" class="html">
@@ -1398,12 +1402,12 @@ setInterval(function () {
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
     <tr><td>Пароль открыт или <code>md5()</code>/<code>sha1()</code> сохранять</td><td>В случае сбоя базы данных все пароли будут восстановлены сразу</td><td><code>password_hash()</code> + <code>password_verify()</code></td></tr>
-    <tr><td><code>session_start()</code> HTML или пустой строка перед</td><td>headers already sent, нет сеансового файла cookie</td><td><code>&lt;? php</code> в начале файла, первое действие <code>session_start()</code></td></tr>
+    <tr><td><code>session_start()</code> HTML или пустой строка перед</td><td>headers already sent, нет сеансового файла cookie</td><td><code>&lt;?php</code> в начале файла, первое действие <code>session_start()</code></td></tr>
     <tr><td>После входа <code>session_regenerate_id()</code> ни одного</td><td>Нападение фиксации сессии</td><td><code>session_regenerate_id(true)</code></td></tr>
-    <tr><td>Только в логотипе <code>session_destroy()</code></td><td>Cookie в браузере, <code>$_ SESSION (на английском)</code> остается в скрипте</td><td><code>$_SESSION = []</code> + удаление файла cookie + destroy</td></tr>
-    <tr><td>На защищенной странице <code>header ((' Location: login.php ')</code> после <code>выйти</code> ни одного</td><td>Остальная часть страницы (конфиденциальная информация) все равно будет отправлена</td><td><code>header(…); exit;</code></td></tr>
+    <tr><td>Только в логотипе <code>session_destroy()</code></td><td>Cookie в браузере, <code>$_SESSION</code> остается в скрипте</td><td><code>$_SESSION = []</code> + удаление файла cookie + destroy</td></tr>
+    <tr><td>На защищенной странице <code>header('Location: login.php')</code> после <code>exit</code> ни одного</td><td>Остальная часть страницы (конфиденциальная информация) все равно будет отправлена</td><td><code>header(…); exit;</code></td></tr>
     <tr><td>Нет такого логина / Неверный пароль Отдельные сообщения</td><td>Нападающий выявляет существующие учетные записи</td><td>Одно сообщение</td></tr>
-    <tr><td>Получить из скрытого поля или файла cookie: <code>$_POST['rol']</code></td><td>Каждый делает себя admin</td><td>Роль только из базы, <code>$_ SESSION (на английском)</code> сохраняется в</td></tr>
+    <tr><td>Получить из скрытого поля или файла cookie: <code>$_POST['rol']</code></td><td>Каждый делает себя admin</td><td>Роль только из базы, <code>$_SESSION</code> сохраняется в</td></tr>
     <tr><td>Неограниченное количество записей</td><td>Брут-форс атака с выбором пароля</td><td>Ограничение, временный блок, CAPTCHA</td></tr>
   </tbody></table></div>
   <div class="w-match" data-title="Нападение и ответная мера"><script type="application/json">
@@ -1417,10 +1421,10 @@ setInterval(function () {
     <h3>Boss level: HEMIS кабинет мини одностраничное приложение</h3>
     <p>HTML и данные готовы. Введите вход, выход, роли, ограничение попыток и флэш-сообщения в JavaScript так же как логику на бакенде PHP <span class="xp">+ 70 ОК</span></p>
     <ol>
-      <li><b>Вход</b> (<code>#kirish</code> submit, preventDefault): login trim + маленькая буква. Если для этого логина было сделано 3 ошибочных попытки flash Учет заблокирован. Если не верен счетчик +1, то flash Логин или пароль неверны. Если верно счетчик 0, <code>сессия</code> = пользователь, форма скрывается, <code>#chiqish</code> выглядит, <code>#foydalanuvchi</code> = ISM (роль), flash Добро пожаловать в ISM! (ок).</li>
-      <li><b>Меню</b> (<code>button[указать правильный код]</code>): правила допуска как в задании 5 . Если есть разрешение <code>#kontent</code> = <code>СТРАНИЦЫ [ страница ]</code>, флэш будет удален. в противном случае: гость Прежде всего должен войти в систему, посетителю Не разрешено (ошибка).</li>
-      <li><b>Выйти</b> (<code>#chiqish</code>): <code>сеанс = null</code>, форма выглядит и очищается, <code>#chiqish</code> скрывается, <code>#foydalanuvchi</code> = Гость, <code>#kontent</code> = текст главной страницы, флэш Вы вышли из моей сети (ок).</li>
-      <li><b>Флэш- файл</b>: <code>#flash</code> Название: <code>стрелка флэш</code> либо <code>ошибка флэша</code>; текст с textContent .</li>
+      <li><b>Вход</b> (<code>#kirish</code> submit, preventDefault): login trim + маленькая буква. Если для этого логина было сделано 3 ошибочных попытки flash Учет заблокирован. Если не верен счетчик +1, то flash Логин или пароль неверны. Если верно счетчик 0, <code>sessiya</code> = пользователь, форма скрывается, <code>#chiqish</code> выглядит, <code>#foydalanuvchi</code> = ISM (роль), flash Добро пожаловать в ISM! (ок).</li>
+      <li><b>Меню</b> (<code>button[data-sahifa]</code>): правила допуска как в задании 5 . Если есть разрешение <code>#kontent</code> = <code>SAHIFALAR[sahifa]</code>, флэш будет удален. в противном случае: гость Прежде всего должен войти в систему, посетителю Не разрешено (ошибка).</li>
+      <li><b>Выйти</b> (<code>#chiqish</code>): <code>sessiya = null</code>, форма выглядит и очищается, <code>#chiqish</code> скрывается, <code>#foydalanuvchi</code> = Гость, <code>#kontent</code> = текст главной страницы, флэш Вы вышли из моей сети (ок).</li>
+      <li><b>Флэш- файл</b>: <code>#flash</code> Название: <code>flash ok</code> либо <code>ошибка флэша</code>; текст с textContent .</li>
     </ol>
     <div class="w-web" data-title="КАБИНЕТ ВСЕХ" data-height="360" data-rows="16">
     <script type="text/plain" class="html">
@@ -1533,8 +1537,8 @@ $(<span class="ts">'chiqish'</span>).addEventListener(<span class="ts">'click'</
     <details class="qa"><summary>В чем разница между сеансом и файлом cookie?</summary><p>Cookie - это небольшой текст, хранящийся в браузере и отправляемый на сервер при каждом запросе; пользователь может его просматривать и изменять.</p></details>
     <details class="qa"><summary>Рассмотрим различие между аутентификацией и авторизацией.</summary><p>Аутентификация: Вход в HEMIS с помощью логина и пароля ( вы - Гейз). Авторизация: Гейз может просматривать оценки, но не имеет доступа к панели админа ( вам разрешено/невозможно).</p></details>
     <details class="qa"><summary>password_hash() почему он каждый раз дает другой результат, и мешает ли это проверке?</summary><p>Соль и параметры алгоритма сохраняются внутри хеш-строки. <code>password_verify()</code> Он читает и пересчитывает их, не мешая проверке.</p></details>
-    <details class="qa"><summary>Что такое фиксация сеанса и как её остановить?</summary><p>Злоумышленник устанавливает известный ему идентификатор сеанса жертве; после того, как жертва вошла в систему, этот идентификатор становится включенным. Остановка: при входе <code>session_regenerate_id (настоящее)</code>, <code>session.use_strict_mode=1</code>, не указывать ID в URL .</p></details>
-    <details class="qa"><summary>Что проверяет файл auth.php?</summary><p>Вход пользователя (<code>$_SESSION['user_id']</code>), не превышен ли срок бездействия (<code>time() - $_SESSION[последний']</code>), достаточно ли роли , если это необходимо. в противном случае перенаправление на страницу входа или 403 и <code>выйти</code>.</p></details>
+    <details class="qa"><summary>Что такое фиксация сеанса и как её остановить?</summary><p>Злоумышленник устанавливает известный ему идентификатор сеанса жертве; после того, как жертва вошла в систему, этот идентификатор становится включенным. Остановка: при входе <code>session_regenerate_id(true)</code>, <code>session.use_strict_mode=1</code>, не указывать ID в URL .</p></details>
+    <details class="qa"><summary>Что проверяет файл auth.php?</summary><p>Вход пользователя (<code>$_SESSION['user_id']</code>), не превышен ли срок бездействия (<code>time() - $_SESSION['oxirgi']</code>), достаточно ли роли , если это необходимо. в противном случае перенаправление на страницу входа или 403 и <code>exit</code>.</p></details>
     <details class="qa"><summary>Что такое session.gc_maxlifetime и можно ли ему полностью доверять?</summary><p>Неактивная сессия определяет, сколько времени файл будет считаться задержанным (стандарт 1440 с). Но удаление может произойти только при запуске GC, поэтому проверьте время неактивности в коде.</p></details>
     <details class="qa"><summary>Почему сообщение об ошибке входа должно быть одним?</summary><p>Сообщения Нет такого логина и Пароль недействителен сообщают атакующему , какие учетные записи доступны (счет пользователей).</p></details>
     <details class="qa"><summary>От чего защищают флаги Secure и SameSite?</summary><p>Secure cookie отправляется только через HTTPS (защита от прослушивания в открытой сети). SameSite=Lax/Strict Запросы , инициированные с другого сайта , не включаются в cookie (снижает риск CSRF).</p></details>
@@ -1544,7 +1548,7 @@ $(<span class="ts">'chiqish'</span>).addEventListener(<span class="ts">'click'</
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельного образования в программе предмета: <b>Сравнительный анализ систем CMS (WordPress) и фреймворков (Laravel).</b> (6 часов).</p>
-  <p>Сравните это с тем, что происходит в лаборатории сегодня: как система логинов/сессий/ролей, которую вы написали вручную, была заранее создана в WordPress и Laravel? <code>wp_login_form()</code>, а в Ларавеле <code>Авторство</code> фасада, <code>auth (по умолчанию)</code> middleware, Breeze/Fortify пакеты <code>Hash::make()</code>Какие защиты (regenerate, токен CSRF, ограничение попыток) уже готовы к использованию и какие вы должны включить сами?</p>
+  <p>Сравните это с тем, что происходит в лаборатории сегодня: как система логинов/сессий/ролей, которую вы написали вручную, была заранее создана в WordPress и Laravel? <code>wp_login_form()</code>, а в Ларавеле <code>Auth</code> фасада, <code>auth</code> middleware, Breeze/Fortify пакеты <code>Hash::make()</code>Какие защиты (regenerate, токен CSRF, ограничение попыток) уже готовы к использованию и какие вы должны включить сами?</p>
   <ol class="num-list">
     <li>Составьте сравнительную таблицу по вашему варианту: PHP / WordPress / Laravel , написанный вручную (не менее 6 критериев).</li>
     <li>Приведите пример кода или настройки из официальной документации (wordpress.org, laravel.com) и укажите источник.</li>
@@ -1580,8 +1584,8 @@ $(<span class="ts">'chiqish'</span>).addEventListener(<span class="ts">'click'</
     <div><b>Сессия = жетон + файл сервера</b>В браузере только PHPSESSID, данные на сервере.</div>
     <div><b>session_start() первый</b>До того, как что-то было выпущено; флаги еще раньше.</div>
     <div><b>Пароль только хеширование</b><code>password_hash()</code> сохраняет <code>password_verify()</code> проверяет.</div>
-    <div><b>Регенерировать после входа</b><code>session_regenerate_id (настоящее)</code> и приостанавливает фиксацию.</div>
-    <div><b>Охраняющий файл</b>auth.php: вход, срок действия, роль иначе перенаправление и <code>выйти</code>.</div>
+    <div><b>Регенерировать после входа</b><code>session_regenerate_id(true)</code> и приостанавливает фиксацию.</div>
+    <div><b>Охраняющий файл</b>auth.php: вход, срок действия, роль иначе перенаправление и <code>exit</code>.</div>
     <div><b>Полный выход из системы</b><code>$_SESSION = []</code> + Удалить файл cookie + <code>session_destroy()</code>.</div>
     <div><b>Флаги cookie</b>HttpOnly, Secure, SameSite Противо кражи, прослушивания и CSRF.</div>
     <div><b>Однократная ошибка и ограничение</b>Неверный логин или пароль + ограничение попыток.</div>
@@ -1596,8 +1600,8 @@ $(<span class="ts">'chiqish'</span>).addEventListener(<span class="ts">'click'</
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Сбросить результаты</button></div>
 </section>
-<nav class="pager"><a class="prev" href="17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"><small>← Предыдущий урок</small><b>Лабораторная работа 17 . Обработка форм PHP и проверка данных</b></a><a class="next" href="19_PHP_bilan_MySQL_malumotlar_bazasiga_ulanish_va_CRUD_sorovlari.html"><small>Следующий урок →</small><b>Лабораторная работа 19 . Подключение к базе данных MySQL с помощью PHP и выполнение запросов CRUD</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · На основе программы " Введение в веб-программирование " (VT2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">Дом: Главная страница eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"><small>← Предыдущее занятие</small><b>Лабораторная работа 17. Обработка форм в PHP и проверка данных</b></a><a class="next" href="19_PHP_bilan_MySQL_malumotlar_bazasiga_ulanish_va_CRUD_sorovlari.html"><small>Следующее занятие →</small><b>Лабораторная работа 19. Подключение к базе данных MySQL из PHP и выполнение CRUD-запросов</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · По программе курса «Введение в веб-программирование» (VT2606) · Андижанский государственный университет · <a href="../index.html">Страница курса</a> · <a href="https://eduhakimov.github.io/?lang=ru" rel="author">:ik-uy: Главная · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Наверх">↑</button>

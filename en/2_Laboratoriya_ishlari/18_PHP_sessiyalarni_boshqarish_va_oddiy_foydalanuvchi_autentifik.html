@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab work 18 PHP session management and basic user authentication Introduction to web programming</title>
-<meta name="description" content="You sign in to EVERYTHING once then the pricing, scheduling, and payment pages won't ask you for a password again. You see the list of &quot;Active Sessions&quot; on Telegram. It's all because of the session. Today, logging in with PHP, user authentication, page protection, and security">
+<title>Lab work 18. Managing PHP sessions and simple user authentication — Introduction to Web Programming</title>
+<meta name="description" content="You log in to HEMIS once, and after that the grades, timetable and payment pages do not ask for your password again. You have seen the “Active sessions” list in Telegram. All of this is thanks to sessions.">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
 <link rel="canonical" href="https://eduhakimov.github.io/veb-dasturlash/en/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html">
 <meta name="theme-color" content="#FAFAFF">
@@ -621,11 +621,11 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html">
 </head>
 <body data-prog="veb">
-<script type="application/json" id="lesson-meta">{"id": "A18", "kind": "laboratoriya", "num": 18, "prog": "veb", "title": "PHP session management and simple user authentication", "lead": "HEMIS’ga bir marta kirasiz — keyin baholar, jadval, to‘lovlar sahifalari parolni qayta so‘ramaydi. Telegram’da «Faol seanslar» ro‘yxatini ko‘rgansiz. Bularning hammasi <b>sessiya</b> tufayli. Bugun PHP’da sessiya ochish, foydalanuvchini parol bilan tanish (autentifikatsiya), sahifalarni himoyalash va xavfsiz chiqishni yozasiz; «Sessiya laboratoriyasi»da esa sessiyani o‘g‘irlash va fiksatsiya hujumlarini o‘z ko‘zingiz bilan ko‘rasiz.", "duration": "2 academic hours (80 minutes)", "goals": ["session_start(), $_SESSION va PHPSESSID cookie’sining birgalikda qanday ishlashini tushuntira olasiz", "password_hash() / password_verify() bilan xavfsiz login sahifasini va session_regenerate_id(true) bilan sessiya fiksatsiyasidan himoyani yoza olasiz", "auth.php «qo‘riqchi» fayli orqali sahifalarni faqat kirgan foydalanuvchilar va kerakli rol uchun ochiq qila olasiz", "chiqish (logout) jarayonini to‘liq yozasiz: $_SESSION tozalash, cookie’ni o‘chirish, session_destroy()", "You can justify why HttpOnly, Secure, SameSite cookie settings and timeouts are needed", "On the client side, you can type a login form, password strength gauge, attempt limit and role-based permission logic in JavaScript to automatically verify"], "plan": ["PHP session management and simple user authentication"], "file": "18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A18", "kind": "laboratoriya", "num": 18, "prog": "veb", "title": "Managing PHP sessions and simple user authentication", "lead": "You log in to HEMIS once, and after that the grades, timetable and payment pages do not ask for your password again. You have seen the “Active sessions” list in Telegram. All of this is thanks to <b>sessions</b>. Today you write, in PHP, starting a session, recognising a user by password (authentication), protecting pages and logging out safely; and in the “Session lab” you see session hijacking and fixation attacks with your own eyes.", "duration": "2 academic hours (80 minutes)", "goals": ["explain how session_start(), $_SESSION and the PHPSESSID cookie work together", "write a secure login page with password_hash() / password_verify() and protection against session fixation with session_regenerate_id(true)", "make pages accessible only to logged-in users with the required role via an auth.php “guard” file", "write the logout process completely: clearing $_SESSION, deleting the cookie, session_destroy()", "You can justify why HttpOnly, Secure, SameSite cookie settings and timeouts are needed", "On the client side, you can type a login form, password strength gauge, attempt limit and role-based permission logic in JavaScript to automatically verify"], "plan": ["Managing PHP sessions and simple user authentication"], "file": "18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-  <a class="brand" href="../index.html"><span class="logo"></></span><span>Getting Started with Web Programming</span></a>
-  <span class="crumb">/ Laboratory work / Lab 18</span>
+  <a class="brand" href="../index.html"><span class="logo"></></span><span>Introduction to Web Programming</span></a>
+  <span class="crumb">/ Lab work / Lab work 18</span>
   <div class="actions">
     <a class="icon-btn" href="../index.html" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></a>
     <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch color theme" title="Dark / light mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
@@ -642,17 +642,17 @@ code{color:var(--accent)}
 <main>
 <header class="hero">
   <span class="kicker">Lab work · HTML · CSS · JS</span>
-  <h1>PHP session management and simple user authentication</h1>
-  <p class="lead">HEMIS’ga bir marta kirasiz — keyin baholar, jadval, to‘lovlar sahifalari parolni qayta so‘ramaydi. Telegram’da «Faol seanslar» ro‘yxatini ko‘rgansiz. Bularning hammasi <b>sessiya</b> tufayli. Bugun PHP’da sessiya ochish, foydalanuvchini parol bilan tanish (autentifikatsiya), sahifalarni himoyalash va xavfsiz chiqishni yozasiz; «Sessiya laboratoriyasi»da esa sessiyani o‘g‘irlash va fiksatsiya hujumlarini o‘z ko‘zingiz bilan ko‘rasiz.</p>
+  <h1>Managing PHP sessions and simple user authentication</h1>
+  <p class="lead">You log in to HEMIS once, and after that the grades, timetable and payment pages do not ask for your password again. You have seen the “Active sessions” list in Telegram. All of this is thanks to <b>sessions</b>. Today you write, in PHP, starting a session, recognising a user by password (authentication), protecting pages and logging out safely; and in the “Session lab” you see session hijacking and fixation attacks with your own eyes.</p>
   <div class="meta">
-    <span class="chip">- two books: <b>Laboratory work 18</b></span>
+    <span class="chip">:ik-kitob: <b>Lab work 18</b></span>
     <span class="chip">⏱ <b>2 academic hours (80 minutes)</b></span>
-    <span class="chip">🌐 <b>The live editor</b> · result immediately</span>
-    <span class="chip">Who are you and what rights do you have?</span>
+    <span class="chip">🌐 <b>Live editor</b> · instant result</span>
+    <span class="chip">⚡ Who are you and what are you allowed to do?</span>
   </div>
   <div class="num">18</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>session_start(), $_SESSION va PHPSESSID cookie’sining birgalikda qanday ishlashini tushuntira olasiz</li><li>password_hash() / password_verify() bilan xavfsiz login sahifasini va session_regenerate_id(true) bilan sessiya fiksatsiyasidan himoyani yoza olasiz</li><li>auth.php «qo‘riqchi» fayli orqali sahifalarni faqat kirgan foydalanuvchilar va kerakli rol uchun ochiq qila olasiz</li><li>chiqish (logout) jarayonini to‘liq yozasiz: $_SESSION tozalash, cookie’ni o‘chirish, session_destroy()</li><li>You can justify why HttpOnly, Secure, SameSite cookie settings and timeouts are needed</li><li>On the client side, you can type a login form, password strength gauge, attempt limit and role-based permission logic in JavaScript to automatically verify</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>PHP session management and simple user authentication</li></ol></div></div><div class="pyto"><p>Don ' t confuse the two questions: <b>and authentication</b> Who are you? (login + password), <b>authorization</b> What can you do? (Roll, permissions) In today's lab, you type both. And remember: the password is never stored publicly only if it's not in a file called "Password". <code>password_hash()</code>!</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>explain how session_start(), $_SESSION and the PHPSESSID cookie work together</li><li>write a secure login page with password_hash() / password_verify() and protection against session fixation with session_regenerate_id(true)</li><li>make pages accessible only to logged-in users with the required role via an auth.php “guard” file</li><li>write the logout process completely: clearing $_SESSION, deleting the cookie, session_destroy()</li><li>You can justify why HttpOnly, Secure, SameSite cookie settings and timeouts are needed</li><li>On the client side, you can type a login form, password strength gauge, attempt limit and role-based permission logic in JavaScript to automatically verify</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Managing PHP sessions and simple user authentication</li></ol></div></div><div class="pyto"><p>Don ' t confuse the two questions: <b>and authentication</b> Who are you? (login + password), <b>authorization</b> What can you do? (Roll, permissions) In today's lab, you type both. And remember: the password is never stored publicly only if it's not in a file called "Password". <code>password_hash()</code>!</p></div></section>
 <div class="hook"><b class="q">If you have HTTP memory, how does EVERYONE know who you are?</b><p>The HTTP protocol treats each request as a separate "new acquaintance": the server doesn't remember who came in on the previous request. So why is it that when you enter your password once, for the next 20 pages, ALWAYS they recognize you as Aziza Karimova? <b>the ticket</b> provides a random ID, which the browser uses for each request <b>the cookie</b> Today, you're going to learn how to give the ticket away correctly, check it properly and not steal it.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -660,7 +660,7 @@ code{color:var(--accent)}
   <p class="lead-p">Remember what it means, then click on the card to check.</p>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Sessiya (session)","d":"A query that links consecutive requests from the same user, <b>on the server</b> A set of data that is stored. In PHP, the standard state is in files: <code>the session_&lt;and id&gt;</code>."},
+   {"t":"Sessiya (session)","d":"A query that links consecutive requests from the same user, <b>on the server</b> A set of data that is stored. In PHP, the standard state is in files: <code>sess_&lt;id&gt;</code>."},
    {"t":"PHPSESSID","d":"The default name of the cookie to which a session ID is stored. Only this random string will be present in the browser The data itself is on the server."},
    {"t":"$_SESSION","d":"Joriy sessiya ma’lumotlari massivi. <code>session_start()</code> dan keyin ishlaydi: <code>$_SESSION['user_id'] = 7;</code> — keyingi sahifalarda ham mavjud."},
    {"t":"Autentifikatsiya / avtorizatsiya","d":"Authentication authenticate (login + password). Authorization verify what is allowed to the authorized user (role: student, admin)."},
@@ -682,7 +682,7 @@ code{color:var(--accent)}
   <ol class="num-list">
     <li>Read the notebook and follow the session chain in the diagram.</li>
     <li>In the session lab, try logging in, scrolling between pages, moving time forward, trying to exit; then repeat both attacks with protection on and off.</li>
-    <li>In the HAMPP according to a sample assignment <code>the session.php</code>, <code>Login . php is not available</code>, <code>auth . php</code>, <code>the profile.php</code>, <code>log out . php</code> Write the files; follow the changes in PHPSESSID in DevTools.</li>
+    <li>In the HAMPP according to a sample assignment <code>sessiya.php</code>, <code>login.php</code>, <code>auth.php</code>, <code>profil.php</code>, <code>logout.php</code> Write the files; follow the changes in PHPSESSID in DevTools.</li>
     <li>In test work, first predict the outcome and then verify.</li>
     <li>Perform 8 independent tasks , and in each <b>Checking</b> You can click on it.</li>
     <li>Solve the Boss level and prepare the report.</li>
@@ -690,7 +690,7 @@ code{color:var(--accent)}
   <h3>Report format</h3>
   <ul class="checklist">
     <li data-pts="1">Title: subject, number and topic of laboratory work, F.I.S., group</li>
-    <li data-pts="2">PHP files with code annotations <code>users</code> structure of the table (password column hash)</li>
+    <li data-pts="2">PHP files with code annotations <code>foydalanuvchilar</code> structure of the table (password column hash)</li>
     <li data-pts="2">DevTools screenshots: PHPSESSID value before and after login (whether regenerate worked), HttpOnly token</li>
     <li data-pts="2">Test: incorrect password, attempted access without logging in to a protected page, missing role, Back button after logging out</li>
     <li data-pts="2">Independent assignments and Boss level results (all requirements green)</li>
@@ -698,8 +698,8 @@ code{color:var(--accent)}
   </ul>
 </section>
 
-<section class="sec" data-toc="Theory note" data-sub="Review">
-  <h2>Theory note</h2>
+<section class="sec" data-toc="Theory notes" data-sub="Review">
+  <h2>Theory notes</h2>
   <p class="lead-p">The session the wardrobe system: you hand over your coat (data), and all you get is <b>digital token</b> The coat stays in the closet, and if you lose your token, whoever finds it gets to keep it.</p>
   <figure class="fig">
     <svg viewBox="0 0 760 250" role="img" aria-label="Session chain">
@@ -732,23 +732,23 @@ code{color:var(--accent)}
   </figure>
   <div class="table-wrap"><div class="cap">Table 18.1 - Basic functions for session and authentication</div>
   <table><thead><tr><th>Function</th><th>Purpose</th><th>When</th></tr></thead><tbody>
-    <tr><td><code>This is the session_set_cookie</code></td><td>Flags for the session cookie: <code>httponly</code>, <code>Secure is</code>, <code>samesite</code>, <code>lifetime</code></td><td><code>session_start()</code> from <b>before</b></td></tr>
+    <tr><td><code>session_set_cookie_params([...])</code></td><td>Flags for the session cookie: <code>httponly</code>, <code>secure</code>, <code>samesite</code>, <code>lifetime</code></td><td><code>session_start()</code> from <b>before</b></td></tr>
     <tr><td><code>session_start()</code></td><td>Re-establishes a session or restores an existing cookie</td><td>At the top of each page, before anything is removed</td></tr>
     <tr><td><code>session_regenerate_id(true)</code></td><td>Provides a new ID, deletes the old session file</td><td>After successful login (and role change)</td></tr>
-    <tr><td><code>password_hash (($p, PASSWORD_DEFAULT) is the default</code></td><td>The password hash (bcrypt, <code>$2 and $...</code>, 60 characters)</td><td>When you sign in, change your password</td></tr>
-    <tr><td><code>password_verify{$p, $hash} is used</code></td><td>Compares the entered password with a hash (true/false)</td><td>Login is now</td></tr>
-    <tr><td><code>session_unset()</code> / <code>$_SESSION = [] is the</code></td><td>Cleans the session variables</td><td>On exit</td></tr>
+    <tr><td><code>password_hash($p, PASSWORD_DEFAULT)</code></td><td>The password hash (bcrypt, <code>$2y$…</code>, 60 characters)</td><td>When you sign in, change your password</td></tr>
+    <tr><td><code>password_verify($p, $hash)</code></td><td>Compares the entered password with a hash (true/false)</td><td>Login is now</td></tr>
+    <tr><td><code>session_unset()</code> / <code>$_SESSION = []</code></td><td>Cleans the session variables</td><td>On exit</td></tr>
     <tr><td><code>session_destroy()</code></td><td>Deletes the session file on the server</td><td>On exit (delete the cookie too!)</td></tr>
   </tbody></table></div>
   <div class="table-wrap"><div class="cap">The most important session settings in table 18.2 . php.ini</div>
-  <table><thead><tr><th>Setting</th><th>Standard</th><th>Recommendation</th></tr></thead><tbody>
-    <tr><td><code>name of session</code></td><td><code>PHPSESSID</code></td><td>You can change (for example, <code>HEMISSID</code>)</td></tr>
-    <tr><td><code>session.gc_maxlifetime is</code></td><td><code>1440</code> second (24 minutes)</td><td>Expired files will expire when Crash Collector (GC) is running it depends on the probability, so check the inactivity period in the code as well</td></tr>
-    <tr><td><code>session.cookie_httponly</code></td><td>o‘chiq</td><td>and Yaking (<code>1</code>)</td></tr>
-    <tr><td><code>session.cookie_secure is not installed</code></td><td>o‘chiq</td><td>Enable HTTPS on the site</td></tr>
-    <tr><td><code>This is session.cookie_samesite</code></td><td>bo‘sh</td><td><code>Lax</code> or <code>Strict</code></td></tr>
-    <tr><td><code>session. use_strict_mode</code></td><td><code>0</code></td><td><code>1</code> The server will not accept an ID that it did not assign</td></tr>
-    <tr><td><code>session.use_only_cookies (this is the only cookie)</code></td><td><code>1</code></td><td>Leave it as is Do not run ID on URL</td></tr>
+  <table><thead><tr><th>Settings</th><th>Standard</th><th>Recommendation</th></tr></thead><tbody>
+    <tr><td><code>session.name</code></td><td><code>PHPSESSID</code></td><td>You can change (for example, <code>HEMISSID</code>)</td></tr>
+    <tr><td><code>session.gc_maxlifetime</code></td><td><code>1440</code> second (24 minutes)</td><td>Expired files will expire when Crash Collector (GC) is running it depends on the probability, so check the inactivity period in the code as well</td></tr>
+    <tr><td><code>session.cookie_httponly</code></td><td>off</td><td>and Yaking (<code>1</code>)</td></tr>
+    <tr><td><code>session.cookie_secure</code></td><td>off</td><td>Enable HTTPS on the site</td></tr>
+    <tr><td><code>session.cookie_samesite</code></td><td>empty</td><td><code>Lax</code> or <code>Strict</code></td></tr>
+    <tr><td><code>session.use_strict_mode</code></td><td><code>0</code></td><td><code>1</code> The server will not accept an ID that it did not assign</td></tr>
+    <tr><td><code>session.use_only_cookies</code></td><td><code>1</code></td><td>Leave it as is Do not run ID on URL</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"Session data (name, role) is stored in a browser cookie.","a":false,"e":"The browser only has a PHPSESSID. Data is stored in the server session file."},
@@ -759,11 +759,11 @@ code{color:var(--accent)}
 </section>
 
 <section class="sec" data-toc="Session and authentication" data-sub="18th floor">
-  <h2>PHP session management and simple user authentication</h2>
+  <h2>Managing PHP sessions and simple user authentication</h2>
   <p class="lead-p">First, we'll see the "inside life" of a session in the simulator: when the cookie is created, what files are stored on the server, when IDs are changed and how an attacker can become anonymous.</p>
 
   <h3>Laboratory: Session lab</h3>
-  <p>On the left victim (Aziza) browser and its DevTools panel. on the right server session files and attacker's browser. login: <code>my dear</code>, the password: <code>Qwerty_2026</code>. The experimental plan shall: <b>1)</b> Enter and see if PHPSESSID has changed; <b>2)</b> Move the time forward by +10 minutes; <b>3)</b> Test Fixation and SS steal attacks by disabling the protections; <b>4)</b> Turn the shields on and repeat.</p>
+  <p>On the left victim (Aziza) browser and its DevTools panel. on the right server session files and attacker's browser. login: <code>aziza</code>, the password: <code>Qwerty_2026</code>. The experimental plan shall: <b>1)</b> Enter and see if PHPSESSID has changed; <b>2)</b> Move the time forward by +10 minutes; <b>3)</b> Test Fixation and SS steal attacks by disabling the protections; <b>4)</b> Turn the shields on and repeat.</p>
   <div class="card" id="a18-lab">
     <style>
       #a18-lab .a18-g{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
@@ -795,7 +795,7 @@ code{color:var(--accent)}
     </style>
     <h4 style="margin-top:0">Session laboratory</h4>
     <div class="a18-ctrl">
-      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="a18-regen" checked> <code>session_regenerate_id is true</code> log in</label>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="a18-regen" checked> <code>session_regenerate_id(true)</code> log in</label>
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="a18-http" checked> HttpOnly</label>
       <button class="btn sm a18-time" type="button">+ 10 minutes</button>
       <span class="a18-clock">⏱ 00:00</span>
@@ -919,22 +919,26 @@ code{color:var(--accent)}
     reset();
   })();
   </script>
-  <div class="callout tip"><span class="ct">Observe</span><p><b>Fiksatsiya:</b> regenerate o‘chiq bo‘lsa, Aziza hujumchi tiqishtirgan ID bilan kiradi va bu ID «kirgan» holatga o‘tadi — hujumchi parolsiz kiradi. Regenerate yoqilganda login paytida ID almashadi, hujumchining qo‘lidagi eski ID esa bo‘sh qoladi. <b>O‘g‘irlash:</b> HttpOnly yoqilganda <code>document.cookie</code> da PHPSESSID umuman ko‘rinmaydi. <b>Vaqt:</b> 15 daqiqa so‘rovsiz qolsangiz, ilova sizni chiqarib yuboradi; 24 daqiqadan (1440 s) keyin esa GC faylni o‘chiradi.</p></div>
+  <div class="callout tip"><span class="ct">Observe</span><p><b>Fixation:</b> with regenerate off, Aziza logs in with an ID planted by the attacker and that ID becomes “logged in”, so the attacker gets in without a password. With regenerate on, the ID changes at login and the old ID in the attacker's hands is left empty. <b>Hijacking:</b> with HttpOnly on, PHPSESSID is not visible in <code>document.cookie</code> at all. <b>Time:</b> after 15 minutes without requests the application logs you out; after 24 minutes (1440 s) the GC deletes the file.</p></div>
 
   <h3>Example task. Mini-cabinet: login → protected page → exit</h3>
-  <p><b>Condition:</b> <code>users</code> log in with the student ' s login and password; <code>the profile.php</code> only the logged-in user, <code>admin . php</code> The session will end after 15 minutes of inactivity; the session will be deleted when you exit.</p>
+  <p><b>Condition:</b> <code>foydalanuvchilar</code> log in with the student ' s login and password; <code>profil.php</code> only the logged-in user, <code>admin.php</code> The session will end after 15 minutes of inactivity; the session will be deleted when you exit.</p>
   <ol class="steps">
-    <li><div class="st-title">Table and password cache</div><p>Parol ustuni <code>VARCHAR(255)</code> — xesh uzunligi algoritm o‘zgarsa ham sig‘sin. Test foydalanuvchi uchun xeshni bir marta PHP’da hosil qiling: <code>echo password_hash('Qwerty_2026', PASSWORD_DEFAULT);</code> va natijani INSERT qiling.</p></li>
-    <li><div class="st-title">Common starting file: <code>the session.php</code></div><p>Cookie flags and <code>session_start()</code> in one place each page has <code>Required</code> And it's not going to be a problem if you leave the flag on any page.</p></li>
-    <li><div class="st-title">Login: check → regenerate → $_SESSION This is the log-in</div><p>Find the user with a prepared statement, <code>password_verify()</code> It's the same with success. <code>session_regenerate_id is true</code>, then data, and PRG. The error message is one: Invalid login or password Please don't tell me which one is wrong.</p></li>
-    <li><div class="st-title">The guard: <code>auth . php</code></div><p>At the top of each protected page <code>require ' auth.php ';</code>. It checks for access, inactivity and (if applicable) role.</p></li>
-    <li><div class="st-title">Exit: three steps</div><p><code>$_SESSION = [] is the</code> → Delete session cookie with elapsed time → <code>session_destroy()</code>Only . <code>session_destroy()</code> not enough: current script <code>$ SESSION is</code> It's a cookie that stays in your browser.</p></li>
-    <li><div class="st-title">Test</div><p>In DevTools , download the PHPSESSID before and after login (it should be different). After you log out , click Back <code>the profile.php</code> should go back to the update login page.</p></li>
+    <li><div class="st-title">Table and password cache</div><p>The password column is <code>VARCHAR(255)</code>, so the hash fits even if the algorithm changes. For a test user, generate the hash once in PHP: <code>echo password_hash('Qwerty_2026', PASSWORD_DEFAULT);</code> and INSERT the result.</p></li>
+    <li><div class="st-title">Common starting file: <code>sessiya.php</code></div><p>Cookie flags and <code>session_start()</code> in one place each page has <code>require</code> And it's not going to be a problem if you leave the flag on any page.</p></li>
+    <li><div class="st-title">Login: check → regenerate → $_SESSION This is the log-in</div><p>Find the user with a prepared statement, <code>password_verify()</code> It's the same with success. <code>session_regenerate_id(true)</code>, then data, and PRG. The error message is one: Invalid login or password Please don't tell me which one is wrong.</p></li>
+    <li><div class="st-title">The guard: <code>auth.php</code></div><p>At the top of each protected page <code>require 'auth.php';</code>. It checks for access, inactivity and (if applicable) role.</p></li>
+    <li><div class="st-title">Exit: three steps</div><p><code>$_SESSION = []</code> → Delete session cookie with elapsed time → <code>session_destroy()</code>Only . <code>session_destroy()</code> not enough: current script <code>$_SESSION</code> It's a cookie that stays in your browser.</p></li>
+    <li><div class="st-title">Test</div><p>In DevTools , download the PHPSESSID before and after login (it should be different). After you log out , click Back <code>profil.php</code> should go back to the update login page.</p></li>
   </ol>
-  <pre class="code"><span class="code-cap">jadval.sql</span><span class="tk">Creating the table</span> users (id         <span class="tk">INT AUTO_INCREMENT is the primary key</span>, login      <span class="tk">VARCHAR</span>(<span class="tn">50</span>)  <span class="tk">Not Null Unique</span>and password_hash <span class="tk">VARCHAR</span>(<span class="tn">255</span>) <span class="tk">Not Null</span>,          <span class="tc">-- open password is NOT!</span>
-  name        <span class="tk">VARCHAR</span>(<span class="tn">100</span>) <span class="tk">Not Null</span>, role        <span class="tk">ENUM</span>(<span class="ts">'talaba'</span>, <span class="ts">'admin'</span>) <span class="tk">Not Null Default</span> <span class="ts">'talaba'</span>
+  <pre class="code"><span class="code-cap">jadval.sql</span><span class="tk">CREATE TABLE</span> foydalanuvchilar (
+  id         <span class="tk">INT AUTO_INCREMENT PRIMARY KEY</span>,
+  login      <span class="tk">VARCHAR</span>(<span class="tn">50</span>)  <span class="tk">NOT NULL UNIQUE</span>,
+  parol_hash <span class="tk">VARCHAR</span>(<span class="tn">255</span>) <span class="tk">NOT NULL</span>,          <span class="tc">-- ochiq parol EMAS!</span>
+  ism        <span class="tk">VARCHAR</span>(<span class="tn">100</span>) <span class="tk">NOT NULL</span>,
+  rol        <span class="tk">ENUM</span>(<span class="ts">'talaba'</span>, <span class="ts">'admin'</span>) <span class="tk">NOT NULL DEFAULT</span> <span class="ts">'talaba'</span>
 );</pre>
-  <pre class="code"><span class="code-cap">sessiya.php — har bir sahifa boshida</span><span class="tk">&lt;?php</span>
+  <pre class="code"><span class="code-cap">sessiya.php — at the start of every page</span><span class="tk">&lt;?php</span>
 <span class="tb">session_set_cookie_params</span>([
     <span class="ts">'lifetime'</span> =&gt; <span class="tn">0</span>,                         <span class="tc">// brauzer yopilguncha</span>
     <span class="ts">'path'</span>     =&gt; <span class="ts">'/'</span>,
@@ -976,7 +980,7 @@ $xato = <span class="ts">''</span>;
   &lt;button type="submit"&gt;Kirish&lt;/button&gt;
   <span class="tk">&lt;?php if</span> ($xato): <span class="tk">?&gt;</span>&lt;p class="xato"&gt;<span class="tk">&lt;?=</span> <span class="tb">htmlspecialchars</span>($xato) <span class="tk">?&gt;</span>&lt;/p&gt;<span class="tk">&lt;?php endif; ?&gt;</span>
 &lt;/form&gt;</pre>
-  <pre class="code"><span class="code-cap">auth.php — qo‘riqchi</span><span class="tk">&lt;?php</span>
+  <pre class="code"><span class="code-cap">auth.php — guard</span><span class="tk">&lt;?php</span>
 <span class="tk">require_once</span> <span class="ts">'sessiya.php'</span>;
 <span class="tk">const</span> FAOLSIZLIK = <span class="tn">900</span>;                         <span class="tc">// 15 daqiqa</span>
 
@@ -1067,7 +1071,7 @@ $_SESSION = [];                        <span class="tc">// 1) ma’lumotlar</spa
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Traps of the Session"><script type="application/json">
-  [{"t":"session_start() kech chaqirildi","task":"<pre class=\"code\">&lt;?php\necho '&lt;h1&gt;Kabinet&lt;/h1&gt;';\nsession_start();\n$_SESSION['ism'] = 'Aziza';</pre>","predict":{"q":"Nima bo‘ladi?","o":["Hammasi ishlaydi","Warning: headers already sent; sessiya cookie’si o‘rnatilmaydi","Fatal error","Empty the page"],"a":1},"result":"<b>Warning: session_start(): Session cannot be started after headers have already been sent</b>","why":"<code>echo is</code> The Set-Cookie header can no longer be sent.","more":"<code>session_start()</code> — fayldagi birinchi amallardan biri bo‘lsin."},
+  [{"t":"session_start() kech chaqirildi","task":"<pre class=\"code\">&lt;?php\necho '&lt;h1&gt;Kabinet&lt;/h1&gt;';\nsession_start();\n$_SESSION['ism'] = 'Aziza';</pre>","predict":{"q":"Nima bo‘ladi?","o":["Hammasi ishlaydi","Warning: headers already sent; sessiya cookie’si o‘rnatilmaydi","Fatal error","Empty the page"],"a":1},"result":"<b>Warning: session_start(): Session cannot be started after headers have already been sent</b>","why":"<code>echo</code> The Set-Cookie header can no longer be sent.","more":"<code>session_start()</code> — fayldagi birinchi amallardan biri bo‘lsin."},
    {"t":"One password two hashes","task":"<pre class=\"code\">$a = password_hash('Qwerty_2026', PASSWORD_DEFAULT);\n$b = password_hash('Qwerty_2026', PASSWORD_DEFAULT);\nvar_dump($a === $b, password_verify('Qwerty_2026', $b));</pre>","predict":{"q":"Natija?","o":["bool(true) bool(true)","bool(false) bool(true)","bool(false) bool(false)","bool(true) bool(false)"],"a":1},"result":"<code>bool(false) bool(true)</code>","why":"Har bir xeshda alohida tasodifiy tuz bor — satrlar har xil. <code>password_verify()</code> tuzni xeshning ichidan o‘qib, to‘g‘ri tekshiradi.","more":"Shu sababli login’da <code>WHERE parol_hash = password_hash(...)</code> deb qidirib bo‘lmaydi: avval login bo‘yicha topiladi, keyin verify."},
    {"t":"session_destroy() dan keyin","task":"<pre class=\"code\">session_start();\n$_SESSION['ism'] = 'Aziza';\nsession_destroy();\necho $_SESSION['ism'] ?? 'yo‘q';</pre>","predict":{"q":"What is displayed on the screen?","o":["yo‘q","Aziza","Warning","Bo‘sh satr"],"a":1},"result":"<code>Aziza</code>","why":"<code>session_destroy()</code> serverdagi sessiya ma’lumotini yo‘q qiladi, lekin joriy skriptdagi <code>$_SESSION</code> massivini tozalamaydi va brauzerdagi cookie’ni ham o‘chirmaydi.","more":"Shuning uchun logout’da uch qadam: <code>$_SESSION = []</code>, cookie o‘chirish, <code>session_destroy()</code>."},
    {"t":"The Magic hash trap","task":"<pre class=\"code\">// eski kod: md5 va == bilan solishtirish\nvar_dump('0e462097431906509019562988736854' == '0e830400451993494058024219903391');</pre>","predict":{"q":"What is the result in PHP 8?","o":["bool(false)","bool(true)","Error","null"],"a":1},"result":"<code>bool(true)</code>","why":"Ikkala satr ham «son ko‘rinishidagi satr» (0×10^…) — <code>==</code> ularni son sifatida solishtiradi: 0 == 0. Turli parollar «mos» deb topilishi mumkin!","more":"Parollar uchun faqat <code>password_hash</code>/<code>password_verify</code>; boshqa maxfiy qiymatlar uchun — <code>hash_equals()</code> va <code>===</code>."},
@@ -1075,9 +1079,9 @@ $_SESSION = [];                        <span class="tc">// 1) ma’lumotlar</spa
   </script></div>
 </section>
 
-<section class="sec" data-toc="Independent assignments" data-sub="Practice">
-  <h2>Independent assignments</h2>
-  <p class="lead-p">8 ta topshiriq oson → qiyin tartibida — login interfeysi va autentifikatsiya mantiqining mijoz tomonidagi qismi. Har birida <b>🧪 Tekshirish</b> ni bosing. Bu muharrirlarda <code>document.cookie</code> va <code>localStorage</code> ishlatmang (ular darslik sahifasi bilan umumiy) — holatni JS o‘zgaruvchilarida saqlang, xuddi server <code>$_SESSION</code> da saqlagandek.</p>
+<section class="sec" data-toc="Independent tasks" data-sub="Practice">
+  <h2>Independent tasks</h2>
+  <p class="lead-p">8 tasks in easy → hard order: the client side of a login interface and authentication logic. In each, press <b>🧪 Check</b>. Do not use <code>document.cookie</code> or <code>localStorage</code> in these editors (they are shared with the textbook page); keep state in JS variables, just as a server keeps it in <code>$_SESSION</code>.</p>
 
   <div class="w-web" data-title="1 . Valid login form" data-desc="Correct the form: method=&quot;the post&quot;, action=&quot;Login . php is not available&quot;. Login field: name=&quot;logged in&quot;, autocomplete=&quot;user name&quot;, required. password field: type=&quot;the password&quot;, name=&quot;the password&quot;, autocomplete=&quot;current password&quot;, required. Link each field with id + label for. Remember me checkbox name=&quot;remembering&quot;. Button type=&quot;Submit to&quot;." data-height="260">
   <script type="text/plain" class="html">
@@ -1118,7 +1122,7 @@ document.addEventListener('submit', function (e) {
 </form>
 <p id="javob"></p>
   </script></div>
-  <div class="callout note"><span class="ct">Note</span><p><code>autocomplete="current-password"</code> password managers to enter their saved passwords here, and the sign-up form <code>new- password</code> the browser offers a strong password. <code>type="text"</code> Don't do it and don't send it with GET The URL will remain in the history and server logs.</p></div>
+  <div class="callout note"><span class="ct">Note</span><p><code>autocomplete="current-password"</code> password managers to enter their saved passwords here, and the sign-up form <code>new-password</code> the browser offers a strong password. <code>type="text"</code> Don't do it and don't send it with GET The URL will remain in the history and server logs.</p></div>
 
   <div class="w-web" data-title="2. cookieOl(): reading the cookie line" data-desc="The browser sends a header to the server in the form Cookie: PHPSESSID=k3v9q1; tema=dark; language=long. type cookieOl (string, name) function: ; that returns the value of the pair whose name is exactly equal to the name (ignore outer spaces; pass through decodeURIComponent; value may contain =). if not found null" data-height="170">
   <script type="text/plain" class="html">
@@ -1398,12 +1402,12 @@ setInterval(function () {
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
     <tr><td>Password is public or <code>md5()</code>/<code>sha1()</code> to save with</td><td>All passwords will be restored instantly if the database crashes</td><td><code>password_hash()</code> + <code>password_verify()</code></td></tr>
-    <tr><td><code>session_start()</code> HTML or blank line before</td><td>headers already sent, no session cookie</td><td><code>&lt;What is ? php</code> at the beginning of the file, first action <code>session_start()</code></td></tr>
+    <tr><td><code>session_start()</code> HTML or blank line before</td><td>headers already sent, no session cookie</td><td><code>&lt;?php</code> at the beginning of the file, first action <code>session_start()</code></td></tr>
     <tr><td>After Login <code>session_regenerate_id()</code> not available</td><td>The attack of session fiction</td><td><code>session_regenerate_id(true)</code></td></tr>
-    <tr><td>Logout only <code>session_destroy()</code></td><td>The cookie is in the browser, <code>$ SESSION is</code> remains in the script</td><td><code>$_SESSION = [] is the</code> + delete the cookie + destroy</td></tr>
-    <tr><td>On a protected page <code>header (('Location: login.php')</code> after <code>the exit</code> not available</td><td>The rest of the page (confidential information) will be sent anyway</td><td><code>header(…); exit;</code></td></tr>
+    <tr><td>Logout only <code>session_destroy()</code></td><td>The cookie is in the browser, <code>$_SESSION</code> remains in the script</td><td><code>$_SESSION = []</code> + delete the cookie + destroy</td></tr>
+    <tr><td>On a protected page <code>header('Location: login.php')</code> after <code>exit</code> not available</td><td>The rest of the page (confidential information) will be sent anyway</td><td><code>header(…); exit;</code></td></tr>
     <tr><td>No such login / Valid password Separate messages</td><td>The attacker detects existing accounts</td><td>A single message</td></tr>
-    <tr><td>Extract the role from a hidden field or cookie: <code>$_POST['rol']</code></td><td>Everyone is going to be admin</td><td>The role is only from the database, <code>$ SESSION is</code> is stored in</td></tr>
+    <tr><td>Extract the role from a hidden field or cookie: <code>$_POST['rol']</code></td><td>Everyone is going to be admin</td><td>The role is only from the database, <code>$_SESSION</code> is stored in</td></tr>
     <tr><td>Unlimited number of downloads</td><td>Brute force password attack</td><td>Restriction, temporary block, and captcha</td></tr>
   </tbody></table></div>
   <div class="w-match" data-title="Attack and Countermeasure"><script type="application/json">
@@ -1417,10 +1421,10 @@ setInterval(function () {
     <h3>Boss level: HEMIS cabinet mini one-page app</h3>
     <p>HTML and data are ready. Write input, output, roles, attempts limit and flash messages in JavaScript just like the logic on PHP backend <span class="xp">+ 70 XP</span></p>
     <ol>
-      <li><b>Entry of</b> (<code>#kirish</code> submit, preventDefault): login trim + lowercase. If there were 3 failed attempts for this login flash Account blocked. If false counter +1, flash Login or password is incorrect. If true counter 0, <code>the session</code> = user, form is hidden, <code>#chiqish</code> It looks like, <code>#foydalanuvchi</code> = ISM (roll) , flash Welcome to the ISM!</li>
-      <li><b>The menu</b> (<code>button[ data-page needed ]</code>): permission rules are the same as in Task 5. <code>#kontent</code> = <code>[ Pages ]</code>, the flash will be released. Otherwise: The guest Should log in first, and the logger Is not allowed (error).</li>
-      <li><b>Exit the system</b> (<code>#chiqish</code>): <code>session = null</code>, the form appears and clears, <code>#chiqish</code> It is hidden. <code>#foydalanuvchi</code> = Guest, <code>#kontent</code> = homepage text, flash You are out of my system (ok).</li>
-      <li><b>The Flash</b>: <code>#flash</code> by className <code>flash arrow</code> or <code>flash failure</code>; textn with textContent.</li>
+      <li><b>Entry of</b> (<code>#kirish</code> submit, preventDefault): login trim + lowercase. If there were 3 failed attempts for this login flash Account blocked. If false counter +1, flash Login or password is incorrect. If true counter 0, <code>sessiya</code> = user, form is hidden, <code>#chiqish</code> It looks like, <code>#foydalanuvchi</code> = ISM (roll) , flash Welcome to the ISM!</li>
+      <li><b>The menu</b> (<code>button[data-sahifa]</code>): permission rules are the same as in Task 5. <code>#kontent</code> = <code>SAHIFALAR[sahifa]</code>, the flash will be released. Otherwise: The guest Should log in first, and the logger Is not allowed (error).</li>
+      <li><b>Exit the system</b> (<code>#chiqish</code>): <code>sessiya = null</code>, the form appears and clears, <code>#chiqish</code> It is hidden. <code>#foydalanuvchi</code> = Guest, <code>#kontent</code> = homepage text, flash You are out of my system (ok).</li>
+      <li><b>The Flash</b>: <code>#flash</code> by className <code>flash ok</code> or <code>flash failure</code>; textn with textContent.</li>
     </ol>
     <div class="w-web" data-title="HEMIS cabinet is" data-height="360" data-rows="16">
     <script type="text/plain" class="html">
@@ -1533,8 +1537,8 @@ $(<span class="ts">'chiqish'</span>).addEventListener(<span class="ts">'click'</
     <details class="qa"><summary>What's the difference between a session and a cookie?</summary><p>A cookie is a small piece of text stored in the browser and sent to the server with each request; it can be viewed and edited by the user.</p></details>
     <details class="qa"><summary>Differentiate authentication and authorization by example.</summary><p>Authentication: Log in to HEMIS with a login and password (you're the friend). Authorization: The friend can see your ratings, but cannot log into the admin panel (you may/may not).</p></details>
     <details class="qa"><summary>password_hash() why does it return a different result each time, and will this interfere with verification?</summary><p>The salt and the algorithm parameters are stored inside the hash line, so you can see that it's a random number. <code>password_verify()</code> It reads and calculates them, so it doesn't interfere with the verification.</p></details>
-    <details class="qa"><summary>What is session fiction, and how do you stop it?</summary><p>The attacker assigns a session ID to the victim that he knows; once the victim logs in, this ID becomes logged. <code>session_regenerate_id is true</code>, <code>session.use_strict_mode=1</code>, Do not enter the ID in the URL.</p></details>
-    <details class="qa"><summary>What does the auth.php safeguard check for ?</summary><p>Is the user logged in (<code>$_SESSION['user_id']</code>), whether the period of inactivity has not been exceeded (<code>time() is $_SESSION[last']</code>), whether the role of is sufficient if necessary. Otherwise, redirect to login page or 403 and <code>the exit</code>.</p></details>
+    <details class="qa"><summary>What is session fiction, and how do you stop it?</summary><p>The attacker assigns a session ID to the victim that he knows; once the victim logs in, this ID becomes logged. <code>session_regenerate_id(true)</code>, <code>session.use_strict_mode=1</code>, Do not enter the ID in the URL.</p></details>
+    <details class="qa"><summary>What does the auth.php safeguard check for ?</summary><p>Is the user logged in (<code>$_SESSION['user_id']</code>), whether the period of inactivity has not been exceeded (<code>time() - $_SESSION['oxirgi']</code>), whether the role of is sufficient if necessary. Otherwise, redirect to login page or 403 and <code>exit</code>.</p></details>
     <details class="qa"><summary>What is session.gc_maxlifetime and can it be trusted completely?</summary><p>The idle session specifies how long after the file is considered outdated (standard 1440 s). But deletion will likely occur when GC starts, so check the idle time in code yourself.</p></details>
     <details class="qa"><summary>Why does the login error message have to be one?</summary><p>Messages like No such login and Password incorrect tell the attacker which accounts are available (counting users).</p></details>
     <details class="qa"><summary>What do the Secure and SameSite flags protect against?</summary><p>Secure cookies are only sent over HTTPS (to protect against eavesdropping on an open network). SameSite=Lax/Strict will not add a cookie to requests originating from another site (thus reducing the risk of CSRF).</p></details>
@@ -1544,7 +1548,7 @@ $(<span class="ts">'chiqish'</span>).addEventListener(<span class="ts">'click'</
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
   <p>The subject of independent education in the science program is: <b>Comparison of CMS systems (WordPress) and frameworks (Laravel).</b> (6 hours)</p>
-  <p>Compared to today's lab perspective, how is the login/session/role system that you wrote manually in WordPress and Laravel built-in? <code>wp_login_form()</code>and Laravel <code>Auth is</code> the facade, <code>not auth</code> middleware, Breeze/Fortify packages and <code>Hash::make()</code>Which protections (regenerate, CSRF token, limit attempts) are readily available and which ones should you turn on?</p>
+  <p>Compared to today's lab perspective, how is the login/session/role system that you wrote manually in WordPress and Laravel built-in? <code>wp_login_form()</code>and Laravel <code>Auth</code> the facade, <code>auth</code> middleware, Breeze/Fortify packages and <code>Hash::make()</code>Which protections (regenerate, CSRF token, limit attempts) are readily available and which ones should you turn on?</p>
   <ol class="num-list">
     <li>Create a comparison table by the aspect of your option: handwritten PHP / WordPress / Laravel (at least 6 criteria).</li>
     <li>Provide a sample code or setting from official documentation (wordpress.org, laravel.com) and cite the source.</li>
@@ -1580,9 +1584,9 @@ $(<span class="ts">'chiqish'</span>).addEventListener(<span class="ts">'click'</
     <div><b>Session = token + file from the server</b>Only the PHPSESSID in the browser, data on the server.</div>
     <div><b>session_start (()) the first</b>Before anything is released; flags even before that.</div>
     <div><b>Password hash only</b><code>password_hash()</code> maintains, <code>password_verify()</code> He checks it.</div>
-    <div><b>Regenerate after logging in</b><code>session_regenerate_id is true</code> It stops the fixation.</div>
-    <div><b>File to be protected</b>auth.php: whether entered, term, role otherwise redirect and <code>the exit</code>.</div>
-    <div><b>Full log out</b><code>$_SESSION = [] is the</code> + Delete the cookie <code>session_destroy()</code>.</div>
+    <div><b>Regenerate after logging in</b><code>session_regenerate_id(true)</code> It stops the fixation.</div>
+    <div><b>File to be protected</b>auth.php: whether entered, term, role otherwise redirect and <code>exit</code>.</div>
+    <div><b>Full log out</b><code>$_SESSION = []</code> + Delete the cookie <code>session_destroy()</code>.</div>
     <div><b>Flags of the cookie</b>HttpOnly, Secure, SameSite is anti-theft, anti- eavesdropping and CSRF.</div>
     <div><b>Single error and limitation</b>Invalid login or password + block attempts</div>
   </div>
@@ -1596,8 +1600,8 @@ $(<span class="ts">'chiqish'</span>).addEventListener(<span class="ts">'click'</
   <div class="notes-box"></div>
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ Clear results</button></div>
 </section>
-<nav class="pager"><a class="prev" href="17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"><small>← Previous lesson</small><b>Lab work 17 - PHP form processing and data verification</b></a><a class="next" href="19_PHP_bilan_MySQL_malumotlar_bazasiga_ulanish_va_CRUD_sorovlari.html"><small>Next class →</small><b>Lab work 19 . Connecting to a MySQL database with PHP and executing CRUD queries</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the science program " Introduction to Web Programming " (VT2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">: home: Home page · eduhakimov.github.io</a></footer>
+<nav class="pager"><a class="prev" href="17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"><small>← Previous lesson</small><b>Lab work 17. Processing forms and validating data in PHP</b></a><a class="next" href="19_PHP_bilan_MySQL_malumotlar_bazasiga_ulanish_va_CRUD_sorovlari.html"><small>Next lesson →</small><b>Lab work 19. Connecting PHP to a MySQL database and performing CRUD queries</b></a></nav>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · Based on the “Introduction to Web Programming” course syllabus (VT2606) · Andijan State University · <a href="../index.html">Course page</a> · <a href="https://eduhakimov.github.io/?lang=en" rel="author">:ik-uy: Home · eduhakimov.github.io</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="Back to top">↑</button>
