@@ -652,8 +652,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">12</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>create indexed, associative and multidimensional arrays, add, change and delete elements and iterate with foreach</li><li>explain the difference between sort/asort/ksort/usort (are keys preserved?) and choose the right function</li><li>process data with functions such as array_map, array_filter, array_column and array_sum</li><li>apply functions for searching, cutting, replacing, splitting and formatting strings (taking UTF-8 into account)</li><li>read and write regular expression syntax and check and extract data with preg_match, preg_match_all, preg_replace and preg_split</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Working with arrays</li><li>String functions</li><li>PHP da muntazam ifodalar</li></ol></div></div><div class="pyto"><p>When clicking each button in the massive visualizer <b>to keys</b> See also: <code>sort()</code> renumbering the keys, <code>asort()</code> will keep, <code>unset()</code> And that's where a lot of PHP bugs come from.</p></div></section>
-<div class="hook"><b class="q">In the registration form, they write 90 123 45 67, +998901234567, 8 (90) 123-45-67. How does the server recognize all three as a single number?</b><p>Users type the same information hundreds of times, and the server has to store it in the database in the same format otherwise no SMS will be sent, duplicate accounts are created. <b>regular expression</b> To get to that, let's start with a list of data types.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>create indexed, associative and multidimensional arrays, add, change and delete elements and iterate with foreach</li><li>explain the difference between sort/asort/ksort/usort (are keys preserved?) and choose the right function</li><li>process data with functions such as array_map, array_filter, array_column and array_sum</li><li>apply functions for searching, cutting, replacing, splitting and formatting strings (taking UTF-8 into account)</li><li>read and write regular expression syntax and check and extract data with preg_match, preg_match_all, preg_replace and preg_split</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Working with arrays</li><li>String functions</li><li>PHP da muntazam ifodalar</li></ol></div></div><div class="pyto"><p>In the array visualizer, watch the <b>keys</b> each time you press a button: <code>sort()</code> renumbers the keys, <code>asort()</code> keeps them, and <code>unset()</code> leaves a “gap”. Many PHP errors are born right here.</p></div></section>
+<div class="hook"><b class="q">In a sign-up form people write “90 123 45 67”, “+998901234567”, “8 (90) 123-45-67”. How does the server recognize all three as one and the same number?</b><p>Users write the same data in a hundred different ways. The server, however, must store it in the database in one form — otherwise SMS messages are not delivered and duplicate accounts appear. By the end of this lesson you will clean up such “messy” text with a one-line pattern — a <b>regular expression</b>. To get there, we first learn to store data as a list — arrays.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -673,30 +673,30 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Massives" data-sub="Topic 12.1">
+<section class="sec" data-toc="Arrays" data-sub="Topic 12.1">
   <h2>Working with arrays</h2>
-  <p class="lead-p">In PHP, a massive universal container is one that can be either a list, a dictionary or a spreadsheet. <b>sorted map</b> (ordered map): each element is a pair of key ⇒ value, and the order in which they are added is preserved.</p>
+  <p class="lead-p">In PHP an array is a universal container: it can be a list, a dictionary or a table. Internally it is an <b>ordered map</b>: every element is a “key ⇒ value” pair, and the order of insertion is preserved.</p>
 
   <div class="grid c3">
     <div class="feature"><div class="ic">[ ]</div><h4>Indexed</h4><p><code>$mevalar = ['olma', 'nok', 'uzum'];</code><br><code>$mevalar[1]</code> → ' point '</p></div>
-    <div class="feature"><div class="ic">⇒</div><h4>Associative name</h4><p><code>$talaba = ['ism' =&gt; 'Aziz', 'ball' =&gt; 91];</code><br><code>$talaba['ball']</code> → 91</p></div>
-    <div class="feature"><div class="ic">▦</div><h4>Multi-dimensional</h4><p><code>$guruh = [['ism' =&gt; 'Aziz', 'ball' =&gt; 91], …];</code><br><code>$guruh[0]['ism']</code> → 'Dear' is</p></div>
+    <div class="feature"><div class="ic">⇒</div><h4>Associative</h4><p><code>$talaba = ['ism' =&gt; 'Aziz', 'ball' =&gt; 91];</code><br><code>$talaba['ball']</code> → 91</p></div>
+    <div class="feature"><div class="ic">▦</div><h4>Multidimensional</h4><p><code>$guruh = [['ism' =&gt; 'Aziz', 'ball' =&gt; 91], …];</code><br><code>$guruh[0]['ism']</code> → 'Dear' is</p></div>
   </div>
 
-  <h3>Create, read, edit and delete</h3>
-  <div class="table-wrap"><div class="cap">Table 12.1 Main actions with the array</div>
+  <h3>Creating, reading, changing, deleting</h3>
+  <div class="table-wrap"><div class="cap">Table 12.1. Basic operations with an array</div>
   <table><thead><tr><th>Operation</th><th>Code</th><th>Note</th></tr></thead><tbody>
-    <tr><td>Creating</td><td><code>$a = [];</code>, <code>$a = array(1, 2);</code></td><td>Shortly <code>[]</code> syntax is recommended</td></tr>
-    <tr><td>Append to the end</td><td><code>$a[] = 'anor';</code></td><td>Given the next empty integer key</td></tr>
-    <tr><td>Add/modify with key</td><td><code>$t['guruh'] = 'KI-301';</code></td><td>Replaces if key, adds otherwise</td></tr>
-    <tr><td>Turn off</td><td><code>unset($a[1]);</code></td><td>The keys will not be renumbered remain unnumbered</td></tr>
+    <tr><td>Creating</td><td><code>$a = [];</code>, <code>$a = array(1, 2);</code></td><td>The short <code>[]</code> syntax is recommended</td></tr>
+    <tr><td>Append to the end</td><td><code>$a[] = 'anor';</code></td><td>The next free integer key is assigned</td></tr>
+    <tr><td>Adding/changing by key</td><td><code>$t['guruh'] = 'KI-301';</code></td><td>Replaces if the key exists, adds if it does not</td></tr>
+    <tr><td>Turn off</td><td><code>unset($a[1]);</code></td><td>Keys are not renumbered — a “gap” remains</td></tr>
     <tr><td>Count</td><td><code>count($a)</code></td><td>Number of elements</td></tr>
-    <tr><td>Is it there?</td><td><code>isset($t['ism'])</code>, <code>array_key_exists('ism', $t)</code></td><td>isset considers null as no</td></tr>
-    <tr><td>View (debug)</td><td><code>print_r($a);</code>, <code>var_dump($a);</code></td><td>Displays the full layout</td></tr>
+    <tr><td>Is it there?</td><td><code>isset($t['ism'])</code>, <code>array_key_exists('ism', $t)</code></td><td>isset treats a null value as “absent”</td></tr>
+    <tr><td>Viewing (debug)</td><td><code>print_r($a);</code>, <code>var_dump($a);</code></td><td>Shows the structure completely</td></tr>
   </tbody></table></div>
 
-  <h3>Massive visualizer</h3>
-  <p>Press the keys and after each function <b>keys</b> Each action is executed in the sandbox according to valid PHP rules; below it is a collection of code that has been executed so far.</p>
+  <h3>Array visualizer</h3>
+  <p>Press the buttons and watch how the <b>keys</b> change after each function. Every operation is executed in the sandbox by real PHP rules; the code run so far accumulates below.</p>
   <div class="card" id="m12-av">
     <style>
       #m12-av .m12-btns{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
@@ -710,9 +710,9 @@ code{color:var(--accent)}
       #m12-av pre{margin:10px 0 0;font:12.5px/1.55 var(--f-mono);max-height:150px;overflow:auto}
       #m12-av .m12-note{margin-top:8px;padding:8px 12px;border-radius:10px;background:rgba(var(--accent-rgb),.09);font-size:.94rem;min-height:2.4em}
     </style>
-    <div class="row"><b>Primary array:</b>
-      <button class="btn sm primary" type="button" data-m="i">Indexed by fruits</button>
-      <button class="btn sm" type="button" data-m="a">Associative: points</button>
+    <div class="row"><b>Initial array:</b>
+      <button class="btn sm primary" type="button" data-m="i">Indexed: fruits</button>
+      <button class="btn sm" type="button" data-m="a">Associative: scores</button>
     </div>
     <div class="m12-btns" id="m12-ops"></div>
     <div class="m12-cells" id="m12-cells"></div>
@@ -747,18 +747,18 @@ code{color:var(--accent)}
   </script>
 
   <h3>Sorting functions</h3>
-  <div class="table-wrap"><div class="cap">Table 12.2: Sort by what and whether keys are stored</div>
-  <table><thead><tr><th>Function</th><th>According to what</th><th>Order</th><th>Keys</th></tr></thead><tbody>
-    <tr><td><code>sort</code> / <code>rsort</code></td><td>value</td><td>increase / decrease</td><td>:ik-yoq: renumbered</td></tr>
-    <tr><td><code>asort</code> / <code>arsort</code></td><td>value</td><td>increase / decrease</td><td>:ik-ok: preserved</td></tr>
-    <tr><td><code>ksort</code> / <code>krsort</code></td><td>key</td><td>increase / decrease</td><td>:ik-ok: preserved</td></tr>
-    <tr><td><code>usort</code> / <code>uasort</code> / <code>uksort</code></td><td>the function you entered</td><td>any</td><td>usort :ik-yoq:, uasort/uksort :ik-ok:</td></tr>
+  <div class="table-wrap"><div class="cap">Table 12.2. Sorting: by what, and are the keys preserved?</div>
+  <table><thead><tr><th>Function</th><th>By what</th><th>Procedure</th><th>Keys</th></tr></thead><tbody>
+    <tr><td><code>sort</code> / <code>rsort</code></td><td>value</td><td>ascending / descending</td><td>:ik-yoq: renumbered</td></tr>
+    <tr><td><code>asort</code> / <code>arsort</code></td><td>value</td><td>ascending / descending</td><td>:ik-ok: preserved</td></tr>
+    <tr><td><code>ksort</code> / <code>krsort</code></td><td>key</td><td>ascending / descending</td><td>:ik-ok: preserved</td></tr>
+    <tr><td><code>usort</code> / <code>uasort</code> / <code>uksort</code></td><td>a function you provide</td><td>any</td><td>usort :ik-yoq:, uasort/uksort :ik-ok:</td></tr>
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Attention</span><p>Sorting functions modify the array <b>in place</b> and return <code>true</code>: if you write <code>$a = sort($a);</code>, you are left with <code>true</code> instead of your array! The correct way is <code>sort($a);</code></p></div>
 
-  <h3>Multidimensional array: table from the database</h3>
-  <p>In lesson 13 you will learn about MySQL it is written in PHP <b>the mass of associative massives</b> And you're going to learn how to work with these shapes right now: draw a table, sort it, column it out, calculate.</p>
-  <div class="m12-php" data-title="Group ranking: from array to HTML table" data-height="300">
+  <h3>Multidimensional array: a “table” from the database</h3>
+  <p>In Lecture 13 you will get data from MySQL — it arrives in PHP exactly as an <b>array of associative arrays</b>. Learn to work with this shape right now: drawing a table, sorting, extracting a column, calculating.</p>
+  <div class="m12-php" data-title="Group ranking: from an array to an HTML table" data-height="300">
   <script type="text/plain" class="kod">
 <?php
 $guruh = [
@@ -788,18 +788,18 @@ $otganlar = array_filter($guruh, fn($t) => $t['ball'] >= 55);
 <p>O‘rtacha: <b><?= $ortacha ?></b> · Eng yuqori: <b><?= max($ballar) ?></b> · O‘tganlar: <b><?= count($otganlar) ?> / <?= count($guruh) ?></b></p>
   </script></div>
 
-  <div class="table-wrap"><div class="cap">Table 12.3 - Functions that process arrays</div>
+  <div class="table-wrap"><div class="cap">Table 12.3. Array processing functions</div>
   <table><thead><tr><th>Function</th><th>Purpose</th><th>Example → result</th></tr></thead><tbody>
-    <tr><td><code>in_array</code>, <code>array_search</code></td><td>is there a value / which key</td><td><code>in_array('nok', $m)</code> → true as</td></tr>
+    <tr><td><code>in_array</code>, <code>array_search</code></td><td>does the value exist / what is its key</td><td><code>in_array('nok', $m)</code> → true as</td></tr>
     <tr><td><code>array_keys</code>, <code>array_values</code></td><td>list of keys / values</td><td><code>array_keys(['a'=&gt;1])</code> → [a']</td></tr>
-    <tr><td><code>array_map</code></td><td>change each element</td><td><code>array_map(fn($x) =&gt; $x * 2, [1, 2])</code> → [2, 4]</td></tr>
-    <tr><td><code>array_filter</code></td><td>conditional selection</td><td><code>array_filter([5, 0, 8])</code> → [0 =&gt; 5, 2 =&gt; 8]</td></tr>
-    <tr><td><code>array_reduce</code></td><td>sum to a single value</td><td><code>array_reduce($a, fn($s, $x) =&gt; $s + $x, 0)</code></td></tr>
-    <tr><td><code>array_column</code></td><td>separate column from table</td><td><code>array_column($guruh, 'ism')</code></td></tr>
+    <tr><td><code>array_map</code></td><td>transform every element</td><td><code>array_map(fn($x) =&gt; $x * 2, [1, 2])</code> → [2, 4]</td></tr>
+    <tr><td><code>array_filter</code></td><td>select by a condition</td><td><code>array_filter([5, 0, 8])</code> → [0 =&gt; 5, 2 =&gt; 8]</td></tr>
+    <tr><td><code>array_reduce</code></td><td>collapse into one value</td><td><code>array_reduce($a, fn($s, $x) =&gt; $s + $x, 0)</code></td></tr>
+    <tr><td><code>array_column</code></td><td>extract a column from a table</td><td><code>array_column($guruh, 'ism')</code></td></tr>
     <tr><td><code>array_sum</code>, <code>max</code>, <code>min</code></td><td>sum, largest, smallest</td><td><code>array_sum([1, 2, 3])</code> → 6</td></tr>
-    <tr><td><code>array_merge</code>, <code>array_slice</code>, <code>array_unique</code></td><td>I'm going to do it without repetition.</td><td><code>array_slice($a, 0, 3)</code> TOP-3 by country</td></tr>
-    <tr><td><code>array_chunk</code></td><td>shredding</td><td>gallery in 3 rows</td></tr>
-    <tr><td><code>json_encode</code>, <code>json_decode</code></td><td>the JSON</td><td>API response (lecture 15, independent work)</td></tr>
+    <tr><td><code>array_merge</code>, <code>array_slice</code>, <code>array_unique</code></td><td>merge, slice, remove duplicates</td><td><code>array_slice($a, 0, 3)</code> — TOP-3</td></tr>
+    <tr><td><code>array_chunk</code></td><td>split into chunks</td><td>a gallery into rows of 3</td></tr>
+    <tr><td><code>json_encode</code>, <code>json_decode</code></td><td>array ↔ JSON</td><td>API response (Lecture 15, independent work)</td></tr>
   </tbody></table></div>
 
   <div class="w-trials" data-title="Predict"><script type="application/json">
@@ -809,8 +809,8 @@ $otganlar = array_filter($guruh, fn($t) => $t['ball'] >= 55);
    {"t":"Assotsiativ massivni foreach","task":"<pre class=\"code\">$narx = ['non' =&gt; 4000, 'sut' =&gt; 12000];\nforeach ($narx as $k =&gt; $v) echo \"$k:$v \";</pre>","predict":{"q":"Natija?","o":["non:4000 sut:12000","0:4000 1:12000","4000 12000","non sut"],"a":0},"result":"<code>non:4000 sut:12000</code>","why":"foreach kalit va qiymatni qo‘shilish tartibida beradi.","more":"Faqat qiymatlar kerak bo‘lsa: <code>foreach ($narx as $v)</code>."}]
   </script></div>
 
-  <h3>Code assignments</h3>
-  <div class="m12-php" data-title="1 . Total of the basket" data-view="s" data-desc="<code>$savat</code> the mass of products (name, price, quantity). <code>foreach</code> or <code>array_map</code>+<code>array_sum</code> calculate the total amount and print it as Total: 149 000 soums (<code>number_format</code> and cf .">
+  <h3>Coding tasks</h3>
+  <div class="m12-php" data-title="1. Cart total" data-view="s" data-desc="<code>$savat</code> is an array of products (nom, narx, soni). Calculate the total with <code>foreach</code> or <code>array_map</code>+<code>array_sum</code> and output it as «Jami: 149 000 so‘m» (using <code>number_format</code>).">
   <script type="text/plain" class="kod">
 <?php
 $savat = [
@@ -838,7 +838,7 @@ foreach ($savat as $m) {
 }
 echo "Jami: " . number_format($jami, 0, '', ' ') . " so‘m";
   </script></div>
-  <div class="m12-php" data-title="2 . TOP-3 rating" data-view="s" data-desc="<code>$ballar</code> ism ⇒ ball array. Sort in descending order, keeping the keys, taking the first 3 and drawing each one on a separate row as 1.">
+  <div class="m12-php" data-title="2. TOP-3 ranking" data-view="s" data-desc="<code>$ballar</code> is a “name ⇒ score” array. Sort it in descending order keeping the keys, take the first 3 and output each on a separate line as «1. Dilnoza — 96».">
   <script type="text/plain" class="kod">
 <?php
 $ballar = ['Aziz' => 91, 'Lola' => 78, 'Bobur' => 85, 'Dilnoza' => 96, 'Sardor' => 54, 'Kamola' => 88];
@@ -859,23 +859,23 @@ foreach ($top as $ism => $ball) {
 
 <section class="sec" data-toc="String functions" data-sub="Topic 12.2">
   <h2>String functions</h2>
-  <p class="lead-p">Almost everything that comes from the user is a line: name, comment, search query, file name.</p>
-  <div class="table-wrap"><div class="cap">Table 12.4 - Groups of row functions</div>
+  <p class="lead-p">Almost everything that comes from the user is a string: name, comment, search query, file name. Cleaning, checking and formatting strings is a back-end developer’s daily work.</p>
+  <div class="table-wrap"><div class="cap">Table 12.4. Groups of string functions</div>
   <table><thead><tr><th>Task</th><th>Functions</th><th>Example → result</th></tr></thead><tbody>
     <tr><td>Length</td><td><code>strlen</code>, <code>mb_strlen</code></td><td><code>mb_strlen("G‘ijduvon")</code> → 9</td></tr>
-    <tr><td>Register</td><td><code>strtolower</code>, <code>strtoupper</code>, <code>ucfirst</code>, <code>ucwords</code>, <code>mb_strtoupper</code></td><td><code>ucwords("aziz karimov")</code> → "Aziz Karimov" is the</td></tr>
+    <tr><td>Register</td><td><code>strtolower</code>, <code>strtoupper</code>, <code>ucfirst</code>, <code>ucwords</code>, <code>mb_strtoupper</code></td><td><code>ucwords("aziz karimov")</code> → "Aziz Karimov"</td></tr>
     <tr><td>Cleaning</td><td><code>trim</code>, <code>ltrim</code>, <code>rtrim</code></td><td><code>trim("  ali  ")</code> → "but"</td></tr>
     <tr><td>Search</td><td><code>strpos</code>, <code>str_contains</code>, <code>str_starts_with</code>, <code>str_ends_with</code>, <code>substr_count</code></td><td><code>str_ends_with($f, ".pdf")</code></td></tr>
     <tr><td>Cutting</td><td><code>substr</code>, <code>mb_substr</code></td><td><code>mb_substr("Andijon", 0, 3)</code> → "And"</td></tr>
     <tr><td>Replacement</td><td><code>str_replace</code>, <code>str_ireplace</code>, <code>strtr</code></td><td><code>strtr("салом", ["с"=&gt;"s", …])</code></td></tr>
-    <tr><td>Share / Connect</td><td><code>explode</code>, <code>implode</code>, <code>str_split</code></td><td><code>explode(" ", "a b c")</code> → [a','b','c'] is the same as</td></tr>
+    <tr><td>Splitting / joining</td><td><code>explode</code>, <code>implode</code>, <code>str_split</code></td><td><code>explode(" ", "a b c")</code> → ['a','b','c']</td></tr>
     <tr><td>Formatting</td><td><code>sprintf</code>, <code>str_pad</code>, <code>str_repeat</code>, <code>number_format</code>, <code>wordwrap</code></td><td><code>sprintf("%05d", 42)</code> → "00042"</td></tr>
-    <tr><td>Security of HTML</td><td><code>htmlspecialchars</code>, <code>strip_tags</code>, <code>nl2br</code></td><td><code>htmlspecialchars("&lt;b&gt;")</code> → "&amp;lt;b&amp;gt;"</td></tr>
+    <tr><td>HTML safety</td><td><code>htmlspecialchars</code>, <code>strip_tags</code>, <code>nl2br</code></td><td><code>htmlspecialchars("&lt;b&gt;")</code> → "&amp;lt;b&amp;gt;"</td></tr>
   </tbody></table></div>
 
-  <div class="callout bad"><span class="ct">Most popular traps: strpos() and 0</span><p><code>strpos("salom", "s")</code> returns <b>0</b> (found, at position 0), and <b>false</b> if not found. If you write <code>if (strpos($matn, "s"))</code>, then since 0 is “false”, a successful find also comes out as “not found”! The correct way is <code>if (strpos($matn, "s") !== false)</code> or PHP 8's <code>str_contains($matn, "s")</code>.</p></div>
+  <div class="callout bad"><span class="ct">The most famous trap: strpos() and 0</span><p><code>strpos("salom", "s")</code> returns <b>0</b> (found, at position 0), and <b>false</b> if not found. If you write <code>if (strpos($matn, "s"))</code>, then since 0 is “false”, a successful find also comes out as “not found”! The correct way is <code>if (strpos($matn, "s") !== false)</code> or PHP 8's <code>str_contains($matn, "s")</code>.</p></div>
 
-  <div class="m12-php" data-title="Row lab" data-q="izoh=  Salom!  Bu &lt;b&gt;ajoyib&lt;/b&gt; mahsulot  " data-view="s">
+  <div class="m12-php" data-title="String lab" data-q="izoh=  Salom!  Bu &lt;b&gt;ajoyib&lt;/b&gt; mahsulot  " data-view="s">
   <script type="text/plain" class="kod">
 <?php
 $fish = "Karimov Aziz Bahodirovich";
@@ -901,8 +901,8 @@ $shahar = "G‘ijduvon";
 echo strlen($shahar), " bayt, ", mb_strlen($shahar), " belgi; ", mb_strtoupper($shahar), PHP_EOL;
   </script></div>
 
-  <h3>Transliteration and slug</h3>
-  <p>Sites create beautiful URLs from article titles: Web Programming Basics → <code>/blog/veb-dasturlash-asoslari</code>. This part <b>and slug</b> Let ' s first translate the Cyrillic text into Latin .<code>strtr</code> swapping across the array), followed by lowercase letters and a dash:</p>
+  <h3>Transliteration and “slug”</h3>
+  <p>Sites make a neat URL from an article title: «Veb dasturlash asoslari» → <code>/blog/veb-dasturlash-asoslari</code>. This part is called a <b>slug</b>. We first convert Cyrillic text to Latin (<code>strtr</code> — replacement by an array), then use lowercase letters and hyphens:</p>
   <div class="m12-php" data-title="The Slug Generator" data-q="sarlavha=Андижон давлат университети" data-view="s">
   <script type="text/plain" class="kod">
 <?php
@@ -920,8 +920,8 @@ $sarlavha = $_GET['sarlavha'] ?? "Salom, Dunyo!";
 echo "/blog/" . slug($sarlavha);
   </script></div>
 
-  <h3>Code assignments</h3>
-  <div class="m12-php" data-title="3 . Abbreviation of the F.I.C." data-q="fish=Karimov Aziz Bahodirovich" data-view="s" data-desc="Full F.I.S. (three words, with spaces; there may be extra spaces) appears. Karimov A.B.. <code>trim</code>, <code>preg_split('/\s+/', …)</code> or <code>explode</code>, <code>mb_substr</code>.">
+  <h3>Coding tasks</h3>
+  <div class="m12-php" data-title="3. Abbreviating a full name" data-q="fish=Karimov Aziz Bahodirovich" data-view="s" data-desc="A full name arrives (three words separated by spaces; there may be extra spaces). Output it as «Karimov A.B.». Hint: <code>trim</code>, <code>preg_split('/\s+/', …)</code> or <code>explode</code>, <code>mb_substr</code>.">
   <script type="text/plain" class="kod">
 <?php
 $fish = $_GET['fish'];
@@ -933,7 +933,7 @@ $fish = $_GET['fish'];
 [$fam, $ism, $ota] = preg_split('/\s+/', trim($fish));
 echo $fam . " " . mb_substr($ism, 0, 1) . "." . mb_substr($ota, 0, 1) . ".";
   </script></div>
-  <div class="m12-php" data-title="4 . File type checker" data-q="fayl=Hisobot_2026.PDF" data-view="s" data-desc="The file name comes up. Specify the extension (the part after the last dot) by lowering it to a lowercase letter. jpg, jpeg, png, webp Rasm, pdf, docx Document, other or full-dot names Not allowed. Output: pdf: Document or Not allowed">
+  <div class="m12-php" data-title="4. File type checker" data-q="fayl=Hisobot_2026.PDF" data-view="s" data-desc="A file name is passed in. Determine its extension (the part after the last dot), converted to lowercase. jpg, jpeg, png, webp — «Rasm», pdf, docx — «Hujjat», anything else or a name without a dot — «Ruxsat etilmagan». Result: «pdf: Hujjat» or «Ruxsat etilmagan».">
   <script type="text/plain" class="kod">
 <?php
 $fayl = $_GET['fayl'];
@@ -959,33 +959,33 @@ if ($nuqta === false) {
 
 <section class="sec" data-toc="Regular expressions" data-sub="Topic 12.3">
   <h2>PHP da muntazam ifodalar</h2>
-  <p class="lead-p">A regular expression (regex) is a search pattern for text. It starts with +998 on one line, followed by 9 consecutive digits that represent the rule as . Regex functions in PHP <code>preg_</code> It starts with the PCRE Perl Compatible Regular Expressions library .</p>
+  <p class="lead-p">A regular expression (regex) is a “search pattern” for text. In one line it expresses a rule such as “starts with +998, followed by exactly 9 digits”. In PHP regex functions start with <code>preg_</code> (the PCRE — Perl Compatible Regular Expressions library).</p>
 
-  <div class="table-wrap"><div class="cap">Table 12.5 Regex alphabetically</div>
+  <div class="table-wrap"><div class="cap">Table 12.5. The regex “alphabet”</div>
   <table><thead><tr><th>Symptom</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
-    <tr><td><code>.</code></td><td>any single character (except new line)</td><td><code>/a.a/</code> → ana, aka</td></tr>
-    <tr><td><code>\d \w \s</code></td><td>number / letter-number-_ / space</td><td><code>/\d\d/</code> → «90»</td></tr>
-    <tr><td><code>\D \W \S</code></td><td>the reverse of above</td><td><code>/\D+/</code> → non-numeric</td></tr>
-    <tr><td><code>[abc]</code>, <code>[a-z]</code>, <code>[^0-9]</code></td><td>one of the set / interval / negation</td><td><code>/[A-Z]{2}/</code> → AB</td></tr>
-    <tr><td><code>* + ?</code></td><td>0+ times / 1+ times / 0 or 1 times</td><td><code>/\+?998/</code></td></tr>
-    <tr><td><code>{n}</code>, <code>{n,m}</code></td><td>accurate n times / n to m</td><td><code>/\d{7}/</code></td></tr>
-    <tr><td><code>^ $</code></td><td>beginning / end of line (langs)</td><td><code>/^\d+$/</code> numbers only</td></tr>
+    <tr><td><code>.</code></td><td>any single character (except a newline)</td><td><code>/a.a/</code> → «ana», «aka»</td></tr>
+    <tr><td><code>\d \w \s</code></td><td>digit / letter-digit-_ / whitespace</td><td><code>/\d\d/</code> → «90»</td></tr>
+    <tr><td><code>\D \W \S</code></td><td>the opposites of the above</td><td><code>/\D+/</code> → non-digits</td></tr>
+    <tr><td><code>[abc]</code>, <code>[a-z]</code>, <code>[^0-9]</code></td><td>one from a set / a range / negation</td><td><code>/[A-Z]{2}/</code> → AB</td></tr>
+    <tr><td><code>* + ?</code></td><td>0+ times / 1+ times / 0 or 1 time</td><td><code>/\+?998/</code></td></tr>
+    <tr><td><code>{n}</code>, <code>{n,m}</code></td><td>exactly n times / from n to m</td><td><code>/\d{7}/</code></td></tr>
+    <tr><td><code>^ $</code></td><td>start / end of string (anchors)</td><td><code>/^\d+$/</code> — digits only</td></tr>
     <tr><td><code>( ) |</code></td><td>group / or</td><td><code>/(jpg|png)$/</code></td></tr>
-    <tr><td><code>\</code></td><td>simplify special character</td><td><code>/\./</code> true point</td></tr>
-    <tr><td>flags <code>i m s u x</code></td><td>without register / multi-line / . also add a new line to / UTF-8 / annotated</td><td><code>/salom/iu</code></td></tr>
+    <tr><td><code>\</code></td><td>make a special character ordinary</td><td><code>/\./</code> — a literal dot</td></tr>
+    <tr><td>flags <code>i m s u x</code></td><td>case-insensitive / multiline / . matches newline too / UTF-8 / commented</td><td><code>/salom/iu</code></td></tr>
   </tbody></table></div>
 
-  <div class="table-wrap"><div class="cap">Table 12.6 . The preg_ functions</div>
+  <div class="table-wrap"><div class="cap">Table 12.6. preg_ functions</div>
   <table><thead><tr><th>Function</th><th>Purpose</th><th>Returns</th></tr></thead><tbody>
-    <tr><td><code>preg_match($p, $s, $m)</code></td><td>The first is to find the correspondence, <code>$m</code> write to</td><td>1 or 0</td></tr>
+    <tr><td><code>preg_match($p, $s, $m)</code></td><td>find the first match, write the groups into <code>$m</code></td><td>1 or 0</td></tr>
     <tr><td><code>preg_match_all($p, $s, $m)</code></td><td>all matches</td><td>number of matches</td></tr>
-    <tr><td><code>preg_replace($p, $r, $s)</code></td><td>replacement (<code>$1</code> Group 1)</td><td>newline</td></tr>
-    <tr><td><code>preg_split($p, $s)</code></td><td>split by pattern</td><td>massiv</td></tr>
-    <tr><td><code>preg_replace_callback($p, $fn, $s)</code></td><td>replace each match with a function</td><td>newline</td></tr>
+    <tr><td><code>preg_replace($p, $r, $s)</code></td><td>replacement (<code>$1</code> — group 1)</td><td>newline</td></tr>
+    <tr><td><code>preg_split($p, $s)</code></td><td>split by a pattern</td><td>massiv</td></tr>
+    <tr><td><code>preg_replace_callback($p, $fn, $s)</code></td><td>replace each match using a function</td><td>newline</td></tr>
   </tbody></table></div>
 
   <h3>Regex studio</h3>
-  <p>Select a ready-made pattern or type it yourself. <b>is illuminated</b>The groups are displayed in the table, and at the bottom is PHP code that's ready for this pattern.</p>
+  <p>Pick a ready-made pattern or write your own. The matching parts are <b>highlighted</b> in the text, the groups appear in a table, and below, ready PHP code for this pattern is generated.</p>
   <div class="card" id="m12-rx">
     <style>
       #m12-rx .m12-r{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
@@ -999,9 +999,9 @@ if ($nuqta === false) {
       #m12-rx table{font-size:.88rem}
     </style>
     <h4 style="margin-top:0">:ik-qidiruv: Regex studio</h4>
-    <div class="m12-r"><select id="m12-pre" aria-label="ready pattern"></select></div>
-    <div class="m12-r"><input id="m12-p" aria-label="pattern (PHP style, /.../flags)"><span class="chip" id="m12-ok">—</span></div>
-    <textarea id="m12-t" aria-label="the test text"></textarea>
+    <div class="m12-r"><select id="m12-pre" aria-label="ready-made pattern"></select></div>
+    <div class="m12-r"><input id="m12-p" aria-label="pattern (PHP style, /…/flags)"><span class="chip" id="m12-ok">—</span></div>
+    <textarea id="m12-t" aria-label="test text"></textarea>
     <div class="m12-st" id="m12-st"></div>
     <div class="m12-hl" id="m12-hl"></div>
     <div class="table-wrap" id="m12-gw"></div>
@@ -1042,9 +1042,9 @@ if ($nuqta === false) {
     pick();
   })();
   </script>
-  <div class="callout tip"><span class="ct">About the anchors</span><p>The text ... <b>searching inside</b> <code>^</code> and <code>$</code> is not set (the studio above is). <b>full inspection</b> and of course put: <code>/^\+998\d{9}$/</code>Otherwise <code>"salom+998901234567xyz"</code> It's also going to be right.</p></div>
+  <div class="callout tip"><span class="ct">About anchors</span><p>When <b>searching inside</b> a text, <code>^</code> and <code>$</code> are not added (as in the studio above). But when <b>fully validating</b> an entered value, be sure to add them: <code>/^\+998\d{9}$/</code>. Otherwise <code>"salom+998901234567xyz"</code> also passes as “correct”.</p></div>
 
-  <div class="m12-php" data-title="preg_ functions are active" data-q="tel=8 (90) 123-45-67" data-view="s">
+  <div class="m12-php" data-title="preg_ functions in action" data-q="tel=8 (90) 123-45-67" data-view="s">
   <script type="text/plain" class="kod">
 <?php
 // 1) preg_match: tekshirish + guruhlar
@@ -1069,8 +1069,8 @@ preg_match('/(?<kun>\d{2})\.(?<oy>\d{2})\.(?<yil>\d{4})/', "Sana: 15.01.2027", $
 echo "Yil: {$s['yil']}, oy: {$s['oy']}", PHP_EOL;
   </script></div>
 
-  <h3>Code assignments</h3>
-  <div class="m12-php" data-title="5 . Normalization of the telephone number" data-q="tel=90 123-45-67" data-view="s" data-desc="The number comes in any of the following formats: 90 123-45-67, +998 (90) 123 45 67, 998901234567. <code>preg_replace</code> If there are 9 digits left, add to 998. If the result is 12 digits starting with 998, then it's +998901234567, otherwise Incorrect number.">
+  <h3>Coding tasks</h3>
+  <div class="m12-php" data-title="5. Normalizing a phone number" data-q="tel=90 123-45-67" data-view="s" data-desc="The number comes in any form: «90 123-45-67», «+998 (90) 123 45 67», «998901234567». First remove the non-digits with <code>preg_replace</code>. If 9 digits remain, add 998 at the front. If the result is 12 digits starting with 998, output «+998901234567», otherwise «Noto‘g‘ri raqam».">
   <script type="text/plain" class="kod">
 <?php
 $tel = $_GET['tel'];
@@ -1085,7 +1085,7 @@ if (strlen($r) === 9) {
 }
 echo preg_match('/^998\d{9}$/', $r) ? "+$r" : "Noto‘g‘ri raqam";
   </script></div>
-  <div class="m12-php" data-title="6 . Verification of the passport series" data-q="p=ab 1234567" data-view="s" data-desc="The passport information comes in. Remove the spaces and make it a capital letter. If there is a perfect match (2 Latin letters + 7 digits) ✓ AB1234567, otherwise Format: AA1234567">
+  <div class="m12-php" data-title="6. Checking the passport series" data-q="p=ab 1234567" data-view="s" data-desc="Passport data is passed in. Remove spaces and convert to uppercase. If it matches fully (2 Latin letters + 7 digits) — «✓ AB1234567», otherwise «✕ Format: AA1234567».">
   <script type="text/plain" class="kod">
 <?php
 $p = $_GET['p'];
@@ -1096,7 +1096,7 @@ $p = $_GET['p'];
 $p = strtoupper(str_replace(' ', '', $_GET['p']));
 echo preg_match('/^[A-Z]{2}\d{7}$/', $p) ? "✓ $p" : "✕ Format: AA1234567";
   </script></div>
-  <div class="m12-php" data-title="7 . Format the date (preg_replace + groups)" data-q="matn=Imtihon 2027-01-15 va 2027-02-02 kunlari" data-view="s" data-desc="All in the text <code>YYYY-MM-DD</code> the dates <code>DD.MM.YYYY</code> to view one <code>preg_replace</code> and <code>$1</code>, <code>$2</code>, <code>$3</code> The rest of the text remains unchanged.">
+  <div class="m12-php" data-title="7. Formatting a date (preg_replace + groups)" data-q="matn=Imtihon 2027-01-15 va 2027-02-02 kunlari" data-view="s" data-desc="Convert all <code>YYYY-MM-DD</code> dates in the text to <code>DD.MM.YYYY</code> — with a single <code>preg_replace</code> and the group references <code>$1</code>, <code>$2</code>, <code>$3</code>. The rest of the text must stay unchanged.">
   <script type="text/plain" class="kod">
 <?php
 $matn = $_GET['matn'];
@@ -1108,9 +1108,9 @@ $matn = $_GET['matn'];
 echo preg_replace('/(\d{4})-(\d{2})-(\d{2})/', '$3.$2.$1', $matn);
   </script></div>
 
-  <h3>HTML pattern attribute on the client side</h3>
-  <p>The same pattern can be used in the browser: HTML5 <code>pattern</code> attributes will show the error to the user immediately. But it's just a convenience server anyway <code>preg_match</code> and re-examines it. <code>pattern</code> with a splitter <code>/…/</code> and <code>^…$</code> not written The entire value is checked automatically.</p>
-  <div class="w-web" data-title="8 . Registration form: pattern" data-height="230" data-desc="Requirements: <code>name=&quot;tel&quot;</code>, <code>type=&quot;tel&quot;</code> requiring the number + 998 and 9 in the field <code>pattern</code>; <code>name=&quot;pasport&quot;</code> 2 uppercase Latin letters + 7 numbers <code>pattern</code>i; both <code>required</code>for each; <code>title</code> (advice to be displayed when an error occurs).">
+  <h3>The client side: the HTML pattern attribute</h3>
+  <p>The same pattern can be used in the browser too: the HTML5 <code>pattern</code> attribute shows the user the mistake at once. But this is only a convenience — the server still checks again with <code>preg_match</code>. In <code>pattern</code> you do not write the <code>/…/</code> delimiters or <code>^…$</code> — the whole value is checked automatically.</p>
+  <div class="w-web" data-title="8. Sign-up form: pattern" data-height="230" data-desc="Requirements: in the <code>name=&quot;tel&quot;</code>, <code>type=&quot;tel&quot;</code> field, a <code>pattern</code> requiring +998 and 9 digits; in the <code>name=&quot;pasport&quot;</code> field, a <code>pattern</code> for 2 uppercase Latin letters + 7 digits; both <code>required</code>; a <code>title</code> for each (the hint shown on error).">
   <script type="text/plain" class="html">
 <form>
   <label>Telefon: <input name="tel" placeholder="+998901234567"></label>
@@ -1138,16 +1138,16 @@ button { padding: 8px; border: 0; border-radius: 8px; background: #2563eb; color
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td><code>$a = sort($a);</code></td><td>instead of massive <code>true</code></td><td><code>sort($a);</code></td></tr>
-    <tr><td>to the associative <code>sort()</code></td><td>keys (names) will be lost</td><td><code>asort</code>/<code>arsort</code>/<code>uasort</code></td></tr>
-    <tr><td>after <code>unset</code>, <code>for ($i = 0; $i &lt; count($a); $i++)</code></td><td>Undefined array key starts loading</td><td><code>foreach</code> or <code>array_values()</code></td></tr>
-    <tr><td><code>if (strpos($s, "x"))</code></td><td>A match of order 0 will be not found</td><td><code>!== false</code> or <code>str_contains</code></td></tr>
+    <tr><td><code>$a = sort($a);</code></td><td><code>true</code> instead of the array</td><td><code>sort($a);</code></td></tr>
+    <tr><td><code>sort()</code> on an associative array</td><td>the keys (names) are lost</td><td><code>asort</code>/<code>arsort</code>/<code>uasort</code></td></tr>
+    <tr><td><code>for ($i = 0; $i &lt; count($a); $i++)</code> after <code>unset</code></td><td>Undefined array key — it hits the gap</td><td><code>foreach</code> or <code>array_values()</code></td></tr>
+    <tr><td><code>if (strpos($s, "x"))</code></td><td>a match at position 0 counts as “not found”</td><td><code>!== false</code> or <code>str_contains</code></td></tr>
     <tr><td><code>echo $massiv;</code></td><td>Warning: Array to string conversion</td><td><code>print_r</code>, <code>implode</code>, <code>foreach</code></td></tr>
-    <tr><td><code>substr("O‘zbek", 0, 2)</code></td><td>O character test</td><td><code>mb_substr</code></td></tr>
-    <tr><td>Check Regex without anchor: <code>/\d{9}/</code></td><td>abc123456789xyz is also acceptable</td><td><code>/^\d{9}$/</code></td></tr>
-    <tr><td>Don ' t miss the dot in regex: <code>/adu.uz/</code></td><td>aduXuz is also compatible</td><td><code>/adu\.uz/</code></td></tr>
+    <tr><td><code>substr("O‘zbek", 0, 2)</code></td><td>«O�» — the letter breaks</td><td><code>mb_substr</code></td></tr>
+    <tr><td>Checking with regex without anchors: <code>/\d{9}/</code></td><td>«abc123456789xyz» passes too</td><td><code>/^\d{9}$/</code></td></tr>
+    <tr><td>Not escaping a dot in regex: <code>/adu.uz/</code></td><td>«aduXuz» matches too</td><td><code>/adu\.uz/</code></td></tr>
   </tbody></table></div>
-  <div class="m12-php" data-title="Steam font: word frequency" data-q="matn=Veb veb dasturlash, VEB va PHP!" data-view="s" data-desc="The script should count the words in the text (without register) and output web: 3, starting with the maximum.">
+  <div class="m12-php" data-title="Bug hunt : word frequency" data-q="matn=Veb veb dasturlash, VEB va PHP!" data-view="s" data-desc="The script should count the words in the text (case-insensitive) and list them starting with the most frequent, as «veb: 3». Find 3 errors.">
   <script type="text/plain" class="kod">
 <?php
 $matn = mb_strtolower($_GET['matn']);
@@ -1180,19 +1180,19 @@ foreach ($sanoq as $soz => $n) {
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
-    <li>A map of a massive ordered quality ⇒ value: indexed, associative, and multidimensional.</li>
-    <li><code>$a[] = x</code> at the end; <code>unset</code> leaves a trace; <code>array_values</code> is renumbered.</li>
-    <li>sort/rsort loses the keys; asort/arsort/ksort retains them; usort is your rule.</li>
-    <li>array_map (change), array_filter (select, keys are stored), array_column, and array_sum.</li>
+    <li>An array is an ordered “key ⇒ value” map: indexed, associative, multidimensional.</li>
+    <li><code>$a[] = x</code> — to the end; <code>unset</code> leaves a gap; <code>array_values</code> renumbers.</li>
+    <li>sort/rsort lose the keys; asort/arsort/ksort keep them; usort — your own rule.</li>
+    <li>array_map (transform), array_filter (select, keys are kept), array_column, array_sum.</li>
     <li>Strings: trim → check → mb_ functions; test the strpos result with <code>!== false</code>.</li>
-    <li>Regex: <code>/^…$/</code> full inspection; <code>\d \w \s</code>, <code>[ ]</code>, <code>{n}</code>, <code>( )</code>; preg_match / _ all / _ replace / _ split .</li>
+    <li>Regex: <code>/^…$/</code> — full validation; <code>\d \w \s</code>, <code>[ ]</code>, <code>{n}</code>, <code>( )</code>; preg_match / _all / _replace / _split.</li>
   </ol></div>
   <div class="hayot">
     <div><span class="e">:ik-savat:</span><b>Uzum cart</b>Products are a multidimensional array, the total is array_sum + array_column.</div>
     <div><span class="e">:ik-telefon:</span><b>Sign-up</b>Phone and passport are checked with preg_match; on error the form is returned.</div>
     <div><span class="e">:ik-havola:</span><b>Blog URLs</b>A slug from the title: strtr + preg_replace.</div>
   </div>
-  <div class="w-match" data-title="Role and function"><script type="application/json">
+  <div class="w-match" data-title="Task and function"><script type="application/json">
   [["Qiymat bo‘yicha saralash, kalitlar saqlansin","<code>asort()</code>"],["Jadvaldan bitta ustunni olish","<code>array_column()</code>"],["Satrni vergul bo‘yicha massivga","<code>explode()</code>"],["Belgilar soni (UTF-8)","<code>mb_strlen()</code>"],["Matndagi barcha mosliklar","<code>preg_match_all()</code>"],["Naqsh bo‘yicha almashtirish","<code>preg_replace()</code>"]]
   </script></div>
 </section>
@@ -1216,23 +1216,23 @@ foreach ($sanoq as $soz => $n) {
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Explain the three types of arrays in PHP, with examples.</summary><p>Indexed (<code>[10, 20]</code>), associative (<code>['ism' =&gt; 'Aziz']</code>), multi-dimensional (<code>[['ism' =&gt; 'A'], ['ism' =&gt; 'B']]</code>).</p></details>
-    <details class="qa"><summary>What happens to the keys after unset (), and how can we fix it?</summary><p>The key dies, and the rest are not renumbered (click). <code>array_values()</code> returns the keys from 0.</p></details>
-    <details class="qa"><summary>What's the difference between sort, asort, xort and usort?</summary><p>sort by value, keys are new; asort by value, key is retained; ksort by key; usort with the comparison function you gave.</p></details>
-    <details class="qa"><summary>How do array_map and array_filter work?</summary><p>array_map returns a new array by applying the function to each element; array_filter leaves out elements (with keys) that are returned as true.</p></details>
-    <details class="qa"><summary>How do you extract a single column from the list of rows in the database?</summary><p><code>array_column($qatorlar, 'ustun')</code>; e.g., the score list followed by array_sum, statistics with max.</p></details>
-    <details class="qa"><summary>Why must the result of strpos() be checked with <code>!== false</code>?</summary><p>Returns 0 if the match is in position 0, and 0 is logically false.</p></details>
-    <details class="qa"><summary>What are the functions of explode and implode?</summary><p>explode divides the row into an array by separator (CSV line, tags); implode connects elements of the array to a row by separator.</p></details>
-    <details class="qa"><summary>What is a regular expression? How does PHP write it?</summary><p>A language for describing text patterns. In PHP, between the separators, with flags at the end: <code>'/^[A-Z]{2}\d{7}$/'</code>; used with preg_ functions.</p></details>
-    <details class="qa"><summary>What is the difference between preg_match and preg_match_all?</summary><p>preg_match finds the first match and returns 1/0; preg_match_all finds all matches and returns their number; both write groups to the third argument.</p></details>
-    <details class="qa"><summary>Why do we need ^ and $ in a pattern that completely checks the input data?</summary><p>Without them, the pattern matches any part of the string and skips over an invalid value with extra characters.</p></details>
+    <details class="qa"><summary>Explain the three types of arrays in PHP with examples.</summary><p>Indexed (<code>[10, 20]</code>), associative (<code>['ism' =&gt; 'Aziz']</code>), multidimensional (<code>[['ism' =&gt; 'A'], ['ism' =&gt; 'B']]</code>).</p></details>
+    <details class="qa"><summary>What happens to the keys after unset() and how can this be fixed?</summary><p>The key is removed, the others are not renumbered (a gap). <code>array_values()</code> assigns the keys anew from 0.</p></details>
+    <details class="qa"><summary>What is the difference between sort, asort, ksort and usort?</summary><p>sort — by value, keys are new; asort — by value, keys are kept; ksort — by key; usort — with a comparison function you provide.</p></details>
+    <details class="qa"><summary>How do array_map and array_filter work?</summary><p>array_map applies a function to every element and returns a new array; array_filter keeps the elements (with their keys) for which the function returned true.</p></details>
+    <details class="qa"><summary>How do you get one column from a list of rows that came from the database?</summary><p><code>array_column($qatorlar, 'ustun')</code>; for example, a list of scores — then statistics with array_sum and max.</p></details>
+    <details class="qa"><summary>Why must the result of strpos() be checked with <code>!== false</code>?</summary><p>If the match is at position 0, 0 is returned, and 0 is logically false. A strict comparison distinguishes “not found” (false) from “at position 0”.</p></details>
+    <details class="qa"><summary>What do explode and implode do?</summary><p>explode splits a string into an array by a delimiter (a CSV row, tags); implode joins array elements into a string with a delimiter.</p></details>
+    <details class="qa"><summary>What is a regular expression? How is it written in PHP?</summary><p>A language for describing a text pattern. In PHP it is written between delimiters, with flags at the end: <code>'/^[A-Z]{2}\d{7}$/'</code>; it is used with preg_ functions.</p></details>
+    <details class="qa"><summary>What is the difference between preg_match and preg_match_all?</summary><p>preg_match finds the first match and returns 1/0; preg_match_all finds all of them and returns their number; both write the groups into the third argument.</p></details>
+    <details class="qa"><summary>Why are ^ and $ required in a pattern that fully validates entered data?</summary><p>Without them the pattern may match a part anywhere in the string and let through an invalid value with extra characters.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Comparing XML and JSON formats, exploring their roles in web services.</b> (6 hours). PHP array is the most natural bridge to JSON: <code>json_encode($massiv)</code> It creates an API response in a row.</p>
-  <div class="m12-php" data-title="Massive → JSON (response from the API)" data-view="s">
+  <p>Independent work topic from the course syllabus: <b>“Compare the XML and JSON formats and study their place in web services.”</b> (6 hours). A PHP array is the most natural bridge to JSON: <code>json_encode($massiv)</code> builds an API response in one line.</p>
+  <div class="m12-php" data-title="Array → JSON (API response)" data-view="s">
   <script type="text/plain" class="kod">
 <?php
 $javob = [
@@ -1247,33 +1247,33 @@ echo json_encode($javob), PHP_EOL, PHP_EOL;
 echo json_encode($javob, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
   </script></div>
   <ol class="num-list">
-    <li>Compare XML and JSON in a table: syntax, size, readability, types, schema (XSD/JSON Schema), areas of application (RSS, SOAP, sitemap.xml REST API, configuration) and find an example for each from services in Uzbekistan</li>
-    <li>Create the data in your version as a PHP array, <code>json_encode</code> Convert to JSON and then write the same data manually as XML. Compare the size of both files (in bytes).</li>
-    <li><code>json_decode</code> You can use the JSON to convert back into an array and then draw a HTML table from it.</li>
+    <li>Compare XML and JSON in a table: syntax, size, readability, types, schema (XSD / JSON Schema), areas of use (RSS, SOAP, sitemap.xml — REST API, configuration). Find an example from services in Uzbekistan for each.</li>
+    <li>Build the data from your variant as a PHP array, convert it to JSON with <code>json_encode</code> and write the same data by hand as XML. Compare the sizes (bytes) of the two files.</li>
+    <li>Turn the JSON back into an array with <code>json_decode</code> and draw an HTML table from it.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment (data set)"><script type="application/json">
   ["Kutubxona: 5 ta kitob (nom, muallif, yil, mavjudligi).","Dars jadvali: bir haftalik juftliklar (kun, vaqt, fan, xona).","Do‘kon katalogi: 6 ta mahsulot (nom, narx, kategoriya, chegirma).","Ob-havo: 7 kunlik prognoz (sana, harorat min/max, holat).","Futbol jadvali: 6 ta jamoa (nom, o‘yinlar, ochko, to‘plar farqi).","Avtobus yo‘nalishlari: 4 ta marshrut (raqam, bekatlar ro‘yxati, interval).","Kinoteatr seanslari: 5 ta film (nom, janr, vaqtlar massivi).","Universitet fakultetlari: 4 ta fakultet va ularning yo‘nalishlari (ichma-ich).","Restoran menyusi: kategoriyalar va taomlar (ichma-ich, narx bilan).","Valyuta kurslari: 5 ta valyuta (kod, nom, kurs, o‘zgarish).","Talabalar baholari: 5 ta talaba va ularning 3 fandan ballari (ichma-ich).","Tadbirlar kalendari: 5 ta tadbir (nom, sana, joy, ishtirokchilar soni)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Evaluation criteria</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Full XML and JSON comparison table with examples</td><td>2</td></tr>
-    <tr><td>The PHP array is correctly configured, the json_encode result is correct (UNESCAPED_UNICODE)</td><td>1</td></tr>
-    <tr><td>XML layout is correct (closed tags, root element), sizes are compared</td><td>1</td></tr>
-    <tr><td>json_decode → works with HTML table</td><td>1</td></tr>
+    <tr><td>The XML and JSON comparison table is complete, with examples</td><td>2</td></tr>
+    <tr><td>The PHP array is built correctly, the json_encode result is correct (UNESCAPED_UNICODE)</td><td>1</td></tr>
+    <tr><td>The XML version is correct (closed tags, a root element), the sizes are compared</td><td>1</td></tr>
+    <tr><td>json_decode → HTML table works</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Massively</b>A mapping of the ordered quality ⇒ value: index, associative, multidimensional.</div>
-    <div><b>Tracking keys</b>unset presses; sort stores new keys; and asort/short</div>
-    <div><b>Functional style</b>array_map, array_filter, array_reduce, and array_column without cycles.</div>
-    <div><b>Table = array of arrays</b>A MySQL result arrives exactly like this (lecture 13).</div>
-    <div><b>Rows and columns</b>trim, explode/implode, str_replace/strtr, sprintf; mb_ for the UTF-8</div>
+    <div><b>Array</b>An ordered “key ⇒ value” map: indexed, associative, multidimensional.</div>
+    <div><b>Watch the keys</b>unset — a gap; sort — new keys; asort/ksort — keep them.</div>
+    <div><b>Functional style</b>array_map, array_filter, array_reduce, array_column — processing without loops.</div>
+    <div><b>Table = array of arrays</b>A MySQL result arrives exactly like this (Lecture 13).</div>
+    <div><b>Strings</b>trim, explode/implode, str_replace/strtr, sprintf; mb_ for UTF-8.</div>
     <div><b>The strpos trap</b>0 ≠ false: <code>!== false</code> or str_contains.</div>
-    <div><b>The Regex</b>/map/flags; ^...$ full scan; groups are $m[1], named ones are $m['kun'].</div>
-    <div><b>Double layered protection</b>In the browser, pattern convenience; in the server preg_match guarantee.</div>
+    <div><b>Regex</b>/naqsh/bayroqlar; ^…$ for full validation; groups $m[1], named ones $m['kun'].</div>
+    <div><b>Two layers of protection</b>pattern in the browser is convenience; preg_match on the server is the guarantee.</div>
   </div>
 </section>
 <style>

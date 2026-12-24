@@ -653,11 +653,11 @@ code{color:var(--accent)}
   <div class="num">11</div>
 </header>
 <section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>能够阅读php.net文档中的函数签名，并用正确的参数调用内置函数</li><li>您可以处理行，数学，日期和格式化函数 （strlen/mb_strlen， number_format， round， date， sprintf）</li><li>你可以写出参数函数，标准函数，类型函数和返回函数.</li><li>匿名函数，可以区分为 closure （use） 和 strelkali函数 （fn），并作为回调传递</li><li>通过解释局部，全球和静态变量的范围，您可以找到"未定义变量"错误的原因.</li><li>你可以把基本和递归状态分开来写递归函数 （如因子，级别，内向菜单）.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>内置函数</li><li>自定义函数</li><li>范围和递归</li></ol></div></div><div class="pyto"><p>函数就像一张“菜谱卡”：有名称、需要的食材（参数）和做好的菜（return）。不要混淆echo和return：echo输出到屏幕，return则把值<b>返回</b>到调用处。</p></div></section>
-<div class="hook"><b class="q">为什么Instagram的程序员不会在每一条帖子中分别计算120万？</b><p>点赞数为1 234 567时显示«1,2 mln»，为15 300时显示«15,3 ming»。在数百个页面上反复写这条规则，简直是制造错误的工厂：改了一处，别处还是旧的。解决办法是把规则放进<b>一个函数</b>里：<code>qisqa_son(1234567)</code> → «1,2 mln»。今天我们就学习建造这样的“小工厂”。</p></div>
+<div class="hook"><b class="q">为什么 Instagram 的开发者不在每条帖子里单独计算“120 万”这样的文字？</b><p>点赞数为1 234 567时显示«1,2 mln»，为15 300时显示«15,3 ming»。在数百个页面上反复写这条规则，简直是制造错误的工厂：改了一处，别处还是旧的。解决办法是把规则放进<b>一个函数</b>里：<code>qisqa_son(1234567)</code> → «1,2 mln»。今天我们就学习建造这样的“小工厂”。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"Funksiya","d":"Nomlangan, qayta ishlatiladigan kod bloki. Kirish qiymatlarini (parametrlar) olib, natija qaytaradi: <code>function kvadrat($x) { return $x * $x; }</code>"},
    {"t":"准备好 （内部） 的函数","d":"PHP bilan birga keladigan funksiya: <code>strlen()</code>, <code>round()</code>, <code>date()</code>. Ularning to‘liq ro‘yxati — php.net/manual."},
@@ -675,37 +675,37 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="内置函数" data-sub="主题 11.1">
   <h2>内置函数</h2>
-  <p class="lead-p">虽然PHP提供了成千上万种已备用的函数，包括行，数字，日期，文件和网络等. <b>阅读文件</b> 他知道.</p>
+  <p class="lead-p">PHP 自带成千上万个现成函数——处理字符串、数字、日期、数组、文件和网络。优秀的程序员并不背下它们，但会<b>查阅文档</b>。</p>
 
-  <h3>读取函数签名</h3>
-  <p>在 php.net 中的每个函数 <b>签名</b> （signature） 文件.如果你学会了读它，你就可以在文档中使用任何函数：</p>
+  <h3>读懂函数签名</h3>
+  <p>php.net 上为每个函数给出了<b>签名</b>（signature）。学会读它，就能借助文档使用任何函数：</p>
   <figure class="fig">
-    <svg viewBox="0 0 700 170" role="img" aria-label="str_pad 函数签名的部分">
+    <svg viewBox="0 0 700 170" role="img" aria-label="str_pad 函数签名的组成部分">
       <g font-family="Fira Code, Consolas, monospace" font-size="15">
-        <text x="10" y="80" fill="var(--text)"><tspan fill="#60A5FA">str_pad</tspan>(<tspan fill="#F472B6">string</tspan> $字符串 <tspan fill="#F472B6">int</tspan> 这里是$length， <tspan fill="#F472B6">string</tspan> $pad = <tspan fill="#FBBF24">" "</tspan>, …): <tspan fill="#34D399">string</tspan></text>
+        <text x="10" y="80" fill="var(--text)"><tspan fill="#60A5FA">str_pad</tspan>(<tspan fill="#F472B6">string</tspan> $string, <tspan fill="#F472B6">int</tspan> $length, <tspan fill="#F472B6">string</tspan> $pad = <tspan fill="#FBBF24">" "</tspan>, …): <tspan fill="#34D399">string</tspan></text>
       </g>
       <g font-family="DM Sans, system-ui" font-size="12.5" fill="var(--muted)">
         <line x1="40" y1="88" x2="40" y2="125" stroke="#60A5FA"/><text x="10" y="142" fill="#60A5FA">名称</text>
         <line x1="150" y1="88" x2="150" y2="125" stroke="#F472B6"/><text x="110" y="142" fill="#F472B6">参数类型</text>
-        <line x1="420" y1="88" x2="420" y2="125" stroke="#FBBF24"/><text x="350" y="142" fill="#FBBF24">标准值 （可选）</text>
-        <line x1="640" y1="88" x2="640" y2="40" stroke="#34D399"/><text x="560" y="30" fill="#34D399">返回的类型</text>
-        <text x="10" y="165">强制性参数在前面，默认值在后面.</text>
+        <line x1="420" y1="88" x2="420" y2="125" stroke="#FBBF24"/><text x="350" y="142" fill="#FBBF24">默认值（可选）</text>
+        <line x1="640" y1="88" x2="640" y2="40" stroke="#34D399"/><text x="560" y="30" fill="#34D399">返回类型</text>
+        <text x="10" y="165">必填参数在前，带默认值的参数放在最后。</text>
       </g>
     </svg>
-    <figcaption><b>图 11.1 这里</b> php. net 函数签名的部分</figcaption>
+    <figcaption><b>图 11.1</b> php.net 上函数签名的组成部分</figcaption>
   </figure>
 
-  <div class="table-wrap"><div class="cap">表11.1 . 最常用的预制函数</div>
-  <table><thead><tr><th>组</th><th>函数</th><th>示例 → 结果</th></tr></thead><tbody>
+  <div class="table-wrap"><div class="cap">表 11.1 最常用的内置函数</div>
+  <table><thead><tr><th>类别</th><th>函数</th><th>示例 → 结果</th></tr></thead><tbody>
     <tr><td>字符串</td><td><code>strlen, mb_strlen, strtoupper, ucfirst, trim, str_replace, substr, str_pad</code></td><td><code>str_pad("7", 3, "0", STR_PAD_LEFT)</code> → "007"</td></tr>
     <tr><td>数学</td><td><code>abs, round, floor, ceil, max, min, sqrt, pow, intdiv, rand</code></td><td><code>round(3.14159, 2)</code> → 3.14</td></tr>
     <tr><td>格式化</td><td><code>number_format, sprintf, printf</code></td><td><code>number_format(1250000, 0, '', ' ')</code> → "1 250 000"</td></tr>
-    <tr><td>日期和时间</td><td><code>date, time, mktime, checkdate</code></td><td><code>date('d.m.Y')</code> → "28.11.2026"</td></tr>
-    <tr><td>检查类型</td><td><code>is_numeric, is_int, intval, gettype</code></td><td><code>is_numeric("12.5")</code> → true</td></tr>
+    <tr><td>日期与时间</td><td><code>date, time, mktime, checkdate</code></td><td><code>date('d.m.Y')</code> → "28.11.2026"</td></tr>
+    <tr><td>类型检查</td><td><code>is_numeric, is_int, intval, gettype</code></td><td><code>is_numeric("12.5")</code> → true</td></tr>
     <tr><td>数组（第 12 讲）</td><td><code>count, sort, in_array, implode, explode</code></td><td><code>count([1, 2, 3])</code> → 3</td></tr>
   </tbody></table></div>
 
-  <h3>交互式参考文献</h3>
+  <h3>交互式参考手册</h3>
   <p>从列表中选择一个函数，修改实参，然后点击<b>调用</b>。结果以<code>var_dump()</code>的形式显示——连同类型。像在php.net上一样边“玩”边学。</p>
   <div class="card" id="m11-ref">
     <style>
@@ -719,7 +719,7 @@ code{color:var(--accent)}
       #m11-ref .m11-cat{font:700 11px var(--f-mono);color:var(--accent-2);text-transform:uppercase;letter-spacing:.08em}
     </style>
     <h4 style="margin-top:0">:ik-kitob: 迷你php.net：试试函数</h4>
-    <div class="m11-top"><select id="m11-f" aria-label="函数"></select><input id="m11-a" aria-label="实参"><button class="btn sm primary" type="button" id="m11-run">▶ 打电话给他们</button></div>
+    <div class="m11-top"><select id="m11-f" aria-label="函数"></select><input id="m11-a" aria-label="实参"><button class="btn sm primary" type="button" id="m11-run">▶ 调用</button></div>
     <div class="m11-cat" id="m11-cat" style="margin-top:10px"></div>
     <div class="m11-sig" id="m11-sig"></div>
     <p class="m11-d" id="m11-d"></p>
@@ -763,10 +763,10 @@ code{color:var(--accent)}
   })();
   </script>
 
-  <div class="callout warn"><span class="ct">斯特伦和乌兹别克字母</span><p><code>strlen("O‘zbekiston")</code>返回13，尽管字符只有11个：在UTF-8编码中«‘»（U+2018）占<b>3个字节</b>。检查文本长度时（例如“名字至少3个字母”这一规则）请用<code>mb_strlen()</code>，截取时用<code>mb_substr()</code>，否则字母会“断裂”，屏幕上出现<code>�</code>。</p></div>
+  <div class="callout warn"><span class="ct">strlen 与乌兹别克语字母</span><p><code>strlen("O‘zbekiston")</code>返回13，尽管字符只有11个：在UTF-8编码中«‘»（U+2018）占<b>3个字节</b>。检查文本长度时（例如“名字至少3个字母”这一规则）请用<code>mb_strlen()</code>，截取时用<code>mb_substr()</code>，否则字母会“断裂”，屏幕上出现<code>�</code>。</p></div>
 
-  <h3>格式：索姆，日期和支票</h3>
-  <div class="m11-php" data-title="电子支票： number_format，sprintf，date" data-view="s">
+  <h3>格式化：苏姆、日期与收据</h3>
+  <div class="m11-php" data-title="电子收据：number_format、sprintf、date" data-view="s">
   <script type="text/plain" class="kod">
 <?php
 $mahsulot = "Smartfon Redmi";
@@ -786,7 +786,7 @@ printf("%-18s %13s\n", "JAMI:", number_format($tolov, 0, '', ' ') . " so‘m");
 echo "Sana: ", date("d.m.Y"), PHP_EOL;
   </script></div>
 
-  <h3>代码任务</h3>
+  <h3>编程题</h3>
   <div class="m11-php" data-title="1. 价格标签" data-q="narx=1250000" data-view="s" data-desc="传入<code>narx</code>（整数）。按乌兹别克习惯输出：千位用空格分隔，末尾加« so‘m»：<code>1 250 000 so‘m</code>。请使用<code>number_format()</code>。">
   <script type="text/plain" class="kod">
 <?php
@@ -798,7 +798,7 @@ $narx = (int) $_GET['narx'];
 $narx = (int) $_GET['narx'];
 echo number_format($narx, 0, '', ' ') . " so‘m";
   </script></div>
-  <div class="m11-php" data-title="2 ， 隐藏卡号" data-q="karta=8600123456781234" data-view="s" data-desc="传入一个16位卡号。像Click/Payme那样显示：<code>8600 **** **** 1234</code>——保留前4位和后4位。请使用<code>substr()</code>。">
+  <div class="m11-php" data-title="2. 隐藏银行卡号" data-q="karta=8600123456781234" data-view="s" data-desc="传入一个16位卡号。像Click/Payme那样显示：<code>8600 **** **** 1234</code>——保留前4位和后4位。请使用<code>substr()</code>。">
   <script type="text/plain" class="kod">
 <?php
 $karta = $_GET['karta'];
@@ -813,9 +813,9 @@ echo substr($karta, 0, 4) . " **** **** " . substr($karta, -4);
 
 <section class="sec" data-toc="自定义函数" data-sub="主题 11.2">
   <h2>自定义函数</h2>
-  <p class="lead-p">如果没有一个已备好的函数，那么你就把它写成.这就是DRY （Don't Repeat Yourself） 的基本原理：如果编写了相同的代码两次，现在是时候将其转换为函数了.</p>
+  <p class="lead-p">现成函数不够用时，就自己编写。这是“DRY”（Don’t Repeat Yourself——不要重复自己）原则的基础：同样的代码写了两遍，就该把它提取成函数了。</p>
 
-  <div class="callout def"><span class="ct">定义</span><p><strong>用户功能</strong> 程序员 <code>function</code> 一个代码块，它包含一个名字，参数和body. 只有在被调用时才会执行， <code>return</code> 返回一个结果.</p></div>
+  <div class="callout def"><span class="ct">定义</span><p><strong>用户自定义函数</strong>是程序员用 <code>function</code> 关键字声明的代码块，包含名称、参数和函数体。它只在被调用时执行，并通过 <code>return</code> 返回结果。</p></div>
   <pre class="code"><span class="code-cap">sintaksis</span><span class="tk">function</span> <span class="tb">nomi</span>(<span class="tk">int</span> $p1, <span class="tk">string</span> $p2 = <span class="ts">"standart"</span>): <span class="tk">string</span>
 {
     <span class="tc">// tana</span>
@@ -824,31 +824,31 @@ echo substr($karta, 0, 4) . " **** **** " . substr($karta, -4);
 $x = <span class="tb">nomi</span>(<span class="tn">5</span>);          <span class="tc">// chaqirish</span></pre>
 
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--bad)">反应函数</h4><pre class="code"><span class="tk">function</span> chegirma($n) {
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">✕ 用 echo 输出的函数</h4><pre class="code"><span class="tk">function</span> chegirma($n) {
     <span class="tb">echo</span> $n * <span class="tn">0.9</span>;
 }
 $x = chegirma(<span class="tn">100</span>) + <span class="tn">5</span>;
-<span class="tc">// 90 chiqadi, lekin $x = 5 !</span></pre><p style="margin:0">不能重复使用结果.</p></div>
+<span class="tc">// 90 chiqadi, lekin $x = 5 !</span></pre><p style="margin:0">结果无法再次使用。</p></div>
     <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ 使用return返回值的函数</h4><pre class="code"><span class="tk">function</span> chegirma($n) {
     <span class="tk">return</span> $n * <span class="tn">0.9</span>;
 }
 $x = chegirma(<span class="tn">100</span>) + <span class="tn">5</span>;
-<span class="tc">// $x = 95</span></pre><p style="margin:0">结果可以在任何地方使用.</p></div>
+<span class="tc">// $x = 95</span></pre><p style="margin:0">结果可以在任何地方使用。</p></div>
   </div>
 
-  <h3>参数：标准值，种类公告，变量</h3>
-  <div class="table-wrap"><div class="cap">表11.2 . 参数选择</div>
-  <table><thead><tr><th>功能</th><th>写法</th><th>备注</th></tr></thead><tbody>
+  <h3>参数：默认值、类型声明、可变参数</h3>
+  <div class="table-wrap"><div class="cap">表 11.2 参数特性</div>
+  <table><thead><tr><th>功能</th><th>写法</th><th>说明</th></tr></thead><tbody>
     <tr><td>默认值</td><td><code>function salom($ism = "Mehmon")</code></td><td>未传实参时使用；用于最后几个参数</td></tr>
     <tr><td>类型声明</td><td><code>function yosh(int $yil): int</code></td><td>类型错误→TypeError；类似<code>"2006"</code>的数字字符串会转换为int</td></tr>
-    <tr><td>可能为null</td><td><code>function f(?string $izoh = null)</code></td><td><code>?</code> null 也可以接受</td></tr>
-    <tr><td>强制模式</td><td><code>declare(strict_types=1);</code></td><td>在文件头部： 关闭自动巡回</td></tr>
-    <tr><td>变种</td><td><code>function ortacha(...$sonlar)</code></td><td>任意参数 → 大量</td></tr>
-    <tr><td>有链接</td><td><code>function oshir(&amp;$n) { $n++; }</code></td><td>改变主变量</td></tr>
-    <tr><td>命名参数 （PHP 8）</td><td><code>str_pad(string: "7", length: 3, pad_type: STR_PAD_LEFT, pad_string: "0")</code></td><td>不整齐且可读 （没有沙盒）</td></tr>
+    <tr><td>可以为 null</td><td><code>function f(?string $izoh = null)</code></td><td><code>?</code>——也接受 null</td></tr>
+    <tr><td>严格模式</td><td><code>declare(strict_types=1);</code></td><td>写在文件开头：关闭自动类型转换</td></tr>
+    <tr><td>可变参数</td><td><code>function ortacha(...$sonlar)</code></td><td>任意数量的参数 → 数组</td></tr>
+    <tr><td>按引用</td><td><code>function oshir(&amp;$n) { $n++; }</code></td><td>原变量会被修改</td></tr>
+    <tr><td>命名参数（PHP 8）</td><td><code>str_pad(string: "7", length: 3, pad_type: STR_PAD_LEFT, pad_string: "0")</code></td><td>顺序任意、易读（沙盒中不支持）</td></tr>
   </tbody></table></div>
 
-  <div class="m11-php" data-title="功能工作坊" data-view="s">
+  <div class="m11-php" data-title="函数工坊" data-view="s">
   <script type="text/plain" class="kod">
 <?php
 function salom(string $ism, string $soz = "Salom"): string {
@@ -872,9 +872,9 @@ echo "GPA: ", ortacha(4.5, 3.8, 5, 4.2), PHP_EOL;
 // echo yosh("ikki ming");   // ← izohni olib tashlang: TypeError
   </script></div>
 
-  <h3>函数  HTML 组件工厂</h3>
+  <h3>函数——HTML“组件”工厂</h3>
   <p>在Web编程中，函数常常<b>返回一段HTML</b>。它是React组件在服务器端的“祖父”：写一次的<code>karta()</code>函数能以统一风格画出上百张商品卡片。</p>
-  <div class="m11-php" data-title="产品卡片" data-height="250">
+  <div class="m11-php" data-title="商品卡片" data-height="250">
   <script type="text/plain" class="kod">
 <?php
 function narx(int $som): string {
@@ -893,15 +893,15 @@ echo karta("Powerbank", 189000);
 echo karta("Sichqoncha", 99000, 10);
   </script></div>
 
-  <h3>匿名函数，closure 和 fn</h3>
+  <h3>匿名函数、闭包与 fn</h3>
   <p>函数可以作为<b>值</b>保存并传给另一个函数。这就是<b>callback</b>：例如<code>array_map()</code>会把你给的函数应用到每个元素上。</p>
-  <div class="table-wrap"><div class="cap">表11.3. 函数的三种形式</div>
+  <div class="table-wrap"><div class="cap">表 11.3 函数的三种形式</div>
   <table><thead><tr><th>外观</th><th>示例</th><th>外部变量</th></tr></thead><tbody>
-    <tr><td>已命名的</td><td><code>function kv($x) { return $x * $x; }</code></td><td>不显示 （参数或全局）</td></tr>
-    <tr><td>匿名 （关闭）</td><td><code>$kv = function($x) use ($k) { return $x * $k; };</code></td><td><code>use</code> 发送给国家</td></tr>
-    <tr><td>射线 （fn）</td><td><code>$kv = fn($x) =&gt; $x * $k;</code></td><td>自动查看 （作为副本）</td></tr>
+    <tr><td>命名函数</td><td><code>function kv($x) { return $x * $x; }</code></td><td>看不到（需参数或 global）</td></tr>
+    <tr><td>匿名函数（closure）</td><td><code>$kv = function($x) use ($k) { return $x * $k; };</code></td><td>通过 <code>use</code> 获取副本</td></tr>
+    <tr><td>箭头函数（fn）</td><td><code>$kv = fn($x) =&gt; $x * $k;</code></td><td>自动可见（按值复制）</td></tr>
   </tbody></table></div>
-  <div class="m11-php" data-title="回调：数组_地图，数组_过器" data-view="s">
+  <div class="m11-php" data-title="回调：array_map、array_filter、usort" data-view="s">
   <script type="text/plain" class="kod">
 <?php
 $narxlar = [12000, 45000, 8000, 99000];
@@ -922,7 +922,7 @@ usort($narxlar, fn($a, $b) => $b <=> $a);
 echo "Kamayish: ", implode(", ", $narxlar), PHP_EOL;
   </script></div>
 
-  <h3>代码任务</h3>
+  <h3>编程题</h3>
   <div class="m11-php" data-title="3. chegirma()函数" data-view="s" data-desc="编写函数<code>chegirma(int $narx, int $foiz = 10): int</code>：返回按foiz百分比打折后的整数金额（使用<code>intdiv</code>）。下面三行请勿改动——它们就是测试本身。">
   <script type="text/plain" class="kod">
 <?php
@@ -966,7 +966,7 @@ function qisqa_son(int $n): string {
 }
 echo qisqa_son((int) $_GET['n']);
   </script></div>
-  <div class="m11-php" data-title="5. tugma()——HTML组件" data-view="s" data-desc="<code>tugma(string $matn, string $rang = &quot;blue&quot;): string</code> 的功能 <code>&lt;button class=&quot;btn btn-blue&quot;&gt;Saqlash&lt;/button&gt;</code> 这样的行 <b>返回一个</b>. 保持下方的回声行不变">
+  <div class="m11-php" data-title="5. tugma()——HTML组件" data-view="s" data-desc="函数 <code>tugma(string $matn, string $rang = &quot;blue&quot;): string</code> 应当<b>返回</b>形如 <code>&lt;button class=&quot;btn btn-blue&quot;&gt;Saqlash&lt;/button&gt;</code> 的字符串。下面的 echo 行不要改动。">
   <script type="text/plain" class="kod">
 <?php
 
@@ -986,13 +986,13 @@ echo tugma("O‘chirish", "red"), PHP_EOL;
   </script></div>
 </section>
 
-<section class="sec" data-toc="扩展和递归" data-sub="主题 11.3">
+<section class="sec" data-toc="作用域与递归" data-sub="主题 11.3">
   <h2>范围和递归</h2>
   <p class="lead-p">函数像一间有自己房间的“办公室”。里面创建的东西留在里面；要看到外面的东西，必须从门（通过参数）带进来。这并非偶然——它保护你免受隐蔽错误的困扰。</p>
 
-  <h3>局部和全球变量</h3>
-  <p>与JavaScript不同的是，PHP中的函数 <b>不能自动查看外部变量</b>. 启动并读取警告：</p>
-  <div class="m11-php" data-title="大规模的经验" data-view="s" data-desc="第一个函数警告&quot;未定义变量&quot;，这是故意的. 比较下面三种解决方案.">
+  <h3>局部变量与全局变量</h3>
+  <p>与 JavaScript 不同，PHP 中的函数<b>不会自动看到外部变量</b>。运行一下，读一读警告信息：</p>
+  <div class="m11-php" data-title="作用域实验" data-view="s" data-desc="第一个函数会给出“Undefined variable”警告——这是故意的。请比较后面的三种解决办法。">
   <script type="text/plain" class="kod">
 <?php
 $universitet = "ADU";
@@ -1012,11 +1012,11 @@ echo yomon(), PHP_EOL;
 echo yaxshi($universitet), PHP_EOL;
 echo global_bilan(), PHP_EOL;
   </script></div>
-  <div class="callout tip"><span class="ct">一个好的做法</span><p>函数所需的所有内容 <b>参数：</b> 通过 <b>返回一个</b> 让我们来看. <code>global</code> 和第 <code>$GLOBALS</code> 很难找出哪个函数改变了哪个变量，也很难单独测试这些函数.</p></div>
+  <div class="callout tip"><span class="ct">良好实践</span><p>函数需要的一切都通过<b>参数</b>传入，结果用 <b>return</b> 返回。<code>global</code> 和 <code>$GLOBALS</code> 会让代码混乱：很难查出哪个函数改了哪个变量。这样的函数也很难单独测试。</p></div>
 
-  <h3>静态变量</h3>
-  <p>每次调用一个局部变量，它都会从零开始. <code>static</code> 在调用期间 <b>记住一个值</b> 适用于计算器：</p>
-  <div class="m11-php" data-title="static： 呼叫计数器" data-view="s">
+  <h3>static 变量</h3>
+  <p>普通局部变量每次调用都从头创建。<code>static</code> 变量则会在多次调用之间<b>保留自己的值</b>——很适合做计数器：</p>
+  <div class="m11-php" data-title="static：调用计数器" data-view="s">
   <script type="text/plain" class="kod">
 <?php
 function navbat(): string {
@@ -1031,7 +1031,7 @@ echo navbat(), PHP_EOL;
 echo navbat(), PHP_EOL;
   </script></div>
 
-  <div class="w-tf" data-title="快速检查"><script type="application/json">
+  <div class="w-tf" data-title="作用域快速测验"><script type="application/json">
   [{"s":"PHP’da funksiya ichida tashqi <code>$x</code> o‘zgaruvchisini to‘g‘ridan-to‘g‘ri o‘qish mumkin.","a":false,"e":"Funksiyaning o‘z lokal ko‘lami bor; tashqi o‘zgaruvchi parametr, <code>global</code> yoki closure’dagi <code>use</code> orqali beriladi."},
    {"s":"<code>static $n = 0;</code> funksiya har chaqirilganda $n ni 0 ga qaytaradi.","a":false,"e":"Initsializatsiya faqat birinchi marta bajariladi; keyingi chaqiruvlarda oldingi qiymat saqlanadi."},
    {"s":"Strelkali funksiya <code>fn($x) =&gt; $x * $k</code> tashqi $k ni avtomatik ko‘radi.","a":true,"e":"fn 能够自动取代外部变量."},
@@ -1039,12 +1039,12 @@ echo navbat(), PHP_EOL;
   </script></div>
 
   <h3>递归</h3>
-  <div class="callout def"><span class="ct">定义</span><p><strong>经常性</strong> 函数的调用.每个递归函数有两个部分： <b>基本情况</b> （响应已准备，呼叫停止） 和 <b>递归状态</b> （问题以较小的版本）</p></div>
+  <div class="callout def"><span class="ct">定义</span><p><strong>递归</strong>就是函数调用自己。每个递归函数都有两部分：<b>基本情形</b>（答案已知，停止调用）和<b>递归情形</b>（把问题化为规模更小的同类问题）。</p></div>
   <pre class="code"><span class="code-cap">faktorial</span><span class="tk">function</span> faktorial(<span class="tk">int</span> $n): <span class="tk">int</span> {
     <span class="tk">if</span> ($n &lt;= <span class="tn">1</span>) <span class="tk">return</span> <span class="tn">1</span>;           <span class="tc">// bazaviy holat</span>
     <span class="tk">return</span> $n * faktorial($n - <span class="tn">1</span>);    <span class="tc">// rekursiv holat</span>
 }</pre>
-  <p>每一个调用 <b>在调用中</b> （call stack） 添加一个新的"层"，当回复时，该层会被删除. 在可视化器中观察：</p>
+  <p>每次调用都在<b>调用栈</b>（call stack）上加一“层”，返回结果后该层被移除。在可视化工具中观察一下：</p>
 
   <div class="card" id="m11-stk">
     <style>
@@ -1065,13 +1065,13 @@ echo navbat(), PHP_EOL;
     <div class="m11-row">
       <select id="m11-fn" aria-label="函数"><option value="f">faktorial($n)</option><option value="s">raqam_yigindi($n)</option><option value="p">daraja(2, $n)</option><option value="b">fib($n)</option></select>
       <span>$n =</span><input id="m11-n" type="number" value="4" min="0" max="12" aria-label="n">
-      <button class="btn sm" type="button" id="m11-reset">↺ 从头开始</button>
-      <button class="btn sm primary" type="button" id="m11-step">步骤 →</button>
+      <button class="btn sm" type="button" id="m11-reset">↺ 重新开始</button>
+      <button class="btn sm primary" type="button" id="m11-step">单步 →</button>
       <button class="btn sm" type="button" id="m11-play">▶ 自动</button>
-      <span class="chip" id="m11-info">调用： 0 · 深度： 0</span>
+      <span class="chip" id="m11-info">调用次数：0 · 深度：0</span>
     </div>
     <div class="m11-g">
-      <div><div class="m11-cap">（当前调用在上方）</div><div class="m11-stack" id="m11-stack"></div></div>
+      <div><div class="m11-cap">栈（顶部为当前调用）</div><div class="m11-stack" id="m11-stack"></div></div>
       <div><div class="m11-cap">日志</div><div class="m11-log" id="m11-log"></div></div>
     </div>
   </div>
@@ -1103,8 +1103,8 @@ echo navbat(), PHP_EOL;
   </script>
   <p>选择<b>fib(6)</b>并点击“自动”：注意调用次数增长得有多快——相同的值被反复计算。因此在实践中用循环计算斐波那契数更高效。递归本身最适合<b>树状</b>结构：文件夹、评论的回复、分类菜单。</p>
 
-  <h3>在网上重复： 饮料菜单</h3>
-  <p>摘要中的类别是： 电子 → 智能手机 → 安卓. 在未知级数的循环中，很难写出，但在递归情况下则更容易：</p>
+  <h3>Web 中的递归：嵌套菜单</h3>
+  <p>Uzum 上的分类：“电子产品 → 智能手机 → Android”。层级数事先未知——用循环很难写，用递归就很容易：</p>
   <div class="m11-php" data-title="递归菜单生成器" data-height="260">
   <script type="text/plain" class="kod">
 <?php
@@ -1133,9 +1133,9 @@ function menyu(array $daraxt, int $daraja = 0): string {
 echo menyu($katalog);
   </script></div>
 
-  <div class="callout warn"><span class="ct">没有基本状态的递归</span><p>如果没有终止条件，或者永远达不到它，函数就会无限调用，导致栈被填满：PHP会报“Maximum function nesting level”或内存耗尽错误。时刻问自己：<b>“每次调用后问题是否变小了，能否到达基本情形？”</b></p></div>
+  <div class="callout warn"><span class="ct">没有基本情形的递归</span><p>如果没有终止条件，或者永远达不到它，函数就会无限调用，导致栈被填满：PHP会报“Maximum function nesting level”或内存耗尽错误。时刻问自己：<b>“每次调用后问题是否变小了，能否到达基本情形？”</b></p></div>
 
-  <h3>代码任务</h3>
+  <h3>编程题</h3>
   <div class="m11-php" data-title="6. daraja()——递归版" data-q="a=3&amp;n=4" data-view="s" data-desc="用<b>递归</b>编写函数<code>daraja(int $a, int $n): int</code>（不要使用<code>**</code>和<code>pow()</code>）：若<code>$n === 0</code>返回1，否则返回<code>$a * daraja($a, $n - 1)</code>。结果：«3^4 = 81»。">
   <script type="text/plain" class="kod">
 <?php
@@ -1157,7 +1157,7 @@ $a = (int) $_GET['a'];
 $n = (int) $_GET['n'];
 echo "$a^$n = " . daraja($a, $n);
   </script></div>
-  <div class="m11-php" data-title="7. teskari()——递归字符串" data-q="s=salom" data-view="s" data-desc="<code>teskari(string $s): string</code>要用递归反转字符串：空串是基本情形；否则返回<code>teskari(剩余部分) . 首字母</code>。不要使用<code>strrev()</code>。测试使用拉丁字母。">
+  <div class="m11-php" data-title="7. teskari()——递归字符串" data-q="s=salom" data-view="s" data-desc="<code>teskari(string $s): string</code>要用递归反转字符串：空串是基本情形；否则返回<code>teskari(qolgan qism) . birinchi harf</code>。不要使用<code>strrev()</code>。测试使用拉丁字母。">
   <script type="text/plain" class="kod">
 <?php
 function teskari(string $s): string {
@@ -1179,15 +1179,15 @@ echo teskari($_GET['s']);
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>函数结果 <code>echo</code> 这样做 <code>return</code> 没有</td><td>结果是不可重复使用的. <code>null</code> 返回的是</td><td><code>return</code>， 在调用时执行</td></tr>
-    <tr><td>在函数中使用外部变量</td><td>警告： 未定义的变量</td><td>给出一个参数</td></tr>
-    <tr><td>不指定必要的参数</td><td>ArgumentCountError： 参数太少了</td><td>给出参数或输入标准值</td></tr>
-    <tr><td>带默认值的参数放在前面：<code>f($a = 1, $b)</code></td><td>已经废弃/不正常</td><td>标准值在末</td></tr>
-    <tr><td>有相同名称的两个函数</td><td>致命错误： 不能声明</td><td>不同名称 （函数名不敏感！）</td></tr>
-    <tr><td>没有重复的基本状态</td><td>无限调用，内存终止</td><td>第一行写<code>if (…) return …;</code></td></tr>
-    <tr><td>用<code>strlen()</code>统计乌兹别克语文本长度</td><td>长度错误 （字节）</td><td><code>mb_strlen()</code></td></tr>
+    <tr><td>函数用 <code>echo</code> 输出结果，而不是 <code>return</code></td><td>结果无法复用，返回的是 <code>null</code></td><td>用 <code>return</code>，在调用处输出</td></tr>
+    <tr><td>在函数内部使用外部变量</td><td>Warning: Undefined variable</td><td>作为参数传入</td></tr>
+    <tr><td>漏传必需的参数</td><td>ArgumentCountError: Too few arguments</td><td>传入参数或设置默认值</td></tr>
+    <tr><td>带默认值的参数放在前面：<code>f($a = 1, $b)</code></td><td>Deprecated/混乱</td><td>带默认值的参数放最后</td></tr>
+    <tr><td>两个同名函数</td><td>Fatal error: Cannot redeclare</td><td>使用不同的名称（函数名不区分大小写！）</td></tr>
+    <tr><td>递归缺少基本情形</td><td>无限调用，内存耗尽</td><td>第一行写<code>if (…) return …;</code></td></tr>
+    <tr><td>用<code>strlen()</code>统计乌兹别克语文本长度</td><td>长度错误（按字节计）</td><td><code>mb_strlen()</code></td></tr>
   </tbody></table></div>
-  <div class="m11-php" data-title="虚拟字体：名称检查器" data-q="ism=Ali" data-view="s" data-desc="如果名字至少由3个<b>字符</b>组成，<code>ism_tekshir()</code>应返回«✓ Qabul: Ali»，否则返回«✕ Juda qisqa»。函数中有3处错误（return、作用域、长度计算）。">
+  <div class="m11-php" data-title="找 bug ：姓名检查器" data-q="ism=Ali" data-view="s" data-desc="如果名字至少由3个<b>字符</b>组成，<code>ism_tekshir()</code>应返回«✓ Qabul: Ali»，否则返回«✕ Juda qisqa»。函数中有3处错误（return、作用域、长度计算）。">
   <script type="text/plain" class="kod">
 <?php
 $minimal = 3;
@@ -1224,8 +1224,8 @@ echo $natija;
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="minut"><h4>// 1 分钟记住</h4><ol>
-    <li>在php.net中，已有的函数包括：名称，参数类型，标准值和返回类型.</li>
-    <li>用于 UTF-8 文本 <code>mb_</code> 功能包括： <code>mb_strlen</code>, <code>mb_substr</code>, <code>mb_strtoupper</code>.</li>
+    <li>内置函数见 php.net：名称、参数类型、默认值、返回类型。</li>
+    <li>处理 UTF-8 文本用 <code>mb_</code> 系列函数：<code>mb_strlen</code>、<code>mb_substr</code>、<code>mb_strtoupper</code>。</li>
     <li><code>function nom(int $a, string $b = "x"): string { return …; }</code>——默认值放在最后。</li>
     <li><b>return</b>返回值，<b>echo</b>输出；组件函数返回HTML。</li>
     <li>闭包用<code>use</code>获取外部变量，<code>fn</code>则自动获取；回调函数：array_map、array_filter、usort。</li>
@@ -1236,7 +1236,7 @@ echo $natija;
     <div><span class="e">:ik-papka:</span><b>Google Drive</b>计算文件夹中嵌套文件夹的大小——递归。</div>
     <div><span class="e">:ik-pazl:</span><b>WordPress</b>整个系统建立在函数和“钩子”（hook）之上：<code>add_action('init', 'mening_funksiyam')</code>。</div>
   </div>
-  <div class="w-match" data-title="函数和结果"><script type="application/json">
+  <div class="w-match" data-title="函数与结果"><script type="application/json">
   [["<code>mb_strlen(\"O‘zbek\")</code>","6"],["<code>strlen(\"O‘zbek\")</code>","8"],["<code>round(2.5)</code>","3"],["<code>ceil(45 / 12)</code>","4"],["<code>str_pad(\"5\", 3, \"0\", STR_PAD_LEFT)</code>","\"005\""],["<code>(fn($x) =&gt; $x * 2)(21)</code>","42"]]
   </script></div>
 </section>
@@ -1260,22 +1260,22 @@ echo $natija;
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>函数是什么，它可以解决哪些问题？</summary><p>一个命名的，可重复使用的代码块. 消除了重复 （DRY），将代码拆分为零件，让您可以在一个地方修复错误.</p></details>
-    <details class="qa"><summary>php.net 中的函数签名是如何读取的？</summary><p>名称，参数在括号内 （类型，名称，标准值） 和两个点后的返回类型. 具有标准值的参数是可选的.</p></details>
-    <details class="qa"><summary>什么是 strlen 和 mb_strlen 的区别？</summary><p>在UTF-8中，字母""， "克里尔"，等等都占用了一些字节.</p></details>
-    <details class="qa"><summary>参数和参数的区别？</summary><p>参数是声明中的变量名称，参数是调用时的真实值.</p></details>
+    <details class="qa"><summary>什么是函数？它解决什么问题？</summary><p>它是有名字、可复用的代码块。它消除重复（DRY），把代码拆分成块，使错误只需在一处修改。</p></details>
+    <details class="qa"><summary>如何阅读 php.net 上的函数签名？</summary><p>依次为名称、括号内的参数（类型、名称、默认值），冒号后是返回类型。带默认值的参数可省略。</p></details>
+    <details class="qa"><summary>strlen 和 mb_strlen 有什么区别？</summary><p>strlen 统计字节数，mb_strlen 统计字符数。在 UTF-8 中，‘、西里尔字母等占多个字节。</p></details>
+    <details class="qa"><summary>形参与实参有什么区别？</summary><p>形参是声明中的变量名，实参是调用时传入的实际值。</p></details>
     <details class="qa"><summary>请举例说明使用echo的函数与使用return的函数有何区别。</summary><p>echo立即输出结果，函数返回null；return返回值——可以存入变量、用于其他计算或稍后输出。</p></details>
-    <details class="qa"><summary>什么是类声明 （int， string， ： int）？</summary><p>能及早发现类型错误的值（TypeError），让代码更易读，并帮助IDE。strict_types=1关闭自动类型转换。</p></details>
-    <details class="qa"><summary>一个匿名函数和一个闭包函数的区别？</summary><p>匿名函数没有名称；闭包用<code>use</code>获取外部变量；fn是单表达式的简写形式，自动看到外部变量。</p></details>
-    <details class="qa"><summary>为什么我们应该避免全球变量？</summary><p>这样一来，函数就会有隐藏的关系，很难单独运行和测试它，很难发现谁修改了它的值.</p></details>
-    <details class="qa"><summary>静态变量是如何工作的？给一个例子.</summary><p>在第一个调用时，它只会启动一次，然后在下一个调用时保留它的值.</p></details>
-    <details class="qa"><summary>两个部分的反复性和在网上的应用？</summary><p>基本状态和递归状态. 在Web上：内在菜单/类别，注释答复树，文件结构.</p></details>
+    <details class="qa"><summary>类型声明（int、string、: int）有什么作用？</summary><p>能及早发现类型错误的值（TypeError），让代码更易读，并帮助IDE。strict_types=1关闭自动类型转换。</p></details>
+    <details class="qa"><summary>匿名函数、闭包和箭头函数有什么区别？</summary><p>匿名函数没有名称；闭包用<code>use</code>获取外部变量；fn是单表达式的简写形式，自动看到外部变量。</p></details>
+    <details class="qa"><summary>为什么建议避免使用全局变量？</summary><p>函数会产生隐性依赖，难以单独使用和测试，也很难查出是谁改了值。</p></details>
+    <details class="qa"><summary>static 变量是如何工作的？请举例。</summary><p>它在第一次调用时初始化一次，之后的调用中保留其值——例如排队号码计数器。</p></details>
+    <details class="qa"><summary>递归由哪两部分组成？在 Web 中有哪些应用？</summary><p>基本情形和递归情形。Web 中的应用：嵌套菜单/分类、评论回复树、文件夹结构。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>学习PHP的对象导向编程基础 （类，对象，继承）.</b> （6小时）. 函数  OYD 的基石：类内函数 <b>方法：</b>，类内变量 <b>没有属性</b> 这里是我的家.</p>
+  <p>课程大纲中的自主学习题目：<b>“学习 PHP 面向对象编程基础（类、对象、继承）。”</b>（6 学时）。函数是面向对象编程的基石：类中的函数叫<b>方法</b>，类中的变量叫<b>属性</b>。</p>
   <pre class="code"><span class="code-cap">示例（请在本地 PHP 中尝试）</span><span class="tk">class</span> <span class="tb">Talaba</span> {
     <span class="tk">public function</span> __construct(
         <span class="tk">public string</span> $ism,
@@ -1289,31 +1289,31 @@ echo $natija;
 $t = <span class="tk">new</span> <span class="tb">Talaba</span>(<span class="ts">"Aziz"</span>, <span class="tn">91</span>);
 <span class="tb">echo</span> $t-&gt;baho();</pre>
   <ol class="num-list">
-    <li>类，对象，属性，方法，构造者 <code>$this</code>，遗产法 （<code>extends</code>），用你自己的话解释访问修改器 （public/protected/private） 的概念 （12页）.</li>
-    <li>在本地PHP （XAMPP或 <code>php -S</code>写出至少2个属性，一个构造者，2个方法和一个继承的类.</li>
-    <li>首先执行此任务 <b>简单的函数</b> 和，然后 <b>一级</b> 然后把两种方法比较起来.</li>
+    <li>用自己的话解释这些概念：类、对象、属性、方法、构造函数、<code>$this</code>、继承（<code>extends</code>）、访问修饰符（public/protected/private）（1–2 页）。</li>
+    <li>在本地 PHP（XAMPP 或 <code>php -S</code>）中编写题目要求的类：至少 2 个属性、1 个构造函数、2 个方法，以及 1 个继承它的类。</li>
+    <li>同一任务先用<b>普通函数</b>解决，再用<b>类</b>解决，并比较两种方式。</li>
   </ol>
-  <div class="w-variant" data-title="个人任务 （类）"><script type="application/json">
+  <div class="w-variant" data-title="个人任务（类）"><script type="application/json">
   ["Mahsulot: nom, narx, chegirma; metodlar — yakuniy_narx(), karta_html(). Meros: RaqamliMahsulot (yuklab olish havolasi).","Talaba: ism, ballar massivi; metodlar — ortacha(), baho(). Meros: Magistr (ilmiy rahbar).","BankKarta: raqam, balans; metodlar — yechish(), yashirin_raqam(). Meros: KreditKarta (limit).","Kitob: nom, muallif, sahifalar; metodlar — oqish_vaqti(), tavsif(). Meros: Audiokitob (davomiylik).","Taksi: masofa, tarif; metodlar — narx(), chek(). Meros: KomfortTaksi (koeffitsiyent).","Telefon: model, xotira; metodlar — malumot(), xotira_bandmi(). Meros: Smartfon (OT versiyasi).","Kurs: nom, darslar soni, narx; metodlar — bir_dars_narxi(), reklama(). Meros: OnlaynKurs (platforma).","Foydalanuvchi: login, email; metodlar — salom(), email_togrimi(). Meros: Admin (huquqlar ro‘yxati).","Buyurtma: mahsulotlar massivi; metodlar — jami(), qosh(). Meros: TezkorBuyurtma (yetkazish haqi).","Avtomobil: rusum, yil, yoqilg‘i sarfi; metodlar — yosh(), yol_narxi(). Meros: Elektromobil (zaryad).","Film: nom, janr, reyting; metodlar — yulduzlar(), tavsiya(). Meros: Serial (fasllar soni).","Kvartira: maydon, xonalar, narx; metodlar — kv_metr_narxi(), elon(). Meros: Ijara (oylik to‘lov)."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>简单的教学方法</td><td>1</td></tr>
-    <tr><td>类是正确的：构造器，属性，方法，类型声明</td><td>2</td></tr>
-    <tr><td>继承类使用或重写父级方法</td><td>1</td></tr>
-    <tr><td>功能和AID解决方案比较，附屏幕截图</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>面向对象概念解释正确并附有示例</td><td>1</td></tr>
+    <tr><td>类运行正确：构造函数、属性、方法、类型声明</td><td>2</td></tr>
+    <tr><td>子类使用父类方法或重写该方法</td><td>1</td></tr>
+    <tr><td>比较了函数式与面向对象两种解法，并附截图</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>文件朋友</b>php.net 签名：名称，参数类型，默认值，返回类型</div>
-    <div><b>UTF-8 字体</b>对于中文的文字，使用 mb_strlen， mb_substr， mb_strtoupper.</div>
-    <div><b>格式调整</b>对于支票和价格的 number_format，sprintf/printf，str_pad 和 date</div>
+    <div><b>文档是好帮手</b>php.net 签名：名称、参数类型、默认值、返回类型。</div>
+    <div><b>UTF-8</b>处理乌兹别克语文本用 mb_strlen、mb_substr、mb_strtoupper。</div>
+    <div><b>格式化</b>number_format、sprintf/printf、str_pad、date——用于收据和价格。</div>
     <div><b>自定义函数</b>function nom(类型 $p = 默认值): 类型 { return …; }</div>
     <div><b>return &gt; echo</b>返回值的函数可复用；HTML组件也返回字符串。</div>
-    <div><b>回调时间</b>关闭 （use）， fn 数组_地图， 数组_过器， 用户名.</div>
+    <div><b>回调</b>Closure（use）、fn——配合 array_map、array_filter、usort 使用。</div>
     <div><b>作用域</b>函数看不到外部；请传参数；static是有记忆的局部变量。</div>
     <div><b>递归</b>基本情形+规模不断缩小的问题；非常适合树状数据。</div>
   </div>

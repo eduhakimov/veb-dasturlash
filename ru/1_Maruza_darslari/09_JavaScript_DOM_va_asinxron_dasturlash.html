@@ -652,8 +652,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">09</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Объясните идею программирования на основе событий, используя addEventListener для управления событиями click, input, submit и keydown.</li><li>Вы можете использовать объект события (target, key, preventDefault) и бублирование событий , а также делегировать</li><li>объяснять дерево DOM, находить элемент с помощью querySelector и изменять его текст, классы, стили и атрибуты</li><li>С помощью createElement, append, remove вы можете динамически добавлять и удалять новые элементы</li><li>Вы можете использовать различие между синхронным и асинхронным кодом, состояния Promise (pending, fulfilled, rejected) и then/catch, async/await</li><li>с помощью fetch вы можете получить JSON-данные, извлечь их на страницу и объяснить концепцию AJAX</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Программирование на основе событий</li><li>Манипуляция DOM</li><li>Promises, Fetch и AJAX</li></ol></div></div><div class="pyto"><p>Три вопроса в сегодняшнем уроке: <b>КОГДА это произойдет?</b> (событие) → <b>ЧТО именно?</b> (элемент DOM) → <b>КАК это сделать?</b> Каждая интерактивная страница содержит ответы на эти три вопроса. Поместите мышь в радар событий и запишите их на клавиатуре, чтобы браузер мог отслеживать каждое ваше движение.</p></div></section>
-<div class="hook"><b class="q">Как Telegram Web показывает новое сообщение без обновления страницы?</b><p>Открытая страница в браузере не воспринимается: <b>событий</b> ожидает нажатие мыши, щелчок кнопки, ответ от сервера. JavaScript запускается при возникновении инцидента, внутренний шаблон страницы <b>DOM</b> Вместо этого, сервер загружает файл и изменяет его дерево, а браузер перерисует экран. <b>асинхронный</b> Сегодня мы объединим эти три слоя, чтобы создать настоящую страницу "живого" сайта.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Объясните идею программирования на основе событий, используя addEventListener для управления событиями click, input, submit и keydown.</li><li>Вы можете использовать объект события (target, key, preventDefault) и бублирование событий , а также делегировать</li><li>объяснять дерево DOM, находить элемент с помощью querySelector и изменять его текст, классы, стили и атрибуты</li><li>С помощью createElement, append, remove вы можете динамически добавлять и удалять новые элементы</li><li>Вы можете использовать различие между синхронным и асинхронным кодом, состояния Promise (pending, fulfilled, rejected) и then/catch, async/await</li><li>с помощью fetch вы можете получить JSON-данные, извлечь их на страницу и объяснить концепцию AJAX</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Программирование на основе событий</li><li>Манипуляция DOM</li><li>Promises, Fetch и AJAX</li></ol></div></div><div class="pyto"><p>Три вопроса сегодняшнего занятия: <b>КОГДА?</b> (событие) → <b>ЧТО?</b> (элемент DOM) → <b>КАК?</b> (изменение или данные с сервера). Каждая интерактивная страница — это ответ на эти три вопроса. Подвигайте мышью в радаре событий, попечатайте на клавиатуре — браузер «слышит» каждое ваше действие.</p></div></section>
+<div class="hook"><b class="q">Как Telegram Web показывает новое сообщение, не обновляя страницу?</b><p>Открытая в браузере страница не «спит»: она ждёт <b>событий</b> — щелчка мыши, нажатия клавиши, ответа сервера. Когда происходит событие, запускается JavaScript и меняет внутреннюю модель страницы — дерево <b>DOM</b>, а браузер перерисовывает экран. Запрос к серверу отправляется <b>асинхронно</b>: пока нет ответа, страница не зависает, вы продолжаете печатать. Сегодня соединим эти три слоя и сделаем по-настоящему «живую» страницу.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -676,46 +676,46 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="События" data-sub="Тема 9.1">
   <h2>Программирование на основе событий</h2>
-  <p class="lead-p">Обычная программа выполняется сверху вниз и заканчивается. В отличие от веб-страницы, код "регистрирует" аудиторию события <b>ожидает</b>Когда пользователь делает что-то, браузер вызывает соответствующую функцию. <b>программирование на основе событий</b> Это называется программирование, обусловленное событиями.</p>
+  <p class="lead-p">Обычная программа выполняется сверху вниз и завершается. JS на веб-странице устроен иначе: код «регистрирует» обработчики событий и <b>ждёт</b>. Когда пользователь что-то делает, браузер вызывает нужную функцию. Такой подход называется <b>событийно-ориентированным программированием</b> (event-driven programming).</p>
 
   <figure class="fig">
     <svg viewBox="0 0 680 160" role="img" aria-label="Цикл событий">
       <g font-family="DM Sans, sans-serif" font-size="14" text-anchor="middle">
-        <rect x="10" y="50" width="140" height="60" rx="14" fill="rgba(96,165,250,.15)" stroke="#60A5FA" stroke-width="2"/><text x="80" y="76" fill="#60A5FA" font-weight="700">1 . Пользователь</text><text x="80" y="96" fill="#94A3B8">нажато</text>
-        <rect x="185" y="50" width="140" height="60" rx="14" fill="rgba(251,191,36,.15)" stroke="#FBBF24" stroke-width="2"/><text x="255" y="76" fill="#FBBF24" font-weight="700">2 . Браузер</text><text x="255" y="96" fill="#94A3B8">Событие click</text>
-        <rect x="360" y="50" width="140" height="60" rx="14" fill="rgba(244,114,182,.15)" stroke="#F472B6" stroke-width="2"/><text x="430" y="76" fill="#F472B6" font-weight="700">3. слушатель</text><text x="430" y="96" fill="#94A3B8">функция работает</text>
-        <rect x="535" y="50" width="135" height="60" rx="14" fill="rgba(52,211,153,.15)" stroke="#34D399" stroke-width="2"/><text x="602" y="76" fill="#34D399" font-weight="700">4 . DOM</text><text x="602" y="96" fill="#94A3B8">обновление страницы</text>
+        <rect x="10" y="50" width="140" height="60" rx="14" fill="rgba(96,165,250,.15)" stroke="#60A5FA" stroke-width="2"/><text x="80" y="76" fill="#60A5FA" font-weight="700">1. Пользователь</text><text x="80" y="96" fill="#94A3B8">нажал кнопку</text>
+        <rect x="185" y="50" width="140" height="60" rx="14" fill="rgba(251,191,36,.15)" stroke="#FBBF24" stroke-width="2"/><text x="255" y="76" fill="#FBBF24" font-weight="700">2. Браузер</text><text x="255" y="96" fill="#94A3B8">событие «click»</text>
+        <rect x="360" y="50" width="140" height="60" rx="14" fill="rgba(244,114,182,.15)" stroke="#F472B6" stroke-width="2"/><text x="430" y="76" fill="#F472B6" font-weight="700">3. Обработчик</text><text x="430" y="96" fill="#94A3B8">выполняется функция</text>
+        <rect x="535" y="50" width="135" height="60" rx="14" fill="rgba(52,211,153,.15)" stroke="#34D399" stroke-width="2"/><text x="602" y="76" fill="#34D399" font-weight="700">4. DOM</text><text x="602" y="96" fill="#94A3B8">страница обновляется</text>
         <path d="M150 80 H180 M325 80 H355 M500 80 H530" stroke="#94A3B8" stroke-width="2" marker-end="url(#m09a1)"/>
         <path d="M602 112 C602 150 80 150 80 114" fill="none" stroke="#64748B" stroke-dasharray="5 5" stroke-width="1.5" marker-end="url(#m09a1)"/>
-        <text x="340" y="148" fill="#94A3B8" font-size="12">... и ожидает следующего события</text>
+        <text x="340" y="148" fill="#94A3B8" font-size="12">… и снова ждёт следующего события</text>
       </g>
       <defs><marker id="m09a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#94A3B8"/></marker></defs>
     </svg>
-    <figcaption><b>Рисунок 9.1.</b> Цикл событийных приложений</figcaption>
+    <figcaption><b>Рис. 9.1.</b> Цикл событийно-ориентированной программы</figcaption>
   </figure>
 
-  <h3>Три способа подключения слушателя</h3>
-  <div class="table-wrap"><div class="cap">Таблица 9.1 . Способы удержания сосуда</div>
+  <h3>Три способа подключить обработчик</h3>
+  <div class="table-wrap"><div class="cap">Таблица 9.1. Способы перехвата события</div>
   <table><thead><tr><th>Метод</th><th>Код</th><th>Оценка</th></tr></thead><tbody>
-    <tr><td>Атрибут HTML</td><td><code>&lt;button onclick="salom()"&gt;</code></td><td>Старый стиль: HTML и JS смешиваются. Нужно знать, чтобы читать, не используйте в новом коде.</td></tr>
-    <tr><td>Свойство DOM</td><td><code>btn.onclick = salom;</code></td><td>Это просто, но в одном случае только одна функция отменяет предыдущую.</td></tr>
-    <tr><td><b>addEventListener</b></td><td><code>btn.addEventListener("click", salom);</code></td><td>✓ Рекомендуется: несколько слушателей, <code>removeEventListener</code>, дополнительные настройки.</td></tr>
+    <tr><td>HTML-атрибут</td><td><code>&lt;button onclick="salom()"&gt;</code></td><td>Старый стиль: HTML и JS перемешиваются. Знать нужно, чтобы читать код, но в новом коде не используйте.</td></tr>
+    <tr><td>Свойство DOM</td><td><code>btn.onclick = salom;</code></td><td>Просто, но на одно событие только одна функция — следующая стирает предыдущую.</td></tr>
+    <tr><td><b>addEventListener</b></td><td><code>btn.addEventListener("click", salom);</code></td><td>✓ Рекомендуется: несколько обработчиков, <code>removeEventListener</code>, дополнительные настройки.</td></tr>
   </tbody></table></div>
 
-  <div class="table-wrap"><div class="cap">Таблица 9.2 Наиболее часто используемые события</div>
+  <div class="table-wrap"><div class="cap">Таблица 9.2. Самые используемые события</div>
   <table><thead><tr><th>Событие</th><th>Когда происходит</th><th>Пример из жизни</th></tr></thead><tbody>
-    <tr><td><code>click</code>, <code>dblclick</code></td><td>щелчок, двойной щелчок</td><td>В корзину, ❤️лайк (двойная щелчка в Instagram)</td></tr>
-    <tr><td><code>input</code></td><td>при каждом изменении значения поля</td><td>живой поиск, количество символов</td></tr>
-    <tr><td><code>change</code></td><td>выйти из поля с изменением значения; выбрать/checkbox</td><td>выбор области</td></tr>
-    <tr><td><code>submit</code></td><td>при отправке формы</td><td>регистрация, login</td></tr>
-    <tr><td><code>keydown</code>, <code>keyup</code></td><td>при нажатии / отпускании клавиатуры</td><td>Enter отправка сообщений, стрелки в игре</td></tr>
-    <tr><td><code>mouseenter</code>, <code>mouseleave</code>, <code>mousemove</code></td><td>мышь вошла / вышла / переместилась</td><td>открытие меню, приложение для рисования</td></tr>
-    <tr><td><code>scroll</code></td><td>перевернуть страницу</td><td>наверх кнопка, бесконечная лента</td></tr>
-    <tr><td><code>DOMContentLoaded</code>, <code>load</code></td><td>Проанализировано HTML / загружены все ресурсы</td><td>безопасно запустить скрипт</td></tr>
+    <tr><td><code>click</code>, <code>dblclick</code></td><td>щелчок, двойной щелчок</td><td>«В корзину», ❤️ лайк (в Instagram двойным нажатием)</td></tr>
+    <tr><td><code>input</code></td><td>при каждом изменении значения поля</td><td>живой поиск, счётчик символов</td></tr>
+    <tr><td><code>change</code></td><td>когда значение изменено и поле покинуто; при выборе select/checkbox</td><td>выбор области</td></tr>
+    <tr><td><code>submit</code></td><td>при отправке формы</td><td>регистрация, вход</td></tr>
+    <tr><td><code>keydown</code>, <code>keyup</code></td><td>при нажатии / отпускании клавиши</td><td>Enter — отправить сообщение, стрелки в игре</td></tr>
+    <tr><td><code>mouseenter</code>, <code>mouseleave</code>, <code>mousemove</code></td><td>мышь вошла / вышла / двигалась</td><td>открытие меню, приложение для рисования</td></tr>
+    <tr><td><code>scroll</code></td><td>при прокрутке страницы</td><td>кнопка «наверх», бесконечная лента</td></tr>
+    <tr><td><code>DOMContentLoaded</code>, <code>load</code></td><td>HTML разобран / все ресурсы загружены</td><td>безопасный запуск скрипта</td></tr>
   </tbody></table></div>
 
-  <h3>Студия: Радар событий</h3>
-  <p>Нажмите на кнопку мыши в нижнем поле, дважды щелкните и запишите это в текстовое поле. <b>вид</b>, <b>целевая</b> элемент и дополнительную информацию (координаты, кнопка). <code>mousemove</code> Вы любите его по отдельности, потому что их так много.</p>
+  <h3>Студия: радар событий</h3>
+  <p>В области ниже подвигайте мышью, щёлкните, сделайте двойной щелчок, напечатайте в текстовом поле. Радар записывает каждое событие, присланное браузером, с его <b>типом</b>, элементом <b>target</b> и дополнительными данными (координаты, кнопка). Событий <code>mousemove</code> очень много, поэтому оно включается отдельно.</p>
   <div class="card" id="m09-rad">
     <style>
       #m09-rad .m09-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -731,13 +731,13 @@ code{color:var(--accent)}
       @keyframes m09fl{from{background:rgba(96,165,250,.25)}to{background:transparent}}
       #m09-rad .m09-opt{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0;font-size:.9rem}
     </style>
-    <h4 style="margin-top:0">Радар событий</h4>
-    <div class="m09-opt"><label><input type="checkbox" class="m09-mm"> Моусемове</label><button class="btn sm m09-clr" type="button">Очистить журнал</button><span class="m09-cnt" style="font-family:var(--f-mono)">0 событий</span></div>
+    <h4 style="margin-top:0">📡 Радар событий</h4>
+    <div class="m09-opt"><label><input type="checkbox" class="m09-mm"> и mousemove</label><button class="btn sm m09-clr" type="button">Очистить журнал</button><span class="m09-cnt" style="font-family:var(--f-mono)">0 событий</span></div>
     <div class="m09-g">
       <div class="m09-zona">
         <button type="button" id="m09-tugma">Добавить в корзину</button>
-        <input type="text" id="m09-qidir" placeholder="Поиск: запись...">
-        <div class="m09-k" id="m09-kvadrat">Перетащить или щелкнуть дважды</div>
+        <input type="text" id="m09-qidir" placeholder="Поиск: попробуйте напечатать…">
+        <div class="m09-k" id="m09-kvadrat">Наведите или щёлкните дважды</div>
       </div>
       <div class="m09-log" aria-live="off"></div>
     </div>
@@ -767,15 +767,15 @@ code{color:var(--accent)}
   })();
   </script>
 
-  <h3>Объект события, preventDefault и bubbling</h3>
-  <p>Функция прослушивания автоматически включается браузером <b>объект события</b>(обычно <code>e</code> либо <code>event</code> Самые важные вещи в ней:</p>
+  <h3>Объект Event, preventDefault и всплытие</h3>
+  <p>Браузер автоматически передаёт функции-обработчику <b>объект события</b> (обычно его называют <code>e</code> или <code>event</code>). Самое важное в нём:</p>
   <ul>
-    <li><code>e.target</code> в каком именно элементе произошло событие; <code>e.currentTarget</code> к какому элементу подключен слушатель;</li>
-    <li><code>e.key</code> нажатая кнопка (<code>"Enter"</code>, <code>"a"</code>, <code>"ArrowUp"</code>);</li>
-    <li><code>e.preventDefault()</code> отменить стандартное поведение браузера: не перезагружать страницу формы, не открывать ссылку;</li>
-    <li><code>e.stopPropagation()</code> предотвратить возведение события в родительские элементы.</li>
+    <li><code>e.target</code> — на каком именно элементе произошло событие; <code>e.currentTarget</code> — к какому элементу подключён обработчик;</li>
+    <li><code>e.key</code> — нажатая клавиша (<code>"Enter"</code>, <code>"a"</code>, <code>"ArrowUp"</code>);</li>
+    <li><code>e.preventDefault()</code> — отменить стандартное поведение браузера: чтобы форма не перезагружала страницу, а ссылка не открывалась;</li>
+    <li><code>e.stopPropagation()</code> — остановить всплытие события к родительским элементам.</li>
   </ul>
-  <p><b>Бублинг</b> Это позволяет зафиксировать события в любом количестве детей, подключив одного слушателя к родительскому элементу. <b>делегация события</b> (event delegation) и очень удобна для динамических списков (чат, корзина):</p>
+  <p>Благодаря <b>всплытию</b> можно повесить один обработчик на родительский элемент и ловить события любого числа дочерних внутри него. Это называется <b>делегированием событий</b> (event delegation) и очень удобно для динамических списков (сообщения чата, корзина):</p>
   <pre class="code"><span class="code-cap">делегирование — один обработчик, много кнопок</span>document.querySelector(<span class="ts">"#savat"</span>).addEventListener(<span class="ts">"click"</span>, e =&gt; {
   <span class="tk">if</span> (e.target.matches(<span class="ts">".ochir"</span>)) {          <span class="tc">// bosilgan — o‘chirish tugmasimi?</span>
     e.target.closest(<span class="ts">"li"</span>).remove();          <span class="tc">// uning qatorini olib tashlaymiz</span>
@@ -823,10 +823,10 @@ ism.addEventListener("input", () => {
 
 <section class="sec" data-toc="Манипуляция DOM" data-sub="Тема 9.2">
   <h2>Манипуляция DOM</h2>
-  <p class="lead-p">Когда браузер читает HTML-файл, он сохраняет его в памяти <b>древесину объектов</b> то, что вы видите на экране - это не HTML-файл, а изображение этого дерева. Когда JS изменяет древо, браузер перерисует экран. HTML файл остается неизменным на сервере.</p>
+  <p class="lead-p">Читая HTML-файл, браузер строит в памяти его <b>дерево объектов</b> — DOM. То, что вы видите на экране, — не HTML-файл, а именно «картинка» этого дерева. Если JS меняет дерево, браузер перерисовывает экран. А HTML-файл на сервере остаётся без изменений.</p>
 
   <figure class="fig">
-    <svg viewBox="0 0 660 230" role="img" aria-label="Древо DOM">
+    <svg viewBox="0 0 660 230" role="img" aria-label="DOM-дерево">
       <g font-family="Fira Code, monospace" font-size="13" text-anchor="middle">
         <g stroke="#64748B" stroke-width="1.5"><path d="M330 38 V58 M330 58 H170 V78 M330 58 H490 V78 M490 108 V128 M490 128 H400 V148 M490 128 H580 V148 M170 108 V148 M400 178 V198"/></g>
         <rect x="280" y="10" width="100" height="28" rx="8" fill="rgba(96,165,250,.18)" stroke="#60A5FA"/><text x="330" y="29" fill="#60A5FA">document</text>
@@ -835,28 +835,28 @@ ism.addEventListener("input", () => {
         <rect x="120" y="150" width="100" height="28" rx="8" fill="rgba(244,114,182,.15)" stroke="#F472B6"/><text x="170" y="169" fill="#F472B6">&lt;title&gt;</text>
         <rect x="350" y="150" width="100" height="28" rx="8" fill="rgba(244,114,182,.15)" stroke="#F472B6"/><text x="400" y="169" fill="#F472B6">&lt;h1&gt;</text>
         <rect x="530" y="150" width="100" height="28" rx="8" fill="rgba(244,114,182,.15)" stroke="#F472B6"/><text x="580" y="169" fill="#F472B6">&lt;ul&gt;</text>
-        <rect x="335" y="200" width="130" height="26" rx="8" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-dasharray="4 3"/><text x="400" y="218" fill="#34D399">" Магазин " (текст)</text>
+        <rect x="335" y="200" width="130" height="26" rx="8" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-dasharray="4 3"/><text x="400" y="218" fill="#34D399">"Магазин" (текст)</text>
       </g>
     </svg>
-    <figcaption><b>Рисунок 9.2.</b> DOM дерево узлов: элементные (цветные) и текстовые (зеленые)</figcaption>
+    <figcaption><b>Рис. 9.2.</b> DOM — дерево узлов: узлы-элементы (розовые) и текстовые узлы (зелёные)</figcaption>
   </figure>
 
-  <div class="table-wrap"><div class="cap">Таблица 9.3 . Основные процедуры работы с DOM</div>
+  <div class="table-wrap"><div class="cap">Таблица 9.3. Основные операции с DOM</div>
   <table><thead><tr><th>Назначение</th><th>Код</th><th>Примечание</th></tr></thead><tbody>
-    <tr><td>Поиск (для единиц)</td><td><code>document.getElementById("narx")</code><br><code>document.querySelector(".karta &gt; h3")</code></td><td>не найдено <code>null</code></td></tr>
-    <tr><td>Найти (всего)</td><td><code>document.querySelectorAll("li")</code></td><td>NodeList <code>forEach</code> может вращаться</td></tr>
-    <tr><td>Текст</td><td><code>el.textContent = "Yangi"</code></td><td>safe: не интерпретируется как HTML</td></tr>
-    <tr><td>Содержимое HTML</td><td><code>el.innerHTML = "&lt;b&gt;Yangi&lt;/b&gt;"</code></td><td>⚠ не вставляйте пользовательский текст (XSS, лекция 15)</td></tr>
-    <tr><td>Классы</td><td><code>el.classList.add / remove / toggle / contains</code></td><td>правильный путь к изменению внешнего вида с помощью класса CSS</td></tr>
-    <tr><td>Стиль:</td><td><code>el.style.backgroundColor = "gold"</code></td><td>Свойство CSS в camelCase</td></tr>
+    <tr><td>Найти (один)</td><td><code>document.getElementById("narx")</code><br><code>document.querySelector(".karta &gt; h3")</code></td><td>если не найден — <code>null</code></td></tr>
+    <tr><td>Найти (все)</td><td><code>document.querySelectorAll("li")</code></td><td>NodeList — можно обойти через <code>forEach</code></td></tr>
+    <tr><td>Текст</td><td><code>el.textContent = "Yangi"</code></td><td>безопасно: не интерпретируется как HTML</td></tr>
+    <tr><td>внутреннее HTML-содержимое</td><td><code>el.innerHTML = "&lt;b&gt;Yangi&lt;/b&gt;"</code></td><td>⚠ не вставляйте пользовательский текст (XSS, лекция 15)</td></tr>
+    <tr><td>Классы</td><td><code>el.classList.add / remove / toggle / contains</code></td><td>менять внешний вид через CSS-класс — самый правильный путь</td></tr>
+    <tr><td>Стиль</td><td><code>el.style.backgroundColor = "gold"</code></td><td>CSS-свойство в camelCase</td></tr>
     <tr><td>Атрибуты</td><td><code>img.setAttribute("src", url)</code>, <code>a.href</code>, <code>input.value</code>, <code>el.dataset.id</code></td><td><code>data-id</code> атрибут → <code>dataset.id</code></td></tr>
-    <tr><td>Создать и добавить</td><td><code>const li = document.createElement("li");</code><br><code>ul.append(li)</code> / <code>prepend</code> / <code>before</code> / <code>after</code></td><td>создаваемый элемент не будет показан до тех пор , пока он не будет добавлен на страницу</td></tr>
+    <tr><td>Создание и добавление</td><td><code>const li = document.createElement("li");</code><br><code>ul.append(li)</code> / <code>prepend</code> / <code>before</code> / <code>after</code></td><td>созданный элемент не виден, пока не добавлен на страницу</td></tr>
     <tr><td>Удаление</td><td><code>el.remove()</code></td><td>полностью удаляет из дерева</td></tr>
-    <tr><td>Соседи</td><td><code>el.parentElement</code>, <code>el.children</code>, <code>el.closest("li")</code></td><td>ходить по дереву</td></tr>
+    <tr><td>Соседи</td><td><code>el.parentElement</code>, <code>el.children</code>, <code>el.closest("li")</code></td><td>перемещение по дереву</td></tr>
   </tbody></table></div>
 
-  <h3>Студия: Инспектор СОМ</h3>
-  <p>Слева браузер в браузере: страница небольшого магазина. Справа его дерево DOM. Кнопки выполняют команды JS: вы видите, какой строка запускается, как дерево и страница изменяются одновременно. Нажав на кнопку в дереве, он включает этот элемент на странице.</p>
+  <h3>Студия: инспектор DOM</h3>
+  <p>Слева — «браузер внутри браузера»: страничка маленького магазина. Справа — её DOM-дерево. Кнопки выполняют команду JS: одновременно видно, какая строка сработала и как изменились дерево и страница. Если щёлкнуть по узлу в дереве, этот элемент подсветится на странице.</p>
   <div class="card" id="m09-dom">
     <style>
       #m09-dom .m09-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -879,18 +879,18 @@ ism.addEventListener("input", () => {
       #m09-dom .m09-new{animation:m09nw 1s}
       @keyframes m09nw{from{background:#BBF7D0}to{background:transparent}}
     </style>
-    <h4 style="margin-top:0">Инспектор ГОМ</h4>
+    <h4 style="margin-top:0">🔎 Инспектор DOM</h4>
     <div class="m09-ops">
-      <button class="btn sm" type="button" data-op="add">Добавить</button>
-      <button class="btn sm" type="button" data-op="del">Удалить последний ли</button>
-      <button class="btn sm" type="button" data-op="txt">️ текст h1</button>
-      <button class="btn sm" type="button" data-op="cls">к 1 классу акций</button>
-      <button class="btn sm" type="button" data-op="sty">Цвет h1</button>
-      <button class="btn sm" type="button" data-op="rst">На голову</button>
+      <button class="btn sm" type="button" data-op="add">➕ добавить li</button>
+      <button class="btn sm" type="button" data-op="del">🗑 удалить последний li</button>
+      <button class="btn sm" type="button" data-op="txt">✏️ текст h1</button>
+      <button class="btn sm" type="button" data-op="cls">🏷 класс «aksiya» на 1-й li</button>
+      <button class="btn sm" type="button" data-op="sty">🎨 цвет h1</button>
+      <button class="btn sm" type="button" data-op="rst">↺ Сначала</button>
     </div>
-    <div class="m09-cmd">// Нажмите кнопку Выйдет выполненная программа</div>
+    <div class="m09-cmd">// Нажмите кнопку — выполненный JS появится здесь</div>
     <div class="m09-g" style="margin-top:10px">
-      <div class="m09-br"><div class="m09-bar"><i></i><i></i><i></i><span>завершено .</span></div><div class="m09-pg"></div></div>
+      <div class="m09-br"><div class="m09-bar"><i></i><i></i><i></i><span>dokon.uz</span></div><div class="m09-pg"></div></div>
       <div class="m09-tree"></div>
     </div>
   </div>
@@ -934,8 +934,8 @@ ism.addEventListener("input", () => {
   })();
   </script>
 
-  <p>Теперь вы видите небольшой "список задач" (to-do), который содержит все действия DOM: поиск, создание, добавление, замена класса, удаление и делегирование.</p>
-  <div class="w-web" data-title="Примеры действий: createElement, append, remove" data-height="300">
+  <p>Теперь сами: небольшой «Список дел» (to-do). Здесь есть все операции с DOM: поиск, создание, добавление, переключение класса, удаление и делегирование.</p>
+  <div class="w-web" data-title="To-do: createElement, append, remove" data-height="300">
   <script type="text/plain" class="html">
 <h3>📝 Bugungi vazifalar</h3>
 <form id="f"><input id="matn" placeholder="Yangi vazifa…"> <button>Qo‘shish</button></form>
@@ -984,7 +984,7 @@ sana();
 
   <div class="boss">
     <h3>Мини-задание: кнопка ночного режима</h3>
-    <p><code>#rejim</code> при нажатии кнопки <code>body</code> на элемент <code>tun</code> класса , при повторном нажатии исключить (<code>classList.toggle</code>Изменить также текст кнопки: в ночном режиме <code>☀️ Kunduzgi</code>, в противном случае <code>🌙 Tungi</code>. <span class="xp">+ 30 ОК</span></p>
+    <p>При нажатии кнопки <code>#rejim</code> элементу <code>body</code> должен добавляться класс <code>tun</code>, а при повторном нажатии — убираться (<code>classList.toggle</code>). Текст кнопки тоже должен меняться: в ночном режиме — <code>☀️ Kunduzgi</code>, иначе — <code>🌙 Tungi</code>. <span class="xp">+30 XP</span></p>
     <div class="w-web" data-title="Ночной режим (classList.toggle)" data-height="150">
     <script type="text/plain" class="html">
 <button id="rejim">🌙 Tungi</button>
@@ -1018,26 +1018,26 @@ btn.addEventListener("click", () => {
     </script></div>
   </div>
 
-  <div class="w-match" data-title="Метод задания и DOM"><script type="application/json">
+  <div class="w-match" data-title="Задача и метод DOM"><script type="application/json">
   [["Создать новый элемент","<code>document.createElement(\"li\")</code>"],["Добавить элемент к заголовку","<code>ul.append(li)</code>"],["Все элементы по селектору CSS","<code>document.querySelectorAll(\".karta\")</code>"],["Добавить / удалить класс","<code>el.classList.toggle(\"faol\")</code>"],["Удалить элемент с страницы","<code>el.remove()</code>"],["Найти ближайший родитель","<code>el.closest(\"li\")</code>"]]
   </script></div>
 </section>
 
-<section class="sec" data-toc="Promise, Fetch, AJAX (продолжение)" data-sub="Тема 9.3">
+<section class="sec" data-toc="Promise, Fetch, AJAX" data-sub="Тема 9.3">
   <h2>Promises, Fetch и AJAX</h2>
-  <p class="lead-p">Вы даете заказ на кухне, а официант говорит: "Принесу, когда будет готово", и продолжает обслуживать другие столы. <b>не будет ждать</b>JavaScript выполняет сетевые запросы аналогичным образом <b>асинхронный</b> Запрос отправляется, страница продолжает работать до получения ответа.</p>
+  <p class="lead-p">Вы сделали заказ в кафе: официант говорит «принесу, когда будет готово» и продолжает обслуживать другие столы. Он <b>не стоит и не ждёт</b>, пока повар приготовит еду. JavaScript выполняет сетевые запросы точно так же — <b>асинхронно</b>: запрос отправляется, а пока не пришёл ответ, страница продолжает работать.</p>
 
-  <h3>Код синхронный и асинхронный</h3>
+  <h3>Синхронный и асинхронный код</h3>
   <pre class="code"><span class="code-cap">в каком порядке будет вывод?</span><span class="tb">console</span>.log(<span class="ts">"1. Buyurtma berildi"</span>);
 setTimeout(() =&gt; <span class="tb">console</span>.log(<span class="ts">"3. Osh tayyor!"</span>), <span class="tn">2000</span>);   <span class="tc">// 2 soniyadan keyin</span>
 <span class="tb">console</span>.log(<span class="ts">"2. Ofitsiant boshqa stolga ketdi"</span>);
 <span class="tc">// Natija: 1 → 2 → (2 soniya) → 3</span></pre>
-  <p>Старый способ обработки асинхронного результата <b>обратный вызов</b>Если требуется несколько запросов подряд, обратные звонки будут переплетаться друг с другом и вызвать "callback hell". <b>Promise (обещание)</b> добавилась.</p>
+  <p>Старый способ обработки асинхронного результата — <b>callback</b>: «когда будет готово, вызови эту функцию». Если нужно несколько запросов подряд, callback’и вкладываются друг в друга и возникает «ад колбэков» (callback hell). Чтобы это решить, в ES6 добавили <b>Promise</b>.</p>
 
-  <h3>Promise: небольшой прогноз будущего результата</h3>
-  <div class="callout def"><span class="ct">Определение</span><p><strong>Promise (обещание)</strong> объект , который представляет собой будущий результат асинхронной операции. <b>входящий</b> (ожидается), <b>выполнено</b> (успешно выполнено, имеет значение), <b>rejected (не принято)</b> (Отказано по ошибке) Состояние меняется один раз и не возвращается.</p></div>
+  <h3>Promise: «чек» на будущий результат</h3>
+  <div class="callout def"><span class="ct">Определение</span><p><strong>Promise</strong> — объект, представляющий будущий результат асинхронной операции. Он находится в одном из трёх состояний: <b>pending</b> (ожидание), <b>fulfilled</b> (успешно выполнен, есть значение), <b>rejected</b> (отклонён с ошибкой). Состояние меняется один раз и назад не возвращается.</p></div>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">then / catch цепочка</h4><pre class="code">fetch(<span class="ts">"/api/kurs"</span>)
+    <div class="card"><h4 style="margin-top:0">Цепочка then / catch</h4><pre class="code">fetch(<span class="ts">"/api/kurs"</span>)
   .then(res =&gt; res.json())
   .then(data =&gt; korsat(data))
   .catch(err =&gt; xato(err))
@@ -1050,7 +1050,7 @@ setTimeout(() =&gt; <span class="tb">console</span>.log(<span class="ts">"3. Osh
   } <span class="tk">catch</span> (err) { xato(err); }
 }</pre></div>
   </div>
-  <p><code>await</code> До разрешения Promise <b>только эту функцию</b> паузирует оставляет остальную часть страницы в рабочем состоянии. Этот текст выглядит как синхронный код, поэтому его легко читать. Вы также можете создавать Promise самостоятельно:</p>
+  <p><code>await</code> ставит на «паузу» <b>только эту функцию</b>, пока Promise не завершится, — остальная страница продолжает работать. Такая запись похожа на синхронный код, поэтому легко читается. Promise можно создать и самому:</p>
   <pre class="code"><span class="code-cap">собственный Promise</span><span class="tk">const</span> osh = <span class="tk">new</span> Promise((resolve, reject) =&gt; {
   setTimeout(() =&gt; {
     <span class="tk">const</span> guruchBor = <span class="tk">true</span>;
@@ -1059,8 +1059,8 @@ setTimeout(() =&gt; <span class="tb">console</span>.log(<span class="ts">"3. Osh
 });
 osh.then(x =&gt; <span class="tb">console</span>.log(x)).catch(e =&gt; <span class="tb">console</span>.log(e.message));</pre>
 
-  <h3>Студия: временная линия запросов</h3>
-  <p>Страница должна получать данные из трех API. <b>последовательно</b> (<code>await</code> последовательно) или <b>параллельный</b> (<code>Promise.all</code>Обратите внимание на сообщение с ошибкой, и запрос будет отклонен. <code>catch</code> и вы увидите, как это работает.</p>
+  <h3>Студия: временная шкала запросов</h3>
+  <p>Странице нужно получить данные из трёх API. Попробуйте отправить запросы <b>последовательно</b> (<code>await</code> один за другим) или <b>параллельно</b> (<code>Promise.all</code>) и сравните общее время. Если отметить «Ошибка», этот запрос будет отклонён — вы увидите, как работает <code>catch</code>.</p>
   <div class="card" id="m09-vaqt">
     <style>
       #m09-vaqt .m09-r{display:grid;grid-template-columns:150px 1fr 110px;gap:8px;align-items:center;margin:7px 0;font-size:.9rem}
@@ -1073,13 +1073,13 @@ osh.then(x =&gt; <span class="tb">console</span>.log(x)).catch(e =&gt; <span cla
       #m09-vaqt .m09-res{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font:14px/1.6 var(--f-mono);white-space:pre-wrap}
       #m09-vaqt label{font-size:.85rem}
     </style>
-    <h4 style="margin-top:0">Временная линия асинхронных запросов</h4>
+    <h4 style="margin-top:0">⏱ Временная шкала асинхронных запросов</h4>
     <div class="m09-rows"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-      <button class="btn sm primary m09-seq" type="button">▶ По очереди (await)</button>
-      <button class="btn sm primary m09-par" type="button">Параллельный (Promise.all)</button>
+      <button class="btn sm primary m09-seq" type="button">▶ Последовательно (await)</button>
+      <button class="btn sm primary m09-par" type="button">⚡ Параллельно (Promise.all)</button>
     </div>
-    <div class="m09-res">Нажмите на кнопку...</div>
+    <div class="m09-res">Нажмите кнопку…</div>
   </div>
   <script>
   (function(){
@@ -1104,8 +1104,8 @@ osh.then(x =&gt; <span class="tb">console</span>.log(x)).catch(e =&gt; <span cla
   })();
   </script>
 
-  <h3>API Fetch</h3>
-  <p><code>fetch(url, sozlamalar)</code> современная функция , отправляющая HTTP запрос на сервер . Она возвращает Promise; ответ (<code>Response</code>) приходит, то оскверняет <code>res.json()</code> либо <code>res.text()</code> (Это также Promise). Важная уязвимость: fetch только <b>при отключении сети</b> Promise , даже если сервер вернет 404 или 500 <b>выполненные</b> считается <code>res.ok</code> Вы можете проверить это сами.</p>
+  <h3>Fetch API</h3>
+  <p><code>fetch(url, sozlamalar)</code> — современная функция, отправляющая HTTP-запрос на сервер. Она возвращает Promise; когда приходит ответ (<code>Response</code>), его тело читают через <code>res.json()</code> или <code>res.text()</code> (это тоже Promise). Важная тонкость: fetch отклоняется только <b>при обрыве сети</b>; даже если сервер вернул 404 или 500, Promise считается <b>выполненным</b> — <code>res.ok</code> проверяйте сами.</p>
   <pre class="code"><span class="code-cap">Запросы GET и POST</span><span class="tc">// GET — ma’lumot olish</span>
 <span class="tk">const</span> res = <span class="tk">await</span> fetch(<span class="ts">"https://api.misol.uz/talabalar?guruh=KI-21"</span>);
 <span class="tk">if</span> (!res.ok) <span class="tk">throw new</span> Error(<span class="ts">"HTTP "</span> + res.status);
@@ -1117,8 +1117,8 @@ osh.then(x =&gt; <span class="tb">console</span>.log(x)).catch(e =&gt; <span cla
   headers: { <span class="ts">"Content-Type"</span>: <span class="ts">"application/json"</span> },
   body: JSON.stringify({ ism: <span class="ts">"Aziza"</span>, guruh: <span class="ts">"KI-21"</span> })
 });</pre>
-  <p>В режиме реального времени ссылка на реальный интернет-адрес может не всегда работать (сеть, ограничения CORS). <b>дата: URL</b> используем , который также действителен <code>fetch</code>Остальная часть кода точно такая же, как и в реальном API.</p>
-  <div class="w-web" data-title="fetch + async/await: график курсов" data-height="260">
+  <p>В живом редакторе обращение к настоящему интернет-адресу может не всегда работать (сеть, ограничения CORS). Поэтому ниже используем <b>data: URL</b> — это тоже настоящий <code>fetch</code>, только ответ «сервера» записан в самом адресе. Остальной код точно такой же, как с реальным API.</p>
+  <div class="w-web" data-title="fetch + async/await: таблица курсов" data-height="260">
   <script type="text/plain" class="html">
 <h3>💱 Valyuta kurslari (namuna ma’lumot)</h3>
 <button id="yukla">Yuklash</button> <span id="holat"></span>
@@ -1158,24 +1158,24 @@ document.getElementById("yukla").addEventListener("click", yukla);
   </script></div>
 
   <h3>AJAX: идея и история</h3>
-  <p><b>AJAX</b> Термин был популяризирован в 2005 году статьей Джесси Джеймса Гарретта о том, как обмениваться данными с сервером на заднем плане без перезагрузки страницы. <code>XMLHttpRequest</code> В основном, это был XML-файл с объектом XHR (Extensible Relational Data Set), который получил название X. Gmail и Google Maps были первыми известными примерами этого подхода. <code>fetch</code>, формат в основном <b>JSON</b>.</p>
+  <p>Термин <b>AJAX</b> стал популярен в 2005 году благодаря статье Джесси Джеймса Гарретта: обмен данными с сервером в фоне, без перезагрузки страницы. Тогда это делали объектом <code>XMLHttpRequest</code> (XHR), а данные часто были в формате XML — отсюда «X» в названии. Gmail и Google Maps стали известными ранними примерами такого подхода. Сегодня под «AJAX» понимают сам приём: инструмент — <code>fetch</code>, формат — в основном <b>JSON</b>.</p>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">Старый: XMLHttpRequest</h4><pre class="code"><span class="tk">const</span> xhr = <span class="tk">new</span> XMLHttpRequest();
+    <div class="card"><h4 style="margin-top:0">Старое: XMLHttpRequest</h4><pre class="code"><span class="tk">const</span> xhr = <span class="tk">new</span> XMLHttpRequest();
 xhr.open(<span class="ts">"GET"</span>, <span class="ts">"/api/kurs"</span>);
 xhr.onload = () =&gt; {
   <span class="tk">if</span> (xhr.status === <span class="tn">200</span>)
     korsat(JSON.parse(xhr.responseText));
 };
 xhr.send();</pre></div>
-    <div class="card"><h4 style="margin-top:0">Современный: fetch</h4><pre class="code"><span class="tk">const</span> res = <span class="tk">await</span> fetch(<span class="ts">"/api/kurs"</span>);
+    <div class="card"><h4 style="margin-top:0">Современное: fetch</h4><pre class="code"><span class="tk">const</span> res = <span class="tk">await</span> fetch(<span class="ts">"/api/kurs"</span>);
 <span class="tk">if</span> (res.ok)
-  korsat(<span class="tk">await</span> res.json());</pre><p style="margin:0">Она основана на Промисе, короткая и простая в чтении.</p></div>
+  korsat(<span class="tk">await</span> res.json());</pre><p style="margin:0">Основан на Promise, короткий, легко читается.</p></div>
   </div>
-  <div class="callout info"><span class="ct">Следующие шаги</span><p>Вы пишете сам сервер (PHP, MySQL) в лекциях 1013, а в лаборатории 20 вы используете поиск из этого же урока для получения информации с вашего собственного PHP-сервера и обновления страницы. <b>CORS</b> Если сервер не разрешит это, то JS не сможет прочитать ответ.</p></div>
+  <div class="callout info"><span class="ct">Следующие шаги</span><p>Сам сервер (PHP, MySQL) вы напишете в 10–13-й лекциях; а в 20-й лабораторной работе с помощью fetch из этого занятия получите данные со своего PHP-сервера и обновите страницу. Когда браузер отправляет запрос к API на другом домене, действуют правила <b>CORS</b> — если сервер не разрешит, JS не сможет прочитать ответ.</p></div>
 
   <div class="boss">
-    <h3>Мини- задание: загрузка списка группы</h3>
-    <p>В приложении <code>URL</code> с адреса <code>fetch</code> получите массив студентов и выберите <code>#royxat</code> в / из <code>&lt;li&gt;Ism (ball)&lt;/li&gt;</code> выводить в виде, например <code>Aziza (87)</code>. <code>#holat</code> в га <code>Yuklandi: 3 ta</code> Не требуется кнопка Загрузить как только открывается страница. <span class="xp">+ 40 ОК</span></p>
+    <h3>Мини-задание: загрузить список группы</h3>
+    <p>Получите массив студентов по адресу <code>URL</code> в JS с помощью <code>fetch</code> и выведите каждого внутри <code>#royxat</code> в виде <code>&lt;li&gt;Ism (ball)&lt;/li&gt;</code>, например <code>Aziza (87)</code>. В <code>#holat</code> напишите <code>Yuklandi: 3 ta</code>. Кнопка не нужна — пусть загружается при открытии страницы. <span class="xp">+40 XP</span></p>
     <div class="w-web" data-title="fetch: список студентов" data-height="160">
     <script type="text/plain" class="html">
 <ul id="royxat"></ul>
@@ -1212,7 +1212,7 @@ yukla();
     </script></div>
   </div>
 
-  <div class="w-trials" data-title="Прогнозировать: асинхронный порядок"><script type="application/json">
+  <div class="w-trials" data-title="Предскажите: асинхронный порядок"><script type="application/json">
   [{"t":"setTimeout 0","task":"<pre class=\"code\">console.log(\"A\");\nsetTimeout(() =&gt; console.log(\"B\"), 0);\nconsole.log(\"C\");</pre>","predict":{"q":"Chiqish tartibi?","o":["A B C","A C B","B A C","C A B"],"a":1},"result":"<code>A C B</code>","why":"0 мс таймер также асинхронный: его обратный вызов выполняется через очередь (event loop) после окончания текущего кода.","more":"Это кратчайшая демонстрация цикла событий."},
    {"t":"Промисс и синхронный код","task":"<pre class=\"code\">console.log(1);\nPromise.resolve().then(() =&gt; console.log(2));\nconsole.log(3);</pre>","predict":{"q":"Tartib?","o":["1 2 3","1 3 2","2 1 3","3 2 1"],"a":1},"result":"<code>1 3 2</code>","why":"then выполняется не сразу, а после окончания текущего синхронного кода (микрозадачная очередь).","more":"Возвратные вызовы Promise выполняются до возврата setTimeout."},
    {"t":"fetch va 404","task":"<pre class=\"code\">fetch(\"/yoq-sahifa\")\n  .then(r =&gt; console.log(\"then\", r.status))\n  .catch(() =&gt; console.log(\"catch\"));</pre>","predict":{"q":"Что происходит, когда сервер возвращает 404-й?","o":["catch","then 404","Hech narsa","then 200"],"a":1},"result":"<code>then 404</code>","why":"fetch будет отклонен только в случае сетевой ошибки. коды HTTP-ошибок Успешный ответ.","more":"Shuning uchun doim <code>if (!res.ok) throw …</code> yozing."},
@@ -1223,16 +1223,16 @@ yukla();
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td>Скрипт <code>&lt;head&gt;</code> элемент еще отсутствует</td><td><code>getElementById</code> → null; TypeError: Cannot read properties of null (Невозможно прочитать свойства нуля)</td><td>Скрипт <code>&lt;/body&gt;</code> перед или <code>defer</code> (9-я лаборатория)</td></tr>
-    <tr><td><code>addEventListener("click", f())</code></td><td>f будет вызвано сразу, при нажатии ничего не произойдет</td><td><code>addEventListener("click", f)</code></td></tr>
-    <tr><td><code>"onclick"</code> либо <code>"Click"</code> Название события</td><td>слушатель никогда не работает</td><td>без префикса, маленькая буква: <code>"click"</code></td></tr>
-    <tr><td><code>querySelectorAll(…).classList.add</code></td><td>TypeError В NodeList отсутствует classList</td><td><code>.forEach(el =&gt; el.classList.add(…))</code></td></tr>
-    <tr><td>Пользовательский текст <code>innerHTML</code> в га</td><td>Может запустить посторонний скрипт</td><td><code>textContent</code></td></tr>
-    <tr><td>Форма <code>submit</code> в декабре <code>preventDefault</code> ни одного</td><td>перезагрузить страницу и потерять результат</td><td><code>e.preventDefault()</code></td></tr>
-    <tr><td><code>const data = fetch(url).json()</code></td><td>TypeError fetch Возвращает Promise</td><td><code>const res = await fetch(url); const data = await res.json();</code></td></tr>
-    <tr><td><code>await</code> в пределах простой функции</td><td>Строка ошибки</td><td>функцию <code>async</code> со дня</td></tr>
+    <tr><td>Скрипт в <code>&lt;head&gt;</code>, элемента ещё нет</td><td><code>getElementById</code> → null; TypeError: Cannot read properties of null</td><td>Поставьте скрипт перед <code>&lt;/body&gt;</code> или используйте <code>defer</code> (лаб. 9)</td></tr>
+    <tr><td><code>addEventListener("click", f())</code></td><td>f вызывается сразу, при нажатии ничего не происходит</td><td><code>addEventListener("click", f)</code></td></tr>
+    <tr><td>Имя события <code>"onclick"</code> или <code>"Click"</code></td><td>обработчик никогда не сработает</td><td>без префикса, строчными буквами: <code>"click"</code></td></tr>
+    <tr><td><code>querySelectorAll(…).classList.add</code></td><td>TypeError — у NodeList нет classList</td><td><code>.forEach(el =&gt; el.classList.add(…))</code></td></tr>
+    <tr><td>Текст пользователя — в <code>innerHTML</code></td><td>XSS — может запуститься чужой скрипт</td><td><code>textContent</code></td></tr>
+    <tr><td>При <code>submit</code> формы нет <code>preventDefault</code></td><td>страница перезагружается, результат пропадает</td><td><code>e.preventDefault()</code></td></tr>
+    <tr><td><code>const data = fetch(url).json()</code></td><td>TypeError — fetch возвращает Promise</td><td><code>const res = await fetch(url); const data = await res.json();</code></td></tr>
+    <tr><td><code>await</code> внутри обычной функции</td><td>SyntaxError</td><td>сделайте функцию <code>async</code></td></tr>
   </tbody></table></div>
-  <div class="w-web" data-title="Буг хант : кнопка лака" data-height="150" data-desc="Каждый раз, когда вы нажимаете # число должно увеличиваться на 1 и класса &quot;нажато&quot; должна быть добавлена к кнопке.">
+  <div class="w-web" data-title="Bug hunt 🐞: кнопка лайка" data-height="150" data-desc="При каждом нажатии #son должен увеличиваться на 1, а кнопке должен добавляться класс «bosildi». В коде 3 ошибки.">
   <script type="text/plain" class="html">
 <button id="layk">❤️ <span id="son">0</span></button>
   </script>
@@ -1274,17 +1274,17 @@ btn.addEventListener("click", bos);
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="minut"><h4>// ЗАПОМНИТЕ ЗА 1 МИНУТУ</h4><ol>
-    <li>Изменение события → слушателя → DOM: <code>el.addEventListener("click", fn)</code> (фн без скобки!).</li>
-    <li><code>e.target</code>, <code>e.key</code>, <code>e.preventDefault()</code>; bubbling → делегация (на одного слушающего отца).</li>
+    <li>Событие → обработчик → изменение DOM: <code>el.addEventListener("click", fn)</code> (fn — без скобок!).</li>
+    <li><code>e.target</code>, <code>e.key</code>, <code>e.preventDefault()</code>; всплытие → делегирование (один обработчик на родителе).</li>
     <li>DOM: querySelector(All), textContent, classList, style, createElement, append, remove.</li>
-    <li>Асинхронный: setTimeout, Promise (pending → fulfilled/rejected), then/catch/finally.</li>
-    <li>async/await + try/catch; Promise.all параллельные запросы</li>
-    <li>fetch → <code>res.ok</code> проверка → <code>await res.json()</code>; AJAX обмен с сервером без обновления страницы.</li>
+    <li>Асинхронность: setTimeout, Promise (pending → fulfilled/rejected), then/catch/finally.</li>
+    <li>async/await + try/catch; Promise.all — параллельные запросы.</li>
+    <li>fetch → проверка <code>res.ok</code> → <code>await res.json()</code>; AJAX — обмен с сервером без обновления страницы.</li>
   </ol></div>
   <div class="hayot">
-    <div><span class="e">💬</span><b>Телеграмм Веб</b>Enter (keydown) → новое сообщение или (createElement) → fetch POST → при получении ответа на сервер ✓✓</div>
-    <div><span class="e">🛒</span><b>Виноград</b>Корзину (клик, делегирование) → счёт (textContent) → запрос в API корзины.</div>
-    <div><span class="e">🌤</span><b>Викет погоды</b>Перемещение страницы в fetch → JSON → DOM при открытии (DOMContentLoaded).</div>
+    <div><span class="e">💬</span><b>Telegram Web</b>Enter (keydown) → новый li сообщения (createElement) → fetch POST на сервер → ✓✓, когда придёт ответ.</div>
+    <div><span class="e">🛒</span><b>Uzum</b>«В корзину» (click, делегирование) → счётчик (textContent) → запрос к API корзины.</div>
+    <div><span class="e">🌤</span><b>Виджет погоды</b>При открытии страницы (DOMContentLoaded): fetch → JSON → отрисовка в DOM.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
   [{"s":"Изменение DOM также изменяет HTML-файл на сервере.","a":false,"e":"DOM - это модель в памяти браузера, которая возвращает всё к исходному состоянию при обновлении страницы."},
@@ -1314,50 +1314,50 @@ btn.addEventListener("click", bos);
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Что такое событие-ориентированное программирование и чем оно отличается от обычного последовательного программирования?</summary><p>Код регистрирует аудиторию и ожидает события; функции вызываются, когда они происходят.</p></details>
-    <details class="qa"><summary>Сравните три способа подключения слушателя к событию.</summary><p>HTML-атрибут (onclick="...") устаревший, смешанный; свойство DOM (el.onclick) одна функция; addEventListener несколько слушателей, рекомендуется исключить.</p></details>
-    <details class="qa"><summary>В чем разница между e.target и e.currentTarget ?</summary><p>target элемент , в котором произошло событие; currentTarget элемент , к которому подключен слушатель (обычно отец при делегировании).</p></details>
-    <details class="qa"><summary>Приведите примеры бульбашки и делегирования.</summary><p>Если нажать кнопку внутри ли, то событие клика будет перенесено в li, ul, body. Таким образом, e.target может определить, какая кнопка была нажата, поместив одного слушателя на ul.</p></details>
-    <details class="qa"><summary>Что такое DOM и чем он отличается от HTML-файла?</summary><p>DOM - это дерево объектов, которые браузер создает в памяти на основе HTML. JS изменяет DOM; файл HTML не меняется.</p></details>
-    <details class="qa"><summary>Разница между textContent и innerHTML, а также их безопасность?</summary><p>textContent простой текст; innerHTML интерпретируется как HTML. Вставка пользовательского текста в innerHTML открывает дорогу для XSS-атаки.</p></details>
-    <details class="qa"><summary>Расскажите, как добавить новый элемент на страницу.</summary><p>Создать с помощью createElement → присваивать textContent/classes/attributes → добавлять в DOM при помощи append (или prepend, before, after).</p></details>
-    <details class="qa"><summary>Объясните условия промиссов и функцию then/catch/finally.</summary><p>pending → fulfilled или rejected. then успешный результат, catch ошибка, finally код, который выполняется в обоих случаях.</p></details>
-    <details class="qa"><summary>В чем преимущество асинк/аваит?</summary><p>Асинхронный код читается как синхронный, ошибки улавливаются с помощью простого try/catch и не требуют then chains.</p></details>
-    <details class="qa"><summary>Почему после поиска проверяется res.ok ?</summary><p>fetch возвращает Promise как выполненный в HTTP кодах ошибок (404, 500); только отказывает при сетевой ошибке. для выявления неправильного ответа проверяется res.ok или res.status</p></details>
+    <details class="qa"><summary>Что такое событийно-ориентированное программирование? Чем оно отличается от обычной последовательной программы?</summary><p>Код регистрирует обработчики и ждёт событий; функции вызываются, когда событие происходит. Последовательная же программа выполняется от начала до конца и завершается.</p></details>
+    <details class="qa"><summary>Сравните три способа подключения обработчика событий.</summary><p>HTML-атрибут (onclick="…") — старый способ, смешивает код; свойство DOM (el.onclick) — одна функция; addEventListener — несколько обработчиков, можно удалить, рекомендуется.</p></details>
+    <details class="qa"><summary>В чём разница между e.target и e.currentTarget?</summary><p>target — элемент, на котором событие произошло; currentTarget — элемент, к которому подключён обработчик (при делегировании обычно родитель).</p></details>
+    <details class="qa"><summary>Объясните всплытие и делегирование на примере.</summary><p>Если нажать кнопку внутри li, событие click всплывает к li, ul, body. Поэтому можно повесить один обработчик на ul и через e.target определить, какая кнопка нажата.</p></details>
+    <details class="qa"><summary>Что такое DOM и чем он отличается от HTML-файла?</summary><p>DOM — дерево объектов, которое браузер строит в памяти по HTML. JS меняет DOM; HTML-файл не меняется.</p></details>
+    <details class="qa"><summary>В чём разница между textContent и innerHTML и что с безопасностью?</summary><p>textContent — обычный текст; innerHTML интерпретируется как HTML. Вставка текста пользователя в innerHTML открывает путь для XSS-атаки.</p></details>
+    <details class="qa"><summary>Назовите шаги добавления нового элемента на страницу.</summary><p>Создать через createElement → задать textContent/класс/атрибуты → добавить в DOM через append (или prepend, before, after).</p></details>
+    <details class="qa"><summary>Объясните состояния Promise и назначение then/catch/finally.</summary><p>pending → fulfilled или rejected. then — успешный результат, catch — ошибка, finally — код, выполняемый в обоих случаях.</p></details>
+    <details class="qa"><summary>В чём преимущество записи async/await?</summary><p>Асинхронный код читается как синхронный, ошибки перехватываются обычным try/catch, цепочки then не нужны.</p></details>
+    <details class="qa"><summary>Почему после fetch проверяют res.ok?</summary><p>fetch при кодах ошибок HTTP (404, 500) тоже возвращает выполненный Promise; отклоняет он только при сетевой ошибке. Чтобы отличить ответ с ошибкой, проверяют res.ok или res.status.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Объяснение REST API и практическая работа по его использованию с помощью AJAX.</b> (6 часов).</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Практическая работа по понятию REST API и его использованию с помощью AJAX.»</b> (6 часов).</p>
   <ol class="num-list">
-    <li>Кратко охарактеризуйте принципы REST: ресурс и URL, методы HTTP (GET, POST, PUT/PATCH, DELETE) и их совместимость с CRUD, коды состояния (200, 201, 400, 404, 500), ответ JSON.</li>
-    <li>Используя один из открытых API-интерфейсов тестирования (например, поддельные сервисы REST, такие как JSONPlaceholder), выполните 3 запроса в консоли браузера: регистрация, получение одной записи, отправка новой записи с помощью POST. Снимайте экранные снимки запросов и ответов на тесте DevTools → Network.</li>
-    <li>Создайте страницу по своему усмотрению: данные будут получены при помощи fetch + async/await, будет отображаться состояние загрузки () и состояние ошибки (try/catch, res.ok), результат будет выделен в DOM, хотя бы одно событие (поиск, фильтр или кнопка) будет работать. Если интернет-API не работает, используйте data: URL или локальный файл JSON.</li>
+    <li>Кратко законспектируйте принципы REST: ресурс и URL, методы HTTP (GET, POST, PUT/PATCH, DELETE) и их соответствие CRUD, коды состояния (200, 201, 400, 404, 500), ответ в JSON.</li>
+    <li>С одним из открытых тестовых API (например, фиктивными REST-сервисами вроде JSONPlaceholder) выполните в консоли браузера 3 запроса: получить список, получить одну запись, отправить новую запись через POST. Сделайте скриншоты запросов и ответов на вкладке DevTools → Network.</li>
+    <li>Создайте страницу по своему варианту: данные берутся через fetch + async/await, показываются состояние загрузки («⏳») и состояние ошибки (try/catch, res.ok), результат отрисовывается в DOM, работает хотя бы одно событие (поиск, фильтр или кнопка). Если интернет-API не работает, используйте data: URL или локальный JSON-файл.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["Postlar lentasi: /posts dan ro‘yxat olib, kartalar ko‘rinishida chiqaring; «Yana yuklash» tugmasi keyingi 5 tasini qo‘shsin.","Foydalanuvchilar katalogi: /users ro‘yxati; ism bo‘yicha jonli qidiruv (input hodisasi).","Задачи (полностью): фильтр выполненных / невыполненных, образец запроса PATCH при нажатии checkbox.","Комментарии: загрузка комментариев по выбранному ID сообщения (событие select change).","Альбомы и картинки: когда вы выбрали альбом, просто найдите фотографии из него и создайте небольшую галерею.","Курсы валют: курсы из файла JSON, конвертация при вводе суммы (вводный случай).","Викет погоды: получение информации от JSON и отображение с помощью знака при выборе города (Андижан, Ташкент, Самарканд).","Каталог книг: книги из JSON, фильтр с клавишами жанра (делегирование).","Новая форма сообщения: отправка JSON с запросом POST, указание id ответа на странице.","Викторина: вопросы загружаются из JSON, при нажатии на ответ цвет true/false, в конце балл.","Parallel yuklash: uch xil resursni Promise.all bilan bir vaqtda olib, umumiy yuklanish vaqtini ko‘rsating.","Страница, устойчивая к ошибкам: неправильный URL-адрес запроса, понятное сообщение об ошибке и Кнопка повторной попытки."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Конспект REST: методы, совместимость CRUD, коды состояния правильно проиллюстрированы; есть скриншоты сети</td><td>2</td></tr>
-    <tr><td>fetch + async/await, проверка res.ok и try/catch правильно применены</td><td>1</td></tr>
-    <tr><td>Результат будет отображаться в DOM, показаны состояния загрузки/ошибки, по крайней мере один случай работает</td><td>1</td></tr>
-    <tr><td>Чистый код; извлечение пользовательского текста через textContent (без CSS)</td><td>1</td></tr>
+    <tr><td>Конспект по REST: методы, соответствие CRUD, коды состояния раскрыты верно; есть скриншоты Network</td><td>2</td></tr>
+    <tr><td>fetch + async/await, проверка res.ok и try/catch применены правильно</td><td>1</td></tr>
+    <tr><td>Результат выводится в DOM, показываются состояния загрузки/ошибки, работает хотя бы одно событие</td><td>1</td></tr>
+    <tr><td>Код чистый; текст пользователя выводится через textContent (без XSS)</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>События</b>Страница ожидает события: click, input, submit, keydown... addEventListener рекомендуемый метод.</div>
-    <div><b>Объект события</b>target, key, preventDefault, stopPropagation.</div>
-    <div><b>Делегация</b>Из-за пузырьков один слушатель отца много динамических элементов.</div>
+    <div><b>События</b>Страница ждёт событий: click, input, submit, keydown… addEventListener — рекомендуемый способ.</div>
+    <div><b>Объект Event</b>target, key, preventDefault, stopPropagation.</div>
+    <div><b>Делегирование</b>Благодаря всплытию один обработчик на родителе обслуживает много динамических элементов.</div>
     <div><b>DOM</b>Дерево в памяти браузера; находим с помощью querySelector, изменяем через textContent/classList/style.</div>
-    <div><b>Создать</b>createElement → настройка → добавление; remove удаление</div>
-    <div><b>Асинхронный</b>Не ожидается длительных работ; Promise будущий результат (pending/fulfilled/rejected).</div>
-    <div><b>async/await</b>Легко читаемый асинхронный код; ошибки с try/catch; Promise.all parallel.</div>
-    <div><b>fetch и AJAX</b>Обмен JSON с сервером без обновления страницы; проверьте res.ok .</div>
+    <div><b>Создание</b>createElement → настройка → append; remove — удаление.</div>
+    <div><b>Асинхронность</b>Долгие задачи не ждут; Promise — будущий результат (pending/fulfilled/rejected).</div>
+    <div><b>async/await</b>Читаемый асинхронный код; ошибки — через try/catch; Promise.all — параллельно.</div>
+    <div><b>fetch и AJAX</b>Обмен JSON с сервером без обновления страницы; проверяйте res.ok.</div>
   </div>
 </section>
 <section class="final" id="natija">

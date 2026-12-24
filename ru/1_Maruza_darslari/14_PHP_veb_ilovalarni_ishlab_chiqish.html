@@ -652,12 +652,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">14</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете объяснить, почему HTTP не работает и показать разницу между cookie и сеансом</li><li>писать код с session_start(), $_SESSION, session_regenerate_id() и правильным выходом (logout)</li><li>применять разницу между GET и POST, массивы $_GET/$_POST, проверку (валидацию) и шаблон PRG</li><li>разбирать форму загрузки файла (enctype) и массив $_FILES и писать код безопасного сохранения</li><li>Вы можете использовать 6 основных правил безопасности (проверка входа, экранизация выхода, хеширование пароля, настраиваемый запрос, сокрытие сообщений об ошибках, разделение файлов)</li><li>Вы можете создавать формы на стороне браузера в режиме реального времени и автоматически проверять их</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Управление сессиями</li><li>Обработка форм</li><li>Загрузка файлов</li><li>Основы безопасности</li></ol></div></div><div class="pyto"><p>Код PHP в этом уроке будет работать на сервере, так что вы можете использовать его <b>читаем и наблюдаем на симуляторе</b>. А часть браузера (форма, проверка, экранизация) в режиме реального времени изменяйте по своему усмотрению, кнопка возвращает все.</p></div></section>
-<div class="hook"><b class="q">Почему ВСЕ вас узнают на каждой странице, но HTTP никого не помнит?</b><p>Протокол HTTP запомните (stateless): каждый запрос приходит на сервер как совершенно новый гость. Но вы нажимаете кнопку "Вход" один раз, и следующие 20 страниц будут встречать вас с именем. Секрет прост: браузер создает небольшую чипту для каждого запроса <b>идентификатор сессии</b>Сегодня мы откроем этот шкаф и посмотрим, как формы и файлы поступают на сервер, а также научимся защищать их от хакеров.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Вы можете объяснить, почему HTTP не работает и показать разницу между cookie и сеансом</li><li>писать код с session_start(), $_SESSION, session_regenerate_id() и правильным выходом (logout)</li><li>применять разницу между GET и POST, массивы $_GET/$_POST, проверку (валидацию) и шаблон PRG</li><li>разбирать форму загрузки файла (enctype) и массив $_FILES и писать код безопасного сохранения</li><li>Вы можете использовать 6 основных правил безопасности (проверка входа, экранизация выхода, хеширование пароля, настраиваемый запрос, сокрытие сообщений об ошибках, разделение файлов)</li><li>Вы можете создавать формы на стороне браузера в режиме реального времени и автоматически проверять их</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Управление сессиями</li><li>Обработка форм</li><li>Загрузка файлов</li><li>Основы безопасности</li></ol></div></div><div class="pyto"><p>PHP-код этого урока выполняется на сервере, поэтому мы <b>читаем его и наблюдаем в симуляторе</b>. А браузерная часть (форма, проверка, экранирование) — в живом редакторе: меняйте сколько угодно, кнопка ↺ всё вернёт. 🧩</p></div></section>
+<div class="hook"><b class="q">Почему HEMIS «узнаёт» вас на каждой странице, хотя HTTP никого не запоминает?</b><p>Протокол HTTP «без памяти» (stateless): каждый запрос приходит на сервер как совершенно новый гость. Но вы один раз нажимаете «Войти», и следующие 20 страниц встречают вас по имени. Секрет прост: в каждом запросе браузер предъявляет маленький «билет» — <b>идентификатор сессии</b>, а сервер по нему достаёт ваши данные из своего «шкафа». Сегодня мы откроем этот шкаф, увидим, как формы и файлы доходят до сервера, и научимся защищать всё это от хакеров.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
-  <p class="lead-p">Сначала выучите значение термина, а затем нажмите на карту и проверьте.</p>
+  <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
    {"t":"Holatsizlik (stateless)","d":"HTTP рассматривает каждый запрос независимо от предыдущих: сервер не может самостоятельно ответить на вопрос был ли этот пользователь раньше?."},
@@ -676,20 +676,20 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Сессии" data-sub="Тема 14.1">
   <h2>Управление сессиями</h2>
-  <p class="lead-p">Представьте себе камеру наблюдения на центральном рынке в Андижане. <b>жетонный</b> Сумочка находится на сервере, монеты - в вашем кошельке, а когда вы вернетесь, то увидите монету и получите сумочку.</p>
+  <p class="lead-p">Представьте камеру хранения на центральном рынке Андижана. Вы сдаёте сумку, и вам выдают номерной <b>жетон</b>. Сумка в камере (на сервере), жетон у вас в кармане (в браузере). Вернувшись, вы показываете жетон и получаете свою сумку. Сессия работает точно так же.</p>
 
-  <div class="callout def"><span class="ct">Определение</span><p><strong>Сессия</strong> данные, связывающие последовательные запросы одного пользователя на сайте <b>на сервере</b> браузеру только случайный идентификатор (по коду <code>PHPSESSID</code> cookie) в этом файле.</p></div>
+  <div class="callout def"><span class="ct">Определение</span><p><strong>Сессия</strong> — это механизм, связывающий последовательные запросы одного пользователя к сайту; данные сессии хранятся <b>на сервере</b>. Браузер получает только случайный идентификатор (по умолчанию cookie с именем <code>PHPSESSID</code>).</p></div>
 
-  <h3>Куки и сеанс: кто что хранит?</h3>
-  <div class="table-wrap"><div class="cap">Таблица 14.1 . Сравнение файлов cookie и сеанса</div>
-  <table><thead><tr><th>Признак</th><th>Файл cookie</th><th>Сессия</th></tr></thead><tbody>
+  <h3>Cookie и сессия: кто что хранит?</h3>
+  <div class="table-wrap"><div class="cap">Таблица 14.1. Сравнение cookie и сессии</div>
+  <table><thead><tr><th>Признак</th><th>Cookie</th><th>Сессия</th></tr></thead><tbody>
     <tr><td>Где хранится</td><td>В браузере</td><td>На сервере (файл, Redis или база данных)</td></tr>
-    <tr><td>Объём</td><td>Обычно один cookie ≤ 4 КБ</td><td>Ограниченный ресурсом сервера</td></tr>
-    <tr><td>Может ли пользователь изменить?</td><td><b>Да , да</b> В DevTools</td><td>Нет видит только идентификатор</td></tr>
-    <tr><td>Срок действия</td><td>по <code>expires</code> / <code>max-age</code></td><td>GC отключается при отсутствии активности (минута: 1440 с = 24 мин)</td></tr>
-    <tr><td>Для чего</td><td>Язык, тема (темный/светлый), помни меня</td><td>Кто вошел, роль, корзина, токен CSRF</td></tr>
+    <tr><td>Объём</td><td>Обычно один cookie ≤ 4 КБ</td><td>Ограничен ресурсами сервера</td></tr>
+    <tr><td>Может ли пользователь изменить?</td><td><b>Да</b> — легко в DevTools</td><td>Нет — видит только идентификатор</td></tr>
+    <tr><td>Срок жизни</td><td>по <code>expires</code> / <code>max-age</code></td><td>Без активности её удаляет GC (по умолчанию 1440 с = 24 минуты)</td></tr>
+    <tr><td>Для чего подходит</td><td>Язык, тема (тёмная/светлая), «запомнить меня»</td><td>Кто вошёл, роль, корзина, CSRF-токен</td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">Внимание</span><p>Никогда в файле cookie <code>rol=admin</code> либо <code>user_id=5</code> не сохранять доверчивую информацию , например: пользователь может сохранить ее в DevTools <code>rol=admin</code> Именно так и поступают с информацией. <code>$_SESSION</code>’da turadi.</p></div>
+  <div class="callout warn"><span class="ct">Внимание</span><p>Никогда не храните в cookie данные, которым придётся «верить», вроде <code>rol=admin</code> или <code>user_id=5</code>: пользователь сам поставит в DevTools <code>rol=admin</code>. Такие данные должны лежать только в <code>$_SESSION</code>.</p></div>
 
   <h3>Жизненный цикл сессии</h3>
   <pre class="code"><span class="code-cap">login.php</span><span class="tk">&lt;?php</span>
@@ -722,7 +722,7 @@ $p = <span class="tb">session_get_cookie_params</span>();
 <span class="tb">session_destroy</span>();                                <span class="tc">// 3. serverdagi faylni o‘chirish</span>
 <span class="tb">header</span>(<span class="ts">'Location: index.php'</span>);</pre>
 
-  <p>А сейчас мы посмотрим на это внизу, слева. <b>браузер</b> (адресная строка, страница и куки DevTools), справа <b>сервер</b> (папка файлов сеанса). Нажмите на эти клавиши последовательно и следите за тем, какие заголовки уходят и возвращаются при каждом запросе.</p>
+  <p>Теперь понаблюдаем за этим «вживую». В студии ниже слева — <b>браузер</b> (адресная строка, страница и cookie в DevTools), справа — <b>сервер</b> (папка с файлами сессий). Нажимайте кнопки по очереди и следите, какой заголовок уходит и какой возвращается при каждом запросе.</p>
 
   <div class="card" id="m14-ses">
     <style>
@@ -744,27 +744,27 @@ $p = <span class="tb">session_get_cookie_params</span>();
       .m14-log .rq{color:var(--accent)}.m14-log .rs{color:var(--ok)}.m14-log .wr{color:var(--warn)}
       .m14-pill{display:inline-block;padding:2px 9px;border-radius:999px;font:600 12px var(--f-mono);background:rgba(var(--accent-rgb),.12);color:var(--accent)}
     </style>
-    <h4 style="margin-top:0">Студия сеансов: браузер сервер</h4>
+    <h4 style="margin-top:0">🧪 Студия сессий: браузер ⇄ сервер</h4>
     <div class="m14-btns">
-      <button class="btn sm primary" type="button" data-a="login">POST login.php</button>
-      <button class="btn sm" type="button" data-a="profil">Профиль GET.php</button>
-      <button class="btn sm" type="button" data-a="savat">GET корзину.php?add=...</button>
+      <button class="btn sm primary" type="button" data-a="login">POST login.php (aziza)</button>
+      <button class="btn sm" type="button" data-a="profil">GET profil.php</button>
+      <button class="btn sm" type="button" data-a="savat">GET savat.php?add=…</button>
       <button class="btn sm" type="button" data-a="logout">GET logout.php</button>
     </div>
     <div class="m14-btns">
-      <button class="btn sm" type="button" data-a="yop">Открыть и закрыть браузер</button>
-      <button class="btn sm" type="button" data-a="gc">Прошло 24 минуты (GC)</button>
+      <button class="btn sm" type="button" data-a="yop">🗙 Закрыть и открыть браузер</button>
+      <button class="btn sm" type="button" data-a="gc">⏱ Прошло 24 минуты (GC)</button>
       <label style="display:inline-flex;align-items:center;gap:6px;font-size:.9rem"><input type="checkbox" class="m14-regen" checked> при вводе <code>session_regenerate_id(true)</code></label>
     </div>
     <div class="m14-g2">
       <div class="m14-br">
         <div class="m14-top"><i></i><i></i><i></i><div class="m14-url">https://hemis.univer.uz/</div></div>
-        <div class="m14-page">Страница пока не открыта. Нажмите одну из кнопок вверху.</div>
-        <div class="m14-dev"><b>DevTools › Приложения › Файлы cookie</b><div class="m14-ck"></div></div>
+        <div class="m14-page">Страница ещё не открыта. Нажмите одну из кнопок выше.</div>
+        <div class="m14-dev"><b>DevTools › Application › Cookies</b><div class="m14-ck"></div></div>
       </div>
-      <div class="m14-srv"><b style="color:#93C5FD">сервер: /var/lib/php/sessions/</b><div class="m14-files"></div></div>
+      <div class="m14-srv"><b style="color:#93C5FD">server: /var/lib/php/sessions/</b><div class="m14-files"></div></div>
     </div>
-    <div class="m14-log">Журнал HTTP будет отображаться здесь...</div>
+    <div class="m14-log">Здесь появится журнал HTTP…</div>
   </div>
   <script>
   (function(){
@@ -846,21 +846,21 @@ $p = <span class="tb">session_get_cookie_params</span>();
     chiz();
   })();
   </script>
-  <div class="callout tip"><span class="ct">Эксперимент</span><p>1) Нажмите несколько раз на login → profile → savat: посмотрите , как увеличивается файл справа (<code>savat|a:2:{…}</code> это PHP <code>serialize</code> 2) Открытие и закрытие браузера и профиль: сервер не узнает вас из-за того, что файл cookie исчез, хотя старый файл все еще находится на сервере. 3) Удалить коробку и дважды щелкнуть по login: ID остается неизменным это <b>фиксация сессии</b> Это открывает дорогу для нападения.</p></div>
+  <div class="callout tip"><span class="ct">Эксперимент</span><p>1) Несколько раз нажмите «login» → «profil» → «savat»: посмотрите, как растёт файл справа (<code>savat|a:2:{…}</code> — это формат <code>serialize</code> в PHP). 2) «Закрыть и открыть браузер», затем «profil»: cookie пропал, и сервер вас не узнал, хотя старый файл всё ещё лежит на сервере. 3) Снимите галочку и дважды нажмите «login»: ID не меняется — это открывает путь атаке <b>фиксации сессии</b>.</p></div>
 
-  <h3>Настройки безопасности сеанса</h3>
-  <div class="table-wrap"><div class="cap">Настройки важных сеансов* в таблице 14.2</div>
-  <table><thead><tr><th>Настройка</th><th>Рекомендация</th><th>Для чего</th></tr></thead><tbody>
+  <h3>Настройки безопасности сессий</h3>
+  <div class="table-wrap"><div class="cap">Таблица 14.2. Важные настройки session.* в php.ini</div>
+  <table><thead><tr><th>Настройка</th><th>Рекомендация</th><th>Для чего нужен</th></tr></thead><tbody>
     <tr><td><code>session.cookie_httponly</code></td><td><code>1</code></td><td>JavaScript (<code>document.cookie</code>) не может прочитать PHPSESSID — украсть его через XSS становится труднее</td></tr>
-    <tr><td><code>session.cookie_secure</code></td><td><code>1</code> (на сайте HTTPS)</td><td>Файл cookie отправляется только при зашифрованном соединении</td></tr>
-    <tr><td><code>session.cookie_samesite</code></td><td><code>Lax</code> либо <code>Strict</code></td><td>Запросы с других сайтов не включают куки (против CSRF, подробнее в статье 15)</td></tr>
-    <tr><td><code>session.use_strict_mode</code></td><td><code>1</code></td><td>Сервер не принимает идентификатор , который он сам не создал</td></tr>
-    <tr><td><code>session.gc_maxlifetime</code></td><td>тихий <code>1440</code> (с) в</td><td>Если сеанс не будет активен в течение этого времени, он считается устаревшим</td></tr>
-    <tr><td><code>session.cookie_lifetime</code></td><td>тихий <code>0</code></td><td>Файл будет храниться до закрытия браузера</td></tr>
+    <tr><td><code>session.cookie_secure</code></td><td><code>1</code> (на HTTPS-сайте)</td><td>Cookie отправляется только по зашифрованному соединению</td></tr>
+    <tr><td><code>session.cookie_samesite</code></td><td><code>Lax</code> или <code>Strict</code></td><td>Cookie не добавляется к запросам с другого сайта (защита от CSRF, подробнее в 15-й лекции)</td></tr>
+    <tr><td><code>session.use_strict_mode</code></td><td><code>1</code></td><td>Сервер не принимает ID, который не создавал сам</td></tr>
+    <tr><td><code>session.gc_maxlifetime</code></td><td>по умолчанию <code>1440</code> (с)</td><td>После такого времени без активности сессия считается «устаревшей»</td></tr>
+    <tr><td><code>session.cookie_lifetime</code></td><td>по умолчанию <code>0</code></td><td>Cookie живёт до закрытия браузера</td></tr>
   </tbody></table></div>
   <p>Эти настройки можно задать и в коде: <code>session_set_cookie_params(['httponly' =&gt; true, 'secure' =&gt; true, 'samesite' =&gt; 'Lax']);</code> — обязательно <b>до</b> <code>session_start()</code>.</p>
 
-  <div class="w-order" data-title="Настроить безопасный процесс входа" data-desc="Определите правильный порядок шагов в login.php ."><script type="application/json">
+  <div class="w-order" data-title="Расставьте шаги безопасного входа по порядку" data-desc="Расположите шаги в login.php в правильном порядке."><script type="application/json">
   ["<code>session_start()</code> — hech qanday chiqishdan oldin","<code>$_SERVER['REQUEST_METHOD'] === 'POST'</code> ekanini tekshirish","Найти пользователя по логину в базе данных (заказный запрос)","<code>password_verify()</code> bilan parolni tekshirish","<code>session_regenerate_id(true)</code> — ID’ni yangilash","<code>$_SESSION['user_id']</code> ga yozish","<code>header('Location: profil.php'); exit;</code>"]
   </script></div>
 
@@ -875,15 +875,15 @@ $p = <span class="tb">session_get_cookie_params</span>();
 
 <section class="sec" data-toc="Формы" data-sub="Тема 14.2">
   <h2>Обработка форм</h2>
-  <p class="lead-p">Заявление на my.gov.uz, заказ в Узуме, запрос о приеме на сайте университета все формы HTML. <b>nom=qiymat</b> PHP переводит их в пары и отправляет на сервер, а PHP передает их в готовые массивы. <code>$_GET</code> и <code>$_POST</code> ожидает.</p>
+  <p class="lead-p">Заявление на my.gov.uz, заказ на Uzum, анкета абитуриента на сайте вуза — всё это HTML-формы. Браузер превращает поля формы в пары <b>имя=значение</b> и отправляет их на сервер, а PHP принимает их в готовых массивах <code>$_GET</code> и <code>$_POST</code>.</p>
 
   <h3>GET или POST?</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">GET Показать</h4><ul><li>Сведения <b>В URL</b>: <code>qidiruv.php?q=noutbuk&amp;narx=5000000</code></li><li>Добавить к закладке, можно разделить</li><li>Остается в истории браузера и журналах сервера</li><li>Ограничение по размеру (по умолчанию строки запроса в Apache ~ 8 КБ)</li><li><b>Поиск, фильтр, обертывание</b> за счет:</li></ul></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">POST Изменить</h4><ul><li>Запрос информации <b>в графе</b> (body)</li><li>Не видно в URL (но не шифруется Нужен HTTPS!)</li><li>Посылать большие объемы файлов</li><li>Если нажать F5, браузер спросит: Перезагрузите?</li><li><b>Вход, регистрация, оплата, заявление</b> за счет:</li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">GET — «покажи»</h4><ul><li>Данные — <b>в URL</b>: <code>qidiruv.php?q=noutbuk&amp;narx=5000000</code></li><li>Можно добавить в закладки и поделиться</li><li>Остаётся в истории браузера и журналах сервера</li><li>Объём ограничен (в Apache строка запроса по умолчанию ~8 КБ)</li><li>Для <b>поиска, фильтров, постраничного вывода</b></li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">POST — «измени»</h4><ul><li>Данные — в <b>теле</b> запроса (body)</li><li>В URL не видны (но и не шифруются — нужен HTTPS!)</li><li>Можно передавать большие объёмы и файлы</li><li>При нажатии F5 браузер спрашивает: «Отправить повторно?»</li><li>Для <b>входа, регистрации, оплаты, заявлений</b></li></ul></div>
   </div>
 
-  <p>Заполните форму и попробуйте переключиться в "инспекторе запросов" ниже, чтобы увидеть, как именно браузер отправляет текст на сервер и как PHP становится массивным.</p>
+  <p>Заполните форму в «инспекторе запросов» ниже и попробуйте сменить метод. Будет видно, какой именно текст браузер отправляет на сервер и какой массив получает PHP.</p>
 
   <div class="card" id="m14-http">
     <style>
@@ -894,7 +894,7 @@ $p = <span class="tb">session_get_cookie_params</span>();
       #m14-http pre{margin:0;padding:10px 12px;border-radius:12px;background:var(--code-bg);color:#CFD6F5;font:12.5px/1.5 var(--f-mono);white-space:pre-wrap;word-break:break-all;min-height:90px}
       #m14-http .m14-warn{margin-top:8px;padding:8px 12px;border-radius:10px;border:1px solid var(--bad);color:var(--bad);display:none}
     </style>
-    <h4 style="margin-top:0">🔍 Инспектор запросов HTTP</h4>
+    <h4 style="margin-top:0">🔍 Инспектор HTTP-запросов</h4>
     <div class="m14-f">
       <div><label>ism</label><input type="text" class="m14-i" value="Aziz Karimov"></div>
       <div><label>группа</label><input type="text" class="m14-g" value="KI-21"></div>
@@ -903,14 +903,14 @@ $p = <span class="tb">session_get_cookie_params</span>();
     <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap">
       <label><input type="radio" name="m14-met" value="GET" checked> method="get"</label>
       <label><input type="radio" name="m14-met" value="POST"> method="post"</label>
-      <button class="btn sm primary m14-yub" type="button">Отправить</button>
+      <button class="btn sm primary m14-yub" type="button">📤 Отправить</button>
     </div>
     <div class="m14-br" style="margin-top:10px"><div class="m14-top"><i></i><i></i><i></i><div class="m14-url m14-u">https://univer.uz/ariza.php</div></div></div>
     <div class="m14-g2" style="margin-top:10px">
-      <div><b>Запрос браузера (raw)</b><pre class="m14-raw"></pre></div>
-      <div><b>Массив для просмотра PHP</b><pre class="m14-arr"></pre></div>
+      <div><b>Запрос, отправленный браузером (raw)</b><pre class="m14-raw"></pre></div>
+      <div><b>Массив, который видит PHP</b><pre class="m14-arr"></pre></div>
     </div>
-    <div class="m14-warn">Пароль остается открытым в адресной строке! Он останется в истории браузера, журналах сервера и заголовке Referer. Пароли будут отправляться только через POST (и HTTPS).</div>
+    <div class="m14-warn">⚠ Пароль открыто виден в адресной строке! Он останется в истории браузера, в журналах сервера и в заголовке «Referer». Пароли передаются только методом POST (и по HTTPS).</div>
   </div>
   <script>
   (function(){
@@ -937,15 +937,15 @@ $p = <span class="tb">session_get_cookie_params</span>();
     yub();
   })();
   </script>
-  <div class="callout info"><span class="ct">Понаблюдайте</span><p>Проблема <code>+</code> а такие символы, как ga и ' <code>%E2%80%98</code> это <b>Кодировка URL</b> PHP автоматически декодирует массив до его заполнения. <b><code>name</code></b> атрибутом: <code>name</code>вы не получите поле вообще!</p></div>
+  <div class="callout info"><span class="ct">Понаблюдайте</span><p>Пробел превратился в <code>+</code>, а знаки вроде «‘» — в <code>%E2%80%98</code>: это <b>URL-кодирование</b> (percent-encoding). PHP автоматически декодирует это перед заполнением массива. Кроме того, поле приходит на сервер под именем из атрибута <b><code>name</code></b>: поле без <code>name</code> не отправляется вовсе!</p></div>
 
   <h3>5 шагов обработки формы</h3>
   <ol class="steps">
-    <li><div class="st-title">Проверить стиль</div><p><code>if ($_SERVER['REQUEST_METHOD'] === 'POST')</code> — чтобы при первом открытии формы (GET) не вылезали сообщения об ошибках.</p></li>
-    <li><div class="st-title">Безопасно получить данные</div><p><code>$ism = trim($_POST['ism'] ?? '');</code> — <code>??</code> (объединение с null) предотвращает предупреждение «Undefined array key», даже если поле не пришло.</p></li>
-    <li><div class="st-title">Проверка (валидация)</div><p>Правило для каждого поля: не пустое, длина, формат (<code>filter_var</code>, <code>preg_match</code>), а также <code>$xatolar</code> соединить их в массив.</p></li>
-    <li><div class="st-title">Покажите форму снова , если она ошибочна</div><p>Сохранить введённые значения (вязкая форма, sticky form) и удалить ошибки рядом с полем. Пользователю не нужно перезаписывать все.</p></li>
-    <li><div class="st-title">Сохранить и перенаправить (PRG)</div><p>Запишите в базу, затем <code>header('Location: rahmat.php', true, 303); exit;</code>. Тогда F5 не отправит заявление повторно.</p></li>
+    <li><div class="st-title">Проверьте метод</div><p><code>if ($_SERVER['REQUEST_METHOD'] === 'POST')</code> — чтобы при первом открытии формы (GET) не вылезали сообщения об ошибках.</p></li>
+    <li><div class="st-title">Безопасно получите данные</div><p><code>$ism = trim($_POST['ism'] ?? '');</code> — <code>??</code> (объединение с null) предотвращает предупреждение «Undefined array key», даже если поле не пришло.</p></li>
+    <li><div class="st-title">Проверьте данные (валидация)</div><p>Для каждого поля своё правило: не пустое ли оно, длина, формат (<code>filter_var</code>, <code>preg_match</code>). Ошибки собирайте в массив <code>$xatolar</code>.</p></li>
+    <li><div class="st-title">Если есть ошибки — покажите форму снова</div><p>Сохраняя введённые значения («липкая форма», sticky form), выведите ошибки рядом с полями. Пользователь не должен вводить всё заново.</p></li>
+    <li><div class="st-title">Если ошибок нет — сохраните и перенаправьте (PRG)</div><p>Запишите в базу, затем <code>header('Location: rahmat.php', true, 303); exit;</code>. Тогда F5 не отправит заявление повторно.</p></li>
   </ol>
   <pre class="code"><span class="code-cap">ariza.php — полный пример</span><span class="tk">&lt;?php</span>
 $xatolar = [];
@@ -972,18 +972,18 @@ $ism = $email = <span class="ts">''</span>;
   <span class="tk">&lt;?php if</span> (<span class="tb">isset</span>($xatolar[<span class="ts">'ism'</span>])): <span class="tk">?&gt;</span>&lt;small&gt;<span class="tk">&lt;?=</span> $xatolar[<span class="ts">'ism'</span>] <span class="tk">?&gt;</span>&lt;/small&gt;<span class="tk">&lt;?php endif; ?&gt;</span>
   …
 &lt;/form&gt;</pre>
-  <div class="callout warn"><span class="ct">Важное правило</span><p>В браузере <code>required</code>, <code>type="email"</code>, <code>pattern</code> только <b>удобство</b> Удалить их в DevTools за одну секунду или отменить запрос <code>curl</code> Поскольку вы не можете получить доступ к данным, которые мы собираем для вас <b>Обязательная проверка на стороне сервера</b>, в браузере дополнительный.</p></div>
+  <div class="callout warn"><span class="ct">Важное правило</span><p>Браузерные <code>required</code>, <code>type="email"</code>, <code>pattern</code> нужны только для <b>удобства</b>. Их можно за секунду убрать в DevTools или отправить запрос напрямую через <code>curl</code>. Поэтому <b>проверка на сервере обязательна</b>, а проверка в браузере — дополнение.</p></div>
 
-  <div class="w-trials" data-title="Прогнозировать: поля isset, empty и forma"><script type="application/json">
+  <div class="w-trials" data-title="Предскажите: isset, empty и поля формы"><script type="application/json">
   [{"t":"Bo‘sh maydon","task":"<p>Foydalanuvchi «ism» maydonini bo‘sh qoldirib yubordi. PHP’da:</p><pre class=\"code\">var_dump(isset($_POST['ism']));</pre>","predict":{"q":"Nima chiqadi?","o":["bool(true)","bool(false)","NULL","Ошибка"],"a":0},"result":"<code>bool(true)</code>","why":"Matn maydoni bo‘sh bo‘lsa ham yuboriladi: <code>ism=</code>. Kalit bor, qiymati bo‘sh satr <code>''</code>. isset() faqat kalit yo‘q yoki null bo‘lsa false.","more":"Bo‘shlikni tekshirish uchun <code>trim($_POST['ism'] ?? '') === ''</code> yozing."},
    {"t":"Belgilanmagan checkbox","task":"<p>Formada <code>&lt;input type=\"checkbox\" name=\"rozi\"&gt;</code> bor, foydalanuvchi belgilamadi.</p><pre class=\"code\">var_dump(isset($_POST['rozi']));</pre>","predict":{"q":"Nima chiqadi?","o":["bool(true)","bool(false)","string(0) \"\"","string(3) \"off\""],"a":1},"result":"<code>bool(false)</code>","why":"Неопределенная коробка от браузера <b>не будет отправлен</b>. Если указано, если value отсутствует <code>on</code> Он придет."},
    {"t":"«0» ham bo‘shmi?","task":"<p>Talaba «Farzandlar soni» maydoniga <code>0</code> yozdi.</p><pre class=\"code\">if (empty($_POST['farzand'])) { echo 'Maydon to‘ldirilmagan'; }</pre>","predict":{"q":"Nima bo‘ladi?","o":["Ничего не выводится","Поле не заполнено","Ошибка","0 chiqadi"],"a":1},"result":"<code>Maydon to‘ldirilmagan</code>","why":"<code>empty(\"0\")</code> — true! PHP «0» satrini ham «bo‘sh» deb hisoblaydi. Bu ko‘p uchraydigan mantiqiy xato.","more":"Sonlarni <code>filter_input(..., FILTER_VALIDATE_INT)</code> bilan tekshiring va natijani <code>=== false</code> bilan solishtiring."},
    {"t":"Поля с одинаковым именем","task":"<p>Formada ikkita maydon: <code>&lt;input name=\"til\" value=\"uz\"&gt;</code> va <code>&lt;input name=\"til\" value=\"en\"&gt;</code>.</p><pre class=\"code\">echo $_POST['til'];</pre>","predict":{"q":"Nima chiqadi?","o":["uz","en","Array","uz,en"],"a":1},"result":"<code>en</code>","why":"Oxirgisi oldingisini ustidan yozadi. Bir nechta qiymat olish uchun nomga <code>[]</code> qo‘shiladi: <code>name=\"til[]\"</code> → <code>$_POST['til']</code> massiv bo‘ladi."}]
   </script></div>
 
-  <h3>Живой редактор: создать форму заявки</h3>
-  <p>Теперь вы сами создаете браузерную часть, небольшой "симулятор сервера" в разделе JS не покидает страницу при отправке формы, а показывает массив, который принимает PHP.</p>
-  <div class="w-web" data-title="Форма заявления на стипендию" data-height="330" data-desc="Заполните форму: метод POST, action=ariza.php, обязательное имя, поле для электронной почты, список с не менее чем 3 группами (select), комментарий (textarea) и кнопка отправки. Затем заполните его, нажмите Отправить и увидите $_POST.">
+  <h3>Живой редактор: создайте форму заявления</h3>
+  <p>Теперь браузерную часть вы соберёте сами. Маленький «симулятор сервера» в разделе JS не уходит со страницы при отправке формы, а показывает массив, который получит PHP.</p>
+  <div class="w-web" data-title="1. Форма заявления на стипендию" data-height="330" data-desc="Доделайте форму: метод POST, action=ariza.php, обязательное имя, поле email, список (select) минимум с 3 группами, комментарий (textarea) и кнопка отправки. Затем заполните её, нажмите «Отправить» и посмотрите $_POST.">
   <script type="text/plain" class="html">
 <form>
   <label>Ism-familiya
@@ -1043,9 +1043,9 @@ document.addEventListener('submit', function (e) {
   </script></div>
 </section>
 
-<section class="sec" data-toc="Загрузить файл" data-sub="Тема 14.3">
+<section class="sec" data-toc="Загрузка файлов" data-sub="Тема 14.3">
   <h2>Загрузка файлов</h2>
-  <p class="lead-p">Загрузка PDF-файла резюме на HH.uz, аватара на Telegram, копии паспорта на my.gov.uz - это обычная функция, но она также является одной из самых опасных: с помощью неправильно написанного скрипта загрузки хакер может разместить свой собственный файл PHP на сервере и захватить весь сайт.</p>
+  <p class="lead-p">PDF с резюме на HH.uz, аватар в Telegram, копия паспорта на my.gov.uz — загрузка файлов используется каждый день. Но это и одна из самых опасных функций: через неправильно написанный скрипт загрузки хакер может разместить на сервере свой PHP-файл и захватить весь сайт.</p>
 
   <h3>Шаг 1: правильная форма</h3>
   <pre class="code"><span class="code-cap">HTML</span>&lt;form method="<span class="ts">post</span>" action="<span class="ts">yukla.php</span>" enctype="<span class="ts">multipart/form-data</span>"&gt;
@@ -1054,37 +1054,37 @@ document.addEventListener('submit', function (e) {
   &lt;button&gt;Yuklash&lt;/button&gt;
 &lt;/form&gt;</pre>
   <div class="grid c3">
-    <div class="feature"><div class="ic">1</div><h4>method="post"</h4><p>Невозможно отправить файл с помощью GET не содержит URL.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>enctype</h4><p><code>multipart/form-data</code> только файл на сервер <b>наименование</b> идут, <code>$_FILES</code> будет пусто.</p></div>
-    <div class="feature"><div class="ic">3</div><h4>accept</h4><p>Только фильтр в окне выбора не безопасен! Сервер все равно проверяет.</p></div>
+    <div class="feature"><div class="ic">1</div><h4>method="post"</h4><p>Файл нельзя отправить методом GET — он не поместится в URL.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>enctype</h4><p>Без <code>multipart/form-data</code> на сервер придёт только <b>имя</b> файла, а <code>$_FILES</code> останется пустым.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>accept</h4><p>Это только фильтр в окне выбора, а не защита! Сервер всё равно проверяет.</p></div>
   </div>
 
   <h3>Шаг 2: массив $_FILES</h3>
-  <p>Когда файл прибывает, PHP перемещает его в папку (например, <code>/tmp/phpA1b2C3</code>) и хранит информацию о нем <code>$_FILES['rasm']</code> Если вы не удалите файл до окончания запроса, PHP будет загружать его <b>удаление</b>.</p>
-  <div class="table-wrap"><div class="cap">Таблица 14.3. Ключи $_FILES['pict']</div>
-  <table><thead><tr><th>Ключ</th><th>Пример</th><th>Можно ли им доверять?</th></tr></thead><tbody>
-    <tr><td><code>name</code></td><td><code>avatar.png</code></td><td>наименование , присвоенное пользователем; <code>../../index.php</code> также может быть</td></tr>
-    <tr><td><code>full_path</code></td><td><code>rasmlar/avatar.png</code></td><td>Относительный путь при загрузке папки, начиная с PHP 8.1+</td></tr>
-    <tr><td><code>type</code></td><td><code>image/png</code></td><td>написано браузером, легко подделать</td></tr>
-    <tr><td><code>tmp_name</code></td><td><code>/tmp/phpA1b2C3</code></td><td>✓ Временный файл , созданный сервером</td></tr>
-    <tr><td><code>error</code></td><td><code>0</code></td><td>✓ Встроенный PHP код</td></tr>
-    <tr><td><code>size</code></td><td><code>48213</code></td><td>✓ в байтах, измеренные сервером</td></tr>
+  <p>Когда файл приходит, PHP сохраняет его во временную папку (например, <code>/tmp/phpA1b2C3</code>) и записывает сведения о нём в <code>$_FILES['rasm']</code>. Если вы не переместите файл до окончания запроса, PHP его <b>удалит</b>.</p>
+  <div class="table-wrap"><div class="cap">Таблица 14.3. Ключи $_FILES['rasm']</div>
+  <table><thead><tr><th>Ключ</th><th>Пример</th><th>Можно ли доверять?</th></tr></thead><tbody>
+    <tr><td><code>name</code></td><td><code>avatar.png</code></td><td>✕ — имя задаёт пользователь; это может быть и <code>../../index.php</code></td></tr>
+    <tr><td><code>full_path</code></td><td><code>rasmlar/avatar.png</code></td><td>✕ — с PHP 8.1+, относительный путь при загрузке папки</td></tr>
+    <tr><td><code>type</code></td><td><code>image/png</code></td><td>✕ — пишет браузер, легко подделать</td></tr>
+    <tr><td><code>tmp_name</code></td><td><code>/tmp/phpA1b2C3</code></td><td>✓ — временный файл, созданный сервером</td></tr>
+    <tr><td><code>error</code></td><td><code>0</code></td><td>✓ — код, который выставляет сам PHP</td></tr>
+    <tr><td><code>size</code></td><td><code>48213</code></td><td>✓ — в байтах, измерено сервером</td></tr>
   </tbody></table></div>
 
-  <div class="table-wrap"><div class="cap">Таблица 14.4 Коды ошибок загрузки (error)</div>
+  <div class="table-wrap"><div class="cap">Таблица 14.4. Коды ошибок загрузки (error)</div>
   <table><thead><tr><th>Код</th><th>Константа</th><th>Значение</th></tr></thead><tbody>
     <tr><td>0</td><td><code>UPLOAD_ERR_OK</code></td><td>Ошибок нет</td></tr>
-    <tr><td>1</td><td><code>UPLOAD_ERR_INI_SIZE</code></td><td>в файле php.ini <code>upload_max_filesize</code> (глубина: 2М)</td></tr>
-    <tr><td>2</td><td><code>UPLOAD_ERR_FORM_SIZE</code></td><td>В формате <code>MAX_FILE_SIZE</code> больше</td></tr>
-    <tr><td>3</td><td><code>UPLOAD_ERR_PARTIAL</code></td><td>Файл частично загружен (соединение прервано)</td></tr>
+    <tr><td>1</td><td><code>UPLOAD_ERR_INI_SIZE</code></td><td>Больше <code>upload_max_filesize</code> из php.ini (по умолчанию 2M)</td></tr>
+    <tr><td>2</td><td><code>UPLOAD_ERR_FORM_SIZE</code></td><td>Больше <code>MAX_FILE_SIZE</code> из формы</td></tr>
+    <tr><td>3</td><td><code>UPLOAD_ERR_PARTIAL</code></td><td>Файл загружен частично (соединение оборвалось)</td></tr>
     <tr><td>4</td><td><code>UPLOAD_ERR_NO_FILE</code></td><td>Файл не выбран</td></tr>
-    <tr><td>6</td><td><code>UPLOAD_ERR_NO_TMP_DIR</code></td><td>Временная папка отсутствует</td></tr>
+    <tr><td>6</td><td><code>UPLOAD_ERR_NO_TMP_DIR</code></td><td>Нет временной папки</td></tr>
     <tr><td>7</td><td><code>UPLOAD_ERR_CANT_WRITE</code></td><td>Не удалось записать на диск</td></tr>
-    <tr><td>8</td><td><code>UPLOAD_ERR_EXTENSION</code></td><td>Загрузка расширения PHP прервана</td></tr>
+    <tr><td>8</td><td><code>UPLOAD_ERR_EXTENSION</code></td><td>Расширение PHP остановило загрузку</td></tr>
   </tbody></table></div>
-  <div class="callout note"><span class="ct">Знаете ли вы?</span><p>Код 5 отсутствует этот номер не используется. Еще одна ловушка: весь запрос <code>post_max_size</code> PHP, если она больше 8M <code>$_POST</code> и <code>$_FILES</code> (порядок введения <b>полностью пустой</b> не будет даже кода ошибки. <code>max_file_uploads</code> ограничивается (длина: 20)</p></div>
+  <div class="callout note"><span class="ct">Знаете ли вы?</span><p>Кода 5 нет — это число не используется. Ещё одна ловушка: если весь запрос больше <code>post_max_size</code> (по умолчанию 8M), PHP оставляет <code>$_POST</code> и <code>$_FILES</code> <b>совершенно пустыми</b> — даже кода ошибки не будет. А число файлов в одном запросе ограничено параметром <code>max_file_uploads</code> (по умолчанию 20).</p></div>
 
-  <p>Выберите любой файл на вашем компьютере в визуализаторе ниже (файл не будет отправлен куда-либо все внутри браузера). Studio <code>$_FILES</code> как это будет выглядеть и что скажет серверная проверка. Имя <code>.png</code> Попробуйте с текстовым файлом, преобразованным в !</p>
+  <p>В визуализаторе ниже выберите любой файл на компьютере (он никуда не отправляется — всё происходит внутри браузера). Студия покажет, как будет выглядеть <code>$_FILES</code> и что скажет проверка сервера. Попробуйте и текстовый файл, переименованный в <code>.png</code>!</p>
 
   <div class="card" id="m14-fay">
     <style>
@@ -1094,16 +1094,16 @@ document.addEventListener('submit', function (e) {
       #m14-fay .m14-v .ok{border-left:4px solid var(--ok)}#m14-fay .m14-v .no{border-left:4px solid var(--bad)}
       #m14-fay select{padding:5px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--bg);color:var(--text)}
     </style>
-    <h4 style="margin-top:0">Визуализатор $_FILES</h4>
+    <h4 style="margin-top:0">📎 Визуализатор $_FILES</h4>
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">
-      <input type="file" class="m14-file" aria-label="Выбор файла">
+      <input type="file" class="m14-file" aria-label="Выбрать файл">
       <button class="btn sm m14-bosh" type="button">Отправить без файла</button>
-      <label style="font-size:.9rem">upload_max_filesize = загрузка
+      <label style="font-size:.9rem">upload_max_filesize =
         <select class="m14-lim"><option value="1048576">1M</option><option value="2097152" selected>2M</option><option value="8388608">8M</option></select></label>
     </div>
     <div class="m14-g2" style="margin-top:10px">
-      <div><b>print_r($_FILES['rasm'])</b><pre class="m14-dump">Выберите файл...</pre></div>
-      <div><b>Первые байты файла (читается finfo)</b><pre class="m14-hex">—</pre></div>
+      <div><b>print_r($_FILES['rasm'])</b><pre class="m14-dump">Выберите файл…</pre></div>
+      <div><b>Первые байты файла (их читает finfo)</b><pre class="m14-hex">—</pre></div>
     </div>
     <div class="m14-v"></div>
   </div>
@@ -1156,7 +1156,7 @@ document.addEventListener('submit', function (e) {
   })();
   </script>
 
-  <h3>Шаг 3: код безопасного хранения</h3>
+  <h3>Шаг 3: код безопасного сохранения</h3>
   <pre class="code"><span class="code-cap">yukla.php</span><span class="tk">&lt;?php</span>
 $f = $_FILES[<span class="ts">'rasm'</span>] ?? <span class="tk">null</span>;
 <span class="tk">if</span> (!$f || $f[<span class="ts">'error'</span>] !== UPLOAD_ERR_OK) {
@@ -1176,14 +1176,14 @@ $manzil   = <span class="ts">'/var/www/storage/uploads/'</span> . $yangiNom;    
     <span class="tk">exit</span>(<span class="ts">'Saqlab bo‘lmadi'</span>);
 }
 <span class="tk">echo</span> <span class="ts">'Yuklandi ✅'</span>;</pre>
-  <div class="callout tip"><span class="ct">Почему именно move_uploaded_file (()?</span><p>Он действительно проверяет файл перед переносом <b>Загружены через HTTP POST</b>проверяет соответствие <code>is_uploaded_file()</code> и т. п .). <code>rename()</code> либо <code>copy()</code> а нападающий <code>tmp_name</code> будет работать, даже если другая система изменит путь к файлу.</p></div>
-  <div class="callout info"><span class="ct">Несколько файлов</span><p><code>&lt;input type="file" name="rasmlar[]" multiple&gt;</code> если да, <code>$_FILES</code> Приходит в структуре выделенной: <code>$_FILES['rasmlar']['name'][0]</code>, <code>$_FILES['rasmlar']['name'][1]</code>, <code>$_FILES['rasmlar']['tmp_name'][0]</code>Поэтому ... <code>foreach ($_FILES['rasmlar']['tmp_name'] as $i =&gt; $tmp)</code> Подробности 16 в работе лаборатории.</p></div>
+  <div class="callout tip"><span class="ct">Почему именно move_uploaded_file()?</span><p>Перед перемещением она проверяет, что файл действительно <b>загружен через HTTP POST</b> (так же, как <code>is_uploaded_file()</code>). А обычные <code>rename()</code> или <code>copy()</code> сработают, даже если злоумышленник «подсунет» вместо <code>tmp_name</code> путь к другому системному файлу.</p></div>
+  <div class="callout info"><span class="ct">Несколько файлов</span><p>Если указано <code>&lt;input type="file" name="rasmlar[]" multiple&gt;</code>, массив <code>$_FILES</code> приходит в «перевёрнутой» структуре: <code>$_FILES['rasmlar']['name'][0]</code>, <code>$_FILES['rasmlar']['name'][1]</code>, <code>$_FILES['rasmlar']['tmp_name'][0]</code>… Поэтому пишут цикл вида <code>foreach ($_FILES['rasmlar']['tmp_name'] as $i =&gt; $tmp)</code>. Подробнее — в лабораторной работе 16.</p></div>
 
   <div class="w-match" data-title="Код ошибки и ситуация"><script type="application/json">
   [["<code>error = 0</code>","Все на месте, файл ждет в папке tmp"],["<code>error = 1</code>","Файл больше upload_max_filesize"],["<code>error = 2</code>","Формат файла больше MAX_FILE_SIZE"],["<code>error = 3</code>","В метро отключили интернет файл получен"],["<code>error = 4</code>","Пользователь нажал Загрузить без выбора файла"]]
   </script></div>
 
-  <div class="w-web" data-title="2 . Форма загрузки аватара" data-height="300" data-desc="Введите форму загрузки аватара для профиля: POST, enctype=multipart/form-data, action=yukla.php; получите из поля файла MAX_FILE_SIZE (2 МБ = 2097152); name=avatar и accept , который показывает только изображения; label (for id), связанный с полем файла .">
+  <div class="w-web" data-title="2. Форма загрузки аватара" data-height="300" data-desc="Напишите форму загрузки аватара профиля: POST, enctype=multipart/form-data, action=yukla.php; MAX_FILE_SIZE (2 МБ = 2097152) ПЕРЕД полем файла; name=avatar и accept, показывающий только изображения; label, связанный с полем файла (for ↔ id).">
   <script type="text/plain" class="html">
 <h3>Profil rasmi</h3>
 <form>
@@ -1235,41 +1235,41 @@ document.addEventListener('submit', function (e) {
 
 <section class="sec" data-toc="Основы безопасности" data-sub="Тема 14.4">
   <h2>Основы безопасности</h2>
-  <p class="lead-p">Золотое правило веб-безопасности — одно предложение: <b>«Не доверяй ничему, что пришло от пользователя»</b>. Поля форм, параметры URL, cookie, имена файлов, даже <code>$_SERVER['HTTP_USER_AGENT']</code> — всё это злоумышленник может написать и отправить сам. В этом разделе рассмотрим 6 основных правил защиты, которые обязан знать каждый PHP-разработчик; сами атаки (XSS, SQL injection, CSRF) подробно разбираются в лекции 15.</p>
+  <p class="lead-p">Золотое правило веб-безопасности умещается в одно предложение: <b>«Не доверяй ничему, что пришло от пользователя»</b>. Поля формы, параметры URL, cookie, имена файлов, даже <code>$_SERVER['HTTP_USER_AGENT']</code> — всё это злоумышленник может написать и отправить сам. В этом разделе мы разберём 6 основных правил защиты, которые должен знать каждый PHP-разработчик; сами атаки (XSS, SQL-инъекция, CSRF) подробно разбираются в 15-й лекции.</p>
 
   <figure class="fig">
-    <svg viewBox="0 0 680 190" role="img" aria-label="Фильтр входа, экран выхода">
+    <svg viewBox="0 0 680 190" role="img" aria-label="Фильтруй ввод, экранируй вывод">
       <defs><marker id="m14-ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#B3B8DA"/></marker></defs>
       <g font-family="DM Sans, sans-serif" font-size="14">
-        <text x="340" y="30" text-anchor="middle" fill="#8B91B8" font-size="13">Filter input escape output (фильтровать вход, экранировать выход)</text>
+        <text x="340" y="30" text-anchor="middle" fill="#8B91B8" font-size="13">«Filter input — escape output» (фильтруй ввод, экранируй вывод)</text>
         <rect x="10" y="50" width="130" height="90" rx="14" fill="rgba(244,114,182,.15)" stroke="#F472B6" stroke-width="2"/>
-        <text x="75" y="88" text-anchor="middle" fill="#F472B6" font-weight="700">Введение</text><text x="75" y="108" text-anchor="middle" fill="#8B91B8" font-size="12">$_POST, $_GET,</text><text x="75" y="124" text-anchor="middle" fill="#8B91B8" font-size="12">$_FILES, файл cookie</text>
+        <text x="75" y="88" text-anchor="middle" fill="#F472B6" font-weight="700">Введение</text><text x="75" y="108" text-anchor="middle" fill="#8B91B8" font-size="12">$_POST, $_GET,</text><text x="75" y="124" text-anchor="middle" fill="#8B91B8" font-size="12">$_FILES, cookie</text>
         <rect x="190" y="50" width="130" height="90" rx="14" fill="rgba(251,191,36,.12)" stroke="#FBBF24" stroke-width="2"/>
-        <text x="255" y="85" text-anchor="middle" fill="#D69E1A" font-weight="700">Проверка</text><text x="255" y="105" text-anchor="middle" fill="#8B91B8" font-size="12">filter_var, preg_match (профильтр)</text><text x="255" y="122" text-anchor="middle" fill="#8B91B8" font-size="12">длина, промежуток</text>
+        <text x="255" y="85" text-anchor="middle" fill="#D69E1A" font-weight="700">Проверяй</text><text x="255" y="105" text-anchor="middle" fill="#8B91B8" font-size="12">filter_var, preg_match</text><text x="255" y="122" text-anchor="middle" fill="#8B91B8" font-size="12">длина, диапазон</text>
         <rect x="370" y="50" width="130" height="90" rx="14" fill="rgba(96,165,250,.12)" stroke="#60A5FA" stroke-width="2"/>
-        <text x="435" y="85" text-anchor="middle" fill="#60A5FA" font-weight="700">Обработка</text><text x="435" y="105" text-anchor="middle" fill="#8B91B8" font-size="12">ПДО prepare ((()</text><text x="435" y="122" text-anchor="middle" fill="#8B91B8" font-size="12">password_hash()</text>
+        <text x="435" y="85" text-anchor="middle" fill="#60A5FA" font-weight="700">Обработка</text><text x="435" y="105" text-anchor="middle" fill="#8B91B8" font-size="12">PDO prepare()</text><text x="435" y="122" text-anchor="middle" fill="#8B91B8" font-size="12">password_hash()</text>
         <rect x="550" y="50" width="120" height="90" rx="14" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-width="2"/>
-        <text x="610" y="85" text-anchor="middle" fill="#1FB386" font-weight="700">Выход</text><text x="610" y="105" text-anchor="middle" fill="#8B91B8" font-size="12">htmlspecialchars()</text><text x="610" y="122" text-anchor="middle" fill="#8B91B8" font-size="12">Безопасно для HTML</text>
+        <text x="610" y="85" text-anchor="middle" fill="#1FB386" font-weight="700">Выход</text><text x="610" y="105" text-anchor="middle" fill="#8B91B8" font-size="12">htmlspecialchars()</text><text x="610" y="122" text-anchor="middle" fill="#8B91B8" font-size="12">Безопасно в HTML</text>
         <path d="M140 95h45M320 95h45M500 95h45" stroke="#B3B8DA" stroke-width="2" marker-end="url(#m14-ar)"/>
-        <text x="340" y="175" text-anchor="middle" fill="#8B91B8" font-size="12">информация в каждой границе (браузер → PHP → база данных → HTML) адаптируется к языку данного места</text>
+        <text x="340" y="175" text-anchor="middle" fill="#8B91B8" font-size="12">на каждой границе (браузер → PHP → база → HTML) данные обрабатываются под «язык» этого места</text>
       </g>
     </svg>
-    <figcaption><b>Рисунок 14.1 .</b> Безопасный путь для данных на сервере</figcaption>
+    <figcaption><b>Рис. 14.1.</b> Безопасный путь данных внутри сервера</figcaption>
   </figure>
 
-  <div class="table-wrap"><div class="cap">Таблица 14.5 . 6 основных правил защиты приложений PHP</div>
+  <div class="table-wrap"><div class="cap">Таблица 14.5. 6 основных правил защиты PHP-приложения</div>
   <table><thead><tr><th>#</th><th>Правило</th><th>Как в PHP</th><th>От чего защищает</th></tr></thead><tbody>
-    <tr><td>1</td><td>Проверка входа</td><td><code>filter_var()</code>, <code>filter_input()</code>, <code>preg_match()</code>, белый список (whitelist)</td><td>Неправильная, вредоносная информация</td></tr>
-    <tr><td>2</td><td>Экран выхода</td><td><code>htmlspecialchars($s)</code> Всегда выводить в HTML</td><td>МКС (иностраный скрипт)</td></tr>
-    <tr><td>3</td><td>Отделить SQL от данных</td><td>ПДО / мускатный <b>подготовленные запросы</b> (<code>prepare</code> + <code>execute</code>)</td><td>SQL injection</td></tr>
-    <tr><td>4</td><td>Заменить пароль</td><td><code>password_hash()</code> / <code>password_verify()</code>; <b>Не md5/sha1!</b></td><td>Открытие паролей при взломе базы данных</td></tr>
-    <tr><td>5</td><td>Скрыть ошибки</td><td>Рабочий сервер <code>display_errors = Off</code>, <code>log_errors = On</code></td><td>Путь, SQL, исход версии</td></tr>
-    <tr><td>6</td><td>Разделить файлы</td><td>Загрузки вне веб-доступа, название случайное, тип с финфо</td><td>Загрузка PHP на сервер</td></tr>
+    <tr><td>1</td><td>Проверяй ввод</td><td><code>filter_var()</code>, <code>filter_input()</code>, <code>preg_match()</code>, белый список (whitelist)</td><td>Неверные и вредоносные данные</td></tr>
+    <tr><td>2</td><td>Экранируй вывод</td><td><code>htmlspecialchars($s)</code> — всегда при выводе в HTML</td><td>XSS (чужой скрипт)</td></tr>
+    <tr><td>3</td><td>Отделяй SQL от данных</td><td><b>Подготовленные запросы</b> PDO/mysqli (<code>prepare</code> + <code>execute</code>)</td><td>SQL injection</td></tr>
+    <tr><td>4</td><td>Хешируй пароли</td><td><code>password_hash()</code> / <code>password_verify()</code>; <b>не md5/sha1!</b></td><td>Раскрытие паролей при краже базы</td></tr>
+    <tr><td>5</td><td>Скрывай ошибки</td><td>На рабочем сервере <code>display_errors = Off</code>, <code>log_errors = On</code></td><td>Утечка путей, SQL, версий</td></tr>
+    <tr><td>6</td><td>Изолируй файлы</td><td>Загрузки вне веб-корня, случайное имя, тип проверяется через finfo</td><td>«Подсовывание» PHP на сервер</td></tr>
   </tbody></table></div>
 
-  <h3>Экран выхода: htmlspecialchars (()</h3>
-  <p>В поле комментариев для студентов <code>&lt;script&gt;…</code> Если бы мы могли сделать это <code>echo $izoh;</code> Если вы нажмете "Скачать" с помощью клавиатуры <b>код</b> и запускает его в каждом, кто открывает комментарий. <code>htmlspecialchars()</code> преобразует пять символов в безобидные:</p>
-  <div class="table-wrap"><div class="cap">Таблица 14.6. htmlspecialchars (() замены (PHP 8.1+ значки тишины: ENT_QUOTES ENT_SUBSTITUTE ENT_HTML401)</div>
+  <h3>Экранирование вывода: htmlspecialchars()</h3>
+  <p>Студент написал в поле комментария <code>&lt;script&gt;…</code>. Если вывести это через <code>echo $izoh;</code>, браузер воспримет текст как <b>код</b> и выполнит его у каждого, кто откроет комментарий. <code>htmlspecialchars()</code> переводит пять символов в «безвредный» вид:</p>
+  <div class="table-wrap"><div class="cap">Таблица 14.6. Замены htmlspecialchars() (флаги по умолчанию в PHP 8.1+: ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401)</div>
   <table><thead><tr><th>Признак</th><th>&amp;</th><th>&lt;</th><th>&gt;</th><th>"</th><th>'</th></tr></thead><tbody>
     <tr><td>Результат</td><td><code>&amp;amp;</code></td><td><code>&amp;lt;</code></td><td><code>&amp;gt;</code></td><td><code>&amp;quot;</code></td><td><code>&amp;#039;</code></td></tr>
   </tbody></table></div>
@@ -1279,9 +1279,9 @@ document.addEventListener('submit', function (e) {
 
 <span class="tc">// qisqa yordamchi — shablonlarda qulay</span>
 <span class="tk">function</span> <span class="tb">e</span>(<span class="tk">string</span> $s): <span class="tk">string</span> { <span class="tk">return</span> <span class="tb">htmlspecialchars</span>($s, ENT_QUOTES, <span class="ts">'UTF-8'</span>); }</pre>
-  <p>Тот же принцип применим и в браузере: используйте JavaScript , чтобы отобразить текст пользователя <code>innerHTML</code> не на <code>textContent</code> В следующем задании вы исправляете опасную стену комментариев.</p>
+  <p>В браузере тот же принцип: в JavaScript пишите пользовательский текст не в <code>innerHTML</code>, а в <code>textContent</code> или сначала экранируйте его. В задании ниже вы почините стену с опасными комментариями.</p>
 
-  <div class="w-web" data-title="3 . Стена примечаний: запись экранирования" data-height="300" data-desc="В разделе JS: 1) function xavfsiz(s) заменяет символы &amp; &lt; &gt; &quot; ' как htmlspecialchars (&amp; — первым!); 2) кнопка «Qo‘shish» должна безопасно добавлять комментарий в список (он должен отображаться как текст, а не как тег); пустой или состоящий только из пробелов комментарий не добавляется. Для проверки попробуйте написать &amp;lt;b&amp;gt;Salom&amp;lt;/b&amp;gt;.">
+  <div class="w-web" data-title="3. Стена комментариев: напишите экранирование" data-height="300" data-desc="В разделе JS: 1) function xavfsiz(s) заменяет символы &amp; &lt; &gt; &quot; ' как htmlspecialchars (&amp; — первым!); 2) кнопка «Qo‘shish» должна безопасно добавлять комментарий в список (он должен отображаться как текст, а не как тег); пустой или состоящий только из пробелов комментарий не добавляется. Для проверки попробуйте написать &amp;lt;b&amp;gt;Salom&amp;lt;/b&amp;gt;.">
   <script type="text/plain" class="html">
 <h3>💬 Izohlar</h3>
 <input id="izoh" placeholder="Izohingiz…">
@@ -1313,7 +1313,7 @@ document.getElementById('qosh').addEventListener('click', function () {
    {"js":"var i=document.querySelector('#izoh'), n=document.querySelectorAll('#royxat li').length; i.value='   '; document.querySelector('#qosh').click(); return document.querySelectorAll('#royxat li').length===n;","nom":"Не включать комментарии с пустыми или только со сложностями"},
    {"js":"var i=document.querySelector('#izoh'); i.value='Zo‘r dars!'; document.querySelector('#qosh').click(); var li=document.querySelector('#royxat li:last-child'); return !!li && li.textContent.trim()==='Zo‘r dars!';","nom":"Добавить простые комментарии в список"}
   ]</script></div>
-  <details class="qa"><summary>Решение (JS)</summary><pre class="code"><span class="tk">function</span> <span class="tb">xavfsiz</span>(s) {
+  <details class="qa"><summary>💡 Решение (JS)</summary><pre class="code"><span class="tk">function</span> <span class="tb">xavfsiz</span>(s) {
   <span class="tk">return</span> String(s)
     .replace(<span class="ts">/&amp;/g</span>, <span class="ts">'&amp;amp;'</span>)      <span class="tc">// birinchi! aks holda &amp;lt; ham ikki marta ekranlanadi</span>
     .replace(<span class="ts">/&lt;/g</span>, <span class="ts">'&amp;lt;'</span>)
@@ -1329,8 +1329,8 @@ document.getElementById(<span class="ts">'qosh'</span>).addEventListener(<span c
   <span class="tc">// muqobil: var li = document.createElement('li'); li.textContent = matn; royxat.appendChild(li);</span>
 });</pre></details>
 
-  <h3>Пароли: только password_hash (()</h3>
-  <p>В результате взлома баз данных нескольких популярных сервисов по всему миру, в которых были раскрыты миллионы паролей, многие из них хранились с открытым или "быстрым" хешем (md5, sha1). Такие хеши можно проверять за секунду на миллиарды современных видеокарт.</p>
+  <h3>Пароли: только password_hash()</h3>
+  <p>Базы нескольких известных мировых сервисов были украдены, и миллионы паролей раскрылись — причина часто в том, что пароли хранились открыто или в виде «быстрых» хешей (md5, sha1). Современная видеокарта перебирает миллиарды таких хешей в секунду. Правильный путь в PHP один:</p>
   <pre class="code"><span class="code-cap">регистрация и вход</span><span class="tc">// ro‘yxatdan o‘tishda</span>
 $xesh = <span class="tb">password_hash</span>($_POST[<span class="ts">'parol'</span>], PASSWORD_DEFAULT);
 <span class="tc">// → "$2y$..." (bcrypt, 60 belgi; ichida tasodifiy «tuz» — salt — va murakkablik darajasi bor)</span>
@@ -1341,16 +1341,16 @@ $xesh = <span class="tb">password_hash</span>($_POST[<span class="ts">'parol'</s
     <span class="tc">// parol to‘g‘ri</span>
     <span class="tk">if</span> (<span class="tb">password_needs_rehash</span>($user[<span class="ts">'parol_xesh'</span>], PASSWORD_DEFAULT)) { <span class="tc">/* yangi xeshni yozib qo‘yish */</span> }
 }</pre>
-  <div class="callout info"><span class="ct">Почему один и тот же пароль имеет разные значения каждый раз?</span><p><code>password_hash("12345", PASSWORD_DEFAULT)</code> Вы получите два разных результата, каждый раз добавляя новую случайную соль, которая будет храниться в кэш-памяти. <code>==</code> не сопоставимы, только <code>password_verify()</code> с.</p></div>
+  <div class="callout info"><span class="ct">Почему хеш одного и того же пароля каждый раз разный?</span><p>Вызвав <code>password_hash("12345", PASSWORD_DEFAULT)</code> дважды, вы получите два разных результата: каждый раз добавляется новая случайная соль, которая хранится внутри хеша. Поэтому хеши нельзя сравнивать через <code>==</code> — только через <code>password_verify()</code>.</p></div>
 
-  <h3>SQL: запросы настраиваемые</h3>
+  <h3>SQL: подготовленные запросы</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--bad)">Опасный</h4><pre class="code">$sql = <span class="ts">"SELECT * FROM talaba
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">✕ Опасно</h4><pre class="code">$sql = <span class="ts">"SELECT * FROM talaba
         WHERE login = '$login'"</span>;
-$db-&gt;<span class="tb">query</span>($sql);</pre><p style="margin:0">Вместо входа <code>' OR '1'='1</code> изменяет содержание запроса.</p></div>
+$db-&gt;<span class="tb">query</span>($sql);</pre><p style="margin:0">Если вместо логина ввести <code>' OR '1'='1</code>, смысл запроса изменится.</p></div>
     <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Безопасно</h4><pre class="code">$st = $db-&gt;<span class="tb">prepare</span>(<span class="ts">'SELECT * FROM talaba
         WHERE login = ?'</span>);
-$st-&gt;<span class="tb">execute</span>([$login]);</pre><p style="margin:0">Данные поступают в отдельную копку, а не в текст SQL (как вы видели в презентации 13).</p></div>
+$st-&gt;<span class="tb">execute</span>([$login]);</pre><p style="margin:0">Данные идут не в тексте SQL, а в отдельном «мешке» (вы видели это в 13-й лекции).</p></div>
   </div>
 
   <h3>Сообщения об ошибках и настройки</h3>
@@ -1361,9 +1361,9 @@ expose_php     = Off        ; "X-Powered-By: PHP/8.x" sarlavhasini yashirish
 session.cookie_httponly = 1
 session.cookie_secure   = 1
 session.use_strict_mode = 1</pre></div>
-  <p>На вашем рабочем компьютере , наоборот: <code>display_errors = On</code> и <code>error_reporting = E_ALL</code> Чтобы сразу увидеть ошибку. Если на рабочем сайте появится сообщение типа "Access denied for user 'root'@'localhost'", вы можете бесплатно предоставить атакующему имя пользователя и конфигурацию сервера.</p>
+  <p>А на компьютере разработки (dev) наоборот: <code>display_errors = On</code> и <code>error_reporting = E_ALL</code> — чтобы сразу видеть ошибки. Если сообщение вроде «Access denied for user 'root'@'localhost'» появится на рабочем сайте, вы бесплатно отдаёте злоумышленнику сведения об имени пользователя и устройстве сервера.</p>
 
-  <div class="w-quiz" data-title="Какой принцип защищает?"><script type="application/json">
+  <div class="w-quiz" data-title="Какое правило защищает?"><script type="application/json">
   [{"q":"В примечании <code>&lt;script&gt;</code> Как сделать так, чтобы это не запускалось на других пользователях?","o":["Chiqarishda <code>htmlspecialchars()</code>","Parolni <code>password_hash()</code> qilish","<code>display_errors = Off</code>","<code>session_regenerate_id()</code>"],"a":0,"e":"Скрытие этого выхода - это основная мера против СПИДа."},
    {"q":"Какой правильный способ сохранения паролей?","o":["<code>password_hash($p, PASSWORD_DEFAULT)</code>","<code>md5($p)</code>","<code>sha1($p . 'tuz')</code>","<code>base64_encode($p)</code>"],"a":0,"e":"md5/sha1 возвращается очень быстро, а base64 - не хеш."},
    {"q":"Где лучше всего загрузить изображение?","o":["Папка вне веб-адреса с случайным именем","<code>public_html/uploads/</code> с подлинным наименованием","Sessiya ichida","Brauzer cookie’sida"],"a":0,"e":"Ildizdan tashqaridagi fayl URL orqali to‘g‘ridan-to‘g‘ri ishga tushirilmaydi; nomni ham hujumchi tanlay olmaydi."},
@@ -1374,31 +1374,31 @@ session.use_strict_mode = 1</pre></div>
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td><code>session_start()</code> HTML или <code>echo</code> после</td><td>Cannot send session cookie заголовки уже отправлены</td><td>На самом начале файла <code>&lt;?php</code> не должно быть даже пробелов перед</td></tr>
-    <tr><td>после <code>header('Location: …');</code> нет <code>exit</code></td><td>Код после перенаправления все равно будет выполнен (например, конфиденциальное содержимое страницы выйдет)</td><td><code>header(…); exit;</code></td></tr>
-    <tr><td>В формате <code>enctype</code> забыты</td><td><code>$_FILES</code> пустое, только имя файла</td><td><code>enctype="multipart/form-data"</code> + <code>method="post"</code></td></tr>
-    <tr><td><code>$_FILES['f']['type']</code> доверять</td><td><code>shell.php</code> (порядок введения <code>image/png</code> Вы можете отправить</td><td><code>finfo</code> Белый список, определяемый внутри файла</td></tr>
-    <tr><td><code>move_uploaded_file($tmp, 'uploads/' . $_FILES['f']['name'])</code></td><td>С именем <code>../</code> либо <code>.php</code> входящий</td><td><code>bin2hex(random_bytes(16))</code> + разрешенное расширение</td></tr>
+    <tr><td><code>session_start()</code> после HTML или <code>echo</code></td><td>«Cannot send session cookie — headers already sent»</td><td>В самом начале файла; перед <code>&lt;?php</code> не должно быть даже пробела</td></tr>
+    <tr><td>Нет <code>exit</code> после <code>header('Location: …');</code></td><td>Код после перенаправления всё равно выполняется (например, утекает содержимое закрытой страницы)</td><td><code>header(…); exit;</code></td></tr>
+    <tr><td>В форме забыт <code>enctype</code></td><td><code>$_FILES</code> пуст, приходит только имя файла</td><td><code>enctype="multipart/form-data"</code> + <code>method="post"</code></td></tr>
+    <tr><td>Доверять <code>$_FILES['f']['type']</code></td><td><code>shell.php</code> можно отправить под видом <code>image/png</code></td><td>Определять тип по содержимому через <code>finfo</code>, белый список</td></tr>
+    <tr><td><code>move_uploaded_file($tmp, 'uploads/' . $_FILES['f']['name'])</code></td><td>Вместе с именем проникает <code>../</code> или <code>.php</code></td><td><code>bin2hex(random_bytes(16))</code> + разрешённое расширение</td></tr>
     <tr><td><code>echo $_GET['q'];</code></td><td>XSS</td><td><code>echo htmlspecialchars($_GET['q'] ?? '');</code></td></tr>
-    <tr><td><code>if (empty($_POST['soni']))</code> при вводе 0</td><td>0 считается пустым</td><td><code>filter_input(…, FILTER_VALIDATE_INT)</code> и <code>=== false</code></td></tr>
-    <tr><td>Только для <code>session_destroy()</code> выйти с</td><td>Текущий запрос <code>$_SESSION</code> все еще заполнено, cookie останется в браузере</td><td><code>$_SESSION = []</code> + Удалить файл cookie + <code>session_destroy()</code></td></tr>
+    <tr><td><code>if (empty($_POST['soni']))</code> — когда введён 0</td><td>«0» считается пустым</td><td><code>filter_input(…, FILTER_VALIDATE_INT)</code> и <code>=== false</code></td></tr>
+    <tr><td>Выход только через <code>session_destroy()</code></td><td>В текущем запросе <code>$_SESSION</code> ещё заполнен, cookie остаётся в браузере</td><td><code>$_SESSION = []</code> + удалить cookie + <code>session_destroy()</code></td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="minut"><h4>// ЗАПОМНИТЕ ЗА 1 МИНУТУ</h4><ol>
-    <li>HTTP без памяти → сеанс: информация <b>на сервере</b>только в браузере <code>PHPSESSID</code>.</li>
-    <li><code>session_start()</code> перед любым выходом; при входе <code>session_regenerate_id(true)</code>.</li>
-    <li>Показывать GET (в URL), изменять POST (в корпусе). <code>name</code>Вы не будете отправлены.</li>
-    <li>Форма: проверка метода → <code>trim</code> + <code>??</code> → валидация → если неверна, то липкая форма → в противном случае PRG.</li>
-    <li>Файл: <code>enctype</code>, <code>error</code> код, финфо, случайное имя <code>move_uploaded_file</code>, вне корня.</li>
-    <li>Безопасность: проверка · экран · подготовка · пароль_хаширование · отображение_ошибок Отключено · выделение файлов</li>
+    <li>HTTP без памяти → сессия: данные <b>на сервере</b>, в браузере только <code>PHPSESSID</code>.</li>
+    <li><code>session_start()</code> — до любого вывода; при входе <code>session_regenerate_id(true)</code>.</li>
+    <li>GET — показать (в URL), POST — изменить (в теле). Поле без <code>name</code> не отправляется.</li>
+    <li>Форма: проверить метод → <code>trim</code> + <code>??</code> → валидация → при ошибке липкая форма → иначе PRG.</li>
+    <li>Файл: <code>enctype</code>, код <code>error</code>, finfo, случайное имя, <code>move_uploaded_file</code>, вне корня.</li>
+    <li>Безопасность: проверяй · экранируй · prepare · password_hash · display_errors Off · изолируй файлы.</li>
   </ol></div>
   <div class="hayot">
-    <div><span class="e">🎓</span><b>HEMIS</b>На каждой странице вы узнаете сессию; если долгое молчание, говорит: "Перезайди" сессия истекла.</div>
-    <div><span class="e">🛒</span><b>Узумский рынок</b>Часы гостя также хранятся в сессии (или куки); заказ оформляется POST + PRG.</div>
-    <div><span class="e">🏛</span><b>my.gov.uz (на английском языке)</b>Загрузить сканирование документа <code>multipart/form-data</code>, проверка размера и формата (обычно PDF/JPG, в ограниченном объеме).</div>
+    <div><span class="e">🎓</span><b>HEMIS</b>После входа вас узнают на каждой странице — это сессия; после долгого молчания просят «войдите снова» — сессия истекла.</div>
+    <div><span class="e">🛒</span><b>Uzum Market</b>Корзина гостя тоже хранится в сессии (или в cookie), а заказ оформляется через POST + PRG.</div>
+    <div><span class="e">🏛</span><b>my.gov.uz</b>Загрузка скана документа — <code>multipart/form-data</code>, проверка объёма и формата (обычно PDF/JPG, с ограничением размера).</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
   [{"s":"<code>accept=\"image/*\"</code> atributi serverni zararli fayllardan to‘liq himoya qiladi.","a":false,"e":"Он отфильтровывает только окно выбора файлов. Сервер все равно должен проверить это."},
@@ -1407,7 +1407,7 @@ session.use_strict_mode = 1</pre></div>
    {"s":"PRG naqshida POST’dan keyin <code>header('Location: …')</code> bilan GET sahifaga yo‘naltiriladi.","a":true,"e":"При нажатии F5 повторяется только последний запрос GET, форма не пересылается."},
    {"s":"В браузере <code>required</code> Если это так, то нет необходимости проверять свободное поле на сервере.","a":false,"e":"Проверку браузера легко обойти (DevTools, curl)."}]
   </script></div>
-  <div class="w-match" data-title="Функция и назначение"><script type="application/json">
+  <div class="w-match" data-title="Функция и её назначение"><script type="application/json">
   [["<code>session_start()</code>","Начинать или продолжать сеанс"],["<code>session_regenerate_id(true)</code>","Обновляет идентификатор сессии и удаляет старый"],["<code>move_uploaded_file()</code>","Перемещает загруженный файл из tmp в постоянное местоположение"],["<code>htmlspecialchars()</code>","Экран для безопасного вывода текста в HTML"],["<code>password_verify()</code>","Сравнение пароля с сохраненным хешем"],["<code>filter_var($e, FILTER_VALIDATE_EMAIL)</code>","Проверка формата электронной почты"]]
   </script></div>
 </section>
@@ -1431,28 +1431,28 @@ session.use_strict_mode = 1</pre></div>
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Почему HTTP называется "безсостоятельным" и как сеанс решает эту проблему?</summary><p>Каждый запрос обрабатывается независимо от предыдущих. Сессия присваивает пользователю случайный ID (cookie), сохраняет данные на сервере под этим ID; браузер возвращает ID при каждом запросе.</p></details>
-    <details class="qa"><summary>Назовите три различия между файлом cookie и сеансом.</summary><p>Место хранения (браузер / сервер), возможность изменения пользователем (да / нет), объем и срок (cookie ~ 4 КБ и истекает; сеанс ресурсы сервера и gc_maxlifetime).</p></details>
-    <details class="qa"><summary>Почему ? <code>session_start()</code> перед каждым выступлением?</summary><p>Он отправляет HTTP-заголовок (Set-Cookie), а заголовки должны идти перед ответом. Заголовок не может быть отправлен после выхода.</p></details>
-    <details class="qa"><summary>Какие три шага для правильного "logout"?</summary><p><code>$_SESSION = []</code>с прошедшим временем сеансового файла cookie <code>setcookie()</code> с помощью <code>session_destroy()</code>.</p></details>
-    <details class="qa"><summary>Что такое сессионная фиксация и как мы можем защитить себя от нее?</summary><p>Злоумышленник передает жертве предварительно известный ему идентификатор сеанса; после того, как жертва вошла в систему, он использует этот идентификатор от ее имени. <code>session_regenerate_id(true)</code> и <code>session.use_strict_mode = 1</code>.</p></details>
-    <details class="qa"><summary>Когда используются GET и POST?</summary><p>GET считывает/показывает данные (поиск, фильтрация, просмотр страниц) и соединяет результаты. POST действия, изменяющие состояние (вход, заявление, оплата, загрузка файла).</p></details>
-    <details class="qa"><summary>Что такое липкая форма и как она пишется?</summary><p>В случае ошибки форма будет отображаться с введенными значениями: <code>value="&lt;?= htmlspecialchars($ism) ?&gt;"</code>Пользователь не перезаписывает всё.</p></details>
-    <details class="qa"><summary><code>$_FILES['x']</code> Какие ключи?</summary><p><code>name</code>, <code>full_path</code> (PHP 8.1+), <code>type</code>, <code>tmp_name</code>, <code>error</code>, <code>size</code>.</p></details>
-    <details class="qa"><summary>Перечислите 5 правил, которые помогут сохранить загруженный файл в безопасности.</summary><p>Проверить error === 0 и размер; настоящий MIME через finfo + белый список; генерировать случайное имя; хранить вне веб-корня; перемещать только через <code>move_uploaded_file()</code>.</p></details>
-    <details class="qa"><summary>Почему сохранение паролей в md5 опасно, и что означает filter input, escape output?</summary><p>md5 очень быстрый и не соленый украденные хэши быстро удаляются с помощью словаря и GPU; <code>password_hash()</code> Использует медленный алгоритм и случайную соль. Пример: входящие данные проверяются перед приемом, а исходящие - отображаются по языку назначения (HTML htmlspecialchars, SQL подготовленный запрос).</p></details>
+    <details class="qa"><summary>Почему HTTP называют протоколом «без состояния» и как сессия решает эту проблему?</summary><p>Каждый запрос обрабатывается независимо от предыдущих. Сессия выдаёт пользователю случайный ID (cookie) и хранит данные на сервере по этому ID; браузер возвращает ID с каждым запросом.</p></details>
+    <details class="qa"><summary>Назовите 3 отличия cookie от сессии.</summary><p>Место хранения (браузер / сервер), может ли пользователь изменить (да / нет), объём и срок (cookie ~4 КБ и expires; сессия — ресурсы сервера и gc_maxlifetime).</p></details>
+    <details class="qa"><summary>Почему <code>session_start()</code> вызывают до любого вывода?</summary><p>Она отправляет HTTP-заголовок (Set-Cookie), а заголовки должны уйти раньше тела ответа. После начала вывода отправить заголовок уже нельзя.</p></details>
+    <details class="qa"><summary>Из каких 3 шагов состоит правильный выход (logout)?</summary><p><code>$_SESSION = []</code>; удаление cookie сессии через <code>setcookie()</code> с прошедшим временем; <code>session_destroy()</code>.</p></details>
+    <details class="qa"><summary>Что такое фиксация сессии и как от неё защититься?</summary><p>Злоумышленник заранее «подсовывает» жертве известный ему ID сессии; после входа жертвы он действует от её имени с этим ID. Защита: <code>session_regenerate_id(true)</code> после входа и <code>session.use_strict_mode = 1</code>.</p></details>
+    <details class="qa"><summary>Когда используются GET и POST?</summary><p>GET — чтение и показ данных (поиск, фильтр, постраничный вывод), результатом можно поделиться. POST — действия, меняющие состояние (вход, заявление, оплата, загрузка файла).</p></details>
+    <details class="qa"><summary>Что такое липкая (sticky) форма и как она пишется?</summary><p>При ошибке форма показывается снова с введёнными значениями: <code>value="&lt;?= htmlspecialchars($ism) ?&gt;"</code>. Пользователь не вводит всё заново.</p></details>
+    <details class="qa"><summary>Из каких ключей состоит <code>$_FILES['x']</code>?</summary><p><code>name</code>, <code>full_path</code> (PHP 8.1+), <code>type</code>, <code>tmp_name</code>, <code>error</code>, <code>size</code>.</p></details>
+    <details class="qa"><summary>Перечислите 5 правил безопасного сохранения загруженного файла.</summary><p>Проверить error === 0 и размер; настоящий MIME через finfo + белый список; генерировать случайное имя; хранить вне веб-корня; перемещать только через <code>move_uploaded_file()</code>.</p></details>
+    <details class="qa"><summary>Почему опасно хранить пароли в md5 и что означает «filter input, escape output»?</summary><p>md5 очень быстр и без соли — украденные хеши быстро «взламывают» по словарю и на GPU; <code>password_hash()</code> использует медленный алгоритм и случайную соль. Принцип: входящие данные проверяются до принятия, а исходящие экранируются под «язык» места назначения (HTML — htmlspecialchars, SQL — подготовленный запрос).</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Изучение наиболее распространенных уязвимостей в веб-приложениях (OWASP Top 10).</b> (6 часов).</p>
-  <p>OWASP (Open Worldwide Application Security Project) открытое сообщество в области веб-безопасности; его Top 10 списки перечисляют наиболее опасные категории уязвимостей.</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Изучение распространённых уязвимостей безопасности веб-приложений (OWASP Top 10)».</b> (6 часов).</p>
+  <p>OWASP (Open Worldwide Application Security Project) — открытое сообщество по веб-безопасности; его список «Top 10» перечисляет самые опасные категории уязвимостей. Варианты ниже составлены по категориям издания 2021 года (если вышло более новое, сравните на сайте owasp.org и отметьте различия в отчёте).</p>
   <ol class="num-list">
-    <li>Прочитайте категорию вашего варианта на официальном сайте OWASP: определение, причины, меры предосторожности (1-страничный конспект).</li>
-    <li>С этой уязвимостью <b>малый код PHP</b> Запишите образец и приведите его вместе с исправленным вариантом (с замечаниями).</li>
-    <li>На примере знакомого вида услуг в Узбекистане (университетский портал, интернет-магазин, государственная услуга) опишите как эта уязвимость может нанести ущерб. <b>Не тестировать реальные сайты</b> это незаконно; только на вашем локальном сервере.</li>
-    <li>Составьте контрольный список из 10 пунктов: как разработчик проверяет свой проект на наличие уязвимостей.</li>
+    <li>Прочитайте о категории из своего варианта на официальном сайте OWASP: определение, причины, меры предотвращения (конспект на 1 страницу).</li>
+    <li>Напишите <b>небольшой пример PHP-кода</b> с этой уязвимостью и приведите рядом исправленный вариант (с комментариями).</li>
+    <li>На примере знакомого в Узбекистане сервиса (портал университета, интернет-магазин, госуслуга) опишите в виде жизненного сценария, какой вред может нанести эта уязвимость. <b>Не тестируйте настоящие сайты</b> — это незаконно; только на своём локальном сервере.</li>
+    <li>Составьте чек-лист из 10 пунктов: как разработчик проверяет, что в его проекте нет этой уязвимости.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
   ["A01 Broken Access Control: talaba URL’dagi ?id= ni o‘zgartirib boshqa talabaning baholarini ko‘radi. Zaif va tuzatilgan profil.php ni yozing (sessiyadagi user_id bilan tekshiruv).",
@@ -1470,23 +1470,23 @@ session.use_strict_mode = 1</pre></div>
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Категория уязвимости правильно и четко объяснена с указанием источника</td><td>1</td></tr>
-    <tr><td>Пары слабых и исправленных кодов PHP чистые и интерпретируемые</td><td>2</td></tr>
-    <tr><td>Жизненный сценарий и анализ убытков логичны</td><td>1</td></tr>
-    <tr><td>Перечень проверок (10 пунктов) практичный и полный</td><td>1</td></tr>
+    <tr><td>Категория уязвимости объяснена верно и точно, указан источник</td><td>1</td></tr>
+    <tr><td>Пара «уязвимый и исправленный» PHP-код верна и прокомментирована</td><td>2</td></tr>
+    <tr><td>Жизненный сценарий и анализ ущерба логичны</td><td>1</td></tr>
+    <tr><td>Чек-лист (10 пунктов) практичен и полон</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Сессия</b>Без HTTP-памяти; данные на сервере, только PHPSESSID cookie в браузере.</div>
-    <div><b>session_start()</b>Перед любым выходом; regenerate_id(true) при входе, 3 шага - при выходе.</div>
-    <div><b>GET / POST</b>GET в URL, для просмотра; POST в корпусе, для редактирования.</div>
-    <div><b>Поток формы</b>Метод → трим/?? → валидация → клейкая форма или PRG (303 redirect).</div>
-    <div><b>Загрузить файл</b>enctype + $_FILES + код ошибки + finfo + случайное имя + move_uploaded_file .</div>
-    <div><b>Доверие</b>name, type, cookie, URL все в руках пользователя. Проверка браузера только для удобства.</div>
-    <div><b>На экран</b>htmlspecialchars для вывода в HTML; prepare + execute для SQL</div>
+    <div><b>Сессия</b>HTTP без памяти; данные на сервере, в браузере только cookie PHPSESSID.</div>
+    <div><b>session_start()</b>До любого вывода; при входе regenerate_id(true), при выходе 3 шага.</div>
+    <div><b>GET / POST</b>GET — в URL, для показа; POST — в теле, для изменения. Поле без name не отправляется.</div>
+    <div><b>Поток формы</b>Метод → trim/?? → валидация → липкая форма или PRG (303 redirect).</div>
+    <div><b>Загрузка файлов</b>enctype + $_FILES + код error + finfo + случайное имя + move_uploaded_file.</div>
+    <div><b>Не доверяй</b>name, type, cookie, URL — всё в руках пользователя. Проверка в браузере — только удобство.</div>
+    <div><b>Экранируй</b>htmlspecialchars при выводе в HTML; prepare + execute в SQL.</div>
     <div><b>Пароли и ошибки</b>password_hash/verify; на рабочем сервере display_errors = Off.</div>
   </div>
 </section>

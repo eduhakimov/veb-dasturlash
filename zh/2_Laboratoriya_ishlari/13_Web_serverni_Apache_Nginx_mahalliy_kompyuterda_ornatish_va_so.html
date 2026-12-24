@@ -645,19 +645,19 @@ code{color:var(--accent)}
   <h1>在本地计算机上安装并配置 Web 服务器（Apache/Nginx）</h1>
   <p class="lead">到目前为止，你的页面都是双击文件打开的（<code>file:///…</code>）。而PHP不是这样工作的——它需要<b>Web服务器</b>。今天我们在自己的电脑上搭建“个人互联网”：Windows上用XAMPP（Apache + MariaDB + PHP），Linux上用Nginx。你将在模拟器中练习端口、DocumentRoot、虚拟主机和日志的操作，然后在实时编辑器中制作服务器面向客户端的部分——首页、404页面、URL解析器、配置生成器和日志分析器。</p>
   <div class="meta">
-    <span class="chip">:ik-kitob: <b>实验课 13</b></span>
-    <span class="chip">⏱ <b>2 学时（80 分钟）</b></span>
-    <span class="chip">🌐 <b>实时编辑器</b> · 结果即刻呈现</span>
-    <span class="chip">⚡ localhost——你的个人互联网</span>
+    <span class="chip">:ik-kitob: <b>实验课13</b></span>
+    <span class="chip">⏱ <b>2学时（80分钟）</b></span>
+    <span class="chip">🌐 <b>在线编辑器</b> · 结果即时呈现</span>
+    <span class="chip">⚡ localhost——你的私人互联网</span>
   </div>
   <div class="num">13</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你可以解释Web服务器的功能，Apache和Nginx之间的区别，以及端口和DocumentRoot的概念.</li><li>您可以安装HAMPP，运行Apache和MySQL模块，解决繁忙端口问题</li><li>在 Linux 上，您可以使用 Nginx 安装，检查 （nginx -t） 和重载命令</li><li>您可以确定URL与哪个文件相匹配 ，以及何时返回200/301/403/404/500状态码</li><li>能够为虚拟主机（adu.local）编写Apache和Nginx配置以及hosts记录</li><li>能够阅读access.log日志，找出错误和访问最多的页面</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>在本地计算机上安装并配置 Web 服务器（Apache/Nginx）</li></ol></div></div><div class="pyto"><p>在实体计算机上安装服务器是实验室的主要成果，而页面上的模拟器可以预测80号端口是否忙，以及nginx-t会说什么.</p></div></section>
-<div class="hook"><b class="q">为什么当你双击 hello.php 文件时，浏览器会打开或下载PHP代码？</b><p>因为 <code>file:///C:/Users/…/salom.php</code> 这只是一个磁盘上的文件. 没有"officiant"，可以读取它，然后将其发送给PHP解释器，并返回结果作为HTTP反. <b>在线服务器</b>. 安装后的位置 <code>http://localhost/salom.php</code> 这样一来，它就像一个真实的网站一样运行.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>你可以解释Web服务器的功能，Apache和Nginx之间的区别，以及端口和DocumentRoot的概念.</li><li>您可以安装HAMPP，运行Apache和MySQL模块，解决繁忙端口问题</li><li>在 Linux 上，您可以使用 Nginx 安装，检查 （nginx -t） 和重载命令</li><li>您可以确定URL与哪个文件相匹配 ，以及何时返回200/301/403/404/500状态码</li><li>能够为虚拟主机（adu.local）编写Apache和Nginx配置以及hosts记录</li><li>能够阅读access.log日志，找出错误和访问最多的页面</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>在本地计算机上安装并配置 Web 服务器（Apache/Nginx）</li></ol></div></div><div class="pyto"><p>在自己的真实电脑上安装服务器，是本实验课的主要成果。页面上的模拟器则让你安全地提前“见识”各种错误：80端口被占用时会出现什么，nginx -t会说什么。</p></div></section>
+<div class="hook"><b class="q">为什么双击salom.php文件时，浏览器会直接显示PHP代码或把它下载下来？</b><p>因为<code>file:///C:/Users/…/salom.php</code>只是磁盘上的一个文件。没有“服务员”把它读出来交给PHP解释器，再把结果作为HTTP响应返回。这个服务员就是<b>Web服务器</b>。安装好之后，地址就变成<code>http://localhost/salom.php</code>，一切就像在真实网站上一样运行。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Veb-server","d":"接收HTTP请求并返回文件或程序 （PHP） 的结果作为响应的软件.最著名的是Apache HTTP Server和Nginx."},
    {"t":"localhost (127.0.0.1)","d":"这是一个特殊的名称和IP地址 （循环回路）. 没有请求会进入网络."},
@@ -671,77 +671,77 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="实验目的与步骤" data-sub="实验室">
+<section class="sec" data-toc="实验目的与步骤" data-sub="实验">
   <h2>实验目的、设备与步骤</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">:ik-maqsad: 实验目的</h4><p>在本地计算机上安装和配置Web服务器 （Apache或Nginx） 和PHP环境，创建虚拟主机，使用日志进行错误检查并与服务器共享客户端页面.</p></div>
-    <div class="card"><h4 style="margin-top:0">:ik-asbob: 设备与软件</h4><ul><li>在Windows 10/11： <b>XAMPP</b> （apachefriends.org，PHP 8.x版本），使用管理员权限</li><li>或 Linux （Ubuntu 22.04 / 24.04 或 Windows 上的 WSL）： <b>这里是：</b>, <b>这里是 php-fpm</b></li><li>文本编辑器 （VS Code， Notepad++），浏览器，终端</li></ul></div>
+    <div class="card"><h4 style="margin-top:0">:ik-maqsad: 实验目的</h4><p>在本地计算机上安装并配置Web服务器（Apache或Nginx）和PHP环境，创建虚拟主机，借助日志查找错误，并编写与服务器交互的客户端页面。</p></div>
+    <div class="card"><h4 style="margin-top:0">:ik-asbob: 设备与软件</h4><ul><li>Windows 10/11：<b>XAMPP</b>（apachefriends.org，PHP 8.x版本），管理员权限</li><li>或Linux（Ubuntu 22.04/24.04或Windows中的WSL）：<b>nginx</b>、<b>php-fpm</b></li><li>文本编辑器（VS Code、Notepad++）、浏览器、终端</li></ul></div>
   </div>
   <ol class="steps">
-    <li><div class="st-title">理论笔记和模拟器</div><p>在 XAMPP 面板上尝试 80 端口问题，然后在终端训练器中运行 Nginx 指令一次.</p></li>
-    <li><div class="st-title">将服务器安装到当前计算机上</div><p>在示例任务中选择A （XAMPP） 或B （Nginx） 路径，然后执行这些步骤.</p></li>
-    <li><div class="st-title">创建虚拟主机</div><p><code>adu.local</code> 网站名称：一个单独的文件，配置文件，主机记录.</p></li>
-    <li><div class="st-title">测试</div><p>预测，然后在您的服务器上检查.</p></li>
-    <li><div class="st-title">6 个独立任务 + bug hunt + boss</div><p>在实时编辑器中; <code>htdocs</code> （或根据 <code>/var/www/adu</code>） 进行检查. <code>http://adu.local</code> 打开一个</p></li>
+    <li><div class="st-title">理论提要和模拟器</div><p>先“空手”演练一遍：在XAMPP面板中处理80端口问题，在终端练习器中执行Nginx命令。</p></li>
+    <li><div class="st-title">在真实电脑上安装服务器</div><p>在示范任务中选择方案A（XAMPP）或方案B（Nginx），并按步骤操作。</p></li>
+    <li><div class="st-title">创建虚拟主机</div><p>名为<code>adu.local</code>的网站：单独的文件夹、配置文件和hosts记录。</p></li>
+    <li><div class="st-title">测试</div><p>先预测，再在自己的服务器上验证。</p></li>
+    <li><div class="st-title">6道自主练习 + bug hunt + boss</div><p>在在线编辑器中完成；把做好的页面放到<code>htdocs</code>（或<code>/var/www/adu</code>）中，通过<code>http://adu.local</code>打开。</p></li>
     <li><div class="st-title">报告</div><p>按以下格式。</p></li>
   </ol>
   <h3>报告格式</h3>
   <ul class="checklist">
-    <li data-pts="1">在 XAMPP 控制面板 （Apache 和 MySQL 是绿色的） 或 <code>systemctl status nginx</code> 结果的截图</li>
-    <li data-pts="1"><code>http://localhost/info.php</code> 显示 （phpinfo） 页面的 PHP 版本</li>
-    <li data-pts="2">虚拟主机的配置 （文本）， <code>http://adu.local</code> 打开的屏幕截图</li>
-    <li data-pts="1">在服务器上运行自定义 404 页面 （ErrorDocument / error_page） 的屏幕截图</li>
-    <li data-pts="1">解析 10 行的 access.log 和其状态代码 （有多少 200， 404 ...）</li>
+    <li data-pts="1">XAMPP Control Panel截图（Apache和MySQL显示绿色）或<code>systemctl status nginx</code>运行结果截图</li>
+    <li data-pts="1"><code>http://localhost/info.php</code>（phpinfo）页面——要能看到PHP版本</li>
+    <li data-pts="2">虚拟主机配置（文本）、hosts记录以及打开<code>http://adu.local</code>的截图</li>
+    <li data-pts="1">证明自定义404页面在服务器上生效的截图（ErrorDocument / error_page）</li>
+    <li data-pts="1">access.log中的10行记录及其状态码分析（有多少个200、404……）</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <p class="lead-p">网络服务器每天都在做同样的事情：监听端口，如果有请求，将URL转换为文件路径，如果文件是静态的，它会自行除. <code>.php</code> 返回一个 PHP 结果.</p>
+  <p class="lead-p">Web服务器日夜只做一件事：监听端口，收到请求时把URL转换成文件路径；静态文件就直接返回文件本身，若是<code>.php</code>则返回PHP的执行结果。</p>
   <figure class="fig">
-    <svg viewBox="0 0 720 200" role="img" aria-label="如何将URL转换为文件路径">
+    <svg viewBox="0 0 720 200" role="img" aria-label="URL如何变成文件路径">
       <g font-family="Fira Code, Consolas, monospace" font-size="13">
         <rect x="10" y="20" width="300" height="44" rx="10" fill="rgba(96,165,250,.14)" stroke="#60A5FA"/>
-        <text x="22" y="47" fill="var(--text)">http://localhost<tspan fill="#F472B6">/blog/post.php 在</tspan>?id=7</text>
+        <text x="22" y="47" fill="var(--text)">http://localhost<tspan fill="#F472B6">/blog/post.php</tspan>?id=7</text>
         <rect x="410" y="20" width="300" height="44" rx="10" fill="rgba(52,211,153,.14)" stroke="#34D399"/>
-        <text x="422" y="47" fill="var(--text)"><tspan fill="#34D399">C：/xampp/htdocs 编辑器</tspan><tspan fill="#F472B6">/blog/post.php 在</tspan></text>
+        <text x="422" y="47" fill="var(--text)"><tspan fill="#34D399">C:/xampp/htdocs</tspan><tspan fill="#F472B6">/blog/post.php</tspan></text>
         <path d="M312 42 H404" stroke="var(--muted)" stroke-width="2" marker-end="url(#a13ar)"/>
-        <text x="320" y="34" fill="var(--muted)" font-size="11">在 DocumentRoot +</text>
+        <text x="320" y="34" fill="var(--muted)" font-size="11">DocumentRoot +</text>
         <text x="320" y="60" fill="var(--muted)" font-size="11">路径</text>
       </g>
       <defs><marker id="a13ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--muted)"/></marker></defs>
       <g font-family="DM Sans, system-ui" font-size="13" fill="var(--text-2)">
-        <text x="10" y="100">• <tspan font-weight="700" fill="var(--text)">文件已经存在，静态</tspan> （.html， .css， .jpg） → 自动发送 <tspan fill="#34D399">200 OK</tspan></text>
-        <text x="10" y="124">• <tspan font-weight="700" fill="var(--text)">.php</tspan> → 运行PHP，发送结果;如果脚本有错误 <tspan fill="#FB7185">500</tspan></text>
-        <text x="10" y="148">• <tspan font-weight="700" fill="var(--text)">文件夹</tspan> → 搜索 index.php / index.html; 如果没有 <tspan fill="#FBBF24">403</tspan> （或列表）</text>
-        <text x="10" y="172">• <tspan font-weight="700" fill="var(--text)">没有任何东西</tspan> → <tspan fill="#FB7185">404 没有找到</tspan>; 隐藏的文件 （.env， .htaccess） → <tspan fill="#FBBF24">403</tspan></text>
+        <text x="10" y="100">• <tspan font-weight="700" fill="var(--text)">文件存在，静态</tspan> （.html、.css、.jpg）→ 原样发送， <tspan fill="#34D399">200 OK</tspan></text>
+        <text x="10" y="124">• <tspan font-weight="700" fill="var(--text)">.php</tspan> → 由PHP执行并发送结果；如果脚本出错—— <tspan fill="#FB7185">500</tspan></text>
+        <text x="10" y="148">• <tspan font-weight="700" fill="var(--text)">文件夹</tspan> → 查找index.php / index.html；如果没有—— <tspan fill="#FBBF24">403</tspan> （或文件列表）</text>
+        <text x="10" y="172">• <tspan font-weight="700" fill="var(--text)">什么都没有</tspan> → <tspan fill="#FB7185">404 Not Found</tspan>;  隐藏文件（.env、.htaccess）→ <tspan fill="#FBBF24">403</tspan></text>
       </g>
     </svg>
-    <figcaption><b>13.1 图</b> URL 路径与 DocumentRoot 的连接以及回复类型</figcaption>
+    <figcaption><b>图13.1</b> URL路径与DocumentRoot的拼接及响应类型</figcaption>
   </figure>
 
-  <div class="table-wrap"><div class="cap">表 13.1 . Apache 和 Nginx</div>
-  <table><thead><tr><th>标准</th><th>Apache HTTP 服务器</th><th>Nginx</th></tr></thead><tbody>
+  <div class="table-wrap"><div class="cap">表13.1 Apache与Nginx</div>
+  <table><thead><tr><th>评分标准</th><th>Apache HTTP Server</th><th>Nginx</th></tr></thead><tbody>
     <tr><td>已出现</td><td>1995</td><td>2004</td></tr>
-    <tr><td>架构</td><td>模块 （MPM： prefork/worker/event），每个连接的进程/流程</td><td>基于事件的，异步的多连接低内存</td></tr>
-    <tr><td>在PHP中</td><td><code>mod_php</code> 或是PHP-FPM</td><td>仅通过PHP-FPM （<code>fastcgi_pass</code>)</td></tr>
-    <tr><td>文件级调整</td><td><code>.htaccess</code> （听起来很好，但速度更慢）</td><td>没有  都是中央配置</td></tr>
-    <tr><td>基本配置</td><td><code>httpd.conf</code> （HAMPP： 没有） <code>C:\xampp\apache\conf\</code>)</td><td><code>/etc/nginx/nginx.conf</code>, <code>sites-available/</code></td></tr>
-    <tr><td>典型应用</td><td>提供服务：XAMPP，共享托管</td><td>高负载网站，反向代理服务器，静态文件，CDN</td></tr>
+    <tr><td>架构</td><td>模块化（MPM：prefork/worker/event），每个连接对应进程/线程</td><td>事件驱动、异步——大量连接时占用内存少</td></tr>
+    <tr><td>与PHP配合</td><td><code>mod_php</code>或PHP-FPM</td><td>只能通过PHP-FPM（<code>fastcgi_pass</code>）</td></tr>
+    <tr><td>目录级设置</td><td><code>.htaccess</code>（方便但较慢）</td><td>没有——全部写在集中配置中</td></tr>
+    <tr><td>主配置文件</td><td><code>httpd.conf</code>（XAMPP：<code>C:\xampp\apache\conf\</code>）</td><td><code>/etc/nginx/nginx.conf</code>, <code>sites-available/</code></td></tr>
+    <tr><td>典型应用</td><td>XAMPP、虚拟主机托管、WordPress</td><td>高负载网站、反向代理、静态文件、CDN</td></tr>
   </tbody></table></div>
 
-  <div class="table-wrap"><div class="cap">表 13.2 重要路径</div>
-  <table><thead><tr><th>是什么</th><th>在 Windows 中使用的 XAMPP</th><th>这里是 Nginx （Ubuntu）</th></tr></thead><tbody>
+  <div class="table-wrap"><div class="cap">表13.2 重要路径</div>
+  <table><thead><tr><th>内容</th><th>XAMPP（Windows）</th><th>Nginx（Ubuntu）</th></tr></thead><tbody>
     <tr><td>网站文件</td><td><code>C:\xampp\htdocs\</code></td><td><code>/var/www/html/</code></td></tr>
-    <tr><td>基本设置</td><td><code>C:\xampp\apache\conf\httpd.conf</code></td><td><code>/etc/nginx/nginx.conf</code></td></tr>
+    <tr><td>主要配置</td><td><code>C:\xampp\apache\conf\httpd.conf</code></td><td><code>/etc/nginx/nginx.conf</code></td></tr>
     <tr><td>虚拟主机</td><td><code>C:\xampp\apache\conf\extra\httpd-vhosts.conf</code></td><td><code>/etc/nginx/sites-available/</code> + <code>sites-enabled/</code></td></tr>
-    <tr><td>期刊： 年度</td><td><code>C:\xampp\apache\logs\access.log</code>, <code>error.log</code></td><td><code>/var/log/nginx/access.log</code>, <code>error.log</code></td></tr>
-    <tr><td>PHP 的设置</td><td><code>C:\xampp\php\php.ini</code></td><td><code>/etc/php/8.3/fpm/php.ini</code> （根据版本）</td></tr>
+    <tr><td>日志</td><td><code>C:\xampp\apache\logs\access.log</code>, <code>error.log</code></td><td><code>/var/log/nginx/access.log</code>, <code>error.log</code></td></tr>
+    <tr><td>PHP配置</td><td><code>C:\xampp\php\php.ini</code></td><td><code>/etc/php/8.3/fpm/php.ini</code>（视版本而定）</td></tr>
     <tr><td>hosts文件</td><td><code>C:\Windows\System32\drivers\etc\hosts</code></td><td><code>/etc/hosts</code></td></tr>
   </tbody></table></div>
 
-  <h3>控制面板模拟器</h3>
-  <p>在真实 XAMPP 中最常见的问题 <b>第八十条</b> 在模拟器中，启动问题，运行Apache，阅读杂志和查看一个模型. <code>httpd.conf</code> 在第 <code>Listen</code> 修改一个字符.</p>
+  <h3>XAMPP控制面板模拟器</h3>
+  <p>真实XAMPP中最常见的问题是<b>80端口被占用</b>（被IIS、“World Wide Web Publishing Service”、有时是Skype或其他服务器占用）。在模拟器中先开启该问题，启动Apache，查看日志，然后修改<code>httpd.conf</code>中的<code>Listen</code>来修复。</p>
   <div class="card" id="a13-xp">
     <style>
       #a13-xp .a13-win{border:1px solid var(--line-2);border-radius:12px;overflow:hidden;background:var(--surface)}
@@ -759,17 +759,17 @@ code{color:var(--accent)}
       #a13-xp .a13-brw .bar{padding:6px 10px;background:var(--surface-2);font:12.5px var(--f-mono)}
       #a13-xp .a13-brw .pg{padding:12px;background:#fff;color:#111;min-height:60px;font:14px system-ui}
     </style>
-    <div class="row" style="margin-bottom:8px"><label><input type="checkbox" id="a13-busy" checked> 问题： 80 端口被其他程序 （PID 4  System/IIS） 占用</label></div>
+    <div class="row" style="margin-bottom:8px"><label><input type="checkbox" id="a13-busy" checked> 问题：80端口被其他程序占用（PID 4——System/IIS）</label></div>
     <div class="a13-win">
-      <div class="a13-tt"><span>控制面板 v3.3 （模拟器）</span><span>✕</span></div>
-      <table><thead><tr><th>模块</th><th>PID</th><th>端口 （s）</th><th>操作</th></tr></thead><tbody>
+      <div class="a13-tt"><span>XAMPP Control Panel v3.3（模拟器）</span><span>✕</span></div>
+      <table><thead><tr><th>模块</th><th>PID</th><th>端口</th><th>操作</th></tr></thead><tbody>
         <tr><td class="mod" id="a13-m-ap">Apache</td><td id="a13-p-ap"></td><td id="a13-o-ap"></td><td><button class="btn sm" type="button" id="a13-b-ap">Start</button></td></tr>
         <tr><td class="mod" id="a13-m-my">MySQL</td><td id="a13-p-my"></td><td id="a13-o-my"></td><td><button class="btn sm" type="button" id="a13-b-my">Start</button></td></tr>
       </tbody></table>
       <div class="a13-log" id="a13-log"></div>
     </div>
-    <div class="a13-cfg"><span>在httpd.conf：</span><input id="a13-listen" value="Listen 80" aria-label="列表行"><button class="btn sm" type="button" id="a13-save">:ik-saqlash: 保存</button><span id="a13-cfgmsg" style="color:var(--muted)"></span></div>
-    <div class="a13-brw"><div class="bar" id="a13-url">:ik-globus: http://localhost/</div><div class="pg" id="a13-page"><span style="color:#888">无法连接到此页面 本地主机拒绝了 （ERR_CONNECTION_REFUSED）</span></div></div>
+    <div class="a13-cfg"><span>httpd.conf:</span><input id="a13-listen" value="Listen 80" aria-label="Listen行"><button class="btn sm" type="button" id="a13-save">:ik-saqlash: 保存</button><span id="a13-cfgmsg" style="color:var(--muted)"></span></div>
+    <div class="a13-brw"><div class="bar" id="a13-url">:ik-globus: http://localhost/</div><div class="pg" id="a13-page"><span style="color:#888">无法访问此网站——localhost拒绝了连接请求（ERR_CONNECTION_REFUSED）</span></div></div>
   </div>
   <script>
   (function(){
@@ -782,7 +782,7 @@ code{color:var(--accent)}
       g('a13-m-ap').className='mod'+(ap?' on':''); g('a13-p-ap').textContent=ap?'7316':''; g('a13-o-ap').textContent=ap?port+', 443':''; g('a13-b-ap').textContent=ap?'Stop':'Start';
       g('a13-m-my').className='mod'+(my?' on':''); g('a13-p-my').textContent=my?'5120':''; g('a13-o-my').textContent=my?'3306':''; g('a13-b-my').textContent=my?'Stop':'Start';
       var url='http://localhost'+(port===80?'':':'+port)+'/'; g('a13-url').textContent=''+url;
-      g('a13-page').innerHTML=ap?'<b style="font-size:1.2em">欢迎访问 Windows 的 XAMPP</b><br>运行Apache： '+url+' → C:/xampp/htdocs/'+(my?'<br>✓ 在 MySQL 3306 端口上 '+url+'phpmyadmin/':''):'<span style="color:#888">无法连接到此页面 本地主机拒绝了 （ERR_CONNECTION_REFUSED）</span>';
+      g('a13-page').innerHTML=ap?'<b style="font-size:1.2em">欢迎访问 Windows 的 XAMPP</b><br>运行Apache： '+url+' → C:/xampp/htdocs/'+(my?'<br>✓ 在 MySQL 3306 端口上 '+url+'phpmyadmin/':''):'<span style="color:#888">无法访问此网站——localhost拒绝了连接请求（ERR_CONNECTION_REFUSED）</span>';
     }
     g('a13-b-ap').addEventListener('click',function(){
       if(ap){ ap=false; log('Apache','','试图阻止Apache （PID： 7316）'); log('Apache','','检测到状态更改：停止'); draw(); return; }
@@ -803,10 +803,10 @@ code{color:var(--accent)}
     log('main','','启动控制面板'); log('main','','XAMPP Installation Directory: "c:\\xampp\\"'); log('main','','控制面板已经准备好'); draw();
   })();
   </script>
-  <p>总结：当端口改变时，地址也会改变 <code>http://localhost:8080/</code>. 停止服务的另一种 （通常更直线） 路径是： <code>netstat -ano | findstr :80</code> 命令会显示你的PID，而在"服务" （services.msc） 中可以关闭"世界万维网出版服务".</p>
+  <p>结论：端口改了，地址也随之改变——<code>http://localhost:8080/</code>。另一种（通常更合理的）办法是停掉占用端口的服务：命令<code>netstat -ano | findstr :80</code>会显示PID，在“服务”（services.msc）中可以关闭“World Wide Web Publishing Service”。</p>
 
-  <h3>终端训练器： 在 Ubuntu 上的 Nginx</h3>
-  <p>按顺序输入命令，教练会像真正的输出一样回复并告诉你下一步. <code>help</code> 咨询， <code>clear</code> 清理</p>
+  <h3>终端练习器：Ubuntu上的Nginx</h3>
+  <p>按顺序输入命令（Enter）。练习器会给出类似真实输出的回应，并告诉你下一步。<code>help</code>——提示，<code>clear</code>——清屏。</p>
   <div class="card" id="a13-term">
     <style>
       #a13-term .a13-scr{height:260px;overflow:auto;padding:10px 12px;border-radius:12px;background:#05080F;color:#CFFFE3;font:12.5px/1.55 var(--f-mono);white-space:pre-wrap}
@@ -818,7 +818,7 @@ code{color:var(--accent)}
     </style>
     <div class="a13-todo" id="a13-todo"></div>
     <div class="a13-scr" id="a13-scr"></div>
-    <div class="a13-in"><span>学生@adu-pc：~$</span><input id="a13-cmd" aria-label="命令" autocomplete="off" spellcheck="false" placeholder="sudo apt update"></div>
+    <div class="a13-in"><span>talaba@adu-pc:~$</span><input id="a13-cmd" aria-label="命令" autocomplete="off" spellcheck="false" placeholder="sudo apt update"></div>
   </div>
   <script>
   (function(){
@@ -861,17 +861,17 @@ code{color:var(--accent)}
   </script>
 </section>
 
-<section class="sec" data-toc="设置服务器" data-sub="实验课 13">
+<section class="sec" data-toc="安装服务器" data-sub="实验课 13">
   <h2>在本地计算机上安装并配置 Web 服务器（Apache/Nginx）</h2>
-  <p class="lead-p">选择一种选项.建议使用 Windows 的用户选择 A （XAMPP）;使用 Linux 或 WSL 的用户则选择 B. 这两种选项的结果相同： <code>http://adu.local</code> 你的网站也可以运行PHP.</p>
+  <p class="lead-p">两种方案任选其一。Windows用户推荐方案A（XAMPP）；使用Linux或WSL的同学走方案B。两者最终结果相同：在<code>http://adu.local</code>上运行着你的网站和PHP。</p>
 
   <div class="tabs">
     <div class="tab" data-label="A yo‘l: XAMPP (Windows)">
       <ol class="steps">
-        <li><div class="st-title">下载与安装</div><p>从官方网站 （apachefriends.org） 下载 PHP 8.x 的 XAMPP 安装程序 . <code>C:\xampp</code> 时间 （<code>Program Files</code> 您可以使用 Apache，MySQL，PHP和phpMyAdmin.</p></li>
-        <li><div class="st-title">从控制面板启动</div><p>在Apache和MySQL行中 <b>开始</b>如果Windows防火墙要求，只允许"私有网络". 绿色的模块正在运行.</p></li>
+        <li><div class="st-title">下载与安装</div><p>从官方网站（apachefriends.org）下载带PHP 8.x的XAMPP安装程序。安装到<code>C:\xampp</code>（不要装到<code>Program Files</code>——那里写入权限受限）。组件选Apache、MySQL、PHP、phpMyAdmin即可。</p></li>
+        <li><div class="st-title">从Control Panel启动</div><p>在Apache和MySQL行点击<b>Start</b>。如果Windows防火墙询问，只允许“Private networks”。显示绿色表示模块正在运行。</p></li>
         <li><div class="st-title">检查</div><p>在浏览器中访问<code>http://localhost/</code>应打开XAMPP dashboard。在文件<code>C:\xampp\htdocs\info.php</code>中写入<code>&lt;?php phpinfo();</code>，然后打开<code>http://localhost/info.php</code>。</p></li>
-        <li><div class="st-title">虚拟主机</div><p><code>C:\xampp\apache\conf\extra\httpd-vhosts.conf</code> 创建一个文件 （<code>C:\xampp\htdocs\adu</code>） 和 Notepad 的 <b>作为管理员</b> 打开并转到主机文件 <code>127.0.0.1 adu.local</code> 输入一行. 停止 → 启动 Apache</p></li>
+        <li><div class="st-title">虚拟主机</div><p>将下面的代码块添加到<code>C:\xampp\apache\conf\extra\httpd-vhosts.conf</code>，创建文件夹（<code>C:\xampp\htdocs\adu</code>），以<b>管理员身份</b>打开记事本，在hosts文件中写入<code>127.0.0.1 adu.local</code>这一行。然后对Apache执行Stop → Start。</p></li>
       </ol>
       <pre class="code"><span class="code-cap">httpd-vhosts.conf</span><span class="tc"># localhost oldingidek ishlashi uchun avval uni ham e’lon qilamiz</span>
 &lt;<span class="tk">VirtualHost</span> *:80&gt;
@@ -892,10 +892,10 @@ code{color:var(--accent)}
     </div>
     <div class="tab" data-label="B yo‘l: Nginx (Ubuntu/WSL)">
       <ol class="steps">
-        <li><div class="st-title">安装</div><p><code>sudo apt update</code>, <code>sudo apt install nginx php-fpm</code>在Ubuntu 24.04上安装PHP 8.3 FPM.</p></li>
-        <li><div class="st-title">状态和检查</div><p><code>systemctl status nginx</code> → <b>活动 （运行）</b>; <code>curl -I http://localhost</code> → <code>HTTP/1.1 200 OK</code>.</p></li>
-        <li><div class="st-title">网站和服务器块</div><p><code>/var/www/adu</code> 它们的 <code>/etc/nginx/sites-available/adu</code> 文件 （下方）， <code>sites-enabled</code> 这是一个符号链接.</p></li>
-        <li><div class="st-title">检查并重新加载</div><p>在每次更改之后 <code>sudo nginx -t</code>，然后 <code>sudo systemctl reload nginx</code>. 服务器： <code>127.0.0.1 adu.local</code>.</p></li>
+        <li><div class="st-title">安装</div><p><code>sudo apt update</code>、<code>sudo apt install nginx php-fpm</code>。Ubuntu 24.04上会安装PHP 8.3 FPM。</p></li>
+        <li><div class="st-title">状态与检查</div><p><code>systemctl status nginx</code> → <b>活动 （运行）</b>; <code>curl -I http://localhost</code> → <code>HTTP/1.1 200 OK</code>.</p></li>
+        <li><div class="st-title">网站与server块</div><p><code>/var/www/adu</code>文件夹、<code>/etc/nginx/sites-available/adu</code>文件（见下方），以及指向<code>sites-enabled</code>的符号链接。</p></li>
+        <li><div class="st-title">检查与重新加载</div><p>每次修改后，先执行<code>sudo nginx -t</code>，再执行<code>sudo systemctl reload nginx</code>。hosts：<code>127.0.0.1 adu.local</code>。</p></li>
       </ol>
       <pre class="code"><span class="code-cap">/etc/nginx/sites-available/adu</span><span class="tk">server</span> {
     <span class="tb">listen</span> 80;
@@ -916,10 +916,10 @@ code{color:var(--accent)}
     </div>
   </div>
 
-  <div class="callout warn"><span class="ct">安全</span><p>在 XAMPP <b>根据</b> 环境： MySQL 的 <code>root</code> 没有用户密码，phpMyAdmin是公开的. 不要将其上网 （不要在路由器上打开端口）. 真实服务器必须使用密码，HTTPS和更新 （15.</p></div>
+  <div class="callout warn"><span class="ct">安全</span><p>XAMPP是<b>开发</b>环境：MySQL的<code>root</code>用户没有密码，phpMyAdmin对所有人开放。不要把它暴露到互联网上（不要在路由器上开放端口）。真正的服务器必须设置密码、启用HTTPS并及时更新（第15讲）。</p></div>
 
-  <h3>测试工作：先预测，然后在您的服务器上进行验证</h3>
-  <div class="w-trials" data-title="你的服务器说了什么？"><script type="application/json">
+  <h3>试运行：先预测，再在自己的服务器上验证</h3>
+  <div class="w-trials" data-title="你的服务器会怎么回应？"><script type="application/json">
   [{"t":"Port o‘zgardi","task":"<p>httpd.conf da <code>Listen 80</code> ni <code>Listen 8080</code> qildingiz va Apache’ni qayta ishga tushirdingiz. Brauzerda <code>http://localhost/</code> ni ochasiz.</p>","predict":{"q":"Nima bo‘ladi?","o":["Sayt ochiladi","无法连接 （ERR_CONNECTION_REFUSED）","404 Not Found","500 Internal Server Error"],"a":1},"result":"ERR_CONNECTION_REFUSED","why":"80-portda hech kim tinglamayapti. To‘g‘ri manzil: <code>http://localhost:8080/</code>.","more":"标准的端口 （80，443） 不能写在URL上，其他的都会写."},
    {"t":"没有索引文件的文件","task":"<p><code>htdocs/rasmlar/</code> papkasida faqat <code>logo.png</code> bor, <code>Options -Indexes</code>. <code>http://localhost/rasmlar/</code> ochiladi.</p>","predict":{"q":"Javob?","o":["200 个文件的列表","403 Forbidden","404 Not Found","logo.png ochiladi"],"a":1},"result":"403 Forbidden","why":"index.html/index.php yo‘q, ro‘yxat ko‘rsatish (Indexes) o‘chirilgan — server papkani ko‘rsatishni rad etadi.","more":"<code>+Indexes</code> bo‘lsa fayllar ro‘yxati chiqardi — bu xavfsizlik nuqtai nazaridan yomon."},
    {"t":"Nginx 和 PHP","task":"<p>Nginx server blokida <code>location ~ \\.php$</code> qismi yo‘q. <code>http://adu.local/info.php</code> ochiladi.</p>","predict":{"q":"Nima bo‘ladi?","o":["phpinfo sahifasi","下载文件或以文本形式输出 PHP 代码","403","502 Bad Gateway"],"a":1},"result":"文件加载 / 显示代码","why":"Nginx PHP’ni bajarmaydi — u faylni statik deb uzatadi. Bu xavfli: parollar yozilgan config.php ham ochilib qolishi mumkin!","more":"有 fastcgi_pass，但如果 php-fpm 没有运行 <b>502 糟糕的网关</b>."},
@@ -927,8 +927,8 @@ code{color:var(--accent)}
    {"t":"hosts文件","task":"<p>Virtual xost to‘g‘ri sozlangan, lekin hosts fayliga <code>127.0.0.1 adu.local</code> yozilmagan. <code>http://adu.local</code> ochiladi.</p>","predict":{"q":"Nima bo‘ladi?","o":["Sayt ochiladi","DNS 错误：没有找到网站 （DNS_PROBE / ERR_NAME_NOT_RESOLVED）","403","localhost sahifasi"],"a":1},"result":"ERR_NAME_NOT_RESOLVED","why":"Brauzer adu.local ni IP manzilga aylantira olmaydi — bunday domen internetda yo‘q. hosts fayli DNS’dan oldin tekshiriladi.","more":"这就是你从第1讲中学到的DNA知识."}]
   </script></div>
 
-  <h3>URL → 文件：服务器如何决定？</h3>
-  <p>在下面的地图中 <code>adu.local</code> 网站的文件树. 请输入地址 模拟器会根据服务器逻辑显示哪个文件和哪个状态代码返回</p>
+  <h3>URL → 文件：服务器是如何判断的？</h3>
+  <p>下图给出了<code>adu.local</code>网站的文件树。输入一个地址——模拟器会按服务器的逻辑显示返回哪个文件和哪个状态码。</p>
   <div class="card" id="a13-map">
     <style>
       #a13-map .a13-g{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:14px}
@@ -956,7 +956,7 @@ code{color:var(--accent)}
 └── api/
     └── talabalar.php  ← xato bor</pre>
       <div>
-        <div class="a13-u"><span>http://adu.local</span><input id="a13-path" value="/blog/" aria-label="路径"><button class="btn sm primary" type="button" id="a13-go">打开</button></div>
+        <div class="a13-u"><span>http://adu.local</span><input id="a13-path" value="/blog/" aria-label="路径"><button class="btn sm primary" type="button" id="a13-go">打开方式</button></div>
         <div class="a13-q" id="a13-q"></div>
         <div class="a13-r" id="a13-res"></div>
       </div>
@@ -986,9 +986,9 @@ code{color:var(--accent)}
   </script>
 
   <h3>自主任务</h3>
-  <p class="lead-p">服务器不仅是配置文件，还包括它提供的页面和与之相关的工具. 在实时编辑器中执行下列6个任务，然后将 HTML 文件从您的服务器上存储到 <code>adu</code> 把它放在一个纸袋里， <code>http://adu.local/…</code> 打开一个</p>
+  <p class="lead-p">服务器不只是配置，还包括它提供的页面以及与它配合的工具。请在在线编辑器中完成下面6道任务，然后把做好的HTML文件放到自己服务器的<code>adu</code>文件夹中，通过<code>http://adu.local/…</code>打开。</p>
 
-  <div class="w-web" data-title="1. 服务器首页 （index.html）" data-height="260" data-desc="要求： <code>&lt;h1&gt;</code> 在里面的字是 localhost 或 adu.local; <code>&lt;nav&gt;</code> 包含至少3个链接 <code>href</code>在 <code>/</code> 开始于 <code>/</code> 这样做是很有帮助的. <code>/blog/</code>); <code>&lt;table&gt;</code> 至少有3行服务器信息 （服务器，PHP，端口）; <code>&lt;footer&gt;</code> 让我们这样做.">
+  <div class="w-web" data-title="1. 服务器首页（index.html）" data-height="260" data-desc="要求：<code>&lt;h1&gt;</code>中包含“localhost”或“adu.local”；<code>&lt;nav&gt;</code>中至少有3个链接，其<code>href</code>以<code>/</code>开头并以<code>/</code>结尾（例如<code>/blog/</code>）；<code>&lt;table&gt;</code>中至少有3行服务器信息（Server、PHP、Port）；要有<code>&lt;footer&gt;</code>。">
   <script type="text/plain" class="html">
 <h1>Mening serverim</h1>
 <!-- nav, jadval va footer qo‘shing -->
@@ -1016,7 +1016,7 @@ footer { margin-top: 14px; color: #64748b; font-size: 13px; }
 <footer>© 2026 · KI-301 · Andijon davlat universiteti</footer>
   </script></div>
 
-  <div class="w-web" data-title="2. 特殊的404页面" data-height="260" data-desc="要求：大号404 （<code>h1</code> 文本正是404）; <code>&lt;p&gt;</code>; 首页链接 （<code>href=&quot;/&quot;</code>） 的搜索形式： <code>action=&quot;/qidiruv&quot;</code>, <code>method=&quot;get&quot;</code>, <code>name=&quot;q&quot;</code> 县市 <code>type=&quot;search&quot;</code> maydon; <code>&lt;title&gt;</code> 在页面上 <code>role=&quot;alert&quot;</code> 或根据 <code>aria-live</code> 这是一个消息块.">
+  <div class="w-web" data-title="2. 自定义404页面" data-height="260" data-desc="要求：醒目的数字“404”（<code>h1</code>的文字必须正好是“404”）；一段说明文字<code>&lt;p&gt;</code>；返回首页的链接（<code>href=&quot;/&quot;</code>）；搜索表单：<code>action=&quot;/qidiruv&quot;</code>、<code>method=&quot;get&quot;</code>，带<code>name=&quot;q&quot;</code>的<code>type=&quot;search&quot;</code>输入框；页面上用带<code>role=&quot;alert&quot;</code>或<code>aria-live</code>的消息块代替<code>&lt;title&gt;</code>。">
   <script type="text/plain" class="html">
 <main>
   <!-- 404 sahifani yarating -->
@@ -1042,7 +1042,7 @@ input { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
 </main>
   </script></div>
 
-  <div class="w-web" data-title="3 ， URL 分析器" data-height="260" data-desc="<code>#tahlil</code> 在按下 <code>#url</code> 您的地址 <code>new URL()</code> 分享到： <code>#protokol</code> 这里有两个字：http或https，没有两点. <code>#host</code> （主机名） <code>#port</code> （如果没有标记 ，则标准： http → 80， https → 443）， <code>#yol</code> （路径名） <code>#sorov</code> （搜索，？你;否则）. 不正确的URL <code>#xato</code> 输入错误的URL">
+  <div class="w-web" data-title="3. URL解析器" data-height="260" data-desc="点击<code>#tahlil</code>时，用<code>new URL()</code>拆分<code>#url</code>中的地址：<code>#protokol</code>（“http”或“https”，不带冒号）、<code>#host</code>（hostname）、<code>#port</code>（未写明时用默认值：http → 80，https → 443）、<code>#yol</code>（pathname）、<code>#sorov</code>（去掉“?”的search；没有则为“—”）。URL无效时在<code>#xato</code>中写入“Noto‘g‘ri URL”。">
   <script type="text/plain" class="html">
 <input id="url" value="http://adu.local:8080/blog/post.php?id=7">
 <button id="tahlil">Tahlil qilish</button>
@@ -1085,7 +1085,7 @@ $('#tahlil').addEventListener('click', () =&gt; {
   }
 });</pre></details>
 
-  <div class="w-web" data-title="4. HTTP 状态码目录" data-height="200" data-desc="<code>#kod</code> 经过 <code>#qidir</code> 在按下 <code>#tavsif</code> 写下： 200 OK， 301 Moved Permanently， 403 Forbidden， 404 Not Found， 500 Internal Server Error， 502 Bad Gateway，另一个是未知代码. 此外 <code>#tavsif</code> 给出一个组类： 2xx → <code>ok</code>， 3xx → 没有 <code>yonalish</code>， 4xx → 在 <code>mijoz</code>， 5xx → 在 <code>server</code> （删除其他类别）.">
+  <div class="w-web" data-title="4. HTTP状态码查询手册" data-height="200" data-desc="在<code>#kod</code>中输入数字并点击<code>#qidir</code>时，向<code>#tavsif</code>写入：200——“OK”，301——“Moved Permanently”，403——“Forbidden”，404——“Not Found”，500——“Internal Server Error”，502——“Bad Gateway”，其他——“Noma’lum kod”。此外给<code>#tavsif</code>添加分组类：2xx → <code>ok</code>，3xx → <code>yonalish</code>，4xx → <code>mijoz</code>，5xx → <code>server</code>（移除其他类）。">
   <script type="text/plain" class="html">
 <input id="kod" type="number" value="404">
 <button id="qidir">Bilish</button>
@@ -1111,7 +1111,7 @@ document.querySelector('#qidir').addEventListener('click', () =&gt; {
   t.className = GURUH[Math.floor(kod / 100)] || '';
 });</pre></details>
 
-  <div class="w-web" data-title="5. 虚拟主机配置生成器" data-height="340" data-desc="<code>#yarat</code> 在按下 <code>#domen</code>, <code>#papka</code>, <code>#port</code> 值生成三个文本： <code>#apache</code> — <code>&lt;VirtualHost *:PORT&gt;</code>, <code>ServerName DOMEN</code>, <code>DocumentRoot &quot;PAPKA&quot;</code>, <code>&lt;/VirtualHost&gt;</code>; <code>#nginx</code> — <code>listen PORT;</code>, <code>server_name DOMEN;</code>, <code>root PAPKA;</code>; <code>#hosts</code> — <code>127.0.0.1 DOMEN</code>. 如果域名是空的或有空位 <code>#xato</code> 没有任何结果.">
+  <div class="w-web" data-title="5. 虚拟主机配置生成器" data-height="340" data-desc="点击<code>#yarat</code>时，根据<code>#domen</code>、<code>#papka</code>、<code>#port</code>的值生成三段文本：<code>#apache</code>——<code>&lt;VirtualHost *:PORT&gt;</code>、<code>ServerName DOMEN</code>、<code>DocumentRoot &quot;PAPKA&quot;</code>、<code>&lt;/VirtualHost&gt;</code>；<code>#nginx</code>——<code>listen PORT;</code>、<code>server_name DOMEN;</code>、<code>root PAPKA;</code>；<code>#hosts</code>——<code>127.0.0.1 DOMEN</code>。如果域名为空或含有空格，在<code>#xato</code>中显示提示，结果保持为空。">
   <script type="text/plain" class="html">
 <div class="f">
   <label>Domen <input id="domen" value="adu.local"></label>
@@ -1153,7 +1153,7 @@ $('#yarat').addEventListener('click', () =&gt; {
   $('#hosts').textContent = `127.0.0.1 ${domen}`;
 });</pre></details>
 
-  <div class="w-web" data-title="6. 访问日志分析器" data-height="320" data-desc="<code>#tahlil</code> 在按下 <code>#log</code> 在每一个非空行中 ， 选择状态码和路径 （格式： <code>IP - - [sana] &quot;GET /yol HTTP/1.1&quot; KOD hajm</code>） 结果： <code>#jami</code> 行数， <code>#s2</code>, <code>#s4</code>, <code>#s5</code> 2xx， 4xx， 5xx 的代码数 <code>#top</code> 最常见的路径.建议： <code>/&quot;\w+ (\S+) [^&quot;]*&quot; (\d{3})/</code>.">
+  <div class="w-web" data-title="6. access.log分析器" data-height="320" data-desc="点击<code>#tahlil</code>时，从<code>#log</code>的每个非空行中提取状态码和路径（格式：<code>IP - - [sana] &quot;GET /yol HTTP/1.1&quot; KOD hajm</code>）。结果：<code>#jami</code>——行数，<code>#s2</code>、<code>#s4</code>、<code>#s5</code>——2xx、4xx、5xx状态码的数量，<code>#top</code>——请求次数最多的路径。提示：<code>/&quot;\w+ (\S+) [^&quot;]*&quot; (\d{3})/</code>。">
   <script type="text/plain" class="html">
 <textarea id="log" rows="7">127.0.0.1 - - [28/Nov/2026:10:15:32 +0500] "GET / HTTP/1.1" 200 5120
 127.0.0.1 - - [28/Nov/2026:10:15:33 +0500] "GET /css/style.css HTTP/1.1" 200 1830
@@ -1201,16 +1201,16 @@ document.querySelector('#tahlil').addEventListener('click', () => {
 
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
-  <div class="table-wrap"><table><thead><tr><th>标志</th><th>原因</th><th>解决方案</th></tr></thead><tbody>
-    <tr><td>在使用 80 端口时 ， Apache 不会启动</td><td>IIS / World Wide Web Publishing Service / 其他服务器已经占用了 80 端口</td><td>停止服务 （services. msc） 或 <code>Listen 8080</code></td></tr>
-    <tr><td>在浏览器中显示为文本的 PHP 代码</td><td>一个文件 <code>file:///</code> 没有在 Nginx 中设置的 PHP</td><td><code>http://localhost/…</code>; <code>location ~ \.php$</code> + php-fpm 没有</td></tr>
-    <tr><td>页面没有改变</td><td>文件位于另一个文件 （在htdocs之外） 或浏览器缓存中</td><td>检查DocumentRoot; Ctrl+F5</td></tr>
-    <tr><td>设置没有影响</td><td>服务器无法重新启动</td><td>Apache： 停止 → 开始; Nginx： <code>nginx -t</code> → <code>reload</code></td></tr>
-    <tr><td>无法打开adu. local （DNS错误）</td><td>没有写入或未经管理员权限保存的hosts文件</td><td>打开Notepad使用Run as administrator</td></tr>
-    <tr><td>在Linux上运行404，在Windows中运行</td><td>在文件名中 ， Linux 区分大写小写： <code>Logo.png</code> ≠ <code>logo.png</code></td><td>保持名字小写</td></tr>
-    <tr><td>502 糟糕的网关 （Nginx）</td><td>php- fpm 无法工作或有错误的套接口路径</td><td><code>systemctl status php8.3-fpm</code>, <code>fastcgi_pass</code> 路径：</td></tr>
+  <div class="table-wrap"><table><thead><tr><th>标志</th><th>原因</th><th>解决办法</th></tr></thead><tbody>
+    <tr><td>XAMPP：“Port 80 in use … Apache WILL NOT start”</td><td>IIS / World Wide Web Publishing Service / 其他服务器占用了80端口</td><td>停止该服务（services.msc），或使用<code>Listen 8080</code></td></tr>
+    <tr><td>PHP代码在浏览器中以文本显示</td><td>文件是通过<code>file:///</code>打开的，或Nginx中未配置PHP</td><td><code>http://localhost/…</code>; <code>location ~ \.php$</code> + php-fpm 没有</td></tr>
+    <tr><td>页面没有变化</td><td>文件在别的文件夹（htdocs之外），或者是浏览器缓存</td><td>检查DocumentRoot；按Ctrl+F5</td></tr>
+    <tr><td>配置没有生效</td><td>服务器没有重启</td><td>Apache：Stop → Start；Nginx：<code>nginx -t</code> → <code>reload</code></td></tr>
+    <tr><td>adu.local打不开（DNS错误）</td><td>hosts文件没有写入，或未用管理员权限保存</td><td>用“Run as administrator”打开记事本</td></tr>
+    <tr><td>在Windows上正常，在Linux上却是404</td><td>Linux文件名区分大小写：<code>Logo.png</code> ≠ <code>logo.png</code></td><td>文件名统一用小写</td></tr>
+    <tr><td>502 Bad Gateway（Nginx）</td><td>php-fpm没有运行，或socket路径错误</td><td><code>systemctl status php8.3-fpm</code>, <code>fastcgi_pass</code> 路径：</td></tr>
   </tbody></table></div>
-  <div class="w-web" data-title="服务器状态面板" data-height="230" data-desc="组合板 <code>#yangila</code> 在按下 <code>xizmatlar</code> 每个服务的地图 <code>.xizmat</code> 卡片上写出：名称，端口和状态; <code>on</code> sinfi; <code>#soni</code> 代码中有四个错误.">
+  <div class="w-web" data-title="Bug hunt：服务器状态面板" data-height="230" data-desc="点击<code>#yangila</code>时，面板应为<code>xizmatlar</code>数组中的每个服务绘制一张<code>.xizmat</code>卡片：名称、端口和状态；正在运行的添加<code>on</code>类；<code>#soni</code>中显示“2 / 3 ishlayapti”。代码中有4处错误。">
   <script type="text/plain" class="html">
 <button id="yangila">↻ Yangilash</button>
 <p id="soni"></p>
@@ -1261,9 +1261,9 @@ document.querySelector('#yangila').addEventListener('click', () =&gt; {
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>管理层： 在浏览器中的微型Web服务器</h3>
-    <p>在 JavaScript 中编写 Web 服务器逻辑. <code>FAYLLAR</code> 这里是  disk. <code>#ochish</code> 在按下 <code>#yol</code> 对于在 <code>#holat</code> 状态代码和文本， <code>#tana</code> 规则是： （1） 在路上 <code>/.</code> 如果是 <b>403 禁止的</b>; （2） 如果是明确的文件 <b>200 小时</b> 和其文本; （3） <code>/</code> 部分内容： <code>…/index.html</code> 如果有，那么200，如果没有，那么 <b>403 禁止的</b>; (4) <code>/</code> 您没有，但有一个名为"文件" （<code>yol + '/index.html'</code> 没有） <b>301 永久移动</b>， 在体内 <code>Location: yol/</code>; （5） 剩余的 <b>404 没有找到</b> 和第 <code>/404.html</code> 没有. <code>?</code> 没有人会说"我爱你". <span class="xp">+ 80 XP 的时间</span></p>
-    <div class="w-web" data-title="微型服务器" data-height="240">
+    <h3>Boss level：浏览器中的迷你Web服务器</h3>
+    <p>用JavaScript编写Web服务器逻辑。<code>FAYLLAR</code>对象就是“磁盘”。点击<code>#ochish</code>时，针对<code>#yol</code>中的路径，在<code>#holat</code>中显示状态码及其文字，在<code>#tana</code>中显示响应体。规则：（1）路径中含有<code>/.</code>——<b>403 Forbidden</b>；（2）存在完全匹配的文件——<b>200 OK</b>及其内容；（3）以<code>/</code>结尾且存在<code>…/index.html</code>——200及该文件，否则<b>403 Forbidden</b>；（4）末尾没有<code>/</code>但存在同名文件夹（即存在<code>yol + '/index.html'</code>）——<b>301 Moved Permanently</b>，响应体中为<code>Location: yol/</code>；（5）其余情况——<b>404 Not Found</b>及<code>/404.html</code>的内容。忽略<code>?</code>之后的部分。<span class="xp">+80 XP</span></p>
+    <div class="w-web" data-title="迷你Web服务器" data-height="240">
     <script type="text/plain" class="html">
 <div class="bar">GET <input id="yol" value="/blog/"> <button id="ochish">Yuborish</button></div>
 <p><b id="holat"></b></p>
@@ -1319,7 +1319,7 @@ document.querySelector('#ochish').addEventListener('click', () =&gt; {
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"在 XAMPP 中，网站文件的默认位置在哪里？","o":["C:\\xampp\\htdocs","C:\\xampp\\apache\\bin","C:\\Windows\\System32","C:\\xampp\\mysql\\data"],"a":0,"e":"htdocs  是Apache的 DocumentRoot."},
    {"q":"如果Apache在8080端口上运行，这是正确的地址吗？","o":["http://localhost:8080/","http://localhost/","http://8080.localhost/","https://localhost/"],"a":0,"e":"在非标准端口的URL中，将以两点为后面."},
    {"q":"在更改了 nginx 配置后执行的第一个命令是？","o":["sudo nginx -t","sudo reboot","sudo apt 删除 nginx","curl google.com"],"a":0,"e":"首先检查语法，然后重新加载."},
@@ -1331,21 +1331,21 @@ document.querySelector('#ochish').addEventListener('click', () =&gt; {
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>什么是Web服务器，为什么不能通过file：///打开PHP文件？</summary><p>听取端口，将网址与文件相匹配，并通过解释器返回 .php. file：/// 的静态文件本身.</p></details>
-    <details class="qa"><summary>Apache 和 Nginx 的主要区别是什么？</summary><p>Apache是模块化的，支持.htaccess，可以使用mod_php; Nginx是基于事件的，多连接效率高，只能通过PHP-FPM运行PHP，没有文件级别的配置.</p></details>
-    <details class="qa"><summary>什么是端口？ HTTP，HTTPS 和 MySQL 的标准端口？</summary><p>服务分号： 80，443，3306.</p></details>
-    <details class="qa"><summary>如果HAMPP的80个端口是空的，那么有哪两种方法可以解决？</summary><p>查找并停止服务 （netstat -ano， services.msc） 或在 httpd.conf 中将List和ServerName改为不同的端口</p></details>
-    <details class="qa"><summary>什么是DocumentRoot，它会转换到哪个文件？</summary><p>网站的根文件;添加一个URL路径： /blog/post.php → DocumentRoot/blog/post. php</p></details>
-    <details class="qa"><summary>如何创建虚拟主机？</summary><p>创建文件，在Apache中写入VirtualHost （或Nginx中的服务器块），将域名127.0.0.1添加到主机文件中，重新启动/reload.</p></details>
-    <details class="qa"><summary>为什么有 nginx -t 和 systemctl reload 的命令？</summary><p>一个检查配置语法，另一个在不停止运行服务器的情况下加载新的设置.</p></details>
-    <details class="qa"><summary>403，404，500和502的代码在什么情况下出现？</summary><p>403  不允许 （隐藏文件，无索引文件）; 404  没有文件; 500  脚本错误; 502  Nginx无法连接到后台 （php-fpm）.</p></details>
-    <details class="qa"><summary>access.log 和 error.log 的区别？</summary><p>access.log 记录每个请求 （IP 地址，时间，方法，路径，代码，容量）; error.log 记录错误和警告.</p></details>
+    <details class="qa"><summary>Web服务器做什么？为什么不能通过file:///打开PHP文件？</summary><p>它监听端口，把URL对应到文件，静态文件直接返回，.php则经解释器处理后返回。用file:///时既没有服务器也没有解释器——文件按文本打开。</p></details>
+    <details class="qa"><summary>Apache和Nginx的主要区别是什么？</summary><p>Apache采用模块化结构，支持.htaccess，可配合mod_php运行；Nginx是事件驱动的，连接多时更省资源，只能通过PHP-FPM执行PHP，没有目录级设置。</p></details>
+    <details class="qa"><summary>什么是端口？HTTP、HTTPS和MySQL的默认端口是多少？</summary><p>用于区分服务的编号；80、443、3306。</p></details>
+    <details class="qa"><summary>XAMPP中80端口被占用时，有哪两种解决办法？</summary><p>找到并停止占用端口的服务（netstat -ano、services.msc），或在httpd.conf中把Listen和ServerName改为其他端口。</p></details>
+    <details class="qa"><summary>什么是DocumentRoot？URL如何对应到文件？</summary><p>网站的根目录；URL路径拼接在它后面：/blog/post.php → DocumentRoot/blog/post.php。</p></details>
+    <details class="qa"><summary>创建虚拟主机有哪些步骤？</summary><p>创建文件夹，在Apache中编写VirtualHost（或在Nginx中编写server块），在hosts文件中添加127.0.0.1和域名，重启/reload服务器。</p></details>
+    <details class="qa"><summary>nginx -t和systemctl reload nginx命令有什么用？</summary><p>前者检查配置文件语法，后者在不停止服务器的情况下加载新配置。</p></details>
+    <details class="qa"><summary>403、404、500和502分别在什么情况下出现？</summary><p>403——无权限（隐藏文件、没有index的文件夹）；404——文件不存在；500——脚本出错；502——Nginx无法连接后端（php-fpm）。</p></details>
+    <details class="qa"><summary>access.log和error.log有什么区别？</summary><p>access.log记录每一个请求（IP、时间、方法、路径、状态码、大小）；error.log记录错误和警告。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>学习如何提高Web应用程序的性能 （切割，CDN）.</b> （6小时）. 您的服务器是测试这些方法的准备场所.</p>
+  <p>课程大纲中的自主学习题目：<b>“学习提升Web应用性能的方法（缓存、CDN）。”</b>（6学时）。你安装好的服务器就是试验这些方法的现成场地。</p>
   <pre class="code"><span class="code-cap">Nginx：静态文件的浏览器缓存与压缩</span><span class="tk">location</span> ~* \.(css|js|png|jpg|webp|svg|woff2)$ {
     <span class="tb">expires</span> 30d;
     <span class="tb">add_header</span> Cache-Control <span class="ts">"public, max-age=2592000, immutable"</span>;
@@ -1353,33 +1353,33 @@ document.querySelector('#ochish').addEventListener('click', () =&gt; {
 <span class="tb">gzip</span> on;
 <span class="tb">gzip_types</span> text/css application/javascript application/json image/svg+xml;</pre>
   <ol class="num-list">
-    <li>缓存类型 （浏览器缓存，服务器/代理缓存，OPcache，数据缓存）， <code>Cache-Control</code>, <code>ETag</code>, <code>Expires</code> 解释标题和CDN的运行原理 （第2页）.</li>
-    <li>在自己的服务器上运行您的选项实验：在 DevTools → 网络中进行配置前后比较容量，时间和状态代码 （200 / 304 / from磁盘缓存）.</li>
-    <li>通过表格和两张屏幕图，将结果记录在报告中;根据哪种方法最有效.</li>
+    <li>说明缓存的类型（浏览器缓存、服务器/代理缓存、OPcache、数据缓存）、<code>Cache-Control</code>、<code>ETag</code>、<code>Expires</code>响应头以及CDN的工作原理（2–3页）。</li>
+    <li>在自己的服务器上完成所选题号的实验：在DevTools → Network中比较配置前后的大小、耗时和状态码（200 / 304 / “from disk cache”）。</li>
+    <li>把结果以表格和2张截图的形式写入报告；说明哪种方法收益最大并给出依据。</li>
   </ol>
-  <div class="w-variant" data-title="个人任务 （实验）"><script type="application/json">
+  <div class="w-variant" data-title="个人任务（实验）"><script type="application/json">
   ["Apache’da mod_expires bilan CSS/JS uchun 7 kunlik kesh; 2-yuklashdagi farqni o‘lchang.","启动 gzip：比较200 KB CSS文件的扩展大小之前/之后.","Rasmlarni WebP’ga o‘tkazish va loading=\"lazy\": sahifa hajmi va yuklanish vaqtini taqqoslang.","ETag和304 Not Modified：通过请求同一文件两次，分析标题.","连接本地文件和jsDelivr CDN 的引导：比较加载时间.","启动/关闭PHP OPcache：通过请求一个简单脚本100次来测量平均时间 （ab或curl循环）.","Cache-Control: no-store va max-age=3600 ni bitta sahifada solishtiring; foydalanuvchi uchun oqibatlari.","布拉特和gzip压缩差异 （理论分析 + 如果有实验）.","字体切割 （woff2） 和font-display：swap 对文字显示时间的影响","静态HTML缓存：将PHP页面的结果保存到文件中，以便在下一次请求时提供现成文件 （简单的文件缓存）.","绘制 Cloudflare 等 CDN 的运行模式：边缘服务器，源代码，缓存期和清理.","在Lighthouse中，检查一下页面并做出3个更改以提高至少15分的性能得分."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>正确解释了缓存类型，HTTP标题和CDN</td><td>2</td></tr>
-    <tr><td>实验在自己的服务器上运行，并附加了配置文本</td><td>1</td></tr>
-    <tr><td>尺寸 （前/后） 在表格中，并带有 DevTools 的截图</td><td>1</td></tr>
-    <tr><td>给出了结论和实用建议</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>缓存类型、HTTP头和CDN讲解正确</td><td>2</td></tr>
+    <tr><td>实验在自己的服务器上完成，并附有配置文本</td><td>1</td></tr>
+    <tr><td>测量数据（前/后）列表呈现，并附DevTools截图</td><td>1</td></tr>
+    <tr><td>结论有依据，并给出了实用建议</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>网站服务器</b>听取端口，URL →文件， .php →解释器; file：/// 不会转换为</div>
-    <div><b>两个行</b>在 Windows 系统中使用 XAMPP （Apache + MariaDB + PHP）;在 Linux 中使用 Nginx + PHP-FPM.</div>
-    <div><b>输入端口</b>80/443 标准; 如果忙碌，请停止服务或更改列表.</div>
-    <div><b>在 DocumentRoot</b>这里有htdocs或/var/www 的URL链接到这个文件.</div>
-    <div><b>虚拟主机</b>虚拟主机 / 服务器块 + 主机记录 + 重启/重新加载</div>
-    <div><b>首先检查</b>nginx -t，然后重新加载; 在Apache中停止 → 开始.</div>
-    <div><b>状态码</b>200，301，403，404，500，502 每一个都是有原因的.</div>
-    <div><b>期刊： 年度</b>access.log 是谁请求了什么; error.log 是什么被破坏的</div>
+    <div><b>Web服务器</b>监听端口，URL → 文件，.php → 解释器；file:///无法替代它。</div>
+    <div><b>两种方案</b>Windows——XAMPP（Apache + MariaDB + PHP）；Linux——Nginx + PHP-FPM。</div>
+    <div><b>端口</b>默认80/443；若被占用，停止相应服务或修改Listen。</div>
+    <div><b>DocumentRoot</b>htdocs或/var/www——URL路径拼接到该文件夹上。</div>
+    <div><b>虚拟主机</b>VirtualHost / server块 + hosts记录 + restart/reload。</div>
+    <div><b>先检查</b>nginx -t，然后reload；Apache中执行Stop → Start。</div>
+    <div><b>状态码</b>200、301、403、404、500、502——每个都有明确原因。</div>
+    <div><b>日志</b>access.log——谁请求了什么；error.log——哪里出了问题。</div>
   </div>
 </section>
 <section class="final" id="natija">

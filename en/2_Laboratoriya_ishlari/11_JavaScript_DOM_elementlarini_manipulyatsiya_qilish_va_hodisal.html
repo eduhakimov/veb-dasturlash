@@ -653,7 +653,7 @@ code{color:var(--accent)}
   <div class="num">11</div>
 </header>
 <section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>find elements with querySelector/querySelectorAll and change their text, classes, attributes and data-* values</li><li>With createElement, append, remove you can dynamically add and delete list elements</li><li>You can manage click, input, submit, keydown events with addEventListener</li><li>You can explain the effects of capturing → target → bubbling , stopPropagation and preventDefault</li><li>You can record one listener for each dynamic element using event delegation</li><li>You can create interface components like tabs, modal windows, live filters and baskets with pure JavaScript</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Manipulating JavaScript DOM elements and handling events</li></ol></div></div><div class="pyto"><p>Write every component by splitting it into three questions: <b>1) Which elements are needed?</b> (grab them once with const) <b>2) Which event?</b> (click, input, submit, keydown) <b>3) What changes?</b> (textContent, classList, append/remove). Keep the appearance in CSS classes, not in JS: JS only switches the class.</p></div></section>
-<div class="hook"><b class="q">What do Trello, Telegram Web, and Grape Basket have in common?</b><p>If you drag the card it moves to another column; if you type a message and press Enter a new bubble appears at the end of the list; if you click to basket the number above goes up by one. <b>event</b> (print, write) → <b>the listener function</b> → <b>Changes to the DOM</b>Many modern frameworks (React, Vue) actually automate this task. Today we're going to learn how to do it manually with naked JavaScript so that you can understand any framework.</p></div>
+<div class="hook"><b class="q">Trello, Telegram Web, the Uzum cart — what secret do they share?</b><p>Drag a card and it moves to another column; type a message and press Enter and a new “bubble” appears at the end of the list; press “Add to cart” and the number at the top goes up by one. Every time the same trio is at work: <b>an event</b> (a click, typing) → <b>a listener function</b> → <b>a DOM change</b>. Many modern frameworks (React, Vue) actually automate this very thing. Today we learn to do it by hand, with “bare” JavaScript — then any framework will make sense to you.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -674,51 +674,51 @@ code{color:var(--accent)}
 <section class="sec" data-toc="Work procedure" data-sub="Lab">
   <h2>About the lab work</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Aim of the work</h4><p>Finding, modifying, creating and deleting DOM elements using JavaScript; managing user events (click, input, submit, keydown) and designing interactive interface components using delegation.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Equipment and software</h4><p>Computer, browser and DevTools: <b>The Elements</b> panel (monitor live DOM changes) and in the Console <code>$0</code> All the tasks are in the live editor on this page.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Aim of the work</h4><p>To develop interactive interface components by finding, changing, creating and removing DOM elements with JavaScript, handling user events (click, input, submit, keydown) and using delegation.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Equipment and software</h4><p>A computer, a browser and DevTools: the <b>Elements</b> panel (to watch the DOM change live) and <code>$0</code> in the Console (the element selected in Elements). The tasks are in the live editor on this page.</p></div>
   </div>
   <h3>Procedure</h3>
   <ol class="num-list">
-    <li>Consider the theoretical note sparkle.</li>
-    <li>Try 3 different settings in the Event Flow Visualizer and record your results.</li>
-    <li>Perform the standard tasks: counter of layers, tabs, modal window.</li>
-    <li>In test work, first predict the outcome.</li>
-    <li>Perform 8 independent tasks ( Automatically presses your check buttons and writes them into the fields).</li>
-    <li>Unlock the Boss level Sackage and prepare a report.</li>
+    <li>Look through the “Theory notes” cheat sheet.</li>
+    <li>In the event flow visualizer, try 3 different settings and write down the result.</li>
+    <li>Complete the sample tasks: a like counter, tabs, a modal window.</li>
+    <li>In the trial exercises, predict the result first.</li>
+    <li>Complete 8 independent tasks (🧪 Check clicks your buttons and types into the fields itself).</li>
+    <li>Solve the “Cart” Boss level and prepare a report.</li>
   </ol>
   <h3>Report format</h3>
   <ul class="checklist">
-    <li data-pts="1">Title: subject, number and topic of laboratory work, F.I.S., group</li>
-    <li data-pts="2">Event stream experience: screenshot of the journal and annotation for 3 settings (capturing / bubbling mode)</li>
-    <li data-pts="3">Code of the independent assignment and Results of verification (all requirements green)</li>
-    <li data-pts="2">Boss level: code, 3 frames of workflow (empty tray → 2 products → after deletion)</li>
-    <li data-pts="2">Summary: In which assignments did the delegation shorten the code and why ?</li>
+    <li data-pts="1">Title page: subject, lab work number and topic, full name, group</li>
+    <li data-pts="2">Event flow experiment: log screenshots for 3 settings and an explanation (the capturing/bubbling order)</li>
+    <li data-pts="3">The code of the independent tasks and the 🧪 Check results (all requirements green)</li>
+    <li data-pts="2">Boss level: the code and 3 frames of it working (empty cart → 2 products → after removal)</li>
+    <li data-pts="2">Conclusion: in which tasks delegation shortened the code and why</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <div class="table-wrap"><div class="cap">Table 11.1 . The DOM is a sparse</div>
+  <div class="table-wrap"><div class="cap">Table 11.1. DOM cheat sheet</div>
   <table><thead><tr><th>Aim</th><th>Code</th></tr></thead><tbody>
-    <tr><td>Searching</td><td><code>document.querySelector("#id / .klass / teg")</code>, <code>document.querySelectorAll(".karta")</code>, <code>el.querySelector(…)</code> (inside it)</td></tr>
-    <tr><td>Text or HTML</td><td><code>el.textContent = "…"</code> (safe) and <code>el.innerHTML = "&lt;b&gt;…&lt;/b&gt;"</code> (trusted text only)</td></tr>
+    <tr><td>Finding</td><td><code>document.querySelector("#id / .klass / teg")</code>, <code>document.querySelectorAll(".karta")</code>, <code>el.querySelector(…)</code> (inside it)</td></tr>
+    <tr><td>Text / HTML</td><td><code>el.textContent = "…"</code> (safe), <code>el.innerHTML = "&lt;b&gt;…&lt;/b&gt;"</code> (trusted text only)</td></tr>
     <tr><td>Classes</td><td><code>el.classList.add("faol")</code>, <code>.remove</code>, <code>.toggle("faol", shart)</code>, <code>.contains</code></td></tr>
     <tr><td>Attributes and fields</td><td><code>el.dataset.id</code>, <code>input.value</code>, <code>checkbox.checked</code>, <code>img.src</code>, <code>el.hidden = true</code></td></tr>
-    <tr><td>Style:</td><td><code>el.style.display = "none"</code> (use less class preferred)</td></tr>
-    <tr><td>Create / add</td><td><code>const li = document.createElement("li")</code>; <code>ul.append(li)</code>, <code>ul.prepend(li)</code></td></tr>
-    <tr><td>Delete / Clean up</td><td><code>li.remove()</code>; <code>ul.innerHTML = ""</code> or <code>ul.replaceChildren()</code></td></tr>
-    <tr><td>Throughout the Tree</td><td><code>el.parentElement</code>, <code>el.children</code>, <code>el.closest("li")</code>, <code>el.nextElementSibling</code></td></tr>
+    <tr><td>Style</td><td><code>el.style.display = "none"</code> (use sparingly — a class is better)</td></tr>
+    <tr><td>Creating / adding</td><td><code>const li = document.createElement("li")</code>; <code>ul.append(li)</code>, <code>ul.prepend(li)</code></td></tr>
+    <tr><td>Removing / clearing</td><td><code>li.remove()</code>; <code>ul.innerHTML = ""</code> or <code>ul.replaceChildren()</code></td></tr>
+    <tr><td>Moving through the tree</td><td><code>el.parentElement</code>, <code>el.children</code>, <code>el.closest("li")</code>, <code>el.nextElementSibling</code></td></tr>
   </tbody></table></div>
-  <div class="table-wrap"><div class="cap">Table 11.2: Scatter of events</div>
+  <div class="table-wrap"><div class="cap">Table 11.2. Events cheat sheet</div>
   <table><thead><tr><th>Task</th><th>Code</th></tr></thead><tbody>
-    <tr><td>Listening to</td><td><code>el.addEventListener("click", e =&gt; { … })</code></td></tr>
-    <tr><td>What element?</td><td><code>e.target</code> (printed), <code>e.currentTarget</code> (owner of the listener), <code>e.target.closest(".karta")</code></td></tr>
+    <tr><td>Listening</td><td><code>el.addEventListener("click", e =&gt; { … })</code></td></tr>
+    <tr><td>Which element?</td><td><code>e.target</code> (the one clicked), <code>e.currentTarget</code> (the listener's owner), <code>e.target.closest(".karta")</code></td></tr>
     <tr><td>Keyboard</td><td><code>document.addEventListener("keydown", e =&gt; { if (e.key === "Escape") … })</code></td></tr>
     <tr><td>Form</td><td><code>form.addEventListener("submit", e =&gt; { e.preventDefault(); … })</code></td></tr>
-    <tr><td>Input by Live</td><td><code>input.addEventListener("input", () =&gt; { … input.value … })</code></td></tr>
-    <tr><td>Stop the spread</td><td><code>e.stopPropagation()</code></td></tr>
-    <tr><td>Listening during capture</td><td><code>el.addEventListener("click", fn, { capture: true })</code></td></tr>
-    <tr><td>One-time listener</td><td><code>el.addEventListener("click", fn, { once: true })</code></td></tr>
+    <tr><td>Live input</td><td><code>input.addEventListener("input", () =&gt; { … input.value … })</code></td></tr>
+    <tr><td>Stopping propagation</td><td><code>e.stopPropagation()</code></td></tr>
+    <tr><td>Listening in the capturing phase</td><td><code>el.addEventListener("click", fn, { capture: true })</code></td></tr>
+    <tr><td>A one-time listener</td><td><code>el.addEventListener("click", fn, { once: true })</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"<code>btn.dataset.narx</code> qiymati son turida bo‘ladi, agar HTML’da <code>data-narx=\"12000\"</code> yozilgan bo‘lsa.","a":false,"e":"Atribut qiymatlari har doim satr. Hisoblashdan oldin Number()."},
@@ -730,10 +730,10 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="DOM and events" data-sub="Topic 11.1">
   <h2>Manipulating JavaScript DOM elements and handling events</h2>
-  <p class="lead-p">First we'll see how the event moves across the DOM, then three pre-built components: a layer counter, tabs and modal window.</p>
+  <p class="lead-p">First we will see how an event travels through the DOM, then three ready components: a like counter, tabs and a modal window.</p>
 
   <h3>Studio: event flow visualizer</h3>
-  <p>The three inner elements: <code>section.tashqi</code> → <code>div.orta</code> → <code>button.ichki</code>Each one has a bubbling (or capturing) listener connected to it. Click the button The event path will light up in slow motion and be logged. <code>stopPropagation</code> Turn it on and see where the power goes out.</p>
+  <p>Three nested elements: <code>section.tashqi</code> → <code>div.orta</code> → <code>button.ichki</code>. Each has a bubbling listener (and a capturing one if you wish). Click the button — the path of the event lights up in slow motion and is written to the log. Then turn on <code>stopPropagation</code> and watch where the flow breaks off.</p>
   <div class="card" id="a11-oqim">
     <style>
       #a11-oqim .a11-g{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}
@@ -748,18 +748,18 @@ code{color:var(--accent)}
       #a11-oqim .a11-log .c{color:#93C5FD}#a11-oqim .a11-log .b{color:#F9A8D4}#a11-oqim .a11-log .s{color:#FB7185}#a11-oqim .a11-log .g{color:#FDE68A}
       #a11-oqim .a11-opt{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:10px;font-size:.9rem}
     </style>
-    <h4 style="margin-top:0">Event flow visualizer</h4>
+    <h4 style="margin-top:0">🌊 Event flow visualizer</h4>
     <div class="a11-opt">
-      <label><input type="checkbox" class="a11-cap"> capture listeners</label>
+      <label><input type="checkbox" class="a11-cap"> capturing listeners too</label>
       <label><input type="checkbox" class="a11-stop"> <code>div.orta</code> in the <code>e.stopPropagation()</code></label>
     </div>
     <div class="a11-g">
-      <div class="a11-b a11-t" data-n="section.tashqi"><span class="t">section.out</span>
-        <div class="a11-b a11-o" data-n="div.orta" style="margin-top:14px"><span class="t">the department</span>
-          <button type="button" class="a11-ichki" data-n="button.ichki">Click on me</button>
+      <div class="a11-b a11-t" data-n="section.tashqi"><span class="t">section.tashqi</span>
+        <div class="a11-b a11-o" data-n="div.orta" style="margin-top:14px"><span class="t">div.orta</span>
+          <button type="button" class="a11-ichki" data-n="button.ichki">Click me</button>
         </div>
       </div>
-      <div class="a11-log">// the journal</div>
+      <div class="a11-log">// log</div>
     </div>
   </div>
   <script>
@@ -790,13 +790,13 @@ code{color:var(--accent)}
   </script>
   <div class="callout info"><span class="ct">Conclusion</span><p>By default listeners are called in the <b>bubbling</b> phase, from the inside out. That is why a single listener on a parent “hears” clicks on all its children (delegation). In a modal window, <code>stopPropagation</code> or an <code>e.target === e.currentTarget</code> check is used so that a click inside the window does not close the backdrop.</p></div>
 
-  <h3>Model assignment 1 . The worthy calculator: state + class</h3>
+  <h3>Sample task 1. A like counter: state + class</h3>
   <ol class="steps">
-    <li><div class="st-title">On the status variable</div><p><code>let yoqdi = false; let son = 128;</code>: the source of truth is the JS variables.</p></li>
-    <li><div class="st-title">A single extraction function</div><p><code>chiz()</code> updates the DOM as needed: text and <code>classList.toggle("faol", yoqdi)</code>.</p></li>
-    <li><div class="st-title">The event changes state, then the graph ((()</div><p>On click: <code>yoqdi = !yoqdi; son += yoqdi ? 1 : -1; chiz();</code> A double click on the image (<code>dblclick</code>) should also add a like.</p></li>
+    <li><div class="st-title">State in a variable</div><p><code>let yoqdi = false; let son = 128;</code>: the source of truth is the JS variables.</p></li>
+    <li><div class="st-title">One “render” function</div><p><code>chiz()</code> updates the DOM according to the state: the text and <code>classList.toggle("faol", yoqdi)</code>.</p></li>
+    <li><div class="st-title">The event changes the state, then chiz() is called</div><p>On click: <code>yoqdi = !yoqdi; son += yoqdi ? 1 : -1; chiz();</code> A double click on the image (<code>dblclick</code>) should also add a like.</p></li>
   </ol>
-  <div class="w-web" data-title="Example 1: Lay button (state → drawing)" data-height="250">
+  <div class="w-web" data-title="Example 1: like button (state → render)" data-height="250">
   <script type="text/plain" class="html">
 <div class="post">
   <div class="rasm" id="rasm">📸 2 marta bosing</div>
@@ -830,11 +830,11 @@ document.querySelector("#rasm").addEventListener("dblclick", () => {
 chiz();
   </script></div>
 
-  <h3>Sample assignment 2 Tabs: data-* and classList</h3>
+  <h3>Sample task 2. Tabs: data-* and classList</h3>
   <ol class="steps">
-    <li><div class="st-title">Linking in HTML</div><p>On each tab button <code>data-tab="kurs"</code>, in the appropriate panel <code>id="kurs"</code>.</p></li>
-    <li><div class="st-title">The delegation</div><p>One listener per container of keys; <code>e.target.closest("[data-tab]")</code> the tab you clicked.</p></li>
-    <li><div class="st-title">Subtract from all and add to one</div><p><code>querySelectorAll(".tab").forEach(t =&gt; t.classList.toggle("faol", t === tanlangan))</code>: do the same for the panels.</p></li>
+    <li><div class="st-title">The link in HTML</div><p>Each tab button has <code>data-tab="kurs"</code> and the matching panel has <code>id="kurs"</code>.</p></li>
+    <li><div class="st-title">Delegation</div><p>One listener on the button container; <code>e.target.closest("[data-tab]")</code> is the clicked tab.</p></li>
+    <li><div class="st-title">Remove from all, add to one</div><p><code>querySelectorAll(".tab").forEach(t =&gt; t.classList.toggle("faol", t === tanlangan))</code>: do the same for the panels.</p></li>
   </ol>
   <div class="w-web" data-title="Example 2: tabs" data-height="220">
   <script type="text/plain" class="html">
@@ -867,9 +867,9 @@ tablar.addEventListener("click", e => {
 });
   </script></div>
 
-  <h3>Modal window: three different closing modes</h3>
+  <h3>Sample task 3. A modal window: three ways to close it</h3>
   <p>A good modal window closes in three ways: the ✕ button, a click on the backdrop and the <kbd>Escape</kbd> key. To detect a backdrop click, check <code>e.target === fon</code>: a click inside the window (even with bubbling) is not on the backdrop itself.</p>
-  <div class="w-web" data-title="Example 3: modal window" data-height="260">
+  <div class="w-web" data-title="Sample 3: modal window" data-height="260">
   <script type="text/plain" class="html">
 <button id="och">📝 Arizani ochish</button>
 <div class="fon" id="fon">
@@ -914,9 +914,9 @@ document.addEventListener("keydown", e => {
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">8 tasks, easy → hard. HTML and CSS ready you <b>JS</b> Don't change the names of id and class: Testing uses them to click buttons and read out results.</p>
+  <p class="lead-p">8 tasks, easy → hard. The HTML and CSS are ready — you work in the <b>JS</b> tab. Do not change the id and class names: 🧪 Check uses exactly these to click the buttons and read the result.</p>
 
-  <div class="w-web" data-title="1 . Counter (does not fall below 0)" data-height="140" data-desc="When #plus is clicked, #son must increase by 1; #minus decreases it, but it must not go below 0. If the number is 10 or more, add the “max” class to #son (remove it if smaller).">
+  <div class="w-web" data-title="1. Counter (never goes below 0)" data-height="140" data-desc="When #plus is clicked, #son must increase by 1; #minus decreases it, but it must not go below 0. If the number is 10 or more, add the “max” class to #son (remove it if smaller).">
   <script type="text/plain" class="html">
 <button id="minus">−</button> <b id="son">0</b> <button id="plus">+</button>
   </script>
@@ -950,7 +950,7 @@ document.getElementById("minus").addEventListener("click", () => { son = Math.ma
 <button id="minus">−</button> <b id="son">0</b> <button id="plus">+</button>
   </script></div>
 
-  <div class="w-web" data-title="2 The number of characters (input event)" data-height="170" data-desc="As text is typed into #matn, #qoldi must show “characters remaining” = 140 − length (on every input event). If it is negative, add the “xato” class to #qoldi, otherwise remove it. The correct value (140) must also be shown when the page opens.">
+  <div class="w-web" data-title="2. Character count (the input event)" data-height="170" data-desc="As text is typed into #matn, #qoldi must show “characters remaining” = 140 − length (on every input event). If it is negative, add the “xato” class to #qoldi, otherwise remove it. The correct value (140) must also be shown when the page opens.">
   <script type="text/plain" class="html">
 <textarea id="matn" rows="3" cols="40" placeholder="Post matni…"></textarea>
 <p>Qoldi: <b id="qoldi"></b></p>
@@ -986,7 +986,7 @@ yangila();
 <p>Qoldi: <b id="qoldi"></b></p>
   </script></div>
 
-  <div class="w-web" data-title="3 . Color palette (data-* attributes) is" data-height="170" data-desc="Each .color button has a data-color and a data-name. When clicked, let #box background color be the same as the data-color, #num text equal to the data-name, put selected class (only in one) on the click button. Use delegation (#one listener per palette).">
+  <div class="w-web" data-title="3. Color palette (data-* attributes)" data-height="170" data-desc="Every .rang button has data-rang and data-nom. On click, the background color of #quti should equal data-rang, the text of #nom should equal data-nom, and the class «tanlangan» should be set on the clicked button (on only one). Use delegation (a single listener on #palitra).">
   <script type="text/plain" class="html">
 <div id="palitra">
   <button class="rang" data-rang="#2563EB" data-nom="Ko‘k">🔵</button>
@@ -1030,7 +1030,7 @@ document.getElementById("palitra").addEventListener("click", e => {
 <p>Tanlandi: <b id="nom">—</b></p>
   </script></div>
 
-  <div class="w-web" data-title="4 . Add an element (submit + createElement)" data-height="200" data-desc="When the form is submitted (#f, submit) add the text in #newfield (trimmed) to #document as a new li, clear the field. Don't add any blank text. Don't reload the page. Type it using textContent.">
+  <div class="w-web" data-title="4. Adding a task (submit + createElement)" data-height="200" data-desc="When the form is submitted (#f, submit), the text in the #yangi field (trimmed) should be added to #royxat as a new li, and the field should be cleared. Empty text must not be added. The page must not reload. Write the text using textContent.">
   <script type="text/plain" class="html">
 <form id="f"><input id="yangi" placeholder="Vazifa…"> <button>Qo‘shish</button></form>
 <ul id="royxat"><li>Hisobot yozish</li></ul>
@@ -1069,7 +1069,7 @@ forma.addEventListener("submit", e => {
 <ul id="royxat"><li>Hisobot yozish</li></ul>
   </script></div>
 
-  <div class="w-web" data-title="5 Delegation of the deactivation buttons" data-height="180" data-desc="Each li inside #royxat has an .ochir button. Attach ONE listener to #royxat: clicking .ochir removes its li; clicking the li itself (its text) toggles the “bajarildi” class on it. The number of li elements in #soni must always be correct.">
+  <div class="w-web" data-title="5. Delete buttons (delegation)" data-height="180" data-desc="Each li inside #royxat has an .ochir button. Attach ONE listener to #royxat: clicking .ochir removes its li; clicking the li itself (its text) toggles the “bajarildi” class on it. The number of li elements in #soni must always be correct.">
   <script type="text/plain" class="html">
 <ul id="royxat">
   <li><span>Non olish</span> <button class="ochir">✕</button></li>
@@ -1118,7 +1118,7 @@ royxat.addEventListener("click", e => {
 <p>Jami: <b id="soni">3</b></p>
   </script></div>
 
-  <div class="w-web" data-title="6 . Filter for live search" data-height="220" data-desc="As text is typed into #qidir (input), add the “yashirin” class to the li elements in #shaharlar whose text does not contain the search word (case-insensitive) and remove it from those that do. #topildi must show the number of visible li elements.">
+  <div class="w-web" data-title="6. Live search filter" data-height="220" data-desc="As text is typed into #qidir (input), add the “yashirin” class to the li elements in #shaharlar whose text does not contain the search word (case-insensitive) and remove it from those that do. #topildi must show the number of visible li elements.">
   <script type="text/plain" class="html">
 <input id="qidir" placeholder="Shahar…">
 <ul id="shaharlar">
@@ -1162,7 +1162,7 @@ qidir.addEventListener("input", () => {
 <p>Topildi: <b id="topildi">6</b></p>
   </script></div>
 
-  <div class="w-web" data-title="7 . Accordion (FAQ)" data-height="220" data-desc="Each time you click on .question, open the next .answer element (toggle open to parent .element). Only ONE of them should be open at a time: if another is opened, the previous one will be closed. If you click on the open element again, will be closed.">
+  <div class="w-web" data-title="7. Accordion (FAQ)" data-height="220" data-desc="Clicking a .savol should open the .javob element that follows it (toggle the class «ochiq» on the parent .element). Only ONE element may be open at a time: when another one opens, the previous one closes. Clicking the open element again closes it.">
   <script type="text/plain" class="html">
 <div id="faq">
   <div class="element"><button class="savol">Kontrakt qachon to‘lanadi?</button><div class="javob">Odatda semestr boshida, shartnoma bo‘yicha.</div></div>
@@ -1204,7 +1204,7 @@ document.getElementById("faq").addEventListener("click", e => {
 </div>
   </script></div>
 
-  <div class="w-web" data-title="8 . Keyboard controls" data-height="170" data-desc="keydown listener: ArrowRight #cube x coordinate is increased by 20, ArrowLeft is decreased by 20 (not less than 0); cube style.transform = translateX(Npx) . Get current N at #x. Escape returns 0.">
+  <div class="w-web" data-title="8. Keyboard control" data-height="170" data-desc="A keydown listener on document: ArrowRight — increase the x coordinate of #kub by 20, ArrowLeft — decrease it by 20 (never below 0); set the cube's style.transform = «translateX(Npx)». #x should show the current N. Escape returns it to 0.">
   <script type="text/plain" class="html">
 <p>← → tugmalarini bosing (avval natija oynasini bosib, fokus bering)</p>
 <div id="kub"></div>
@@ -1250,15 +1250,15 @@ document.addEventListener("keydown", e => {
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>Listener separately for each li (within a cycle)</td><td>doesn't work on li added after, code is long</td><td>delegation: one listener to the father</td></tr>
-    <tr><td><code>e.target.classList.contains("ochir")</code></td><td>won ' t work if an icon inside a button is clicked</td><td><code>e.target.closest(".ochir")</code></td></tr>
-    <tr><td><code>innerHTML +=</code> add with</td><td>old elements and listeners disappear, slowly</td><td><code>createElement</code> + <code>append</code></td></tr>
-    <tr><td>Style in JS: <code>el.style.color = …</code> in many places</td><td>difficult to change the design</td><td>CSS class + <code>classList.toggle</code></td></tr>
-    <tr><td>Closes even when the modal is pressed</td><td>bubbling internal click reaches the background</td><td><code>if (e.target === fon)</code></td></tr>
+    <tr><td>A separate listener on every li (inside a loop)</td><td>does not work on li elements added later, the code is long</td><td>delegation: a single listener on the parent</td></tr>
+    <tr><td><code>e.target.classList.contains("ochir")</code></td><td>clicking the icon inside the button does nothing</td><td><code>e.target.closest(".ochir")</code></td></tr>
+    <tr><td>adding with <code>innerHTML +=</code></td><td>old elements and listeners are lost, slow</td><td><code>createElement</code> + <code>append</code></td></tr>
+    <tr><td>Styling in JS: <code>el.style.color = …</code> in many places</td><td>the design is hard to change</td><td>CSS class + <code>classList.toggle</code></td></tr>
+    <tr><td>The modal closes even when you click inside it</td><td>bubbling — a click inside reaches the backdrop</td><td><code>if (e.target === fon)</code></td></tr>
     <tr><td><code>dataset.narx + 1</code></td><td>"12000" + 1 = "120001"</td><td><code>Number(btn.dataset.narx)</code></td></tr>
-    <tr><td>Read the status from DOM (<code>Number(span.textContent)</code>)</td><td>confusing, prone to error</td><td>state in the JS variable, from which DOM is drawn</td></tr>
+    <tr><td>State is read from the DOM (<code>Number(span.textContent)</code>)</td><td>confusing and error-prone</td><td>state lives in a JS variable, and the DOM is drawn from it</td></tr>
   </tbody></table></div>
-  <div class="w-web" data-title="Bug hunt : subscribe button" data-height="140" data-desc="Replace Subscribe with Unsubscribe text and the class subscribe, so that #subscriber is greater than or equal to 1 (1000 1001). There are 3 errors in the code.">
+  <div class="w-web" data-title="Bug hunt 🐞: the subscribe button" data-height="140" data-desc="When the button is clicked, the text «Obuna bo‘lish» ↔ «Obunasiz» and the «obuna» class should toggle, and the #obunachi number should go up/down by 1 (1000 ↔ 1001). The code has 3 bugs.">
   <script type="text/plain" class="html">
 <button id="obuna">Obuna bo‘lish</button> <span id="obunachi">1000</span> obunachi
   </script>
@@ -1301,15 +1301,15 @@ btn.addEventListener("click", () => {
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: Component of the basket</h3>
-    <p>Mini-shop: product cards and basket. status <code>savat</code> the object (<code>{ id: soni }</code>), DOM of which <code>chiz()</code> is redrawn by the function . <span class="xp">+ 100 of XP</span></p>
+    <h3>Boss level: the “Shopping cart” component</h3>
+    <p>A mini shop: product cards and a shopping cart. The state is a <code>savat</code> object (<code>{ id: soni }</code>), and the DOM is redrawn from it by the <code>chiz()</code> function. Requirements: <span class="xp">+100 XP</span></p>
     <ul>
-      <li><code>#tovarlar</code> of the <code>.qosh</code> and buttons (<code>data-id</code>, <code>data-nom</code>, <code>data-narx</code>) by delegation; when the product is pressed, it is added to the basket, and if there are any more than 1;</li>
-      <li><code>#savat</code> one for each product inside <code>li</code>The text of: <code>Number × number</code> and within <code>.ayir</code> be a button (the number decreases by 1, 0 turns li off);</li>
-      <li><code>#jami</code> total amount (number, such as <code>36000</code>), <code>#belgi</code> total number of units in the basket;</li>
-      <li>If the tray is empty <code>#bosh</code> element is displayed (<code>hidden = false</code>), otherwise it is hidden.</li>
+      <li>The <code>.qosh</code> buttons in <code>#tovarlar</code> (<code>data-id</code>, <code>data-nom</code>, <code>data-narx</code>) work through delegation; a click adds the product to the cart, and if it is already there, its quantity goes up by 1;</li>
+      <li>Inside <code>#savat</code> there is one <code>li</code> per product: its text should start with <code>«Nom × soni»</code> and it should contain a <code>.ayir</code> button (it reduces the quantity by 1; at 0 the li is removed);</li>
+      <li><code>#jami</code> — the total sum (a number, for example <code>36000</code>), <code>#belgi</code> — the total number of items in the cart;</li>
+      <li>If the cart is empty, the <code>#bosh</code> element is visible (<code>hidden = false</code>); otherwise it is hidden.</li>
     </ul>
-    <div class="w-web" data-title="The basket component" data-height="300" data-rows="18">
+    <div class="w-web" data-title="The shopping cart component" data-height="300" data-rows="18">
     <script type="text/plain" class="html">
 <header>🛒 <b id="belgi">0</b></header>
 <div id="tovarlar">
@@ -1417,34 +1417,34 @@ chiz();
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What are some ways to find the DOM element, and what do they return?</summary><p>getElementById: one element or null; querySelector: the first matching element or null; querySelectorAll: a NodeList (may be empty).</p></details>
-    <details class="qa"><summary>Why is style preferred over classList when changing the look?</summary><p>The design stays in CSS, JS just replaces the state (class); it's easy to modify and reuse.</p></details>
-    <details class="qa"><summary>Describe the three stages of an event stream.</summary><p>Capturing (down from document to target), target (within the element itself), bubbling (up from target to document).</p></details>
-    <details class="qa"><summary>What are the benefits of delegation?</summary><p>One listener, little memory, it works with later additions, the code is short.</p></details>
-    <details class="qa"><summary>What is the difference between e.target and e.currentTarget, and what is the closest () function?</summary><p>target is the innermost element, currentTarget is the listener owner; closest looks up from target to find the desired ancestor.</p></details>
-    <details class="qa"><summary>What are the steps in processing a form with JavaScript?</summary><p>Submit listener → preventDefault → read and trim values → validation → update the DOM → clear the field</p></details>
-    <details class="qa"><summary>What is the approximation Situation → graph?</summary><p>The data is stored in a JS variable; after each change, one function redraws the DOM from its state.</p></details>
-    <details class="qa"><summary>What property is used in keyboard events, and where does the listener go?</summary><p>e.key ("Escape", "ArrowLeft", "Enter"); for common keys to the document, and field-specific to that input.</p></details>
+    <details class="qa"><summary>What ways are there to find a DOM element, and what do they return?</summary><p>getElementById: one element or null; querySelector: the first matching element or null; querySelectorAll: a NodeList (may be empty).</p></details>
+    <details class="qa"><summary>Why is classList preferable to style when changing the appearance?</summary><p>The design stays in one place in CSS, and JS only switches the state (class); it is easy to change and reuse.</p></details>
+    <details class="qa"><summary>Explain the three phases of event flow.</summary><p>Capturing (down from document to the target), target (on the element itself), bubbling (up from the target to document).</p></details>
+    <details class="qa"><summary>What are the advantages of delegation?</summary><p>One listener, less memory, elements added later also work, and the code is short.</p></details>
+    <details class="qa"><summary>What is the difference between e.target and e.currentTarget, and what does closest() do?</summary><p>target is the innermost element that was clicked, currentTarget is the owner of the listener; closest looks upward from the target to find the needed ancestor.</p></details>
+    <details class="qa"><summary>What are the steps for processing a form with JS?</summary><p>submit listener → preventDefault → read the values and trim → validation → update the DOM → clear the field.</p></details>
+    <details class="qa"><summary>What is the “state → chiz()” approach?</summary><p>Data is stored in a JS variable; after every change a single function redraws the DOM from the state. Frameworks such as React automate this idea.</p></details>
+    <details class="qa"><summary>Which property is used in keyboard events, and where is the listener attached?</summary><p>e.key ("Escape", "ArrowLeft", "Enter"); for global keys on document, and if it is specific to a field, on that input.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Preparing an analytical brief on the current front-end frameworks (React, Vue, Angular).</b> In the lab, you're doing a hand-crafted situation → drawing thing that is the main idea of frameworks.</p>
+  <p>The independent study topic from the course syllabus: <b>“Prepare an analytical overview of modern front-end frameworks (React, Vue, Angular).”</b> (6 hours). What you did by hand in the lab in the “state → chiz()” style is the core idea of frameworks. Now you will compare them.</p>
   <ol class="num-list">
-    <li>Create an analytical table for React, Vue and Angular: developer company/team, language (JS/TS), component approach, case management, learning difficulty, popular users (based on official website data).</li>
-    <li>Select the component in your variant first <b>It is pure JavaScript</b>And then you can write it down in this lab style.</li>
-    <li>Find a sample of the same component in React or Vue, based on examples from official documentation, and compare code size and readability (1⁄2 page summary).</li>
+    <li>Make an analytical table on React, Vue and Angular: the creating company/team, language (JS/TS), component approach, state management, learning difficulty, well-known users (based on information from the official websites).</li>
+    <li>First write the component from your variant in <b>pure JavaScript</b> (in the style of this lab).</li>
+    <li>Find a React or Vue version of the same component based on examples in the official documentation, and compare the code size and readability (a ½-page conclusion).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Asterisk rating (15): stars flash in the hover, selection is saved when clicked, text 4 / 5.","Image gallery: small images share the larger image when clicked, rotate with ← → buttons.","Password field: show/hide button and the password strength indicator (input event).","Dropdown menu: opens when clicked, closes when clicked outside or in Escape.","Toast bildirishnomalar: tugma bosilsa o‘ng burchakda xabar chiqadi va 3 soniyadan keyin o‘chadi; bir nechtasi ustma-ust.","Kanban (column 3): the task moves to the next column by pressing →, with a count in each column.","Victoria: 5 questions, right/wrong color when clicked, result at the end and Restart.","Chat window: Send a message with Enter, add messages to the bottom, rotate down automatically.","Table sorting: When you click on a column heading , the rows are sorted by that column (increase/decrease).","Stepper: 3 steps, Forward/Backward, with a field check at each step.","Night mode + language switch: the buttons do not exchange body class and text (data-long, data-en).","Pomodoro taymer: Start/Pauza/Reset, qolgan vaqt MM:SS, tugaganda sahifa sarlavhasi o‘zgaradi."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The table is complete and source-based (React, Vue, Angular minimum 6 criteria)</td><td>2</td></tr>
-    <tr><td>The component runs faultlessly on pure JS, with all conditions considered</td><td>1</td></tr>
-    <tr><td>Delegation and classList are used, with state → plot ()</td><td>1</td></tr>
-    <tr><td>Conclusion based on a comparison with the framework sample</td><td>1</td></tr>
+    <tr><td>The analytical table is complete and based on sources (React, Vue, Angular — at least 6 criteria)</td><td>2</td></tr>
+    <tr><td>The component works without errors in pure JS, and all cases are handled</td><td>1</td></tr>
+    <tr><td>Delegation and classList are used, and the state → chiz() style is applied</td><td>1</td></tr>
+    <tr><td>The comparison with the framework example is well grounded</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
@@ -1452,12 +1452,12 @@ chiz();
   <h2>Summary</h2>
   <div class="takeaways">
     <div><b>The trio</b>Find (querySelector) → listen (addEventListener) → change (textContent, classList, append/remove).</div>
-    <div><b>Class design</b>The view is in CSS classes; JS just replaces it with classList.</div>
-    <div><b>and data-*</b>Attach data to the element; dataset value is row .</div>
-    <div><b>Event flow</b>capturing → target → bubbling; stopPropagation breaks the flow.</div>
-    <div><b>The delegation</b>One listener to the father + closest() for dynamic lists.</div>
-    <div><b>Forms and forms</b>submit + preventDefault + trim + validation + textContent</div>
-    <div><b>State of the graph</b>Data is redrawn from the JS, DOM basic idea of frameworks.</div>
+    <div><b>A class is design</b>The appearance lives in CSS classes; JS only switches them with classList.</div>
+    <div><b>data-*</b>Attaching data to an element; a dataset value is a string.</div>
+    <div><b>Event flow</b>capturing → target → bubbling; stopPropagation cuts the flow off.</div>
+    <div><b>Delegation</b>One listener on the parent + closest() — for dynamic lists.</div>
+    <div><b>Forms</b>submit + preventDefault + trim + validation + textContent.</div>
+    <div><b>State → chiz()</b>Data lives in JS and the DOM is redrawn from it — the core idea of frameworks.</div>
   </div>
 </section>
 <section class="final" id="natija">

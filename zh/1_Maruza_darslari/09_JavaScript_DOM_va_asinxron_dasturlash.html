@@ -652,13 +652,13 @@ code{color:var(--accent)}
   </div>
   <div class="num">09</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>通过addEventListener，您可以理解点击，输入，提交和下载的事件.</li><li>您可以使用事件对象 （target， key， preventDefault） 和事件提升 （bubbling） 以及委托</li><li>能够解释DOM树，用querySelector查找元素，并修改其文本、类、样式和属性</li><li>使用createElement，append，remove可以动态添加和删除页面的新元素</li><li>您可以使用同步和异步代码的区别，Promise状态 （pending， fulfilled， rejected） 和then/catch，async/await</li><li>您可以使用 fetch 来获取 JSON 数据并将其提取到页面，并且解释 AJAX 的概念</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>基于事件的编程</li><li>DOM 操作</li><li>承诺，Fetch 和 AJAX</li></ol></div></div><div class="pyto"><p>今天课程的三个问题是： <b>什么时候？</b> （事件） → <b>在哪里？</b> （DOM 元素） → <b>在哪里？</b> 每个互动页面都回答了这三个问题. 只需在事件雷达上移动鼠标，然后将其记录在键盘上，浏览器就会检测到您的每一个动作.</p></div></section>
-<div class="hook"><b class="q">如何在没有更新页面的情况下显示新邮件？</b><p>浏览器无法识别已开放的页面： <b>事件发生</b> 等待 鼠标点击，按键输入，服务器回复. 当事件发生时，JavaScript将被启动，页面的内部模型 <b>DOM</b> 浏览器会重新绘制您的网页. <b>不同步的</b> 页面不会停顿，你会继续打字. 今天我们将这三个层结合起来，创建一个真正的"活着"网页.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>通过addEventListener，您可以理解点击，输入，提交和下载的事件.</li><li>您可以使用事件对象 （target， key， preventDefault） 和事件提升 （bubbling） 以及委托</li><li>能够解释DOM树，用querySelector查找元素，并修改其文本、类、样式和属性</li><li>使用createElement，append，remove可以动态添加和删除页面的新元素</li><li>您可以使用同步和异步代码的区别，Promise状态 （pending， fulfilled， rejected） 和then/catch，async/await</li><li>您可以使用 fetch 来获取 JSON 数据并将其提取到页面，并且解释 AJAX 的概念</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>基于事件的编程</li><li>DOM 操作</li><li>承诺，Fetch 和 AJAX</li></ol></div></div><div class="pyto"><p>今天这节课的三个问题：<b>何时？</b>（事件）→ <b>对什么？</b>（DOM 元素）→ <b>怎么做？</b>（修改页面或从服务器取数据）。每个交互页面都是对这三个问题的回答。在事件雷达里移动鼠标、敲敲键盘——浏览器“听得见”你的每个动作。</p></div></section>
+<div class="hook"><b class="q">Telegram Web 是怎样在不刷新页面的情况下显示新消息的？</b><p>浏览器里打开的页面并不会“睡觉”：它在等待<b>事件</b>——鼠标点击、按键、服务器返回响应。事件发生时 JavaScript 开始运行，修改页面的内部模型——<b>DOM</b> 树，浏览器随即重绘屏幕。发往服务器的请求是<b>异步</b>的：等响应时页面不会卡住，你可以继续输入。今天我们把这三层结合起来，做一个真正“活”的页面。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
   <p class="lead-p">请记住术语，然后点击卡片。</p>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"Hodisa (event)","d":"页面上的事件：点击 ，输入 ，提交表单 ，按下载 ，页面加载 ."},
    {"t":"事件收听器","d":"Hodisa sodir bo‘lganda chaqiriladigan funksiya: <code>btn.addEventListener(\"click\", fn)</code>."},
@@ -674,48 +674,48 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="事件发生" data-sub="主题 9.1">
+<section class="sec" data-toc="事件" data-sub="主题 9.1">
   <h2>基于事件的编程</h2>
-  <p class="lead-p">一个简单的程序是从顶部开始，然后结束.而在网页上的JS则不同：代码会"记录听众"，并且 <b>在等待</b>浏览器会在用户执行某个动作时调用相关的函数. <b>基于事件的编程</b> 这就是所谓的"事件驱动编程".</p>
+  <p class="lead-p">普通程序自上而下执行完就结束了。网页中的 JS 则不同：代码“注册”事件监听器后<b>等待</b>。用户做出某个操作时，浏览器调用相应的函数。这种方式叫作<b>事件驱动编程</b>（event-driven programming）。</p>
 
   <figure class="fig">
     <svg viewBox="0 0 680 160" role="img" aria-label="事件循环">
       <g font-family="DM Sans, sans-serif" font-size="14" text-anchor="middle">
-        <rect x="10" y="50" width="140" height="60" rx="14" fill="rgba(96,165,250,.15)" stroke="#60A5FA" stroke-width="2"/><text x="80" y="76" fill="#60A5FA" font-weight="700">1. 用户</text><text x="80" y="96" fill="#94A3B8">已点击</text>
-        <rect x="185" y="50" width="140" height="60" rx="14" fill="rgba(251,191,36,.15)" stroke="#FBBF24" stroke-width="2"/><text x="255" y="76" fill="#FBBF24" font-weight="700">2. 浏览器</text><text x="255" y="96" fill="#94A3B8">click事件</text>
-        <rect x="360" y="50" width="140" height="60" rx="14" fill="rgba(244,114,182,.15)" stroke="#F472B6" stroke-width="2"/><text x="430" y="76" fill="#F472B6" font-weight="700">3. 听众</text><text x="430" y="96" fill="#94A3B8">函数可以运行</text>
-        <rect x="535" y="50" width="135" height="60" rx="14" fill="rgba(52,211,153,.15)" stroke="#34D399" stroke-width="2"/><text x="602" y="76" fill="#34D399" font-weight="700">4 ， DOM 的</text><text x="602" y="96" fill="#94A3B8">更新页面</text>
+        <rect x="10" y="50" width="140" height="60" rx="14" fill="rgba(96,165,250,.15)" stroke="#60A5FA" stroke-width="2"/><text x="80" y="76" fill="#60A5FA" font-weight="700">1. 用户</text><text x="80" y="96" fill="#94A3B8">点击了按钮</text>
+        <rect x="185" y="50" width="140" height="60" rx="14" fill="rgba(251,191,36,.15)" stroke="#FBBF24" stroke-width="2"/><text x="255" y="76" fill="#FBBF24" font-weight="700">2. 浏览器</text><text x="255" y="96" fill="#94A3B8">“click”事件</text>
+        <rect x="360" y="50" width="140" height="60" rx="14" fill="rgba(244,114,182,.15)" stroke="#F472B6" stroke-width="2"/><text x="430" y="76" fill="#F472B6" font-weight="700">3. 监听器</text><text x="430" y="96" fill="#94A3B8">函数执行</text>
+        <rect x="535" y="50" width="135" height="60" rx="14" fill="rgba(52,211,153,.15)" stroke="#34D399" stroke-width="2"/><text x="602" y="76" fill="#34D399" font-weight="700">4. DOM</text><text x="602" y="96" fill="#94A3B8">页面更新</text>
         <path d="M150 80 H180 M325 80 H355 M500 80 H530" stroke="#94A3B8" stroke-width="2" marker-end="url(#m09a1)"/>
         <path d="M602 112 C602 150 80 150 80 114" fill="none" stroke="#64748B" stroke-dasharray="5 5" stroke-width="1.5" marker-end="url(#m09a1)"/>
-        <text x="340" y="148" fill="#94A3B8" font-size="12">... 再等待下一个事件</text>
+        <text x="340" y="148" fill="#94A3B8" font-size="12">……然后继续等待下一个事件</text>
       </g>
       <defs><marker id="m09a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#94A3B8"/></marker></defs>
     </svg>
-    <figcaption><b>9.1 图</b> 基于事件的程序循环</figcaption>
+    <figcaption><b>图 9.1</b> 事件驱动程序的循环</figcaption>
   </figure>
 
-  <h3>三种连接方式</h3>
-  <div class="table-wrap"><div class="cap">表9.1 . 捕捉方法</div>
+  <h3>绑定监听器的三种方式</h3>
+  <div class="table-wrap"><div class="cap">表 9.1 捕获事件的方式</div>
   <table><thead><tr><th>方法</th><th>代码</th><th>评分</th></tr></thead><tbody>
-    <tr><td>HTML 属性</td><td><code>&lt;button onclick="salom()"&gt;</code></td><td>旧式：HTML和JS混在一起.你需要知道如何阅读它，不要在新代码中使用它.</td></tr>
-    <tr><td>DOM 属性</td><td><code>btn.onclick = salom;</code></td><td>很简单，但每次只有一种函数，即后一个除前一个.</td></tr>
-    <tr><td><b>addEventListener</b></td><td><code>btn.addEventListener("click", salom);</code></td><td>✓推：多个听众， <code>removeEventListener</code>更多的设置.</td></tr>
+    <tr><td>HTML 属性</td><td><code>&lt;button onclick="salom()"&gt;</code></td><td>旧式写法：HTML 和 JS 混在一起。为了读懂代码需要了解，但新代码中不要使用。</td></tr>
+    <tr><td>DOM 属性</td><td><code>btn.onclick = salom;</code></td><td>简单，但一个事件只能绑定一个函数——后绑定的会覆盖前面的。</td></tr>
+    <tr><td><b>addEventListener</b></td><td><code>btn.addEventListener("click", salom);</code></td><td>✓ 推荐：可绑定多个监听器，支持 <code>removeEventListener</code> 和更多选项。</td></tr>
   </tbody></table></div>
 
-  <div class="table-wrap"><div class="cap">表 9.2. 最常见的事件</div>
+  <div class="table-wrap"><div class="cap">表 9.2 最常用的事件</div>
   <table><thead><tr><th>事件</th><th>何时发生</th><th>生活实例</th></tr></thead><tbody>
-    <tr><td><code>click</code>, <code>dblclick</code></td><td>点击，双击</td><td>在篮子里， ❤️喜欢 （Instagram上的双击）</td></tr>
-    <tr><td><code>input</code></td><td>每当字段值发生变化</td><td>在线搜索，字符数</td></tr>
-    <tr><td><code>change</code></td><td>值变化时，退出该字段; 当选择/检查框</td><td>选择一个地区</td></tr>
-    <tr><td><code>submit</code></td><td>在发送表格时</td><td>注册， 登录</td></tr>
-    <tr><td><code>keydown</code>, <code>keyup</code></td><td>键盘按被压/释放</td><td>输入  在游戏中的箭头</td></tr>
-    <tr><td><code>mouseenter</code>, <code>mouseleave</code>, <code>mousemove</code></td><td>鼠标进入 / 退出 / 移动</td><td>打开菜单，绘制应用程序</td></tr>
-    <tr><td><code>scroll</code></td><td>页面翻转时</td><td>上按，无限带</td></tr>
-    <tr><td><code>DOMContentLoaded</code>, <code>load</code></td><td>解析了HTML / 上载所有资源</td><td>安全启动脚本</td></tr>
+    <tr><td><code>click</code>, <code>dblclick</code></td><td>单击、双击</td><td>“加入购物车”、❤️ 点赞（在 Instagram 上双击）</td></tr>
+    <tr><td><code>input</code></td><td>输入框的值每次变化时</td><td>实时搜索、字数统计</td></tr>
+    <tr><td><code>change</code></td><td>值改变并离开输入框时；选择 select/checkbox 时</td><td>选择州/地区</td></tr>
+    <tr><td><code>submit</code></td><td>表单提交时</td><td>注册、登录</td></tr>
+    <tr><td><code>keydown</code>, <code>keyup</code></td><td>按下 / 松开键盘按键时</td><td>按 Enter 发送消息、游戏中的方向键</td></tr>
+    <tr><td><code>mouseenter</code>, <code>mouseleave</code>, <code>mousemove</code></td><td>鼠标移入 / 移出 / 移动</td><td>展开菜单、绘图应用</td></tr>
+    <tr><td><code>scroll</code></td><td>页面滚动时</td><td>“回到顶部”按钮、无限信息流</td></tr>
+    <tr><td><code>DOMContentLoaded</code>, <code>load</code></td><td>HTML 解析完成 / 所有资源加载完毕</td><td>安全地启动脚本</td></tr>
   </tbody></table></div>
 
   <h3>工作室：事件雷达</h3>
-  <p>在底部的字段，按一下鼠标，然后双击它，然后在文本框中输入. <b>类型</b>, <b>目标时间</b> 写下一个元素和附加的信息 （坐标，按）. <code>mousemove</code> 你会把它们分开，因为它们太多了.</p>
+  <p>在下面的区域里移动鼠标、单击、双击，在文本框中输入。雷达会记录浏览器发出的每个事件，包括其<b>类型</b>、<b>target</b> 元素和附加信息（坐标、按键）。由于 <code>mousemove</code> 事件非常多，需要单独开启。</p>
   <div class="card" id="m09-rad">
     <style>
       #m09-rad .m09-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -731,13 +731,13 @@ code{color:var(--accent)}
       @keyframes m09fl{from{background:rgba(96,165,250,.25)}to{background:transparent}}
       #m09-rad .m09-opt{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0;font-size:.9rem}
     </style>
-    <h4 style="margin-top:0">事件雷达</h4>
-    <div class="m09-opt"><label><input type="checkbox" class="m09-mm"> 莫斯科和</label><button class="btn sm m09-clr" type="button">清除日志</button><span class="m09-cnt" style="font-family:var(--f-mono)">0 个事件</span></div>
+    <h4 style="margin-top:0">📡 事件雷达</h4>
+    <div class="m09-opt"><label><input type="checkbox" class="m09-mm"> 包括 mousemove</label><button class="btn sm m09-clr" type="button">清空日志</button><span class="m09-cnt" style="font-family:var(--f-mono)">0 个事件</span></div>
     <div class="m09-g">
       <div class="m09-zona">
-        <button type="button" id="m09-tugma">添加到购物篮</button>
-        <input type="text" id="m09-qidir" placeholder="搜索：输入...">
-        <div class="m09-k" id="m09-kvadrat">移动或双击</div>
+        <button type="button" id="m09-tugma">加入购物车</button>
+        <input type="text" id="m09-qidir" placeholder="搜索：试着输入……">
+        <div class="m09-k" id="m09-kvadrat">悬停或双击试试</div>
       </div>
       <div class="m09-log" aria-live="off"></div>
     </div>
@@ -767,22 +767,22 @@ code{color:var(--accent)}
   })();
   </script>
 
-  <h3>事件对象，preventDefault和泡</h3>
-  <p>浏览器可以自动调用听音功能 <b>事件对象</b>（通常是 <code>e</code> 或根据 <code>event</code> 这里最重要的是：</p>
+  <h3>Event 对象、preventDefault 与冒泡</h3>
+  <p>浏览器会自动把<b>事件对象</b>传给监听函数（通常命名为 <code>e</code> 或 <code>event</code>）。其中最重要的有：</p>
   <ul>
-    <li><code>e.target</code> 事件发生在哪个元素; <code>e.currentTarget</code> 听众连接到哪个元件;</li>
-    <li><code>e.key</code> 按的时间 （<code>"Enter"</code>, <code>"a"</code>, <code>"ArrowUp"</code>);</li>
-    <li><code>e.preventDefault()</code> 取消浏览器的标准行为：不要重新加载表单页面，不要打开链接;</li>
-    <li><code>e.stopPropagation()</code> 阻止事件升级到父元素.</li>
+    <li><code>e.target</code>——事件实际发生在哪个元素上；<code>e.currentTarget</code>——监听器绑定在哪个元素上；</li>
+    <li><code>e.key</code>——按下的键（<code>"Enter"</code>、<code>"a"</code>、<code>"ArrowUp"</code>）；</li>
+    <li><code>e.preventDefault()</code>——取消浏览器的默认行为：让表单不重新加载页面、链接不跳转；</li>
+    <li><code>e.stopPropagation()</code>——阻止事件向父元素冒泡。</li>
   </ul>
-  <p><b>泡的时间</b> 这样一来，每一个父元素都能连接到一个听众，从而捕捉任何数量的子元素的事件. <b>活动代表团</b> 它叫做"事件委派"，它非常适合动态列表 （聊天，购物篮）：</p>
+  <p>借助<b>冒泡</b>，只需在父元素上绑定一个监听器，就能捕获其中任意数量子元素的事件。这叫作<b>事件委托</b>（event delegation），对动态列表（聊天消息、购物车）非常方便：</p>
   <pre class="code"><span class="code-cap">事件委托 — 一个监听器，多个按钮</span>document.querySelector(<span class="ts">"#savat"</span>).addEventListener(<span class="ts">"click"</span>, e =&gt; {
   <span class="tk">if</span> (e.target.matches(<span class="ts">".ochir"</span>)) {          <span class="tc">// bosilgan — o‘chirish tugmasimi?</span>
     e.target.closest(<span class="ts">"li"</span>).remove();          <span class="tc">// uning qatorini olib tashlaymiz</span>
   }
 });</pre>
 
-  <div class="w-web" data-title="形式：提交和阻止Default" data-height="230">
+  <div class="w-web" data-title="表单：submit 与 preventDefault" data-height="230">
   <script type="text/plain" class="html">
 <form id="f">
   <input id="ism" placeholder="Ismingiz" required>
@@ -813,7 +813,7 @@ ism.addEventListener("input", () => {
 // Tajriba: e.preventDefault() qatorini o‘chirib, yuborib ko‘ring — natija nima bo‘ladi?
   </script></div>
 
-  <div class="w-tf" data-title="快速检查：事件"><script type="application/json">
+  <div class="w-tf" data-title="快速测验：事件"><script type="application/json">
   [{"s":"<code>addEventListener</code> 您可以将多个点击听众连接到一个按.","a":true,"e":"它们以连接顺序被调用. <code>onclick</code> 只有一个能保存."},
    {"s":"<code>btn.addEventListener(\"click\", salom())</code> to‘g‘ri yozuv.","a":false,"e":"如果这个函数被封闭，它会立即被调用，并将其结果 （通常是 undefined） 连接起来. <code>salom</code> 没有括号."},
    {"s":"<code>input</code> 每个字符的写入都会发生一个事件.","a":true,"e":"change 只有在退出字段 （或更改选项） 的情况下 ."},
@@ -823,7 +823,7 @@ ism.addEventListener("input", () => {
 
 <section class="sec" data-toc="DOM 操作" data-sub="主题 9.2">
   <h2>DOM 操作</h2>
-  <p class="lead-p">浏览器在读取 HTML 文件时会将其存储到内存中. <b>项目树</b> 你在屏幕上看到的不是HTML文件，而是这棵树的图片. 当JS修改了这个树时，浏览器会重新绘制你的屏幕，而 HTML 文件则不会在服务器中改变.</p>
+  <p class="lead-p">浏览器在读取 HTML 文件时，会在内存中构建一棵<b>对象树</b>——DOM。你在屏幕上看到的并不是 HTML 文件，而正是这棵树的“画面”。JS 修改了树，浏览器就重绘屏幕。而服务器上的 HTML 文件保持不变。</p>
 
   <figure class="fig">
     <svg viewBox="0 0 660 230" role="img" aria-label="DOM 树">
@@ -835,28 +835,28 @@ ism.addEventListener("input", () => {
         <rect x="120" y="150" width="100" height="28" rx="8" fill="rgba(244,114,182,.15)" stroke="#F472B6"/><text x="170" y="169" fill="#F472B6">&lt;title&gt;</text>
         <rect x="350" y="150" width="100" height="28" rx="8" fill="rgba(244,114,182,.15)" stroke="#F472B6"/><text x="400" y="169" fill="#F472B6">&lt;h1&gt;</text>
         <rect x="530" y="150" width="100" height="28" rx="8" fill="rgba(244,114,182,.15)" stroke="#F472B6"/><text x="580" y="169" fill="#F472B6">&lt;ul&gt;</text>
-        <rect x="335" y="200" width="130" height="26" rx="8" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-dasharray="4 3"/><text x="400" y="218" fill="#34D399">"商店" （文本）</text>
+        <rect x="335" y="200" width="130" height="26" rx="8" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-dasharray="4 3"/><text x="400" y="218" fill="#34D399">"商店"（文本）</text>
       </g>
     </svg>
-    <figcaption><b>9.2 图</b> DOM 节点树：元素节点 （粉） 和文本节点 （绿）</figcaption>
+    <figcaption><b>图 9.2</b> DOM 是节点树：元素节点（粉色）和文本节点（绿色）</figcaption>
   </figure>
 
-  <div class="table-wrap"><div class="cap">表9.3 . 处理 DOM 的基本操作</div>
-  <table><thead><tr><th>任务</th><th>代码</th><th>备注</th></tr></thead><tbody>
-    <tr><td>搜索 （单元）</td><td><code>document.getElementById("narx")</code><br><code>document.querySelector(".karta &gt; h3")</code></td><td>没有找到 <code>null</code></td></tr>
-    <tr><td>搜索 （全部）</td><td><code>document.querySelectorAll("li")</code></td><td>在 NodeList <code>forEach</code> 可以转换</td></tr>
-    <tr><td>文本</td><td><code>el.textContent = "Yangi"</code></td><td>安全： 不能被解读为HTML</td></tr>
-    <tr><td>HTML 中的内容</td><td><code>el.innerHTML = "&lt;b&gt;Yangi&lt;/b&gt;"</code></td><td>⚠ 不要插入用户输入的文本（XSS，第15讲）</td></tr>
-    <tr><td>类别：</td><td><code>el.classList.add / remove / toggle / contains</code></td><td>通过CSS类来更改外观最准确的方式</td></tr>
-    <tr><td>风格：</td><td><code>el.style.backgroundColor = "gold"</code></td><td>在 camelCase 中的 CSS 属性</td></tr>
+  <div class="table-wrap"><div class="cap">表 9.3 DOM 的基本操作</div>
+  <table><thead><tr><th>任务</th><th>代码</th><th>说明</th></tr></thead><tbody>
+    <tr><td>查找（单个）</td><td><code>document.getElementById("narx")</code><br><code>document.querySelector(".karta &gt; h3")</code></td><td>找不到时为 <code>null</code></td></tr>
+    <tr><td>查找（全部）</td><td><code>document.querySelectorAll("li")</code></td><td>NodeList——可用 <code>forEach</code> 遍历</td></tr>
+    <tr><td>文本</td><td><code>el.textContent = "Yangi"</code></td><td>安全：不会被解析为 HTML</td></tr>
+    <tr><td>内部 HTML 内容</td><td><code>el.innerHTML = "&lt;b&gt;Yangi&lt;/b&gt;"</code></td><td>⚠ 不要插入用户输入的文本（XSS，第15讲）</td></tr>
+    <tr><td>类</td><td><code>el.classList.add / remove / toggle / contains</code></td><td>通过 CSS 类改变外观——最推荐的方式</td></tr>
+    <tr><td>样式</td><td><code>el.style.backgroundColor = "gold"</code></td><td>CSS 属性用 camelCase 书写</td></tr>
     <tr><td>属性</td><td><code>img.setAttribute("src", url)</code>, <code>a.href</code>, <code>input.value</code>, <code>el.dataset.id</code></td><td><code>data-id</code> 属性 → <code>dataset.id</code></td></tr>
-    <tr><td>创建并添加</td><td><code>const li = document.createElement("li");</code><br><code>ul.append(li)</code> / <code>prepend</code> / <code>before</code> / <code>after</code></td><td>创建的元素在页面上添加之前不会显示</td></tr>
-    <tr><td>删除</td><td><code>el.remove()</code></td><td>从树中完全删除</td></tr>
-    <tr><td>邻居</td><td><code>el.parentElement</code>, <code>el.children</code>, <code>el.closest("li")</code></td><td>在树上行走</td></tr>
+    <tr><td>创建与添加</td><td><code>const li = document.createElement("li");</code><br><code>ul.append(li)</code> / <code>prepend</code> / <code>before</code> / <code>after</code></td><td>新建的元素在添加到页面之前是不可见的</td></tr>
+    <tr><td>删除</td><td><code>el.remove()</code></td><td>把它从树中彻底删除</td></tr>
+    <tr><td>相邻节点</td><td><code>el.parentElement</code>, <code>el.children</code>, <code>el.closest("li")</code></td><td>在树中遍历</td></tr>
   </tbody></table></div>
 
-  <h3>工作室： DOM 检查员</h3>
-  <p>左边是浏览器中的浏览器：小商店页面.右边是它的 DOM 树.按键执行 JS 指令，同时显示哪个行启动了，以及该树和页面的变化情况.点击木中按会在页面上打开该元素.</p>
+  <h3>工作室：DOM 检查器</h3>
+  <p>左边是“浏览器里的浏览器”：一个小商店页面。右边是它的 DOM 树。按钮会执行一条 JS 命令：同时能看到执行了哪一行，以及树和页面发生了什么变化。点击树中的节点，页面上对应的元素会亮起。</p>
   <div class="card" id="m09-dom">
     <style>
       #m09-dom .m09-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -879,18 +879,18 @@ ism.addEventListener("input", () => {
       #m09-dom .m09-new{animation:m09nw 1s}
       @keyframes m09nw{from{background:#BBF7D0}to{background:transparent}}
     </style>
-    <h4 style="margin-top:0">DOM 检查员</h4>
+    <h4 style="margin-top:0">🔎 DOM 检查器</h4>
     <div class="m09-ops">
-      <button class="btn sm" type="button" data-op="add">添加li</button>
-      <button class="btn sm" type="button" data-op="del">删除最后一个li</button>
-      <button class="btn sm" type="button" data-op="txt">️ h1 的文字</button>
-      <button class="btn sm" type="button" data-op="cls">第1号股票类</button>
-      <button class="btn sm" type="button" data-op="sty">h1 的颜色</button>
-      <button class="btn sm" type="button" data-op="rst">一个</button>
+      <button class="btn sm" type="button" data-op="add">➕ 添加 li</button>
+      <button class="btn sm" type="button" data-op="del">🗑 删除最后一个 li</button>
+      <button class="btn sm" type="button" data-op="txt">✏️ h1 文本</button>
+      <button class="btn sm" type="button" data-op="cls">🏷 给第 1 个 li 添加 “aksiya” 类</button>
+      <button class="btn sm" type="button" data-op="sty">🎨 h1 颜色</button>
+      <button class="btn sm" type="button" data-op="rst">↺ 复位</button>
     </div>
-    <div class="m09-cmd">// 点击按 已执行的 JS 出现在此处</div>
+    <div class="m09-cmd">// 点击按钮——执行过的 JS 会显示在这里</div>
     <div class="m09-g" style="margin-top:10px">
-      <div class="m09-br"><div class="m09-bar"><i></i><i></i><i></i><span>完成了</span></div><div class="m09-pg"></div></div>
+      <div class="m09-br"><div class="m09-bar"><i></i><i></i><i></i><span>dokon.uz</span></div><div class="m09-pg"></div></div>
       <div class="m09-tree"></div>
     </div>
   </div>
@@ -934,8 +934,8 @@ ism.addEventListener("input", () => {
   })();
   </script>
 
-  <p>现在，你会看到一个小的"任务列表"，它包含所有DOM操作：查找，创建，添加，更换类别，删除和委托.</p>
-  <div class="w-web" data-title="需要完成的： createElement， append， remove" data-height="300">
+  <p>现在轮到你了：做一个小型“待办清单”（to-do）。这里用到了所有 DOM 操作：查找、创建、添加、切换类、删除以及事件委托。</p>
+  <div class="w-web" data-title="To-do：createElement、append、remove" data-height="300">
   <script type="text/plain" class="html">
 <h3>📝 Bugungi vazifalar</h3>
 <form id="f"><input id="matn" placeholder="Yangi vazifa…"> <button>Qo‘shish</button></form>
@@ -983,9 +983,9 @@ sana();
   </script></div>
 
   <div class="boss">
-    <h3>迷你任务： 夜行模式按</h3>
-    <p><code>#rejim</code> 按下一个键 <code>body</code> 在元素 <code>tun</code> 添加类，再次点击时删除 （<code>classList.toggle</code>） 也可以更改按文字： 晚上模式下 <code>☀️ Kunduzgi</code>否则可以 <code>🌙 Tungi</code>. <span class="xp">+ 30 的 XP</span></p>
-    <div class="w-web" data-title="夜间模式 （classList.toggle）" data-height="150">
+    <h3>小任务：夜间模式按钮</h3>
+    <p>点击 <code>#rejim</code> 按钮时，给 <code>body</code> 元素添加 <code>tun</code> 类，再次点击时移除（<code>classList.toggle</code>）。按钮文字也要随之改变：夜间模式下为 <code>☀️ Kunduzgi</code>，否则为 <code>🌙 Tungi</code>。<span class="xp">+30 XP</span></p>
+    <div class="w-web" data-title="夜间模式（classList.toggle）" data-height="150">
     <script type="text/plain" class="html">
 <button id="rejim">🌙 Tungi</button>
 <p>Instagram, Telegram va YouTube’dagi kabi tun rejimi.</p>
@@ -1018,31 +1018,31 @@ btn.addEventListener("click", () => {
     </script></div>
   </div>
 
-  <div class="w-match" data-title="任务和DOM方法"><script type="application/json">
+  <div class="w-match" data-title="任务与 DOM 方法"><script type="application/json">
   [["创建一个新元素","<code>document.createElement(\"li\")</code>"],["添加到标题末尾","<code>ul.append(li)</code>"],["所有 CSS 选择器元素","<code>document.querySelectorAll(\".karta\")</code>"],["添加/删除类","<code>el.classList.toggle(\"faol\")</code>"],["从页面中删除元素","<code>el.remove()</code>"],["查找最近的原始文件","<code>el.closest(\"li\")</code>"]]
   </script></div>
 </section>
 
-<section class="sec" data-toc="没有一个字符." data-sub="主题 9.3">
+<section class="sec" data-toc="Promise、Fetch、AJAX" data-sub="主题 9.3">
   <h2>承诺，Fetch 和 AJAX</h2>
-  <p class="lead-p">你在厨房里下单，服务员说："准备好了就送你来"，然后继续为别的餐桌供应. <b>没有等待</b>. JavaScript 也可以用同样的方式处理网络请求 <b>不同步的</b> 执行：请求被发送，页面继续运行直到得到回复.</p>
+  <p class="lead-p">你在餐厅点了菜：服务员说“做好了给您端来”，然后继续招呼其他桌。他<b>不会站着干等</b>厨师做菜。JavaScript 处理网络请求也是这样——<b>异步</b>的：请求发出后，在响应到达之前页面照常运行。</p>
 
-  <h3>同步和异步代码</h3>
+  <h3>同步代码与异步代码</h3>
   <pre class="code"><span class="code-cap">会按什么顺序输出？</span><span class="tb">console</span>.log(<span class="ts">"1. Buyurtma berildi"</span>);
 setTimeout(() =&gt; <span class="tb">console</span>.log(<span class="ts">"3. Osh tayyor!"</span>), <span class="tn">2000</span>);   <span class="tc">// 2 soniyadan keyin</span>
 <span class="tb">console</span>.log(<span class="ts">"2. Ofitsiant boshqa stolga ketdi"</span>);
 <span class="tc">// Natija: 1 → 2 → (2 soniya) → 3</span></pre>
-  <p>处理异步结果的旧方法 <b>返回调用</b>： 在准备状态时调用此函数. 如果需要连续多个请求，则会发生callback hell. 在ES6中我们可以解决这个问题 <b>这是一个承诺</b> 加入了</p>
+  <p>处理异步结果的旧方法是<b>回调</b>：“准备好了就调用这个函数”。如果需要连续发多个请求，回调会层层嵌套，形成“回调地狱”（callback hell）。为解决这个问题，ES6 引入了 <b>Promise</b>。</p>
 
-  <h3>承诺：未来结果的一小部分</h3>
-  <div class="callout def"><span class="ct">定义</span><p><strong>这是一个承诺</strong> 是一个对象，表示一个异步操作的未来结果.它存在于以下三个状态之一： <b>时间：</b> （预计） <b>已经完成</b> （成功完成，有价值） <b>被拒绝的</b> 错误地被拒绝了.状态只会改变一次，并且无法恢复.</p></div>
+  <h3>Promise：未来结果的“取餐小票”</h3>
+  <div class="callout def"><span class="ct">定义</span><p><strong>Promise</strong> 是表示异步操作未来结果的对象。它处于三种状态之一：<b>pending</b>（等待中）、<b>fulfilled</b>（成功，带有值）、<b>rejected</b>（因错误被拒绝）。状态只改变一次，且不可逆。</p></div>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">then / catch 链条</h4><pre class="code">fetch(<span class="ts">"/api/kurs"</span>)
+    <div class="card"><h4 style="margin-top:0">then / catch 链</h4><pre class="code">fetch(<span class="ts">"/api/kurs"</span>)
   .then(res =&gt; res.json())
   .then(data =&gt; korsat(data))
   .catch(err =&gt; xato(err))
   .finally(() =&gt; yuklashTugadi());</pre></div>
-    <div class="card"><h4 style="margin-top:0">async / await （ES2017） 提供</h4><pre class="code"><span class="tk">async function</span> yukla() {
+    <div class="card"><h4 style="margin-top:0">async / await（ES2017）</h4><pre class="code"><span class="tk">async function</span> yukla() {
   <span class="tk">try</span> {
     <span class="tk">const</span> res = <span class="tk">await</span> fetch(<span class="ts">"/api/kurs"</span>);
     <span class="tk">const</span> data = <span class="tk">await</span> res.json();
@@ -1050,7 +1050,7 @@ setTimeout(() =&gt; <span class="tb">console</span>.log(<span class="ts">"3. Osh
   } <span class="tk">catch</span> (err) { xato(err); }
 }</pre></div>
   </div>
-  <p><code>await</code> 在 Promise 解决之前 <b>仅使用此函数</b> 暂停 剩余的页面都能正常运行. 这里看起来像是同步代码，所以很容易读取. 你也可以自己创建Promise：</p>
+  <p><code>await</code> 在 Promise 敲定之前只“暂停”<b>当前这个函数</b>——页面其余部分照常运行。这种写法像同步代码，因此易读。你也可以自己创建 Promise：</p>
   <pre class="code"><span class="code-cap">自己编写的 Promise</span><span class="tk">const</span> osh = <span class="tk">new</span> Promise((resolve, reject) =&gt; {
   setTimeout(() =&gt; {
     <span class="tk">const</span> guruchBor = <span class="tk">true</span>;
@@ -1059,8 +1059,8 @@ setTimeout(() =&gt; <span class="tb">console</span>.log(<span class="ts">"3. Osh
 });
 osh.then(x =&gt; <span class="tb">console</span>.log(x)).catch(e =&gt; <span class="tb">console</span>.log(e.message));</pre>
 
-  <h3>工作室：查询时间表</h3>
-  <p>页面需要从三个API获取数据. <b>连续使用</b> (<code>await</code> 连续） 或 <b>平行 的</b> (<code>Promise.all</code>） 发送并比较总时间. 如果您标记错误，那么该请求将被拒绝 <code>catch</code> 让我们来看一下它是如何工作的.</p>
+  <h3>工作室：请求时间线</h3>
+  <p>页面需要从三个 API 获取数据。试着<b>依次</b>发送（逐个 <code>await</code>）或<b>并行</b>发送（<code>Promise.all</code>），比较总耗时。勾选“出错”后，该请求会被拒绝——你会看到 <code>catch</code> 如何工作。</p>
   <div class="card" id="m09-vaqt">
     <style>
       #m09-vaqt .m09-r{display:grid;grid-template-columns:150px 1fr 110px;gap:8px;align-items:center;margin:7px 0;font-size:.9rem}
@@ -1073,13 +1073,13 @@ osh.then(x =&gt; <span class="tb">console</span>.log(x)).catch(e =&gt; <span cla
       #m09-vaqt .m09-res{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font:14px/1.6 var(--f-mono);white-space:pre-wrap}
       #m09-vaqt label{font-size:.85rem}
     </style>
-    <h4 style="margin-top:0">非同步查询时间表</h4>
+    <h4 style="margin-top:0">⏱ 异步请求时间线</h4>
     <div class="m09-rows"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-      <button class="btn sm primary m09-seq" type="button">▶ 连续 （await）</button>
-      <button class="btn sm primary m09-par" type="button">平行 （Promise.all）</button>
+      <button class="btn sm primary m09-seq" type="button">▶ 依次执行（await）</button>
+      <button class="btn sm primary m09-par" type="button">⚡ 并行执行（Promise.all）</button>
     </div>
-    <div class="m09-res">点击一个按...</div>
+    <div class="m09-res">请点击按钮……</div>
   </div>
   <script>
   (function(){
@@ -1104,8 +1104,8 @@ osh.then(x =&gt; <span class="tb">console</span>.log(x)).catch(e =&gt; <span cla
   })();
   </script>
 
-  <h3>在 Fetch API 中</h3>
-  <p><code>fetch(url, sozlamalar)</code> 是一个向服务器发送 HTTP 请求的函数. 它会返回 Promise; 回复 （<code>Response</code>） 到了，就把他的身体 <code>res.json()</code> 或根据 <code>res.text()</code> 这也是 Promise . 重要的一个漏洞是： fetch 只能在 <b>在网络中断时</b> 被拒绝; 服务器返回 404 或 500 的 Promise <b>已完成</b> 是 <code>res.ok</code> 你自己去检查一下.</p>
+  <h3>Fetch API</h3>
+  <p><code>fetch(url, sozlamalar)</code> 是向服务器发送 HTTP 请求的现代函数。它返回 Promise；响应（<code>Response</code>）到达后，用 <code>res.json()</code> 或 <code>res.text()</code> 读取响应体（它们同样返回 Promise）。一个重要细节：只有<b>网络中断时</b> fetch 才会被拒绝；即使服务器返回 404 或 500，Promise 也算<b>成功</b>——需要你自己检查 <code>res.ok</code>。</p>
   <pre class="code"><span class="code-cap">GET 和 POST 请求</span><span class="tc">// GET — ma’lumot olish</span>
 <span class="tk">const</span> res = <span class="tk">await</span> fetch(<span class="ts">"https://api.misol.uz/talabalar?guruh=KI-21"</span>);
 <span class="tk">if</span> (!res.ok) <span class="tk">throw new</span> Error(<span class="ts">"HTTP "</span> + res.status);
@@ -1117,8 +1117,8 @@ osh.then(x =&gt; <span class="tb">console</span>.log(x)).catch(e =&gt; <span cla
   headers: { <span class="ts">"Content-Type"</span>: <span class="ts">"application/json"</span> },
   body: JSON.stringify({ ism: <span class="ts">"Aziza"</span>, guruh: <span class="ts">"KI-21"</span> })
 });</pre>
-  <p>在实时编辑中，访问真实的网址可能并不总是有效的 （网络， CORS 限制）. 因此下面 <b>数据： URL</b> 也可以是真实的 <code>fetch</code>剩下的代码与真正的API完全相同.</p>
-  <div class="w-web" data-title="fetch + async/await： 课程时间表" data-height="260">
+  <p>在实时编辑器里访问真实网络地址不一定总能成功（网络、CORS 限制）。所以下面用 <b>data: URL</b>——它同样是真正的 <code>fetch</code>，只是“服务器”的响应直接写在地址里。其余代码与使用真实 API 时完全一样。</p>
+  <div class="w-web" data-title="fetch + async/await：汇率表" data-height="260">
   <script type="text/plain" class="html">
 <h3>💱 Valyuta kurslari (namuna ma’lumot)</h3>
 <button id="yukla">Yuklash</button> <span id="holat"></span>
@@ -1157,26 +1157,26 @@ async function yukla() {
 document.getElementById("yukla").addEventListener("click", yukla);
   </script></div>
 
-  <h3>AJAX：一个想法和历史</h3>
-  <p><b>AJAX</b> 这个术语在2005年被杰西·詹姆斯·加雷特 （Jesse James Garrett） 的一篇文章所推广：与服务器共享后台数据，而无需重载页面. <code>XMLHttpRequest</code> 现在，AJAX通常是指一种方法：一个工具.它被认为是一个非常简单的程序，因为它可以在 XML 中处理数据. <code>fetch</code>， 格式为 <b>JSON</b>.</p>
+  <h3>AJAX：思想与历史</h3>
+  <p><b>AJAX</b> 这一术语因 Jesse James Garrett 2005 年的一篇文章而流行：不重新加载页面，在后台与服务器交换数据。当时用 <code>XMLHttpRequest</code>（XHR）对象完成，数据常用 XML 格式——名称里的“X”由此而来。Gmail 和 Google Maps 是这一做法著名的早期范例。如今“AJAX”指的是这种方法本身：工具是 <code>fetch</code>，格式主要是 <b>JSON</b>。</p>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">旧的： XMLHttpRequest</h4><pre class="code"><span class="tk">const</span> xhr = <span class="tk">new</span> XMLHttpRequest();
+    <div class="card"><h4 style="margin-top:0">旧方式：XMLHttpRequest</h4><pre class="code"><span class="tk">const</span> xhr = <span class="tk">new</span> XMLHttpRequest();
 xhr.open(<span class="ts">"GET"</span>, <span class="ts">"/api/kurs"</span>);
 xhr.onload = () =&gt; {
   <span class="tk">if</span> (xhr.status === <span class="tn">200</span>)
     korsat(JSON.parse(xhr.responseText));
 };
 xhr.send();</pre></div>
-    <div class="card"><h4 style="margin-top:0">最新： 搜索</h4><pre class="code"><span class="tk">const</span> res = <span class="tk">await</span> fetch(<span class="ts">"/api/kurs"</span>);
+    <div class="card"><h4 style="margin-top:0">现代方式：fetch</h4><pre class="code"><span class="tk">const</span> res = <span class="tk">await</span> fetch(<span class="ts">"/api/kurs"</span>);
 <span class="tk">if</span> (res.ok)
-  korsat(<span class="tk">await</span> res.json());</pre><p style="margin:0">简短，易于阅读.</p></div>
+  korsat(<span class="tk">await</span> res.json());</pre><p style="margin:0">基于 Promise，简洁易读。</p></div>
   </div>
-  <div class="callout info"><span class="ct">下一个步骤</span><p>你写的服务器本身 （PHP，MySQL） 在课程1013中;在实验室20中，你用本课程中的搜索来获取来自你的 PHP 服务器的数据并更新页面. 当浏览器向另一个域名API发送请求时 <b>CORS</b> 如果服务器不允许，JS 无法读取回复.</p></div>
+  <div class="callout info"><span class="ct">下一步</span><p>服务器端（PHP、MySQL）你将在第10–13讲中编写；在实验课 20 中，你会用本课的 fetch 从自己的 PHP 服务器取数据并更新页面。浏览器向其他域名的 API 发请求时适用 <b>CORS</b> 规则——服务器不允许的话，JS 读不到响应。</p></div>
 
   <div class="boss">
-    <h3>微任务： 上传组列表</h3>
-    <p>在 JS 中 <code>URL</code> 在地址 <code>fetch</code> 让我们把学生群体和每一个 <code>#royxat</code> 在里面 <code>&lt;li&gt;Ism (ball)&lt;/li&gt;</code> 输出，例如 <code>Aziza (87)</code>. <code>#holat</code> 时间： <code>Yuklandi: 3 ta</code> 不需要按  当页面打开时加载. <span class="xp">+ 40 XP 的时间</span></p>
-    <div class="w-web" data-title="fetch： 学生名单" data-height="160">
+    <h3>小任务：加载班级名单</h3>
+    <p>用 <code>fetch</code> 从 JS 中的 <code>URL</code> 地址获取学生数组，并把每个学生以 <code>&lt;li&gt;Ism (ball)&lt;/li&gt;</code> 的形式输出到 <code>#royxat</code> 中，例如 <code>Aziza (87)</code>。在 <code>#holat</code> 中写入 <code>Yuklandi: 3 ta</code>。不需要按钮——页面一打开就加载。<span class="xp">+40 XP</span></p>
+    <div class="w-web" data-title="fetch：学生名单" data-height="160">
     <script type="text/plain" class="html">
 <ul id="royxat"></ul>
 <p id="holat">⏳</p>
@@ -1212,7 +1212,7 @@ yukla();
     </script></div>
   </div>
 
-  <div class="w-trials" data-title="预测：异步顺序"><script type="application/json">
+  <div class="w-trials" data-title="预测一下：异步执行顺序"><script type="application/json">
   [{"t":"setTimeout 0","task":"<pre class=\"code\">console.log(\"A\");\nsetTimeout(() =&gt; console.log(\"B\"), 0);\nconsole.log(\"C\");</pre>","predict":{"q":"Chiqish tartibi?","o":["A B C","A C B","B A C","C A B"],"a":1},"result":"<code>A C B</code>","why":"0 ms 定时器也是非同步的：它在当前代码结束后通过事件循环进行回调.","more":"这是一个最短的事件循环演示."},
    {"t":"促销和同步代码","task":"<pre class=\"code\">console.log(1);\nPromise.resolve().then(() =&gt; console.log(2));\nconsole.log(3);</pre>","predict":{"q":"Tartib?","o":["1 2 3","1 3 2","2 1 3","3 2 1"],"a":1},"result":"<code>1 3 2</code>","why":"then 调用后的代码是当下同步代码结束时执行的，而不是立即 （微任务顺序）.","more":"承诺回调会在setTimeout回调之前执行."},
    {"t":"fetch va 404","task":"<pre class=\"code\">fetch(\"/yoq-sahifa\")\n  .then(r =&gt; console.log(\"then\", r.status))\n  .catch(() =&gt; console.log(\"catch\"));</pre>","predict":{"q":"如果服务器返回404，会发生什么？","o":["catch","then 404","Hech narsa","then 200"],"a":1},"result":"<code>then 404</code>","why":"fetch 只有在网络错误时才会被拒绝. HTTP 错误代码  成功回复","more":"Shuning uchun doim <code>if (!res.ok) throw …</code> yozing."},
@@ -1223,16 +1223,16 @@ yukla();
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>脚本： <code>&lt;head&gt;</code> 没有元素</td><td><code>getElementById</code> → null; TypeError： 不能读取null的属性</td><td>脚本： <code>&lt;/body&gt;</code> 放在前面或 <code>defer</code> （第9实验室）</td></tr>
-    <tr><td><code>addEventListener("click", f())</code></td><td>按下 f 就会立即被调用，而按一下它就不会发生什么</td><td><code>addEventListener("click", f)</code></td></tr>
-    <tr><td><code>"onclick"</code> 或根据 <code>"Click"</code> 事件名称</td><td>听器永远不会运行</td><td>没有前，小写： <code>"click"</code></td></tr>
-    <tr><td><code>querySelectorAll(…).classList.add</code></td><td>TypeError  NodeList 中没有 classList</td><td><code>.forEach(el =&gt; el.classList.add(…))</code></td></tr>
-    <tr><td>用户文本 <code>innerHTML</code> 时间：</td><td>可能运行 XSS  外来脚本</td><td><code>textContent</code></td></tr>
-    <tr><td>模板表示 <code>submit</code> 在 <code>preventDefault</code> 没有</td><td>页面重新加载，结果会丢失</td><td><code>e.preventDefault()</code></td></tr>
-    <tr><td><code>const data = fetch(url).json()</code></td><td>TypeError  fetch返回一个 Promise</td><td><code>const res = await fetch(url); const data = await res.json();</code></td></tr>
-    <tr><td><code>await</code> 在一个简单的函数中</td><td>时间错误</td><td>这里是 <code>async</code> 没有</td></tr>
+    <tr><td>脚本放在 <code>&lt;head&gt;</code> 里，元素还不存在</td><td><code>getElementById</code> → null；TypeError: Cannot read properties of null</td><td>把脚本放到 <code>&lt;/body&gt;</code> 之前，或使用 <code>defer</code>（实验 9）</td></tr>
+    <tr><td><code>addEventListener("click", f())</code></td><td>f 会立即被调用，点击时什么也不发生</td><td><code>addEventListener("click", f)</code></td></tr>
+    <tr><td>事件名写成 <code>"onclick"</code> 或 <code>"Click"</code></td><td>监听器永远不会触发</td><td>不带前缀、全部小写：<code>"click"</code></td></tr>
+    <tr><td><code>querySelectorAll(…).classList.add</code></td><td>TypeError——NodeList 没有 classList</td><td><code>.forEach(el =&gt; el.classList.add(…))</code></td></tr>
+    <tr><td>把用户输入的文本放进 <code>innerHTML</code></td><td>XSS——恶意脚本可能被执行</td><td><code>textContent</code></td></tr>
+    <tr><td>表单 <code>submit</code> 时缺少 <code>preventDefault</code></td><td>页面重新加载，结果丢失</td><td><code>e.preventDefault()</code></td></tr>
+    <tr><td><code>const data = fetch(url).json()</code></td><td>TypeError——fetch 返回的是 Promise</td><td><code>const res = await fetch(url); const data = await res.json();</code></td></tr>
+    <tr><td>在普通函数里使用 <code>await</code></td><td>SyntaxError</td><td>把函数声明为 <code>async</code></td></tr>
   </tbody></table></div>
-  <div class="w-web" data-title="： 点击按键" data-height="150" data-desc="每次点击时，#数量必须增加1并添加&quot;已关闭&quot;的类别. 代码有3个错误.">
+  <div class="w-web" data-title="找 bug 🐞：点赞按钮" data-height="150" data-desc="每次点击时 #son 应加 1，并给按钮添加“bosildi”类。代码中有 3 处错误。">
   <script type="text/plain" class="html">
 <button id="layk">❤️ <span id="son">0</span></button>
   </script>
@@ -1274,17 +1274,17 @@ btn.addEventListener("click", bos);
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="minut"><h4>// 1 分钟记住</h4><ol>
-    <li>事件 → 听众 → DOM变量： <code>el.addEventListener("click", fn)</code> （没有括号！）.</li>
-    <li><code>e.target</code>, <code>e.key</code>, <code>e.preventDefault()</code>; bubbling → 代表 （每个听众的父亲）.</li>
+    <li>事件 → 监听器 → DOM 变化：<code>el.addEventListener("click", fn)</code>（fn 不带括号！）。</li>
+    <li><code>e.target</code>、<code>e.key</code>、<code>e.preventDefault()</code>；冒泡 → 事件委托（在父元素上绑定一个监听器）。</li>
     <li>DOM：querySelector(All)、textContent、classList、style、createElement、append、remove。</li>
-    <li>异步：setTimeout， Promise （待定 → 已完成/被拒绝）， then/catch/finally.</li>
-    <li>async/await + try/catch; Promise.all 并行查询</li>
-    <li>搜索 → <code>res.ok</code> 检查 → <code>await res.json()</code>; AJAX  在不更新页面的情况下与服务器交换.</li>
+    <li>异步：setTimeout、Promise（pending → fulfilled/rejected）、then/catch/finally。</li>
+    <li>async/await + try/catch；Promise.all——并行请求。</li>
+    <li>fetch → 检查 <code>res.ok</code> → <code>await res.json()</code>；AJAX——不刷新页面即可与服务器交换数据。</li>
   </ol></div>
   <div class="hayot">
-    <div><span class="e">💬</span><b>电报 Web</b>输入 （keydown） → 新邮件li （createElement） → fetch POST → 当服务器收到回复时✓✓</div>
-    <div><span class="e">🛒</span><b>葡萄树</b>购物篮 （点击，委托） → 数据 （textContent） → 请求购物篮 API.</div>
-    <div><span class="e">🌤</span><b>天气视频</b>当页面打开时 （DOMContentLoaded） 绘制到 fetch → JSON → DOM 中.</div>
+    <div><span class="e">💬</span><b>Telegram Web</b>按 Enter（keydown）→ 新建消息 li（createElement）→ 向服务器 fetch POST → 收到响应后显示 ✓✓。</div>
+    <div><span class="e">🛒</span><b>Uzum</b>“加入购物车”（click，事件委托）→ 计数（textContent）→ 向购物车 API 发请求。</div>
+    <div><span class="e">🌤</span><b>天气小组件</b>页面打开时（DOMContentLoaded）：fetch → JSON → 渲染到 DOM。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
   [{"s":"当DOM被更改时，服务器上的HTML文件也会发生变化.","a":false,"e":"浏览器内存中的DOM模型.当页面更新时，所有内容都会恢复到原始状态."},
@@ -1314,50 +1314,50 @@ btn.addEventListener("click", bos);
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>基于事件的编程是什么？它与简单的序列编程有何区别？</summary><p>代码会记录听众，并等待事件发生;当事件发生时调用函数. 一个连续的程序从头到尾被执行.</p></details>
-    <details class="qa"><summary>通过三种方式，我们可以与听众联系起来.</summary><p>HTML属性 （onclick="..."） 旧，混合;DOM属性 （el.onclick） 单个函数;addEventListener 多个听众，可以删除，建议使用</p></details>
-    <details class="qa"><summary>e.target 和 e.currentTarget 的区别是什么？</summary><p>target 是事件发生的元素; currentTarget 是一个听众连接的元素 （在委托中通常为父）.</p></details>
-    <details class="qa"><summary>举例说明泡和委托.</summary><p>按一下li中的按会将点击事件传递给li，ul，body. 这样一个听众就可以通过e.target来确定被点击的按.</p></details>
-    <details class="qa"><summary>什么是DOM，它与HTML文件有何不同？</summary><p>DOM 是浏览器基于 HTML 在内存中构建的对象树. JS 会修改 DOM; HTML 文件不会改变.</p></details>
-    <details class="qa"><summary>textContent 和 innerHTML 的区别和安全性？</summary><p>textContent 简单的文本; innerHTML 被解释为 HTML. 将用户文本插入到 innerHTML 中可能会引发 XSS 攻击.</p></details>
-    <details class="qa"><summary>详细说明在页面中添加新元素的步骤.</summary><p>使用createElement创建 → 赋值textContent/class/attributes → 在DOM中使用append （或prepend， before， after） 来添加.</p></details>
-    <details class="qa"><summary>解释promise状态以及then/catch/finally函数.</summary><p>pending → fulfilled 或 rejected. then 成功的结果， catch 错误的结果， finally 在任何情况下都会执行代码.</p></details>
-    <details class="qa"><summary>什么是阿辛格/阿瓦伊特的优势？</summary><p>异步代码读起来像同步代码，错误会通过简单的try/catch被捕获，无需使用then链.</p></details>
-    <details class="qa"><summary>为什么检索后会检查 res.ok ？</summary><p>fetch 在 HTTP 错误代码 （404，500） 中也会将 Promise 返回为已执行;只有在网络错误中才会被拒绝. 它可以检查 res.ok 或 res.status 来分辨出错误的答案.</p></details>
+    <details class="qa"><summary>什么是事件驱动编程？它与普通的顺序程序有什么区别？</summary><p>代码注册监听器后等待事件；事件发生时才调用函数。顺序程序则从头执行到尾就结束了。</p></details>
+    <details class="qa"><summary>请比较绑定事件监听器的三种方式。</summary><p>HTML 属性（onclick="…"）——旧式、代码混杂；DOM 属性（el.onclick）——只能绑一个函数；addEventListener——可绑多个、可移除，推荐使用。</p></details>
+    <details class="qa"><summary>e.target 和 e.currentTarget 有什么区别？</summary><p>target 是事件实际发生的元素；currentTarget 是绑定监听器的元素（事件委托时通常是父元素）。</p></details>
+    <details class="qa"><summary>请举例说明冒泡和事件委托。</summary><p>点击 li 里的按钮时，click 事件会依次冒泡到 li、ul、body。因此可以只在 ul 上绑一个监听器，再通过 e.target 判断点的是哪个按钮。</p></details>
+    <details class="qa"><summary>什么是 DOM？它与 HTML 文件有何不同？</summary><p>DOM 是浏览器根据 HTML 在内存中构建的对象树。JS 修改的是 DOM，HTML 文件不变。</p></details>
+    <details class="qa"><summary>textContent 与 innerHTML 有什么区别？安全方面有何影响？</summary><p>textContent 是纯文本；innerHTML 会被解析为 HTML。把用户输入放进 innerHTML 会招致 XSS 攻击。</p></details>
+    <details class="qa"><summary>请说出向页面添加新元素的步骤。</summary><p>用 createElement 创建 → 设置 textContent/类/属性 → 用 append（或 prepend、before、after）添加到 DOM。</p></details>
+    <details class="qa"><summary>请说明 Promise 的状态以及 then/catch/finally 的作用。</summary><p>pending → fulfilled 或 rejected。then 处理成功结果，catch 处理错误，finally 是两种情况下都会执行的代码。</p></details>
+    <details class="qa"><summary>async/await 写法有什么优点？</summary><p>异步代码读起来像同步代码，错误用普通 try/catch 捕获，不需要 then 链。</p></details>
+    <details class="qa"><summary>为什么 fetch 之后要检查 res.ok？</summary><p>即使是 HTTP 错误码（404、500），fetch 也返回成功的 Promise；只有网络错误才会拒绝。要识别错误响应，需检查 res.ok 或 res.status。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>REST API的概念和使用 AJAX 的实践工作.</b> （6 小时）</p>
+  <p>课程大纲中的自主学习题目：<b>“关于 REST API 概念及用 AJAX 调用它的实践作业。”</b>（6 学时）。</p>
   <ol class="num-list">
-    <li>简要介绍一下 REST 的原理：资源和URL，HTTP 方法 （GET，POST，PUT/PATCH，DELETE） 和它们与 CRUD 的兼容性，状态代码 （200，201，400，404，500），JSON 回复.</li>
-    <li>在浏览器控制台中使用一个开放的测试API （例如假REST服务，如JSONPlaceholder） 执行3个请求：注册，获取单条记录，通过POST发送新记录.在DevTools → Network标签下截图查询和响应.</li>
-    <li>创建一个你喜欢的页面：通过 fetch + async/await获取数据，显示加载状态 （） 和错误状态 （try/catch， res.ok），将结果绘制到 DOM 中，至少有一个事件 （搜索，过器或按键） 运行. 如果 Internet API 不工作，请使用 data： URL 或本地 JSON 文件.</li>
+    <li>简要整理 REST 原则笔记：资源与 URL、HTTP 方法（GET、POST、PUT/PATCH、DELETE）及其与 CRUD 的对应、状态码（200、201、400、404、500）、JSON 响应。</li>
+    <li>选用一个公开的测试 API（例如 JSONPlaceholder 之类的模拟 REST 服务），在浏览器控制台发 3 个请求：获取列表、获取单条记录、用 POST 提交新记录。在 DevTools → Network 选项卡中截图保存请求和响应。</li>
+    <li>按你的题目制作页面：用 fetch + async/await 获取数据，显示加载状态（“⏳”）和错误状态（try/catch、res.ok），把结果渲染到 DOM，并至少让一个事件（搜索、筛选或按钮）生效。如果网络 API 不可用，可改用 data: URL 或本地 JSON 文件。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["Postlar lentasi: /posts dan ro‘yxat olib, kartalar ko‘rinishida chiqaring; «Yana yuklash» tugmasi keyingi 5 tasini qo‘shsin.","Foydalanuvchilar katalogi: /users ro‘yxati; ism bo‘yicha jonli qidiruv (input hodisasi).","任务 （真实）：已完成/未完成过器，按下勾选框时的PATCH请求样本.","注释： 根据所选的帖子ID上传注释 （选择更改事件）.","专辑和图片：当你选择了一张专辑时，你可以从其中的照片中获取并创建一个小画廊.","汇率：从JSON文件中的汇率，输入时的转换 （输入事件）.","气象标签：获取 JSON 的信息并选择一个城市 （安迪，塔什干，萨马尔坎德）.","书目录： JSON 的书籍，用类别按进行过 （授权）.","新的邮件形式：发送 POST 请求中的 JSON，并将返回 id 显示在页面上.","维克多里娜：问题是从JSON上传的，按一下答案会显示对/错颜色，最后分数.","Parallel yuklash: uch xil resursni Promise.all bilan bir vaqtda olib, umumiy yuklanish vaqtini ko‘rsating.","坚固的页面：错误的URL请求，一个用户可理解的错误信息和重试按."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>REST 视图：方法，CRUD兼容性，状态代码正确显示;有网络屏幕截图</td><td>2</td></tr>
-    <tr><td>fetch + async/await，res.ok检查和try/catch正确使用</td><td>1</td></tr>
-    <tr><td>结果将被绘制到DOM中，显示加载/错误情况，至少有一个事件运行</td><td>1</td></tr>
-    <tr><td>代码清洁;通过 textContent （没有 CSS） 来提取用户文本</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>REST 笔记：方法、CRUD 对应、状态码阐述正确；附有 Network 截图</td><td>2</td></tr>
+    <tr><td>正确使用 fetch + async/await、res.ok 检查和 try/catch</td><td>1</td></tr>
+    <tr><td>结果渲染到 DOM，能显示加载/错误状态，至少一个事件可用</td><td>1</td></tr>
+    <tr><td>代码整洁；用户文本通过 textContent 输出（无 XSS）</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>事件发生</b>页面正在等待事件：点击，输入，提交，下载... addEventListener 是推的方法.</div>
-    <div><b>事件对象</b>目标，关键，阻止默认，停止传播.</div>
-    <div><b>代表团</b>由于泡，一个父亲的听众是多个动态元素.</div>
+    <div><b>事件</b>页面等待事件：click、input、submit、keydown……推荐使用 addEventListener。</div>
+    <div><b>Event 对象</b>target、key、preventDefault、stopPropagation。</div>
+    <div><b>事件委托</b>借助冒泡，父元素上一个监听器即可处理大量动态元素。</div>
     <div><b>DOM</b>浏览器内存中的一棵树；用querySelector查找，用textContent/classList/style修改。</div>
-    <div><b>创建一个</b>创建Element → 设置 → append;删除</div>
-    <div><b>不同步的</b>没有远程预期; Promise 未来的结果 （pending/fulfilled/rejected）.</div>
-    <div><b>async/await 在</b>容易读取的异步代码; 有 try/catch 的错误; Promise.all  parallel</div>
-    <div><b>fetch 和 AJAX</b>在不更新页面的情况下与服务器交换 JSON;请检查 res.ok .</div>
+    <div><b>创建</b>createElement → 设置 → append；remove 删除。</div>
+    <div><b>异步</b>耗时任务无需干等；Promise 代表未来的结果（pending/fulfilled/rejected）。</div>
+    <div><b>async/await</b>易读的异步代码；用 try/catch 处理错误；Promise.all 实现并行。</div>
+    <div><b>fetch 与 AJAX</b>不刷新页面即可与服务器交换 JSON；记得检查 res.ok。</div>
   </div>
 </section>
 <section class="final" id="natija">

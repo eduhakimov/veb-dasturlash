@@ -652,13 +652,13 @@ code{color:var(--accent)}
   </div>
   <div class="num">14</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以解释HTTP失常，并举例说明cookie与会话的区别</li><li>能够编写session_start()、$_SESSION、session_regenerate_id()以及正确的退出（logout）代码</li><li>能够运用GET与POST的区别、$_GET/$_POST数组、校验（validation）和PRG模式</li><li>能够分析文件上传表单（enctype）和$_FILES数组，并编写安全存储代码</li><li>你可以使用 6 个基本的安全规则 （入口检查，退出屏幕，密码缓存，定制请求，隐藏错误消息，分离文件）</li><li>您可以在实时编辑器中创建浏览器端的表单，然后自动验证</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>会话管理</li><li>表单处理</li><li>文件上传</li><li>安全基础</li></ol></div></div><div class="pyto"><p>这门课的PHP代码在服务器上运行，所以我们需要使用 <b>在模拟器上阅读和观察</b>浏览器部分 （表单，检查，显示） 在现场编辑中可以随意更改，按将返回所有内容.</p></div></section>
-<div class="hook"><b class="q">为什么每一个页面上，每个人都会认出你，但是HTTP却不记得任何人？</b><p>HTTP 协议是无状态的：每一个请求都像是一个全新的客户端.但是你只需点击"Enter"，接下来的 20 页就会带来你的名字.秘很简单：浏览器在每个请求中都会使用一个小的 "chip". <b>会话标识符</b>今天我们将打开这个文件，看看这些表格和文件是如何到达服务器的，并学习如何保护它们免受黑客攻击.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>您可以解释HTTP失常，并举例说明cookie与会话的区别</li><li>能够编写session_start()、$_SESSION、session_regenerate_id()以及正确的退出（logout）代码</li><li>能够运用GET与POST的区别、$_GET/$_POST数组、校验（validation）和PRG模式</li><li>能够分析文件上传表单（enctype）和$_FILES数组，并编写安全存储代码</li><li>你可以使用 6 个基本的安全规则 （入口检查，退出屏幕，密码缓存，定制请求，隐藏错误消息，分离文件）</li><li>您可以在实时编辑器中创建浏览器端的表单，然后自动验证</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>会话管理</li><li>表单处理</li><li>文件上传</li><li>安全基础</li></ol></div></div><div class="pyto"><p>本课中的 PHP 代码在服务器上运行，因此我们<b>阅读代码并在模拟器中观察它</b>。浏览器部分（表单、校验、转义）则在实时编辑器中：随便怎么改都行，↺ 按钮能让一切复原。🧩</p></div></section>
+<div class="hook"><b class="q">HTTP 谁都记不住，为什么 HEMIS 在每个页面上都“认得”你？</b><p>HTTP 协议是“无记忆”的（stateless，无状态）：每个请求到达服务器时都像一位全新的访客。可是你只点一次“登录”，接下来的 20 个页面都会叫出你的名字。秘密很简单：浏览器在每次请求时都出示一张小小的“票”，也就是<b>会话标识符</b>，服务器凭这张票从自己的“储物柜”里取出你的数据。今天我们就打开这个柜子，看看表单和文件是怎样到达服务器的，并学习如何保护这一切不受黑客攻击。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <p class="lead-p">首先，请记住这个词的意思，然后点击查看.</p>
-  <div class="w-flip" data-title="10个基本术语"><script type="application/json">
+  <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
+  <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
    {"t":"Holatsizlik (stateless)","d":"HTTP 将每个请求视为独立于前一个请求：服务器无法自动回答\"这个用户是否先来过这里？\""},
    {"t":"Cookie (kuki)","d":"服务器 <code>Set-Cookie</code> 一个小文本 （通常 ≤ 4 KB） 标题和下载到浏览器 . <code>Cookie</code> 现在，我们可以把它写在标题上."},
@@ -676,22 +676,22 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="会话" data-sub="主题 14.1">
   <h2>会话管理</h2>
-  <p class="lead-p">想象一下：安第市中心的监控摄像头. 你拿出你的钱包，你得到一个数字化的 <b>标记 的</b> 你的钱包就在摄像头上，你的硬币就在浏览器里. 当你回来时，你会看到硬币，然后拿走你的钱包. 这就是会议的工作原理.</p>
+  <p class="lead-p">想象一下安集延中心集市的寄存处。你把包交进去，拿到一个带号码的<b>寄存牌</b>。包在寄存处（服务器上），牌子在你口袋里（浏览器里）。回来时出示牌子，就能取回你的包。会话正是这样工作的。</p>
 
-  <div class="callout def"><span class="ct">定义</span><p><strong>一个会话</strong> 一个用户在网站上的连续请求，链接的数据 <b>在服务器上</b> 只有随机标识符 （按字母表示） 可以在浏览器中保存. <code>PHPSESSID</code> 您可以在此页面上查看</p></div>
+  <div class="callout def"><span class="ct">定义</span><p><strong>会话</strong>是把同一用户在网站上的连续请求关联起来的机制，其数据保存在<b>服务器上</b>。浏览器拿到的只是一个随机标识符（默认是名为 <code>PHPSESSID</code> 的 cookie）。</p></div>
 
-  <h3>cookie 和会话：谁存储什么？</h3>
-  <div class="table-wrap"><div class="cap">表14.1 .  Cookie 和会话比较</div>
-  <table><thead><tr><th>标志</th><th>这是一个cookie</th><th>一个会话</th></tr></thead><tbody>
-    <tr><td>存储位置</td><td>在浏览器中</td><td>在服务器上 （文件，Redis或数据库）</td></tr>
-    <tr><td>容量</td><td>通常一个cookie ≤ 4 KB</td><td>服务器资源有限</td></tr>
-    <tr><td>用户可以修改吗？</td><td><b>是的</b> 在 DevTools 中使用</td><td>没有 只能查看ID</td></tr>
-    <tr><td>时间：</td><td><code>expires</code> / <code>max-age</code> 根据</td><td>如果没有活动，GC将关闭 （间隔：1，440秒=24分钟）</td></tr>
-    <tr><td>适用于什么</td><td>语言，主题 （黑/亮），记住我</td><td>进入者，角色，篮子，CSRF代币</td></tr>
+  <h3>Cookie 与会话：各自保存什么？</h3>
+  <div class="table-wrap"><div class="cap">表 14.1  Cookie 与会话的比较</div>
+  <table><thead><tr><th>标志</th><th>Cookie</th><th>会话</th></tr></thead><tbody>
+    <tr><td>存储位置</td><td>在浏览器中</td><td>在服务器上（文件、Redis 或数据库）</td></tr>
+    <tr><td>容量</td><td>通常单个 cookie ≤ 4 KB</td><td>受服务器资源限制</td></tr>
+    <tr><td>用户能修改吗？</td><td><b>能</b>，在 DevTools 中轻而易举</td><td>不能，只能看到标识符</td></tr>
+    <tr><td>有效期</td><td><code>expires</code> / <code>max-age</code> 根据</td><td>长时间无活动则由 GC 删除（默认 1440 秒 = 24 分钟）</td></tr>
+    <tr><td>适合存什么</td><td>语言、主题（深色/浅色）、“记住我”</td><td>登录者身份、角色、购物车、CSRF 令牌</td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">注意</span><p>在cookie中永远不要 <code>rol=admin</code> 或根据 <code>user_id=5</code> 不存储用户的信任信息 ，例如： 用户在 DevTools 中 <code>rol=admin</code> 这样一来，你只能得到这些信息. <code>$_SESSION</code>没有人会这样做.</p></div>
+  <div class="callout warn"><span class="ct">注意</span><p>绝不要在 cookie 中保存 <code>rol=admin</code> 或 <code>user_id=5</code> 这类需要“信任”的数据：用户可以在 DevTools 里自己改成 <code>rol=admin</code>。这类数据只能放在 <code>$_SESSION</code> 中。</p></div>
 
-  <h3>会议生命周期</h3>
+  <h3>会话的生命周期</h3>
   <pre class="code"><span class="code-cap">login.php</span><span class="tk">&lt;?php</span>
 <span class="tb">session_start</span>();                       <span class="tc">// 1. HAR QANDAY chiqishdan (echo, HTML, bo‘sh joy) OLDIN!</span>
 
@@ -722,7 +722,7 @@ $p = <span class="tb">session_get_cookie_params</span>();
 <span class="tb">session_destroy</span>();                                <span class="tc">// 3. serverdagi faylni o‘chirish</span>
 <span class="tb">header</span>(<span class="ts">'Location: index.php'</span>);</pre>
 
-  <p>现在让我们来看一下. <b>浏览器</b> （地址列，页面和DevTools中的cookies），右边 <b>服务器</b> （会话文件文件） 按一下这些键，然后在每个请求中查看哪个标题是走的，哪一个是回来的.</p>
+  <p>现在我们来“实时”观察。在下面的工作室中，左边是<b>浏览器</b>（地址栏、页面以及 DevTools 中的 cookie），右边是<b>服务器</b>（会话文件目录）。依次点击按钮，观察每次请求发出了哪个标头、又返回了哪个标头。</p>
 
   <div class="card" id="m14-ses">
     <style>
@@ -744,27 +744,27 @@ $p = <span class="tb">session_get_cookie_params</span>();
       .m14-log .rq{color:var(--accent)}.m14-log .rs{color:var(--ok)}.m14-log .wr{color:var(--warn)}
       .m14-pill{display:inline-block;padding:2px 9px;border-radius:999px;font:600 12px var(--f-mono);background:rgba(var(--accent-rgb),.12);color:var(--accent)}
     </style>
-    <h4 style="margin-top:0">会话工作室： 浏览器  服务器</h4>
+    <h4 style="margin-top:0">🧪 会话工作室：浏览器 ⇄ 服务器</h4>
     <div class="m14-btns">
-      <button class="btn sm primary" type="button" data-a="login">POST 登录. php （自定义）</button>
-      <button class="btn sm" type="button" data-a="profil">获取个人资料</button>
-      <button class="btn sm" type="button" data-a="savat">获取一个篮子.php？add=...</button>
-      <button class="btn sm" type="button" data-a="logout">进入 logout.php</button>
+      <button class="btn sm primary" type="button" data-a="login">POST login.php (aziza)</button>
+      <button class="btn sm" type="button" data-a="profil">GET profil.php</button>
+      <button class="btn sm" type="button" data-a="savat">GET savat.php?add=…</button>
+      <button class="btn sm" type="button" data-a="logout">GET logout.php</button>
     </div>
     <div class="m14-btns">
-      <button class="btn sm" type="button" data-a="yop">关闭浏览器</button>
-      <button class="btn sm" type="button" data-a="gc">24 分钟过去了 （GC）</button>
+      <button class="btn sm" type="button" data-a="yop">🗙 关闭并重新打开浏览器</button>
+      <button class="btn sm" type="button" data-a="gc">⏱ 过了 24 分钟（GC）</button>
       <label style="display:inline-flex;align-items:center;gap:6px;font-size:.9rem"><input type="checkbox" class="m14-regen" checked> 在输入 <code>session_regenerate_id(true)</code></label>
     </div>
     <div class="m14-g2">
       <div class="m14-br">
         <div class="m14-top"><i></i><i></i><i></i><div class="m14-url">https://hemis.univer.uz/</div></div>
-        <div class="m14-page">页面尚未打开. 点击上面的任何一个按.</div>
-        <div class="m14-dev"><b>DevTools › 应用程序 › 饼干</b><div class="m14-ck"></div></div>
+        <div class="m14-page">页面尚未打开。请点击上方的任一按钮。</div>
+        <div class="m14-dev"><b>DevTools › Application › Cookies</b><div class="m14-ck"></div></div>
       </div>
-      <div class="m14-srv"><b style="color:#93C5FD">服务器： /var/lib/php/sessions/</b><div class="m14-files"></div></div>
+      <div class="m14-srv"><b style="color:#93C5FD">server: /var/lib/php/sessions/</b><div class="m14-files"></div></div>
     </div>
-    <div class="m14-log">这里会显示HTTP日志...</div>
+    <div class="m14-log">HTTP 日志将显示在这里……</div>
   </div>
   <script>
   (function(){
@@ -846,21 +846,21 @@ $p = <span class="tb">session_get_cookie_params</span>();
     chiz();
   })();
   </script>
-  <div class="callout tip"><span class="ct">实验</span><p>1） 多次点击 login → profile → savat：看右边的文件如何扩大 （<code>savat|a:2:{…}</code> 这是PHP的 <code>serialize</code> 2） 关闭浏览器和profil：因为丢失了cookie，服务器无法识别您的身份，尽管旧文件仍然存在于服务器上. 3） 除掉该 cookie 并双击login： ID 不会改变 <b>会议固定</b> 这样就能让他们发动攻击.</p></div>
+  <div class="callout tip"><span class="ct">动手实验</span><p>1) 多点几次“login”→“profil”→“savat”，看右侧的文件是怎样变大的（<code>savat|a:2:{…}</code> 是 PHP 的 <code>serialize</code> 格式）。2) 点“关闭并重新打开浏览器”，再点“profil”：cookie 没了，所以服务器认不出你，尽管旧文件还留在服务器上。3) 取消勾选复选框，点两次“login”：ID 没有变化，这就给<b>会话固定</b>攻击开了门。</p></div>
 
   <h3>会话安全设置</h3>
-  <div class="table-wrap"><div class="cap">在表 14.2 中的重要session* 设置</div>
-  <table><thead><tr><th>配置</th><th>建议</th><th>为什么</th></tr></thead><tbody>
+  <div class="table-wrap"><div class="cap">表 14.2  php.ini 中重要的 session.* 设置</div>
+  <table><thead><tr><th>配置</th><th>建议</th><th>用途</th></tr></thead><tbody>
     <tr><td><code>session.cookie_httponly</code></td><td><code>1</code></td><td>JavaScript（<code>document.cookie</code>）无法读取PHPSESSID——通过XSS窃取变得更难</td></tr>
-    <tr><td><code>session.cookie_secure</code></td><td><code>1</code> （在一个HTTPS站点）</td><td>只有在加密连接下发送cookie</td></tr>
-    <tr><td><code>session.cookie_samesite</code></td><td><code>Lax</code> 或根据 <code>Strict</code></td><td>不会添加来自其他网站的请求中的cookie （针对CSRF，详见第15条）</td></tr>
-    <tr><td><code>session.use_strict_mode</code></td><td><code>1</code></td><td>服务器无法接受未自行创建的ID</td></tr>
-    <tr><td><code>session.gc_maxlifetime</code></td><td>没有声音 <code>1440</code> （三） 在</td><td>如果没有这么长的时间，会话将被视为过时</td></tr>
-    <tr><td><code>session.cookie_lifetime</code></td><td>没有声音 <code>0</code></td><td>cookie 会存储到浏览器关闭</td></tr>
+    <tr><td><code>session.cookie_secure</code></td><td><code>1</code>（HTTPS 网站）</td><td>cookie 只通过加密连接发送</td></tr>
+    <tr><td><code>session.cookie_samesite</code></td><td><code>Lax</code> 或 <code>Strict</code></td><td>来自其他网站的请求不会附带 cookie（用于防范 CSRF，详见第15讲）</td></tr>
+    <tr><td><code>session.use_strict_mode</code></td><td><code>1</code></td><td>服务器不接受不是自己生成的 ID</td></tr>
+    <tr><td><code>session.gc_maxlifetime</code></td><td>默认 <code>1440</code>（秒）</td><td>超过这段时间没有活动，会话即视为“过期”</td></tr>
+    <tr><td><code>session.cookie_lifetime</code></td><td>默认 <code>0</code></td><td>cookie 在浏览器关闭前一直有效</td></tr>
   </tbody></table></div>
   <p>这些设置也可以在代码中指定：<code>session_set_cookie_params(['httponly' =&gt; true, 'secure' =&gt; true, 'samesite' =&gt; 'Lax']);</code>——务必在<code>session_start()</code><b>之前</b>。</p>
 
-  <div class="w-order" data-title="安排安全登录过程" data-desc="在login.php中正确排序步骤"><script type="application/json">
+  <div class="w-order" data-title="给安全登录流程排序" data-desc="把 login.php 中的步骤排成正确顺序。"><script type="application/json">
   ["<code>session_start()</code> — hech qanday chiqishdan oldin","<code>$_SERVER['REQUEST_METHOD'] === 'POST'</code> ekanini tekshirish","在数据库中查找用户登录 （预备查询）","<code>password_verify()</code> bilan parolni tekshirish","<code>session_regenerate_id(true)</code> — ID’ni yangilash","<code>$_SESSION['user_id']</code> ga yozish","<code>header('Location: profil.php'); exit;</code>"]
   </script></div>
 
@@ -873,17 +873,17 @@ $p = <span class="tb">session_get_cookie_params</span>();
   </script></div>
 </section>
 
-<section class="sec" data-toc="模块：" data-sub="主题 14.2">
+<section class="sec" data-toc="表单" data-sub="主题 14.2">
   <h2>表单处理</h2>
-  <p class="lead-p">在my.gov.uz上申请，在Uzum上订单，在大学网站上招生简章 所有都是HTML形式. <b>nom=qiymat</b> 转换为对，然后将它们发送到服务器中. <code>$_GET</code> 和第 <code>$_POST</code> 可以等待.</p>
+  <p class="lead-p">my.gov.uz 上的申请、Uzum 上的订单、大学网站上的招生登记表，全都是 HTML 表单。浏览器把表单字段变成<b>名称=值</b>对发给服务器，PHP 则在现成的数组 <code>$_GET</code> 和 <code>$_POST</code> 中接收它们。</p>
 
-  <h3>获取或发送？</h3>
+  <h3>GET 还是 POST？</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">获取  显示</h4><ul><li>更多信息 <b>在URL中</b>: <code>qidiruv.php?q=noutbuk&amp;narx=5000000</code></li><li>可以添加到标签，也可以共享</li><li>存储在浏览器历史记录和服务器日志中</li><li>限制大小 （Apache 的查询行默认为 ~ 8 KB）</li><li><b>搜索，过和翻页</b> 对于</li></ul></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">POST  编辑</h4><ul><li>查询数据 <b>在本文</b> （身体）</li><li>在URL中看不到 （但没有加密，需要HTTPS！）</li><li>可发送大文件</li><li>如果按F5，浏览器会问你是否要重新发送？</li><li><b>登录，注册，付款和申请</b> 对于</li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">GET 表示“给我看”</h4><ul><li>数据放在 <b>URL 中</b>：<code>qidiruv.php?q=noutbuk&amp;narx=5000000</code></li><li>可以加入书签、分享给别人</li><li>会留在浏览器历史记录和服务器日志中</li><li>大小有限（Apache 中请求行默认约 8 KB）</li><li>用于<b>搜索、筛选、分页</b></li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">POST 表示“做修改”</h4><ul><li>数据放在请求的<b>请求体</b>（body）中</li><li>URL 中看不到（但也没有加密，需要 HTTPS！）</li><li>可以发送大量数据和文件</li><li>按 F5 时浏览器会询问“是否重新提交？”</li><li>用于<b>登录、注册、支付、提交申请</b></li></ul></div>
   </div>
 
-  <p>在下面的"请求检查器"中，填写表单并尝试更换方法. 浏览器可以看到它向服务器发送的是什么文本，以及PHP是如何变得庞大的.</p>
+  <p>在下面的“请求检查器”中填写表单，并试着切换请求方法。你能看到浏览器究竟向服务器发送了什么文本，PHP 又收到了怎样的数组。</p>
 
   <div class="card" id="m14-http">
     <style>
@@ -897,20 +897,20 @@ $p = <span class="tb">session_get_cookie_params</span>();
     <h4 style="margin-top:0">🔍 HTTP 请求检查器</h4>
     <div class="m14-f">
       <div><label>ism</label><input type="text" class="m14-i" value="Aziz Karimov"></div>
-      <div><label>分组</label><input type="text" class="m14-g" value="KI-21"></div>
+      <div><label>班级</label><input type="text" class="m14-g" value="KI-21"></div>
       <div><label>密码</label><input type="password" class="m14-p" value="Qovun2026!"></div>
     </div>
     <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap">
       <label><input type="radio" name="m14-met" value="GET" checked> method="get"</label>
       <label><input type="radio" name="m14-met" value="POST"> method="post"</label>
-      <button class="btn sm primary m14-yub" type="button">📤 提交</button>
+      <button class="btn sm primary m14-yub" type="button">📤 发送</button>
     </div>
     <div class="m14-br" style="margin-top:10px"><div class="m14-top"><i></i><i></i><i></i><div class="m14-url m14-u">https://univer.uz/ariza.php</div></div></div>
     <div class="m14-g2" style="margin-top:10px">
-      <div><b>浏览器发送的请求 （raw）</b><pre class="m14-raw"></pre></div>
-      <div><b>PHP 查看的数组</b><pre class="m14-arr"></pre></div>
+      <div><b>浏览器发送的请求（原始内容）</b><pre class="m14-raw"></pre></div>
+      <div><b>PHP 看到的数组</b><pre class="m14-arr"></pre></div>
     </div>
-    <div class="m14-warn">密码在地址行中是空的！ 它会留在浏览器历史记录，服务器日志和"引用者"标题中. 密码只能通过 POST （以及 HTTPS） 发送.</div>
+    <div class="m14-warn">⚠ 密码明晃晃地出现在地址栏里！它会留在浏览器历史记录、服务器日志和“Referer”标头中。密码只能用 POST（并通过 HTTPS）发送。</div>
   </div>
   <script>
   (function(){
@@ -937,15 +937,15 @@ $p = <span class="tb">session_get_cookie_params</span>();
     yub();
   })();
   </script>
-  <div class="callout info"><span class="ct">请观察</span><p>一个问题 <code>+</code> '等符号的使用 <code>%E2%80%98</code> 这样 <b>URL 的编码</b> 在填写 PHP 字体之前，它会自动解码. <b><code>name</code></b> 带着一个属性： <code>name</code>你根本就不会被送去！</p></div>
+  <div class="callout info"><span class="ct">请观察</span><p>空格变成了 <code>+</code>，“‘”这类字符变成了 <code>%E2%80%98</code>，这就是 <b>URL 编码</b>（percent-encoding）。PHP 在填充数组之前会自动解码。另外，字段是以它的 <b><code>name</code></b> 属性名发给服务器的：没有 <code>name</code> 的字段根本不会发送！</p></div>
 
-  <h3>模具加工的第5步</h3>
+  <h3>处理表单的 5 个步骤</h3>
   <ol class="steps">
-    <li><div class="st-title">检查方式</div><p><code>if ($_SERVER['REQUEST_METHOD'] === 'POST')</code>——避免首次打开表单（GET）时就弹出错误信息。</p></li>
+    <li><div class="st-title">检查请求方法</div><p><code>if ($_SERVER['REQUEST_METHOD'] === 'POST')</code>——避免首次打开表单（GET）时就弹出错误信息。</p></li>
     <li><div class="st-title">安全地获取数据</div><p><code>$ism = trim($_POST['ism'] ?? '');</code>——即使该字段没有传来，<code>??</code>（空值合并）也能避免“Undefined array key”警告。</p></li>
-    <li><div class="st-title">检查 （验证）</div><p>每个字段的规则：是否空，长度，格式 （<code>filter_var</code>, <code>preg_match</code>） 删除错误 <code>$xatolar</code> 让我们把它们整合到一个阵列中.</p></li>
-    <li><div class="st-title">如果有错误 ，请重新显示表单</div><p>保存输入的值 （粘贴形式，粘贴形式） 并将错误删除在字段旁.用户不需要重写所有内容.</p></li>
-    <li><div class="st-title">如果没有错误 ，则保存并转发 （PRG）</div><p>先写入数据库，然后执行<code>header('Location: rahmat.php', true, 303); exit;</code>。这样按F5就不会重复提交申请。</p></li>
+    <li><div class="st-title">校验数据</div><p>每个字段都有规则：是否为空、长度、格式（<code>filter_var</code>、<code>preg_match</code>）。把错误收集到 <code>$xatolar</code> 数组中。</p></li>
+    <li><div class="st-title">如有错误，重新显示表单</div><p>保留已输入的值（“粘性表单”，sticky form），并在字段旁显示错误。不要让用户把所有内容重新输一遍。</p></li>
+    <li><div class="st-title">如果没有错误，保存后重定向（PRG）</div><p>先写入数据库，然后执行<code>header('Location: rahmat.php', true, 303); exit;</code>。这样按F5就不会重复提交申请。</p></li>
   </ol>
   <pre class="code"><span class="code-cap">ariza.php — 完整示例</span><span class="tk">&lt;?php</span>
 $xatolar = [];
@@ -972,18 +972,18 @@ $ism = $email = <span class="ts">''</span>;
   <span class="tk">&lt;?php if</span> (<span class="tb">isset</span>($xatolar[<span class="ts">'ism'</span>])): <span class="tk">?&gt;</span>&lt;small&gt;<span class="tk">&lt;?=</span> $xatolar[<span class="ts">'ism'</span>] <span class="tk">?&gt;</span>&lt;/small&gt;<span class="tk">&lt;?php endif; ?&gt;</span>
   …
 &lt;/form&gt;</pre>
-  <div class="callout warn"><span class="ct">重要规则</span><p>在浏览器中 <code>required</code>, <code>type="email"</code>, <code>pattern</code> 只有 <b>便利性</b> 在 DevTools 中删除它们或在一秒钟内检查 <code>curl</code> 这样一来，你就能直接与他们联系. <b>服务器端检查是强制性的</b>在浏览器中，它是附加的.</p></div>
+  <div class="callout warn"><span class="ct">重要规则</span><p>浏览器中的 <code>required</code>、<code>type="email"</code>、<code>pattern</code> 只是为了<b>方便</b>。在 DevTools 里一秒钟就能删掉它们，也可以用 <code>curl</code> 直接发送请求。所以<b>服务器端校验是必须的</b>，浏览器端校验只是补充。</p></div>
 
-  <div class="w-trials" data-title="预测： isset， empty 和 form 字段"><script type="application/json">
+  <div class="w-trials" data-title="猜一猜：isset、empty 与表单字段"><script type="application/json">
   [{"t":"Bo‘sh maydon","task":"<p>Foydalanuvchi «ism» maydonini bo‘sh qoldirib yubordi. PHP’da:</p><pre class=\"code\">var_dump(isset($_POST['ism']));</pre>","predict":{"q":"Nima chiqadi?","o":["bool(true)","bool(false)","NULL","错误"],"a":0},"result":"<code>bool(true)</code>","why":"Matn maydoni bo‘sh bo‘lsa ham yuboriladi: <code>ism=</code>. Kalit bor, qiymati bo‘sh satr <code>''</code>. isset() faqat kalit yo‘q yoki null bo‘lsa false.","more":"Bo‘shlikni tekshirish uchun <code>trim($_POST['ism'] ?? '') === ''</code> yozing."},
    {"t":"Belgilanmagan checkbox","task":"<p>Formada <code>&lt;input type=\"checkbox\" name=\"rozi\"&gt;</code> bor, foydalanuvchi belgilamadi.</p><pre class=\"code\">var_dump(isset($_POST['rozi']));</pre>","predict":{"q":"Nima chiqadi?","o":["bool(true)","bool(false)","string(0) \"\"","string(3) \"off\""],"a":1},"result":"<code>bool(false)</code>","why":"没有选项的检查框 <b>根本不会发送</b>如果没有value <code>on</code> 他会来."},
    {"t":"«0» ham bo‘shmi?","task":"<p>Talaba «Farzandlar soni» maydoniga <code>0</code> yozdi.</p><pre class=\"code\">if (empty($_POST['farzand'])) { echo 'Maydon to‘ldirilmagan'; }</pre>","predict":{"q":"Nima bo‘ladi?","o":["什么都不会输出","显示没有填写的字段","错误","0 chiqadi"],"a":1},"result":"<code>Maydon to‘ldirilmagan</code>","why":"<code>empty(\"0\")</code> — true! PHP «0» satrini ham «bo‘sh» deb hisoblaydi. Bu ko‘p uchraydigan mantiqiy xato.","more":"Sonlarni <code>filter_input(..., FILTER_VALIDATE_INT)</code> bilan tekshiring va natijani <code>=== false</code> bilan solishtiring."},
    {"t":"域名相同","task":"<p>Formada ikkita maydon: <code>&lt;input name=\"til\" value=\"uz\"&gt;</code> va <code>&lt;input name=\"til\" value=\"en\"&gt;</code>.</p><pre class=\"code\">echo $_POST['til'];</pre>","predict":{"q":"Nima chiqadi?","o":["uz","en","Array","uz,en"],"a":1},"result":"<code>en</code>","why":"Oxirgisi oldingisini ustidan yozadi. Bir nechta qiymat olish uchun nomga <code>[]</code> qo‘shiladi: <code>name=\"til[]\"</code> → <code>$_POST['til']</code> massiv bo‘ladi."}]
   </script></div>
 
-  <h3>实时编辑：创建申请表格</h3>
-  <p>现在，你自己构建浏览器部分. 在JS中，一个小的"服务器模拟器"在提交表单时不会离开页面，而是显示PHP接受的数组.</p>
-  <div class="w-web" data-title="1. 奖学金申请表" data-height="330" data-desc="填写表格：POST方式，action=ariza.php，强制名称，邮件字段，至少3个组列表 （select），注释 （textarea） 和发送按. 然后填写并点击&quot;发送&quot;，然后看到$_POST.">
+  <h3>实时编辑器：制作一个申请表单</h3>
+  <p>现在由你自己来编写浏览器部分。JS 区域里的小型“服务器模拟器”在表单提交时不会跳离页面，而是显示 PHP 将要接收的数组。</p>
+  <div class="w-web" data-title="1. 奖学金申请表单" data-height="330" data-desc="完成表单：使用 POST 方法，action=ariza.php，必填的姓名、email 字段、至少含 3 个班级的下拉列表（select）、备注（textarea）和提交按钮。然后填写表单，点击“发送”，查看 $_POST。">
   <script type="text/plain" class="html">
 <form>
   <label>Ism-familiya
@@ -1045,46 +1045,46 @@ document.addEventListener('submit', function (e) {
 
 <section class="sec" data-toc="文件上传" data-sub="主题 14.3">
   <h2>文件上传</h2>
-  <p class="lead-p">将简历PDF上传到http，将化身图像上传到Telegram，将护照副本上传到my.gov.uz是日常的功能，但它也是最危险的功能之一：通过错误编写的下载脚本，黑客可以在服务器中放置自己的PHP文件并控制整个网站.</p>
+  <p class="lead-p">把简历 PDF 传到 HH.uz、头像传到 Telegram、护照复印件传到 my.gov.uz：文件上传是天天都在用的功能。但它也是最危险的功能之一：通过一个写得有问题的上传脚本，黑客可以把自己的 PHP 文件放到服务器上，进而控制整个网站。</p>
 
-  <h3>步骤 1： 正确的形式</h3>
+  <h3>第 1 步：正确的表单</h3>
   <pre class="code"><span class="code-cap">HTML</span>&lt;form method="<span class="ts">post</span>" action="<span class="ts">yukla.php</span>" enctype="<span class="ts">multipart/form-data</span>"&gt;
   &lt;input type="<span class="ts">hidden</span>" name="<span class="ts">MAX_FILE_SIZE</span>" value="<span class="ts">2097152</span>"&gt;   <span class="tc">&lt;!-- 2 MB; fayl maydonidan OLDIN --&gt;</span>
   &lt;input type="<span class="ts">file</span>" name="<span class="ts">rasm</span>" accept="<span class="ts">image/png,image/jpeg,image/webp</span>"&gt;
   &lt;button&gt;Yuklash&lt;/button&gt;
 &lt;/form&gt;</pre>
   <div class="grid c3">
-    <div class="feature"><div class="ic">1</div><h4>method="post"</h4><p>无法通过 GET 发送文件，因为它不能容纳 URL.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>enctype</h4><p><code>multipart/form-data</code> 否则，只能将文件发送到服务器 <b>标题：</b> 这样， <code>$_FILES</code> 这样就会变得空了.</p></div>
-    <div class="feature"><div class="ic">3</div><h4>accept</h4><p>只有选择窗口中的过器是不安全的！服务器仍然会检查.</p></div>
+    <div class="feature"><div class="ic">1</div><h4>method="post"</h4><p>文件无法用 GET 发送，URL 装不下。</p></div>
+    <div class="feature"><div class="ic">2</div><h4>enctype</h4><p>没有 <code>multipart/form-data</code>，服务器只能收到文件<b>名</b>，<code>$_FILES</code> 会是空的。</p></div>
+    <div class="feature"><div class="ic">3</div><h4>accept</h4><p>这只是文件选择窗口里的过滤器，并不是安全措施！服务器照样要检查。</p></div>
   </div>
 
-  <h3>步骤 2： $_FILES 阵列</h3>
-  <p>一旦文件到达，PHP将其转移到一个临时文件 （例如 <code>/tmp/phpA1b2C3</code>） 存储并提供有关信息 <code>$_FILES['rasm']</code> 如果您在请求完成之前未删除该文件，PHP将会对其进行重置. <b>删除它们</b>.</p>
-  <div class="table-wrap"><div class="cap">表14.3. $_FILES['图片] 的密钥</div>
-  <table><thead><tr><th>键</th><th>示例</th><th>这是否可信？</th></tr></thead><tbody>
-    <tr><td><code>name</code></td><td><code>avatar.png</code></td><td>用户提供的名称; <code>../../index.php</code> 也可以是</td></tr>
-    <tr><td><code>full_path</code></td><td><code>rasmlar/avatar.png</code></td><td>从PHP 8.1+开始，当文件被加载时的相对路径</td></tr>
-    <tr><td><code>type</code></td><td><code>image/png</code></td><td>由浏览器编写，易于伪造</td></tr>
-    <tr><td><code>tmp_name</code></td><td><code>/tmp/phpA1b2C3</code></td><td>✓  是服务器创建的临时文件</td></tr>
-    <tr><td><code>error</code></td><td><code>0</code></td><td>✓  PHP 本身插入的代码</td></tr>
-    <tr><td><code>size</code></td><td><code>48213</code></td><td>✓ 在字节中，服务器测量</td></tr>
+  <h3>第 2 步：$_FILES 数组</h3>
+  <p>文件到达后，PHP 把它保存到临时目录（例如 <code>/tmp/phpA1b2C3</code>），并把相关信息写入 <code>$_FILES['rasm']</code>。如果请求结束前你没有把文件移走，PHP 就会把它<b>删除掉</b>。</p>
+  <div class="table-wrap"><div class="cap">表 14.3  $_FILES['rasm'] 的键</div>
+  <table><thead><tr><th>键</th><th>示例</th><th>可以信任吗？</th></tr></thead><tbody>
+    <tr><td><code>name</code></td><td><code>avatar.png</code></td><td>✕：文件名由用户提供，甚至可能是 <code>../../index.php</code></td></tr>
+    <tr><td><code>full_path</code></td><td><code>rasmlar/avatar.png</code></td><td>✕：PHP 8.1+ 起提供，上传文件夹时的相对路径</td></tr>
+    <tr><td><code>type</code></td><td><code>image/png</code></td><td>✕：由浏览器填写，很容易伪造</td></tr>
+    <tr><td><code>tmp_name</code></td><td><code>/tmp/phpA1b2C3</code></td><td>✓：服务器创建的临时文件</td></tr>
+    <tr><td><code>error</code></td><td><code>0</code></td><td>✓：由 PHP 自己设置的代码</td></tr>
+    <tr><td><code>size</code></td><td><code>48213</code></td><td>✓：以字节为单位，由服务器测得</td></tr>
   </tbody></table></div>
 
-  <div class="table-wrap"><div class="cap">表 14.4 . 上传错误代码 （错误）</div>
+  <div class="table-wrap"><div class="cap">表 14.4  上传错误代码（error）</div>
   <table><thead><tr><th>代码</th><th>常量</th><th>含义</th></tr></thead><tbody>
     <tr><td>0</td><td><code>UPLOAD_ERR_OK</code></td><td>没有错误</td></tr>
-    <tr><td>1</td><td><code>UPLOAD_ERR_INI_SIZE</code></td><td>在 php.ini 中 <code>upload_max_filesize</code> （深度： 2M） 以上</td></tr>
-    <tr><td>2</td><td><code>UPLOAD_ERR_FORM_SIZE</code></td><td>在格式中 <code>MAX_FILE_SIZE</code> 大于</td></tr>
-    <tr><td>3</td><td><code>UPLOAD_ERR_PARTIAL</code></td><td>文件部分上传 （连接中断）</td></tr>
-    <tr><td>4</td><td><code>UPLOAD_ERR_NO_FILE</code></td><td>未选择文件</td></tr>
-    <tr><td>6</td><td><code>UPLOAD_ERR_NO_TMP_DIR</code></td><td>没有临时文件</td></tr>
-    <tr><td>7</td><td><code>UPLOAD_ERR_CANT_WRITE</code></td><td>无法写入磁盘</td></tr>
-    <tr><td>8</td><td><code>UPLOAD_ERR_EXTENSION</code></td><td>PHP 扩展的加载已停止</td></tr>
+    <tr><td>1</td><td><code>UPLOAD_ERR_INI_SIZE</code></td><td>超过 php.ini 中的 <code>upload_max_filesize</code>（默认 2M）</td></tr>
+    <tr><td>2</td><td><code>UPLOAD_ERR_FORM_SIZE</code></td><td>超过表单中的 <code>MAX_FILE_SIZE</code></td></tr>
+    <tr><td>3</td><td><code>UPLOAD_ERR_PARTIAL</code></td><td>文件只上传了一部分（连接中断）</td></tr>
+    <tr><td>4</td><td><code>UPLOAD_ERR_NO_FILE</code></td><td>没有选择文件</td></tr>
+    <tr><td>6</td><td><code>UPLOAD_ERR_NO_TMP_DIR</code></td><td>缺少临时目录</td></tr>
+    <tr><td>7</td><td><code>UPLOAD_ERR_CANT_WRITE</code></td><td>写入磁盘失败</td></tr>
+    <tr><td>8</td><td><code>UPLOAD_ERR_EXTENSION</code></td><td>某个 PHP 扩展中止了上传</td></tr>
   </tbody></table></div>
-  <div class="callout note"><span class="ct">你知道吗？</span><p>没有5号码 这个数字不适用.另一个陷：整个查询 <code>post_max_size</code> 如果大于 （距离： 8M），PHP <code>$_POST</code> 和第 <code>$_FILES</code> 时间： <b>完全空的</b> 没有任何错误代码. 每个查询的文件数量 <code>max_file_uploads</code> 只有20个.</p></div>
+  <div class="callout note"><span class="ct">你知道吗？</span><p>没有代码 5，这个数字未被使用。还有一个陷阱：如果整个请求超过 <code>post_max_size</code>（默认 8M），PHP 会让 <code>$_POST</code> 和 <code>$_FILES</code> <b>完全为空</b>，连错误代码都没有。单个请求中的文件数量则由 <code>max_file_uploads</code>（默认 20）限制。</p></div>
 
-  <p>在下面的可视化工具中 ，请从您的计算机选择任何文件 （该文件不会被发送到任何地方，只能在浏览器内）. 工作室 <code>$_FILES</code> 显示服务器检查的样子和内容.名称 <code>.png</code> 试用已转换到的文本文件！</p>
+  <p>在下面的可视化工具中，从电脑里任选一个文件（文件不会发送到任何地方，一切都在浏览器内完成）。工作室会显示 <code>$_FILES</code> 的样子以及服务器检查的结果。再试试把文本文件改名为 <code>.png</code>！</p>
 
   <div class="card" id="m14-fay">
     <style>
@@ -1094,16 +1094,16 @@ document.addEventListener('submit', function (e) {
       #m14-fay .m14-v .ok{border-left:4px solid var(--ok)}#m14-fay .m14-v .no{border-left:4px solid var(--bad)}
       #m14-fay select{padding:5px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--bg);color:var(--text)}
     </style>
-    <h4 style="margin-top:0">$_FILES 的视觉化工具</h4>
+    <h4 style="margin-top:0">📎 $_FILES 可视化工具</h4>
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">
-      <input type="file" class="m14-file" aria-label="选择一个文件">
-      <button class="btn sm m14-bosh" type="button">没有文件发送</button>
-      <label style="font-size:.9rem">上传_max_filesize =
+      <input type="file" class="m14-file" aria-label="选择文件">
+      <button class="btn sm m14-bosh" type="button">不选文件直接提交</button>
+      <label style="font-size:.9rem">upload_max_filesize =
         <select class="m14-lim"><option value="1048576">1M</option><option value="2097152" selected>2M</option><option value="8388608">8M</option></select></label>
     </div>
     <div class="m14-g2" style="margin-top:10px">
-      <div><b>print_r($_FILES['rasm'])</b><pre class="m14-dump">选择一个文件...</pre></div>
-      <div><b>文件的第一个字节 （finfo只读）</b><pre class="m14-hex">—</pre></div>
+      <div><b>print_r($_FILES['rasm'])</b><pre class="m14-dump">请选择文件……</pre></div>
+      <div><b>文件开头的字节（finfo 读取的就是它们）</b><pre class="m14-hex">—</pre></div>
     </div>
     <div class="m14-v"></div>
   </div>
@@ -1156,7 +1156,7 @@ document.addEventListener('submit', function (e) {
   })();
   </script>
 
-  <h3>步骤 3： 安全存储代码</h3>
+  <h3>第 3 步：安全保存文件的代码</h3>
   <pre class="code"><span class="code-cap">yukla.php</span><span class="tk">&lt;?php</span>
 $f = $_FILES[<span class="ts">'rasm'</span>] ?? <span class="tk">null</span>;
 <span class="tk">if</span> (!$f || $f[<span class="ts">'error'</span>] !== UPLOAD_ERR_OK) {
@@ -1176,14 +1176,14 @@ $manzil   = <span class="ts">'/var/www/storage/uploads/'</span> . $yangiNom;    
     <span class="tk">exit</span>(<span class="ts">'Saqlab bo‘lmadi'</span>);
 }
 <span class="tk">echo</span> <span class="ts">'Yuklandi ✅'</span>;</pre>
-  <div class="callout tip"><span class="ct">为什么是移动_上传的_文件 （）？</span><p>在移动之前，它实际上是对文件的 <b>通过HTTP POST进行加载</b>检查了该项目的 <code>is_uploaded_file()</code> ） 简单 <code>rename()</code> 或根据 <code>copy()</code> 而攻击者 <code>tmp_name</code> 如果其他系统改变了文件的路径，它也会继续运行.</p></div>
-  <div class="callout info"><span class="ct">多个文件</span><p><code>&lt;input type="file" name="rasmlar[]" multiple&gt;</code> 如果是 <code>$_FILES</code> 的结构是： <code>$_FILES['rasmlar']['name'][0]</code>, <code>$_FILES['rasmlar']['name'][1]</code>, <code>$_FILES['rasmlar']['tmp_name'][0]</code>因此 ... <code>foreach ($_FILES['rasmlar']['tmp_name'] as $i =&gt; $tmp)</code> 这样一个循环. 详细信息在实验室工作中.</p></div>
+  <div class="callout tip"><span class="ct">为什么偏偏要用 move_uploaded_file()？</span><p>移动文件之前，它会检查该文件是否确实是<b>通过 HTTP POST 上传的</b>（和 <code>is_uploaded_file()</code> 一样）。而普通的 <code>rename()</code> 或 <code>copy()</code>，即使攻击者把某个系统文件的路径“偷换”到 <code>tmp_name</code> 的位置，也照样会执行。</p></div>
+  <div class="callout info"><span class="ct">多个文件</span><p>使用 <code>&lt;input type="file" name="rasmlar[]" multiple&gt;</code> 时，<code>$_FILES</code> 会以“翻转”的结构传来：<code>$_FILES['rasmlar']['name'][0]</code>、<code>$_FILES['rasmlar']['name'][1]</code>、<code>$_FILES['rasmlar']['tmp_name'][0]</code>……因此要写成 <code>foreach ($_FILES['rasmlar']['tmp_name'] as $i =&gt; $tmp)</code> 这样的循环。详见实验课 16。</p></div>
 
-  <div class="w-match" data-title="错误代码和情况"><script type="application/json">
+  <div class="w-match" data-title="错误代码与对应情况"><script type="application/json">
   [["<code>error = 0</code>","所有的文件都在tmp文件中等待"],["<code>error = 1</code>","文件大于 upload_max_filesize"],["<code>error = 2</code>","文件格式大于MAX_FILE_SIZE"],["<code>error = 3</code>","地铁中断了互联网 文件没有到达"],["<code>error = 4</code>","用户没有选择文件，只需点击\"上传\""]]
   </script></div>
 
-  <div class="w-web" data-title="2 ， 图像上传模板" data-height="300" data-desc="输入配置文件的化身图形加载形式： POST， enctype=multipart/form-data， action=yukla.php; 从文件中取出 MAX_FILE_SIZE （2 MB = 2097152）; name=avatar 和 accept 只显示图片; label （for  id） 与文件相关联">
+  <div class="w-web" data-title="2. 头像上传表单" data-height="300" data-desc="编写上传个人头像的表单：POST，enctype=multipart/form-data，action=yukla.php；在文件字段之前放 MAX_FILE_SIZE（2 MB = 2097152）；name=avatar，并用 accept 只显示图片；label 要与文件字段关联（for ↔ id）。">
   <script type="text/plain" class="html">
 <h3>Profil rasmi</h3>
 <form>
@@ -1235,41 +1235,41 @@ document.addEventListener('submit', function (e) {
 
 <section class="sec" data-toc="安全基础" data-sub="主题 14.4">
   <h2>安全基础</h2>
-  <p class="lead-p">网络安全的黄金规则就是一个句子： <b>不要相信来自用户的任何信息</b>. 格式字段，URL，cookie，文件名甚至是 <code>$_SERVER['HTTP_USER_AGENT']</code> 所有这些都可能被攻击者删除. 在本节中，我们将介绍每位PHP程序员必须知道的6个基本防护规则;在第15讲中详细分析了攻击本身 （XSS，SQL injection，CSRF）.</p>
+  <p class="lead-p">Web 安全的黄金法则只有一句话：<b>“不要相信任何来自用户的东西”</b>。表单字段、URL 参数、cookie、文件名，甚至 <code>$_SERVER['HTTP_USER_AGENT']</code>，攻击者都可以随意编写后发送。本节介绍每位 PHP 开发者必须掌握的 6 条基本防护规则；攻击手法本身（XSS、SQL 注入、CSRF）将在第15讲中详细分析。</p>
 
   <figure class="fig">
-    <svg viewBox="0 0 680 190" role="img" aria-label="过输入，屏幕退出">
+    <svg viewBox="0 0 680 190" role="img" aria-label="过滤输入，转义输出">
       <defs><marker id="m14-ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#B3B8DA"/></marker></defs>
       <g font-family="DM Sans, sans-serif" font-size="14">
-        <text x="340" y="30" text-anchor="middle" fill="#8B91B8" font-size="13">过输入 逃生输出</text>
+        <text x="340" y="30" text-anchor="middle" fill="#8B91B8" font-size="13">“Filter input — escape output”（过滤输入，转义输出）</text>
         <rect x="10" y="50" width="130" height="90" rx="14" fill="rgba(244,114,182,.15)" stroke="#F472B6" stroke-width="2"/>
-        <text x="75" y="88" text-anchor="middle" fill="#F472B6" font-weight="700">导论</text><text x="75" y="108" text-anchor="middle" fill="#8B91B8" font-size="12">$_POST， $_GET， 没有一个</text><text x="75" y="124" text-anchor="middle" fill="#8B91B8" font-size="12">$_FILES，一个cookie</text>
+        <text x="75" y="88" text-anchor="middle" fill="#F472B6" font-weight="700">导论</text><text x="75" y="108" text-anchor="middle" fill="#8B91B8" font-size="12">$_POST、$_GET、</text><text x="75" y="124" text-anchor="middle" fill="#8B91B8" font-size="12">$_FILES、cookie</text>
         <rect x="190" y="50" width="130" height="90" rx="14" fill="rgba(251,191,36,.12)" stroke="#FBBF24" stroke-width="2"/>
-        <text x="255" y="85" text-anchor="middle" fill="#D69E1A" font-weight="700">检查时间</text><text x="255" y="105" text-anchor="middle" fill="#8B91B8" font-size="12">过器， preg_match</text><text x="255" y="122" text-anchor="middle" fill="#8B91B8" font-size="12">长度，间隔</text>
+        <text x="255" y="85" text-anchor="middle" fill="#D69E1A" font-weight="700">检查</text><text x="255" y="105" text-anchor="middle" fill="#8B91B8" font-size="12">filter_var、preg_match</text><text x="255" y="122" text-anchor="middle" fill="#8B91B8" font-size="12">长度、范围</text>
         <rect x="370" y="50" width="130" height="90" rx="14" fill="rgba(96,165,250,.12)" stroke="#60A5FA" stroke-width="2"/>
-        <text x="435" y="85" text-anchor="middle" fill="#60A5FA" font-weight="700">处理方式</text><text x="435" y="105" text-anchor="middle" fill="#8B91B8" font-size="12">准备 PDO 的</text><text x="435" y="122" text-anchor="middle" fill="#8B91B8" font-size="12">password_hash()</text>
+        <text x="435" y="85" text-anchor="middle" fill="#60A5FA" font-weight="700">处理</text><text x="435" y="105" text-anchor="middle" fill="#8B91B8" font-size="12">PDO prepare()</text><text x="435" y="122" text-anchor="middle" fill="#8B91B8" font-size="12">password_hash()</text>
         <rect x="550" y="50" width="120" height="90" rx="14" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-width="2"/>
-        <text x="610" y="85" text-anchor="middle" fill="#1FB386" font-weight="700">输出</text><text x="610" y="105" text-anchor="middle" fill="#8B91B8" font-size="12">htmlspecialchars()</text><text x="610" y="122" text-anchor="middle" fill="#8B91B8" font-size="12">在 HTML 中安全</text>
+        <text x="610" y="85" text-anchor="middle" fill="#1FB386" font-weight="700">输出</text><text x="610" y="105" text-anchor="middle" fill="#8B91B8" font-size="12">htmlspecialchars()</text><text x="610" y="122" text-anchor="middle" fill="#8B91B8" font-size="12">安全写入 HTML</text>
         <path d="M140 95h45M320 95h45M500 95h45" stroke="#B3B8DA" stroke-width="2" marker-end="url(#m14-ar)"/>
-        <text x="340" y="175" text-anchor="middle" fill="#8B91B8" font-size="12">在每个边界 （浏览器 → PHP → 基础 → HTML） 中 ，数据将根据该位置的语言进行处理</text>
+        <text x="340" y="175" text-anchor="middle" fill="#8B91B8" font-size="12">在每个边界（浏览器 → PHP → 数据库 → HTML）上，数据都要按该处的“语言”进行处理</text>
       </g>
     </svg>
-    <figcaption><b>14.1 图</b> 服务器内数据安全路径</figcaption>
+    <figcaption><b>图 14.1</b> 数据在服务器内部的安全路径</figcaption>
   </figure>
 
-  <div class="table-wrap"><div class="cap">表 14.5 . PHP 应用程序的 6 个基本安全规则</div>
-  <table><thead><tr><th>#</th><th>规则</th><th>在PHP中如何</th><th>防御什么</th></tr></thead><tbody>
-    <tr><td>1</td><td>检查登录</td><td><code>filter_var()</code>, <code>filter_input()</code>, <code>preg_match()</code>， 白色清单</td><td>错误的恶意数据</td></tr>
-    <tr><td>2</td><td>屏幕显示出口</td><td><code>htmlspecialchars($s)</code> 在 HTML 中始终输出</td><td>其他脚本</td></tr>
-    <tr><td>3</td><td>将SQL与数据分离</td><td>标签： 原产地/米 <b>已准备的查询</b> (<code>prepare</code> + <code>execute</code>)</td><td>SQL injection</td></tr>
-    <tr><td>4</td><td>删除密码</td><td><code>password_hash()</code> / <code>password_verify()</code>; <b>这不是md5/sha1！</b></td><td>如果数据库被盗 ， 如何查找密码</td></tr>
-    <tr><td>5</td><td>隐藏错误</td><td>在工作服务器上 <code>display_errors = Off</code>, <code>log_errors = On</code></td><td>路径，SQL，版本排序</td></tr>
-    <tr><td>6</td><td>分离文件</td><td>上传的内容在网页之外，名称随机，类型为finfo</td><td>将 PHP 安装到服务器上</td></tr>
+  <div class="table-wrap"><div class="cap">表 14.5  PHP 应用的 6 条基本防护规则</div>
+  <table><thead><tr><th>#</th><th>规则</th><th>PHP 中的做法</th><th>防范什么</th></tr></thead><tbody>
+    <tr><td>1</td><td>检查输入</td><td><code>filter_var()</code>、<code>filter_input()</code>、<code>preg_match()</code>、白名单（whitelist）</td><td>错误或恶意的数据</td></tr>
+    <tr><td>2</td><td>转义输出</td><td><code>htmlspecialchars($s)</code>：输出到 HTML 时一律使用</td><td>XSS（外来脚本）</td></tr>
+    <tr><td>3</td><td>把 SQL 与数据分开</td><td>PDO/mysqli 的<b>预处理语句</b>（<code>prepare</code> + <code>execute</code>）</td><td>SQL injection</td></tr>
+    <tr><td>4</td><td>对密码做哈希</td><td><code>password_hash()</code> / <code>password_verify()</code>；<b>不要用 md5/sha1！</b></td><td>数据库被盗时密码泄露</td></tr>
+    <tr><td>5</td><td>隐藏错误信息</td><td>生产服务器上设置 <code>display_errors = Off</code>、<code>log_errors = On</code></td><td>泄露路径、SQL 和版本信息</td></tr>
+    <tr><td>6</td><td>隔离文件</td><td>上传文件放在 Web 根目录之外，使用随机文件名，用 finfo 判断类型</td><td>向服务器“塞入” PHP 脚本</td></tr>
   </tbody></table></div>
 
-  <h3>显示输出： htmlspecialchars （（）</h3>
-  <p>在学生的注释框中 <code>&lt;script&gt;…</code> 如果我们把它 <code>echo $izoh;</code> 浏览器可以看到这段文字. <b>编码：</b> 在每一个打开评论的人身上. <code>htmlspecialchars()</code> 将五个符号转换为"无害"：</p>
-  <div class="table-wrap"><div class="cap">14.6表. htmlspecialchars() 的替换 （PHP 8.1+ 默示标签： ENT_QUOTES 关于 ENT_SUBSTITUTE 关于 ENT_HTML401）</div>
+  <h3>转义输出：htmlspecialchars()</h3>
+  <p>一名学生在评论框里写了 <code>&lt;script&gt;…</code>。如果你用 <code>echo $izoh;</code> 输出它，浏览器会把这段文字当成<b>代码</b>，在每个打开评论的人那里执行。<code>htmlspecialchars()</code> 会把五个字符转换成“无害”的形式：</p>
+  <div class="table-wrap"><div class="cap">表 14.6  htmlspecialchars() 的替换规则（PHP 8.1+ 默认标志：ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401）</div>
   <table><thead><tr><th>标志</th><th>&amp;</th><th>&lt;</th><th>&gt;</th><th>"</th><th>'</th></tr></thead><tbody>
     <tr><td>结果</td><td><code>&amp;amp;</code></td><td><code>&amp;lt;</code></td><td><code>&amp;gt;</code></td><td><code>&amp;quot;</code></td><td><code>&amp;#039;</code></td></tr>
   </tbody></table></div>
@@ -1279,9 +1279,9 @@ document.addEventListener('submit', function (e) {
 
 <span class="tc">// qisqa yordamchi — shablonlarda qulay</span>
 <span class="tk">function</span> <span class="tb">e</span>(<span class="tk">string</span> $s): <span class="tk">string</span> { <span class="tk">return</span> <span class="tb">htmlspecialchars</span>($s, ENT_QUOTES, <span class="ts">'UTF-8'</span>); }</pre>
-  <p>在浏览器中 ，相同的原理：在 JavaScript 中显示用户文本 <code>innerHTML</code> 没有， <code>textContent</code> 在下面的任务中，你将修复一个危险的注释框.</p>
+  <p>浏览器中也是同样的原则：在 JavaScript 中，不要把用户文本写进 <code>innerHTML</code>，而要写进 <code>textContent</code>，或者先进行转义。在下面的任务中，你要修复一面充满危险评论的留言墙。</p>
 
-  <div class="w-web" data-title="3 ， 笔记框：记录截图" data-height="300" data-desc="在JS部分：1）function xavfsiz(s)像htmlspecialchars一样替换字符&amp; &lt; &gt; &quot; '（&amp;要最先处理！）；2）«Qo‘shish»按钮应安全地把评论添加到列表（应显示为文本而不是标签）；空评论或只含空格的评论不得添加。可输入&amp;lt;b&amp;gt;Salom&amp;lt;/b&amp;gt;进行测试。">
+  <div class="w-web" data-title="3. 评论墙：编写转义代码" data-height="300" data-desc="在JS部分：1）function xavfsiz(s)像htmlspecialchars一样替换字符&amp; &lt; &gt; &quot; '（&amp;要最先处理！）；2）«Qo‘shish»按钮应安全地把评论添加到列表（应显示为文本而不是标签）；空评论或只含空格的评论不得添加。可输入&amp;lt;b&amp;gt;Salom&amp;lt;/b&amp;gt;进行测试。">
   <script type="text/plain" class="html">
 <h3>💬 Izohlar</h3>
 <input id="izoh" placeholder="Izohingiz…">
@@ -1313,7 +1313,7 @@ document.getElementById('qosh').addEventListener('click', function () {
    {"js":"var i=document.querySelector('#izoh'), n=document.querySelectorAll('#royxat li').length; i.value='   '; document.querySelector('#qosh').click(); return document.querySelectorAll('#royxat li').length===n;","nom":"不能添加空或只有值的注释"},
    {"js":"var i=document.querySelector('#izoh'); i.value='Zo‘r dars!'; document.querySelector('#qosh').click(); var li=document.querySelector('#royxat li:last-child'); return !!li && li.textContent.trim()==='Zo‘r dars!';","nom":"将简单注释添加到列表中"}
   ]</script></div>
-  <details class="qa"><summary>解决方案 （JS）</summary><pre class="code"><span class="tk">function</span> <span class="tb">xavfsiz</span>(s) {
+  <details class="qa"><summary>💡 参考答案（JS）</summary><pre class="code"><span class="tk">function</span> <span class="tb">xavfsiz</span>(s) {
   <span class="tk">return</span> String(s)
     .replace(<span class="ts">/&amp;/g</span>, <span class="ts">'&amp;amp;'</span>)      <span class="tc">// birinchi! aks holda &amp;lt; ham ikki marta ekranlanadi</span>
     .replace(<span class="ts">/&lt;/g</span>, <span class="ts">'&amp;lt;'</span>)
@@ -1329,8 +1329,8 @@ document.getElementById(<span class="ts">'qosh'</span>).addEventListener(<span c
   <span class="tc">// muqobil: var li = document.createElement('li'); li.textContent = matn; royxat.appendChild(li);</span>
 });</pre></details>
 
-  <h3>密码：仅使用password_hash</h3>
-  <p>世界上一些最受欢迎的服务数据库被盗，数百万个密码泄露了. 原因在于密码通常是用开放式或快速哈希 （md5，sha1） 来存储的. 这种哈希可以每秒检查数十亿次. 在PHP中，正确的方式只有一个：</p>
+  <h3>密码：只用 password_hash()</h3>
+  <p>世界上多家知名服务的数据库曾被盗，数百万密码因此泄露，原因往往是密码以明文或“快速”哈希（md5、sha1）保存。现代显卡每秒能尝试数十亿个这样的哈希。在 PHP 中正确的做法只有一个：</p>
   <pre class="code"><span class="code-cap">注册与登录</span><span class="tc">// ro‘yxatdan o‘tishda</span>
 $xesh = <span class="tb">password_hash</span>($_POST[<span class="ts">'parol'</span>], PASSWORD_DEFAULT);
 <span class="tc">// → "$2y$..." (bcrypt, 60 belgi; ichida tasodifiy «tuz» — salt — va murakkablik darajasi bor)</span>
@@ -1341,29 +1341,29 @@ $xesh = <span class="tb">password_hash</span>($_POST[<span class="ts">'parol'</s
     <span class="tc">// parol to‘g‘ri</span>
     <span class="tk">if</span> (<span class="tb">password_needs_rehash</span>($user[<span class="ts">'parol_xesh'</span>], PASSWORD_DEFAULT)) { <span class="tc">/* yangi xeshni yozib qo‘yish */</span> }
 }</pre>
-  <div class="callout info"><span class="ct">为什么相同的密码每次都会有不同的？</span><p><code>password_hash("12345", PASSWORD_DEFAULT)</code> 每次都会添加新的随机盐，然后将其存储在缓冲区内. <code>==</code> 不同于，只有 <code>password_verify()</code> 没有.</p></div>
+  <div class="callout info"><span class="ct">为什么同一个密码每次得到的哈希都不一样？</span><p>调用两次 <code>password_hash("12345", PASSWORD_DEFAULT)</code>，会得到两个不同的结果：每次都会加入新的随机盐值，并保存在哈希内部。因此不能用 <code>==</code> 比较哈希，只能用 <code>password_verify()</code>。</p></div>
 
-  <h3>SQL： 预设的查询</h3>
+  <h3>SQL：预处理语句</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--bad)">有危险</h4><pre class="code">$sql = <span class="ts">"SELECT * FROM talaba
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">✕ 危险</h4><pre class="code">$sql = <span class="ts">"SELECT * FROM talaba
         WHERE login = '$login'"</span>;
-$db-&gt;<span class="tb">query</span>($sql);</pre><p style="margin:0">没有登录 <code>' OR '1'='1</code> 这将改变查询内容.</p></div>
+$db-&gt;<span class="tb">query</span>($sql);</pre><p style="margin:0">如果用 <code>' OR '1'='1</code> 代替用户名输入，查询的含义就变了。</p></div>
     <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ 安全</h4><pre class="code">$st = $db-&gt;<span class="tb">prepare</span>(<span class="ts">'SELECT * FROM talaba
         WHERE login = ?'</span>);
-$st-&gt;<span class="tb">execute</span>([$login]);</pre><p style="margin:0">数据不是在 SQL 文本中，而是在单独的文件中 （如你在第 13 讲座看到的那样）.</p></div>
+$st-&gt;<span class="tb">execute</span>([$login]);</pre><p style="margin:0">数据并不放在 SQL 文本里，而是装在单独的“袋子”中传递（在第13讲里见过）。</p></div>
   </div>
 
-  <h3>错误消息和设置</h3>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>php. ini （工作服务器）</span></div><pre>display_errors = Off        ; foydalanuvchi xato matnini ko‘rmaydi
+  <h3>错误信息与设置</h3>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>php.ini（生产服务器）</span></div><pre>display_errors = Off        ; foydalanuvchi xato matnini ko‘rmaydi
 log_errors     = On         ; xatolar jurnalga yoziladi
 error_log      = /var/log/php/xato.log
 expose_php     = Off        ; "X-Powered-By: PHP/8.x" sarlavhasini yashirish
 session.cookie_httponly = 1
 session.cookie_secure   = 1
 session.use_strict_mode = 1</pre></div>
-  <p>您的开发计算机则是相反： <code>display_errors = On</code> 和第 <code>error_reporting = E_ALL</code> 可以立即查看错误. 如果在工作站点上出现"Access denied for user 'root'@'localhost'"这样的消息，您将免费向攻击者提供用户名和服务器结构信息.</p>
+  <p>而在开发（dev）电脑上正好相反：设置 <code>display_errors = On</code> 和 <code>error_reporting = E_ALL</code>，以便立刻看到错误。如果线上网站出现“Access denied for user 'root'@'localhost'”这样的提示，你就是把用户名和服务器结构的信息白白送给了攻击者。</p>
 
-  <div class="w-quiz" data-title="什么是保护的原则？"><script type="application/json">
+  <div class="w-quiz" data-title="哪条规则能防住它？"><script type="application/json">
   [{"q":"在注释中 <code>&lt;script&gt;</code> 如何防止其他用户使用它？","o":["Chiqarishda <code>htmlspecialchars()</code>","Parolni <code>password_hash()</code> qilish","<code>display_errors = Off</code>","<code>session_regenerate_id()</code>"],"a":0,"e":"屏蔽这些输出是SSD的主要预防措施."},
    {"q":"存储密码的正确方法是什么？","o":["<code>password_hash($p, PASSWORD_DEFAULT)</code>","<code>md5($p)</code>","<code>sha1($p . 'tuz')</code>","<code>base64_encode($p)</code>"],"a":0,"e":"md5/sha1是非常快的，base64不是一个哈希."},
    {"q":"上传图片的最安全位置是哪里？","o":["随机命名的网页外文件","<code>public_html/uploads/</code> 用原名表示","Sessiya ichida","Brauzer cookie’sida"],"a":0,"e":"Ildizdan tashqaridagi fayl URL orqali to‘g‘ridan-to‘g‘ri ishga tushirilmaydi; nomni ham hujumchi tanlay olmaydi."},
@@ -1374,31 +1374,31 @@ session.use_strict_mode = 1</pre></div>
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td><code>session_start()</code> 在 HTML 或 <code>echo</code> 在</td><td>不能发送会话cookie 头条已经发送了</td><td>在文件的最前面; <code>&lt;?php</code> 没有空格</td></tr>
-    <tr><td><code>header('Location: …');</code>之后缺少<code>exit</code></td><td>转发后的代码仍会执行 （例如，隐藏页面内容被删除）</td><td><code>header(…); exit;</code></td></tr>
-    <tr><td>在表格中 <code>enctype</code> 被遗忘的</td><td><code>$_FILES</code> 只有文件名出现</td><td><code>enctype="multipart/form-data"</code> + <code>method="post"</code></td></tr>
-    <tr><td><code>$_FILES['f']['type']</code> 如何相信</td><td><code>shell.php</code> 时间： <code>image/png</code> 可以发送到</td><td><code>finfo</code> 在文件中查找，白名单</td></tr>
-    <tr><td><code>move_uploaded_file($tmp, 'uploads/' . $_FILES['f']['name'])</code></td><td>用名 <code>../</code> 或根据 <code>.php</code> 进入</td><td><code>bin2hex(random_bytes(16))</code> + 允许的扩展</td></tr>
+    <tr><td>在 HTML 或 <code>echo</code> 之后调用 <code>session_start()</code></td><td>«Cannot send session cookie — headers already sent»</td><td>放在文件最开头；<code>&lt;?php</code> 之前连一个空格都不能有</td></tr>
+    <tr><td><code>header('Location: …');</code> 之后没有 <code>exit</code></td><td>重定向之后的代码照样执行（例如机密页面的内容会泄露）</td><td><code>header(…); exit;</code></td></tr>
+    <tr><td>表单中忘写 <code>enctype</code></td><td><code>$_FILES</code> 为空，只收到文件名</td><td><code>enctype="multipart/form-data"</code> + <code>method="post"</code></td></tr>
+    <tr><td>轻信 <code>$_FILES['f']['type']</code></td><td>可以把 <code>shell.php</code> 冒充成 <code>image/png</code> 发送</td><td>用 <code>finfo</code> 根据文件内容判断类型，配合白名单</td></tr>
+    <tr><td><code>move_uploaded_file($tmp, 'uploads/' . $_FILES['f']['name'])</code></td><td>文件名中混入 <code>../</code> 或 <code>.php</code></td><td><code>bin2hex(random_bytes(16))</code> + 允许的扩展名</td></tr>
     <tr><td><code>echo $_GET['q'];</code></td><td>XSS</td><td><code>echo htmlspecialchars($_GET['q'] ?? '');</code></td></tr>
-    <tr><td><code>if (empty($_POST['soni']))</code> 0 的输入</td><td>0被认为是空的</td><td><code>filter_input(…, FILTER_VALIDATE_INT)</code>和<code>=== false</code></td></tr>
-    <tr><td>只有 <code>session_destroy()</code> 随着时间的增加</td><td>在当前查询中 <code>$_SESSION</code> 仍然满了，cookie会留在浏览器中</td><td><code>$_SESSION = []</code> + 删除cookie <code>session_destroy()</code></td></tr>
+    <tr><td>输入 0 时使用 <code>if (empty($_POST['soni']))</code></td><td>«0» 被视为空值</td><td><code>filter_input(…, FILTER_VALIDATE_INT)</code>和<code>=== false</code></td></tr>
+    <tr><td>退出登录时只调用 <code>session_destroy()</code></td><td>当前请求中 <code>$_SESSION</code> 仍有数据，cookie 还留在浏览器里</td><td><code>$_SESSION = []</code> + 删除 cookie + <code>session_destroy()</code></td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="minut"><h4>// 1 分钟记住</h4><ol>
-    <li>没有HTTP内存 → 会话： 数据 <b>在服务器上</b>仅在浏览器中使用 <code>PHPSESSID</code>.</li>
-    <li><code>session_start()</code> 在任何出发前; <code>session_regenerate_id(true)</code>.</li>
-    <li>显示GET （在URL中），更改POST （在核心中）. <code>name</code>你不会被送到那里.</li>
-    <li>形式：检查方法 → <code>trim</code> + <code>??</code> → 验证 → 如果是错误的粘贴形式 → 不然PRG.</li>
-    <li>文件： <code>enctype</code>, <code>error</code> 代码，finfo，随机名称 <code>move_uploaded_file</code>在根的外面.</li>
-    <li>安全性：检查 · 屏幕 · 准备 · 密码_哈希 · 显示_错误关闭 · 分离文件</li>
+    <li>HTTP 无记忆 → 使用会话：数据在<b>服务器上</b>，浏览器里只有 <code>PHPSESSID</code>。</li>
+    <li><code>session_start()</code> 要放在任何输出之前；登录时调用 <code>session_regenerate_id(true)</code>。</li>
+    <li>GET 用于显示（数据在 URL 中），POST 用于修改（数据在请求体中）。没有 <code>name</code> 的字段不会发送。</li>
+    <li>表单：检查请求方法 → <code>trim</code> + <code>??</code> → 校验 → 有错误则显示粘性表单 → 否则执行 PRG。</li>
+    <li>文件：<code>enctype</code>、<code>error</code> 代码、finfo、随机文件名、<code>move_uploaded_file</code>、放在根目录之外。</li>
+    <li>安全：检查 · 转义 · prepare · password_hash · display_errors Off · 隔离文件。</li>
   </ol></div>
   <div class="hayot">
-    <div><span class="e">🎓</span><b>HEMIS</b>每次登录，你都会看到一个页面标记着"  会话";如果停留很久，它就会说：" 再回来". "会话已结束.</div>
-    <div><span class="e">🛒</span><b>乌祖姆市场</b>客户的时钟也会被存储在会话 （或cookie） 中;订单则通过POST + PRG进行处理.</div>
-    <div><span class="e">🏛</span><b>my.gov.uz 的网站</b>上传扫描文件 <code>multipart/form-data</code>，大小和格式检查 （通常是PDF/JPG，但尺寸有限）.</div>
+    <div><span class="e">🎓</span><b>HEMIS</b>登录后每个页面都认得你，靠的是会话；长时间没有操作后提示“请重新登录”，说明会话过期了。</div>
+    <div><span class="e">🛒</span><b>Uzum Market</b>游客的购物车同样保存在会话（或 cookie）中，下单则通过 POST + PRG 完成。</div>
+    <div><span class="e">🏛</span><b>my.gov.uz</b>上传证件扫描件：<code>multipart/form-data</code>，并检查大小和格式（通常为 PDF/JPG，且限制大小）。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
   [{"s":"<code>accept=\"image/*\"</code> atributi serverni zararli fayllardan to‘liq himoya qiladi.","a":false,"e":"它只会过文件选择窗口. 服务器仍然需要进行验证."},
@@ -1407,7 +1407,7 @@ session.use_strict_mode = 1</pre></div>
    {"s":"PRG naqshida POST’dan keyin <code>header('Location: …')</code> bilan GET sahifaga yo‘naltiriladi.","a":true,"e":"按F5只会重复最后一个GET请求，而不是重新发送表单."},
    {"s":"在浏览器中 <code>required</code> 如果是这样，你不需要检查服务器上的空格.","a":false,"e":"通过浏览器检查很容易 （DevTools，curl）. 服务器检查是强制性的."}]
   </script></div>
-  <div class="w-match" data-title="功能和任务"><script type="application/json">
+  <div class="w-match" data-title="函数及其作用"><script type="application/json">
   [["<code>session_start()</code>","启动或延续会话"],["<code>session_regenerate_id(true)</code>","更新会话ID并删除旧 ID"],["<code>move_uploaded_file()</code>","将已上传的文件从 tmp 移动到固定的位置"],["<code>htmlspecialchars()</code>","屏幕显示文本以安全输出到 HTML"],["<code>password_verify()</code>","将密码与已存储的缓冲区进行比较"],["<code>filter_var($e, FILTER_VALIDATE_EMAIL)</code>","检查电子邮件的格式"]]
   </script></div>
 </section>
@@ -1420,7 +1420,7 @@ session.use_strict_mode = 1</pre></div>
    {"q":"<code>session.gc_maxlifetime</code> ning sukut qiymati?","o":["1440 soniya (24 daqiqa)","3600 soniya","0 — cheksiz","86400 soniya"],"a":0,"e":"如果没有活动，会话文件可能在此之后被GC删除."},
    {"q":"对于密码的形式，哪种方法是正确的？","o":["POST （通过 HTTPS）","GET","两个相同的安全","没有区别，只有动作才是重要的"],"a":0,"e":"在 GET 中，密码会保留在 URL，历史记录和日志中."},
    {"q":"文件上传表格必须包含哪个属性？","o":["<code>enctype=\"multipart/form-data\"</code>","<code>accept=\"*/*\"</code>","<code>novalidate</code>","<code>autocomplete=\"off\"</code>"],"a":0,"e":"如果没有它，浏览器将无法发送文件."},
-   {"q":"<code>$_FILES['rasm']['error']</code> 4 ga teng. Bu nimani bildiradi?","o":["未选择文件","文件太大了","文件部分加载","无法写入磁盘"],"a":0,"e":"UPLOAD_ERR_NO_FILE."},
+   {"q":"<code>$_FILES['rasm']['error']</code> 4 ga teng. Bu nimani bildiradi?","o":["没有选择文件","文件太大了","文件部分加载","写入磁盘失败"],"a":0,"e":"UPLOAD_ERR_NO_FILE."},
    {"q":"<code>$_FILES</code> dagi qaysi qiymatlarga ishonish mumkin emas?","o":["<code>type</code> 和第 <code>name</code>","<code>tmp_name</code>","<code>error</code>","<code>size</code>"],"a":0,"e":"浏览器提供 type 和 name."},
    {"q":"<code>htmlspecialchars(\"a&lt;b\")</code> natijasi?","o":["<code>a&amp;lt;b</code>","<code>a&lt;b</code>","<code>a%3Cb</code>","<code>a\\&lt;b</code>"],"a":0,"e":"&lt; belgisi &amp;lt; ga aylanadi va brauzerda oddiy «&lt;» bo‘lib ko‘rinadi."},
    {"q":"什么是PRG模式？","o":["按F5时不发送表单","Parolni shifrlashga","Faylni siqishga","Sessiyani uzaytirishga"],"a":0,"e":"转发 → 重定向 → 获取：最后一个请求是 GET."},
@@ -1431,28 +1431,28 @@ session.use_strict_mode = 1</pre></div>
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>为什么HTTP被称为"无状态"，你的会话如何解决这个问题？</summary><p>每个请求都独立于其前一个请求. 会话会给用户分配一个随机 ID （cookie），将数据以此ID存储在服务器上;浏览器每次请求返回该 ID.</p></details>
-    <details class="qa"><summary>给我说一下cookie和会话的三个区别.</summary><p>存储位置 （浏览器 / 服务器），用户可更改 （是 / 不是），大小和期限 （cookie ~ 4 KB 和 expires; 会话  服务器资源和 gc_maxlifetime）.</p></details>
-    <details class="qa"><summary>为什么 <code>session_start()</code> 在每次演出之前都会被调用？</summary><p>它会发送一个HTTP标题 （set-cookie），并且该标题必须在答复体之前. 退出开始后，不能发送标题.</p></details>
-    <details class="qa"><summary>正确的logout有哪些三个步骤？</summary><p><code>$_SESSION = []</code>; 会话cookie 的过期 <code>setcookie()</code> 通过删除; <code>session_destroy()</code>.</p></details>
-    <details class="qa"><summary>什么是会话虚构，我们如何防范它？</summary><p>攻击者将预先知道的会话ID给受害者;当受害人登录时，他就代表他们使用该 ID. <code>session_regenerate_id(true)</code> 和第 <code>session.use_strict_mode = 1</code>.</p></details>
-    <details class="qa"><summary>什么时候使用GET和POST？</summary><p>GET 可以读取/显示数据 （搜索，过，页面），并链接结果. POST 是改变状态的操作 （登录，申请，付款，上传文件）.</p></details>
-    <details class="qa"><summary>什么是粘性字体，它怎么写？</summary><p>如果有错误 ，表单将以输入的值重新显示： <code>value="&lt;?= htmlspecialchars($ism) ?&gt;"</code>用户不会重写所有内容.</p></details>
-    <details class="qa"><summary><code>$_FILES['x']</code> 什么样的钥匙？</summary><p><code>name</code>, <code>full_path</code> （PHP 8.1+） 提供 <code>type</code>, <code>tmp_name</code>, <code>error</code>, <code>size</code>.</p></details>
-    <details class="qa"><summary>这五条规则是为了保证文件的安全.</summary><p>检查error === 0和文件大小；用finfo检测真实MIME类型+白名单；随机生成文件名；存放在Web根目录之外；只用<code>move_uploaded_file()</code>移动。</p></details>
-    <details class="qa"><summary>为什么使用md5存储密码很危险？ 过输入，逃出输出意味着什么？</summary><p>md5 非常快速 ，而且没有，使用字典和GPU 可以很快地删除被盗的哈希; <code>password_hash()</code> 使用缓慢的算法和随机查询. 简单地说，输入数据在接收之前被检查，输出数据则根据目的地的语言进行显示 （HTML  htmlspecialchars，SQL 预备请求）.</p></details>
+    <details class="qa"><summary>为什么说 HTTP 是“无状态”的？会话如何解决这个问题？</summary><p>每个请求都独立处理，与之前的请求无关。会话给用户分配一个随机 ID（cookie），在服务器上按该 ID 保存数据；浏览器在每次请求时带回这个 ID。</p></details>
+    <details class="qa"><summary>请说出 cookie 与会话的 3 个区别。</summary><p>存储位置（浏览器 / 服务器）；用户能否修改（能 / 不能）；大小与有效期（cookie 约 4 KB，由 expires 决定；会话取决于服务器资源和 gc_maxlifetime）。</p></details>
+    <details class="qa"><summary>为什么 <code>session_start()</code> 要在任何输出之前调用？</summary><p>它要发送一个 HTTP 标头（Set-Cookie），而标头必须在响应正文之前发出。输出一旦开始，就无法再发送标头。</p></details>
+    <details class="qa"><summary>正确的退出登录（logout）包括哪 3 步？</summary><p><code>$_SESSION = []</code>；用 <code>setcookie()</code> 设置一个过去的时间来删除会话 cookie；<code>session_destroy()</code>。</p></details>
+    <details class="qa"><summary>什么是会话固定？如何防范？</summary><p>攻击者事先把一个自己知道的会话 ID “塞给”受害者；受害者登录后，攻击者就能用这个 ID 冒充其身份操作。防范方法：登录后调用 <code>session_regenerate_id(true)</code>，并设置 <code>session.use_strict_mode = 1</code>。</p></details>
+    <details class="qa"><summary>GET 和 POST 分别在什么时候使用？</summary><p>GET 用于读取/显示数据（搜索、筛选、分页），结果可以分享。POST 用于改变状态的操作（登录、提交申请、支付、上传文件）。</p></details>
+    <details class="qa"><summary>什么是粘性（sticky）表单？怎么写？</summary><p>出错时带着已输入的值重新显示表单：<code>value="&lt;?= htmlspecialchars($ism) ?&gt;"</code>。用户不必全部重新填写。</p></details>
+    <details class="qa"><summary><code>$_FILES['x']</code> 包含哪些键？</summary><p><code>name</code>、<code>full_path</code>（PHP 8.1+）、<code>type</code>、<code>tmp_name</code>、<code>error</code>、<code>size</code>。</p></details>
+    <details class="qa"><summary>请列出安全保存上传文件的 5 条规则。</summary><p>检查error === 0和文件大小；用finfo检测真实MIME类型+白名单；随机生成文件名；存放在Web根目录之外；只用<code>move_uploaded_file()</code>移动。</p></details>
+    <details class="qa"><summary>为什么用 md5 保存密码很危险？“filter input, escape output”是什么意思？</summary><p>md5 速度极快且不加盐，被盗的哈希借助字典和 GPU 很快就能“破解”；<code>password_hash()</code> 使用慢速算法和随机盐值。原则是：进来的数据在接收前先检查，出去的数据按目标位置的“语言”进行转义（HTML 用 htmlspecialchars，SQL 用预处理语句）。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>学习最常见的Web应用程序安全漏洞 （OWASP Top 10）.</b> （6 小时）</p>
-  <p>OWASP （Open Worldwide Application Security Project） 是一个开放的网络安全社区，其"Top 10"列出了最危险的漏洞类别. 以下选项是根据2021年版本的类别进行排名的 （如果有更新的版本，请在owasp.org上对比并记录差异）.</p>
+  <p>课程大纲中的自主学习课题：<b>“研究 Web 应用中常见的安全漏洞（OWASP Top 10）。”</b>（6 学时）</p>
+  <p>OWASP（Open Worldwide Application Security Project）是一个开放的 Web 安全社区，它的“Top 10”列表列出了最危险的漏洞类别。下面的变式按 2021 年版的类别给出（如果已有更新版本，请在 owasp.org 网站上对照，并在报告中说明差异）。</p>
   <ol class="num-list">
-    <li>在OWASP的官方网站上阅读您选择的类别：定义，原因和预防措施 （1页概述）.</li>
-    <li>具有此漏洞 <b>小的 PHP 代码</b> 写下样本并将其与修改后的版本 （附注） 一起提交 .</li>
-    <li>举例来说，在乌兹别克斯坦的熟悉服务 （大学门户网站，网上商店，公共服务） 中，描述一个现实场景，说明这种漏洞会造成什么损害. <b>不要测试真实网站</b> 这是违法的，只能在本地服务器上使用.</li>
-    <li>创建一个10点的检查清单：程序员如何确保他们的项目没有这些漏洞.</li>
+    <li>在 OWASP 官方网站上阅读你所在变式对应的类别：定义、成因、预防措施（写 1 页笔记）。</li>
+    <li>编写一段带有该漏洞的<b>小型 PHP 代码</b>示例，并与修复后的版本并排给出（附注释）。</li>
+    <li>以乌兹别克斯坦人熟悉的某类服务（大学门户、网店、政务服务）为例，用现实场景描述该漏洞可能造成的危害。<b>不要测试真实网站</b>，这是违法的；只能在自己的本地服务器上进行。</li>
+    <li>列一份 10 项的检查清单（checklist）：开发者如何检查自己的项目中没有该漏洞。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["A01 Broken Access Control: talaba URL’dagi ?id= ni o‘zgartirib boshqa talabaning baholarini ko‘radi. Zaif va tuzatilgan profil.php ni yozing (sessiyadagi user_id bilan tekshiruv).",
@@ -1469,25 +1469,25 @@ session.use_strict_mode = 1</pre></div>
    "Sessiya xavfsizligi: HttpOnly, Secure, SameSite, use_strict_mode sozlamalarining har biri qaysi hujumga qarshi ekanini jadvalda tushuntiring va namunaviy session_set_cookie_params() kodini yozing."]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>弱点类别正确且明确地解释，并注明来源</td><td>1</td></tr>
-    <tr><td>弱和修复的PHP代码对是正确的 ，并且已被解释</td><td>2</td></tr>
-    <tr><td>危害分析和生存情景是合理的</td><td>1</td></tr>
-    <tr><td>检查清单 （10项） 是实用的和完整的</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>漏洞类别解释正确、准确，并注明来源</td><td>1</td></tr>
+    <tr><td>有漏洞与修复后的 PHP 代码对照正确且有注释</td><td>2</td></tr>
+    <tr><td>现实场景和危害分析合乎逻辑</td><td>1</td></tr>
+    <tr><td>检查清单（10 项）实用且完整</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>一个会话</b>没有HTTP内存;数据在服务器上，浏览器只能使用PHPSESSID Cookie.</div>
-    <div><b>session_start()</b>在任何退出之前; regenerate_id（true） 登录，退出3步.</div>
-    <div><b>获取 / 发送</b>在URL中，GET 用于显示; POST 用于编辑.没有名称的字段不会消失.</div>
-    <div><b>形式流</b>方法 → 修饰/？？ → 验证 → 粘贴形式或PRG （303重定向）.</div>
-    <div><b>文件上传</b>enctype + $_FILES + 错误代码 + finfo + 随机名称 + 移动上传的文件</div>
-    <div><b>值得信赖</b>名称，类型，cookie和URL都取决于用户. 浏览器检查只是为了方便使用.</div>
-    <div><b>显示屏</b>在HTML中输出时使用htmlspecialchars;在SQL中使用prepare + execute.</div>
-    <div><b>密码和错误</b>password_hash/verify; 在工作服务器上显示错误=关闭</div>
+    <div><b>会话</b>HTTP 无记忆；数据在服务器上，浏览器里只有 PHPSESSID cookie。</div>
+    <div><b>session_start()</b>放在任何输出之前；登录时 regenerate_id(true)，退出时走 3 步。</div>
+    <div><b>GET / POST</b>GET 数据在 URL 中，用于显示；POST 数据在请求体中，用于修改。没有 name 的字段不会发送。</div>
+    <div><b>表单流程</b>请求方法 → trim/?? → 校验 → 粘性表单或 PRG（303 重定向）。</div>
+    <div><b>文件上传</b>enctype + $_FILES + error 代码 + finfo + 随机文件名 + move_uploaded_file。</div>
+    <div><b>不要轻信</b>name、type、cookie、URL 全都掌握在用户手里。浏览器端校验只是为了方便。</div>
+    <div><b>要转义</b>输出到 HTML 时用 htmlspecialchars；SQL 中用 prepare + execute。</div>
+    <div><b>密码与错误</b>password_hash/verify；生产服务器上 display_errors = Off。</div>
   </div>
 </section>
 <section class="final" id="natija">

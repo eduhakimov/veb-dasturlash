@@ -652,12 +652,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">14</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>Explain the HTTP failure, and give an example of how cookies differ from sessions</li><li>write code with session_start(), $_SESSION, session_regenerate_id() and a correct logout</li><li>apply the difference between GET and POST, the $_GET/$_POST arrays, validation and the PRG pattern</li><li>analyse a file upload form (enctype) and the $_FILES array and write code to store files safely</li><li>You can use the 6 basic rules of security (check entry, screen exit, password cache, custom query, hide error messages, separate files)</li><li>You can create browser-side forms in the live editor and have them auto-verify</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Session management</li><li>Reworking forms</li><li>Uploading files</li><li>Security basics</li></ol></div></div><div class="pyto"><p>The PHP code in this lesson runs on the server, so you'll want to keep it simple. <b>read and observe in the simulator</b>The browser part (form, check, screenshot) is in the live editor change it as you like, the button returns everything.</p></div></section>
-<div class="hook"><b class="q">Why does EVERYONE recognize you on every page, but HTTP doesn't remember anyone?</b><p>HTTP protocol Remember (stateless): each request arrives on the server as a completely new guest. But you click the Enter button once, and the next 20 pages will greet you with a name. The secret is simple: the browser will send a small chipta to every request <b>the session ID</b>Today, we're going to open up that vault and see how the forms and files get to the server, and learn how to protect all of this from hackers.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>Explain the HTTP failure, and give an example of how cookies differ from sessions</li><li>write code with session_start(), $_SESSION, session_regenerate_id() and a correct logout</li><li>apply the difference between GET and POST, the $_GET/$_POST arrays, validation and the PRG pattern</li><li>analyse a file upload form (enctype) and the $_FILES array and write code to store files safely</li><li>You can use the 6 basic rules of security (check entry, screen exit, password cache, custom query, hide error messages, separate files)</li><li>You can create browser-side forms in the live editor and have them auto-verify</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Session management</li><li>Reworking forms</li><li>Uploading files</li><li>Security basics</li></ol></div></div><div class="pyto"><p>The PHP code in this lesson runs on a server, so we <b>read it and watch it in a simulator</b>. The browser part (form, validation, escaping) is in a live editor: change it as much as you like, the ↺ button brings everything back. 🧩</p></div></section>
+<div class="hook"><b class="q">Why does HEMIS “recognise” you on every page, although HTTP remembers no one?</b><p>The HTTP protocol is “memoryless” (stateless): every request reaches the server like a completely new visitor. Yet you click “Sign in” only once, and the next 20 pages greet you by name. The secret is simple: with every request the browser shows a little “ticket”, the <b>session identifier</b>, and the server uses it to take your data out of its own “locker”. Today we will open that locker, see how forms and files reach the server, and learn how to protect all of this from hackers.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
-  <p class="lead-p">First, try to memorize the meaning of a term and then click on it to check.</p>
+  <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
    {"t":"Holatsizlik (stateless)","d":"HTTP treats each request as independent of the previous one: the server cannot automatically answer the question \"Has this user been here before?\""},
@@ -676,20 +676,20 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Sessions" data-sub="Topic 14.1">
   <h2>Session management</h2>
-  <p class="lead-p">Imagine this: a security camera in the central market of Andijan. <b>the token</b> The wallet is on the camera, the token's in your pocket, and when you come back, you show it to me, and then you get your wallet.</p>
+  <p class="lead-p">Picture the left-luggage office at the Andijan central market. You hand in your bag and get a numbered <b>token</b>. The bag stays in storage (on the server), the token is in your pocket (in the browser). When you come back, you show the token and get your bag. A session works in exactly the same way.</p>
 
-  <div class="callout def"><span class="ct">Definition</span><p><strong>The session</strong> Data that links consecutive requests from a single user to the site <b>on the server</b> The browser can only be assigned a random identifier (in the form of <code>PHPSESSID</code> name of the cookie).</p></div>
+  <div class="callout def"><span class="ct">Definition</span><p>A <strong>session</strong> is a mechanism that links one user’s consecutive requests on a site, with its data stored <b>on the server</b>. The browser is given only a random identifier (by default, a cookie named <code>PHPSESSID</code>).</p></div>
 
-  <h3>Cookie and session: who stores what?</h3>
-  <div class="table-wrap"><div class="cap">Table 14.1 - Cookie and session comparison</div>
-  <table><thead><tr><th>Symptom</th><th>The cookie</th><th>The session</th></tr></thead><tbody>
-    <tr><td>Where it is stored</td><td>In the Browser</td><td>On the server (file, Redis or database)</td></tr>
-    <tr><td>Size</td><td>Typically one cookie ≤ 4 KB</td><td>Restricted by server resources</td></tr>
-    <tr><td>Can the user change it?</td><td><b>It is</b> Easily in DevTools</td><td>No only sees ID</td></tr>
-    <tr><td>Duration</td><td><code>expires</code> / <code>max-age</code> by the</td><td>If there is no activity, the GC will shut down (second: 1440 s = 24 minutes)</td></tr>
-    <tr><td>Suitable for what</td><td>Language, theme (dark/light), Remember me</td><td>Who is in, role, basket, CSRF token</td></tr>
+  <h3>Cookies and sessions: who stores what?</h3>
+  <div class="table-wrap"><div class="cap">Table 14.1. Comparing cookies and sessions</div>
+  <table><thead><tr><th>Symptom</th><th>Cookie</th><th>Session</th></tr></thead><tbody>
+    <tr><td>Where it is stored</td><td>In the browser</td><td>On the server (a file, Redis or a database)</td></tr>
+    <tr><td>Size</td><td>Usually one cookie ≤ 4 KB</td><td>Limited by server resources</td></tr>
+    <tr><td>Can the user change it?</td><td><b>Yes</b>, easily in DevTools</td><td>No, the user sees only the identifier</td></tr>
+    <tr><td>Lifetime</td><td><code>expires</code> / <code>max-age</code> by the</td><td>If there is no activity, the GC deletes it (default: 1440 s = 24 minutes)</td></tr>
+    <tr><td>Good for</td><td>Language, theme (dark/light), “remember me”</td><td>Who is signed in, role, cart, CSRF token</td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">Attention</span><p>Never in a cookie <code>rol=admin</code> or <code>user_id=5</code> Do not store confidential information such as: user name in DevTools <code>rol=admin</code> And that's the kind of information you can only get from a computer. <code>$_SESSION</code>’da turadi.</p></div>
+  <div class="callout warn"><span class="ct">Attention</span><p>Never store “trust” data such as <code>rol=admin</code> or <code>user_id=5</code> in a cookie: the user can set it to <code>rol=admin</code> in DevTools. Such data belongs only in <code>$_SESSION</code>.</p></div>
 
   <h3>The life cycle of a session</h3>
   <pre class="code"><span class="code-cap">login.php</span><span class="tk">&lt;?php</span>
@@ -722,7 +722,7 @@ $p = <span class="tb">session_get_cookie_params</span>();
 <span class="tb">session_destroy</span>();                                <span class="tc">// 3. serverdagi faylni o‘chirish</span>
 <span class="tb">header</span>(<span class="ts">'Location: index.php'</span>);</pre>
 
-  <p>And we're going to be watching this very closely in the studio below, on the left. <b>the browser</b> (address bar, page and cookies in DevTools), right <b>the server</b> Click the buttons in sequence and see which headline goes away and which one comes back on each request.</p>
+  <p>Now let’s watch it “live”. In the studio below, the <b>browser</b> is on the left (address bar, page and cookies in DevTools) and the <b>server</b> is on the right (the folder of session files). Press the buttons one after another and watch which header is sent and which comes back with each request.</p>
 
   <div class="card" id="m14-ses">
     <style>
@@ -744,27 +744,27 @@ $p = <span class="tb">session_get_cookie_params</span>();
       .m14-log .rq{color:var(--accent)}.m14-log .rs{color:var(--ok)}.m14-log .wr{color:var(--warn)}
       .m14-pill{display:inline-block;padding:2px 9px;border-radius:999px;font:600 12px var(--f-mono);background:rgba(var(--accent-rgb),.12);color:var(--accent)}
     </style>
-    <h4 style="margin-top:0">Session studio: browser server</h4>
+    <h4 style="margin-top:0">🧪 Session studio: browser ⇄ server</h4>
     <div class="m14-btns">
-      <button class="btn sm primary" type="button" data-a="login">POST login.php (customized by default)</button>
-      <button class="btn sm" type="button" data-a="profil">GET profile.php is not supported</button>
-      <button class="btn sm" type="button" data-a="savat">GET tray.php?add=... is used</button>
-      <button class="btn sm" type="button" data-a="logout">GET logout.php is not supported</button>
+      <button class="btn sm primary" type="button" data-a="login">POST login.php (aziza)</button>
+      <button class="btn sm" type="button" data-a="profil">GET profil.php</button>
+      <button class="btn sm" type="button" data-a="savat">GET savat.php?add=…</button>
+      <button class="btn sm" type="button" data-a="logout">GET logout.php</button>
     </div>
     <div class="m14-btns">
-      <button class="btn sm" type="button" data-a="yop">Open and close browser</button>
-      <button class="btn sm" type="button" data-a="gc">24 minutes have passed (GC)</button>
+      <button class="btn sm" type="button" data-a="yop">🗙 Close and reopen the browser</button>
+      <button class="btn sm" type="button" data-a="gc">⏱ 24 minutes have passed (GC)</button>
       <label style="display:inline-flex;align-items:center;gap:6px;font-size:.9rem"><input type="checkbox" class="m14-regen" checked> on entry <code>session_regenerate_id(true)</code></label>
     </div>
     <div class="m14-g2">
       <div class="m14-br">
         <div class="m14-top"><i></i><i></i><i></i><div class="m14-url">https://hemis.univer.uz/</div></div>
-        <div class="m14-page">The page is not open yet. Click one of the buttons above.</div>
-        <div class="m14-dev"><b>DevTools › Applications and Cookies</b><div class="m14-ck"></div></div>
+        <div class="m14-page">No page has been opened yet. Press one of the buttons above.</div>
+        <div class="m14-dev"><b>DevTools › Application › Cookies</b><div class="m14-ck"></div></div>
       </div>
-      <div class="m14-srv"><b style="color:#93C5FD">The server is /var/lib/php/sessions/</b><div class="m14-files"></div></div>
+      <div class="m14-srv"><b style="color:#93C5FD">server: /var/lib/php/sessions/</b><div class="m14-files"></div></div>
     </div>
-    <div class="m14-log">The HTTP log will appear here...</div>
+    <div class="m14-log">The HTTP log will appear here…</div>
   </div>
   <script>
   (function(){
@@ -846,21 +846,21 @@ $p = <span class="tb">session_get_cookie_params</span>();
     chiz();
   })();
   </script>
-  <div class="callout tip"><span class="ct">Experiment</span><p>1) Multiple clicks on login → profile → savat: see how the file on the right grows (<code>savat|a:2:{…}</code> this is PHP <code>serialize</code> 2) Closing and opening the browser and profile: The server does not recognize you because the cookie is gone, although the old file is still on the server. 3) Remove the cookie and double-click login: ID will remain unchanged <b>session fiction</b> And that's when they start to attack.</p></div>
+  <div class="callout tip"><span class="ct">Experiment</span><p>1) Press “login” → “profil” → “savat” several times: watch the file on the right grow (<code>savat|a:2:{…}</code> is PHP’s <code>serialize</code> format). 2) “Close and reopen the browser”, then “profil”: the cookie is gone, so the server did not recognise you, even though the old file is still on the server. 3) Untick the checkbox and press “login” twice: the ID does not change, and this opens the way to a <b>session fixation</b> attack.</p></div>
 
   <h3>Settings for session security</h3>
-  <div class="table-wrap"><div class="cap">Settings for the most important session* in table 14.2. php.ini</div>
-  <table><thead><tr><th>Settings</th><th>Recommendation</th><th>Why</th></tr></thead><tbody>
+  <div class="table-wrap"><div class="cap">Table 14.2. Important session.* settings in php.ini</div>
+  <table><thead><tr><th>Settings</th><th>Recommendation</th><th>What it is for</th></tr></thead><tbody>
     <tr><td><code>session.cookie_httponly</code></td><td><code>1</code></td><td>JavaScript (<code>document.cookie</code>) cannot read PHPSESSID, which makes theft via XSS harder</td></tr>
-    <tr><td><code>session.cookie_secure</code></td><td><code>1</code> (HTTPS is on the site)</td><td>A cookie is only sent over an encrypted connection</td></tr>
-    <tr><td><code>session.cookie_samesite</code></td><td><code>Lax</code> or <code>Strict</code></td><td>Requests from other sites will not be added to the cookie (against CSRF, see article 15)</td></tr>
-    <tr><td><code>session.use_strict_mode</code></td><td><code>1</code></td><td>The server won ' t accept IDs it didn ' t create</td></tr>
-    <tr><td><code>session.gc_maxlifetime</code></td><td>silent or <code>1440</code> (s) the</td><td>If there is no activity for that long, the session will be considered obsolete</td></tr>
-    <tr><td><code>session.cookie_lifetime</code></td><td>silent or <code>0</code></td><td>The cookie will remain until your browser is closed</td></tr>
+    <tr><td><code>session.cookie_secure</code></td><td><code>1</code> (on an HTTPS site)</td><td>The cookie is sent only over an encrypted connection</td></tr>
+    <tr><td><code>session.cookie_samesite</code></td><td><code>Lax</code> or <code>Strict</code></td><td>The cookie is not attached to requests coming from another site (against CSRF, details in Lecture 15)</td></tr>
+    <tr><td><code>session.use_strict_mode</code></td><td><code>1</code></td><td>The server does not accept an ID it did not create itself</td></tr>
+    <tr><td><code>session.gc_maxlifetime</code></td><td>default <code>1440</code> (s)</td><td>After this long without activity, the session is considered “expired”</td></tr>
+    <tr><td><code>session.cookie_lifetime</code></td><td>default <code>0</code></td><td>The cookie lives until the browser is closed</td></tr>
   </tbody></table></div>
   <p>These settings can also be given in code: <code>session_set_cookie_params(['httponly' =&gt; true, 'secure' =&gt; true, 'samesite' =&gt; 'Lax']);</code>, and definitely <b>before</b> <code>session_start()</code>.</p>
 
-  <div class="w-order" data-title="Configure the secure login process" data-desc="Rearrange the steps in login.php"><script type="application/json">
+  <div class="w-order" data-title="Put the secure sign-in process in order" data-desc="Put the steps in login.php into the correct order."><script type="application/json">
   ["<code>session_start()</code> — hech qanday chiqishdan oldin","<code>$_SERVER['REQUEST_METHOD'] === 'POST'</code> ekanini tekshirish","Locating a logged-in user in the database (prepared query)","<code>password_verify()</code> bilan parolni tekshirish","<code>session_regenerate_id(true)</code> — ID’ni yangilash","<code>$_SESSION['user_id']</code> ga yozish","<code>header('Location: profil.php'); exit;</code>"]
   </script></div>
 
@@ -873,17 +873,17 @@ $p = <span class="tb">session_get_cookie_params</span>();
   </script></div>
 </section>
 
-<section class="sec" data-toc="Forms and forms" data-sub="Topic 14.2">
+<section class="sec" data-toc="Forms" data-sub="Topic 14.2">
   <h2>Reworking forms</h2>
-  <p class="lead-p">Application at my.gov.uz, order in Uzum, admission application on the website of the university all HTML form. <b>nom=qiymat</b> And then, PHP will send them to the server in a pre-configured array. <code>$_GET</code> and <code>$_POST</code> is waiting.</p>
+  <p class="lead-p">An application on my.gov.uz, an order on Uzum, an admission questionnaire on a university site: all of these are HTML forms. The browser turns the form fields into <b>name=value</b> pairs and sends them to the server, and PHP receives them in ready-made arrays, <code>$_GET</code> and <code>$_POST</code>.</p>
 
   <h3>GET or POST?</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">GET show</h4><ul><li>Ma’lumot <b>In the URL</b>: <code>qidiruv.php?q=noutbuk&amp;narx=5000000</code></li><li>Add to bookmark, share</li><li>Remains in browser history and server logs</li><li>Size restricted (Apache query line is silent ~ 8 KB)</li><li><b>Search, filter and browse</b> for</li></ul></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">POST Edit this</h4><ul><li>Request for information <b>in the body</b> (body)</li><li>Cannot be seen in the URL (but not encrypted HTTPS is required!)</li><li>Large size and files can be sent</li><li>When F5 is pressed, the browser asks Do you want to resend?</li><li><b>Log in, sign up, pay and apply</b> for</li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">GET means “show me”</h4><ul><li>Data goes <b>in the URL</b>: <code>qidiruv.php?q=noutbuk&amp;narx=5000000</code></li><li>Can be bookmarked and shared</li><li>Stays in the browser history and server logs</li><li>Limited size (in Apache the request line is about 8 KB by default)</li><li>For <b>search, filters, pagination</b></li></ul></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent-2)">POST means “change it”</h4><ul><li>Data goes in the <b>body</b> of the request</li><li>Not visible in the URL (but not encrypted either: you need HTTPS!)</li><li>Large amounts of data and files can be sent</li><li>On pressing F5 the browser asks “Resubmit?”</li><li>For <b>sign-in, registration, payment, applications</b></li></ul></div>
   </div>
 
-  <p>In the "Request Inspector" below, fill out the form and change the method to see exactly what text is being sent by your browser to the server and how PHP is getting massive.</p>
+  <p>Fill in the form in the “request inspector” below and try switching the method. You will see exactly what text the browser sends to the server and what array PHP receives.</p>
 
   <div class="card" id="m14-http">
     <style>
@@ -894,7 +894,7 @@ $p = <span class="tb">session_get_cookie_params</span>();
       #m14-http pre{margin:0;padding:10px 12px;border-radius:12px;background:var(--code-bg);color:#CFD6F5;font:12.5px/1.5 var(--f-mono);white-space:pre-wrap;word-break:break-all;min-height:90px}
       #m14-http .m14-warn{margin-top:8px;padding:8px 12px;border-radius:10px;border:1px solid var(--bad);color:var(--bad);display:none}
     </style>
-    <h4 style="margin-top:0">The HTTP request inspector</h4>
+    <h4 style="margin-top:0">🔍 HTTP request inspector</h4>
     <div class="m14-f">
       <div><label>ism</label><input type="text" class="m14-i" value="Aziz Karimov"></div>
       <div><label>group</label><input type="text" class="m14-g" value="KI-21"></div>
@@ -903,14 +903,14 @@ $p = <span class="tb">session_get_cookie_params</span>();
     <div class="row" style="gap:12px;align-items:center;flex-wrap:wrap">
       <label><input type="radio" name="m14-met" value="GET" checked> method="get"</label>
       <label><input type="radio" name="m14-met" value="POST"> method="post"</label>
-      <button class="btn sm primary m14-yub" type="button">Sending</button>
+      <button class="btn sm primary m14-yub" type="button">📤 Send</button>
     </div>
     <div class="m14-br" style="margin-top:10px"><div class="m14-top"><i></i><i></i><i></i><div class="m14-url m14-u">https://univer.uz/ariza.php</div></div></div>
     <div class="m14-g2" style="margin-top:10px">
-      <div><b>Browser request (raw)</b><pre class="m14-raw"></pre></div>
-      <div><b>The array that PHP is viewing</b><pre class="m14-arr"></pre></div>
+      <div><b>Request sent by the browser (raw)</b><pre class="m14-raw"></pre></div>
+      <div><b>The array PHP sees</b><pre class="m14-arr"></pre></div>
     </div>
-    <div class="m14-warn">The password is open in the address bar! It remains in your browser history, server logs and in the header of Referer. Passwords are only sent by POST (and via HTTPS).</div>
+    <div class="m14-warn">⚠ The password is exposed in the address bar! It stays in the browser history, in server logs and in the “Referer” header. Passwords are sent only with POST (and over HTTPS).</div>
   </div>
   <script>
   (function(){
@@ -937,15 +937,15 @@ $p = <span class="tb">session_get_cookie_params</span>();
     yub();
   })();
   </script>
-  <div class="callout info"><span class="ct">Observe</span><p>The problem <code>+</code> The characters ga and ' <code>%E2%80%98</code> this is <b>URL encoding</b> PHP decodes this automatically before filling the array. <b><code>name</code></b> goes with the attribute: <code>name</code>you won't be sent the field at all!</p></div>
+  <div class="callout info"><span class="ct">Observe</span><p>The space became <code>+</code>, and characters such as “‘” turned into <code>%E2%80%98</code>: this is <b>URL encoding</b> (percent-encoding). PHP decodes it automatically before filling the array. Also, a field reaches the server under its <b><code>name</code></b> attribute: a field without <code>name</code> is not sent at all!</p></div>
 
-  <h3>5 steps of mold processing</h3>
+  <h3>The 5 steps of processing a form</h3>
   <ol class="steps">
     <li><div class="st-title">Check the method</div><p><code>if ($_SERVER['REQUEST_METHOD'] === 'POST')</code>: so that error messages do not appear when the form is first opened (GET).</p></li>
-    <li><div class="st-title">Secure the data</div><p><code>$ism = trim($_POST['ism'] ?? '');</code>: <code>??</code> (null coalescing) prevents the “Undefined array key” warning even if the field was not sent.</p></li>
-    <li><div class="st-title">Verification and validation</div><p>The rule for each field is: whether it's empty, length, format (<code>filter_var</code>, <code>preg_match</code>), and <code>$xatolar</code> group them into a matrix.</p></li>
-    <li><div class="st-title">Show the form again if it ' s wrong</div><p>Save the input values (sticky form, sticky form) and delete errors next to the field. The user doesn't have to rewrite everything.</p></li>
-    <li><div class="st-title">Save and redirect (PRG) if there are no errors</div><p>Write to the database, then <code>header('Location: rahmat.php', true, 303); exit;</code>. That way F5 does not send the application a second time.</p></li>
+    <li><div class="st-title">Read the data safely</div><p><code>$ism = trim($_POST['ism'] ?? '');</code>: <code>??</code> (null coalescing) prevents the “Undefined array key” warning even if the field was not sent.</p></li>
+    <li><div class="st-title">Validate</div><p>A rule for each field: is it non-empty, its length, its format (<code>filter_var</code>, <code>preg_match</code>). Collect the errors in a <code>$xatolar</code> array.</p></li>
+    <li><div class="st-title">If there are errors, show the form again</div><p>Keep the entered values (a “sticky form”) and show the errors next to the fields. The user should not have to type everything again.</p></li>
+    <li><div class="st-title">If there are no errors, save and redirect (PRG)</div><p>Write to the database, then <code>header('Location: rahmat.php', true, 303); exit;</code>. That way F5 does not send the application a second time.</p></li>
   </ol>
   <pre class="code"><span class="code-cap">ariza.php — full sample</span><span class="tk">&lt;?php</span>
 $xatolar = [];
@@ -972,7 +972,7 @@ $ism = $email = <span class="ts">''</span>;
   <span class="tk">&lt;?php if</span> (<span class="tb">isset</span>($xatolar[<span class="ts">'ism'</span>])): <span class="tk">?&gt;</span>&lt;small&gt;<span class="tk">&lt;?=</span> $xatolar[<span class="ts">'ism'</span>] <span class="tk">?&gt;</span>&lt;/small&gt;<span class="tk">&lt;?php endif; ?&gt;</span>
   …
 &lt;/form&gt;</pre>
-  <div class="callout warn"><span class="ct">Important rule</span><p>In the Browser <code>required</code>, <code>type="email"</code>, <code>pattern</code> only <b>ease of use</b> To delete them in DevTools within a second or to change the query <code>curl</code> And you can send it directly to the server. <b>Server-side verification is mandatory</b>, and extra in the browser.</p></div>
+  <div class="callout warn"><span class="ct">Important rule</span><p>The browser’s <code>required</code>, <code>type="email"</code> and <code>pattern</code> exist only for <b>convenience</b>. They can be removed in DevTools in a second, or the request can be sent directly with <code>curl</code>. That is why <b>server-side validation is mandatory</b>, and browser validation is an extra.</p></div>
 
   <div class="w-trials" data-title="Predict: isset, empty and form fields"><script type="application/json">
   [{"t":"Bo‘sh maydon","task":"<p>Foydalanuvchi «ism» maydonini bo‘sh qoldirib yubordi. PHP’da:</p><pre class=\"code\">var_dump(isset($_POST['ism']));</pre>","predict":{"q":"Nima chiqadi?","o":["bool(true)","bool(false)","NULL","Error"],"a":0},"result":"<code>bool(true)</code>","why":"Matn maydoni bo‘sh bo‘lsa ham yuboriladi: <code>ism=</code>. Kalit bor, qiymati bo‘sh satr <code>''</code>. isset() faqat kalit yo‘q yoki null bo‘lsa false.","more":"Bo‘shlikni tekshirish uchun <code>trim($_POST['ism'] ?? '') === ''</code> yozing."},
@@ -981,9 +981,9 @@ $ism = $email = <span class="ts">''</span>;
    {"t":"Fields with the same name","task":"<p>Formada ikkita maydon: <code>&lt;input name=\"til\" value=\"uz\"&gt;</code> va <code>&lt;input name=\"til\" value=\"en\"&gt;</code>.</p><pre class=\"code\">echo $_POST['til'];</pre>","predict":{"q":"Nima chiqadi?","o":["uz","en","Array","uz,en"],"a":1},"result":"<code>en</code>","why":"Oxirgisi oldingisini ustidan yozadi. Bir nechta qiymat olish uchun nomga <code>[]</code> qo‘shiladi: <code>name=\"til[]\"</code> → <code>$_POST['til']</code> massiv bo‘ladi."}]
   </script></div>
 
-  <h3>Live editor: create an application form</h3>
-  <p>Now you build the browser part yourself. The little server simulator in the JS section doesn't leave the page when the form is sent, but instead shows the array that PHP accepts.</p>
-  <div class="w-web" data-title="Form of application for scholarship" data-height="330" data-desc="Complete the form: POST method, action=application.php, mandatory name, email field, at least 3 group list (select), comment (textarea) and send button. Then fill it out, click Send and see $_POST.">
+  <h3>Live editor: build an application form</h3>
+  <p>Now you will build the browser part yourself. The little “server simulator” in the JS section does not leave the page when the form is submitted; instead it shows the array PHP would receive.</p>
+  <div class="w-web" data-title="1. Scholarship application form" data-height="330" data-desc="Finish the form: POST method, action=ariza.php, a required name, an email field, a drop-down (select) with at least 3 groups, a comment (textarea) and a submit button. Then fill it in, click “Send” and look at $_POST.">
   <script type="text/plain" class="html">
 <form>
   <label>Ism-familiya
@@ -1043,48 +1043,48 @@ document.addEventListener('submit', function (e) {
   </script></div>
 </section>
 
-<section class="sec" data-toc="Loading the file" data-sub="Topic 14.3">
+<section class="sec" data-toc="File upload" data-sub="Topic 14.3">
   <h2>Uploading files</h2>
-  <p class="lead-p">Uploading a PDF of your resume to HR.uz, an avatar to Telegram, or a copy of your passport to my.gov.uz is something you do every day, but it's also one of the most dangerous: using poorly written upload scripts, a hacker can put their own PHP file on the server and take over an entire site.</p>
+  <p class="lead-p">A résumé PDF to HH.uz, an avatar to Telegram, a passport copy to my.gov.uz: file upload is a feature used every day. But it is also one of the most dangerous ones: through a badly written upload script a hacker can place their own PHP file on the server and take over the whole site.</p>
 
-  <h3>Step 1: correct the form</h3>
+  <h3>Step 1: the right form</h3>
   <pre class="code"><span class="code-cap">HTML</span>&lt;form method="<span class="ts">post</span>" action="<span class="ts">yukla.php</span>" enctype="<span class="ts">multipart/form-data</span>"&gt;
   &lt;input type="<span class="ts">hidden</span>" name="<span class="ts">MAX_FILE_SIZE</span>" value="<span class="ts">2097152</span>"&gt;   <span class="tc">&lt;!-- 2 MB; fayl maydonidan OLDIN --&gt;</span>
   &lt;input type="<span class="ts">file</span>" name="<span class="ts">rasm</span>" accept="<span class="ts">image/png,image/jpeg,image/webp</span>"&gt;
   &lt;button&gt;Yuklash&lt;/button&gt;
 &lt;/form&gt;</pre>
   <div class="grid c3">
-    <div class="feature"><div class="ic">1</div><h4>method="post"</h4><p>Cannot send file with GET Does not contain URL.</p></div>
-    <div class="feature"><div class="ic">2</div><h4>enctype</h4><p><code>multipart/form-data</code> if not, only file to the server <b>name</b> It goes, <code>$_FILES</code> It's going to be empty.</p></div>
-    <div class="feature"><div class="ic">3</div><h4>accept</h4><p>Only the filter in the selection window is not secure! The server checks anyway.</p></div>
+    <div class="feature"><div class="ic">1</div><h4>method="post"</h4><p>A file cannot be sent with GET: it will not fit into a URL.</p></div>
+    <div class="feature"><div class="ic">2</div><h4>enctype</h4><p>Without <code>multipart/form-data</code> only the file’s <b>name</b> reaches the server and <code>$_FILES</code> stays empty.</p></div>
+    <div class="feature"><div class="ic">3</div><h4>accept</h4><p>It is only a filter in the file picker dialog, not security! The server checks anyway.</p></div>
   </div>
 
-  <h3>Step 2: The $_FILES array</h3>
-  <p>When the file arrives, PHP will move it to a temporary folder (like <code>/tmp/phpA1b2C3</code>) and retains information about it . <code>$_FILES['rasm']</code> If you don't move the file until the query is complete, PHP will delete it. <b>will delete it</b>.</p>
-  <div class="table-wrap"><div class="cap">Table 14.3. $_FILES['picture'] keys are used</div>
-  <table><thead><tr><th>Key</th><th>Example</th><th>Is it reliable?</th></tr></thead><tbody>
-    <tr><td><code>name</code></td><td><code>avatar.png</code></td><td>user-given name; <code>../../index.php</code> may also be</td></tr>
-    <tr><td><code>full_path</code></td><td><code>rasmlar/avatar.png</code></td><td>Relative path when loading a folder, from PHP 8.1+</td></tr>
-    <tr><td><code>type</code></td><td><code>image/png</code></td><td>Browser-written, easy to fake</td></tr>
-    <tr><td><code>tmp_name</code></td><td><code>/tmp/phpA1b2C3</code></td><td>✓ Temporary file created by the server</td></tr>
-    <tr><td><code>error</code></td><td><code>0</code></td><td>✓ Code inserted by PHP itself</td></tr>
-    <tr><td><code>size</code></td><td><code>48213</code></td><td>✓ in bytes, as measured by the server</td></tr>
+  <h3>Step 2: the $_FILES array</h3>
+  <p>When the file arrives, PHP saves it to a temporary folder (for example, <code>/tmp/phpA1b2C3</code>) and writes the information about it into <code>$_FILES['rasm']</code>. If you do not move the file before the request ends, PHP <b>deletes it</b>.</p>
+  <div class="table-wrap"><div class="cap">Table 14.3. The keys of $_FILES['rasm']</div>
+  <table><thead><tr><th>Key</th><th>Example</th><th>Can it be trusted?</th></tr></thead><tbody>
+    <tr><td><code>name</code></td><td><code>avatar.png</code></td><td>✕ A name given by the user; it could even be <code>../../index.php</code></td></tr>
+    <tr><td><code>full_path</code></td><td><code>rasmlar/avatar.png</code></td><td>✕ Since PHP 8.1: the relative path when a folder is uploaded</td></tr>
+    <tr><td><code>type</code></td><td><code>image/png</code></td><td>✕ Written by the browser, easy to fake</td></tr>
+    <tr><td><code>tmp_name</code></td><td><code>/tmp/phpA1b2C3</code></td><td>✓ A temporary file created by the server</td></tr>
+    <tr><td><code>error</code></td><td><code>0</code></td><td>✓ A code set by PHP itself</td></tr>
+    <tr><td><code>size</code></td><td><code>48213</code></td><td>✓ In bytes, measured by the server</td></tr>
   </tbody></table></div>
 
-  <div class="table-wrap"><div class="cap">Table 14.4 Loading error codes (error)</div>
+  <div class="table-wrap"><div class="cap">Table 14.4. Upload error codes (error)</div>
   <table><thead><tr><th>Code</th><th>Constant</th><th>Meaning</th></tr></thead><tbody>
     <tr><td>0</td><td><code>UPLOAD_ERR_OK</code></td><td>No error</td></tr>
-    <tr><td>1</td><td><code>UPLOAD_ERR_INI_SIZE</code></td><td>php.ini is <code>upload_max_filesize</code> (deep: 2M) or more</td></tr>
-    <tr><td>2</td><td><code>UPLOAD_ERR_FORM_SIZE</code></td><td>In the form <code>MAX_FILE_SIZE</code> greater than</td></tr>
-    <tr><td>3</td><td><code>UPLOAD_ERR_PARTIAL</code></td><td>File partially uploaded (connection lost)</td></tr>
+    <tr><td>1</td><td><code>UPLOAD_ERR_INI_SIZE</code></td><td>Larger than <code>upload_max_filesize</code> in php.ini (default: 2M)</td></tr>
+    <tr><td>2</td><td><code>UPLOAD_ERR_FORM_SIZE</code></td><td>Larger than <code>MAX_FILE_SIZE</code> in the form</td></tr>
+    <tr><td>3</td><td><code>UPLOAD_ERR_PARTIAL</code></td><td>The file was only partly uploaded (connection lost)</td></tr>
     <tr><td>4</td><td><code>UPLOAD_ERR_NO_FILE</code></td><td>No file selected</td></tr>
-    <tr><td>6</td><td><code>UPLOAD_ERR_NO_TMP_DIR</code></td><td>Temporary folder not available</td></tr>
+    <tr><td>6</td><td><code>UPLOAD_ERR_NO_TMP_DIR</code></td><td>Temporary folder is missing</td></tr>
     <tr><td>7</td><td><code>UPLOAD_ERR_CANT_WRITE</code></td><td>Could not write to disk</td></tr>
-    <tr><td>8</td><td><code>UPLOAD_ERR_EXTENSION</code></td><td>PHP extension has stopped loading</td></tr>
+    <tr><td>8</td><td><code>UPLOAD_ERR_EXTENSION</code></td><td>A PHP extension stopped the upload</td></tr>
   </tbody></table></div>
-  <div class="callout note"><span class="ct">Did you know?</span><p>No code 5 This number is not used. Another trap: the entire query <code>post_max_size</code> PHP if it is greater than (space: 8M) <code>$_POST</code> and <code>$_FILES</code> and <b>completely empty</b> The number of files per query is the same as the number of files per page. <code>max_file_uploads</code> is bounded by (intercept: 20).</p></div>
+  <div class="callout note"><span class="ct">Did you know?</span><p>There is no code 5: that number is not used. Another trap: if the whole request is larger than <code>post_max_size</code> (default: 8M), PHP leaves <code>$_POST</code> and <code>$_FILES</code> <b>completely empty</b>, without even an error code. The number of files in one request is limited by <code>max_file_uploads</code> (default: 20).</p></div>
 
-  <p>Select any file from your computer to view below (it will not be uploaded anywhere it is all in the browser). Studio <code>$_FILES</code> what it looks like and what the server check says. Name <code>.png</code> Try using a text file that has been converted to !</p>
+  <p>In the visualiser below, choose any file from your computer (the file is not sent anywhere: everything happens inside the browser). The studio shows what <code>$_FILES</code> will look like and what the server check will say. Also try a text file renamed to <code>.png</code>!</p>
 
   <div class="card" id="m14-fay">
     <style>
@@ -1094,16 +1094,16 @@ document.addEventListener('submit', function (e) {
       #m14-fay .m14-v .ok{border-left:4px solid var(--ok)}#m14-fay .m14-v .no{border-left:4px solid var(--bad)}
       #m14-fay select{padding:5px 8px;border-radius:8px;border:1px solid var(--line-2);background:var(--bg);color:var(--text)}
     </style>
-    <h4 style="margin-top:0">$_FILES is displayed</h4>
+    <h4 style="margin-top:0">📎 $_FILES visualiser</h4>
     <div class="row" style="gap:10px;flex-wrap:wrap;align-items:center">
-      <input type="file" class="m14-file" aria-label="Select the file">
-      <button class="btn sm m14-bosh" type="button">Send without file</button>
-      <label style="font-size:.9rem">upload_max_filesize = is
+      <input type="file" class="m14-file" aria-label="Choose a file">
+      <button class="btn sm m14-bosh" type="button">Submit without a file</button>
+      <label style="font-size:.9rem">upload_max_filesize =
         <select class="m14-lim"><option value="1048576">1M</option><option value="2097152" selected>2M</option><option value="8388608">8M</option></select></label>
     </div>
     <div class="m14-g2" style="margin-top:10px">
-      <div><b>print_r($_FILES['rasm'])</b><pre class="m14-dump">Select the file...</pre></div>
-      <div><b>The first bytes of the file (finfo reads this)</b><pre class="m14-hex">—</pre></div>
+      <div><b>print_r($_FILES['rasm'])</b><pre class="m14-dump">Choose a file…</pre></div>
+      <div><b>The first bytes of the file (this is what finfo reads)</b><pre class="m14-hex">—</pre></div>
     </div>
     <div class="m14-v"></div>
   </div>
@@ -1156,7 +1156,7 @@ document.addEventListener('submit', function (e) {
   })();
   </script>
 
-  <h3>Step 3: Secure storage code</h3>
+  <h3>Step 3: safe storage code</h3>
   <pre class="code"><span class="code-cap">yukla.php</span><span class="tk">&lt;?php</span>
 $f = $_FILES[<span class="ts">'rasm'</span>] ?? <span class="tk">null</span>;
 <span class="tk">if</span> (!$f || $f[<span class="ts">'error'</span>] !== UPLOAD_ERR_OK) {
@@ -1176,14 +1176,14 @@ $manzil   = <span class="ts">'/var/www/storage/uploads/'</span> . $yangiNom;    
     <span class="tk">exit</span>(<span class="ts">'Saqlab bo‘lmadi'</span>);
 }
 <span class="tk">echo</span> <span class="ts">'Yuklandi ✅'</span>;</pre>
-  <div class="callout tip"><span class="ct">Why move_uploaded_file (()?</span><p>It actually checks that the file has been saved before it is moved <b>Loaded via HTTP POST</b>(including <code>is_uploaded_file()</code> and so on). <code>rename()</code> or <code>copy()</code> and the attacker <code>tmp_name</code> instead, the other system will continue to run even if it changes the path of the file.</p></div>
-  <div class="callout info"><span class="ct">Multiple files</span><p><code>&lt;input type="file" name="rasmlar[]" multiple&gt;</code> and, <code>$_FILES</code> Comes in a abbreviated structure: <code>$_FILES['rasmlar']['name'][0]</code>, <code>$_FILES['rasmlar']['name'][1]</code>, <code>$_FILES['rasmlar']['tmp_name'][0]</code>Therefore ... <code>foreach ($_FILES['rasmlar']['tmp_name'] as $i =&gt; $tmp)</code> The details are in the lab work on 16.</p></div>
+  <div class="callout tip"><span class="ct">Why specifically move_uploaded_file()?</span><p>Before moving the file, it checks that the file really was <b>uploaded via HTTP POST</b> (just like <code>is_uploaded_file()</code>). A plain <code>rename()</code> or <code>copy()</code> would work even if an attacker managed to “slip in” the path of some other system file in place of <code>tmp_name</code>.</p></div>
+  <div class="callout info"><span class="ct">Several files</span><p>With <code>&lt;input type="file" name="rasmlar[]" multiple&gt;</code>, <code>$_FILES</code> arrives in a “flipped” structure: <code>$_FILES['rasmlar']['name'][0]</code>, <code>$_FILES['rasmlar']['name'][1]</code>, <code>$_FILES['rasmlar']['tmp_name'][0]</code>… That is why you write a loop of the form <code>foreach ($_FILES['rasmlar']['tmp_name'] as $i =&gt; $tmp)</code>. More on this in Lab work 16.</p></div>
 
-  <div class="w-match" data-title="Error code and status"><script type="application/json">
+  <div class="w-match" data-title="Error code and situation"><script type="application/json">
   [["<code>error = 0</code>","All in place, file waiting in tmp folder"],["<code>error = 1</code>","The file is larger than upload_max_filesize"],["<code>error = 2</code>","The file format is larger than MAX_FILE_SIZE"],["<code>error = 3</code>","Internet lost in the subway file half arrived"],["<code>error = 4</code>","The user clicked Upload without selecting a file"]]
   </script></div>
 
-  <div class="w-web" data-title="2 . Avatar loading form" data-height="300" data-desc="Enter an avatar upload form for the profile: POST, enctype=multipart/form-data, action=loader.php; get MAX_FILE_SIZE (2 MB = 2097152) from a file field; name=avatar and accept that shows only images; label (for id) linked to a file field.">
+  <div class="w-web" data-title="2. Avatar upload form" data-height="300" data-desc="Write a form for uploading a profile avatar: POST, enctype=multipart/form-data, action=yukla.php; MAX_FILE_SIZE (2 MB = 2097152) BEFORE the file field; name=avatar and an accept that shows only images; a label tied to the file field (for ↔ id).">
   <script type="text/plain" class="html">
 <h3>Profil rasmi</h3>
 <form>
@@ -1235,41 +1235,41 @@ document.addEventListener('submit', function (e) {
 
 <section class="sec" data-toc="Security basics" data-sub="Topic 14.4">
   <h2>Security basics</h2>
-  <p class="lead-p">The golden rule of web security is one sentence: <b>Don ' t trust anything from this user</b>. Form fields, URL parameters, cookies, file names and even <code>$_SERVER['HTTP_USER_AGENT']</code> all of which can be written by an attacker. In this section, we'll look at the 6 basic security rules that every PHP developer should know; the attacks themselves (XSS, SQL injection, CSRF) are discussed in detail in lesson 15.</p>
+  <p class="lead-p">The golden rule of web security is a single sentence: <b>“Trust nothing that comes from the user”</b>. Form fields, URL parameters, cookies, file names, even <code>$_SERVER['HTTP_USER_AGENT']</code>: an attacker can write and send any of them. In this section we look at the 6 basic protection rules every PHP developer must know; the attacks themselves (XSS, SQL injection, CSRF) are analysed in detail in Lecture 15.</p>
 
   <figure class="fig">
-    <svg viewBox="0 0 680 190" role="img" aria-label="Filter the input, screen the output">
+    <svg viewBox="0 0 680 190" role="img" aria-label="Filter input, escape output">
       <defs><marker id="m14-ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#B3B8DA"/></marker></defs>
       <g font-family="DM Sans, sans-serif" font-size="14">
-        <text x="340" y="30" text-anchor="middle" fill="#8B91B8" font-size="13">Filter input escape output (filter the input, screen the output)</text>
+        <text x="340" y="30" text-anchor="middle" fill="#8B91B8" font-size="13">“Filter input, escape output”</text>
         <rect x="10" y="50" width="130" height="90" rx="14" fill="rgba(244,114,182,.15)" stroke="#F472B6" stroke-width="2"/>
-        <text x="75" y="88" text-anchor="middle" fill="#F472B6" font-weight="700">Introduction</text><text x="75" y="108" text-anchor="middle" fill="#8B91B8" font-size="12">$_POST, $_GET, and</text><text x="75" y="124" text-anchor="middle" fill="#8B91B8" font-size="12">$_FILES, the cookie</text>
+        <text x="75" y="88" text-anchor="middle" fill="#F472B6" font-weight="700">Introduction</text><text x="75" y="108" text-anchor="middle" fill="#8B91B8" font-size="12">$_POST, $_GET,</text><text x="75" y="124" text-anchor="middle" fill="#8B91B8" font-size="12">$_FILES, cookie</text>
         <rect x="190" y="50" width="130" height="90" rx="14" fill="rgba(251,191,36,.12)" stroke="#FBBF24" stroke-width="2"/>
-        <text x="255" y="85" text-anchor="middle" fill="#D69E1A" font-weight="700">Checking</text><text x="255" y="105" text-anchor="middle" fill="#8B91B8" font-size="12">filter_var, preg_match</text><text x="255" y="122" text-anchor="middle" fill="#8B91B8" font-size="12">length, width</text>
+        <text x="255" y="85" text-anchor="middle" fill="#D69E1A" font-weight="700">Check</text><text x="255" y="105" text-anchor="middle" fill="#8B91B8" font-size="12">filter_var, preg_match</text><text x="255" y="122" text-anchor="middle" fill="#8B91B8" font-size="12">length, range</text>
         <rect x="370" y="50" width="130" height="90" rx="14" fill="rgba(96,165,250,.12)" stroke="#60A5FA" stroke-width="2"/>
-        <text x="435" y="85" text-anchor="middle" fill="#60A5FA" font-weight="700">Processing of</text><text x="435" y="105" text-anchor="middle" fill="#8B91B8" font-size="12">PDO prepare ((()</text><text x="435" y="122" text-anchor="middle" fill="#8B91B8" font-size="12">password_hash()</text>
+        <text x="435" y="85" text-anchor="middle" fill="#60A5FA" font-weight="700">Processing</text><text x="435" y="105" text-anchor="middle" fill="#8B91B8" font-size="12">PDO prepare()</text><text x="435" y="122" text-anchor="middle" fill="#8B91B8" font-size="12">password_hash()</text>
         <rect x="550" y="50" width="120" height="90" rx="14" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-width="2"/>
-        <text x="610" y="85" text-anchor="middle" fill="#1FB386" font-weight="700">Exit</text><text x="610" y="105" text-anchor="middle" fill="#8B91B8" font-size="12">htmlspecialchars()</text><text x="610" y="122" text-anchor="middle" fill="#8B91B8" font-size="12">Secure to HTML</text>
+        <text x="610" y="85" text-anchor="middle" fill="#1FB386" font-weight="700">Exit</text><text x="610" y="105" text-anchor="middle" fill="#8B91B8" font-size="12">htmlspecialchars()</text><text x="610" y="122" text-anchor="middle" fill="#8B91B8" font-size="12">Safe for HTML</text>
         <path d="M140 95h45M320 95h45M500 95h45" stroke="#B3B8DA" stroke-width="2" marker-end="url(#m14-ar)"/>
-        <text x="340" y="175" text-anchor="middle" fill="#8B91B8" font-size="12">the data in each border (browser → PHP → database → HTML) is processed according to that location ' s language</text>
+        <text x="340" y="175" text-anchor="middle" fill="#8B91B8" font-size="12">at every boundary (browser → PHP → database → HTML) data is processed to suit the “language” of that place</text>
       </g>
     </svg>
-    <figcaption><b>Figure 14.1 is shown below.</b> Secure path for data on the server</figcaption>
+    <figcaption><b>Fig. 14.1.</b> The safe path of data inside the server</figcaption>
   </figure>
 
-  <div class="table-wrap"><div class="cap">Table 14.5 - The 6 main security rules of a PHP application</div>
-  <table><thead><tr><th>#</th><th>Rule</th><th>How to in PHP</th><th>What it protects against</th></tr></thead><tbody>
-    <tr><td>1</td><td>Verify the entry</td><td><code>filter_var()</code>, <code>filter_input()</code>, <code>preg_match()</code>, whitelist</td><td>Incorrect or malicious information</td></tr>
-    <tr><td>2</td><td>Screen the output</td><td><code>htmlspecialchars($s)</code> Always output to HTML</td><td>XSS (other script)</td></tr>
-    <tr><td>3</td><td>Separate SQL from data</td><td>PDO or mixed <b>prepared queries</b> (<code>prepare</code> + <code>execute</code>)</td><td>SQL injection</td></tr>
-    <tr><td>4</td><td>Change the password</td><td><code>password_hash()</code> / <code>password_verify()</code>; <b>not md5/sha1!</b></td><td>Opening passwords when a database is compromised</td></tr>
-    <tr><td>5</td><td>Hide the errors</td><td>Working on the server <code>display_errors = Off</code>, <code>log_errors = On</code></td><td>Path, SQL, and version output</td></tr>
-    <tr><td>6</td><td>Split the files</td><td>Uploads outside the web browser, name random, type with a finfo</td><td>Installing PHP to the server</td></tr>
+  <div class="table-wrap"><div class="cap">Table 14.5. The 6 basic protection rules of a PHP application</div>
+  <table><thead><tr><th>#</th><th>Rule</th><th>How to do it in PHP</th><th>What it protects against</th></tr></thead><tbody>
+    <tr><td>1</td><td>Check input</td><td><code>filter_var()</code>, <code>filter_input()</code>, <code>preg_match()</code>, an allow list (whitelist)</td><td>Wrong or malicious data</td></tr>
+    <tr><td>2</td><td>Escape output</td><td><code>htmlspecialchars($s)</code>: always when outputting to HTML</td><td>XSS (foreign script)</td></tr>
+    <tr><td>3</td><td>Separate SQL from data</td><td>PDO/mysqli <b>prepared statements</b> (<code>prepare</code> + <code>execute</code>)</td><td>SQL injection</td></tr>
+    <tr><td>4</td><td>Hash passwords</td><td><code>password_hash()</code> / <code>password_verify()</code>; <b>not md5/sha1!</b></td><td>Passwords being exposed if the database is stolen</td></tr>
+    <tr><td>5</td><td>Hide errors</td><td>On a production server, <code>display_errors = Off</code>, <code>log_errors = On</code></td><td>Leaking of paths, SQL and versions</td></tr>
+    <tr><td>6</td><td>Isolate files</td><td>Uploads outside the web root, random names, type checked with finfo</td><td>PHP code being “smuggled” onto the server</td></tr>
   </tbody></table></div>
 
-  <h3>Screenshot of the output: htmlspecialchars (()</h3>
-  <p>To the student comment field <code>&lt;script&gt;…</code> And if you think about it, <code>echo $izoh;</code> And if you print it out with a text box, the browser will see this text. <b>the code</b> And it's going to be triggered in every person who opens the comment. <code>htmlspecialchars()</code> changes the five characters to look like harmless:</p>
-  <div class="table-wrap"><div class="cap">Table 14.6. htmlspecialchars() replacements (PHP 8.1+ silent flags: ENT_QUOTES ENT_SUBSTITUTE ENT_HTML401)  HTML substitutions</div>
+  <h3>Escaping output: htmlspecialchars()</h3>
+  <p>A student typed <code>&lt;script&gt;…</code> into the comment field. If you output it with <code>echo $izoh;</code>, the browser treats this text as <b>code</b> and runs it for everyone who opens the comment. <code>htmlspecialchars()</code> turns five characters into a “harmless” form:</p>
+  <div class="table-wrap"><div class="cap">Table 14.6. The replacements made by htmlspecialchars() (PHP 8.1+ default flags: ENT_QUOTES | ENT_SUBSTITUTE | ENT_HTML401)</div>
   <table><thead><tr><th>Symptom</th><th>&amp;</th><th>&lt;</th><th>&gt;</th><th>"</th><th>'</th></tr></thead><tbody>
     <tr><td>Result</td><td><code>&amp;amp;</code></td><td><code>&amp;lt;</code></td><td><code>&amp;gt;</code></td><td><code>&amp;quot;</code></td><td><code>&amp;#039;</code></td></tr>
   </tbody></table></div>
@@ -1279,9 +1279,9 @@ document.addEventListener('submit', function (e) {
 
 <span class="tc">// qisqa yordamchi — shablonlarda qulay</span>
 <span class="tk">function</span> <span class="tb">e</span>(<span class="tk">string</span> $s): <span class="tk">string</span> { <span class="tk">return</span> <span class="tb">htmlspecialchars</span>($s, ENT_QUOTES, <span class="ts">'UTF-8'</span>); }</pre>
-  <p>The same principle applies in the browser: In JavaScript , you can edit user text <code>innerHTML</code> not to, <code>textContent</code> In the following task, you're going to fix a dangerous comment wall.</p>
+  <p>The same principle applies in the browser: in JavaScript, write user text into <code>textContent</code> rather than <code>innerHTML</code>, or escape it first. In the task below you will fix a wall of dangerous comments.</p>
 
-  <div class="w-web" data-title="3 . Wall of notes: record the screening" data-height="300" data-desc="In the JS section: 1) function xavfsiz(s) replaces the characters &amp; &lt; &gt; &quot; ' like htmlspecialchars does (&amp; goes first!); 2) the «Qo‘shish» button must add a comment to the list safely (it must appear as text, not as a tag); an empty or whitespace-only comment must not be added. To test, try typing &amp;lt;b&amp;gt;Salom&amp;lt;/b&amp;gt;.">
+  <div class="w-web" data-title="3. Comment wall: write the escaping" data-height="300" data-desc="In the JS section: 1) function xavfsiz(s) replaces the characters &amp; &lt; &gt; &quot; ' like htmlspecialchars does (&amp; goes first!); 2) the «Qo‘shish» button must add a comment to the list safely (it must appear as text, not as a tag); an empty or whitespace-only comment must not be added. To test, try typing &amp;lt;b&amp;gt;Salom&amp;lt;/b&amp;gt;.">
   <script type="text/plain" class="html">
 <h3>💬 Izohlar</h3>
 <input id="izoh" placeholder="Izohingiz…">
@@ -1313,7 +1313,7 @@ document.getElementById('qosh').addEventListener('click', function () {
    {"js":"var i=document.querySelector('#izoh'), n=document.querySelectorAll('#royxat li').length; i.value='   '; document.querySelector('#qosh').click(); return document.querySelectorAll('#royxat li').length===n;","nom":"Do not add a blank or null-only comment"},
    {"js":"var i=document.querySelector('#izoh'); i.value='Zo‘r dars!'; document.querySelector('#qosh').click(); var li=document.querySelector('#royxat li:last-child'); return !!li && li.textContent.trim()==='Zo‘r dars!';","nom":"Add simple comment to list"}
   ]</script></div>
-  <details class="qa"><summary>Solution (S)</summary><pre class="code"><span class="tk">function</span> <span class="tb">xavfsiz</span>(s) {
+  <details class="qa"><summary>💡 Solution (JS)</summary><pre class="code"><span class="tk">function</span> <span class="tb">xavfsiz</span>(s) {
   <span class="tk">return</span> String(s)
     .replace(<span class="ts">/&amp;/g</span>, <span class="ts">'&amp;amp;'</span>)      <span class="tc">// birinchi! aks holda &amp;lt; ham ikki marta ekranlanadi</span>
     .replace(<span class="ts">/&lt;/g</span>, <span class="ts">'&amp;lt;'</span>)
@@ -1329,8 +1329,8 @@ document.getElementById(<span class="ts">'qosh'</span>).addEventListener(<span c
   <span class="tc">// muqobil: var li = document.createElement('li'); li.textContent = matn; royxat.appendChild(li);</span>
 });</pre></details>
 
-  <h3>Passwords: password_hash only</h3>
-  <p>The reason that many of the world's most popular services have had their databases hacked and millions of passwords exposed is because they are often stored with an open or fast hash (md5, sha1). Such hashes can be checked by billions per second on a modern video card.</p>
+  <h3>Passwords: password_hash() only</h3>
+  <p>The databases of a number of well-known services around the world have been stolen and millions of passwords exposed, often because the passwords were stored in plain text or as “fast” hashes (md5, sha1). A modern graphics card can test billions of such hashes per second. In PHP there is one right way:</p>
   <pre class="code"><span class="code-cap">sign-up and sign-in</span><span class="tc">// ro‘yxatdan o‘tishda</span>
 $xesh = <span class="tb">password_hash</span>($_POST[<span class="ts">'parol'</span>], PASSWORD_DEFAULT);
 <span class="tc">// → "$2y$..." (bcrypt, 60 belgi; ichida tasodifiy «tuz» — salt — va murakkablik darajasi bor)</span>
@@ -1341,29 +1341,29 @@ $xesh = <span class="tb">password_hash</span>($_POST[<span class="ts">'parol'</s
     <span class="tc">// parol to‘g‘ri</span>
     <span class="tk">if</span> (<span class="tb">password_needs_rehash</span>($user[<span class="ts">'parol_xesh'</span>], PASSWORD_DEFAULT)) { <span class="tc">/* yangi xeshni yozib qo‘yish */</span> }
 }</pre>
-  <div class="callout info"><span class="ct">Why does the same password have a different hash every time?</span><p><code>password_hash("12345", PASSWORD_DEFAULT)</code> So if you call the hash function twice, you get two different results -- each time a new random salt is added and it's stored in the cache. <code>==</code> cannot be compared with <code>password_verify()</code> with.</p></div>
+  <div class="callout info"><span class="ct">Why is the hash of the same password different every time?</span><p>Call <code>password_hash("12345", PASSWORD_DEFAULT)</code> twice and you get two different results: a new random salt is added each time and stored inside the hash. That is why hashes cannot be compared with <code>==</code>, only with <code>password_verify()</code>.</p></div>
 
-  <h3>SQL: customized queries</h3>
+  <h3>SQL: prepared statements</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--bad)">Dangerous</h4><pre class="code">$sql = <span class="ts">"SELECT * FROM talaba
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">✕ Dangerous</h4><pre class="code">$sql = <span class="ts">"SELECT * FROM talaba
         WHERE login = '$login'"</span>;
-$db-&gt;<span class="tb">query</span>($sql);</pre><p style="margin:0">Instead of Login <code>' OR '1'='1</code> the query content changes.</p></div>
+$db-&gt;<span class="tb">query</span>($sql);</pre><p style="margin:0">If <code>' OR '1'='1</code> is typed instead of a login, the meaning of the query changes.</p></div>
     <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Safe</h4><pre class="code">$st = $db-&gt;<span class="tb">prepare</span>(<span class="ts">'SELECT * FROM talaba
         WHERE login = ?'</span>);
-$st-&gt;<span class="tb">execute</span>([$login]);</pre><p style="margin:0">The data goes into a separate box, not the SQL text (as you saw in lesson 13).</p></div>
+$st-&gt;<span class="tb">execute</span>([$login]);</pre><p style="margin:0">The data travels not in the SQL text but in a separate “bag” (you saw this in Lecture 13).</p></div>
   </div>
 
   <h3>Error messages and settings</h3>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>php.ini (working server)</span></div><pre>display_errors = Off        ; foydalanuvchi xato matnini ko‘rmaydi
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>php.ini (production server)</span></div><pre>display_errors = Off        ; foydalanuvchi xato matnini ko‘rmaydi
 log_errors     = On         ; xatolar jurnalga yoziladi
 error_log      = /var/log/php/xato.log
 expose_php     = Off        ; "X-Powered-By: PHP/8.x" sarlavhasini yashirish
 session.cookie_httponly = 1
 session.cookie_secure   = 1
 session.use_strict_mode = 1</pre></div>
-  <p>On your desktop computer , the opposite is true: <code>display_errors = On</code> and <code>error_reporting = E_ALL</code> to see the error immediately. If a message like Access denied for user 'root'@'localhost' appears on an active site, you give the attacker free access to your username and server configuration information.</p>
+  <p>On your development (dev) computer it is the other way round: <code>display_errors = On</code> and <code>error_reporting = E_ALL</code>, so that you see errors immediately. If a message like “Access denied for user 'root'@'localhost'” appears on a live site, you hand the attacker free information about the user name and the server setup.</p>
 
-  <div class="w-quiz" data-title="What rule protects?"><script type="application/json">
+  <div class="w-quiz" data-title="Which rule protects you?"><script type="application/json">
   [{"q":"In the footnote <code>&lt;script&gt;</code> So what do you do to make sure it doesn't run on other users?","o":["Chiqarishda <code>htmlspecialchars()</code>","Parolni <code>password_hash()</code> qilish","<code>display_errors = Off</code>","<code>session_regenerate_id()</code>"],"a":0,"e":"Screening this output is the primary measure against SARS."},
    {"q":"What is the correct way to store passwords?","o":["<code>password_hash($p, PASSWORD_DEFAULT)</code>","<code>md5($p)</code>","<code>sha1($p . 'tuz')</code>","<code>base64_encode($p)</code>"],"a":0,"e":"md5/sha1 is very fast, and base64 isn't a hash at all."},
    {"q":"What's the safest place to upload an image?","o":["A folder outside the web browser, with a random name","<code>public_html/uploads/</code> with the original name","Sessiya ichida","Brauzer cookie’sida"],"a":0,"e":"Ildizdan tashqaridagi fayl URL orqali to‘g‘ridan-to‘g‘ri ishga tushirilmaydi; nomni ham hujumchi tanlay olmaydi."},
@@ -1374,31 +1374,31 @@ session.use_strict_mode = 1</pre></div>
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td><code>session_start()</code> HTML or <code>echo</code> after</td><td>Cannot send session cookie headers already sent</td><td>At the top of the file; <code>&lt;?php</code> there should be no space even before</td></tr>
-    <tr><td>no <code>exit</code> after <code>header('Location: …');</code></td><td>Code will still be executed after redirecting (e.g., the contents of a private page are removed)</td><td><code>header(…); exit;</code></td></tr>
-    <tr><td>In the form <code>enctype</code> forgotten</td><td><code>$_FILES</code> empty, only the filename is returned</td><td><code>enctype="multipart/form-data"</code> + <code>method="post"</code></td></tr>
-    <tr><td><code>$_FILES['f']['type']</code> to trust</td><td><code>shell.php</code> and <code>image/png</code> can be sent as</td><td><code>finfo</code> white list to identify from within the file</td></tr>
-    <tr><td><code>move_uploaded_file($tmp, 'uploads/' . $_FILES['f']['name'])</code></td><td>By Name <code>../</code> or <code>.php</code> coming in</td><td><code>bin2hex(random_bytes(16))</code> + allowed extension</td></tr>
+    <tr><td><code>session_start()</code> after HTML or <code>echo</code></td><td>«Cannot send session cookie — headers already sent»</td><td>At the very start of the file; not even a space before <code>&lt;?php</code></td></tr>
+    <tr><td>No <code>exit</code> after <code>header('Location: …');</code></td><td>The code after the redirect still runs (for example, the contents of a secret page leak out)</td><td><code>header(…); exit;</code></td></tr>
+    <tr><td><code>enctype</code> forgotten in the form</td><td><code>$_FILES</code> is empty, only the file name arrives</td><td><code>enctype="multipart/form-data"</code> + <code>method="post"</code></td></tr>
+    <tr><td>Trusting <code>$_FILES['f']['type']</code></td><td><code>shell.php</code> can be sent as <code>image/png</code></td><td>Detect the type from the file contents with <code>finfo</code>, plus an allow list</td></tr>
+    <tr><td><code>move_uploaded_file($tmp, 'uploads/' . $_FILES['f']['name'])</code></td><td><code>../</code> or <code>.php</code> slips in with the name</td><td><code>bin2hex(random_bytes(16))</code> + an allowed extension</td></tr>
     <tr><td><code>echo $_GET['q'];</code></td><td>XSS</td><td><code>echo htmlspecialchars($_GET['q'] ?? '');</code></td></tr>
-    <tr><td><code>if (empty($_POST['soni']))</code> When 0 is inserted</td><td>0 is considered empty</td><td><code>filter_input(…, FILTER_VALIDATE_INT)</code> and <code>=== false</code></td></tr>
-    <tr><td>Only <code>session_destroy()</code> output with</td><td>Current query <code>$_SESSION</code> still full, cookie stays in browser</td><td><code>$_SESSION = []</code> + Delete the cookie <code>session_destroy()</code></td></tr>
+    <tr><td><code>if (empty($_POST['soni']))</code> when 0 is entered</td><td>«0» is treated as empty</td><td><code>filter_input(…, FILTER_VALIDATE_INT)</code> and <code>=== false</code></td></tr>
+    <tr><td>Signing out with <code>session_destroy()</code> only</td><td>In the current request <code>$_SESSION</code> is still full and the cookie stays in the browser</td><td><code>$_SESSION = []</code> + delete the cookie + <code>session_destroy()</code></td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
-    <li>HTTP without memory → session: data <b>on the server</b>only in the browser <code>PHPSESSID</code>.</li>
-    <li><code>session_start()</code> before any exit; at entry <code>session_regenerate_id(true)</code>.</li>
-    <li>Show GET (in the URL), and change POST (in the body). <code>name</code>You're not going to be sent.</li>
-    <li>Form: Check the method → <code>trim</code> + <code>??</code> → validation → sticky form if false → otherwise PRG.</li>
-    <li>The file is: <code>enctype</code>, <code>error</code> code, finfo, random name <code>move_uploaded_file</code>, outside the root.</li>
-    <li>Security: check · screenla · prepare · password_hash · display_errors Off · separate the files</li>
+    <li>HTTP is memoryless → a session: data <b>on the server</b>, only <code>PHPSESSID</code> in the browser.</li>
+    <li><code>session_start()</code> before any output; <code>session_regenerate_id(true)</code> at sign-in.</li>
+    <li>GET is for showing (in the URL), POST for changing (in the body). A field without <code>name</code> is not sent.</li>
+    <li>Form: check the method → <code>trim</code> + <code>??</code> → validate → sticky form if there are errors → otherwise PRG.</li>
+    <li>File: <code>enctype</code>, <code>error</code> code, finfo, random name, <code>move_uploaded_file</code>, outside the root.</li>
+    <li>Security: check · escape · prepare · password_hash · display_errors Off · isolate files.</li>
   </ol></div>
   <div class="hayot">
-    <div><span class="e">🎓</span><b>HEMIS</b>Every time you log in, it says session; if you've been silent for a long time, it says re-login the session is over.</div>
-    <div><span class="e">🛒</span><b>Market of Uzum</b>The guest user's clock is also stored in the session (or cookie); and the order is formatted with POST + PRG.</div>
-    <div><span class="e">🏛</span><b>my.gov.uz is</b>Uploading the document scan <code>multipart/form-data</code>, size and format checks (usually PDF/JPG, limited in size).</div>
+    <div><span class="e">🎓</span><b>HEMIS</b>Being recognised on every page after signing in is a session; “sign in again” after a long silence means the session has expired.</div>
+    <div><span class="e">🛒</span><b>Uzum Market</b>A guest user’s cart is also kept in the session (or a cookie), while the order is placed with POST + PRG.</div>
+    <div><span class="e">🏛</span><b>my.gov.uz</b>Uploading a scanned document: <code>multipart/form-data</code>, a check of size and format (usually PDF/JPG, with a size limit).</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
   [{"s":"<code>accept=\"image/*\"</code> atributi serverni zararli fayllardan to‘liq himoya qiladi.","a":false,"e":"It only filters the file selection window. The server must check anyway."},
@@ -1407,7 +1407,7 @@ session.use_strict_mode = 1</pre></div>
    {"s":"PRG naqshida POST’dan keyin <code>header('Location: …')</code> bilan GET sahifaga yo‘naltiriladi.","a":true,"e":"When F5 is pressed, only the last GET request is repeated, and the form isn't resent."},
    {"s":"In the Browser <code>required</code> If it is, you don't need to check the empty space on the server.","a":false,"e":"Browser checks are easy to bypass (DevTools, curl). Server checks are mandatory."}]
   </script></div>
-  <div class="w-match" data-title="Function and role"><script type="application/json">
+  <div class="w-match" data-title="Function and its purpose"><script type="application/json">
   [["<code>session_start()</code>","Start or continue session"],["<code>session_regenerate_id(true)</code>","Updates the session ID and deletes the old one"],["<code>move_uploaded_file()</code>","Moves the uploaded file from tmp to a permanent location"],["<code>htmlspecialchars()</code>","Screen text for safe output to HTML"],["<code>password_verify()</code>","Compares the password with a stored cache"],["<code>filter_var($e, FILTER_VALIDATE_EMAIL)</code>","Checks the email format"]]
   </script></div>
 </section>
@@ -1431,28 +1431,28 @@ session.use_strict_mode = 1</pre></div>
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Why is HTTP called "stateless", and how does the session address this problem?</summary><p>Each request is processed independently of the previous one. The session assigns a random ID (cookie) to the user, stores information on the server under that ID; the browser returns the ID for each request.</p></details>
-    <details class="qa"><summary>Name three differences between a cookie and a session.</summary><p>Storage location (browser / server), user editability (yes / no), size and duration (cookie ~ 4 KB and expires; session server resource and gc_maxlifetime).</p></details>
-    <details class="qa"><summary>Why ? <code>session_start()</code> is called before every performance?</summary><p>It sends an HTTP header (a set-cookie), and the headers must go before the response body.</p></details>
-    <details class="qa"><summary>What are the 3 steps of a log-out?</summary><p><code>$_SESSION = []</code>; session cookie with elapsed time <code>setcookie()</code> to be deleted; <code>session_destroy()</code>.</p></details>
-    <details class="qa"><summary>What is session fiction, and how do we protect ourselves from it?</summary><p>The attacker assigns the victim a session ID that he knows in advance; when the victim logs in, he uses this ID on their behalf. <code>session_regenerate_id(true)</code> and <code>session.use_strict_mode = 1</code>.</p></details>
-    <details class="qa"><summary>When are GET and POST used?</summary><p>GET can read/view data (search, filter, browse), and link to the result. POST actions that change state (login, request, payment, file upload).</p></details>
-    <details class="qa"><summary>What is a sticky form and how does it get written?</summary><p>If there is an error , the form will be displayed again with the values entered: <code>value="&lt;?= htmlspecialchars($ism) ?&gt;"</code>. The user doesn't overwrite everything.</p></details>
-    <details class="qa"><summary><code>$_FILES['x']</code> What kind of keys?</summary><p><code>name</code>, <code>full_path</code> (PHP 8.1+), and <code>type</code>, <code>tmp_name</code>, <code>error</code>, <code>size</code>.</p></details>
-    <details class="qa"><summary>Here are five ways to keep a downloaded file safe.</summary><p>Check error === 0 and the size; real MIME type via finfo + a whitelist; generate a random name; store outside the web root; move only with <code>move_uploaded_file()</code>.</p></details>
-    <details class="qa"><summary>Why is it dangerous to store passwords with md5, and what does filter input, escape output mean?</summary><p>md5 is very fast and salt-free Stolen hashes are quickly cracked using a dictionary and GPU; <code>password_hash()</code> A slow algorithm and a random salt are used. The pattern: incoming data is checked before it's received, while outgoing data is screened to match the language of its destination (HTML htmlspecialchars, SQL custom query).</p></details>
+    <details class="qa"><summary>Why is HTTP called “stateless”, and how do sessions solve this problem?</summary><p>Each request is processed independently of the previous ones. A session gives the user a random ID (cookie) and stores the data on the server under that ID; the browser sends the ID back with every request.</p></details>
+    <details class="qa"><summary>Name 3 differences between cookies and sessions.</summary><p>Where the data is stored (browser / server), whether the user can change it (yes / no), size and lifetime (cookie: about 4 KB and expires; session: server resources and gc_maxlifetime).</p></details>
+    <details class="qa"><summary>Why is <code>session_start()</code> called before any output?</summary><p>It sends an HTTP header (Set-Cookie), and headers must go out before the response body. Once output has started, a header can no longer be sent.</p></details>
+    <details class="qa"><summary>Which 3 steps make up a correct logout?</summary><p><code>$_SESSION = []</code>; delete the session cookie via <code>setcookie()</code> with a time in the past; <code>session_destroy()</code>.</p></details>
+    <details class="qa"><summary>What is session fixation and how do we protect against it?</summary><p>The attacker “plants” on the victim a session ID they already know; once the victim signs in, the attacker acts on their behalf with that ID. Protection: <code>session_regenerate_id(true)</code> after sign-in and <code>session.use_strict_mode = 1</code>.</p></details>
+    <details class="qa"><summary>When are GET and POST used?</summary><p>GET is for reading/showing data (search, filters, pagination), and the result can be shared. POST is for actions that change state (sign-in, applications, payments, file upload).</p></details>
+    <details class="qa"><summary>What is a sticky form and how is it written?</summary><p>On an error, the form is shown again with the entered values: <code>value="&lt;?= htmlspecialchars($ism) ?&gt;"</code>. The user does not have to type everything again.</p></details>
+    <details class="qa"><summary>What keys does <code>$_FILES['x']</code> consist of?</summary><p><code>name</code>, <code>full_path</code> (PHP 8.1+), <code>type</code>, <code>tmp_name</code>, <code>error</code>, <code>size</code>.</p></details>
+    <details class="qa"><summary>List 5 rules for safely storing an uploaded file.</summary><p>Check error === 0 and the size; real MIME type via finfo + a whitelist; generate a random name; store outside the web root; move only with <code>move_uploaded_file()</code>.</p></details>
+    <details class="qa"><summary>Why is storing passwords with md5 dangerous, and what does “filter input, escape output” mean?</summary><p>md5 is very fast and unsalted, so stolen hashes are quickly “cracked” with dictionaries and GPUs; <code>password_hash()</code> uses a slow algorithm and a random salt. The principle: incoming data is checked before it is accepted, and outgoing data is escaped to suit the “language” of its destination (HTML: htmlspecialchars; SQL: a prepared statement).</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Exploring the most common security vulnerabilities in web applications (OWASP Top 10).</b> (6 hours)</p>
-  <p>OWASP (Open Worldwide Application Security Project) is an open community for web security; its Top 10 lists the most dangerous vulnerability categories. The following options are based on their 2021 edition categories (if a newer version has been released, compare it at owasp.org and note the difference in the report).</p>
+  <p>Independent work topic from the course syllabus: <b>“Studying common security vulnerabilities in web applications (OWASP Top 10).”</b> (6 hours).</p>
+  <p>OWASP (Open Worldwide Application Security Project) is an open community for web security; its “Top 10” list names the most dangerous categories of vulnerabilities. The variants below are based on the categories of the 2021 edition (if a newer edition has been released, compare them on owasp.org and note the differences in your report).</p>
   <ol class="num-list">
-    <li>Read the category of your option on OWASP's official website: definition, causes, precautions (1 page outline).</li>
-    <li>Has the same vulnerability <b>small PHP code</b> write down the sample and bring it along with a corrected version (with notes).</li>
-    <li>Describe as a real-life scenario how this vulnerability could cause harm in the case of a familiar type of service (university portal, online store, government service) in Uzbekistan. <b>Do not test real sites</b> it's illegal; only on your local server.</li>
-    <li>Create a 10-point checklist: how the developer checks their project for this vulnerability.</li>
+    <li>Read about your variant’s category on the official OWASP site: definition, causes, prevention measures (a 1-page summary).</li>
+    <li>Write a <b>small PHP code</b> sample that has this vulnerability and show it side by side with the fixed version (with comments).</li>
+    <li>Using a familiar kind of service in Uzbekistan (a university portal, an online shop, a government service), describe as a real-life scenario what damage this vulnerability could cause. <b>Do not test real sites</b>: it is against the law; use only your own local server.</li>
+    <li>Compile a 10-item checklist: how a developer verifies that their project does not have this vulnerability.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["A01 Broken Access Control: talaba URL’dagi ?id= ni o‘zgartirib boshqa talabaning baholarini ko‘radi. Zaif va tuzatilgan profil.php ni yozing (sessiyadagi user_id bilan tekshiruv).",
@@ -1470,24 +1470,24 @@ session.use_strict_mode = 1</pre></div>
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>The vulnerability category is correctly and clearly explained, with a reference to the source</td><td>1</td></tr>
-    <tr><td>Weak and fixed PHP code pair correctly interpreted</td><td>2</td></tr>
-    <tr><td>Life scenario and loss analysis are logical</td><td>1</td></tr>
-    <tr><td>Checklist (10 items) practical and complete</td><td>1</td></tr>
+    <tr><td>The vulnerability category is explained correctly and precisely, the source is cited</td><td>1</td></tr>
+    <tr><td>The pair of vulnerable and fixed PHP code is correct and commented</td><td>2</td></tr>
+    <tr><td>The real-life scenario and damage analysis are logical</td><td>1</td></tr>
+    <tr><td>The checklist (10 items) is practical and complete</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>The session</b>No HTTP memory; the data is on the server, only a PHPSESSID cookie in your browser.</div>
-    <div><b>session_start()</b>Before any output; regenerate_id(true) at input, 3 steps at output.</div>
-    <div><b>GET or POST</b>GET in the URL, for display; POST in the body, for editing.</div>
+    <div><b>Session</b>HTTP is memoryless; data on the server, only the PHPSESSID cookie in the browser.</div>
+    <div><b>session_start()</b>Before any output; regenerate_id(true) at sign-in, 3 steps at sign-out.</div>
+    <div><b>GET / POST</b>GET: in the URL, for showing; POST: in the body, for changing. A field without name is not sent.</div>
     <div><b>Form flow</b>Method → trim/?? → validation → sticky form or PRG (303 redirect).</div>
-    <div><b>Loading the file</b>enctype + $_FILES + error code + finfo + random name + move_uploaded_file is the default.</div>
-    <div><b>Trusted</b>name, type, cookie, URL are all in the user's hands. Browser verification is for convenience only.</div>
-    <div><b>Displaying</b>htmlspecialchars when outputting to HTML; prepare + execute in SQL</div>
-    <div><b>Passwords and errors</b>password_hash/verify; display_errors = Off on the working server</div>
+    <div><b>File upload</b>enctype + $_FILES + error code + finfo + random name + move_uploaded_file.</div>
+    <div><b>Don’t trust</b>name, type, cookie, URL: all are in the user’s hands. Browser validation is only a convenience.</div>
+    <div><b>Escape</b>htmlspecialchars when outputting to HTML; prepare + execute in SQL.</div>
+    <div><b>Passwords and errors</b>password_hash/verify; display_errors = Off on the production server.</div>
   </div>
 </section>
 <section class="final" id="natija">

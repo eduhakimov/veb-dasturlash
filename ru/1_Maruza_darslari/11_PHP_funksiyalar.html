@@ -653,7 +653,7 @@ code{color:var(--accent)}
   <div class="num">11</div>
 </header>
 <section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>читать сигнатуру функции в документации php.net и вызывать встроенные функции с правильными аргументами</li><li>Вы можете работать с функциями строки, математики, даты и форматирования (strlen/mb_strlen, number_format, round, date, sprintf)</li><li>Вы можете писать функции с параметрами, стандартными значениями, объявлениями типа и функциями возврата.</li><li>Вы можете использовать анонимную функцию в качестве обратного вызова, различая между ней closure (use) и стрелковую функцию fn</li><li>Объясните масштабы локальных, глобальных и статических переменных, чтобы найти причину ошибки Undefined variable</li><li>Вы можете писать рекурсивные функции (факториалы, уровни, меню со списками) с разделением на базовые и рекурсивные.</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>Встроенные функции</li><li>Пользовательские функции</li><li>Область действия и рекурсия</li></ol></div></div><div class="pyto"><p>Функция — это «карточка рецепта»: у неё есть название, нужные ингредиенты (параметры) и готовое блюдо (return). Не путайте echo и return: echo выводит на экран, а return <b>возвращает</b> значение в место вызова.</p></div></section>
-<div class="hook"><b class="q">Почему программисты Instagram не считают 1,2 млн в каждом посте отдельно?</b><p>Если лайков 1 234 567 — показывается «1,2 mln», если 15 300 — «15,3 ming». Писать это правило снова и снова на сотнях страниц — фабрика ошибок: исправите в одном месте, а в другом останется по-старому. Решение — вынести правило в <b>одну функцию</b>: <code>qisqa_son(1234567)</code> → «1,2 mln». Сегодня мы учимся строить именно такие «маленькие заводы».</p></div>
+<div class="hook"><b class="q">Почему разработчики Instagram не вычисляют надпись «1,2 млн» отдельно в каждом посте?</b><p>Если лайков 1 234 567 — показывается «1,2 mln», если 15 300 — «15,3 ming». Писать это правило снова и снова на сотнях страниц — фабрика ошибок: исправите в одном месте, а в другом останется по-старому. Решение — вынести правило в <b>одну функцию</b>: <code>qisqa_son(1234567)</code> → «1,2 mln». Сегодня мы учимся строить именно такие «маленькие заводы».</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
@@ -675,37 +675,37 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Встроенные функции" data-sub="Тема 11.1">
   <h2>Встроенные функции</h2>
-  <p class="lead-p">PHP поставляется с тысячами готовых функций - для строк, чисел, дат, массивов, файлов, сетей. <b>читать документ</b> Он знает.</p>
+  <p class="lead-p">PHP поставляется с тысячами готовых функций — для строк, чисел, дат, массивов, файлов, сети. Хороший программист не знает их наизусть, но умеет <b>читать документацию</b>.</p>
 
-  <h3>Читать подпись функции</h3>
-  <p>для каждой функции в php.net <b>подпись</b> Если вы научились читать его, то сможете использовать любую функцию в документе:</p>
+  <h3>Чтение сигнатуры функции</h3>
+  <p>На php.net для каждой функции дана <b>сигнатура</b> (signature). Научившись её читать, вы сможете использовать любую функцию по документации:</p>
   <figure class="fig">
-    <svg viewBox="0 0 700 170" role="img" aria-label="Части подписи функции str_pad">
+    <svg viewBox="0 0 700 170" role="img" aria-label="Части сигнатуры функции str_pad">
       <g font-family="Fira Code, Consolas, monospace" font-size="15">
-        <text x="10" y="80" fill="var(--text)"><tspan fill="#60A5FA">str_pad</tspan>(<tspan fill="#F472B6">string</tspan> $ строка, <tspan fill="#F472B6">int</tspan> $ длина, <tspan fill="#F472B6">string</tspan> $pad = <tspan fill="#FBBF24">" "</tspan>, …): <tspan fill="#34D399">string</tspan></text>
+        <text x="10" y="80" fill="var(--text)"><tspan fill="#60A5FA">str_pad</tspan>(<tspan fill="#F472B6">string</tspan> $string, <tspan fill="#F472B6">int</tspan> $length, <tspan fill="#F472B6">string</tspan> $pad = <tspan fill="#FBBF24">" "</tspan>, …): <tspan fill="#34D399">string</tspan></text>
       </g>
       <g font-family="DM Sans, system-ui" font-size="12.5" fill="var(--muted)">
-        <line x1="40" y1="88" x2="40" y2="125" stroke="#60A5FA"/><text x="10" y="142" fill="#60A5FA">название</text>
+        <line x1="40" y1="88" x2="40" y2="125" stroke="#60A5FA"/><text x="10" y="142" fill="#60A5FA">имя</text>
         <line x1="150" y1="88" x2="150" y2="125" stroke="#F472B6"/><text x="110" y="142" fill="#F472B6">тип параметра</text>
-        <line x1="420" y1="88" x2="420" y2="125" stroke="#FBBF24"/><text x="350" y="142" fill="#FBBF24">стандартное значение (необязательно)</text>
+        <line x1="420" y1="88" x2="420" y2="125" stroke="#FBBF24"/><text x="350" y="142" fill="#FBBF24">значение по умолчанию (необязательно)</text>
         <line x1="640" y1="88" x2="640" y2="40" stroke="#34D399"/><text x="560" y="30" fill="#34D399">возвращаемый тип</text>
-        <text x="10" y="165">Обязательные параметры находятся впереди, а стандартные - в конце.</text>
+        <text x="10" y="165">Обязательные параметры идут первыми, со значениями по умолчанию — в конце.</text>
       </g>
     </svg>
-    <figcaption><b>Рисунок 11.1</b> Части подписи функции в php.net</figcaption>
+    <figcaption><b>Рис. 11.1.</b> Части сигнатуры функции на php.net</figcaption>
   </figure>
 
-  <div class="table-wrap"><div class="cap">Таблица 11.1 . Наиболее часто используемые готовые функции</div>
+  <div class="table-wrap"><div class="cap">Таблица 11.1. Самые используемые готовые функции</div>
   <table><thead><tr><th>Группа</th><th>Функции</th><th>Пример → результат</th></tr></thead><tbody>
     <tr><td>Строка</td><td><code>strlen, mb_strlen, strtoupper, ucfirst, trim, str_replace, substr, str_pad</code></td><td><code>str_pad("7", 3, "0", STR_PAD_LEFT)</code> → "007"</td></tr>
     <tr><td>Математика</td><td><code>abs, round, floor, ceil, max, min, sqrt, pow, intdiv, rand</code></td><td><code>round(3.14159, 2)</code> → 3.14</td></tr>
     <tr><td>Форматирование</td><td><code>number_format, sprintf, printf</code></td><td><code>number_format(1250000, 0, '', ' ')</code> → "1 250 000"</td></tr>
     <tr><td>Дата и время</td><td><code>date, time, mktime, checkdate</code></td><td><code>date('d.m.Y')</code> → "28.11.2026"</td></tr>
-    <tr><td>Проверка типа</td><td><code>is_numeric, is_int, intval, gettype</code></td><td><code>is_numeric("12.5")</code> → true</td></tr>
+    <tr><td>Проверка типов</td><td><code>is_numeric, is_int, intval, gettype</code></td><td><code>is_numeric("12.5")</code> → true</td></tr>
     <tr><td>Массив (лекция 12)</td><td><code>count, sort, in_array, implode, explode</code></td><td><code>count([1, 2, 3])</code> → 3</td></tr>
   </tbody></table></div>
 
-  <h3>Интерактивная справка</h3>
+  <h3>Интерактивный справочник</h3>
   <p>Выберите функцию из списка, измените аргументы и нажмите <b>Вызвать</b>. Результат выводится в виде <code>var_dump()</code> — вместе с типом. Учитесь, «играя», как на php.net.</p>
   <div class="card" id="m11-ref">
     <style>
@@ -719,7 +719,7 @@ code{color:var(--accent)}
       #m11-ref .m11-cat{font:700 11px var(--f-mono);color:var(--accent-2);text-transform:uppercase;letter-spacing:.08em}
     </style>
     <h4 style="margin-top:0">:ik-kitob: Мини php.net: испытайте функцию</h4>
-    <div class="m11-top"><select id="m11-f" aria-label="функция"></select><input id="m11-a" aria-label="аргументы"><button class="btn sm primary" type="button" id="m11-run">▶ Звонок</button></div>
+    <div class="m11-top"><select id="m11-f" aria-label="функция"></select><input id="m11-a" aria-label="аргументы"><button class="btn sm primary" type="button" id="m11-run">▶ Вызвать</button></div>
     <div class="m11-cat" id="m11-cat" style="margin-top:10px"></div>
     <div class="m11-sig" id="m11-sig"></div>
     <p class="m11-d" id="m11-d"></p>
@@ -763,7 +763,7 @@ code{color:var(--accent)}
   })();
   </script>
 
-  <div class="callout warn"><span class="ct">буквы стрлен и узбек</span><p><code>strlen("O‘zbekiston")</code> возвращает 13, хотя символов 11: «‘» (U+2018) в кодировке UTF-8 занимает <b>3 байта</b>. При проверке длины текста (например, правило «имя не короче 3 букв») используйте <code>mb_strlen()</code>, при обрезке — <code>mb_substr()</code>, иначе буква «сломается» и на экране появится <code>�</code>.</p></div>
+  <div class="callout warn"><span class="ct">strlen и узбекские буквы</span><p><code>strlen("O‘zbekiston")</code> возвращает 13, хотя символов 11: «‘» (U+2018) в кодировке UTF-8 занимает <b>3 байта</b>. При проверке длины текста (например, правило «имя не короче 3 букв») используйте <code>mb_strlen()</code>, при обрезке — <code>mb_substr()</code>, иначе буква «сломается» и на экране появится <code>�</code>.</p></div>
 
   <h3>Форматирование: сум, дата и чек</h3>
   <div class="m11-php" data-title="Электронный чек: number_format, sprintf, date" data-view="s">
@@ -786,8 +786,8 @@ printf("%-18s %13s\n", "JAMI:", number_format($tolov, 0, '', ' ') . " so‘m");
 echo "Sana: ", date("d.m.Y"), PHP_EOL;
   </script></div>
 
-  <h3>Задания по коду</h3>
-  <div class="m11-php" data-title="1 . Ценовая этикетка" data-q="narx=1250000" data-view="s" data-desc="Приходит <code>narx</code> (целое число). Выведите его в узбекском стиле: тысячи разделяются пробелом, а в конце « so‘m»: <code>1 250 000 so‘m</code>. Используйте <code>number_format()</code>.">
+  <h3>Задания по программированию</h3>
+  <div class="m11-php" data-title="1. Ценник" data-q="narx=1250000" data-view="s" data-desc="Приходит <code>narx</code> (целое число). Выведите его в узбекском стиле: тысячи разделяются пробелом, а в конце « so‘m»: <code>1 250 000 so‘m</code>. Используйте <code>number_format()</code>.">
   <script type="text/plain" class="kod">
 <?php
 $narx = (int) $_GET['narx'];
@@ -798,7 +798,7 @@ $narx = (int) $_GET['narx'];
 $narx = (int) $_GET['narx'];
 echo number_format($narx, 0, '', ' ') . " so‘m";
   </script></div>
-  <div class="m11-php" data-title="2 . Скрыть номер карты" data-q="karta=8600123456781234" data-view="s" data-desc="Приходит 16-значный номер карты. Покажите его, как в Click/Payme: <code>8600 **** **** 1234</code> — остаются первые 4 и последние 4 цифры. Используйте <code>substr()</code>.">
+  <div class="m11-php" data-title="2. Скрытие номера карты" data-q="karta=8600123456781234" data-view="s" data-desc="Приходит 16-значный номер карты. Покажите его, как в Click/Payme: <code>8600 **** **** 1234</code> — остаются первые 4 и последние 4 цифры. Используйте <code>substr()</code>.">
   <script type="text/plain" class="kod">
 <?php
 $karta = $_GET['karta'];
@@ -813,9 +813,9 @@ echo substr($karta, 0, 4) . " **** **** " . substr($karta, -4);
 
 <section class="sec" data-toc="Пользовательские функции" data-sub="Тема 11.2">
   <h2>Пользовательские функции</h2>
-  <p class="lead-p">Если готовой функции не хватает, вы пишете сами. Это основа принципа DRY (Don't Repeat Yourself) - если один и тот же код написан дважды, пришло время ввести его в функцию.</p>
+  <p class="lead-p">Если готовой функции не хватает, вы пишете свою. Это основа принципа «DRY» (Don’t Repeat Yourself — не повторяйся): если один и тот же код написан дважды, пора вынести его в функцию.</p>
 
-  <div class="callout def"><span class="ct">Определение</span><p><strong>Функции пользователя</strong> программист <code>function</code> Блок кода с именем, параметрами и телом, объявленный ключевым словом. <code>return</code> и возвращает результат.</p></div>
+  <div class="callout def"><span class="ct">Определение</span><p><strong>Пользовательская функция</strong> — блок кода с именем, параметрами и телом, объявленный программистом с помощью ключевого слова <code>function</code>. Он выполняется только при вызове и возвращает результат через <code>return</code>.</p></div>
   <pre class="code"><span class="code-cap">sintaksis</span><span class="tk">function</span> <span class="tb">nomi</span>(<span class="tk">int</span> $p1, <span class="tk">string</span> $p2 = <span class="ts">"standart"</span>): <span class="tk">string</span>
 {
     <span class="tc">// tana</span>
@@ -824,28 +824,28 @@ echo substr($karta, 0, 4) . " **** **** " . substr($karta, -4);
 $x = <span class="tb">nomi</span>(<span class="tn">5</span>);          <span class="tc">// chaqirish</span></pre>
 
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--bad)">эхофункция</h4><pre class="code"><span class="tk">function</span> chegirma($n) {
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">✕ Функция с echo</h4><pre class="code"><span class="tk">function</span> chegirma($n) {
     <span class="tb">echo</span> $n * <span class="tn">0.9</span>;
 }
 $x = chegirma(<span class="tn">100</span>) + <span class="tn">5</span>;
-<span class="tc">// 90 chiqadi, lekin $x = 5 !</span></pre><p style="margin:0">Результат не может быть использован повторно.</p></div>
+<span class="tc">// 90 chiqadi, lekin $x = 5 !</span></pre><p style="margin:0">Результат нельзя использовать повторно.</p></div>
     <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ функция, возвращающая значение через return</h4><pre class="code"><span class="tk">function</span> chegirma($n) {
     <span class="tk">return</span> $n * <span class="tn">0.9</span>;
 }
 $x = chegirma(<span class="tn">100</span>) + <span class="tn">5</span>;
-<span class="tc">// $x = 95</span></pre><p style="margin:0">Результат может быть использован где угодно.</p></div>
+<span class="tc">// $x = 95</span></pre><p style="margin:0">Результат можно использовать где угодно.</p></div>
   </div>
 
-  <h3>Параметры: стандартное значение, объявление типа, вариадики</h3>
-  <div class="table-wrap"><div class="cap">Таблица 11.2 . Параметры возможностей</div>
+  <h3>Параметры: значение по умолчанию, объявление типа, вариативные</h3>
+  <div class="table-wrap"><div class="cap">Таблица 11.2. Возможности параметров</div>
   <table><thead><tr><th>Возможность</th><th>Запись</th><th>Примечание</th></tr></thead><tbody>
     <tr><td>Значение по умолчанию</td><td><code>function salom($ism = "Mehmon")</code></td><td>Используется, если аргумент не передан; у последних параметров</td></tr>
     <tr><td>Объявление типа</td><td><code>function yosh(int $yil): int</code></td><td>Неверный тип → TypeError; числовая строка вроде <code>"2006"</code> преобразуется в int</td></tr>
-    <tr><td>Может быть нулевым</td><td><code>function f(?string $izoh = null)</code></td><td><code>?</code> null также принимается</td></tr>
-    <tr><td>Режим строгости</td><td><code>declare(strict_types=1);</code></td><td>В начале файла: отключить автоматический обход</td></tr>
-    <tr><td>Вариадик</td><td><code>function ortacha(...$sonlar)</code></td><td>Любой аргумент → массив</td></tr>
-    <tr><td>Ссылка</td><td><code>function oshir(&amp;$n) { $n++; }</code></td><td>Изменить основную переменную</td></tr>
-    <tr><td>Названные аргументы (PHP 8)</td><td><code>str_pad(string: "7", length: 3, pad_type: STR_PAD_LEFT, pad_string: "0")</code></td><td>Непорядочный и читаемый (не находится в песочнице)</td></tr>
+    <tr><td>Может быть null</td><td><code>function f(?string $izoh = null)</code></td><td><code>?</code> — принимается и null</td></tr>
+    <tr><td>Строгий режим</td><td><code>declare(strict_types=1);</code></td><td>В начале файла: автоматическое приведение типов отключается</td></tr>
+    <tr><td>Вариативный</td><td><code>function ortacha(...$sonlar)</code></td><td>Любое число аргументов → массив</td></tr>
+    <tr><td>По ссылке</td><td><code>function oshir(&amp;$n) { $n++; }</code></td><td>Изменяется исходная переменная</td></tr>
+    <tr><td>Именованные аргументы (PHP 8)</td><td><code>str_pad(string: "7", length: 3, pad_type: STR_PAD_LEFT, pad_string: "0")</code></td><td>В любом порядке и читаемо (в песочнице нет)</td></tr>
   </tbody></table></div>
 
   <div class="m11-php" data-title="Мастерская функций" data-view="s">
@@ -872,9 +872,9 @@ echo "GPA: ", ortacha(4.5, 3.8, 5, 4.2), PHP_EOL;
 // echo yosh("ikki ming");   // ← izohni olib tashlang: TypeError
   </script></div>
 
-  <h3>Функция HTML компонент завод</h3>
+  <h3>Функция — фабрика HTML-«компонентов»</h3>
   <p>В веб-программировании функции часто <b>возвращают фрагмент HTML</b>. Это серверный «дедушка» компонентов React: один раз написанная функция <code>karta()</code> рисует сотню карточек товаров в одном стиле.</p>
-  <div class="m11-php" data-title="Карточки продукции" data-height="250">
+  <div class="m11-php" data-title="Карточки товаров" data-height="250">
   <script type="text/plain" class="kod">
 <?php
 function narx(int $som): string {
@@ -895,13 +895,13 @@ echo karta("Sichqoncha", 99000, 10);
 
   <h3>Анонимные функции, closure и fn</h3>
   <p>Функцию можно хранить как <b>значение</b> и передавать в другую функцию. Это <b>callback</b>: например, <code>array_map()</code> применяет заданную вами функцию к каждому элементу.</p>
-  <div class="table-wrap"><div class="cap">Таблица 11.3 . Три вида функции</div>
-  <table><thead><tr><th>Вид</th><th>Пример</th><th>Внешние переменные</th></tr></thead><tbody>
-    <tr><td>Наименование</td><td><code>function kv($x) { return $x * $x; }</code></td><td>Не показывать (обычный или глобальный)</td></tr>
-    <tr><td>Анонимный (closure)</td><td><code>$kv = function($x) use ($k) { return $x * $k; };</code></td><td><code>use</code> (абзац второй пункта 2 в редакции</td></tr>
-    <tr><td>Стрелка (фн)</td><td><code>$kv = fn($x) =&gt; $x * $k;</code></td><td>Просмотр автоматически (в виде копии)</td></tr>
+  <div class="table-wrap"><div class="cap">Таблица 11.3. Три вида функции</div>
+  <table><thead><tr><th>Вид</th><th>Пример</th><th>Внешняя переменная</th></tr></thead><tbody>
+    <tr><td>Именованная</td><td><code>function kv($x) { return $x * $x; }</code></td><td>Не видит (параметр или global)</td></tr>
+    <tr><td>Анонимная (closure)</td><td><code>$kv = function($x) use ($k) { return $x * $k; };</code></td><td>Берёт копию через <code>use</code></td></tr>
+    <tr><td>Стрелочная (fn)</td><td><code>$kv = fn($x) =&gt; $x * $k;</code></td><td>Видит автоматически (как копию)</td></tr>
   </tbody></table></div>
-  <div class="m11-php" data-title="Отзывы: array_map, array_filter, usort" data-view="s">
+  <div class="m11-php" data-title="Callback’и: array_map, array_filter, usort" data-view="s">
   <script type="text/plain" class="kod">
 <?php
 $narxlar = [12000, 45000, 8000, 99000];
@@ -922,7 +922,7 @@ usort($narxlar, fn($a, $b) => $b <=> $a);
 echo "Kamayish: ", implode(", ", $narxlar), PHP_EOL;
   </script></div>
 
-  <h3>Задания по коду</h3>
+  <h3>Задания по программированию</h3>
   <div class="m11-php" data-title="3. Функция chegirma()" data-view="s" data-desc="Напишите функцию <code>chegirma(int $narx, int $foiz = 10): int</code>: она должна возвращать целую сумму после скидки на foiz процентов от цены (с помощью <code>intdiv</code>). Три строки ниже не меняйте — это сам тест.">
   <script type="text/plain" class="kod">
 <?php
@@ -966,7 +966,7 @@ function qisqa_son(int $n): string {
 }
 echo qisqa_son((int) $_GET['n']);
   </script></div>
-  <div class="m11-php" data-title="5. tugma() — HTML-компонент" data-view="s" data-desc="<code>tugma(string $matn, string $rang = &quot;blue&quot;): string</code> функция <code>&lt;button class=&quot;btn btn-blue&quot;&gt;Saqlash&lt;/button&gt;</code> строку в виде <b>возвратить</b>Не изменяйте нижеследующие эхо-строки .">
+  <div class="m11-php" data-title="5. tugma() — HTML-компонент" data-view="s" data-desc="Функция <code>tugma(string $matn, string $rang = &quot;blue&quot;): string</code> должна <b>возвращать</b> строку вида <code>&lt;button class=&quot;btn btn-blue&quot;&gt;Saqlash&lt;/button&gt;</code>. Строки echo ниже не менять.">
   <script type="text/plain" class="kod">
 <?php
 
@@ -986,13 +986,13 @@ echo tugma("O‘chirish", "red"), PHP_EOL;
   </script></div>
 </section>
 
-<section class="sec" data-toc="Масштаб и рекурсия" data-sub="Тема 11.3">
+<section class="sec" data-toc="Область видимости и рекурсия" data-sub="Тема 11.3">
   <h2>Область действия и рекурсия</h2>
   <p class="lead-p">Функция — это «офис» с собственной комнатой. Созданное внутри остаётся внутри, а чтобы увидеть то, что снаружи, нужно внести это через дверь (через параметр). Это не случайность — так вы защищены от скрытых ошибок.</p>
 
   <h3>Локальные и глобальные переменные</h3>
-  <p>В отличие от JavaScript, в PHP функция <b>не будет автоматически просматривать внешние переменные</b>. Запустить и прочитать предупреждение:</p>
-  <div class="m11-php" data-title="Масштабный опыт" data-view="s" data-desc="Первая функция предупреждает о том, что &quot;неопределенная переменная&quot; - это преднамеренно.">
+  <p>В отличие от JavaScript, в PHP функция <b>не видит внешние переменные автоматически</b>. Запустите и прочитайте предупреждение:</p>
+  <div class="m11-php" data-title="Эксперимент с областью видимости" data-view="s" data-desc="Первая функция выдаёт предупреждение «Undefined variable» — так задумано. Сравните три следующих решения.">
   <script type="text/plain" class="kod">
 <?php
 $universitet = "ADU";
@@ -1012,11 +1012,11 @@ echo yomon(), PHP_EOL;
 echo yaxshi($universitet), PHP_EOL;
 echo global_bilan(), PHP_EOL;
   </script></div>
-  <div class="callout tip"><span class="ct">Хорошая практика</span><p>Все , что нужно для функции <b>параметр</b> и результаты <b>возвращать</b> Сделайте это. <code>global</code> и <code>$GLOBALS</code> Это мешает коду: трудно определить, какая функция изменила ту или иную переменную.</p></div>
+  <div class="callout tip"><span class="ct">Хорошая практика</span><p>Передавайте функции всё нужное через <b>параметры</b>, а результат возвращайте через <b>return</b>. <code>global</code> и <code>$GLOBALS</code> запутывают код: трудно найти, какая функция изменила какую переменную. Такую функцию сложно и тестировать отдельно.</p></div>
 
-  <h3>переменные static</h3>
-  <p>Простая локальная переменная создается с нуля при каждом вызове. <code>static</code> а между вызовами <b>запоминает значение</b> удобный для счетчиков:</p>
-  <div class="m11-php" data-title="static: счетчик вызовов" data-view="s">
+  <h3>Переменные static</h3>
+  <p>Обычная локальная переменная при каждом вызове создаётся заново. А <code>static</code> <b>запоминает своё значение</b> между вызовами — удобно для счётчиков:</p>
+  <div class="m11-php" data-title="static: счётчик вызовов" data-view="s">
   <script type="text/plain" class="kod">
 <?php
 function navbat(): string {
@@ -1031,7 +1031,7 @@ echo navbat(), PHP_EOL;
 echo navbat(), PHP_EOL;
   </script></div>
 
-  <div class="w-tf" data-title="Быстрая проверка по масштабу"><script type="application/json">
+  <div class="w-tf" data-title="Быстрая проверка по областям видимости"><script type="application/json">
   [{"s":"PHP’da funksiya ichida tashqi <code>$x</code> o‘zgaruvchisini to‘g‘ridan-to‘g‘ri o‘qish mumkin.","a":false,"e":"Funksiyaning o‘z lokal ko‘lami bor; tashqi o‘zgaruvchi parametr, <code>global</code> yoki closure’dagi <code>use</code> orqali beriladi."},
    {"s":"<code>static $n = 0;</code> funksiya har chaqirilganda $n ni 0 ga qaytaradi.","a":false,"e":"Initsializatsiya faqat birinchi marta bajariladi; keyingi chaqiruvlarda oldingi qiymat saqlanadi."},
    {"s":"Strelkali funksiya <code>fn($x) =&gt; $x * $k</code> tashqi $k ni avtomatik ko‘radi.","a":true,"e":"fn автоматически принимает внешние переменные по их значениям."},
@@ -1039,12 +1039,12 @@ echo navbat(), PHP_EOL;
   </script></div>
 
   <h3>Рекурсия</h3>
-  <div class="callout def"><span class="ct">Определение</span><p><strong>Рекурсия</strong> Каждая рекурсивная функция состоит из двух частей: <b>базовое состояние</b> (отклик готов, вызов останавливается) и <b>рекурсивный режим</b> (предмет приводится в уменьшенном виде).</p></div>
+  <div class="callout def"><span class="ct">Определение</span><p><strong>Рекурсия</strong> — это вызов функцией самой себя. В каждой рекурсивной функции есть две части: <b>базовый случай</b> (ответ готов, вызовы прекращаются) и <b>рекурсивный случай</b> (задача сводится к своей меньшей копии).</p></div>
   <pre class="code"><span class="code-cap">faktorial</span><span class="tk">function</span> faktorial(<span class="tk">int</span> $n): <span class="tk">int</span> {
     <span class="tk">if</span> ($n &lt;= <span class="tn">1</span>) <span class="tk">return</span> <span class="tn">1</span>;           <span class="tc">// bazaviy holat</span>
     <span class="tk">return</span> $n * faktorial($n - <span class="tn">1</span>);    <span class="tc">// rekursiv holat</span>
 }</pre>
-  <p>Каждый вызов <b>в стеку вызовов</b> (call stack) добавляет новый слой и, когда ответ возвращается, слой удаляется.</p>
+  <p>Каждый вызов добавляет новый «этаж» в <b>стек вызовов</b> (call stack), а после возврата ответа этаж убирается. Проследите это в визуализаторе:</p>
 
   <div class="card" id="m11-stk">
     <style>
@@ -1071,7 +1071,7 @@ echo navbat(), PHP_EOL;
       <span class="chip" id="m11-info">вызовы: 0 · глубина: 0</span>
     </div>
     <div class="m11-g">
-      <div><div class="m11-cap">Стек (наверху текущий вызов)</div><div class="m11-stack" id="m11-stack"></div></div>
+      <div><div class="m11-cap">Стек (сверху — текущий вызов)</div><div class="m11-stack" id="m11-stack"></div></div>
       <div><div class="m11-cap">Журнал</div><div class="m11-log" id="m11-log"></div></div>
     </div>
   </div>
@@ -1103,9 +1103,9 @@ echo navbat(), PHP_EOL;
   </script>
   <p>Выберите <b>fib(6)</b> и нажмите «Авто»: обратите внимание, как быстро растёт число вызовов — одни и те же значения вычисляются снова и снова. Поэтому на практике числа Фибоначчи эффективнее считать циклом. Сама же рекурсия наиболее естественна для <b>древовидных</b> структур: папок, ответов на комментарии, меню категорий.</p>
 
-  <h3>Рекурсионное веб- меню: напитки</h3>
-  <p>Категории в графе: Электроника → Смартфоны → Android. Заранее неизвестное число степеней трудно записать с циклом , а с рекурсией легко:</p>
-  <div class="m11-php" data-title="Генератор рекурсивных меню" data-height="260">
+  <h3>Рекурсия в вебе: вложенное меню</h3>
+  <p>Категории в Uzum: «Электроника → Смартфоны → Android». Число уровней заранее неизвестно — циклом написать трудно, а рекурсией легко:</p>
+  <div class="m11-php" data-title="Рекурсивный генератор меню" data-height="260">
   <script type="text/plain" class="kod">
 <?php
 $katalog = [
@@ -1133,9 +1133,9 @@ function menyu(array $daraxt, int $daraja = 0): string {
 echo menyu($katalog);
   </script></div>
 
-  <div class="callout warn"><span class="ct">Рекурсия без базового состояния</span><p>Если условия остановки нет или до него никогда не доходят, функция вызывается бесконечно и стек переполняется: PHP выдаёт ошибку «Maximum function nesting level» или нехватки памяти. Всегда спрашивайте себя: <b>«Уменьшается ли задача с каждым вызовом и доходит ли она до базового случая?»</b></p></div>
+  <div class="callout warn"><span class="ct">Рекурсия без базового случая</span><p>Если условия остановки нет или до него никогда не доходят, функция вызывается бесконечно и стек переполняется: PHP выдаёт ошибку «Maximum function nesting level» или нехватки памяти. Всегда спрашивайте себя: <b>«Уменьшается ли задача с каждым вызовом и доходит ли она до базового случая?»</b></p></div>
 
-  <h3>Задания по коду</h3>
+  <h3>Задания по программированию</h3>
   <div class="m11-php" data-title="6. daraja() — рекурсивная" data-q="a=3&amp;n=4" data-view="s" data-desc="Напишите функцию <code>daraja(int $a, int $n): int</code> с помощью <b>рекурсии</b> (<code>**</code> и <code>pow()</code> не использовать): если <code>$n === 0</code> — 1, иначе <code>$a * daraja($a, $n - 1)</code>. Результат: «3^4 = 81».">
   <script type="text/plain" class="kod">
 <?php
@@ -1157,7 +1157,7 @@ $a = (int) $_GET['a'];
 $n = (int) $_GET['n'];
 echo "$a^$n = " . daraja($a, $n);
   </script></div>
-  <div class="m11-php" data-title="7. teskari() — рекурсивная строка" data-q="s=salom" data-view="s" data-desc="<code>teskari(string $s): string</code> должна переворачивать строку рекурсией: пустая строка — базовый случай; иначе <code>teskari(остальная часть) . первая буква</code>. <code>strrev()</code> не использовать. Проверяется на латинских буквах.">
+  <div class="m11-php" data-title="7. teskari() — рекурсивная строка" data-q="s=salom" data-view="s" data-desc="<code>teskari(string $s): string</code> должна переворачивать строку рекурсией: пустая строка — базовый случай; иначе <code>teskari(qolgan qism) . birinchi harf</code>. <code>strrev()</code> не использовать. Проверяется на латинских буквах.">
   <script type="text/plain" class="kod">
 <?php
 function teskari(string $s): string {
@@ -1179,15 +1179,15 @@ echo teskari($_GET['s']);
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td>Результат функции <code>echo</code> вносит <code>return</code> не является</td><td>результат не может быть повторно использован, <code>null</code> возвращается</td><td><code>return</code>, выполните вывод по вызову</td></tr>
-    <tr><td>Использовать внешнюю переменную внутри функции</td><td>Warning: Неопределенная переменная</td><td>ввести параметры</td></tr>
-    <tr><td>Не указать нужный аргумент</td><td>ArgumentCountError: Слишком мало аргументов</td><td>указать аргумент или ввести стандартное значение</td></tr>
-    <tr><td>Параметр со значением по умолчанию впереди: <code>f($a = 1, $b)</code></td><td>Deprecated/непостоянный</td><td>стандартные значения в конце</td></tr>
-    <tr><td>Две функции с одинаковым именем</td><td>Ошибка: Cannot redeclare</td><td>различать имена (имена функций не чувствительны к буквам!)</td></tr>
-    <tr><td>Рекурсия не имеет базового состояния</td><td>бесконечный вызов, кончается память</td><td><code>if (…) return …;</code> в первой строке</td></tr>
+    <tr><td>Функция выводит результат через <code>echo</code>, а не <code>return</code></td><td>результат нельзя использовать, возвращается <code>null</code></td><td>используйте <code>return</code>, а выводите в месте вызова</td></tr>
+    <tr><td>Использовать внешнюю переменную внутри функции</td><td>Warning: Undefined variable</td><td>передайте как параметр</td></tr>
+    <tr><td>Не передать нужный аргумент</td><td>ArgumentCountError: Too few arguments</td><td>передайте аргумент или задайте значение по умолчанию</td></tr>
+    <tr><td>Параметр со значением по умолчанию впереди: <code>f($a = 1, $b)</code></td><td>Deprecated/путаница</td><td>параметры по умолчанию — в конце</td></tr>
+    <tr><td>Две функции с одинаковым именем</td><td>Fatal error: Cannot redeclare</td><td>различайте имена (имена функций нечувствительны к регистру!)</td></tr>
+    <tr><td>В рекурсии нет базового случая</td><td>бесконечные вызовы, память заканчивается</td><td><code>if (…) return …;</code> в первой строке</td></tr>
     <tr><td>подсчёт узбекского текста с помощью <code>strlen()</code></td><td>неверная длина (байты)</td><td><code>mb_strlen()</code></td></tr>
   </tbody></table></div>
-  <div class="m11-php" data-title="Проверка имен паровых шрифтов" data-q="ism=Ali" data-view="s" data-desc="<code>ism_tekshir()</code> должна возвращать «✓ Qabul: Ali», если имя состоит не менее чем из 3 <b>символов</b>, иначе «✕ Juda qisqa». В функции 3 ошибки (return, область видимости, измерение длины).">
+  <div class="m11-php" data-title="Bug hunt : проверка имени" data-q="ism=Ali" data-view="s" data-desc="<code>ism_tekshir()</code> должна возвращать «✓ Qabul: Ali», если имя состоит не менее чем из 3 <b>символов</b>, иначе «✕ Juda qisqa». В функции 3 ошибки (return, область видимости, измерение длины).">
   <script type="text/plain" class="kod">
 <?php
 $minimal = 3;
@@ -1224,8 +1224,8 @@ echo $natija;
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="minut"><h4>// ЗАПОМНИТЕ ЗА 1 МИНУТУ</h4><ol>
-    <li>Готовые функции в php.net: название, типы параметров, стандартные значения, тип возвращения.</li>
-    <li>Для текста UTF-8 <code>mb_</code> функции: <code>mb_strlen</code>, <code>mb_substr</code>, <code>mb_strtoupper</code>.</li>
+    <li>Готовые функции — на php.net: имя, типы параметров, значения по умолчанию, тип возврата.</li>
+    <li>Для текста в UTF-8 — функции <code>mb_</code>: <code>mb_strlen</code>, <code>mb_substr</code>, <code>mb_strtoupper</code>.</li>
     <li><code>function nom(int $a, string $b = "x"): string { return …; }</code> — значения по умолчанию в конце.</li>
     <li><b>return</b> возвращает значение, <b>echo</b> выводит; функции-компоненты возвращают HTML.</li>
     <li>Closure получает внешнюю переменную через <code>use</code>, а <code>fn</code> — автоматически; callback'и: array_map, array_filter, usort.</li>
@@ -1236,7 +1236,7 @@ echo $natija;
     <div><span class="e">:ik-papka:</span><b>Google Drive</b>Подсчёт размера вложенных папок — рекурсия.</div>
     <div><span class="e">:ik-pazl:</span><b>WordPress</b>Вся система построена на функциях и «хуках»: <code>add_action('init', 'mening_funksiyam')</code>.</div>
   </div>
-  <div class="w-match" data-title="Функция и результат"><script type="application/json">
+  <div class="w-match" data-title="Функция и её результат"><script type="application/json">
   [["<code>mb_strlen(\"O‘zbek\")</code>","6"],["<code>strlen(\"O‘zbek\")</code>","8"],["<code>round(2.5)</code>","3"],["<code>ceil(45 / 12)</code>","4"],["<code>str_pad(\"5\", 3, \"0\", STR_PAD_LEFT)</code>","\"005\""],["<code>(fn($x) =&gt; $x * 2)(21)</code>","42"]]
   </script></div>
 </section>
@@ -1260,22 +1260,22 @@ echo $natija;
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Что такое функция и какую проблему она решает?</summary><p>Названный блок кода для повторного использования, который устраняет дублирование (DRY), разбивает код на части и позволяет исправлять ошибки в одном месте.</p></details>
-    <details class="qa"><summary>Как читается подпись функции в php.net ?</summary><p>Название, параметры в скобках (тип, название, стандартное значение) и тип возвращения после двух точек. Параметры со стандартным значением являются произвольными.</p></details>
-    <details class="qa"><summary>В чем разница между strlen и mb_strlen?</summary><p>strlen считает байты, mb_strlen - символы. В UTF-8 буквы ʻ, кирилл и другие занимают несколько байтов.</p></details>
-    <details class="qa"><summary>Разница между параметром и аргументом?</summary><p>Параметр является именем объявленной переменной, а аргумент - фактическим значением при вызове.</p></details>
+    <details class="qa"><summary>Что такое функция и какую задачу она решает?</summary><p>Именованный, многократно используемый блок кода. Устраняет повторы (DRY), делит код на части, позволяет исправлять ошибку в одном месте.</p></details>
+    <details class="qa"><summary>Как читать сигнатуру функции на php.net?</summary><p>Имя, в скобках параметры (тип, имя, значение по умолчанию) и после двоеточия — тип возврата. Параметры со значениями по умолчанию необязательны.</p></details>
+    <details class="qa"><summary>В чём разница между strlen и mb_strlen?</summary><p>strlen считает байты, mb_strlen — символы. В UTF-8 знак ‘, кириллица и другие буквы занимают по нескольку байт.</p></details>
+    <details class="qa"><summary>В чём разница между параметром и аргументом?</summary><p>Параметр — имя переменной в объявлении, аргумент — реальное значение, передаваемое при вызове.</p></details>
     <details class="qa"><summary>Объясните на примере разницу между функцией с echo и функцией с return.</summary><p>echo сразу выводит результат, а функция возвращает null; return возвращает значение — его можно записать в переменную, использовать в другом вычислении или вывести позже.</p></details>
-    <details class="qa"><summary>Что дают объявления типа (int, string, : int)?</summary><p>Рано ловит значение неверного типа (TypeError), делает код читаемым, помогает IDE. strict_types=1 отключает автоматическое преобразование.</p></details>
-    <details class="qa"><summary>Что такое анонимная функция, закрытие и стрелковая функция?</summary><p>Анонимная функция — без имени; closure получает внешнюю переменную через <code>use</code>; fn — краткая форма из одного выражения, автоматически видит внешние переменные.</p></details>
-    <details class="qa"><summary>Почему стоит избегать глобальных переменных?</summary><p>Функция имеет скрытую зависимость, что затрудняет её использование и тестирование в отдельности, а также обнаружение того, кто изменил значение.</p></details>
-    <details class="qa"><summary>Как работает статическая переменная?</summary><p>Он инициализируется один раз при первом вызове и сохраняет значение в последующих вызовах, например счетчик чисел очереди.</p></details>
-    <details class="qa"><summary>Две части рекурсии и их применение в Интернете?</summary><p>Базовый режим и рекурсивный режим. В Интернете: внутренние меню/категории, дерево ответов на комментарии, структура папок.</p></details>
+    <details class="qa"><summary>Что дают объявления типов (int, string, : int)?</summary><p>Рано ловит значение неверного типа (TypeError), делает код читаемым, помогает IDE. strict_types=1 отключает автоматическое преобразование.</p></details>
+    <details class="qa"><summary>В чём разница между анонимной функцией, closure и стрелочной функцией?</summary><p>Анонимная функция — без имени; closure получает внешнюю переменную через <code>use</code>; fn — краткая форма из одного выражения, автоматически видит внешние переменные.</p></details>
+    <details class="qa"><summary>Почему рекомендуют избегать глобальных переменных?</summary><p>У функции появляется скрытая зависимость, её трудно использовать и тестировать отдельно, и сложно найти, кто изменил значение.</p></details>
+    <details class="qa"><summary>Как работает переменная static? Приведите пример.</summary><p>Инициализируется один раз при первом вызове и сохраняет значение в следующих — например, счётчик номера в очереди.</p></details>
+    <details class="qa"><summary>Из каких двух частей состоит рекурсия и где она применяется в вебе?</summary><p>Базовый случай и рекурсивный случай. В вебе: вложенные меню/категории, дерево ответов на комментарии, структура папок.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Обучение основам объектно-ориентированного программирования в PHP (класс, объект, наследство).</b> (6 часов). Функции Блоки МОД: функция внутри класса <b>методом</b>, внутриклассная переменная <b>собственность</b> Это называется</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Изучить основы объектно-ориентированного программирования в PHP (класс, объект, наследование).»</b> (6 часов). Функции — кирпичики ООП: функция внутри класса называется <b>методом</b>, а переменная внутри класса — <b>свойством</b>.</p>
   <pre class="code"><span class="code-cap">пример (проверьте в локальном PHP)</span><span class="tk">class</span> <span class="tb">Talaba</span> {
     <span class="tk">public function</span> __construct(
         <span class="tk">public string</span> $ism,
@@ -1289,31 +1289,31 @@ echo $natija;
 $t = <span class="tk">new</span> <span class="tb">Talaba</span>(<span class="ts">"Aziz"</span>, <span class="tn">91</span>);
 <span class="tb">echo</span> $t-&gt;baho();</pre>
   <ol class="num-list">
-    <li>Класс, объект, свойство, метод, конструктор <code>$this</code>, наследство (<code>extends</code>), понятия модификаторов доступа (public/protected/private) объясните своими словами (12 страница).</li>
-    <li>Создать свой вариант класса в локальном PHP (XAMPP или <code>php -S</code>) напишите: как минимум 2 свойства, конструктор, 2 метода и один класс, который унаследует их.</li>
-    <li>Сначала выполните эту задачу <b>простые функции</b> с, затем <b>класс</b> и сравнить два подхода.</li>
+    <li>Объясните своими словами понятия: класс, объект, свойство, метод, конструктор, <code>$this</code>, наследование (<code>extends</code>), модификаторы доступа (public/protected/private) (1–2 страницы).</li>
+    <li>Напишите класс из вашего варианта в локальном PHP (XAMPP или <code>php -S</code>): не менее 2 свойств, конструктор, 2 метода и один класс-наследник.</li>
+    <li>Решите эту задачу сначала <b>обычными функциями</b>, затем <b>классом</b> и сравните два подхода.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание (класс)"><script type="application/json">
   ["Mahsulot: nom, narx, chegirma; metodlar — yakuniy_narx(), karta_html(). Meros: RaqamliMahsulot (yuklab olish havolasi).","Talaba: ism, ballar massivi; metodlar — ortacha(), baho(). Meros: Magistr (ilmiy rahbar).","BankKarta: raqam, balans; metodlar — yechish(), yashirin_raqam(). Meros: KreditKarta (limit).","Kitob: nom, muallif, sahifalar; metodlar — oqish_vaqti(), tavsif(). Meros: Audiokitob (davomiylik).","Taksi: masofa, tarif; metodlar — narx(), chek(). Meros: KomfortTaksi (koeffitsiyent).","Telefon: model, xotira; metodlar — malumot(), xotira_bandmi(). Meros: Smartfon (OT versiyasi).","Kurs: nom, darslar soni, narx; metodlar — bir_dars_narxi(), reklama(). Meros: OnlaynKurs (platforma).","Foydalanuvchi: login, email; metodlar — salom(), email_togrimi(). Meros: Admin (huquqlar ro‘yxati).","Buyurtma: mahsulotlar massivi; metodlar — jami(), qosh(). Meros: TezkorBuyurtma (yetkazish haqi).","Avtomobil: rusum, yil, yoqilg‘i sarfi; metodlar — yosh(), yol_narxi(). Meros: Elektromobil (zaryad).","Film: nom, janr, reyting; metodlar — yulduzlar(), tavsiya(). Meros: Serial (fasllar soni).","Kvartira: maydon, xonalar, narx; metodlar — kv_metr_narxi(), elon(). Meros: Ijara (oylik to‘lov)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценки</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Правильные понятия ОПГ и объяснения на примерах</td><td>1</td></tr>
-    <tr><td>Класс работает правильно: конструктор, свойства, методы, типы объявлений</td><td>2</td></tr>
-    <tr><td>Наследующий класс использует метод родительского класса или переписывает его</td><td>1</td></tr>
-    <tr><td>Сравнение функциональных и ИВЛ решений, с приложением скриншотов</td><td>1</td></tr>
+    <tr><td>Понятия ООП объяснены правильно и с примерами</td><td>1</td></tr>
+    <tr><td>Класс работает правильно: конструктор, свойства, методы, объявления типов</td><td>2</td></tr>
+    <tr><td>Класс-наследник использует метод родителя или переопределяет его</td><td>1</td></tr>
+    <tr><td>Функциональное и объектное решения сравнены, приложены скриншоты</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>Документ друг</b>Подпись php.net: название, типы параметров, стандартные значения, тип возвращения.</div>
-    <div><b>УТФ-8</b>Для русского текста mb_strlen, mb_substr, mb_strtoupper.</div>
-    <div><b>Форматирование</b>number_format, sprintf/printf, str_pad, date для чеков и цен.</div>
+    <div><b>Документация — друг</b>Сигнатура на php.net: имя, типы параметров, значения по умолчанию, тип возврата.</div>
+    <div><b>UTF-8</b>Для узбекского текста — mb_strlen, mb_substr, mb_strtoupper.</div>
+    <div><b>Форматирование</b>number_format, sprintf/printf, str_pad, date — для чеков и цен.</div>
     <div><b>Своя функция</b>function nom(тип $p = значение): тип { return …; }</div>
     <div><b>return &gt; echo</b>Возвращающая функция используется повторно; HTML-компоненты тоже возвращают строку.</div>
-    <div><b>Возвращение</b>Closure (use), fn array_map, array_filter, с помощью клавиши.</div>
+    <div><b>Callback</b>Closure (use), fn — вместе с array_map, array_filter, usort.</div>
     <div><b>Область видимости</b>Функция не видит внешнее; передавайте параметр; static — локальная с памятью.</div>
     <div><b>Рекурсия</b>Базовый случай + уменьшающаяся задача; идеальна для древовидных данных.</div>
   </div>

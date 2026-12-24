@@ -652,12 +652,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">16</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You can also correctly fill in the HTML form that loads the file (method="post", enctype="multipart/form-data", input type="file")</li><li>explain the structure of the $_FILES array (name, full_path, type, tmp_name, error, size) and the UPLOAD_ERR_* error codes</li><li>write an upload.php script that checks a file by size, extension and real MIME type and safely saves it to the uploads/ folder with move_uploaded_file()</li><li>predict the effect of the file_uploads, upload_max_filesize, post_max_size and max_file_uploads settings in php.ini</li><li>On the browser side, you can use JavaScript to preview, clean up file names, format volumes, create a preview and drag&drop zone</li><li>you can justify why client-side verification is not sufficient and the server must always recheck</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Uploading files and saving them on the server in PHP</li></ol></div></div><div class="pyto"><p>This is the golden rule of the lab: <b>Never trust a file from the user</b> neither name, nor extension, nor <code>type</code> We're going to type both -- browser authentication for convenience, server authentication for security.</p></div></section>
-<div class="hook"><b class="q">So instead of an avatar... can you take over the entire site?</b><p>Imagine that there's a "upload profile picture" button on the student portal, and the developer is quick to download it with its original name. <code>uploads/</code> A happy user replaced the image with a picture <code>avatar.php</code> It loads a file called "PHP" that contains PHP code, and it's in the browser. <code>sayt.uz/uploads/avatar.php</code> The server opened this file as a non-image, <b>executed as an application</b>... File uploading is one of the most dangerous doors in web applications. Today, you'll learn how to properly set up and lock this door.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>You will be able to correctly build an HTML file upload form (method="post", enctype="multipart/form-data", input type="file")</li><li>explain the structure of the $_FILES array (name, full_path, type, tmp_name, error, size) and the UPLOAD_ERR_* error codes</li><li>write an upload.php script that checks a file by size, extension and real MIME type and safely saves it to the uploads/ folder with move_uploaded_file()</li><li>predict the effect of the file_uploads, upload_max_filesize, post_max_size and max_file_uploads settings in php.ini</li><li>On the browser side, you can use JavaScript to preview, clean up file names, format volumes, create a preview and drag&drop zone</li><li>you can justify why client-side verification is not sufficient and the server must always recheck</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Uploading files and saving them on the server in PHP</li></ol></div></div><div class="pyto"><p>The golden rule of this lab: <b>never trust a file coming from a user</b> — neither its name, nor its extension, nor its <code>type</code> field. Checking in the browser is for convenience, checking on the server is for security. We will write both.</p></div></section>
+<div class="hook"><b class="q">Could an avatar upload… let someone take over the whole site?</b><p>Imagine: a student portal has an “Upload profile picture” button. In a hurry, the developer saved the incoming file under its original name in the <code>uploads/</code> folder. A “cheerful” user uploaded, instead of a picture, a file named <code>avatar.php</code> with PHP code inside and opened <code>sayt.uz/uploads/avatar.php</code> in the browser. The server <b>executed it as a program</b>, not as an image… File upload is one of the most dangerous doors in web applications. Today you will learn to build this door correctly and lock it correctly.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
-  <p class="lead-p">Remember what it means, then click on the card to check.</p>
+  <p class="lead-p">First try to recall the meaning, then click the card to check.</p>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
    {"t":"multipart/form-data","d":"The encoding (enctype) that divides the form into chunks . To send a file <b>compulsory</b>: only the file name goes to the server, not its contents."},
@@ -675,73 +675,73 @@ code{color:var(--accent)}
 <section class="sec" data-toc="About the lab work" data-sub="Introduction">
   <h2>About the lab work</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Aim of the work</h4><p>Full adoption of the file upload mechanism by client (HTML/JS) and server (PHP): form creation, <code>$_FILES</code> file size, extension and authenticity, storing it on the server under a secure name, and providing user-friendly loading interfaces (preview, drag&amp;drop, or error messages).</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Equipment and software</h4><p>A computer or smartphone, a modern browser (Chrome, Edge, Firefox). HTML/CSS/JS commands will run on this page. To test the PHP part at home: <b>XAMPP</b> or <b>OpenServer is</b> This is the Apache + PHP 8.x text editor (VS Code). <code>C:\xampp\htdocs\lab16\</code>.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Aim of the work</h4><p>To fully master the file upload mechanism on both the client (HTML/JS) and server (PHP) sides: create a form, analyze <code>$_FILES</code>, check a file by size, extension and real type, store it on the server under a safe name, and create a user-friendly upload interface (preview, drag&amp;drop, error messages).</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Equipment and software</h4><p>A computer or smartphone and a modern browser (Chrome, Edge, Firefox). The HTML/CSS/JS tasks work on this page. To test the PHP part at home: <b>XAMPP</b> or <b>OpenServer</b> (Apache + PHP 8.x), a text editor (VS Code). Project folder: <code>C:\xampp\htdocs\lab16\</code>.</p></div>
   </div>
   <h3>Procedure</h3>
   <ol class="num-list">
-    <li>Read the script note: see how a file navigates from browser to server in this diagram.</li>
-    <li>Perform the sample task step by step: <code>index.html</code> and <code>upload.php</code> Write it down (in the HAMPP or in a notebook).</li>
-    <li>Experiment with different file and php.ini settings in the "File Upload Studio", writing down what each test will detect.</li>
-    <li>In test work, first predict the outcome and then verify.</li>
-    <li>Perform 8 independent tasks , and in each <b>Checking</b> Click the button to make all requirements green.</li>
+    <li>Read the “Theory notes”: follow in the diagram the path a file takes from the browser to the server.</li>
+    <li>Do the sample task step by step: write <code>index.html</code> and <code>upload.php</code> (in XAMPP or in your notebook).</li>
+    <li>In the “File upload studio”, experiment with different files and php.ini settings, and note what each check catches.</li>
+    <li>In the trial exercises, predict the result first, then check it.</li>
+    <li>Complete the 8 independent tasks and press the <b>🧪 Check</b> button in each — all requirements must be green.</li>
     <li>Solve the Boss level and prepare the report.</li>
   </ol>
   <h3>Report format</h3>
   <ul class="checklist">
-    <li data-pts="1">Title: subject, number and topic of laboratory work, F.I.S., group</li>
-    <li data-pts="2"><code>index.html</code> (form) and <code>upload.php</code> Code, with notes</li>
-    <li data-pts="2">Testing on XAMPP: successful upload and at least 3 errors (large file, wrong type, file not selected) screenshots</li>
-    <li data-pts="2">Screenshots of the independent assignments Test results (all requirements green)</li>
-    <li data-pts="2">Boss level: loading panel code and working drawing</li>
-    <li data-pts="1">Summary: which check stops which attack (in tabular form)</li>
+    <li data-pts="1">Title page: subject, lab work number and topic, full name, group</li>
+    <li data-pts="2">The code of <code>index.html</code> (the form) and <code>upload.php</code>, with comments</li>
+    <li data-pts="2">Testing in XAMPP: screenshots of a successful upload and at least 3 different errors (large file, wrong type, no file selected)</li>
+    <li data-pts="2">Screenshots of the 🧪 Check results of the independent tasks (all requirements green)</li>
+    <li data-pts="2">Boss level: the upload panel code and a picture of it working</li>
+    <li data-pts="1">Conclusion: which check stops which attack (as a table)</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <p class="lead-p">File uploading is the "heavyweight" category of sending a simple form. If the text fields are several bytes, the file will be megabyte-sized and the server will perceive it differently.</p>
+  <p class="lead-p">File upload is the “heavyweight class” of ordinary form submission. Text fields are a few bytes, but a file arrives in megabytes, and the server receives it differently.</p>
   <figure class="fig">
-    <svg viewBox="0 0 760 210" role="img" aria-label="Chain of file uploads">
+    <svg viewBox="0 0 760 210" role="img" aria-label="The file upload chain">
       <defs><marker id="a16ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#60A5FA"/></marker></defs>
       <g font-family="DM Sans, Segoe UI, sans-serif" font-size="13" fill="currentColor">
         <rect x="10" y="40" width="130" height="90" rx="14" fill="#60A5FA" fill-opacity=".12" stroke="#60A5FA"/>
-        <text x="75" y="70" text-anchor="middle" font-weight="700">Browser</text><text x="75" y="92" text-anchor="middle">form +</text><text x="75" y="110" text-anchor="middle">input type=file</text>
+        <text x="75" y="70" text-anchor="middle" font-weight="700">🌐 Browser</text><text x="75" y="92" text-anchor="middle">form +</text><text x="75" y="110" text-anchor="middle">input type=file</text>
         <rect x="190" y="40" width="140" height="90" rx="14" fill="#F472B6" fill-opacity=".12" stroke="#F472B6"/>
-        <text x="260" y="70" text-anchor="middle" font-weight="700">HTTP POST is</text><text x="260" y="92" text-anchor="middle">multipart /</text><text x="260" y="110" text-anchor="middle">form-data</text>
+        <text x="260" y="70" text-anchor="middle" font-weight="700">📦 HTTP POST</text><text x="260" y="92" text-anchor="middle">multipart/</text><text x="260" y="110" text-anchor="middle">form-data</text>
         <rect x="380" y="40" width="140" height="90" rx="14" fill="#FBBF24" fill-opacity=".14" stroke="#FBBF24"/>
-        <text x="450" y="70" text-anchor="middle" font-weight="700">tmp folder</text><text x="450" y="92" text-anchor="middle">php3F2A.tmp is</text><text x="450" y="110" text-anchor="middle">+ $_FILES is</text>
+        <text x="450" y="70" text-anchor="middle" font-weight="700">⏳ tmp folder</text><text x="450" y="92" text-anchor="middle">php3F2A.tmp</text><text x="450" y="110" text-anchor="middle">+ $_FILES</text>
         <rect x="570" y="40" width="180" height="90" rx="14" fill="#34D399" fill-opacity=".12" stroke="#34D399"/>
-        <text x="660" y="66" text-anchor="middle" font-weight="700">upload . php</text><text x="660" y="88" text-anchor="middle">checking → </text><text x="660" y="106" text-anchor="middle">move_uploaded_file()</text>
+        <text x="660" y="66" text-anchor="middle" font-weight="700">🛡 upload.php</text><text x="660" y="88" text-anchor="middle">check → </text><text x="660" y="106" text-anchor="middle">move_uploaded_file()</text>
         <line x1="140" y1="85" x2="186" y2="85" stroke="#60A5FA" stroke-width="2" marker-end="url(#a16ar)"/>
         <line x1="330" y1="85" x2="376" y2="85" stroke="#60A5FA" stroke-width="2" marker-end="url(#a16ar)"/>
         <line x1="520" y1="85" x2="566" y2="85" stroke="#60A5FA" stroke-width="2" marker-end="url(#a16ar)"/>
         <rect x="570" y="160" width="180" height="40" rx="10" fill="#34D399" fill-opacity=".2" stroke="#34D399"/>
         <text x="660" y="185" text-anchor="middle" font-family="Fira Code, monospace">uploads/9f3c…e1.png</text>
         <line x1="660" y1="130" x2="660" y2="156" stroke="#34D399" stroke-width="2" marker-end="url(#a16ar)"/>
-        <text x="450" y="160" text-anchor="middle" fill="#FB7185">not moved</text><text x="450" y="178" text-anchor="middle" fill="#FB7185">will turn off at the end of script</text>
+        <text x="450" y="160" text-anchor="middle" fill="#FB7185">if not moved —</text><text x="450" y="178" text-anchor="middle" fill="#FB7185">deleted when the script ends 🗑</text>
       </g>
     </svg>
-    <figcaption><b>Figure 16.1 is shown below.</b> Chain of file uploads: browser → multipart query → temporary file → check → permanent location</figcaption>
+    <figcaption><b>Figure 16.1.</b> The file upload chain: browser → multipart request → temporary file → check → permanent location</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">Table 16.1. $_FILES['picture'] is the element</div>
-  <table><thead><tr><th>Key</th><th>Example</th><th>Who's going to give it?</th><th>Is it reliable?</th></tr></thead><tbody>
-    <tr><td><code>name</code></td><td><code>avatar.png</code></td><td>browser (name on the user ' s computer)</td><td>You can write any name you want</td></tr>
-    <tr><td><code>full_path</code></td><td><code>rasmlar/avatar.png</code></td><td>browser (folder is being loaded; PHP 8.1+)</td><td>❌</td></tr>
-    <tr><td><code>type</code></td><td><code>image/png</code></td><td>browser (usually depending on the extension)</td><td>Easy to counterfeit</td></tr>
-    <tr><td><code>tmp_name</code></td><td><code>C:\xampp\tmp\php3F2A.tmp</code></td><td>The server (PHP)</td><td>✅</td></tr>
-    <tr><td><code>error</code></td><td><code>0</code></td><td>The server (PHP)</td><td>✅ to be inspected first</td></tr>
-    <tr><td><code>size</code></td><td><code>184320</code> (byte) byte</td><td>The server (PHP)</td><td>✅</td></tr>
+  <div class="table-wrap"><div class="cap">Table 16.1. Elements of $_FILES['rasm']</div>
+  <table><thead><tr><th>Key</th><th>Example</th><th>Who provides it?</th><th>Can it be trusted?</th></tr></thead><tbody>
+    <tr><td><code>name</code></td><td><code>avatar.png</code></td><td>the browser (the name on the user's computer)</td><td>❌ — any name at all can be written</td></tr>
+    <tr><td><code>full_path</code></td><td><code>rasmlar/avatar.png</code></td><td>the browser (when uploading a folder; PHP 8.1+)</td><td>❌</td></tr>
+    <tr><td><code>type</code></td><td><code>image/png</code></td><td>the browser (usually based on the extension)</td><td>❌ — easy to fake</td></tr>
+    <tr><td><code>tmp_name</code></td><td><code>C:\xampp\tmp\php3F2A.tmp</code></td><td>the server (PHP)</td><td>✅</td></tr>
+    <tr><td><code>error</code></td><td><code>0</code></td><td>the server (PHP)</td><td>✅ — checked first of all</td></tr>
+    <tr><td><code>size</code></td><td><code>184320</code> (bytes)</td><td>the server (PHP)</td><td>✅</td></tr>
   </tbody></table></div>
-  <div class="table-wrap"><div class="cap">File loading settings in table 16.2 . php.ini (standard values)</div>
+  <div class="table-wrap"><div class="cap">Table 16.2. File upload settings in php.ini (default values)</div>
   <table><thead><tr><th>Settings</th><th>Standard</th><th>Meaning</th></tr></thead><tbody>
-    <tr><td><code>file_uploads</code></td><td><code>On</code></td><td>Do you have permission to upload files at all ?</td></tr>
-    <tr><td><code>upload_max_filesize</code></td><td><code>2M</code></td><td>Maximum size of a single file; if greater <code>error = 1</code></td></tr>
-    <tr><td><code>post_max_size</code></td><td><code>8M</code></td><td>Total size of the POST request; if greater <code>$_POST</code> and <code>$_FILES</code> It will be empty!</td></tr>
-    <tr><td><code>max_file_uploads</code></td><td><code>20</code></td><td>How many files can be loaded per request</td></tr>
-    <tr><td><code>upload_tmp_dir</code></td><td>(of the system)</td><td>Temporary files folder</td></tr>
+    <tr><td><code>file_uploads</code></td><td><code>On</code></td><td>Whether file uploads are allowed at all</td></tr>
+    <tr><td><code>upload_max_filesize</code></td><td><code>2M</code></td><td>The maximum size of a single file; if exceeded — <code>error = 1</code></td></tr>
+    <tr><td><code>post_max_size</code></td><td><code>8M</code></td><td>The size of the whole POST request; if exceeded, both <code>$_POST</code> and <code>$_FILES</code> arrive empty!</td></tr>
+    <tr><td><code>max_file_uploads</code></td><td><code>20</code></td><td>How many files can be uploaded in one request</td></tr>
+    <tr><td><code>upload_tmp_dir</code></td><td>(the system's)</td><td>The folder for temporary files</td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">Rule</span><p><code>post_max_size</code> always <code>upload_max_filesize</code> from <b>large</b> must be otherwise the text fields that come with the border file will also remain unsigned. <b>restart the system</b> (XAMPP Control Panel → Stop → Start)</p></div>
+  <div class="callout warn"><span class="ct">Rule</span><p><code>post_max_size</code> must always be <b>larger</b> than <code>upload_max_filesize</code> — otherwise the text fields sent along with a file at the limit will not “fit”. After changing php.ini, <b>restart</b> Apache (XAMPP Control Panel → Stop → Start).</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"<code>enctype</code> ko‘rsatilmagan formada <code>$_FILES</code> fayl tarkibini oladi, faqat sekinroq.","a":false,"e":"Usiz forma <code>application/x-www-form-urlencoded</code> bo‘lib yuboriladi: serverga faqat fayl <b>nomi</b> matn sifatida boradi, <code>$_FILES</code> bo‘sh qoladi."},
    {"s":"<code>$_FILES['rasm']['type']</code> qiymati brauzerdan keladi va uni soxtalashtirish mumkin.","a":true,"e":"Therefore , the actual type <code>finfo</code> So we can use this to find out what is in the file."},
@@ -750,27 +750,27 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Upload and save files" data-sub="16th floor">
+<section class="sec" data-toc="Uploading and storing files" data-sub="Lab 16">
   <h2>Uploading files and saving them on the server in PHP</h2>
-  <p class="lead-p">Example assignment: we will create a Upload profile picture page for the student portal. Requirement: save only JPG, PNG or WEBP, no more than 2 MB, on the server with a random name.</p>
+  <p class="lead-p">Sample task: we will create an “Upload profile picture” page for a student portal. Requirement: only JPG, PNG or WEBP, at most 2 MB, saved on the server under a random name.</p>
 
-  <h3>This is a sample task. Upload profile picture</h3>
+  <h3>Sample task. Uploading a profile picture</h3>
   <ol class="steps">
-    <li><div class="st-title">Prepare the folder structure</div><p>In the XAMPP <code>htdocs\lab16\</code> Open the folder and inside <code>uploads\</code> create a folder. output:</p>
+    <li><div class="st-title">Prepare the folder structure</div><p>In XAMPP, open the <code>htdocs\lab16\</code> folder and create an <code>uploads\</code> folder inside it. Result:</p>
 <pre class="code"><span class="code-cap">structure</span>lab16/
 ├── index.html      <span class="tc">← forma</span>
 ├── upload.php      <span class="tc">← qabul qiluvchi skript</span>
 └── uploads/        <span class="tc">← saqlangan rasmlar</span></pre></li>
-    <li><div class="st-title">Write the form (index.html)</div><p>The three essentials: <code>method="post"</code>, <code>enctype="multipart/form-data"</code> and <code>name</code> has an attribute <code>input type="file"</code>. <code>name</code> The key in PHP: <code>$_FILES['rasm']</code>.</p>
+    <li><div class="st-title">Write the form (index.html)</div><p>Three mandatory things: <code>method="post"</code>, <code>enctype="multipart/form-data"</code> and an <code>input type="file"</code> with a <code>name</code> attribute. <code>name</code> is the key in PHP: <code>$_FILES['rasm']</code>.</p>
 <pre class="code"><span class="code-cap">index.html</span>&lt;<span class="tk">form</span> <span class="tb">action</span>=<span class="ts">"upload.php"</span> <span class="tb">method</span>=<span class="ts">"post"</span> <span class="tb">enctype</span>=<span class="ts">"multipart/form-data"</span>&gt;
   &lt;<span class="tk">input</span> <span class="tb">type</span>=<span class="ts">"hidden"</span> <span class="tb">name</span>=<span class="ts">"MAX_FILE_SIZE"</span> <span class="tb">value</span>=<span class="ts">"2097152"</span>&gt;  <span class="tc">&lt;!-- 2 MB, fayl maydonidan OLDIN --&gt;</span>
   &lt;<span class="tk">label</span> <span class="tb">for</span>=<span class="ts">"rasm"</span>&gt;Profil rasmi (JPG, PNG, WEBP; ≤ 2 MB)&lt;/<span class="tk">label</span>&gt;
   &lt;<span class="tk">input</span> <span class="tb">type</span>=<span class="ts">"file"</span> <span class="tb">id</span>=<span class="ts">"rasm"</span> <span class="tb">name</span>=<span class="ts">"rasm"</span> <span class="tb">accept</span>=<span class="ts">"image/jpeg,image/png,image/webp"</span> <span class="tb">required</span>&gt;
   &lt;<span class="tk">button</span> <span class="tb">type</span>=<span class="ts">"submit"</span>&gt;Yuklash&lt;/<span class="tk">button</span>&gt;
 &lt;/<span class="tk">form</span>&gt;</pre></li>
-    <li><div class="st-title">Check the error code first, then the volume</div><p><code>error</code> Other than 0, the other fields are unreliable (e.g., <code>tmp_name</code> Check the size with your own limit: php.ini might be 8M, but you need 2MB for a page.</p></li>
-    <li><div class="st-title">Determine the true type from within the file</div><p><code>finfo</code> (fileinfo extension) reads the magic bytes of a file and returns the valid MIME type. <b>ourselves</b> We'll set to not use any user-written extensions.</p></li>
-    <li><div class="st-title">Move with a random name</div><p><code>bin2hex(random_bytes(8))</code> An unpredictable name with 16 decimal places. It is used to overwrite files of the same name and <code>../</code> It's the only thing that can stop all these deceptions.</p></li>
+    <li><div class="st-title">Check the error code first, then the size</div><p>If <code>error</code> is not 0, the other fields are unreliable (for example, <code>tmp_name</code> is empty). Also check the size against your own limit: php.ini may have 8M, but your page needs 2 MB.</p></li>
+    <li><div class="st-title">Determine the real type from inside the file</div><p><code>finfo</code> (the fileinfo extension) reads the magic bytes of a file and returns its real MIME type. For types in the whitelist, we set the extension <b>ourselves</b> — the extension typed by the user is not used at all.</p></li>
+    <li><div class="st-title">Move it under a random name</div><p><code>bin2hex(random_bytes(8))</code> is an unpredictable name of 16 hexadecimal characters. It eliminates overwriting of files with the same name and tricks like <code>../</code>.</p></li>
   </ol>
 <pre class="code"><span class="code-cap">upload.php</span><span class="tk">&lt;?php</span>
 <span class="tc">// upload.php — profil rasmini qabul qilib, uploads/ ga saqlaydi</span>
@@ -798,10 +798,10 @@ $papka = __DIR__ . <span class="ts">'/uploads/'</span>;
 } <span class="tk">else</span> {
     <span class="tk">echo</span> <span class="ts">'❌ Saqlab bo‘lmadi (papka bormi, yozish huquqi bormi?)'</span>;
 }</pre>
-  <div class="callout tip"><span class="ct">Advice from the HAMPP</span><p><code>Class "finfo" not found</code> if an error occurs, <code>C:\xampp\php\php.ini</code> in the file <code>;extension=fileinfo</code> Remove the dotted comma at the top of the row and restart Apache.</p></div>
+  <div class="callout tip"><span class="ct">XAMPP tip</span><p>If you get the <code>Class "finfo" not found</code> error, remove the semicolon at the start of the <code>;extension=fileinfo</code> line in <code>C:\xampp\php\php.ini</code> and restart Apache.</p></div>
 
-  <h3>Multiple files: teskari massiv This is a</h3>
-  <p>A carousel post on Instagram or 5 images of a product in Vine Multiple files with one shape. <code>name="rasmlar[]"</code> and <code>multiple</code> PHP renders the array in an unexpected way: first <b>the key</b>, then <b>order number</b>.</p>
+  <h3>Several files: a “flipped” array</h3>
+  <p>A carousel post on Instagram or 5 photos of a product on Uzum — several files with one form. In HTML you write <code>name="rasmlar[]"</code> and <code>multiple</code>. PHP, however, gives the array in an unexpected shape: first the <b>key</b>, then the <b>sequence number</b>.</p>
   <div class="grid c2">
 <pre class="code"><span class="code-cap">print_r($_FILES)</span>Array
 (
@@ -823,8 +823,8 @@ $papka = __DIR__ . <span class="ts">'/uploads/'</span>;
 }</pre>
   </div>
 
-  <h3>Laboratory: File uploading studio</h3>
-  <p>PHP doesn't work in the browser, but we can replicate its logic exactly. <b>the current file</b> select (it won't be sent anywhere only a few bytes at the top will be read) or click on one of the pre-made demo files. php.ini border and checkboxes turned off, <code>upload.php</code> And you're going to be able to see what they're doing, step by step. <b>painted by the artist</b> test the demo with MIME checking turned on and off.</p>
+  <h3>Lab: “File upload studio”</h3>
+  <p>PHP does not run in the browser, but we can reproduce its logic exactly. In the “browser inside a browser” below, choose a <b>real file</b> from your computer (it is not sent anywhere — only a few bytes at the start are read) or click one of the ready demo files. Turn the php.ini limit and the checks on and off and watch what <code>upload.php</code> does at each step. In particular, try the <b>«chiroyli_rasm.jpg»</b> demo with the MIME check both on and off.</p>
   <div class="card" id="a16-st">
     <style>
       #a16-st{padding:0;overflow:hidden}
@@ -855,33 +855,33 @@ $papka = __DIR__ . <span class="ts">'/uploads/'</span>;
     <div class="a16-chrome"><i></i><i></i><i></i><div class="a16-url">http://localhost/lab16/upload.php</div></div>
     <div class="a16-body">
       <div class="a16-side">
-        <div><h5>1 . File is</h5>
-          <input type="file" id="a16-f" aria-label="Select the file">
+        <div><h5>1. File</h5>
+          <input type="file" id="a16-f" aria-label="Choose a file">
           <div class="a16-demos" style="margin-top:8px">
-            <button class="btn sm" type="button" data-demo="png">avatar.png is</button>
-            <button class="btn sm" type="button" data-demo="php">This is a beautiful image .</button>
-            <button class="btn sm" type="button" data-demo="pdf">This is the official website .</button>
-            <button class="btn sm" type="button" data-demo="mp4">🎬 video lessons from school . mp4</button>
+            <button class="btn sm" type="button" data-demo="png">🖼 avatar.png</button>
+            <button class="btn sm" type="button" data-demo="php">😈 chiroyli_rasm.jpg</button>
+            <button class="btn sm" type="button" data-demo="pdf">📄 rezyume.pdf</button>
+            <button class="btn sm" type="button" data-demo="mp4">🎬 dars_video.mp4</button>
           </div>
           <div class="a16-chosen" id="a16-ch" style="margin-top:8px">No file selected</div>
         </div>
-        <div><h5>2. php.ini is</h5>
+        <div><h5>2. php.ini</h5>
           <label class="a16-opt">upload_max_filesize <select id="a16-lim"><option value="524288">512K</option><option value="2097152" selected>2M</option><option value="8388608">8M</option><option value="67108864">64M</option></select></label>
         </div>
-        <div><h5>3. upload.php checks are performed</h5>
-          <label class="a16-opt"><input type="checkbox" id="a16-c-ext" checked> Extension whitelist</label>
-          <label class="a16-opt"><input type="checkbox" id="a16-c-mime" checked> True MIME (finfo) is</label>
+        <div><h5>3. upload.php checks</h5>
+          <label class="a16-opt"><input type="checkbox" id="a16-c-ext" checked> Extension in the whitelist</label>
+          <label class="a16-opt"><input type="checkbox" id="a16-c-mime" checked> Real MIME (finfo)</label>
           <label class="a16-opt"><input type="checkbox" id="a16-c-rnd" checked> Random name (random_bytes)</label>
         </div>
-        <button class="btn primary" type="button" id="a16-run">▶ Send as POST</button>
-        <button class="btn sm" type="button" id="a16-clr">Clean up uploads</button>
+        <button class="btn primary" type="button" id="a16-run">▶ Send (POST)</button>
+        <button class="btn sm" type="button" id="a16-clr">🗑 Clear uploads/</button>
       </div>
       <div class="a16-main">
-        <div class="a16-tabs"><b style="font-size:.9rem">Server log is</b></div>
-        <ol class="a16-steps" id="a16-log"><li>Select a file or click the demo button, then <b>▶ Sending</b>.</li></ol>
-        <h5>HTTP request (head)</h5><pre id="a16-req">—</pre>
-        <h5>print_r{\displaystyle $_FILES} is the</h5><pre id="a16-dump">—</pre>
-        <h5>Htdocs/lab16/uploads /</h5><pre id="a16-tree">uploads/
+        <div class="a16-tabs"><b style="font-size:.9rem">Server log</b></div>
+        <ol class="a16-steps" id="a16-log"><li>Choose a file or click a demo button, then <b>▶ Send</b>.</li></ol>
+        <h5>HTTP request (start)</h5><pre id="a16-req">—</pre>
+        <h5>print_r($_FILES)</h5><pre id="a16-dump">—</pre>
+        <h5>📁 htdocs/lab16/uploads/</h5><pre id="a16-tree">uploads/
 └── (bo‘sh)</pre>
       </div>
     </div>
@@ -968,11 +968,11 @@ $papka = __DIR__ . <span class="ts">'/uploads/'</span>;
     }
   })();
   </script>
-  <div class="callout info"><span class="ct">Observe</span><p>The extension for pretty_picture.jpg is also provided by the browser <code>type</code> It's called drawing. <b>bytes in the file</b> (<code>3C 3F 70 68 70</code> = «&lt;"php) reveals the truth. <code>finfo</code> is mandatory.</p></div>
+  <div class="callout info"><span class="ct">Observe</span><p>Both the extension of «chiroyli_rasm.jpg» and the <code>type</code> sent by the browser say “image”. Only <b>the bytes inside the file</b> (<code>3C 3F 70 68 70</code> = «&lt;?php») reveal the truth. That is why <code>finfo</code> is mandatory.</p></div>
 
-  <h3>UPLOAD_ERR codes: customized</h3>
+  <h3>UPLOAD_ERR codes: match them</h3>
   <div class="w-match" data-title="Error code → cause"><script type="application/json">
-  [["<code>0</code> UPLOAD_ERR_OK","Xatosiz yuklandi"],["<code>1</code> UPLOAD_ERR_INI_SIZE","php.ini dagi upload_max_filesize dan katta"],["<code>2</code> UPLOAD_ERR_FORM_SIZE","Greater than MAX_FILE_SIZE in the format"],["<code>3</code> UPLOAD_ERR_PARTIAL","File partially uploaded (connection lost)"],["<code>4</code> UPLOAD_ERR_NO_FILE","No file selected"],["<code>6</code> UPLOAD_ERR_NO_TMP_DIR","Temporary folder not available"],["<code>7</code> UPLOAD_ERR_CANT_WRITE","Could not write to disk"]]
+  [["<code>0</code> UPLOAD_ERR_OK","Xatosiz yuklandi"],["<code>1</code> UPLOAD_ERR_INI_SIZE","php.ini dagi upload_max_filesize dan katta"],["<code>2</code> UPLOAD_ERR_FORM_SIZE","Greater than MAX_FILE_SIZE in the format"],["<code>3</code> UPLOAD_ERR_PARTIAL","The file was only partly uploaded (connection lost)"],["<code>4</code> UPLOAD_ERR_NO_FILE","No file selected"],["<code>6</code> UPLOAD_ERR_NO_TMP_DIR","Temporary folder is missing"],["<code>7</code> UPLOAD_ERR_CANT_WRITE","Could not write to disk"]]
   </script></div>
 
   <h3>Test cases: predict first, then check</h3>
@@ -987,9 +987,9 @@ $papka = __DIR__ . <span class="ts">'/uploads/'</span>;
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">Write code on each of the 8 tasks, in order from easy to hard. <b>Checking</b> The upload forms don't go to the server here: a server simulator in the JS partition holds up the send and shows you what goes.</p>
+  <p class="lead-p">8 tasks in order from easy to hard. Write code in each and press the <b>🧪 Check</b> button. Upload forms here do not go to a server: the “server simulator” in the JS section intercepts the submission and shows what would be sent.</p>
 
-  <div class="w-web" data-title="1 . ALL: form for uploading the document" data-desc="Add all the attributes needed to upload a file to the form: action=&quot;upload . php&quot;, method=&quot;the post&quot;, enctype=&quot;multipart / form-data&quot;. File field name=&quot;the picture&quot; and whether required, button type=&quot;Submit to&quot;." data-height="220">
+  <div class="w-web" data-title="1. HEMIS: document upload form" data-desc="Add all the attributes needed for file upload to the form: action=&quot;upload.php&quot;, method=&quot;post&quot;, enctype=&quot;multipart/form-data&quot;. The file field should be name=&quot;rasm&quot; and required, the button — type=&quot;submit&quot;." data-height="220">
   <script type="text/plain" class="html">
 <h3>📄 HEMIS: ma’lumotnoma yuklash</h3>
 <form>
@@ -1024,7 +1024,7 @@ document.addEventListener('submit', function (e) {
 <p id="javob" style="font-family:monospace"></p>
   </script></div>
 
-  <div class="w-web" data-title="2 Grapes: several product images" data-desc="The seller must upload multiple images at a time. Add multiple to the file field, named name=&quot;[ ]&quot; Let's say you want to create an image/png, image/jpeg, or image/webp.&quot;and footnotes&quot; Add paragraph: Up to 5 images, each up to 2 MB." data-height="220">
+  <div class="w-web" data-title="2. Uzum: several product photos" data-desc="A seller needs to upload several photos at once. Add multiple to the file field, make its name name=&quot;rasmlar[]&quot; and use accept to allow only image/png, image/jpeg, image/webp. Below the form, add a paragraph with class=&quot;izoh&quot;: «Ko‘pi bilan 5 ta rasm, har biri 2 MB gacha»." data-height="220">
   <script type="text/plain" class="html">
 <h3>🛍 Mahsulot rasmlari</h3>
 <form action="upload.php" method="post" enctype="multipart/form-data">
@@ -1056,7 +1056,7 @@ document.addEventListener('submit', function (e) {
 <p class="izoh">Ko‘pi bilan 5 ta rasm, har biri 2 MB gacha</p>
   </script></div>
 
-  <div class="w-web" data-title="3. my.gov.uz: application form (MAX_FILE_SIZE and label)" data-desc="1) Add a hidden field BEFORE the file field: name=&quot;MAX_FILE_SIZE&quot;, value=&quot;2097152&quot; (2 MB bytes). 2) The id= field of the file&quot;ilova&quot; and label for=&quot;ilova&quot; 3) Small id= under the field&quot;help&quot; Let's say you have 2 MB in the text." data-height="230">
+  <div class="w-web" data-title="3. my.gov.uz: application attachment (MAX_FILE_SIZE and label)" data-desc="1) BEFORE the file field, add a hidden field: name=&quot;MAX_FILE_SIZE&quot;, value=&quot;2097152&quot; (2 MB in bytes). 2) Give the file field id=&quot;ilova&quot; and link it with label for=&quot;ilova&quot;. 3) Below the field, add small id=&quot;yordam&quot; whose text contains «2 MB»." data-height="230">
   <script type="text/plain" class="html">
 <h3>🏛 Ariza ilovasi</h3>
 <form action="upload.php" method="post" enctype="multipart/form-data">
@@ -1087,9 +1087,9 @@ document.addEventListener('submit', function (e) { e.preventDefault(); alert('Yu
   <button type="submit">Ariza yuborish</button>
 </form>
   </script></div>
-  <div class="callout note"><span class="ct">Note</span><p><code>MAX_FILE_SIZE</code> only <b>advisory</b>PHP file is larger than: <code>error = 2</code> It's not going to override the server check.</p></div>
+  <div class="callout note"><span class="ct">Note</span><p><code>MAX_FILE_SIZE</code> is only a <b>hint</b>: PHP marks a larger file with <code>error = 2</code>, but an attacker can delete this field. So it does not replace the server check.</p></div>
 
-  <div class="w-web" data-title="4. checkFile: Check on the client side" data-desc="In the JS section write the function tekshirFayl(f). f is a {name, size} object. It must return (checking in exactly this order): size === 0 → «Fayl bo‘sh»; size > 2 MB (2·1024·1024 bytes) → «Fayl juda katta»; if the extension (the part after the last dot, in lower case) is not one of jpg, jpeg, png, webp, or there is no dot at all → «Ruxsat etilmagan tur»; otherwise → «OK». Test with your own files in the field below." data-height="190">
+  <div class="w-web" data-title="4. tekshirFayl(): client-side check" data-desc="In the JS section write the function tekshirFayl(f). f is a {name, size} object. It must return (checking in exactly this order): size === 0 → «Fayl bo‘sh»; size > 2 MB (2·1024·1024 bytes) → «Fayl juda katta»; if the extension (the part after the last dot, in lower case) is not one of jpg, jpeg, png, webp, or there is no dot at all → «Ruxsat etilmagan tur»; otherwise → «OK». Test with your own files in the field below." data-height="190">
   <script type="text/plain" class="html">
 <input type="file" id="f">
 <p id="natija">Fayl tanlang…</p>
@@ -1115,7 +1115,7 @@ document.getElementById('f').addEventListener('change', function () {
    {"js":"return window.tekshirFayl({name:'README',size:10})==='Ruxsat etilmagan tur';","nom":"File without extension → Unauthorized type"},
    {"js":"return window.tekshirFayl({name:'bosh.jpg',size:0})==='Fayl bo‘sh' && window.tekshirFayl({name:'bosh.exe',size:0})==='Fayl bo‘sh';","nom":"File is empty → File is empty (first check)"}
   ]</script></div>
-  <details class="qa"><summary>Solution (JS) Try it yourself first</summary>
+  <details class="qa"><summary>💡 Solution (JS): try it yourself first</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">tekshirFayl</span>(f) {
   <span class="tk">if</span> (f.size === <span class="tn">0</span>) <span class="tk">return</span> <span class="ts">'Fayl bo‘sh'</span>;
   <span class="tk">if</span> (f.size &gt; <span class="tn">2</span> * <span class="tn">1024</span> * <span class="tn">1024</span>) <span class="tk">return</span> <span class="ts">'Fayl juda katta'</span>;
@@ -1125,7 +1125,7 @@ document.getElementById('f').addEventListener('change', function () {
   <span class="tk">return</span> <span class="ts">'OK'</span>;
 }</pre></details>
 
-  <div class="w-web" data-title="5. safeNom(): clean up the file name" data-desc="write the safeNom ((number) function . The rules are: 1) take only the last part of the path (after / or \); 2) make it all lowercase; 3) the endpoint (0 if after 0) separates the name and extension; 4) replace any sequence of characters other than az and 09 in the name with a single -, removing all - at the beginning and end; if empty, delete file; 5) remove all characters other than a ??z, 09, from the extension; 6) result: name.extension (if there is no expansion, only name)." data-height="170">
+  <div class="w-web" data-title="5. xavfsizNom(): sanitizing the file name" data-desc="Write the function xavfsizNom(nom). Rules: 1) take only the last part of the path (after / or \); 2) convert everything to lowercase; 3) the last dot (if it is after position 0) separates the name and the extension; 4) in the name, replace every run of characters other than a–z and 0–9 with a single «-» and remove «-» from the start and end; if nothing is left — «fayl»; 5) delete characters other than a–z, 0–9 from the extension; 6) result: name.extension (only the name if there is no extension)." data-height="170">
   <script type="text/plain" class="html">
 <input id="kirish" value="Mening Rasmim (1).PNG" style="width:90%">
 <p>→ <b id="chiqish"></b></p>
@@ -1149,7 +1149,7 @@ k.addEventListener('input', yangila); yangila();
    {"js":"return window.xavfsizNom('###.png')==='fayl.png';","nom":"«###.png» → fayl.png"},
    {"js":"return window.xavfsizNom('  Tabassum__!!.JPEG ')==='tabassum.jpeg';","nom":"«  Tabassum__!!.JPEG » → tabassum.jpeg"}
   ]</script></div>
-  <details class="qa"><summary>Solution (S)</summary>
+  <details class="qa"><summary>💡 Solution (JS)</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">xavfsizNom</span>(nom) {
   nom = nom.split(<span class="ts">/[\\/]/</span>).pop().toLowerCase();       <span class="tc">// 1–2</span>
   <span class="tk">var</span> i = nom.lastIndexOf(<span class="ts">'.'</span>), asos = nom, ext = <span class="ts">''</span>;
@@ -1161,9 +1161,9 @@ k.addEventListener('input', yangila); yangila();
   <span class="tk">if</span> (!asos) asos = <span class="ts">'fayl'</span>;
   <span class="tk">return</span> ext ? asos + <span class="ts">'.'</span> + ext : asos;                 <span class="tc">// 6</span>
 }</pre>
-<p>The PHP counterpart is: <code>basename()</code>, <code>strtolower()</code>, <code>pathinfo()</code> and <code>preg_replace('/[^a-z0-9]+/', '-', $nom)</code>. But the most reliable is generally as in the sample assignment <b>random name</b> to give.</p></details>
+<p>The PHP equivalent: <code>basename()</code>, <code>strtolower()</code>, <code>pathinfo()</code> and <code>preg_replace('/[^a-z0-9]+/', '-', $nom)</code>. But the most reliable way is to give a completely <b>random name</b>, as in the sample task.</p></details>
 
-  <div class="w-web" data-title="Size 6 Format: bytes to human language" data-desc="Write hajmFormat(bayt): below 1024, «N B» (e.g. «512 B»); if 1024 ≤ bayt &lt; 1024·1024, KB with 1 decimal place: «1.5 KB»; larger, MB with 2 places: «2.00 MB». Hint: toFixed()." data-height="150">
+  <div class="w-web" data-title="6. hajmFormat(): bytes in human terms" data-desc="Write hajmFormat(bayt): below 1024, «N B» (e.g. «512 B»); if 1024 ≤ bayt &lt; 1024·1024, KB with 1 decimal place: «1.5 KB»; larger, MB with 2 places: «2.00 MB». Hint: toFixed()." data-height="150">
   <script type="text/plain" class="html">
 <ul id="r"></ul>
   </script>
@@ -1184,14 +1184,14 @@ function hajmFormat(bayt) {
    {"js":"return window.hajmFormat(1048576)==='1.00 MB' && window.hajmFormat(2097152)==='2.00 MB';","nom":"1048576 → «1.00 MB», 2097152 → «2.00 MB»"},
    {"js":"return window.hajmFormat(26214400)==='25.00 MB' && window.hajmFormat(3500000)==='3.34 MB';","nom":"26214400 → «25.00 MB», 3500000 → «3.34 MB»"}
   ]</script></div>
-  <details class="qa"><summary>Solution (S)</summary>
+  <details class="qa"><summary>💡 Solution (JS)</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">hajmFormat</span>(bayt) {
   <span class="tk">if</span> (bayt &lt; <span class="tn">1024</span>) <span class="tk">return</span> bayt + <span class="ts">' B'</span>;
   <span class="tk">if</span> (bayt &lt; <span class="tn">1024</span> * <span class="tn">1024</span>) <span class="tk">return</span> (bayt / <span class="tn">1024</span>).toFixed(<span class="tn">1</span>) + <span class="ts">' KB'</span>;
   <span class="tk">return</span> (bayt / <span class="tn">1048576</span>).toFixed(<span class="tn">2</span>) + <span class="ts">' MB'</span>;
 }</pre></details>
 
-  <div class="w-web" data-title="7 . Live preview: about the selected file" data-desc="Attach a change event to the #fayl field. If no file is selected (files is empty), write «Fayl tanlanmagan» into #info. If one is selected, «name — size» (e.g. «a.png — 1.5 KB»; hajmFormat is ready). If tekshirFayl() does not return «OK», the text must be «name — error message» and the xato class must be added to #info; for a good file the class is removed (classList.toggle)." data-height="190">
+  <div class="w-web" data-title="7. Live preview: about the selected file" data-desc="Attach a change event to the #fayl field. If no file is selected (files is empty), write «Fayl tanlanmagan» into #info. If one is selected, «name — size» (e.g. «a.png — 1.5 KB»; hajmFormat is ready). If tekshirFayl() does not return «OK», the text must be «name — error message» and the xato class must be added to #info; for a good file the class is removed (classList.toggle)." data-height="190">
   <script type="text/plain" class="html">
 <label for="fayl">Rasm tanlang:</label>
 <input type="file" id="fayl" accept="image/*">
@@ -1222,7 +1222,7 @@ var info = document.getElementById('info');
    {"js":"var i=document.getElementById('fayl'),n=document.getElementById('info');var d1=new window.DataTransfer();d1.items.add(new window.File(['MZ'],'virus.exe'));i.files=d1.files;i.dispatchEvent(new window.Event('change'));var d2=new window.DataTransfer();d2.items.add(new window.File([new window.Uint8Array(100)],'yaxshi.jpg',{type:'image/jpeg'}));i.files=d2.files;i.dispatchEvent(new window.Event('change'));return !n.classList.contains('xato') && n.textContent.indexOf('yaxshi.jpg')>=0;","nom":"After the error , good file → error class is removed"},
    {"js":"var i=document.getElementById('fayl');i.files=new window.DataTransfer().files;i.dispatchEvent(new window.Event('change'));return document.getElementById('info').textContent.trim()==='Fayl tanlanmagan';","nom":"If file is deleted → No file selected"}
   ]</script></div>
-  <details class="qa"><summary>Solution (S)</summary>
+  <details class="qa"><summary>💡 Solution (JS)</summary>
 <pre class="code">input.addEventListener(<span class="ts">'change'</span>, <span class="tk">function</span> () {
   <span class="tk">var</span> f = input.files[<span class="tn">0</span>];
   <span class="tk">if</span> (!f) { info.textContent = <span class="ts">'Fayl tanlanmagan'</span>; info.classList.remove(<span class="ts">'xato'</span>); <span class="tk">return</span>; }
@@ -1231,7 +1231,7 @@ var info = document.getElementById('info');
   info.classList.toggle(<span class="ts">'xato'</span>, natija !== <span class="ts">'OK'</span>);
 });</pre></details>
 
-  <div class="w-web" data-title="8 . Drag and drop &amp; drop area" data-desc="CSS: .zone 2px or thicker dashed border, radius ≥ 12px, internal padding ≥ 24px, text in the center; .zona.usti other background color. JS: preventDefault on dragover and add a class to it; remove dragleave drop preventDefault, then remove it and write N files received (e.dataTransfer.files) to the #output" data-height="230">
+  <div class="w-web" data-title="8. Drag &amp; drop zone" data-desc="CSS: .zona — a dashed border 2px or thicker, corner radius ≥ 12px, padding ≥ 24px, centered text; .zona.ustida — a different background color. JS: on dragover, stop the event (preventDefault) and add the ustida class; remove it on dragleave; on drop, call preventDefault, remove ustida and write «N ta fayl qabul qilindi» into #natija (e.dataTransfer.files)." data-height="230">
   <script type="text/plain" class="html">
 <div class="zona" id="zona">📥 Fayllarni shu yerga tashlang</div>
 <p id="natija"></p>
@@ -1254,7 +1254,7 @@ var zona = document.getElementById('zona');
    {"js":"var z=document.getElementById('zona');z.dispatchEvent(new window.Event('dragover',{cancelable:true}));z.dispatchEvent(new window.Event('dragleave'));return !z.classList.contains('ustida');","nom":"is removed on dragleave →"},
    {"js":"var z=document.getElementById('zona'),dt=new window.DataTransfer();dt.items.add(new window.File(['a'],'a.png'));dt.items.add(new window.File(['b'],'b.jpg'));z.dispatchEvent(new window.Event('dragover',{cancelable:true}));var e=new window.DragEvent('drop',{dataTransfer:dt,cancelable:true});z.dispatchEvent(e);return e.defaultPrevented && !z.classList.contains('ustida') && document.getElementById('natija').textContent.indexOf('2 ta fayl')>=0;","nom":"drop → 2 received files"}
   ]</script></div>
-  <details class="qa"><summary>Solution (CSS + JS)</summary>
+  <details class="qa"><summary>💡 Solution (CSS + JS)</summary>
 <pre class="code"><span class="code-cap">CSS</span>.zona { border: <span class="tn">3px</span> dashed #2563eb; border-radius: <span class="tn">16px</span>; padding: <span class="tn">32px</span>; text-align: center; background: #f5f8ff; }
 .zona.ustida { background: #dbeafe; border-color: #db2777; }</pre>
 <pre class="code"><span class="code-cap">JS</span>zona.addEventListener(<span class="ts">'dragover'</span>, <span class="tk">function</span> (e) { e.preventDefault(); zona.classList.add(<span class="ts">'ustida'</span>); });
@@ -1264,31 +1264,31 @@ zona.addEventListener(<span class="ts">'drop'</span>, <span class="tk">function<
   zona.classList.remove(<span class="ts">'ustida'</span>);
   document.getElementById(<span class="ts">'natija'</span>).textContent = e.dataTransfer.files.length + <span class="ts">' ta fayl qabul qilindi'</span>;
 });</pre>
-<p>Why ? <code>dragover</code> in the <code>preventDefault()</code>? Normal browser behavior to find the discarded file <b>release</b>If you don't, <code>drop</code> It doesn't happen at all.</p></details>
+<p>Why <code>preventDefault()</code> on <code>dragover</code>? The browser's default behavior is to <b>open the dropped file</b>. If you do not cancel it, the <code>drop</code> event never arrives at all.</p></details>
 </section>
 
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>In the form <code>enctype</code> not available</td><td><code>$_FILES</code> empty, only the filename is returned</td><td><code>enctype="multipart/form-data"</code> + <code>method="post"</code></td></tr>
-    <tr><td><code>input type="file"</code> in the <code>name</code> not available</td><td>The file cannot be sent at all</td><td><code>name="rasm"</code> → <code>$_FILES['rasm']</code></td></tr>
-    <tr><td><code>error</code> not checked</td><td>Empty and empty <code>tmp_name</code> working with, unclear Warnings</td><td>First line: <code>if ($f['error'] !== UPLOAD_ERR_OK)</code></td></tr>
-    <tr><td><code>$_FILES[…]['type']</code> to trust</td><td>The PHP file will become rasm</td><td><code>finfo(FILEINFO_MIME_TYPE)</code> + white list</td></tr>
-    <tr><td>Save as original name</td><td>Overwriting <code>../</code> the attack, <code>.php</code> the file</td><td><code>bin2hex(random_bytes(8))</code> + the extension we want</td></tr>
-    <tr><td><code>copy()</code> or <code>rename()</code> Move with</td><td>Unloaded files can also be moved</td><td><code>move_uploaded_file()</code></td></tr>
-    <tr><td>JS (client) checks only</td><td>Omitted by postman/curl</td><td>Always re-check on the server</td></tr>
-    <tr><td><code>post_max_size</code> &lt; <code>upload_max_filesize</code></td><td>The entire form is empty in a large file</td><td><code>post_max_size</code> be larger</td></tr>
+    <tr><td>The form has no <code>enctype</code></td><td><code>$_FILES</code> is empty, only the file name arrives</td><td><code>enctype="multipart/form-data"</code> + <code>method="post"</code></td></tr>
+    <tr><td><code>input type="file"</code> in the <code>name</code> not available</td><td>The file is not sent at all</td><td><code>name="rasm"</code> → <code>$_FILES['rasm']</code></td></tr>
+    <tr><td><code>error</code> is not checked</td><td>Working with an empty <code>tmp_name</code>, confusing Warnings</td><td>First line: <code>if ($f['error'] !== UPLOAD_ERR_OK)</code></td></tr>
+    <tr><td>Trusting <code>$_FILES[…]['type']</code></td><td>A PHP file passes as an “image”</td><td><code>finfo(FILEINFO_MIME_TYPE)</code> + white list</td></tr>
+    <tr><td>Saving under the original name</td><td>Overwriting, a <code>../</code> attack, a <code>.php</code> file</td><td><code>bin2hex(random_bytes(8))</code> + an extension we choose ourselves</td></tr>
+    <tr><td>Moving with <code>copy()</code> or <code>rename()</code></td><td>A file that was never uploaded could also be moved</td><td><code>move_uploaded_file()</code></td></tr>
+    <tr><td>Only a JS (client) check</td><td>It is bypassed with Postman/curl</td><td>Always check again on the server</td></tr>
+    <tr><td><code>post_max_size</code> &lt; <code>upload_max_filesize</code></td><td>With a large file the whole form arrives empty</td><td>Make <code>post_max_size</code> larger</td></tr>
   </tbody></table></div>
   <div class="callout bad"><span class="ct">Dangerous code</span><p><code>move_uploaded_file($_FILES['f']['tmp_name'], 'uploads/' . $_FILES['f']['name']);</code> is the most copied and most dangerous line on the Internet. If you see it, fix it immediately.</p></div>
-  <div class="callout tip"><span class="ct">Additional shield</span><p>In Apache <code>uploads/</code> into a folder <code>.htaccess</code> and you can disable the execution of scripts there: <code>&lt;FilesMatch "\.(php|phtml|phar)$"&gt; Require all denied &lt;/FilesMatch&gt;</code>. Better yet , download the files from a web browser (<code>htdocs</code>It's an external file that you can save to PHP.</p></div>
+  <div class="callout tip"><span class="ct">An extra shield</span><p>In Apache you can put <code>.htaccess</code> into the <code>uploads/</code> folder to forbid running scripts there: <code>&lt;FilesMatch "\.(php|phtml|phar)$"&gt; Require all denied &lt;/FilesMatch&gt;</code>. Even better is to store uploaded files outside the web root (<code>htdocs</code>) and serve them through PHP.</p></div>
 </section>
 
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: Loading panel of the Student portfolio</h3>
-    <p>Create a full upload panel. <b>Requirements:</b> file area <code>#fayllar</code> within the form (<code>method="post"</code>, <code>enctype="multipart/form-data"</code>), <code>multiple</code> and <code>name="rasmlar[]"</code>. Each time a file is selected <code>#royxat</code> <b>newly</b> is drawn: each file one <code>li</code>, the name and <code>hajmFormat()</code>; <code>tekshirFayl()</code> Class if OK <code>ok</code>, otherwise <code>xato</code> (and the wrong text). <code>#yubor</code> button file does not exist or at least one of them is incorrect <code>disabled</code>. All is well <code>#holat</code> There are N files ready. <code>progress#progress</code> (max="100"); when the button is pressed, it fills up to 0 → 100, leaving ✅ Uploaded (simulation, setInterval). <code>li.ok</code> and <code>li.xato</code> Let's make it a different color. <span class="xp">+ 60 XP</span></p>
-    <div class="w-web" data-title="Portfolio loading panel" data-height="320" data-rows="12">
+    <h3>Boss level: the “Student portfolio” upload panel</h3>
+    <p>Create a full upload panel. <b>Requirements:</b> the file field <code>#fayllar</code> inside a form (<code>method="post"</code>, <code>enctype="multipart/form-data"</code>), <code>multiple</code> and <code>name="rasmlar[]"</code>. Every time files are selected, <code>#royxat</code> is drawn <b>anew</b>: each file is one <code>li</code> with the name and <code>hajmFormat()</code> in its text; if <code>tekshirFayl()</code> returns «OK», the class is <code>ok</code>, otherwise <code>xato</code> (and the error text). The <code>#yubor</code> button is <code>disabled</code> if there is no file or at least one has an error. If all is well, <code>#holat</code> shows «N ta fayl tayyor». There must be a <code>progress#progress</code> (max="100"); when the button is clicked, it fills from 0 → 100 and «✅ Yuklandi» appears (a simulation, setInterval). The colors of <code>li.ok</code> and <code>li.xato</code> must differ. <span class="xp">+60 XP</span></p>
+    <div class="w-web" data-title="Portfolio upload panel" data-height="320" data-rows="12">
     <script type="text/plain" class="html">
 <h3>🎓 Portfolio: ishlaringiz rasmlari</h3>
 <input type="file" id="fayllar">
@@ -1325,7 +1325,7 @@ document.addEventListener('submit', function (e) { e.preventDefault(); });
      {"js":"var i=document.getElementById('fayllar');i.files=new window.DataTransfer().files;i.dispatchEvent(new window.Event('change'));return document.getElementById('yubor').disabled===true && document.querySelectorAll('#royxat li').length===0;","nom":"No file → list is empty, button disabled"},
      {"js":"var u=document.getElementById('royxat'),a=document.createElement('li'),b=document.createElement('li');a.className='ok';b.className='xato';u.appendChild(a);u.appendChild(b);var r=window.getComputedStyle(a).color!==window.getComputedStyle(b).color;u.removeChild(a);u.removeChild(b);return r;","nom":"li.ok va li.xato ranglari farqli"}
     ]</script></div>
-    <details class="qa"><summary>The solution (HTML + CSS + JS)</summary>
+    <details class="qa"><summary>💡 Solution (HTML + CSS + JS)</summary>
 <pre class="code"><span class="code-cap">HTML</span>&lt;<span class="tk">form</span> <span class="tb">action</span>=<span class="ts">"upload.php"</span> <span class="tb">method</span>=<span class="ts">"post"</span> <span class="tb">enctype</span>=<span class="ts">"multipart/form-data"</span>&gt;
   &lt;<span class="tk">input</span> <span class="tb">type</span>=<span class="ts">"file"</span> <span class="tb">id</span>=<span class="ts">"fayllar"</span> <span class="tb">name</span>=<span class="ts">"rasmlar[]"</span> <span class="tb">multiple</span> <span class="tb">accept</span>=<span class="ts">"image/png,image/jpeg,image/webp"</span>&gt;
   &lt;<span class="tk">ul</span> <span class="tb">id</span>=<span class="ts">"royxat"</span>&gt;&lt;/<span class="tk">ul</span>&gt;
@@ -1356,7 +1356,7 @@ btn.addEventListener(<span class="ts">'click'</span>, <span class="tk">function<
     <span class="tk">if</span> (pr.value &gt;= <span class="tn">100</span>) { clearInterval(t); holat.textContent = <span class="ts">'✅ Yuklandi'</span>; }
   }, <span class="tn">150</span>);
 });</pre></details>
-    <p><b>At home (HAMPP):</b> this panel is valid <code>upload.php</code> connect to: simulation instead <code>fetch('upload.php', {method: 'POST', body: new FormData(forma)})</code> send, and on the server there is a multiple files section <code>foreach</code> with each file as you would in a standard assignment.</p>
+    <p><b>At home (XAMPP):</b> connect this panel to a real <code>upload.php</code>: instead of the simulation, send <code>fetch('upload.php', {method: 'POST', body: new FormData(forma)})</code>, and on the server check and save every file as in the sample task, using the <code>foreach</code> from the “several files” section.</p>
   </div>
 </section>
 
@@ -1374,26 +1374,26 @@ btn.addEventListener(<span class="ts">'click'</span>, <span class="tk">function<
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What attributes should a file upload form have?</summary><p><code>method="post"</code>, <code>enctype="multipart/form-data"</code> and <code>name</code> has an attribute <code>&lt;input type="file"&gt;</code>. Voluntary to: <code>accept</code>, <code>multiple</code>, <code>required</code>, hide it <code>MAX_FILE_SIZE</code>.</p></details>
-    <details class="qa"><summary>How is the $_FILES array constructed?</summary><p>For each file field: <code>name</code>, <code>full_path</code> (PHP 8.1+), and <code>type</code>, <code>tmp_name</code>, <code>error</code>, <code>size</code>. In several files (<code>name="x[]"</code>) is an array of serial numbers within each key.</p></details>
-    <details class="qa"><summary>What happens to the file in tmp_name?</summary><p>It will be stored in the server temporary folder and deleted when the script is finished. To save <code>move_uploaded_file()</code> And then you have to move it into a permanent location.</p></details>
-    <details class="qa"><summary>What is the advantage of move_uploaded_file over copy?</summary><p>It will only move the file that was loaded via HTTP POST in the current request (in <code>is_uploaded_file</code> There is a check), so you can't fake upload other server files as loaded.</p></details>
-    <details class="qa"><summary>What is the difference between UPLOAD_ERR_INI_SIZE and UPLOAD_ER R_FORM_SIZE?</summary><p>1 file in php.ini <code>upload_max_filesize</code> greater than; 2 <code>MAX_FILE_SIZE</code> is greater than the value in the hidden field.</p></details>
-    <details class="qa"><summary>What happens if post_max_size is exceeded?</summary><p><code>$_POST</code> and <code>$_FILES</code> This is the same as saying that if you want to write a new form, it's going to be empty; so there are no more text fields on the form. <code>$_SERVER['CONTENT_LENGTH']</code> It's called a "crossover".</p></details>
-    <details class="qa"><summary>Why isn't it enough to check the file type by extension or type?</summary><p>Both can be changed by the user. True type is defined from a signature inside the file (<code>finfo</code>) is determined and compared with the white list.</p></details>
-    <details class="qa"><summary>What security measures do you take when storing uploaded files?</summary><p>Checking error code and size, finfo + whitelist, random name and extension that we set, banning script execution in a folder or storing it outside of the web root, when you exit <code>htmlspecialchars()</code>.</p></details>
-    <details class="qa"><summary>Why would you need a client-side verification if the server is going to do it anyway?</summary><p>For convenience: the user sees the error immediately, avoids unnecessarily loading a large file, saves traffic. But only the server provides security.</p></details>
+    <details class="qa"><summary>What attributes must a file upload form have?</summary><p><code>method="post"</code>, <code>enctype="multipart/form-data"</code> and an <code>&lt;input type="file"&gt;</code> with a <code>name</code> attribute. Optional: <code>accept</code>, <code>multiple</code>, <code>required</code>, a hidden <code>MAX_FILE_SIZE</code>.</p></details>
+    <details class="qa"><summary>How is the $_FILES array structured?</summary><p>For each file field: <code>name</code>, <code>full_path</code> (PHP 8.1+), <code>type</code>, <code>tmp_name</code>, <code>error</code>, <code>size</code>. With several files (<code>name="x[]"</code>), each key holds an array indexed by sequence numbers.</p></details>
+    <details class="qa"><summary>What happens to the file in tmp_name?</summary><p>It sits in the server's temporary folder and is deleted as soon as the script ends. To keep it, you must move it to a permanent location with <code>move_uploaded_file()</code>.</p></details>
+    <details class="qa"><summary>What advantage does move_uploaded_file() have over copy()?</summary><p>It moves only a file uploaded via HTTP POST in the current request (it has a built-in <code>is_uploaded_file</code> check), so other server files cannot be tricked into being moved as “uploaded”.</p></details>
+    <details class="qa"><summary>What is the difference between UPLOAD_ERR_INI_SIZE and UPLOAD_ERR_FORM_SIZE?</summary><p>1 — the file is larger than <code>upload_max_filesize</code> in php.ini; 2 — larger than the value in the hidden <code>MAX_FILE_SIZE</code> field of the form.</p></details>
+    <details class="qa"><summary>What happens if post_max_size is exceeded?</summary><p>Both <code>$_POST</code> and <code>$_FILES</code> arrive empty; the form's text fields are lost too. This can be detected with <code>$_SERVER['CONTENT_LENGTH']</code>.</p></details>
+    <details class="qa"><summary>Why is it not enough to check the file type by the extension or type?</summary><p>The user can change both. The real type is determined from the signature inside the file (<code>finfo</code>) and compared with a whitelist.</p></details>
+    <details class="qa"><summary>What security measures do you take when storing uploaded files?</summary><p>Checking the error code and size, finfo + a whitelist, a random name and an extension we set ourselves, forbidding script execution in the folder or storing files outside the web root, and <code>htmlspecialchars()</code> on output.</p></details>
+    <details class="qa"><summary>Why is a client-side (JS) check needed if the server checks anyway?</summary><p>For convenience: the user sees an error at once, does not wait in vain while a large file uploads, and traffic is saved. But only the server provides security.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Learning how to improve performance in web applications (cutting, CDN)</b> Uploaded files are the most important resource on the site: dozens of product images on the Vine page, hundreds of photos on Instagram feeds. <b>fast delivery</b> draw up and partially implement the plan:</p>
+  <p>The independent study topic from the course syllabus: <b>“Study methods of improving the performance of web applications (caching, CDN).”</b> (6 hours). Uploaded files are the “heaviest” resource on a site: dozens of product photos on an Uzum page, hundreds of photos in an Instagram feed. For the platform in your variant, draw up a plan for the <b>fast delivery</b> of uploaded images and implement part of it:</p>
   <ol class="num-list">
-    <li><b>Zoom in on:</b> Plans to create multiple thumbnails when uploading GD library in PHP (<code>imagecreatefromjpeg</code>, <code>imagescale</code>, <code>imagewebp</code>), create at least one dimension in XAMPP.</li>
-    <li><b>Caching:</b> for files with a constant name (random or hash) <code>Cache-Control: public, max-age=31536000, immutable</code> Explain why the header is secure; Apache <code>.htaccess</code> Write down the setting in this field.</li>
-    <li><b>The CDN:</b> Outline how a CDN works (servers, cache, origin) and base which files are delivered to your chosen platform via the CDN.</li>
-    <li>In the DevTools → Network section of your browser, measure the time difference between the first and second loading (with cache) of an image and write it to a table.</li>
+    <li><b>Resizing:</b> a plan for creating several sizes (thumbnails) of an image on upload — in practice, create at least one size in XAMPP with the PHP GD library (<code>imagecreatefromjpeg</code>, <code>imagescale</code>, <code>imagewebp</code>).</li>
+    <li><b>Caching:</b> explain why the <code>Cache-Control: public, max-age=31536000, immutable</code> header is safe for files whose names never change (random or hash); write the setting for Apache <code>.htaccess</code>.</li>
+    <li><b>CDN:</b> draw a diagram of how a CDN works (edge servers, cache, “origin”) and justify which files of the platform in your variant should be served through the CDN.</li>
+    <li>In the browser's DevTools → Network section, measure the time difference between loading an image the first and the second time (with cache) and write it in a table.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Grape Market vendor panel: product photos (150 px for the list, 600 px for the card, 1200 px to zoom in)",
@@ -1411,24 +1411,24 @@ btn.addEventListener(<span class="ts">'click'</span>, <span class="tk">function<
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Image sizes and formats are option-based, with at least one thumbnail actually created in PHP (GD)</td><td>2</td></tr>
-    <tr><td>Cache-Control headers are correctly selected and the .htaccess setting is written</td><td>1</td></tr>
-    <tr><td>CDN schema and which files are based on the CDN (taking into account personal file issues)</td><td>1</td></tr>
-    <tr><td>DevTools size chart and summary</td><td>1</td></tr>
+    <tr><td>Image sizes and formats are justified for the variant, and at least one thumbnail is actually created with PHP (GD)</td><td>2</td></tr>
+    <tr><td>Caching headers (Cache-Control) are chosen correctly and the .htaccess setting is written</td><td>1</td></tr>
+    <tr><td>The CDN diagram and which files go to the CDN are justified (the issue of private files is taken into account)</td><td>1</td></tr>
+    <tr><td>A table of DevTools measurements and a conclusion</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>The form ...</b>method="post" + enctype="multipart/form-data" + input type="file" name="…".</div>
-    <div><b>$_FILES is</b>name, full_path, type, tmp_name, error, size user's name and type.</div>
-    <div><b>First of all error</b>Stop if UPLOAD_ERR_OK (0) is not present; state codes 1, 2, 4 in a language that the user understands.</div>
-    <div><b>This is php.ini</b>This is a list of file extensions for the following files: upload_max_filesize (2M), post_max_size (8M), max_file_uploads (20), file_uploads (On).</div>
-    <div><b>True type</b>finfo + whitelist; the extension is defined by the server.</div>
-    <div><b>Secure storage</b>Do not run the script on move_uploaded_file() + random name + uploads/</div>
-    <div><b>Client side</b>accept, size/type check, preview, drag&amp;drop is for convenience, not security.</div>
-    <div><b>Multiple files</b>name="x[]" + multiple; a teskari array in PHP, written as $_FILES['x']['name'][$i].</div>
+    <div><b>Form</b>method="post" + enctype="multipart/form-data" + input type="file" name="…".</div>
+    <div><b>$_FILES</b>name, full_path, type, tmp_name, error, size — name and type come from the user.</div>
+    <div><b>error first</b>If it is not UPLOAD_ERR_OK (0), stop; explain codes 1, 2, 4 to the user in plain language.</div>
+    <div><b>php.ini</b>upload_max_filesize (2M), post_max_size (8M), max_file_uploads (20), file_uploads (On).</div>
+    <div><b>Real type</b>finfo + a whitelist; the server sets the extension itself.</div>
+    <div><b>Safe storage</b>move_uploaded_file() + a random name + no script execution in uploads/.</div>
+    <div><b>Client side</b>accept, size/type check, preview, drag&amp;drop — for convenience, not for security.</div>
+    <div><b>Several files</b>name="x[]" + multiple; in PHP, a “flipped” array of the form $_FILES['x']['name'][$i].</div>
   </div>
 </section>
 <section class="final" id="natija">

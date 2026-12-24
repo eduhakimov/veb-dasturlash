@@ -652,12 +652,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">13</div>
 </header>
-<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Объясните происхождение MySQL и MariaDB, клиентско-серверную структуру, основные типы данных и кодирование utf8mb4</li><li>Вы можете создавать базы данных и таблицы через phpMyAdmin и консольный клиент</li><li>Вы можете подключиться к MySQL с помощью PDO из PHP (DSN, режим ошибок, кодирование) и поймать ошибки с try/catch</li><li>с помощью готовых запросов (prepare/execute) вы можете безопасно добавлять пользовательские данные в запрос</li><li>получать результат SELECT с помощью fetch()/fetchAll() и выводить его в HTML-таблицу через htmlspecialchars()</li><li>писать операции CRUD (INSERT, SELECT, UPDATE, DELETE) на PHP и использовать lastInsertId(), rowCount() и транзакции</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>MySQL/MariaDB</li><li>Подключение к базе данных и запросы</li><li>Операции CRUD</li></ol></div></div><div class="pyto"><p>Привет! Сегодня я познакомлю вас с PHP и MySQL. Самое важное правило: <b>Никогда не вставляйте значение от пользователя в строку SQL</b> только <code>?</code> либо <code>:nom</code> Эта одна привычка может спасти ваш сайт от одной из самых опасных атак.</p></div></section>
-<div class="hook"><b class="q">Почему у нас нет отдельной HTML-страницы для каждого из 1 миллиона продуктов на Vine?</b><p>Представьте: для каждого продукта вручную <code>noutbuk-1.html</code>, <code>noutbuk-2.html</code>... Если цена меняется нужно редактировать тысячи файлов, а на самом деле это всего одна страница <code>mahsulot.php?id=…</code>. PHP <code>id</code> Если вы используете эту функцию, то получите информацию о каждом из этих продуктов, и она будет обновляться в любой ячейке.</p></div>
+<section class="sec" data-toc="Цели и план" data-no="★"><h2>Цели и план урока</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">К концу урока вы…</h4><ul class="clean"><li>Объясните происхождение MySQL и MariaDB, клиентско-серверную структуру, основные типы данных и кодирование utf8mb4</li><li>Вы можете создавать базы данных и таблицы через phpMyAdmin и консольный клиент</li><li>Вы можете подключиться к MySQL с помощью PDO из PHP (DSN, режим ошибок, кодирование) и поймать ошибки с try/catch</li><li>с помощью готовых запросов (prepare/execute) вы можете безопасно добавлять пользовательские данные в запрос</li><li>получать результат SELECT с помощью fetch()/fetchAll() и выводить его в HTML-таблицу через htmlspecialchars()</li><li>писать операции CRUD (INSERT, SELECT, UPDATE, DELETE) на PHP и использовать lastInsertId(), rowCount() и транзакции</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">План (по рабочей программе)</h4><ol class="plan"><li>MySQL/MariaDB</li><li>Подключение к базе данных и запросы</li><li>Операции CRUD</li></ol></div></div><div class="pyto"><p>Привет! Я 🧩 — сегодня «познакомлю» PHP и MySQL. Самое важное правило: <b>никогда не вклеивайте значение от пользователя в строку SQL</b> — только через плейсхолдеры <code>?</code> или <code>:nom</code>. Одна эта привычка спасёт ваш сайт от одной из самых опасных атак.</p></div></section>
+<div class="hook"><b class="q">Почему для каждого из миллиона товаров Uzum не написана отдельная HTML-страница?</b><p>Представьте: для каждого товара вручную <code>noutbuk-1.html</code>, <code>noutbuk-2.html</code>… Изменилась цена — нужно править тысячи файлов. А на самом деле страница одна — <code>mahsulot.php?id=…</code>. PHP берёт <code>id</code>, просит у базы данных «дай товар с этим id» и строит страницу из ответа. Изменилась цена в одной ячейке базы — она сразу обновится везде. Сегодня разберём это «волшебство» изнутри.</p></div>
 
 <section class="sec" data-toc="Ключевые понятия" data-sub="Глоссарий">
   <h2>Ключевые понятия</h2>
-  <p class="lead-p">Сначала выучите значение термина, а затем нажмите на карту и проверьте.</p>
+  <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
    {"t":"MBBT (RDBMS)","d":"Система управления реляционными базами данных (relational database management system): хранит данные в таблицах и выполняет запросы SQL. Примеры: MySQL, MariaDB, PostgreSQL, SQLite."},
@@ -676,32 +676,32 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="MySQL/MariaDB" data-sub="Тема 13.1">
   <h2>MySQL/MariaDB</h2>
-  <p class="lead-p">PHP хранилище, база данных склад. Повар при каждом заказе заходит в склад и получает нужный продукт. MySQL и MariaDB самые популярные хранилища на веб-сайте.</p>
+  <p class="lead-p">PHP — «повар», база данных — «склад». На каждый заказ повар идёт на склад и берёт нужный продукт. MySQL и MariaDB — самые популярные «склады» в веб-мире.</p>
 
-  <div class="callout def"><span class="ct">Определение</span><p><strong>Ссылка MySQL</strong> и <strong>МарьяДБ</strong> системы управления реляционными базами данных: взаимосвязанные данные <b>таблицы</b>(строки и столбцы) <b>SQL</b> Это позволяет использовать Structured Query Language (СКЛ) для обработки запросов. <b>сервер</b> действует как: отдельный процесс (<code>mysqld</code>) обычно <b>3306</b>- ожидает запросы клиентов в порту.</p></div>
+  <div class="callout def"><span class="ct">Определение</span><p><strong>MySQL</strong> и <strong>MariaDB</strong> — системы управления реляционными базами данных: они хранят данные во взаимосвязанных <b>таблицах</b> (строки и столбцы) и позволяют обращаться к ним запросами на языке <b>SQL</b> (Structured Query Language). Обе работают как <b>сервер</b>: отдельный процесс (<code>mysqld</code>) ждёт запросы клиентов, обычно на порту <b>3306</b>.</p></div>
 
-  <h3>Краткая история: один отец две дочери</h3>
-  <div class="table-wrap"><div class="cap">Таблица 13.1 . Важные этапы в истории MySQL и MariaDB</div>
+  <h3>Краткая история: один отец — две «дочери»</h3>
+  <div class="table-wrap"><div class="cap">Таблица 13.1. Важные этапы истории MySQL и MariaDB</div>
   <table><thead><tr><th>Год</th><th>Событие</th></tr></thead><tbody>
-    <tr><td>1995</td><td>MySQL AB, шведская компания (M. Videnius, D. Aksmark, A. Larsson) выпустила MySQL под названием My дочь Видениуса.</td></tr>
-    <tr><td>2000-е годы</td><td>MySQL + PHP + Apache + Linux = <b>LAMP</b> WordPress, первые версии Facebook и Википедия выросли на этой основе.</td></tr>
-    <tr><td>2008</td><td>Sun Microsystems приобрела MySQL AB.</td></tr>
-    <tr><td>2009</td><td>проект из Videnius MySQL <b>МарьяДБ</b>Он основал Open Source Foundation в честь своей второй дочери Марии.</td></tr>
-    <tr><td>2010</td><td>Oracle приобрела Sun MySQL также перешел в Oracle.</td></tr>
-    <tr><td>Сегодня</td><td>MySQL 8.x и MariaDB 10.x/11.x развиваются параллельно. XAMPP, многие дистрибутивы Linux и хостинг предлагают MariaDB в качестве стандарта.</td></tr>
+    <tr><td>1995</td><td>Шведская компания MySQL AB (М. Видениус, Д. Аксмарк, А. Ларссон) выпустила MySQL. «My» в названии — имя дочери Видениуса.</td></tr>
+    <tr><td>2000-е годы</td><td>MySQL + PHP + Apache + Linux = стек <b>LAMP</b>. На этой основе выросли WordPress, первые версии Facebook, Wikipedia.</td></tr>
+    <tr><td>2008</td><td>Sun Microsystems купила MySQL AB.</td></tr>
+    <tr><td>2009</td><td>Видениус начал от MySQL проект-«близнец» — <b>MariaDB</b> (в честь второй дочери, Марии). Цель — всегда оставаться с открытым кодом.</td></tr>
+    <tr><td>2010</td><td>Oracle купила Sun — MySQL тоже перешла к Oracle.</td></tr>
+    <tr><td>Сегодня</td><td>MySQL 8.x и MariaDB 10.x/11.x развиваются параллельно. XAMPP, многие дистрибутивы Linux и хостинги предлагают по умолчанию MariaDB.</td></tr>
   </tbody></table></div>
-  <div class="callout tip"><span class="ct">Практический вывод</span><p>В этой дисциплине нет разницы между MySQL и MariaDB: SQL-команды, phpMyAdmin и PHP-код (<code>mysql:</code> Если вы нажмете кнопку MySQL в XAMPP, она фактически запустит MariaDB.</p></div>
+  <div class="callout tip"><span class="ct">Практический вывод</span><p>В рамках этого курса разница между MySQL и MariaDB незаметна: SQL-команды, phpMyAdmin и PHP-код (PDO с DSN <code>mysql:</code>) одинаковы. Даже нажав кнопку «MySQL» в XAMPP, вы на самом деле запускаете MariaDB.</p></div>
 
-  <h3>Структура клиент-сервер</h3>
+  <h3>Клиент-серверная структура</h3>
   <figure class="fig">
-    <svg viewBox="0 0 760 230" role="img" aria-label="Структура сервера-клиента MySQL">
+    <svg viewBox="0 0 760 230" role="img" aria-label="Клиент-серверная структура MySQL">
       <defs><marker id="m13ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#60A5FA"/></marker></defs>
       <g font-family="DM Sans, Segoe UI, sans-serif" font-size="13" fill="currentColor">
-        <rect x="10" y="14" width="190" height="56" rx="12" fill="#60A5FA" fill-opacity=".12" stroke="#60A5FA"/><text x="105" y="38" text-anchor="middle" font-weight="700">PHP (PDO / мышь)</text><text x="105" y="57" text-anchor="middle" fill="#7C82A8">код веб-сайта</text>
-        <rect x="10" y="86" width="190" height="56" rx="12" fill="#F472B6" fill-opacity=".12" stroke="#F472B6"/><text x="105" y="110" text-anchor="middle" font-weight="700">phpMyAdmin</text><text x="105" y="129" text-anchor="middle" fill="#7C82A8">Управление через браузер</text>
-        <rect x="10" y="158" width="190" height="56" rx="12" fill="#FBBF24" fill-opacity=".14" stroke="#FBBF24"/><text x="105" y="182" text-anchor="middle" font-weight="700">mysql (консоль)</text><text x="105" y="201" text-anchor="middle" fill="#7C82A8">mysql -u root -p</text>
-        <rect x="330" y="50" width="190" height="130" rx="16" fill="#34D399" fill-opacity=".12" stroke="#34D399"/><text x="425" y="80" text-anchor="middle" font-weight="700">mysqld (сервер)</text><text x="425" y="102" text-anchor="middle" font-family="Fira Code, monospace">порт 3306</text><text x="425" y="126" text-anchor="middle" fill="#7C82A8">анализирует запрос,</text><text x="425" y="144" text-anchor="middle" fill="#7C82A8">Планирует, выполняет</text><text x="425" y="162" text-anchor="middle" fill="#7C82A8">права пользователя</text>
-        <rect x="600" y="40" width="150" height="150" rx="16" fill="#A78BFA" fill-opacity=".12" stroke="#A78BFA"/><text x="675" y="68" text-anchor="middle" font-weight="700">Диск</text><text x="675" y="94" text-anchor="middle" font-family="Fira Code, monospace" font-size="12">ИнноДБ</text><text x="675" y="114" text-anchor="middle" fill="#7C82A8" font-size="12">таблицы,</text><text x="675" y="132" text-anchor="middle" fill="#7C82A8" font-size="12">индексы,</text><text x="675" y="150" text-anchor="middle" fill="#7C82A8" font-size="12">журнал транзакций</text>
+        <rect x="10" y="14" width="190" height="56" rx="12" fill="#60A5FA" fill-opacity=".12" stroke="#60A5FA"/><text x="105" y="38" text-anchor="middle" font-weight="700">🐘 PHP (PDO / mysqli)</text><text x="105" y="57" text-anchor="middle" fill="#7C82A8">код сайта</text>
+        <rect x="10" y="86" width="190" height="56" rx="12" fill="#F472B6" fill-opacity=".12" stroke="#F472B6"/><text x="105" y="110" text-anchor="middle" font-weight="700">🌐 phpMyAdmin</text><text x="105" y="129" text-anchor="middle" fill="#7C82A8">управление через браузер</text>
+        <rect x="10" y="158" width="190" height="56" rx="12" fill="#FBBF24" fill-opacity=".14" stroke="#FBBF24"/><text x="105" y="182" text-anchor="middle" font-weight="700">⌨ mysql (консоль)</text><text x="105" y="201" text-anchor="middle" fill="#7C82A8">mysql -u root -p</text>
+        <rect x="330" y="50" width="190" height="130" rx="16" fill="#34D399" fill-opacity=".12" stroke="#34D399"/><text x="425" y="80" text-anchor="middle" font-weight="700">🗄 mysqld (сервер)</text><text x="425" y="102" text-anchor="middle" font-family="Fira Code, monospace">порт 3306</text><text x="425" y="126" text-anchor="middle" fill="#7C82A8">разбирает запрос,</text><text x="425" y="144" text-anchor="middle" fill="#7C82A8">планирует, выполняет,</text><text x="425" y="162" text-anchor="middle" fill="#7C82A8">права пользователей</text>
+        <rect x="600" y="40" width="150" height="150" rx="16" fill="#A78BFA" fill-opacity=".12" stroke="#A78BFA"/><text x="675" y="68" text-anchor="middle" font-weight="700">💾 Диск</text><text x="675" y="94" text-anchor="middle" font-family="Fira Code, monospace" font-size="12">InnoDB</text><text x="675" y="114" text-anchor="middle" fill="#7C82A8" font-size="12">таблицы,</text><text x="675" y="132" text-anchor="middle" fill="#7C82A8" font-size="12">индексы,</text><text x="675" y="150" text-anchor="middle" fill="#7C82A8" font-size="12">журнал транзакций</text>
         <line x1="200" y1="42" x2="326" y2="90" stroke="#60A5FA" stroke-width="2" marker-end="url(#m13ar)"/>
         <line x1="200" y1="114" x2="326" y2="114" stroke="#60A5FA" stroke-width="2" marker-end="url(#m13ar)"/>
         <line x1="200" y1="186" x2="326" y2="140" stroke="#60A5FA" stroke-width="2" marker-end="url(#m13ar)"/>
@@ -709,10 +709,10 @@ code{color:var(--accent)}
         <text x="263" y="225" text-anchor="middle" fill="#7C82A8">клиенты (clients)</text>
       </g>
     </svg>
-    <figcaption><b>Рисунок 13.1</b> Сервер MySQL/MariaDB и клиенты, подключающиеся к нему. PHP также является обычным клиентом для сервера</figcaption>
+    <figcaption><b>Рис. 13.1.</b> Сервер MySQL/MariaDB и подключающиеся к нему клиенты. PHP для сервера — тоже обычный клиент</figcaption>
   </figure>
-  <p>Ключевой момент: веб-сервер (Apache) и базовый сервер <b>два разных приложения</b>. На небольшом сайте они размещаются на одном компьютере (<code>localhost</code>PHP подключается к базе данных через сеть с помощью логина и пароля, как браузер подключается к веб-серверу.</p>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>Консольный клиент XAMPP Shell</span></div><pre>C:\xampp&gt; mysql -u root -p
+  <p>Важный момент: веб-сервер (Apache) и сервер базы — <b>две разные программы</b>. На маленьком сайте они на одном компьютере (<code>localhost</code>), в крупных проектах — на отдельных машинах. PHP подключается к базе так же, как браузер к веб-серверу, — по сети, с логином и паролем.</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>XAMPP Shell — консольный клиент</span></div><pre>C:\xampp&gt; mysql -u root -p
 Enter password:
 MariaDB [(none)]&gt; CREATE DATABASE dokon CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 Query OK, 1 row affected
@@ -721,7 +721,7 @@ Database changed
 MariaDB [dokon]&gt; SHOW TABLES;
 Empty set</pre></div>
 
-  <h3>Создание таблиц и типов данных</h3>
+  <h3>Создание таблицы и типы данных</h3>
   <pre class="code"><span class="code-cap">dokon.sql</span><span class="tk">CREATE TABLE</span> mahsulotlar (
     id            <span class="tk">INT UNSIGNED AUTO_INCREMENT PRIMARY KEY</span>,
     nom           <span class="tk">VARCHAR</span>(<span class="tn">150</span>)   <span class="tk">NOT NULL</span>,
@@ -731,20 +731,20 @@ Empty set</pre></div>
     yaratilgan    <span class="tk">TIMESTAMP DEFAULT CURRENT_TIMESTAMP</span>,
     <span class="tk">FOREIGN KEY</span> (kategoriya_id) <span class="tk">REFERENCES</span> kategoriyalar(id)
 ) <span class="tk">ENGINE</span>=InnoDB <span class="tk">DEFAULT CHARSET</span>=utf8mb4;</pre>
-  <div class="table-wrap"><div class="cap">Таблица 13.2 . Наиболее распространенные типы MySQL в веб-приложениях</div>
-  <table><thead><tr><th>Тип</th><th>Для чего</th><th>Пример</th></tr></thead><tbody>
-    <tr><td><code>INT</code>, <code>BIGINT</code></td><td>Целые числа: id, число, возраст</td><td><code>soni INT NOT NULL DEFAULT 0</code></td></tr>
-    <tr><td><code>DECIMAL(p,s)</code></td><td>Чистые дробные числа <b>денежные</b></td><td><code>narx DECIMAL(12,2)</code> → 6490000.00</td></tr>
-    <tr><td><code>VARCHAR(n)</code></td><td>Краткий текст (до n символов)</td><td>имя, адрес электронной почты</td></tr>
+  <div class="table-wrap"><div class="cap">Таблица 13.2. Самые используемые в веб-приложениях типы MySQL</div>
+  <table><thead><tr><th>Тип</th><th>Для чего нужен</th><th>Пример</th></tr></thead><tbody>
+    <tr><td><code>INT</code>, <code>BIGINT</code></td><td>Целые числа: id, количество, возраст</td><td><code>soni INT NOT NULL DEFAULT 0</code></td></tr>
+    <tr><td><code>DECIMAL(p,s)</code></td><td>Точные дробные числа — <b>деньги</b></td><td><code>narx DECIMAL(12,2)</code> → 6490000.00</td></tr>
+    <tr><td><code>VARCHAR(n)</code></td><td>Короткий текст (до n символов)</td><td>имя, email, заголовок</td></tr>
     <tr><td><code>TEXT</code></td><td>Длинный текст</td><td>статья, комментарий, описание</td></tr>
     <tr><td><code>DATE</code>, <code>DATETIME</code>, <code>TIMESTAMP</code></td><td>Дата и время</td><td><code>'2026-11-28 14:30:00'</code></td></tr>
-    <tr><td><code>ENUM('a','b')</code></td><td>Одно из заданных значений</td><td><code>holat ENUM('yangi','yetkazildi')</code></td></tr>
-    <tr><td><code>BOOLEAN</code></td><td>Да/нет (на самом деле) <code>TINYINT(1)</code>: 0/1)</td><td><code>faol BOOLEAN DEFAULT 1</code></td></tr>
+    <tr><td><code>ENUM('a','b')</code></td><td>Одно из заранее заданных значений</td><td><code>holat ENUM('yangi','yetkazildi')</code></td></tr>
+    <tr><td><code>BOOLEAN</code></td><td>Да/нет (на деле <code>TINYINT(1)</code>: 0/1)</td><td><code>faol BOOLEAN DEFAULT 1</code></td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">Внимание</span><p>Кодирование <b>с самого начала</b> <code>utf8mb4</code> в базе данных, таблице и соединении (<code>charset=utf8mb4</code>В противном случае вместо Прошлые дни используйте Прошедшие дни или <code>??????</code> InnoDB поддерживает стандартный "двигатель" - транзакции и внешние ключи (FOREIGN KEY) с MySQL 5.5.</p></div>
+  <div class="callout warn"><span class="ct">Внимание</span><p>Кодировку задайте <code>utf8mb4</code> <b>с самого начала</b> — в базе, таблице и соединении (<code>charset=utf8mb4</code>). Иначе вместо «O‘tkan kunlar» увидите «Oâ€˜tkan kunlar» или <code>??????</code>, а эмодзи вовсе не сохранятся. InnoDB с MySQL 5.5 — стандартный «движок»: поддерживает транзакции и внешние ключи (FOREIGN KEY).</p></div>
 
-  <h3>Лаборатория: Симулятор phpMyAdmin</h3>
-  <p>Упрощенная версия phpMyAdmin в XAMPP . Выберите таблицы слева и замените теги сверху: <b>Просмотр</b> данные, <b>Составление</b> столбцы и ключи, <b>SQL</b> команда , которая создала таблицу . Нажмите на название столбца строки будут упорядочены по этому столбцу (также <code>ORDER BY</code>).</p>
+  <h3>Лаборатория: симулятор phpMyAdmin</h3>
+  <p>Упрощённая копия phpMyAdmin из XAMPP. Выбирайте таблицы слева и переключайте вкладки сверху: <b>Обзор</b> — данные, <b>Структура</b> — столбцы и ключи, <b>SQL</b> — команда, создавшая таблицу. Щёлкните по имени столбца — строки отсортируются по нему (как <code>ORDER BY</code>).</p>
   <div class="card" id="m13-pma">
     <style>
       #m13-pma .m13-win{border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:var(--surface)}
@@ -772,10 +772,10 @@ Empty set</pre></div>
     <div class="m13-win">
       <div class="m13-bar"><i></i><i></i><i></i><span class="m13-url">http://localhost/phpmyadmin/index.php?db=dokon</span></div>
       <div class="m13-body">
-        <div class="m13-tree"><b>домен</b></div>
+        <div class="m13-tree"><b>🗄 dokon</b></div>
         <div class="m13-main">
           <div class="m13-info">Сервер: 127.0.0.1:3306 · MariaDB (XAMPP) · utf8mb4_unicode_ci</div>
-          <div class="m13-tabs"><button type="button" data-t="kor" class="on">Просмотр</button><button type="button" data-t="tuz">Настройка</button><button type="button" data-t="sql">SQL</button></div>
+          <div class="m13-tabs"><button type="button" data-t="kor" class="on">📄 Обзор</button><button type="button" data-t="tuz">🧱 Структура</button><button type="button" data-t="sql">⌨ SQL</button></div>
           <div class="m13-out"></div>
         </div>
       </div>
@@ -825,9 +825,9 @@ Empty set</pre></div>
   })();
   </script>
 
-  <h3>Испытать SQL здесь</h3>
-  <p>Редакторы ниже работают с базой <b>SQLite</b> прямо в браузере. Простые запросы (SELECT, INSERT, UPDATE, DELETE, JOIN) пишутся так же, как в MySQL; различия в основном при создании таблиц: вместо MySQL-овского <code>INT AUTO_INCREMENT PRIMARY KEY</code> в SQLite пишут <code>INTEGER PRIMARY KEY</code>, а типы <code>VARCHAR</code>/<code>DECIMAL</code> хранятся упрощённо.</p>
-  <div class="w-sql" data-title="Создать таблицу библиотеки" data-desc="Создать таблицу книг: id (INTEGER PRIMARY KEY), name (TEXT NOT NULL), author (TEXT NOT Null), year (INTEGER), number (INTEGER NOT NULL DEFAULT 1). Выберите именно такой порядок для столбцов ." data-tekshir="SELECT name, pk, &quot;notnull&quot; FROM pragma_table_info('kitoblar') ORDER BY cid">
+  <h3>Попробуйте SQL прямо здесь</h3>
+  <p>Редакторы ниже работают с базой <b>SQLite</b> внутри браузера. Простые запросы (SELECT, INSERT, UPDATE, DELETE, JOIN) пишутся так же, как в MySQL; разница в основном в создании таблиц: вместо MySQL-овского <code>INT AUTO_INCREMENT PRIMARY KEY</code> в SQLite пишут <code>INTEGER PRIMARY KEY</code>, а типы <code>VARCHAR</code>/<code>DECIMAL</code> хранятся в упрощённом виде.</p>
+  <div class="w-sql" data-title="Создайте таблицу библиотеки" data-desc="Создайте таблицу kitoblar: id (INTEGER PRIMARY KEY), nom (TEXT NOT NULL), muallif (TEXT NOT NULL), yil (INTEGER), soni (INTEGER NOT NULL DEFAULT 1). Столбцы должны идти именно в этом порядке." data-tekshir="SELECT name, pk, &quot;notnull&quot; FROM pragma_table_info('kitoblar') ORDER BY cid">
   <script type="text/plain" class="baza">
 CREATE TABLE talabalar (id INTEGER PRIMARY KEY, ism TEXT);
   </script>
@@ -855,19 +855,19 @@ CREATE TABLE kitoblar (
   </script></div>
 </section>
 
-<section class="sec" data-toc="Подключения и запросы" data-sub="Тема 13.2">
+<section class="sec" data-toc="Подключение и запросы" data-sub="Тема 13.2">
   <h2>Подключение к базе данных и запросы</h2>
-  <p class="lead-p">Существует два современных способа подключения из PHP к MySQL: <b>мышечная</b> (только для MySQL) и <b>PDO</b> В этом уроке мы будем использовать PDO - универсальный и удобный для пользователей с заказными запросами.</p>
-  <div class="table-wrap"><div class="cap">Таблица 13.3 . Мускальные и ПЗО</div>
+  <p class="lead-p">Есть два современных способа подключиться к MySQL из PHP: <b>mysqli</b> (только для MySQL) и <b>PDO</b> (единый интерфейс для многих баз). В этом учебнике используем PDO — он универсален и удобен с подготовленными запросами.</p>
+  <div class="table-wrap"><div class="cap">Таблица 13.3. mysqli и PDO</div>
   <table><thead><tr><th>Критерий</th><th>mysqli</th><th>PDO</th></tr></thead><tbody>
-    <tr><td>Какие базы</td><td>Только MySQL/MariaDB</td><td>MySQL, PostgreSQL, SQLite, SQL Server и многое другое.</td></tr>
-    <tr><td>Стиль</td><td>Процедурные и объективные</td><td>Только объекты</td></tr>
-    <tr><td>Готовые запросы</td><td>Бара (<code>?</code>, <code>bind_param</code>)</td><td>Бара (<code>?</code> и <code>:nom</code>, <code>execute([...])</code>)</td></tr>
-    <tr><td>Ошибки</td><td>Стандартный режим исключений с PHP 8.1</td><td>PHP с 8.0 <code>ERRMODE_EXCEPTION</code> стандартный</td></tr>
-    <tr><td>Когда выбирается</td><td>Старые проекты, специфические возможности MySQL</td><td>Новые проекты, встроенные в фреймворки как Laravel</td></tr>
+    <tr><td>Какие базы</td><td>Только MySQL/MariaDB</td><td>MySQL, PostgreSQL, SQLite, SQL Server и др.</td></tr>
+    <tr><td>Стиль</td><td>Процедурный и объектный</td><td>Только объектный</td></tr>
+    <tr><td>Подготовленные запросы</td><td>Есть (<code>?</code>, <code>bind_param</code>)</td><td>Есть (<code>?</code> и <code>:nom</code>, <code>execute([...])</code>)</td></tr>
+    <tr><td>Ошибки</td><td>С PHP 8.1 режим исключений (exception) по умолчанию</td><td>С PHP 8.0 <code>ERRMODE_EXCEPTION</code> по умолчанию</td></tr>
+    <tr><td>Когда выбирается</td><td>Старые проекты, специфичные для MySQL возможности</td><td>Новые проекты, в том числе внутри фреймворков вроде Laravel</td></tr>
   </tbody></table></div>
 
-  <h3>Шаг 1: Файл соединения <code>db.php</code></h3>
+  <h3>Шаг 1: файл подключения <code>db.php</code></h3>
   <pre class="code"><span class="code-cap">db.php</span><span class="tk">&lt;?php</span>
 $dsn  = <span class="ts">'mysql:host=localhost;dbname=dokon;charset=utf8mb4'</span>;
 $user = <span class="ts">'root'</span>;          <span class="tc">// XAMPP’da standart; haqiqiy saytda — alohida, cheklangan foydalanuvchi</span>
@@ -886,35 +886,35 @@ $opts = [
     <span class="tb">http_response_code</span>(<span class="tn">500</span>);
     <span class="tk">exit</span>(<span class="ts">'Baza bilan bog‘lanib bo‘lmadi. Keyinroq urinib ko‘ring.'</span>);
 }</pre>
-  <div class="callout warn"><span class="ct">Внимание</span><p>Отправить сообщение об ошибке<code>$e-&gt;getMessage()</code>Не показывать пользователю: в нем может быть адрес сервера, имя пользователя и раздел SQL. <code>db.php</code> ни - на каждой странице <code>require 'db.php';</code> пароль остается в одном файле.</p></div>
+  <div class="callout warn"><span class="ct">Внимание</span><p>Не показывайте пользователю сообщение об ошибке (<code>$e-&gt;getMessage()</code>): в нём могут быть адрес сервера, имя пользователя и фрагмент SQL. Пользователю — общее сообщение, разработчику — лог. А <code>db.php</code> подключайте на каждой странице через <code>require 'db.php';</code> — пароль остаётся в одном файле.</p></div>
 
-  <h3>Шаг 2: отправка запроса query ((() и prepare ((())</h3>
+  <h3>Шаг 2: отправка запроса — query() и prepare()</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--ok)">query() запрос без переменной</h4><pre class="code">$st = $pdo-&gt;<span class="tb">query</span>(<span class="ts">'SELECT id, nom FROM kategoriyalar ORDER BY nom'</span>);
-$kategoriyalar = $st-&gt;<span class="tb">fetchAll</span>();</pre><p style="margin:0">Внешнее значение запроса <b>ни одного</b> безопасно.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--ok)">Запрос с prepare() + execute()</h4><pre class="code">$st = $pdo-&gt;<span class="tb">prepare</span>(<span class="ts">'SELECT * FROM mahsulotlar WHERE nom LIKE ?'</span>);
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">query() — запрос без переменных</h4><pre class="code">$st = $pdo-&gt;<span class="tb">query</span>(<span class="ts">'SELECT id, nom FROM kategoriyalar ORDER BY nom'</span>);
+$kategoriyalar = $st-&gt;<span class="tb">fetchAll</span>();</pre><p style="margin:0">В запросе <b>нет</b> значения извне — безопасно.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">prepare() + execute() — запрос со значениями</h4><pre class="code">$st = $pdo-&gt;<span class="tb">prepare</span>(<span class="ts">'SELECT * FROM mahsulotlar WHERE nom LIKE ?'</span>);
 $st-&gt;<span class="tb">execute</span>([<span class="ts">'%'</span> . $q . <span class="ts">'%'</span>]);
-$natija = $st-&gt;<span class="tb">fetchAll</span>();</pre><p style="margin:0">Значение из текста SQL <b>отдельно</b> направляется.</p></div>
+$natija = $st-&gt;<span class="tb">fetchAll</span>();</pre><p style="margin:0">Значение отправляется <b>отдельно</b> от текста SQL.</p></div>
   </div>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--bad)">Никогда не так</h4><pre class="code">$q = $_GET[<span class="ts">'q'</span>];
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">✕ Так никогда нельзя</h4><pre class="code">$q = $_GET[<span class="ts">'q'</span>];
 $sql = <span class="ts">"SELECT * FROM mahsulotlar
         WHERE nom LIKE '%$q%'"</span>;   <span class="tc">// 💀</span>
-$pdo-&gt;<span class="tb">query</span>($sql);</pre><p style="margin:0"><code>q</code> в га <code>' OR '1'='1</code> нарушает логику запроса. <b>Инъекция SQL</b> (подробнее в статье 15).</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Названные заместители</h4><pre class="code">$st = $pdo-&gt;<span class="tb">prepare</span>(
+$pdo-&gt;<span class="tb">query</span>($sql);</pre><p style="margin:0">Если в <code>q</code> написать <code>' OR '1'='1</code>, логика запроса нарушится. Это <b>SQL-инъекция</b> (подробно в 15-й лекции).</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Именованные плейсхолдеры</h4><pre class="code">$st = $pdo-&gt;<span class="tb">prepare</span>(
   <span class="ts">'SELECT * FROM mahsulotlar
    WHERE narx BETWEEN :min AND :max'</span>);
-$st-&gt;<span class="tb">execute</span>([<span class="ts">'min'</span> =&gt; <span class="tn">500000</span>, <span class="ts">'max'</span> =&gt; <span class="tn">3000000</span>]);</pre><p style="margin:0">Если значение больше <code>:nom</code> Это очень удобно для читателя.</p></div>
+$st-&gt;<span class="tb">execute</span>([<span class="ts">'min'</span> =&gt; <span class="tn">500000</span>, <span class="ts">'max'</span> =&gt; <span class="tn">3000000</span>]);</pre><p style="margin:0">Если значений много, <code>:nom</code> читается удобнее.</p></div>
   </div>
 
   <h3>Шаг 3: получение результата и вывод на страницу</h3>
-  <div class="table-wrap"><div class="cap">Таблица 13.4 . Основные методы PDOStatement</div>
+  <div class="table-wrap"><div class="cap">Таблица 13.4. Основные методы PDOStatement</div>
   <table><thead><tr><th>Метод</th><th>Что возвращает</th><th>Когда</th></tr></thead><tbody>
-    <tr><td><code>fetch()</code></td><td>Следующая одна строка (массив) или <code>false</code></td><td>Одна запись: <code>WHERE id = ?</code></td></tr>
-    <tr><td><code>fetchAll()</code></td><td>Массив всех строк (если пустой) <code>[]</code>)</td><td>Списки, таблицы</td></tr>
+    <tr><td><code>fetch()</code></td><td>Следующую одну строку (массив) или <code>false</code></td><td>Одна запись: <code>WHERE id = ?</code></td></tr>
+    <tr><td><code>fetchAll()</code></td><td>Массив всех строк (если пусто — <code>[]</code>)</td><td>Списки, таблицы</td></tr>
     <tr><td><code>fetchColumn()</code></td><td>Первый столбец следующей строки</td><td><code>SELECT COUNT(*) …</code></td></tr>
-    <tr><td><code>rowCount()</code></td><td>Число строк, затронутых INSERT/UPDATE/DELETE</td><td>Сколько записей было изменено?</td></tr>
-    <tr><td><code>$pdo-&gt;lastInsertId()</code></td><td>Значение AUTO_INCREMENT последнего значения INSERT</td><td>Перейти к новой записи</td></tr>
+    <tr><td><code>rowCount()</code></td><td>Число строк, затронутых INSERT/UPDATE/DELETE</td><td>«Сколько записей изменилось?»</td></tr>
+    <tr><td><code>$pdo-&gt;lastInsertId()</code></td><td>Значение AUTO_INCREMENT, выданное последним INSERT</td><td>Переход к новой записи</td></tr>
   </tbody></table></div>
   <pre class="code"><span class="code-cap">qidiruv.php</span><span class="tk">&lt;?php</span>
 <span class="tk">require</span> <span class="ts">'db.php'</span>;
@@ -936,8 +936,8 @@ $natija = $st-&gt;<span class="tb">fetchAll</span>();
 <span class="tk">&lt;?php endforeach; ?&gt;</span>
 &lt;/table&gt;</pre>
 
-  <h3>Лаборатория: поисковая экскурсия</h3>
-  <p>Нажмите кнопку Поиск и следите за тем, как запрос проходит поэтапно: браузер → Apache/PHP → PDO → MySQL → снова PHP → HTML → браузер. Каждый шаг покажет вам, что находится в пакете. Измените слово поиска (например <code>quloq</code>, <code>A3</code>, <code>kitob</code>), затем включить знак "Опасный метод" и отправить запрос <code>' OR '1'='1</code> Напиши это.</p>
+  <h3>Лаборатория: путешествие запроса</h3>
+  <p>Нажмите кнопку «Найти» и проследите, какой путь шаг за шагом проходит запрос: браузер → Apache/PHP → PDO → MySQL → снова PHP → HTML → браузер. На каждом этапе показано, что лежит внутри «пакета». Меняйте поисковое слово (например, <code>quloq</code>, <code>A3</code>, <code>kitob</code>), затем включите «Опасный способ» и попробуйте написать в запрос <code>' OR '1'='1</code>.</p>
   <div class="card" id="m13-flow">
     <style>
       #m13-flow .m13-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
@@ -952,12 +952,12 @@ $natija = $st-&gt;<span class="tb">fetchAll</span>();
       #m13-flow .m13-cap{font-weight:700;margin:6px 0}
       #m13-flow .m13-bad{color:#FB7185}
     </style>
-    <h4 style="margin-top:0">Поисковый маршрут: search.php?q=...</h4>
+    <h4 style="margin-top:0">🛰 Путешествие запроса: qidiruv.php?q=…</h4>
     <div class="m13-row"><span>🔍</span><input type="text" class="m13-q" value="noutbuk" aria-label="поисковое слово"><button class="btn sm primary m13-go" type="button">Поиск</button><button class="btn sm m13-next" type="button">Следующий шаг ▶</button><button class="btn sm m13-auto" type="button">▶▶ Авто</button></div>
-    <label style="display:flex;gap:6px;align-items:center;font-size:.9rem"><input type="checkbox" class="m13-xavf"> Опасный метод: вставить значение в строку SQL (конкатанизация)</label>
+    <label style="display:flex;gap:6px;align-items:center;font-size:.9rem"><input type="checkbox" class="m13-xavf"> Опасный способ: приклеить значение к SQL-строке (конкатенация)</label>
     <div class="m13-nodes"></div>
     <div class="m13-cap"></div>
-    <div class="m13-pkt">Нажмите Поиск...</div>
+    <div class="m13-pkt">Нажмите «Искать»…</div>
   </div>
   <script>
   (function(){
@@ -1005,9 +1005,9 @@ $natija = $st-&gt;<span class="tb">fetchAll</span>();
   })();
   </script>
 
-  <h3>Проверка запросов</h3>
-  <p>В PHP <code>prepare()</code> Введите SELECT- запросы , которые будут записываться здесь . Таблицы: <code>kategoriyalar(id, nom)</code> и <code>mahsulotlar(id, nom, narx, soni, kategoriya_id)</code>. Показать содержание кнопки Таблицы</p>
-  <div class="w-sql" data-title="1 . Ноутбуки , имеющиеся на складе" data-desc="category_id = 1 (Ноутбуков) и имеется в хранилище &gt; 0) Выберите столбцы названия и цены товаров в порядке возрастания стоимости.">
+  <h3>Потренируйтесь писать запросы</h3>
+  <p>Напишите здесь SELECT-запросы, которые в PHP передаются в <code>prepare()</code>. Таблицы: <code>kategoriyalar(id, nom)</code> и <code>mahsulotlar(id, nom, narx, soni, kategoriya_id)</code>. Кнопка «📋 Таблицы» показывает их содержимое.</p>
+  <div class="w-sql" data-title="1. Ноутбуки в наличии" data-desc="Выведите столбцы nom и narx для товаров с kategoriya_id = 1 (ноутбуки), которые есть на складе (soni &gt; 0), отсортировав по цене по возрастанию.">
   <script type="text/plain" class="baza">
 CREATE TABLE kategoriyalar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL);
 CREATE TABLE mahsulotlar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, narx INTEGER NOT NULL, soni INTEGER NOT NULL DEFAULT 0, kategoriya_id INTEGER REFERENCES kategoriyalar(id));
@@ -1026,7 +1026,7 @@ WHERE kategoriya_id = 1 AND soni > 0
 ORDER BY narx;
   </script></div>
 
-  <div class="w-sql" data-title="Поиск: LIKE и LIMIT" data-desc="повторить работу search.php: выделить колонки названия и цены 2 самых дорогих из продуктов , в названии которых есть слово noutbuk (уменьшение по цене).">
+  <div class="w-sql" data-title="2. Поиск: LIKE и LIMIT" data-desc="Повторите работу qidiruv.php: из товаров, в названии которых есть слово «noutbuk», выведите столбцы nom и narx двух самых дорогих (по убыванию цены).">
   <script type="text/plain" class="baza">
 CREATE TABLE kategoriyalar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL);
 CREATE TABLE mahsulotlar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, narx INTEGER NOT NULL, soni INTEGER NOT NULL DEFAULT 0, kategoriya_id INTEGER REFERENCES kategoriyalar(id));
@@ -1043,7 +1043,7 @@ ORDER BY narx DESC
 LIMIT 2;
   </script></div>
 
-  <div class="w-sql" data-title="3 . JOIN: продукт и категория" data-desc="Вычеркните из 1 000 000 сумов название (продукт) и наименование категории (категория) дешевых товаров в порядке возрастания цены. Имена столбцов: продукт, категория (с AS).">
+  <div class="w-sql" data-title="3. JOIN: товар и категория" data-desc="Выведите название товара (mahsulot) и название категории (kategoriya) для товаров дешевле 1 000 000 сумов по возрастанию цены. Имена столбцов должны быть точно такими: mahsulot, kategoriya (через AS).">
   <script type="text/plain" class="baza">
 CREATE TABLE kategoriyalar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL);
 CREATE TABLE mahsulotlar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, narx INTEGER NOT NULL, soni INTEGER NOT NULL DEFAULT 0, kategoriya_id INTEGER REFERENCES kategoriyalar(id));
@@ -1062,9 +1062,9 @@ WHERE m.narx < 1000000
 ORDER BY m.narx;
   </script></div>
 
-  <h3>Вывести результат в HTML: JS- близнец foreach</h3>
-  <p>PHP <code>fetchAll()</code> представьте , что возвращенный массив пришел к клиенту в виде JSON (как в AJAX). Безопасно выгрузите его на таблицу это шаблон PHP <code>foreach</code> + <code>htmlspecialchars()</code> ning aynan o‘zi.</p>
-  <div class="w-web" data-title="Таблица из результата fetchAll (())" data-desc="1) ценаFormat(n) число, разделенное тремя пробелами, и добавьте к концу сумм: 6490000 → 6 490 000 сумов. 2) числитель (((rows) tbody#t очистить и добавить tr для каждого продукта: 1-я ячейка название, 2-я ячейка ценаFormat(prix), 3-я ячейка количество &gt; Если 0 - это Bor (N) , а в противном случае Tugagan и tr к классу no. Тексты только с textContent! чертеж ((результат)) уже вызван." data-height="300" data-rows="12">
+  <h3>Из результата в HTML: JS-близнец foreach</h3>
+  <p>Представьте, что массив, который вернул PHP-метод <code>fetchAll()</code>, пришёл клиенту в виде JSON (как при AJAX). Безопасно выведите его в таблицу: это то же самое, что <code>foreach</code> + <code>htmlspecialchars()</code> в PHP-шаблоне.</p>
+  <div class="w-web" data-title="Таблица из результата fetchAll()" data-desc="1) Функция narxFormat(n) должна разделять число пробелами по три цифры и добавлять в конце « so‘m»: 6490000 → «6 490 000 so‘m». 2) Функция chiz(rows) должна очищать tbody#t и добавлять tr для каждого товара: 1-я ячейка — nom, 2-я — narxFormat(narx), 3-я — если soni &gt; 0, то «Bor (N ta)», иначе «Tugagan» и класс yoq у tr. Текст задавайте только через textContent! chiz(natija) уже вызвана." data-height="300" data-rows="12">
   <script type="text/plain" class="html">
 <h3>🔍 «noutbuk» bo‘yicha natijalar</h3>
 <table border="1" cellpadding="6">
@@ -1106,7 +1106,7 @@ chiz(natija);
    {"js":"var r=document.querySelectorAll('#t tr')[2]; return r.querySelector('b')===null && r.children[0].textContent.indexOf('<b>')>=0;","nom":"Отображение символов HTML в виде текста (без CSS)"},
    {"js":"window.chiz([{nom:'X',narx:1,soni:1}]); var n=document.querySelectorAll('#t tr').length; window.chiz(window.natija); return n===1;","nom":"chiz() qayta chaqirilganda jadval tozalanadi"}
   ]</script></div>
-  <details class="qa"><summary>Решение (JS) Сначала попробуйте сами</summary>
+  <details class="qa"><summary>💡 Решение (JS): сначала попробуйте сами</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">narxFormat</span>(n) {
   <span class="tk">return</span> String(n).replace(<span class="ts">/\B(?=(\d{3})+(?!\d))/g</span>, <span class="ts">' '</span>) + <span class="ts">' so‘m'</span>;   <span class="tc">// PHP: number_format($n, 0, '', ' ')</span>
 }
@@ -1125,7 +1125,7 @@ chiz(natija);
   });
 }</pre></details>
 
-  <div class="w-trials" data-title="Прогнозируйте: как будет реагировать PDO?"><script type="application/json">
+  <div class="w-trials" data-title="Предскажите: как ответит PDO?"><script type="application/json">
   [{"t":"Topilmagan yozuv","task":"<pre class=\"code\">$st = $pdo-&gt;prepare('SELECT * FROM mahsulotlar WHERE id = ?');\n$st-&gt;execute([999]);   // bunday id yo‘q\nvar_dump($st-&gt;fetch());</pre>","predict":{"q":"Natija?","o":["NULL","bool(false)","array(0) {}","PDOException"],"a":1},"result":"<code>bool(false)</code>","why":"<code>fetch()</code> qator qolmaganida <code>false</code> qaytaradi. Shuning uchun: <code>$m = $st-&gt;fetch(); if (!$m) { http_response_code(404); … }</code>","more":"<code>fetchAll()</code> esa bunday holatda bo‘sh massiv <code>[]</code> qaytaradi."},
    {"t":"Noto‘g‘ri parol","task":"<pre class=\"code\">$pdo = new PDO('mysql:host=localhost;dbname=dokon', 'root', 'xato_parol');</pre>","predict":{"q":"Что будет (нет try/catch)?","o":["$pdo = null bo‘ladi","Fatal error: Uncaught PDOException: SQLSTATE[HY000] [1045] Отрицание доступа...","Включается предупреждение, сценарий продолжается","Ничего Подключение будет проверено позже"],"a":1},"result":"<b>Смертельная ошибка: Uncaught PDOException</b> … <code>[1045] Access denied for user 'root'@'localhost'</code>","why":"Конструктор PDO всегда создает исключение при ошибке подключения. Недопустимое исключение останавливает скрипт и <code>display_errors</code> отображает сообщение.","more":"Поэтому подключение <code>try/catch</code> Внутреннее сообщение, но общее для пользователя."},
    {"t":"Kodlash ko‘rsatilmagan","task":"<p>DSN’da <code>charset=utf8mb4</code> yozilmagan, baza esa utf8mb4. Ba’zi eski sozlamalarda ulanish <code>latin1</code> bo‘lib qoladi.</p>","predict":{"q":"Как будет выглядеть страница Прошлое?","o":["To‘g‘ri","Прошлые дни или Предыдущие дни","Bo‘sh satr","PHP xatosi"],"a":1},"result":"Прошлые дни или вопросительные знаки","why":"Байты интерпретируются как другая кодировка, в результате чего появляется кракозиябра (моджибаке).","more":"Doim: <code>…;charset=utf8mb4</code> DSN’da + <code>&lt;meta charset=\"utf-8\"&gt;</code> sahifada."},
@@ -1135,17 +1135,17 @@ chiz(natija);
 
 <section class="sec" data-toc="Операции CRUD" data-sub="Тема 13.3">
   <h2>Операции CRUD</h2>
-  <p class="lead-p">Практически любое веб-приложение Instagram, HEMIS, Uzum, библиотечная система выполняет четыре действия над данными: <b>создать, прочитать, обновить, удалить</b>. В английском языке заглавные буквы <b>CRUD</b>.</p>
-  <div class="table-wrap"><div class="cap">Таблица 13.5 Соответствие между CRUD, SQL и HTTP</div>
+  <p class="lead-p">Почти любое веб-приложение — Instagram, HEMIS, Uzum, библиотечная система — выполняет над данными четыре операции: <b>создание, чтение, изменение, удаление</b>. По первым буквам английских слов это <b>CRUD</b>.</p>
+  <div class="table-wrap"><div class="cap">Таблица 13.5. Соответствие CRUD, SQL и HTTP</div>
   <table><thead><tr><th>Операция</th><th>SQL</th><th>Обычный HTTP</th><th>Из жизни</th></tr></thead><tbody>
-    <tr><td><b>С . В</b>reate создать</td><td><code>INSERT INTO … VALUES …</code></td><td><code>POST /kitoblar</code></td><td>Загрузить сообщение в Instagram</td></tr>
-    <tr><td><b>R</b>ead чтение</td><td><code>SELECT … FROM … WHERE …</code></td><td><code>GET /kitoblar</code>, <code>GET /kitob.php?id=7</code></td><td>Просмотр ленты</td></tr>
-    <tr><td><b>Он</b>pdate обновление</td><td><code>UPDATE … SET … WHERE …</code></td><td><code>POST</code> (в режиме REST <code>PUT</code>/<code>PATCH</code>)</td><td>Изменить текст сообщения</td></tr>
-    <tr><td><b>Г . Денисов</b>elete удаление</td><td><code>DELETE FROM … WHERE …</code></td><td><code>POST</code> (в режиме REST <code>DELETE</code>)</td><td>Удалить сообщение</td></tr>
+    <tr><td><b>C</b>reate — создание</td><td><code>INSERT INTO … VALUES …</code></td><td><code>POST /kitoblar</code></td><td>Публикация поста в Instagram</td></tr>
+    <tr><td><b>R</b>ead — чтение</td><td><code>SELECT … FROM … WHERE …</code></td><td><code>GET /kitoblar</code>, <code>GET /kitob.php?id=7</code></td><td>Просмотр ленты</td></tr>
+    <tr><td><b>U</b>pdate — изменение</td><td><code>UPDATE … SET … WHERE …</code></td><td><code>POST</code> (в REST — <code>PUT</code>/<code>PATCH</code>)</td><td>Редактирование текста поста</td></tr>
+    <tr><td><b>D</b>elete — удаление</td><td><code>DELETE FROM … WHERE …</code></td><td><code>POST</code> (в REST — <code>DELETE</code>)</td><td>Удаление поста</td></tr>
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Правило</span><p>Операции, <b>изменяющие</b> данные (C, U, D), никогда не должны выполняться по обычной ссылке (<code>&lt;a href="ochir.php?id=7"&gt;</code>, то есть GET): поисковые роботы, функция «предзагрузки» браузера или тег картинки на чужом сайте могут сами «нажать» такую ссылку. Только форма с <code>method="post"</code> (и CSRF-токен — лекция 15).</p></div>
 
-  <h3>Четыре действия в PHP</h3>
+  <h3>Четыре операции на PHP</h3>
   <div class="tabs">
     <div class="tab" data-label="C — INSERT"><pre class="code"><span class="code-cap">qosh.php</span>$st = $pdo-&gt;<span class="tb">prepare</span>(
     <span class="ts">'INSERT INTO kitoblar (nom, muallif, yil, soni) VALUES (?, ?, ?, ?)'</span>);
@@ -1175,8 +1175,8 @@ $st-&gt;<span class="tb">execute</span>([$id]);
 <span class="tc">// UPDATE kitoblar SET ochirilgan = 1 WHERE id = ?</span></pre></div>
   </div>
 
-  <h3>Лаборатория: студия CRUD</h3>
-  <p>Живая макета панели администрирования библиотеки. Добавить, отредактировать, удалить книгу справа запускается браузером для каждого действия <b>Запрос HTTP</b>, его исполнителем <b>Код PHP</b>, перешедшие в MySQL <b>SQL</b> и результаты (<code>lastInsertId()</code>, <code>rowCount()</code>Затем включите Forget WHERE и попробуйте отредактировать одну книгу...</p>
+  <h3>Лаборатория: CRUD-студия</h3>
+  <p>Живой макет админ-панели библиотеки. Добавляйте, редактируйте и удаляйте книги: справа для каждого действия видны <b>HTTP-запрос</b>, отправленный браузером, выполнивший его <b>PHP-код</b>, <b>SQL</b>, ушедший в MySQL, и результат (<code>lastInsertId()</code>, <code>rowCount()</code>). Затем включите флажок «⚠ Забыть WHERE» и попробуйте изменить одну книгу…</p>
   <div class="card" id="m13-crud">
     <style>
       #m13-crud .m13-cg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
@@ -1201,23 +1201,23 @@ $st-&gt;<span class="tb">execute</span>([$id]);
       #m13-crud .m13-code pre.bad{outline:2px solid #F43F5E}
     </style>
     <div class="row" style="flex-wrap:wrap;gap:10px;margin-bottom:10px">
-      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="m13-nowhere"> Оставить WHERE (UPDATE/DELETE)</label>
-      <button class="btn sm m13-reset" type="button">Восстановление базы данных</button>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="m13-nowhere"> ⚠ Забыть WHERE (UPDATE/DELETE)</label>
+      <button class="btn sm m13-reset" type="button">↺ Восстановить базу</button>
     </div>
     <div class="m13-cg">
       <div class="m13-win">
         <div class="m13-bar"><i></i><i></i><i></i><span class="m13-url">http://localhost/kutubxona/admin/kitoblar.php</span></div>
         <div class="m13-pg">
-          <b>Библиотека Книги</b>
+          <b>📚 Библиотека: книги</b>
           <table><thead><tr><th>id</th><th>Название</th><th>Автор</th><th>Год</th><th>Количество</th><th></th></tr></thead><tbody class="m13-tb"></tbody></table>
           <div class="m13-f"><input class="m13-nom" placeholder="Название"><input class="m13-mua" placeholder="Автор"><input class="m13-yil" placeholder="Год" inputmode="numeric"><input class="m13-son" placeholder="Количество" inputmode="numeric"><button class="btn sm primary m13-save" type="button">➕ Добавить</button></div>
         </div>
       </div>
       <div class="m13-code">
-        <div>1 . Запрос HTTP</div><pre class="m13-http">Выполните действие...</pre>
+        <div>1. HTTP-запрос</div><pre class="m13-http">Выполните какое-нибудь действие…</pre>
         <div>2. PHP (PDO)</div><pre class="m13-php"></pre>
-        <div>3. SQL , выполненный MySQL</div><pre class="m13-sql"></pre>
-        <div>4 . Результат</div><pre class="m13-res"></pre>
+        <div>3. SQL, выполненный MySQL</div><pre class="m13-sql"></pre>
+        <div>4. Результат</div><pre class="m13-res"></pre>
       </div>
     </div>
   </div>
@@ -1227,7 +1227,7 @@ $st-&gt;<span class="tb">execute</span>([$id]);
     var $=function(s){return w.querySelector(s);};
     var BOSH=[[1,'O‘tkan kunlar','Abdulla Qodiriy',1926,4],[2,'Mehrobdan chayon','Abdulla Qodiriy',1929,2],[3,'На желтом гиганте','Xudoyberdi To‘xtaboyev',1968,6],[4,'Ufq','Said Ahmad',1964,3]];
     var rows, nextId, edit=null, hl={};
-    function reset(){ rows=BOSH.map(function(r){return r.slice();}); nextId=5; edit=null; hl={}; $('.m13-save').textContent='➕ Добавить'; ['nom','mua','yil','son'].forEach(function(k){$('.m13-'+k).value='';}); ['http','php','sql','res'].forEach(function(k){$('.m13-'+k).textContent=k==='http'?'Выполните действие...':'';}); draw(); }
+    function reset(){ rows=BOSH.map(function(r){return r.slice();}); nextId=5; edit=null; hl={}; $('.m13-save').textContent='➕ Добавить'; ['nom','mua','yil','son'].forEach(function(k){$('.m13-'+k).value='';}); ['http','php','sql','res'].forEach(function(k){$('.m13-'+k).textContent=k==='http'?'Выполните какое-нибудь действие…':'';}); draw(); }
     function q(s){return "'"+String(s).replace(/'/g,"''")+"'";}
     function enc(s){return encodeURIComponent(s).replace(/%20/g,'+');}
     function draw(){
@@ -1284,10 +1284,10 @@ $st-&gt;<span class="tb">execute</span>([$id]);
     reset();
   })();
   </script>
-  <div class="callout tip"><span class="ct">Вывод эксперимента</span><p><code>UPDATE</code>/<code>DELETE</code> без WHERE — одна из самых дорогих ошибок. Защитные привычки: сначала выполните <code>SELECT</code> с тем же <code>WHERE</code>; важные изменения делайте внутри <b>транзакции</b>; регулярно делайте резервную копию (backup) базы; в консоли MySQL режим <code>--safe-updates</code> запрещает UPDATE/DELETE без ключа.</p></div>
+  <div class="callout tip"><span class="ct">Вывод эксперимента</span><p><code>UPDATE</code>/<code>DELETE</code> без WHERE — одна из самых дорогих ошибок. Защитные привычки: сначала выполните <code>SELECT</code> с точно таким же <code>WHERE</code>; важные изменения делайте внутри <b>транзакции</b>; регулярно создавайте резервные копии базы (backup); в консоли MySQL режим <code>--safe-updates</code> запрещает UPDATE/DELETE без ключа.</p></div>
 
-  <h3>Транзакция: Все или ничего</h3>
-  <p>При подаче заявки на виноградник необходимо выполнить два действия одновременно: записать заявку <b>и</b> Если второй заканчивается ошибкой, первый также должен быть отменен в противном случае arvoh останется заказом. InnoDB гарантирует это транзакцией:</p>
+  <h3>Транзакция: «всё или ничего»</h3>
+  <p>Когда на Uzum оформляют заказ, две операции должны выполниться вместе: записывается заказ <b>и</b> уменьшается остаток на складе. Если вторая завершится ошибкой, первую тоже нужно отменить, иначе останется заказ-«призрак». InnoDB гарантирует это с помощью транзакции:</p>
   <pre class="code"><span class="code-cap">buyurtma.php</span><span class="tk">try</span> {
     $pdo-&gt;<span class="tb">beginTransaction</span>();
     $pdo-&gt;<span class="tb">prepare</span>(<span class="ts">'INSERT INTO buyurtmalar (mahsulot_id, miqdor, telefon) VALUES (?, ?, ?)'</span>)
@@ -1303,8 +1303,8 @@ $st-&gt;<span class="tb">execute</span>([$id]);
     $xato = <span class="ts">'Buyurtma rasmiylashmadi: '</span> . $e-&gt;<span class="tb">getMessage</span>();
 }</pre>
 
-  <h3>Обучение CRUD в SQL</h3>
-  <div class="w-sql" data-title="C: новый продукт (INSERT)" data-desc="Напишите запрос, который выполняет qosh.php: Huawei MatePad 11 планшет в категории Смартфоны (category_id = 2) цена 3990000, сложить с числом 9. не пишите id он будет предоставлен автоматически." data-tekshir="SELECT nom, narx, soni, kategoriya_id FROM mahsulotlar ORDER BY id">
+  <h3>Потренируйтесь в CRUD на SQL</h3>
+  <div class="w-sql" data-title="C: новый товар (INSERT)" data-desc="Напишите запрос, который выполняет qosh.php: добавьте планшет «Huawei MatePad 11» в категорию «Смартфоны» (kategoriya_id = 2) с ценой 3990000 и количеством 9. id не указывайте: он назначается автоматически." data-tekshir="SELECT nom, narx, soni, kategoriya_id FROM mahsulotlar ORDER BY id">
   <script type="text/plain" class="baza">
 CREATE TABLE mahsulotlar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, narx INTEGER NOT NULL, soni INTEGER NOT NULL DEFAULT 0, kategoriya_id INTEGER);
 INSERT INTO mahsulotlar VALUES (1,'Lenovo IdeaPad 3 noutbuk',6490000,12,1),(2,'HP 250 G9 noutbuk',5890000,0,1),(3,'Samsung Galaxy A35',4290000,25,2),(4,'Redmi Note 13',2790000,40,2),(5,'Apple AirPods Pro',3190000,7,3),(6,'JBL Tune 520BT',590000,31,3),(7,'«O‘tkan kunlar» (A. Qodiriy)',65000,120,4),(8,'Python. Boshlang‘ich kurs',89000,0,4);
@@ -1318,7 +1318,7 @@ INSERT INTO mahsulotlar (nom, narx, soni, kategoriya_id)
 VALUES ('Huawei MatePad 11', 3990000, 9, 2);
   </script></div>
 
-  <div class="w-sql" data-title="U: товар поступил на склад (UPDATE)" data-desc="Все продукты, которые закончились на складе (количество = 0), получили по 10 товаров. Умножьте их число на 10. Остальные товары не меняются!" data-tekshir="SELECT id, soni FROM mahsulotlar ORDER BY id">
+  <div class="w-sql" data-title="U: на склад поступил товар (UPDATE)" data-desc="По всем товарам, закончившимся на складе (soni = 0), поступило по 10 штук. Увеличьте их количество на 10. Остальные товары не должны измениться!" data-tekshir="SELECT id, soni FROM mahsulotlar ORDER BY id">
   <script type="text/plain" class="baza">
 CREATE TABLE mahsulotlar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, narx INTEGER NOT NULL, soni INTEGER NOT NULL DEFAULT 0, kategoriya_id INTEGER);
 INSERT INTO mahsulotlar VALUES (1,'Lenovo IdeaPad 3 noutbuk',6490000,12,1),(2,'HP 250 G9 noutbuk',5890000,0,1),(3,'Samsung Galaxy A35',4290000,25,2),(4,'Redmi Note 13',2790000,40,2),(5,'Apple AirPods Pro',3190000,7,3),(6,'JBL Tune 520BT',590000,31,3),(7,'«O‘tkan kunlar» (A. Qodiriy)',65000,120,4),(8,'Python. Boshlang‘ich kurs',89000,0,4);
@@ -1333,7 +1333,7 @@ SET soni = soni + 10
 WHERE soni = 0;
   </script></div>
 
-  <div class="w-sql" data-title="U: коррекция цены один продукт" data-desc="Буг-хант : менеджер хотел снизить цену Redmi Note 13 (id = 4) на 2 490 000, но запрос изменил стоимость всех продуктов." data-tekshir="SELECT id, narx FROM mahsulotlar ORDER BY id">
+  <div class="w-sql" data-title="U: исправление цены одного товара" data-desc="Охота за багом 🐞: менеджер хотел снизить цену Redmi Note 13 (id = 4) до 2 490 000, но написанный запрос меняет цену всех товаров. Исправьте его." data-tekshir="SELECT id, narx FROM mahsulotlar ORDER BY id">
   <script type="text/plain" class="baza">
 CREATE TABLE mahsulotlar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, narx INTEGER NOT NULL, soni INTEGER NOT NULL DEFAULT 0, kategoriya_id INTEGER);
 INSERT INTO mahsulotlar VALUES (1,'Lenovo IdeaPad 3 noutbuk',6490000,12,1),(2,'HP 250 G9 noutbuk',5890000,0,1),(3,'Samsung Galaxy A35',4290000,25,2),(4,'Redmi Note 13',2790000,40,2),(5,'Apple AirPods Pro',3190000,7,3),(6,'JBL Tune 520BT',590000,31,3),(7,'«O‘tkan kunlar» (A. Qodiriy)',65000,120,4),(8,'Python. Boshlang‘ich kurs',89000,0,4);
@@ -1345,7 +1345,7 @@ UPDATE mahsulotlar SET narx = 2490000;
 UPDATE mahsulotlar SET narx = 2490000 WHERE id = 4;
   </script></div>
 
-  <div class="w-sql" data-title="D: удаление устаревших книг (DELETE)" data-desc="Удалить все товары из категории Книги (category_id = 4), которые не находятся в хранилище (число = 0). Оставьте готовые товары из других категорий!" data-tekshir="SELECT id FROM mahsulotlar ORDER BY id">
+  <div class="w-sql" data-title="D: удаление закончившихся книг (DELETE)" data-desc="Удалите товары из категории «Книги» (kategoriya_id = 4), которых нет на складе (soni = 0). Закончившиеся товары из других категорий должны остаться!" data-tekshir="SELECT id FROM mahsulotlar ORDER BY id">
   <script type="text/plain" class="baza">
 CREATE TABLE mahsulotlar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, narx INTEGER NOT NULL, soni INTEGER NOT NULL DEFAULT 0, kategoriya_id INTEGER);
 INSERT INTO mahsulotlar VALUES (1,'Lenovo IdeaPad 3 noutbuk',6490000,12,1),(2,'HP 250 G9 noutbuk',5890000,0,1),(3,'Samsung Galaxy A35',4290000,25,2),(4,'Redmi Note 13',2790000,40,2),(5,'Apple AirPods Pro',3190000,7,3),(6,'JBL Tune 520BT',590000,31,3),(7,'«O‘tkan kunlar» (A. Qodiriy)',65000,120,4),(8,'Python. Boshlang‘ich kurs',89000,0,4);
@@ -1358,7 +1358,7 @@ DELETE FROM mahsulotlar WHERE kategoriya_id = 4 AND soni = 0;
   </script></div>
 
   <h3>Формы редактирования и удаления</h3>
-  <div class="w-web" data-title="Админ: формы редактирования и удаления" data-desc="Удалить сейчас с помощью простой ссылки (GET) это опасно. Исправление: 1) Форма редактирования: method=&quot;после&quot;, action=&quot;редактировать . php&quot;, скрытый id (value=&quot;7&quot;), поля name=&quot;наименование&quot; (required) и name=&quot;количество&quot; (type=number, min=)&quot;0&quot;2) Удалить ссылку и заменить ее отдельной формой: method=&quot;после&quot;, action=&quot;открыть.php&quot;, скрытые id=7 и type=&quot;Submit (представить)&quot; кнопка. Открыть страницу open.php, не оставляя закладку a" data-height="250">
+  <div class="w-web" data-title="Админка: формы редактирования и удаления" data-desc="Сейчас удаление сделано обычной ссылкой (GET), и это опасно. Исправьте: 1) Форма редактирования: method=&quot;post&quot;, action=&quot;tahrir.php&quot;, скрытый id (value=&quot;7&quot;), поля name=&quot;nom&quot; (required) и name=&quot;soni&quot; (type=number, min=&quot;0&quot;). 2) Удалите ссылку и вместо неё добавьте отдельную форму: method=&quot;post&quot;, action=&quot;ochir.php&quot;, скрытый id=7 и кнопка type=&quot;submit&quot;. На странице не должно остаться тега a, ведущего на ochir.php." data-height="250">
   <script type="text/plain" class="html">
 <h3>✏ «O‘tkan kunlar» (id = 7)</h3>
 <form>
@@ -1401,7 +1401,7 @@ document.addEventListener('submit', function (e) {
 <p id="javob"></p>
   </script></div>
 
-  <div class="w-order" data-title="Сохранить новый заказ: упорядочить шаги" data-desc="Вставьте действия в заказ.php в правильную последовательность ."><script type="application/json">
+  <div class="w-order" data-title="Сохранение нового заказа: расставьте шаги по порядку" data-desc="Расположите действия в buyurtma.php в правильной последовательности."><script type="application/json">
   ["<code>require 'db.php';</code> — PDO ulanishi","<code>$_POST</code> qiymatlarini olish va tekshirish","<code>$pdo-&gt;beginTransaction();</code>","<code>INSERT INTO buyurtmalar …</code> (prepare + execute)","<code>UPDATE mahsulotlar SET soni = soni - ? …</code>","<code>$pdo-&gt;commit();</code>","<code>header('Location: rahmat.php', true, 303); exit;</code>"]
   </script></div>
 </section>
@@ -1409,31 +1409,31 @@ document.addEventListener('submit', function (e) {
 <section class="sec" data-toc="Частые ошибки" data-sub="Предупреждение">
   <h2>Частые ошибки</h2>
   <div class="table-wrap"><table><thead><tr><th>Ошибка</th><th>Последствие</th><th>Правильный ответ</th></tr></thead><tbody>
-    <tr><td><code>"… WHERE id = $id"</code> Вставить значение в строку</td><td>SQL-инъекция, синтаксическая ошибка в прозвищах (О'Брайен)</td><td><code>prepare('… WHERE id = ?')</code> + <code>execute([$id])</code></td></tr>
-    <tr><td>В DSN <code>charset</code> ни одного</td><td>Кракозьябра: Оа€тканка</td><td><code>;charset=utf8mb4</code></td></tr>
-    <tr><td>Показывать ошибку подключения</td><td>Вход в систему, сервер и данные SQL доступны для атакующих</td><td><code>try/catch</code>, журнал + общее сообщение</td></tr>
-    <tr><td><code>UPDATE</code>/<code>DELETE</code> в декабре <code>WHERE</code> забыты</td><td>Изменить/закрыть все строки</td><td>Сначала проверка SELECT, транзакция, резервная копия</td></tr>
-    <tr><td><code>fetch()</code> не проверять результат</td><td>Trying to access array offset on value of type bool (попытка получить доступ к диапазону , смещенному на значение типа bool)</td><td><code>if (!$m) { 404 }</code></td></tr>
-    <tr><td>Деньги <code>FLOAT</code> сохранить в</td><td>Ошибки оптимизации: 0.1 + 0.2 ≠ 0.3</td><td><code>DECIMAL(12,2)</code></td></tr>
-    <tr><td>Удалить по ссылке GET</td><td>Робот или посторонний сайт отправляет сообщение</td><td>Форма POST (+ токен CSRF)</td></tr>
-    <tr><td>Страница <code>root</code> подключить пользователя</td><td>В случае взлома кода под угрозой оказались все серверные базы данных</td><td>Выделять только пользователя с необходимыми правами</td></tr>
+    <tr><td><code>"… WHERE id = $id"</code> — приклеивание значения к строке</td><td>SQL-инъекция, синтаксическая ошибка на именах с апострофом (O‘Brien)</td><td><code>prepare('… WHERE id = ?')</code> + <code>execute([$id])</code></td></tr>
+    <tr><td>В DSN не указан <code>charset</code></td><td>Кракозябры: «Oâ€˜tkan»</td><td><code>;charset=utf8mb4</code></td></tr>
+    <tr><td>Вывод ошибки подключения на экран</td><td>Атакующему видны логин, сервер и подробности SQL</td><td><code>try/catch</code>, запись в лог + общее сообщение</td></tr>
+    <tr><td>Забытый <code>WHERE</code> в <code>UPDATE</code>/<code>DELETE</code></td><td>Изменяются или удаляются все строки</td><td>Сначала проверить через SELECT; транзакция; backup</td></tr>
+    <tr><td>Не проверять результат <code>fetch()</code></td><td>«Trying to access array offset on value of type bool»</td><td><code>if (!$m) { 404 }</code></td></tr>
+    <tr><td>Хранить деньги в <code>FLOAT</code></td><td>Ошибки округления: 0.1 + 0.2 ≠ 0.3</td><td><code>DECIMAL(12,2)</code></td></tr>
+    <tr><td>Удаление по GET-ссылке</td><td>Робот или чужой сайт может «нажать» на неё</td><td>POST-форма (+ CSRF-токен)</td></tr>
+    <tr><td>Подключать сайт под пользователем <code>root</code></td><td>Взлом кода ставит под угрозу все базы на сервере</td><td>Отдельный пользователь только с нужными правами</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="minut"><h4>// ЗАПОМНИТЕ ЗА 1 МИНУТУ</h4><ol>
-    <li>MySQL/MariaDB сервер на порту 3306; PHP, phpMyAdmin, консоль его клиенты.</li>
-    <li>Кодирование повсюду <code>utf8mb4</code>, денежные <code>DECIMAL</code>, двигатель InnoDB.</li>
-    <li>Подключение: <code>new PDO('mysql:host=…;dbname=…;charset=utf8mb4', $u, $p, $opts)</code> — <code>try/catch</code> Внутри.</li>
-    <li>Внешнее значение → только <code>prepare()</code> + <code>execute([...])</code>; при выходе <code>htmlspecialchars()</code>.</li>
-    <li><code>fetch()</code> одна строка или false; <code>fetchAll()</code> массивный; <code>rowCount()</code>, <code>lastInsertId()</code>.</li>
-    <li>CRUD = INSERT · SELECT · UPDATE · DELETE; изменяющие действия POST, с WHERE, при необходимости в транзакции.</li>
+    <li>MySQL/MariaDB — сервер на порту 3306; PHP, phpMyAdmin и консоль — его клиенты.</li>
+    <li>Кодировка везде <code>utf8mb4</code>, деньги — <code>DECIMAL</code>, движок — InnoDB.</li>
+    <li>Подключение: <code>new PDO('mysql:host=…;dbname=…;charset=utf8mb4', $u, $p, $opts)</code> — внутри <code>try/catch</code>.</li>
+    <li>Внешнее значение → только <code>prepare()</code> + <code>execute([...])</code>; при выводе — <code>htmlspecialchars()</code>.</li>
+    <li><code>fetch()</code> — одна строка или false; <code>fetchAll()</code> — массив; <code>rowCount()</code>, <code>lastInsertId()</code>.</li>
+    <li>CRUD = INSERT · SELECT · UPDATE · DELETE; изменяющие операции — через POST, с WHERE, при необходимости в транзакции.</li>
   </ol></div>
   <div class="hayot">
-    <div><span class="e">🛒</span><b>Виноград</b>Поиск SELECT + LIKE; добавление в корзину INSERT; заказ транзакция.</div>
-    <div><span class="e">🎓</span><b>HEMIS</b>Страница оценок SELECT с JOIN; оценка учителя INSERT/UPDATE.</div>
-    <div><span class="e">📸</span><b>Инстаграм</b>Вставка C, лента R, редактирование U, удаление D.</div>
+    <div><span class="e">🛒</span><b>Uzum</b>Поиск — SELECT + LIKE; добавление в корзину — INSERT; заказ — транзакция.</div>
+    <div><span class="e">🎓</span><b>HEMIS</b>Страница оценок — SELECT с JOIN; выставление оценки преподавателем — INSERT/UPDATE.</div>
+    <div><span class="e">📸</span><b>Instagram</b>Публикация поста — C, лента — R, редактирование — U, удаление — D.</div>
   </div>
   <div class="w-match" data-title="Задача и метод PDO"><script type="application/json">
   [["Поиск одного продукта по id","<code>fetch()</code>"],["Список всех продуктов в категории","<code>fetchAll()</code>"],["Получение количества законченной продукции (COUNT)","<code>fetchColumn()</code>"],["Новый ID книги","<code>lastInsertId()</code>"],["Сколько строк затронуто UPDATE","<code>rowCount()</code>"],["Отменить изменения в заказе и хранилище вместе","<code>rollBack()</code>"]]
@@ -1459,27 +1459,27 @@ document.addEventListener('submit', function (e) {
 <section class="sec" data-toc="Контрольные вопросы" data-sub="Вопросы и ответы">
   <h2>Контрольные вопросы</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Что такое MySQL и MariaDB?</summary><p>MySQL появился в 1995 году, сейчас принадлежит Oracle. MariaDB - это fork с открытым исходным кодом, запущенный в 2009 году основателем MySQL М. Видениусом; почти полностью совместим по коду SQL и PHP.</p></details>
-    <details class="qa"><summary>Какова клиентско-серверная структура MySQL?</summary><p><code>mysqld</code> серверный процесс (обычно 3306-й порт) принимает и выполняет запросы; PHP (PDO/мышь), phpMyAdmin, консольный клиент клиенты, которые подключаются к нему с помощью логина/пароля.</p></details>
-    <details class="qa"><summary>Почему ? <code>utf8mb4</code> Рекомендуется?</summary><p>Полностью поддерживает UTF-8 (до 4 байт): все языки и смайлики. <code>utf8</code> 3 байт (utf8mb3) и не может сохранить некоторые символы.</p></details>
-    <details class="qa"><summary>Как записывается соединение с PDO и какие параметры важны?</summary><p><code>new PDO($dsn, $user, $pass, $opts)</code>; host, dbname и charset в DSN; <code>ERRMODE_EXCEPTION</code>, <code>FETCH_ASSOC</code>, <code>EMULATE_PREPARES =&gt; false</code>; подключение <code>try/catch</code> Внутри.</p></details>
-    <details class="qa"><summary>Что такое предварительное заявление и от чего оно служит защитой?</summary><p>Шаблон SQL (<code>?</code> либо <code>:nom</code> с) и значения передаются отдельно; значение не интерпретируется как код SQL защищает от инъекции SQL.</p></details>
-    <details class="qa"><summary>В чем разница между fetch (), fetchAll (), и fetchColumn ()?</summary><p>fetch одна строка (или false), fetchAll массив всех строк, fetchColumn первый столбец следующей строки (например, результат COUNT).</p></details>
-    <details class="qa"><summary>Свяжите действия CRUD с SQL и HTTP.</summary><p>Create INSERT (POST), Read SELECT (GET), Update UPDATE (POST; PUT/PATCH в режиме REST), Delete DELETE (POST; DELETE в режиме REST) Создать файл с указателем , указывающим на то , что файл был удален .</p></details>
-    <details class="qa"><summary>Почему нельзя удалить ссылку GET?</summary><p>GET считается безопасным (неизменяемым): роботы, предварительная загрузка, теги на постороннем сайте могут вызвать его автоматически.</p></details>
-    <details class="qa"><summary>Когда используются rowCount() и lastInsertId (()?</summary><p>rowCount Количество строк, затронутых INSERT/UPDATE/DELETE (например, для определения состояния "запись не найдена"). lastInsertId значение AUTO_INCREMENT в последнем INSERT.</p></details>
-    <details class="qa"><summary>Что такое транзакция и когда она нужна?</summary><p>Выполнение нескольких запросов как единой единицы: либо все сохраняются (commit), либо ни один из них (rollBack). Например, заказы и разгрузка; денежные переводы.</p></details>
+    <details class="qa"><summary>Что такое MySQL и MariaDB? Объясните, как они связаны между собой.</summary><p>Обе — реляционные СУБД. MySQL вышла в 1995 году и сейчас принадлежит Oracle. MariaDB — форк с открытым кодом, начатый в 2009 году основателем MySQL М. Видениусом; по SQL и PHP-коду совместима почти полностью.</p></details>
+    <details class="qa"><summary>Как устроена клиент-серверная архитектура MySQL?</summary><p>Серверный процесс <code>mysqld</code> (обычно порт 3306) принимает и выполняет запросы; PHP (PDO/mysqli), phpMyAdmin и консольный клиент — это клиенты, подключающиеся к нему по логину и паролю.</p></details>
+    <details class="qa"><summary>Почему рекомендуется <code>utf8mb4</code>?</summary><p>Это полноценный UTF-8 (до 4 байт): помещаются все языки и эмодзи. Старый <code>utf8</code> в MySQL — 3-байтовый (utf8mb3) и не может хранить некоторые символы.</p></details>
+    <details class="qa"><summary>Как записывается подключение через PDO и какие параметры важны?</summary><p><code>new PDO($dsn, $user, $pass, $opts)</code>; в DSN — host, dbname и charset; <code>ERRMODE_EXCEPTION</code>, <code>FETCH_ASSOC</code>, <code>EMULATE_PREPARES =&gt; false</code>; подключение — внутри <code>try/catch</code>.</p></details>
+    <details class="qa"><summary>Что такое подготовленный запрос и от чего он защищает?</summary><p>SQL-шаблон (с <code>?</code> или <code>:nom</code>) и значения отправляются раздельно; значение не трактуется как SQL-код — это защищает от SQL-инъекций.</p></details>
+    <details class="qa"><summary>В чём разница между fetch(), fetchAll() и fetchColumn()?</summary><p>fetch — одна строка (или false), fetchAll — массив всех строк, fetchColumn — первый столбец следующей строки (например, результат COUNT).</p></details>
+    <details class="qa"><summary>Сопоставьте операции CRUD с SQL и HTTP.</summary><p>Create — INSERT (POST), Read — SELECT (GET), Update — UPDATE (POST; в REST — PUT/PATCH), Delete — DELETE (POST; в REST — DELETE).</p></details>
+    <details class="qa"><summary>Почему нельзя выполнять удаление по GET-ссылке?</summary><p>GET считается безопасным (ничего не меняющим): роботы, предзагрузка и теги на чужом сайте могут вызвать его автоматически. Изменяющее действие — только POST-форма с защитой от CSRF.</p></details>
+    <details class="qa"><summary>Когда используются rowCount() и lastInsertId()?</summary><p>rowCount — число строк, затронутых INSERT/UPDATE/DELETE (например, чтобы распознать случай «запись не найдена»). lastInsertId — значение AUTO_INCREMENT, присвоенное при последнем INSERT.</p></details>
+    <details class="qa"><summary>Что такое транзакция и когда она нужна?</summary><p>Выполнение нескольких запросов как единого целого: сохраняются либо все (commit), либо ни один (rollBack). Например, запись заказа и списание со склада, денежные переводы.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Самостоятельная работа" data-sub="Задание">
   <h2>Самостоятельная работа</h2>
-  <p>Тема самостоятельного образования в программе предмета: <b>Разработка схемы базы данных для простой системы блогов с использованием PHP и MySQL.</b> (6 часов).</p>
+  <p>Тема самостоятельной работы из программы дисциплины: <b>«Разработка схемы базы данных для простой системы блога на PHP и MySQL».</b> (6 часов).</p>
   <ol class="num-list">
-    <li>Не менее 4 графических проектов для блога: <code>foydalanuvchilar</code>, <code>maqolalar</code>, <code>kategoriyalar</code>, <code>izohlar</code> (+ дополнительное по вашему выбору). <code>PRIMARY KEY</code>, <code>FOREIGN KEY</code>, <code>NOT NULL</code>, <code>UNIQUE</code>, <code>DEFAULT</code> обосновать свои ограничения.</li>
-    <li>Схема ER-диаграммы (раздел Designer на draw.io или phpMyAdmin) укажите тип соединения (1:N, N:M).</li>
-    <li><code>blog.sql</code> запись файла: <code>CREATE DATABASE … utf8mb4</code>, все <code>CREATE TABLE</code> и не менее 5 типовых на каждую таблицу <code>INSERT</code>.</li>
-    <li>4 страницы с PHP (PDO): список статей (автор и категория с JOIN), одна статья + комментарии, добавление комментариев (INSERT, POST), редактирование статьи (UPDATE).</li>
+    <li>Спроектируйте для блога не менее 4 таблиц: <code>foydalanuvchilar</code>, <code>maqolalar</code>, <code>kategoriyalar</code>, <code>izohlar</code> (+ дополнительную из вашего варианта). Обоснуйте тип каждого столбца и ограничения <code>PRIMARY KEY</code>, <code>FOREIGN KEY</code>, <code>NOT NULL</code>, <code>UNIQUE</code>, <code>DEFAULT</code>.</li>
+    <li>Нарисуйте ER-диаграмму (draw.io или раздел «Designer» в phpMyAdmin) с указанием типов связей (1:N, N:M).</li>
+    <li>Напишите файл <code>blog.sql</code>: <code>CREATE DATABASE … utf8mb4</code>, все <code>CREATE TABLE</code> и не менее 5 примеров <code>INSERT</code> для каждой таблицы.</li>
+    <li>4 страницы на PHP (PDO): список статей (с автором и категорией через JOIN), одна статья с комментариями, добавление комментария (INSERT, POST), редактирование статьи (UPDATE).</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание (тип блога и дополнительное требование)"><script type="application/json">
   ["Universitet yangiliklari blogi + teglar (maqola_teglar N:M jadvali).",
@@ -1497,24 +1497,24 @@ document.addEventListener('submit', function (e) {
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
-    <tr><td>Правильная схема: таблицы, типы, ключи и ограничения основаны на utf8mb4, InnoDB</td><td>2</td></tr>
-    <tr><td>ER-диаграмма и соединения (1:N, N:M) правильно показаны</td><td>1</td></tr>
-    <tr><td><code>blog.sql</code> работает без ошибок, стандартные данные введены</td><td>1</td></tr>
-    <tr><td>PHP-страницы с PDO и готовыми запросами, выход <code>htmlspecialchars()</code> с помощью</td><td>1</td></tr>
+    <tr><td>Схема верна: таблицы, типы, ключи и ограничения обоснованы, utf8mb4, InnoDB</td><td>2</td></tr>
+    <tr><td>ER-диаграмма и связи (1:N, N:M) показаны правильно</td><td>1</td></tr>
+    <tr><td><code>blog.sql</code> выполняется без ошибок, примеры данных внесены</td><td>1</td></tr>
+    <tr><td>PHP-страницы используют PDO и подготовленные запросы, вывод — через <code>htmlspecialchars()</code></td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Итоги" data-sub="Завершение">
   <h2>Итоги</h2>
   <div class="takeaways">
-    <div><b>MySQL/MariaDB</b>MBBT реляционный, сервер на порту 3306; открытый форк MariaDB совместим с MySQL.</div>
-    <div><b>Правильная схема</b>InnoDB, utf8mb4, DECIMAL, PRIMARY/FOREIGN KEY для денег.</div>
-    <div><b>Подключение к PDO</b>DSN + ERRMODE_EXCEPTION + FETCH_ASSOC; try/catch и общее сообщение об ошибке.</div>
-    <div><b>Только prepare (()</b>Внешние значения <code>?</code> / <code>:nom</code> через; нет пути к SQL-инъекции.</div>
-    <div><b>Результат → HTML</b>fetch / fetchAll / fetchColumn + foreach + htmlspecialchars</div>
+    <div><b>MySQL/MariaDB</b>Реляционная СУБД, сервер на порту 3306; MariaDB — открытый форк, совместимый с MySQL.</div>
+    <div><b>Правильная схема</b>InnoDB, utf8mb4, DECIMAL для денег, PRIMARY/FOREIGN KEY.</div>
+    <div><b>Подключение PDO</b>DSN + ERRMODE_EXCEPTION + FETCH_ASSOC; try/catch и общее сообщение об ошибке.</div>
+    <div><b>Только prepare()</b>Внешние значения — через <code>?</code> / <code>:nom</code>; SQL-инъекции нет пути.</div>
+    <div><b>Результат → HTML</b>fetch / fetchAll / fetchColumn + foreach + htmlspecialchars.</div>
     <div><b>CRUD</b>INSERT · SELECT · UPDATE · DELETE; lastInsertId(), rowCount().</div>
-    <div><b>WHERE щит</b>Перед UPDATE/DELETE проверьте SELECT; изменение только POST.</div>
-    <div><b>Транзакция</b>Соответствующие изменения: beginTransaction → commit или rollBack</div>
+    <div><b>WHERE — это щит</b>Перед UPDATE/DELETE проверьте через SELECT; изменения — только через POST.</div>
+    <div><b>Транзакция</b>Связанные изменения: beginTransaction → commit или rollBack.</div>
   </div>
 </section>
 <section class="final" id="natija">

@@ -652,8 +652,8 @@ code{color:var(--accent)}
   </div>
   <div class="num">09</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>Explain the concept of event-based programming, and how addEventListener can handle click, input, submit, keydown events</li><li>You can use the event object (target, key, preventDefault) and bubble events as well as delegation</li><li>explain the DOM tree, find an element with querySelector and change its text, classes, styles and attributes</li><li>With createElement, append, remove you can dynamically add and delete new elements to a page</li><li>You can use the difference between synchronous and asynchronous code, Promise states (pending, fulfilled, rejected) and then/catch, async/await</li><li>fetch allows you to retrieve JSON data, extract it from the page and interpret AJAX concepts</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Event-based programming</li><li>Manipulating the DOM</li><li>Promises, Fetch and AJAX</li></ol></div></div><div class="pyto"><p>The three questions in today ' s lesson are: <b>WHEN is that?</b> (event) → <b>WHAT is it?</b> (DOM element) is → <b>WHAT is that?</b> Each interactive web page answers these three questions, so just move the mouse on the event radar and write it down on your keyboard.</p></div></section>
-<div class="hook"><b class="q">How does Telegram Web show the new message without updating the page?</b><p>Browser does not recognize open page: it <b>events</b> waits for mouse click, keystroke, response from the server. When an event occurs, JavaScript is executed, and the internal model of the page <b>DOM</b> A request to the server will change the tree, and the browser will redraw the screen. <b>asynchronously</b> So today, we're going to combine these three layers and make a real live page.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>Explain the concept of event-based programming, and how addEventListener can handle click, input, submit, keydown events</li><li>You can use the event object (target, key, preventDefault) and bubble events as well as delegation</li><li>explain the DOM tree, find an element with querySelector and change its text, classes, styles and attributes</li><li>With createElement, append, remove you can dynamically add and delete new elements to a page</li><li>You can use the difference between synchronous and asynchronous code, Promise states (pending, fulfilled, rejected) and then/catch, async/await</li><li>fetch allows you to retrieve JSON data, extract it from the page and interpret AJAX concepts</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Event-based programming</li><li>DOM manipulation</li><li>Promises, Fetch and AJAX</li></ol></div></div><div class="pyto"><p>The three questions of today’s lesson: <b>WHEN?</b> (event) → <b>WHAT?</b> (DOM element) → <b>HOW?</b> (a change or data from the server). Every interactive page answers these three questions. Move the mouse and type on the keyboard in the event radar — the browser “hears” every action of yours.</p></div></section>
+<div class="hook"><b class="q">How does Telegram Web show a new message without refreshing the page?</b><p>A page open in the browser does not “sleep”: it waits for <b>events</b> — a mouse click, a key press, a response from the server. When an event happens, JavaScript runs and changes the page’s internal model — the <b>DOM</b> tree — and the browser redraws the screen. A request to the server is sent <b>asynchronously</b>: the page does not freeze while waiting for the answer, and you keep typing. Today we will combine these three layers and build a truly “live” page.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
@@ -674,48 +674,48 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Events and events" data-sub="Topic 9.1">
+<section class="sec" data-toc="Events" data-sub="Topic 9.1">
   <h2>Event-based programming</h2>
-  <p class="lead-p">A typical program runs from top to bottom and ends. The JS on a web page is different: the code registers the audience for an event, and then it's updated in real-time. <b>waiting</b>The browser invokes a corresponding function when the user performs an action. <b>event-based programming</b> It's called event-driven programming.</p>
+  <p class="lead-p">An ordinary program runs from top to bottom and ends. JS on a web page is different: the code “registers” event listeners and <b>waits</b>. When the user does something, the browser calls the matching function. This approach is called <b>event-driven programming</b>.</p>
 
   <figure class="fig">
     <svg viewBox="0 0 680 160" role="img" aria-label="Event loop">
       <g font-family="DM Sans, sans-serif" font-size="14" text-anchor="middle">
-        <rect x="10" y="50" width="140" height="60" rx="14" fill="rgba(96,165,250,.15)" stroke="#60A5FA" stroke-width="2"/><text x="80" y="76" fill="#60A5FA" font-weight="700">1 The user</text><text x="80" y="96" fill="#94A3B8">button is clicked</text>
-        <rect x="185" y="50" width="140" height="60" rx="14" fill="rgba(251,191,36,.15)" stroke="#FBBF24" stroke-width="2"/><text x="255" y="76" fill="#FBBF24" font-weight="700">2 , Browser</text><text x="255" y="96" fill="#94A3B8">click event</text>
-        <rect x="360" y="50" width="140" height="60" rx="14" fill="rgba(244,114,182,.15)" stroke="#F472B6" stroke-width="2"/><text x="430" y="76" fill="#F472B6" font-weight="700">3 The listener</text><text x="430" y="96" fill="#94A3B8">function is running</text>
-        <rect x="535" y="50" width="135" height="60" rx="14" fill="rgba(52,211,153,.15)" stroke="#34D399" stroke-width="2"/><text x="602" y="76" fill="#34D399" font-weight="700">4 . DOM is</text><text x="602" y="96" fill="#94A3B8">page is updated</text>
+        <rect x="10" y="50" width="140" height="60" rx="14" fill="rgba(96,165,250,.15)" stroke="#60A5FA" stroke-width="2"/><text x="80" y="76" fill="#60A5FA" font-weight="700">1. User</text><text x="80" y="96" fill="#94A3B8">clicked the button</text>
+        <rect x="185" y="50" width="140" height="60" rx="14" fill="rgba(251,191,36,.15)" stroke="#FBBF24" stroke-width="2"/><text x="255" y="76" fill="#FBBF24" font-weight="700">2. Browser</text><text x="255" y="96" fill="#94A3B8">“click” event</text>
+        <rect x="360" y="50" width="140" height="60" rx="14" fill="rgba(244,114,182,.15)" stroke="#F472B6" stroke-width="2"/><text x="430" y="76" fill="#F472B6" font-weight="700">3. Listener</text><text x="430" y="96" fill="#94A3B8">the function runs</text>
+        <rect x="535" y="50" width="135" height="60" rx="14" fill="rgba(52,211,153,.15)" stroke="#34D399" stroke-width="2"/><text x="602" y="76" fill="#34D399" font-weight="700">4. DOM</text><text x="602" y="96" fill="#94A3B8">the page updates</text>
         <path d="M150 80 H180 M325 80 H355 M500 80 H530" stroke="#94A3B8" stroke-width="2" marker-end="url(#m09a1)"/>
         <path d="M602 112 C602 150 80 150 80 114" fill="none" stroke="#64748B" stroke-dasharray="5 5" stroke-width="1.5" marker-end="url(#m09a1)"/>
-        <text x="340" y="148" fill="#94A3B8" font-size="12">... and then wait for the next event</text>
+        <text x="340" y="148" fill="#94A3B8" font-size="12">… and waits for the next event again</text>
       </g>
       <defs><marker id="m09a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#94A3B8"/></marker></defs>
     </svg>
-    <figcaption><b>Figure 9.1 is shown below.</b> Event-based application cycle</figcaption>
+    <figcaption><b>Figure 9.1.</b> The cycle of an event-driven program</figcaption>
   </figure>
 
-  <h3>Three ways to connect the listener</h3>
-  <div class="table-wrap"><div class="cap">Table 9.1 - Methods of catching the fish</div>
+  <h3>Three ways to attach a listener</h3>
+  <div class="table-wrap"><div class="cap">Table 9.1. Ways to catch an event</div>
   <table><thead><tr><th>Method</th><th>Code</th><th>Grade</th></tr></thead><tbody>
-    <tr><td>The HTML attribute</td><td><code>&lt;button onclick="salom()"&gt;</code></td><td>Old school: HTML and JS are mixed. You need to know how to read it, don't use it in new code.</td></tr>
-    <tr><td>DOM property</td><td><code>btn.onclick = salom;</code></td><td>It's simple, but there is only one function per event that cancels out the next.</td></tr>
-    <tr><td><b>addEventListener</b></td><td><code>btn.addEventListener("click", salom);</code></td><td>✓ Recommended for: a few listeners, <code>removeEventListener</code>, additional settings.</td></tr>
+    <tr><td>HTML attribute</td><td><code>&lt;button onclick="salom()"&gt;</code></td><td>The old style: HTML and JS get mixed. You need to know it to read code, but do not use it in new code.</td></tr>
+    <tr><td>DOM property</td><td><code>btn.onclick = salom;</code></td><td>Simple, but only one function per event — the next one erases the previous one.</td></tr>
+    <tr><td><b>addEventListener</b></td><td><code>btn.addEventListener("click", salom);</code></td><td>✓ Recommended: several listeners, <code>removeEventListener</code>, additional options.</td></tr>
   </tbody></table></div>
 
-  <div class="table-wrap"><div class="cap">Table 9.2 Most commonly used events</div>
+  <div class="table-wrap"><div class="cap">Table 9.2. The most used events</div>
   <table><thead><tr><th>Event</th><th>When it occurs</th><th>Real-life example</th></tr></thead><tbody>
-    <tr><td><code>click</code>, <code>dblclick</code></td><td>click, double click</td><td>In the basket, ❤️ like (double click on Instagram)</td></tr>
-    <tr><td><code>input</code></td><td>each time the value of the field changes</td><td>live search, number of characters</td></tr>
-    <tr><td><code>change</code></td><td>when the value changes and leaves the field; when select/checkbox is selected</td><td>Select the region</td></tr>
-    <tr><td><code>submit</code></td><td>when the form is sent</td><td>sign in, login</td></tr>
-    <tr><td><code>keydown</code>, <code>keyup</code></td><td>when the keyboard button is pressed / released</td><td>Enter message, in-game arrows</td></tr>
-    <tr><td><code>mouseenter</code>, <code>mouseleave</code>, <code>mousemove</code></td><td>mouse entered / left / moved</td><td>opening menu, drawing app</td></tr>
-    <tr><td><code>scroll</code></td><td>when page is turned</td><td>up button, endless tape</td></tr>
-    <tr><td><code>DOMContentLoaded</code>, <code>load</code></td><td>HTML parsed / all resources loaded</td><td>start the script safely</td></tr>
+    <tr><td><code>click</code>, <code>dblclick</code></td><td>click, double click</td><td>“Add to cart”, ❤️ like (double tap on Instagram)</td></tr>
+    <tr><td><code>input</code></td><td>every time the field value changes</td><td>live search, character counter</td></tr>
+    <tr><td><code>change</code></td><td>when the value has changed and the field loses focus; when a select/checkbox is chosen</td><td>choosing a region</td></tr>
+    <tr><td><code>submit</code></td><td>when a form is submitted</td><td>sign-up, login</td></tr>
+    <tr><td><code>keydown</code>, <code>keyup</code></td><td>when a keyboard key is pressed / released</td><td>Enter to send a message, arrows in a game</td></tr>
+    <tr><td><code>mouseenter</code>, <code>mouseleave</code>, <code>mousemove</code></td><td>the mouse entered / left / moved</td><td>opening a menu, a drawing app</td></tr>
+    <tr><td><code>scroll</code></td><td>when the page is scrolled</td><td>a “back to top” button, an infinite feed</td></tr>
+    <tr><td><code>DOMContentLoaded</code>, <code>load</code></td><td>HTML has been parsed / all resources have loaded</td><td>starting a script safely</td></tr>
   </tbody></table></div>
 
-  <h3>The studio: event radar</h3>
-  <p>In the box at the bottom, navigate, click, double-click, and type in a text field. <b>type of</b>, <b>the target</b> element and additional information (coordinate, button) is written. <code>mousemove</code> You like it separately because there's so many of them.</p>
+  <h3>Studio: event radar</h3>
+  <p>In the area below, move the mouse, click, double-click and type in the text field. The radar records every event the browser sends, with its <b>type</b>, <b>target</b> element and extra information (coordinates, button). Since there are very many <code>mousemove</code> events, you switch it on separately.</p>
   <div class="card" id="m09-rad">
     <style>
       #m09-rad .m09-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -731,13 +731,13 @@ code{color:var(--accent)}
       @keyframes m09fl{from{background:rgba(96,165,250,.25)}to{background:transparent}}
       #m09-rad .m09-opt{display:flex;gap:12px;flex-wrap:wrap;margin:8px 0;font-size:.9rem}
     </style>
-    <h4 style="margin-top:0">Radar of events</h4>
-    <div class="m09-opt"><label><input type="checkbox" class="m09-mm"> mousemove also</label><button class="btn sm m09-clr" type="button">Clean the journal</button><span class="m09-cnt" style="font-family:var(--f-mono)">0 events</span></div>
+    <h4 style="margin-top:0">📡 Event radar</h4>
+    <div class="m09-opt"><label><input type="checkbox" class="m09-mm"> mousemove too</label><button class="btn sm m09-clr" type="button">Clear the log</button><span class="m09-cnt" style="font-family:var(--f-mono)">0 events</span></div>
     <div class="m09-g">
       <div class="m09-zona">
         <button type="button" id="m09-tugma">Add to cart</button>
-        <input type="text" id="m09-qidir" placeholder="Search by typing...">
-        <div class="m09-k" id="m09-kvadrat">Drag it over or double-click</div>
+        <input type="text" id="m09-qidir" placeholder="Search: try typing…">
+        <div class="m09-k" id="m09-kvadrat">Hover over it or double-click</div>
       </div>
       <div class="m09-log" aria-live="off"></div>
     </div>
@@ -767,15 +767,15 @@ code{color:var(--accent)}
   })();
   </script>
 
-  <h3>The event object, preventDefault and bubbling</h3>
-  <p>Browser automatically connects to the listening function <b>event object</b>(usually <code>e</code> or <code>event</code> The most important things are:</p>
+  <h3>The Event object, preventDefault and bubbling</h3>
+  <p>The browser automatically passes the listener function an <b>event object</b> (usually named <code>e</code> or <code>event</code>). The most important things in it:</p>
   <ul>
-    <li><code>e.target</code> Exactly which element the event occurred in; <code>e.currentTarget</code> which element the listener is connected to;</li>
-    <li><code>e.key</code> button pressed (<code>"Enter"</code>, <code>"a"</code>, <code>"ArrowUp"</code>);</li>
-    <li><code>e.preventDefault()</code> cancel the default browser action: do not reload the form page, do not open the link;</li>
-    <li><code>e.stopPropagation()</code> Stopping the event from being uploaded to parent elements.</li>
+    <li><code>e.target</code> — the exact element where the event happened; <code>e.currentTarget</code> — the element the listener is attached to;</li>
+    <li><code>e.key</code> — the key pressed (<code>"Enter"</code>, <code>"a"</code>, <code>"ArrowUp"</code>);</li>
+    <li><code>e.preventDefault()</code> — cancel the browser’s default behavior: the form should not reload the page, the link should not open;</li>
+    <li><code>e.stopPropagation()</code> — stop the event from rising to parent elements.</li>
   </ul>
-  <p><b>Bubbling is</b> So you can connect one listener to each parent element and capture the events of any number of children inside. <b>delegation of the event</b> It's called event delegation, and it's very useful for dynamic lists (chat messages, shopping cart):</p>
+  <p>Thanks to <b>bubbling</b>, you can attach one listener to one parent element and catch events from any number of children inside it. This is called <b>event delegation</b>, and it is very handy for dynamic lists (chat messages, a cart):</p>
   <pre class="code"><span class="code-cap">delegation — one listener, many buttons</span>document.querySelector(<span class="ts">"#savat"</span>).addEventListener(<span class="ts">"click"</span>, e =&gt; {
   <span class="tk">if</span> (e.target.matches(<span class="ts">".ochir"</span>)) {          <span class="tc">// bosilgan — o‘chirish tugmasimi?</span>
     e.target.closest(<span class="ts">"li"</span>).remove();          <span class="tc">// uning qatorini olib tashlaymiz</span>
@@ -813,7 +813,7 @@ ism.addEventListener("input", () => {
 // Tajriba: e.preventDefault() qatorini o‘chirib, yuborib ko‘ring — natija nima bo‘ladi?
   </script></div>
 
-  <div class="w-tf" data-title="Quick scan: events"><script type="application/json">
+  <div class="w-tf" data-title="Quick check: events"><script type="application/json">
   [{"s":"<code>addEventListener</code> You can connect multiple click listeners to a single button.","a":true,"e":"They're called in the order of their connections. <code>onclick</code> And in the case, only one will be preserved."},
    {"s":"<code>btn.addEventListener(\"click\", salom())</code> to‘g‘ri yozuv.","a":false,"e":"When a function is in parentheses, it will be called immediately and its result (usually undefined) will connect. <code>salom</code> without brackets."},
    {"s":"<code>input</code> The event occurs when each character is typed.","a":true,"e":"change only when you leave the field (or change your selection)."},
@@ -821,9 +821,9 @@ ism.addEventListener("input", () => {
   </script></div>
 </section>
 
-<section class="sec" data-toc="Manipulating the DOM" data-sub="Topic 9.2">
-  <h2>Manipulating the DOM</h2>
-  <p class="lead-p">When the browser reads an HTML file, it will store its <b>the tree of objects</b> What you're seeing on the screen is not an HTML file, it's a picture of this tree. When JS changes the tree, the browser redraws the image and the HTML remains unchanged on the server.</p>
+<section class="sec" data-toc="DOM manipulation" data-sub="Topic 9.2">
+  <h2>DOM manipulation</h2>
+  <p class="lead-p">While reading an HTML file, the browser builds a <b>tree of objects</b> in memory — the DOM. What you see on the screen is not the HTML file but a “picture” of this very tree. If JS changes the tree, the browser redraws the screen. The HTML file itself stays unchanged on the server.</p>
 
   <figure class="fig">
     <svg viewBox="0 0 660 230" role="img" aria-label="DOM tree">
@@ -835,28 +835,28 @@ ism.addEventListener("input", () => {
         <rect x="120" y="150" width="100" height="28" rx="8" fill="rgba(244,114,182,.15)" stroke="#F472B6"/><text x="170" y="169" fill="#F472B6">&lt;title&gt;</text>
         <rect x="350" y="150" width="100" height="28" rx="8" fill="rgba(244,114,182,.15)" stroke="#F472B6"/><text x="400" y="169" fill="#F472B6">&lt;h1&gt;</text>
         <rect x="530" y="150" width="100" height="28" rx="8" fill="rgba(244,114,182,.15)" stroke="#F472B6"/><text x="580" y="169" fill="#F472B6">&lt;ul&gt;</text>
-        <rect x="335" y="200" width="130" height="26" rx="8" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-dasharray="4 3"/><text x="400" y="218" fill="#34D399">The store (text)</text>
+        <rect x="335" y="200" width="130" height="26" rx="8" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-dasharray="4 3"/><text x="400" y="218" fill="#34D399">"Shop" (text)</text>
       </g>
     </svg>
-    <figcaption><b>Figure 9.2 is shown below.</b> DOM tree of nodes: element nodes (pushti) and text nodes (green)</figcaption>
+    <figcaption><b>Figure 9.2.</b> The DOM is a tree of nodes: element nodes (pink) and text nodes (green)</figcaption>
   </figure>
 
-  <div class="table-wrap"><div class="cap">Table 9.3 . Basic steps for working with DOM</div>
+  <div class="table-wrap"><div class="cap">Table 9.3. Basic operations with the DOM</div>
   <table><thead><tr><th>Task</th><th>Code</th><th>Note</th></tr></thead><tbody>
-    <tr><td>Search (one by one)</td><td><code>document.getElementById("narx")</code><br><code>document.querySelector(".karta &gt; h3")</code></td><td>not found <code>null</code></td></tr>
-    <tr><td>Finding (all)</td><td><code>document.querySelectorAll("li")</code></td><td>NodeList <code>forEach</code> can be rotated with</td></tr>
+    <tr><td>Find (one)</td><td><code>document.getElementById("narx")</code><br><code>document.querySelector(".karta &gt; h3")</code></td><td>if not found — <code>null</code></td></tr>
+    <tr><td>Find (all)</td><td><code>document.querySelectorAll("li")</code></td><td>NodeList — you can loop over it with <code>forEach</code></td></tr>
     <tr><td>Text</td><td><code>el.textContent = "Yangi"</code></td><td>safe: not interpreted as HTML</td></tr>
-    <tr><td>Content within HTML</td><td><code>el.innerHTML = "&lt;b&gt;Yangi&lt;/b&gt;"</code></td><td>⚠ don't insert user text (XSS, lecture 15)</td></tr>
-    <tr><td>Classes</td><td><code>el.classList.add / remove / toggle / contains</code></td><td>change the look using CSS class best way</td></tr>
-    <tr><td>Style:</td><td><code>el.style.backgroundColor = "gold"</code></td><td>CSS property is in camelCase</td></tr>
+    <tr><td>inner HTML content</td><td><code>el.innerHTML = "&lt;b&gt;Yangi&lt;/b&gt;"</code></td><td>⚠ don't insert user text (XSS, lecture 15)</td></tr>
+    <tr><td>Classes</td><td><code>el.classList.add / remove / toggle / contains</code></td><td>changing the look through a CSS class — the most correct way</td></tr>
+    <tr><td>Style</td><td><code>el.style.backgroundColor = "gold"</code></td><td>CSS property in camelCase</td></tr>
     <tr><td>Attributes</td><td><code>img.setAttribute("src", url)</code>, <code>a.href</code>, <code>input.value</code>, <code>el.dataset.id</code></td><td><code>data-id</code> attribute is → <code>dataset.id</code></td></tr>
-    <tr><td>Create and add</td><td><code>const li = document.createElement("li");</code><br><code>ul.append(li)</code> / <code>prepend</code> / <code>before</code> / <code>after</code></td><td>the created element will not be visible until it is added to the page</td></tr>
+    <tr><td>Creating and adding</td><td><code>const li = document.createElement("li");</code><br><code>ul.append(li)</code> / <code>prepend</code> / <code>before</code> / <code>after</code></td><td>a created element is not visible until it is added to the page</td></tr>
     <tr><td>Turn off</td><td><code>el.remove()</code></td><td>removes it from the tree completely</td></tr>
-    <tr><td>Neighbors</td><td><code>el.parentElement</code>, <code>el.children</code>, <code>el.closest("li")</code></td><td>walk across a tree</td></tr>
+    <tr><td>Neighbors</td><td><code>el.parentElement</code>, <code>el.children</code>, <code>el.closest("li")</code></td><td>walking along the tree</td></tr>
   </tbody></table></div>
 
-  <h3>Studio: Inspector of the DOM</h3>
-  <p>On the left is Browser within browser: a small store page. On the right is its DOM tree. The keys execute JS commands: you can see which row has been started, how the tree and the page have changed at the same time. If you click on a button in the tree, that element will light up on the page.</p>
+  <h3>Studio: DOM inspector</h3>
+  <p>On the left is a “browser inside the browser”: a small shop page. On the right is its DOM tree. The buttons run a JS command: you can see at the same time which line ran and how the tree and the page changed. Click a node in the tree and that element lights up on the page.</p>
   <div class="card" id="m09-dom">
     <style>
       #m09-dom .m09-g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -879,18 +879,18 @@ ism.addEventListener("input", () => {
       #m09-dom .m09-new{animation:m09nw 1s}
       @keyframes m09nw{from{background:#BBF7D0}to{background:transparent}}
     </style>
-    <h4 style="margin-top:0">Inspector of DOM</h4>
+    <h4 style="margin-top:0">🔎 DOM inspector</h4>
     <div class="m09-ops">
-      <button class="btn sm" type="button" data-op="add">Adding li</button>
-      <button class="btn sm" type="button" data-op="del">Delete the last li</button>
-      <button class="btn sm" type="button" data-op="txt">️ h1 text</button>
-      <button class="btn sm" type="button" data-op="cls">1st class of shares</button>
-      <button class="btn sm" type="button" data-op="sty">Color of h1</button>
-      <button class="btn sm" type="button" data-op="rst">Per head</button>
+      <button class="btn sm" type="button" data-op="add">➕ add li</button>
+      <button class="btn sm" type="button" data-op="del">🗑 remove the last li</button>
+      <button class="btn sm" type="button" data-op="txt">✏️ h1 text</button>
+      <button class="btn sm" type="button" data-op="cls">🏷 “aksiya” class on the 1st li</button>
+      <button class="btn sm" type="button" data-op="sty">🎨 h1 color</button>
+      <button class="btn sm" type="button" data-op="rst">↺ Reset</button>
     </div>
-    <div class="m09-cmd">// Click button This is where the executed JS comes out</div>
+    <div class="m09-cmd">// Press a button — the executed JS appears here</div>
     <div class="m09-g" style="margin-top:10px">
-      <div class="m09-br"><div class="m09-bar"><i></i><i></i><i></i><span>finished .</span></div><div class="m09-pg"></div></div>
+      <div class="m09-br"><div class="m09-bar"><i></i><i></i><i></i><span>dokon.uz</span></div><div class="m09-pg"></div></div>
       <div class="m09-tree"></div>
     </div>
   </div>
@@ -934,8 +934,8 @@ ism.addEventListener("input", () => {
   })();
   </script>
 
-  <p>Now you're: a little "task list" (to-do) that has all the DOM actions: find, create, add, replace classes, delete and delegate.</p>
-  <div class="w-web" data-title="To-do: createElement, append and remove" data-height="300">
+  <p>Now it is your turn: a small “to-do list”. Here you have all the DOM operations: finding, creating, adding, toggling a class, removing and delegation.</p>
+  <div class="w-web" data-title="To-do: createElement, append, remove" data-height="300">
   <script type="text/plain" class="html">
 <h3>📝 Bugungi vazifalar</h3>
 <form id="f"><input id="matn" placeholder="Yangi vazifa…"> <button>Qo‘shish</button></form>
@@ -983,9 +983,9 @@ sana();
   </script></div>
 
   <div class="boss">
-    <h3>Mini-task: the night mode button</h3>
-    <p><code>#rejim</code> when the button is pressed <code>body</code> to element <code>tun</code> add the class , remove it when clicking again (<code>classList.toggle</code>Change the text of the button as well: night mode <code>☀️ Kunduzgi</code>, otherwise <code>🌙 Tungi</code>. <span class="xp">+ 30 of XP</span></p>
-    <div class="w-web" data-title="Night mode (classList.toggle) is not available" data-height="150">
+    <h3>Mini task: a night mode button</h3>
+    <p>When the <code>#rejim</code> button is pressed, the <code>tun</code> class should be added to the <code>body</code> element, and removed when pressed again (<code>classList.toggle</code>). The button text should change too: in night mode — <code>☀️ Kunduzgi</code>, otherwise — <code>🌙 Tungi</code>. <span class="xp">+30 XP</span></p>
+    <div class="w-web" data-title="Night mode (classList.toggle)" data-height="150">
     <script type="text/plain" class="html">
 <button id="rejim">🌙 Tungi</button>
 <p>Instagram, Telegram va YouTube’dagi kabi tun rejimi.</p>
@@ -1023,21 +1023,21 @@ btn.addEventListener("click", () => {
   </script></div>
 </section>
 
-<section class="sec" data-toc="Promise, Fetch and AJAX" data-sub="Topic 9.3">
+<section class="sec" data-toc="Promise, Fetch, AJAX" data-sub="Topic 9.3">
   <h2>Promises, Fetch and AJAX</h2>
-  <p class="lead-p">You're in the kitchen and you order, and the waiter says, "I'll bring it when I can", and then he goes on to serve at other tables. <b>does not wait</b>. JavaScript can handle network requests in the same way <b>asynchronously</b> The request is sent, and the page continues to run until it receives a response.</p>
+  <p class="lead-p">You ordered at a restaurant: the waiter says “I’ll bring it when it’s ready” and goes on serving other tables. He does <b>not stand waiting</b> for the cook to make the food. JavaScript performs network requests the same way — <b>asynchronously</b>: the request is sent, and the page keeps working until the response arrives.</p>
 
   <h3>Synchronous and asynchronous code</h3>
   <pre class="code"><span class="code-cap">in what order is it printed?</span><span class="tb">console</span>.log(<span class="ts">"1. Buyurtma berildi"</span>);
 setTimeout(() =&gt; <span class="tb">console</span>.log(<span class="ts">"3. Osh tayyor!"</span>), <span class="tn">2000</span>);   <span class="tc">// 2 soniyadan keyin</span>
 <span class="tb">console</span>.log(<span class="ts">"2. Ofitsiant boshqa stolga ketdi"</span>);
 <span class="tc">// Natija: 1 → 2 → (2 soniya) → 3</span></pre>
-  <p>The old way of processing an asynchronous result <b>callback</b>: Call this function when it's ready. If you need multiple requests in a row, the callbacks will overlap and create a "callback hell". <b>The Promise</b> was added.</p>
+  <p>The old way of handling an asynchronous result is a <b>callback</b>: “call this function when it is ready”. If several requests are needed in sequence, callbacks nest inside each other and “callback hell” appears. To solve this, <b>Promise</b> was added in ES6.</p>
 
-  <h3>Promise: a small portion of the future outcome</h3>
-  <div class="callout def"><span class="ct">Definition</span><p><strong>The Promise</strong> is an object that represents the future outcome of an asynchronous action. <b>and pending</b> (expected), <b>fulfilled</b> (successfully executed, has value), <b>rejected</b> The state changes once and is irreversible.</p></div>
+  <h3>Promise: a “receipt” for a future result</h3>
+  <div class="callout def"><span class="ct">Definition</span><p>A <strong>Promise</strong> is an object representing the future result of an asynchronous operation. It is in one of three states: <b>pending</b> (waiting), <b>fulfilled</b> (completed successfully, has a value), <b>rejected</b> (rejected with an error). The state changes once and never goes back.</p></div>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">then / catch string</h4><pre class="code">fetch(<span class="ts">"/api/kurs"</span>)
+    <div class="card"><h4 style="margin-top:0">then / catch chain</h4><pre class="code">fetch(<span class="ts">"/api/kurs"</span>)
   .then(res =&gt; res.json())
   .then(data =&gt; korsat(data))
   .catch(err =&gt; xato(err))
@@ -1050,7 +1050,7 @@ setTimeout(() =&gt; <span class="tb">console</span>.log(<span class="ts">"3. Osh
   } <span class="tk">catch</span> (err) { xato(err); }
 }</pre></div>
   </div>
-  <p><code>await</code> Until Promise is resolved <b>only this function</b> pauses the rest of the page. This text looks like synchronous code, so it's easy to read. You can also create Promise yourself:</p>
+  <p><code>await</code> “pauses” <b>only this function</b> until the Promise settles — the rest of the page keeps working. This notation looks like synchronous code, so it is easy to read. You can also create a Promise yourself:</p>
   <pre class="code"><span class="code-cap">your own Promise</span><span class="tk">const</span> osh = <span class="tk">new</span> Promise((resolve, reject) =&gt; {
   setTimeout(() =&gt; {
     <span class="tk">const</span> guruchBor = <span class="tk">true</span>;
@@ -1059,8 +1059,8 @@ setTimeout(() =&gt; <span class="tb">console</span>.log(<span class="ts">"3. Osh
 });
 osh.then(x =&gt; <span class="tb">console</span>.log(x)).catch(e =&gt; <span class="tb">console</span>.log(e.message));</pre>
 
-  <h3>Studio: timeline of requests</h3>
-  <p>A page needs to get data from three APIs. <b>sequentially</b> (<code>await</code> sequentially) or <b>parallel to</b> (<code>Promise.all</code>If you tick , that request will be rejected <code>catch</code> And you can see how it works.</p>
+  <h3>Studio: request timeline</h3>
+  <p>A page needs data from three APIs. Try sending the requests <b>sequentially</b> (<code>await</code> one after another) or <b>in parallel</b> (<code>Promise.all</code>) and compare the total time. If you tick “Error”, that request is rejected and you will see how <code>catch</code> works.</p>
   <div class="card" id="m09-vaqt">
     <style>
       #m09-vaqt .m09-r{display:grid;grid-template-columns:150px 1fr 110px;gap:8px;align-items:center;margin:7px 0;font-size:.9rem}
@@ -1073,13 +1073,13 @@ osh.then(x =&gt; <span class="tb">console</span>.log(x)).catch(e =&gt; <span cla
       #m09-vaqt .m09-res{margin-top:10px;padding:10px 14px;border-radius:12px;background:var(--surface-2);font:14px/1.6 var(--f-mono);white-space:pre-wrap}
       #m09-vaqt label{font-size:.85rem}
     </style>
-    <h4 style="margin-top:0">Asynchronous query timeline</h4>
+    <h4 style="margin-top:0">⏱ Timeline of asynchronous requests</h4>
     <div class="m09-rows"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-      <button class="btn sm primary m09-seq" type="button">▶ In a row (await)</button>
-      <button class="btn sm primary m09-par" type="button">Parallel (Promise. all)</button>
+      <button class="btn sm primary m09-seq" type="button">▶ Sequential (await)</button>
+      <button class="btn sm primary m09-par" type="button">⚡ Parallel (Promise.all)</button>
     </div>
-    <div class="m09-res">Click the button...</div>
+    <div class="m09-res">Press a button…</div>
   </div>
   <script>
   (function(){
@@ -1104,8 +1104,8 @@ osh.then(x =&gt; <span class="tb">console</span>.log(x)).catch(e =&gt; <span cla
   })();
   </script>
 
-  <h3>Fetch API is</h3>
-  <p><code>fetch(url, sozlamalar)</code> A modern function that sends an HTTP request to a server. It returns Promise; the response (<code>Response</code>When he comes, he will take away his body. <code>res.json()</code> or <code>res.text()</code> (This is also Promise). Important vulnerability: fetch only <b>when the network is disconnected</b> rejected; Promise even if server returns 404 or 500 <b>completed</b> is <code>res.ok</code> You can check it out for yourself.</p>
+  <h3>Fetch API</h3>
+  <p><code>fetch(url, sozlamalar)</code> is the modern function that sends an HTTP request to a server. It returns a Promise; when the response (<code>Response</code>) arrives, you read its body with <code>res.json()</code> or <code>res.text()</code> (also a Promise). An important subtlety: fetch is rejected only when <b>the network fails</b>; even if the server returns 404 or 500, the Promise counts as <b>fulfilled</b> — you must check <code>res.ok</code> yourself.</p>
   <pre class="code"><span class="code-cap">GET and POST requests</span><span class="tc">// GET — ma’lumot olish</span>
 <span class="tk">const</span> res = <span class="tk">await</span> fetch(<span class="ts">"https://api.misol.uz/talabalar?guruh=KI-21"</span>);
 <span class="tk">if</span> (!res.ok) <span class="tk">throw new</span> Error(<span class="ts">"HTTP "</span> + res.status);
@@ -1117,8 +1117,8 @@ osh.then(x =&gt; <span class="tb">console</span>.log(x)).catch(e =&gt; <span cla
   headers: { <span class="ts">"Content-Type"</span>: <span class="ts">"application/json"</span> },
   body: JSON.stringify({ ism: <span class="ts">"Aziza"</span>, guruh: <span class="ts">"KI-21"</span> })
 });</pre>
-  <p>In a live editor, referring to the real Internet address may not always work (network, CORS restrictions). <b>data: name</b> it is also valid <code>fetch</code>The rest of the code is identical to the actual API.</p>
-  <div class="w-web" data-title="fetch + async/await: schedule of courses" data-height="260">
+  <p>In the live editor, requests to a real internet address may not always work (network, CORS restrictions). So below we use a <b>data: URL</b> — it is also a real <code>fetch</code>, only the “server” response is written into the address itself. The rest of the code is exactly the same as with a real API.</p>
+  <div class="w-web" data-title="fetch + async/await: an exchange rate table" data-height="260">
   <script type="text/plain" class="html">
 <h3>💱 Valyuta kurslari (namuna ma’lumot)</h3>
 <button id="yukla">Yuklash</button> <span id="holat"></span>
@@ -1157,26 +1157,26 @@ async function yukla() {
 document.getElementById("yukla").addEventListener("click", yukla);
   </script></div>
 
-  <h3>AJAX: idea and history</h3>
-  <p><b>AJAX</b> The term was popularized in 2005 by Jesse James Garrett's article: sharing data with a server in the background without reloading the page. <code>XMLHttpRequest</code> In the early days, it was common for people to use an XHR object and then XML data - hence the name X. Gmail and Google Maps were popular early examples of this approach. Today, AJAX refers to the method itself: a tool <code>fetch</code>, format based on <b>JSON</b>.</p>
+  <h3>AJAX: the idea and history</h3>
+  <p>The term <b>AJAX</b> became popular in 2005 with an article by Jesse James Garrett: exchanging data with the server in the background, without reloading the page. Back then this was done with the <code>XMLHttpRequest</code> (XHR) object, and the data was often in XML format — hence the “X” in the name. Gmail and Google Maps were famous early examples of this approach. Today “AJAX” means the technique itself: the tool is <code>fetch</code>, the format is mostly <b>JSON</b>.</p>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0">The old one is XMLHttpRequest</h4><pre class="code"><span class="tk">const</span> xhr = <span class="tk">new</span> XMLHttpRequest();
+    <div class="card"><h4 style="margin-top:0">Old: XMLHttpRequest</h4><pre class="code"><span class="tk">const</span> xhr = <span class="tk">new</span> XMLHttpRequest();
 xhr.open(<span class="ts">"GET"</span>, <span class="ts">"/api/kurs"</span>);
 xhr.onload = () =&gt; {
   <span class="tk">if</span> (xhr.status === <span class="tn">200</span>)
     korsat(JSON.parse(xhr.responseText));
 };
 xhr.send();</pre></div>
-    <div class="card"><h4 style="margin-top:0">New: fetch</h4><pre class="code"><span class="tk">const</span> res = <span class="tk">await</span> fetch(<span class="ts">"/api/kurs"</span>);
+    <div class="card"><h4 style="margin-top:0">Modern: fetch</h4><pre class="code"><span class="tk">const</span> res = <span class="tk">await</span> fetch(<span class="ts">"/api/kurs"</span>);
 <span class="tk">if</span> (res.ok)
-  korsat(<span class="tk">await</span> res.json());</pre><p style="margin:0">It's based on the Promise, short and easy to read.</p></div>
+  korsat(<span class="tk">await</span> res.json());</pre><p style="margin:0">Promise-based, short, easy to read.</p></div>
   </div>
-  <div class="callout info"><span class="ct">Next Steps</span><p>You write the server itself (PHP, MySQL) in the 1013 lectures; and in Lab 20 you use a fetch from this lesson to retrieve data from your PHP server and refresh the page. <b>CORS</b> rules apply if the server doesn't allow it, JS can't read your response.</p></div>
+  <div class="callout info"><span class="ct">Next steps</span><p>You will write the server itself (PHP, MySQL) in Lectures 10–13; in Lab work 20 you will use the fetch from this lesson to get data from your own PHP server and update the page. When the browser sends a request to an API on another domain, <b>CORS</b> rules apply — if the server does not allow it, JS cannot read the response.</p></div>
 
   <div class="boss">
-    <h3>Mini-task: Upload the group list</h3>
-    <p>In the JS <code>URL</code> from the address <code>fetch</code> Take the student population and calculate each <code>#royxat</code> into <code>&lt;li&gt;Ism (ball)&lt;/li&gt;</code> output in the form, e.g., <code>Aziza (87)</code>. <code>#holat</code> and <code>Yuklandi: 3 ta</code> The button is not needed should be loaded when the page opens. <span class="xp">+ 40 XP</span></p>
-    <div class="w-web" data-title="fetch: list of students" data-height="160">
+    <h3>Mini task: load the group list</h3>
+    <p>Get the array of students from the <code>URL</code> address in JS with <code>fetch</code> and output each student inside <code>#royxat</code> in the form <code>&lt;li&gt;Ism (ball)&lt;/li&gt;</code>, for example <code>Aziza (87)</code>. Write <code>Yuklandi: 3 ta</code> into <code>#holat</code>. No button is needed — load it as soon as the page opens. <span class="xp">+40 XP</span></p>
+    <div class="w-web" data-title="fetch: a list of students" data-height="160">
     <script type="text/plain" class="html">
 <ul id="royxat"></ul>
 <p id="holat">⏳</p>
@@ -1223,16 +1223,16 @@ yukla();
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td>The script <code>&lt;head&gt;</code> in, element not yet available</td><td><code>getElementById</code> → null; TypeError: Cannot read properties of null</td><td>The script <code>&lt;/body&gt;</code> put in front of or <code>defer</code> (9th lab)</td></tr>
-    <tr><td><code>addEventListener("click", f())</code></td><td>f is called immediately, nothing happens when pressed</td><td><code>addEventListener("click", f)</code></td></tr>
-    <tr><td><code>"onclick"</code> or <code>"Click"</code> event name</td><td>listener never works</td><td>without prefix, lower case: <code>"click"</code></td></tr>
-    <tr><td><code>querySelectorAll(…).classList.add</code></td><td>TypeError There is no classList in NodeList</td><td><code>.forEach(el =&gt; el.classList.add(…))</code></td></tr>
-    <tr><td>User text <code>innerHTML</code> and</td><td>XSS may run a foreign script</td><td><code>textContent</code></td></tr>
-    <tr><td>The form ... <code>submit</code> in the <code>preventDefault</code> not available</td><td>page reloads and the result is lost</td><td><code>e.preventDefault()</code></td></tr>
-    <tr><td><code>const data = fetch(url).json()</code></td><td>TypeError fetch Returns Promise , which is</td><td><code>const res = await fetch(url); const data = await res.json();</code></td></tr>
-    <tr><td><code>await</code> within a simple function</td><td>SyntaxError of the name</td><td>the function <code>async</code> and</td></tr>
+    <tr><td>The script is in <code>&lt;head&gt;</code>, the element does not exist yet</td><td><code>getElementById</code> → null; TypeError: Cannot read properties of null</td><td>Put the script before <code>&lt;/body&gt;</code> or use <code>defer</code> (Lab 9)</td></tr>
+    <tr><td><code>addEventListener("click", f())</code></td><td>f is called immediately, nothing happens on click</td><td><code>addEventListener("click", f)</code></td></tr>
+    <tr><td>Event name <code>"onclick"</code> or <code>"Click"</code></td><td>the listener never fires</td><td>without a prefix, in lowercase: <code>"click"</code></td></tr>
+    <tr><td><code>querySelectorAll(…).classList.add</code></td><td>TypeError — a NodeList has no classList</td><td><code>.forEach(el =&gt; el.classList.add(…))</code></td></tr>
+    <tr><td>User text put into <code>innerHTML</code></td><td>XSS — a foreign script may run</td><td><code>textContent</code></td></tr>
+    <tr><td>No <code>preventDefault</code> on form <code>submit</code></td><td>the page reloads and the result is lost</td><td><code>e.preventDefault()</code></td></tr>
+    <tr><td><code>const data = fetch(url).json()</code></td><td>TypeError — fetch returns a Promise</td><td><code>const res = await fetch(url); const data = await res.json();</code></td></tr>
+    <tr><td><code>await</code> inside an ordinary function</td><td>SyntaxError</td><td>make the function <code>async</code></td></tr>
   </tbody></table></div>
-  <div class="w-web" data-title="Bug hunt : like button" data-height="150" data-desc="Each time you click, the # number should increase by 1 and the button must be added to the class Clicked.">
+  <div class="w-web" data-title="Bug hunt 🐞: the like button" data-height="150" data-desc="On every click #son should increase by 1 and the button should get the “bosildi” class. There are 3 errors in the code.">
   <script type="text/plain" class="html">
 <button id="layk">❤️ <span id="son">0</span></button>
   </script>
@@ -1274,17 +1274,17 @@ btn.addEventListener("click", bos);
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
-    <li>The event → listener → DOM variable: <code>el.addEventListener("click", fn)</code> (fn without parentheses!).</li>
-    <li><code>e.target</code>, <code>e.key</code>, <code>e.preventDefault()</code>; bubbling → delegation (to each parent who listens).</li>
+    <li>Event → listener → DOM change: <code>el.addEventListener("click", fn)</code> (fn — without parentheses!).</li>
+    <li><code>e.target</code>, <code>e.key</code>, <code>e.preventDefault()</code>; bubbling → delegation (one listener on the parent).</li>
     <li>DOM: querySelector(All), textContent, classList, style, createElement, append, remove.</li>
-    <li>Asynchronous: setTimeout, Promise (pending → fulfilled/rejected), then/catch/finally</li>
-    <li>async/await + try/catch; Promise.all parallel requests</li>
-    <li>fetch → <code>res.ok</code> checked → <code>await res.json()</code>; AJAX Exchange with the server without updating the page.</li>
+    <li>Asynchronous code: setTimeout, Promise (pending → fulfilled/rejected), then/catch/finally.</li>
+    <li>async/await + try/catch; Promise.all — parallel requests.</li>
+    <li>fetch → check <code>res.ok</code> → <code>await res.json()</code>; AJAX — exchanging data with the server without refreshing the page.</li>
   </ol></div>
   <div class="hayot">
-    <div><span class="e">💬</span><b>Telegram Web</b>Enter (keydown) → new message li (createElement) → fetch POST → when the server receives a reply ✓✓</div>
-    <div><span class="e">🛒</span><b>Grapes and raisins</b>To the basket (click, delegate) → count (textContent) → query to the basket API.</div>
-    <div><span class="e">🌤</span><b>Weather widget</b>When a page is loaded (DOMContentLoaded) fetch → JSON → DOM</div>
+    <div><span class="e">💬</span><b>Telegram Web</b>Enter (keydown) → a new message li (createElement) → fetch POST to the server → ✓✓ when the response arrives.</div>
+    <div><span class="e">🛒</span><b>Uzum</b>“Add to cart” (click, delegation) → counter (textContent) → request to the cart API.</div>
+    <div><span class="e">🌤</span><b>Weather widget</b>When the page opens (DOMContentLoaded): fetch → JSON → drawing into the DOM.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
   [{"s":"When a DOM is changed, the HTML file on the server changes as well.","a":false,"e":"The DOM is a browser memory model. Everything returns to the original state when the page is refreshed."},
@@ -1314,50 +1314,50 @@ btn.addEventListener("click", bos);
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>What is event-driven programming, and how does it differ from sequential programming?</summary><p>The code registers the listeners and waits for events; functions are called when an event occurs, and a sequence of programs is executed from start to finish.</p></details>
-    <details class="qa"><summary>Compare three ways to connect with the audience of a story.</summary><p>The HTML attribute (onclick="...") is old, mixed; the DOM property (el.onclick) is a single function; addEventListener has multiple listeners, removable, recommended.</p></details>
-    <details class="qa"><summary>What is the difference between e.target and e.currentTarget ?</summary><p>target the element where the event actually occurred; currentTarget the element to which the listener is connected (usually parent in delegation).</p></details>
-    <details class="qa"><summary>Give an example of bubbling and delegation.</summary><p>When a button inside the li is clicked, the click event will be uploaded to the li, ul, body.</p></details>
-    <details class="qa"><summary>What is a DOM, and how does it differ from an HTML file?</summary><p>DOM is a tree of objects that the browser builds in memory based on HTML. JS changes the DOM; the HTML file does not change.</p></details>
-    <details class="qa"><summary>What is the difference between textContent and innerHTML, and what are its security features?</summary><p>textContent plain text; innerHTML is interpreted as HTML. Pasting user-generated content into innerHTML opens the door to an XSS attack.</p></details>
-    <details class="qa"><summary>Explain the steps to add a new element to the page.</summary><p>Create with createElement → assign textContent/class/attributes → append (or prepend, before, after) to the DOM.</p></details>
-    <details class="qa"><summary>Explain the promise states and then/catch/finally.</summary><p>pending → fulfilled or rejected. then successful, catch wrong, finally code that is executed either way.</p></details>
-    <details class="qa"><summary>What are the advantages of async/await?</summary><p>Asynchronous code reads like synchronous code, errors are caught with simple try/catch, then chains are not needed.</p></details>
-    <details class="qa"><summary>Why is res.ok checked after fetch?</summary><p>fetch also returns Promise as fulfilled in HTTP error codes (404, 500); only rejects it for a network error. res.ok or res.status is checked to distinguish between the wrong response and the correct one.</p></details>
+    <details class="qa"><summary>What is event-driven programming? How does it differ from an ordinary sequential program?</summary><p>The code registers listeners and waits for events; functions are called when an event happens. A sequential program, by contrast, runs from start to finish and ends.</p></details>
+    <details class="qa"><summary>Compare the three ways of attaching an event listener.</summary><p>HTML attribute (onclick="…") — old, mixes code; DOM property (el.onclick) — only one function; addEventListener — several listeners, can be removed, recommended.</p></details>
+    <details class="qa"><summary>What is the difference between e.target and e.currentTarget?</summary><p>target is the element where the event actually happened; currentTarget is the element the listener is attached to (usually the parent in delegation).</p></details>
+    <details class="qa"><summary>Explain bubbling and delegation with an example.</summary><p>If a button inside an li is clicked, the click event rises to the li, ul and body. So you can put one listener on the ul and find out through e.target which button was pressed.</p></details>
+    <details class="qa"><summary>What is the DOM and how does it differ from the HTML file?</summary><p>The DOM is a tree of objects the browser builds in memory from the HTML. JS changes the DOM; the HTML file does not change.</p></details>
+    <details class="qa"><summary>What is the difference between textContent and innerHTML, including security?</summary><p>textContent is plain text; innerHTML is interpreted as HTML. Putting user text into innerHTML opens the door to an XSS attack.</p></details>
+    <details class="qa"><summary>Name the steps for adding a new element to a page.</summary><p>Create it with createElement → set textContent/class/attributes → add it to the DOM with append (or prepend, before, after).</p></details>
+    <details class="qa"><summary>Explain the states of a Promise and what then/catch/finally do.</summary><p>pending → fulfilled or rejected. then — the successful result, catch — an error, finally — code that runs in both cases.</p></details>
+    <details class="qa"><summary>What is the advantage of the async/await notation?</summary><p>Asynchronous code reads like synchronous code, errors are caught with an ordinary try/catch, and then chains are not needed.</p></details>
+    <details class="qa"><summary>Why is res.ok checked after fetch?</summary><p>fetch returns a fulfilled Promise even for HTTP error codes (404, 500); it rejects only on a network error. To tell an error response apart, res.ok or res.status is checked.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Working knowledge of the REST API and how to use it with AJAX.</b> (6 hours)</p>
+  <p>Independent work topic from the course syllabus: <b>“Practical work on the concept of a REST API and using it with AJAX.”</b> (6 hours).</p>
   <ol class="num-list">
-    <li>Briefly conceptualize the REST principles: resource and URL, HTTP methods (GET, POST, PUT/PATCH, DELETE) and their compatibility with CRUD, state codes (200, 201, 400, 404, 500), and JSON response.</li>
-    <li>Run 3 requests in the browser console with one of the open test APIs (e.g., a fake REST service such as JSONPlaceholder): register, retrieve a single entry, send a new entry by POST. Screenshot the request and responses under DevTools → Network tab.</li>
-    <li>Create a page of your choice: fetch + async/await, load status () and error state (try/catch, res.ok), result plotted in DOM, at least one event (search, filter or button) running. If the Internet API doesn't work, use data: URL or local JSON file</li>
+    <li>Briefly summarize the REST principles: resource and URL, HTTP methods (GET, POST, PUT/PATCH, DELETE) and how they match CRUD, status codes (200, 201, 400, 404, 500), JSON response.</li>
+    <li>Using one of the open test APIs (for example, fake REST services such as JSONPlaceholder), make 3 requests in the browser console: get a list, get a single record, send a new record with POST. Take screenshots of the requests and responses in the DevTools → Network tab.</li>
+    <li>Create a page for your variant: data is fetched with fetch + async/await, a loading state («⏳») and an error state (try/catch, res.ok) are shown, the result is drawn into the DOM, and at least one event (search, filter or button) works. If the internet API does not work, use a data: URL or a local JSON file.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Postlar lentasi: /posts dan ro‘yxat olib, kartalar ko‘rinishida chiqaring; «Yana yuklash» tugmasi keyingi 5 tasini qo‘shsin.","Foydalanuvchilar katalogi: /users ro‘yxati; ism bo‘yicha jonli qidiruv (input hodisasi).","Tasks (truth): completed/unfinished filter, sample PATCH request when checkbox is clicked.","Comments: Load comments for the selected post ID (select change event).","Albums and photos: Once you've selected an album, go to the photo gallery and create a small gallery.","Currency rates: The exchange rate from the JSON file, converted when you enter a sum (input event).","Weather ticket: When a city is selected (Andijan, Tashkent, Samarkand), get the data from JSON and display with an icon.","Book catalog: books from JSON, filtered by genre buttons (delegation).","New message form: Send JSON with a POST request, displaying the id of the response on the page.","Victoria: questions are loaded from JSON, true/false color when clicked, score at the end.","Parallel yuklash: uch xil resursni Promise.all bilan bir vaqtda olib, umumiy yuklanish vaqtini ko‘rsating.","Error-resistant page: the request to the wrong URL, a user-defined error message and a Retry button."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>REST perspective: methods, CRUD compatibility, status codes are correctly highlighted; Network screenshots are included</td><td>2</td></tr>
-    <tr><td>fetch + async/await, res.ok check and try/catch correctly applied</td><td>1</td></tr>
-    <tr><td>The result is plotted on the DOM, load/error states are shown, at least one event runs</td><td>1</td></tr>
-    <tr><td>Clean code; extract user text through textContent (without HSS)</td><td>1</td></tr>
+    <tr><td>REST summary: methods, the CRUD mapping and status codes are covered correctly; Network screenshots are included</td><td>2</td></tr>
+    <tr><td>fetch + async/await, the res.ok check and try/catch are applied correctly</td><td>1</td></tr>
+    <tr><td>The result is drawn into the DOM, loading/error states are shown, at least one event works</td><td>1</td></tr>
+    <tr><td>The code is clean; user text is output through textContent (no XSS)</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>Events and events</b>The page waits for events: click, input, submit, keydown... addEventListener is the recommended method.</div>
-    <div><b>Event object</b>, stop propagation.</div>
-    <div><b>The delegation</b>Because of bubbling, one parent listener is a multi-dynamic element.</div>
+    <div><b>Events</b>The page waits for events: click, input, submit, keydown… addEventListener is the recommended way.</div>
+    <div><b>Event object</b>target, key, preventDefault, stopPropagation.</div>
+    <div><b>Delegation</b>Thanks to bubbling, one listener on the parent serves many dynamic elements.</div>
     <div><b>DOM</b>A tree in the browser's memory; we find elements with querySelector and change them with textContent/classList/style.</div>
-    <div><b>Creating it</b>createElement → adjustment → append; remove to delete</div>
-    <div><b>Asynchronously</b>No long-term work is expected; Promise future outcome (pending/fulfilled/rejected).</div>
-    <div><b>async / wait</b>Easy to read asynchronous code; errors with try/catch; Promise.all parallel</div>
-    <div><b>fetch and AJAX</b>Exchange JSON with the server without updating the page; check res.ok</div>
+    <div><b>Creation</b>createElement → configure → append; remove deletes.</div>
+    <div><b>Asynchronous</b>Long jobs are not waited for; a Promise is a future result (pending/fulfilled/rejected).</div>
+    <div><b>async/await</b>Readable asynchronous code; errors with try/catch; Promise.all runs in parallel.</div>
+    <div><b>fetch and AJAX</b>Exchanging JSON with the server without refreshing the page; check res.ok.</div>
   </div>
 </section>
 <section class="final" id="natija">

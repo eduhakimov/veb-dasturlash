@@ -652,13 +652,13 @@ code{color:var(--accent)}
   </div>
   <div class="num">18</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>能够解释session_start()、$_SESSION与PHPSESSID Cookie如何协同工作</li><li>能够用password_hash() / password_verify()编写安全的登录页，并用session_regenerate_id(true)防范会话固定</li><li>能够通过auth.php“守卫”文件，让页面只对已登录且具有所需角色的用户开放</li><li>能够完整编写退出（logout）流程：清空$_SESSION、删除Cookie、session_destroy()</li><li>您可以根据HttpOnly，Secure和SameSite的 Cookie设置和停机时间来解释为什么需要它们</li><li>客户端登录表单，密码强度计，尝试限制和角色权限逻辑都可以用JavaScript编写并自动验证</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>PHP 会话管理与简单的用户身份认证</li></ol></div></div><div class="pyto"><p>这两个问题不要混： <b>验证时间</b> 你是谁？ （登录 + 密码） <b>授权使用</b> 现在，在实验室里，你会输入这两种密码.请记住：密码永远不会被公开存储. <code>password_hash()</code>!</p></div></section>
-<div class="hook"><b class="q">如果HTTP是"记忆"，那么HEMIS怎么会认出你呢？</b><p>HTTP 协议将每个请求视为一个单独的"新熟人"：服务器不会记住前一次访问的人. 那么，为什么你只要在 HEMIS 中输入一条密码，接下来的 20 页就会知道你是 "Aziza Karimova"？ 秘很简单：服务器给了你第一次访问时的特殊信息. <b>一张票</b> 提供一个随机标识符，浏览器在每次请求时都会使用它 <b>这是一个cookie</b> 今天，我们将学习如何正确地交出这张票，正确地检查它，并避免盗窃.</p></div>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将…</h4><ul class="clean"><li>能够解释session_start()、$_SESSION与PHPSESSID Cookie如何协同工作</li><li>能够用password_hash() / password_verify()编写安全的登录页，并用session_regenerate_id(true)防范会话固定</li><li>能够通过auth.php“守卫”文件，让页面只对已登录且具有所需角色的用户开放</li><li>能够完整编写退出（logout）流程：清空$_SESSION、删除Cookie、session_destroy()</li><li>您可以根据HttpOnly，Secure和SameSite的 Cookie设置和停机时间来解释为什么需要它们</li><li>客户端登录表单，密码强度计，尝试限制和角色权限逻辑都可以用JavaScript编写并自动验证</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>PHP 会话管理与简单的用户身份认证</li></ol></div></div><div class="pyto"><p>不要混淆两个问题：<b>身份认证</b>是“你是谁？”（登录名 + 密码），<b>授权</b>是“你可以做什么？”（角色、权限）。在今天的实验课上，两者你都要编写。请记住：密码绝不能以明文保存——只能用 <code>password_hash()</code>！</p></div></section>
+<div class="hook"><b class="q">既然 HTTP 是“无记忆”的，HEMIS 怎么认出你？</b><p>HTTP 协议把每个请求都单独看待，当作“初次见面”：服务器不记得上一个请求是谁发来的。那为什么在 HEMIS 中只输入一次密码，之后的 20 个页面都认得你是“Aziza Karimova”？秘密很简单：首次登录时，服务器发给你一张特殊的<b>凭票</b>——一个随机标识符，浏览器在每次请求时都以 <b>cookie</b> 的形式把它带回来。谁拿到这张凭票，谁就成了“你”。今天你将学习如何正确发放凭票、正确校验并防止它被盗。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
   <h2>关键术语</h2>
-  <p class="lead-p">首先，记住它是什么意思，然后点击查看.</p>
-  <div class="w-flip" data-title="8个术语"><script type="application/json">
+  <p class="lead-p">先试着回想含义，再点击卡片核对。</p>
+  <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
    {"t":"Sessiya (session)","d":"连接一个用户的连续请求， <b>在服务器上</b> 存储的数据集. 在PHP中，标准状态是文件： <code>sess_&lt;id&gt;</code>."},
    {"t":"PHPSESSID","d":"记录会话ID的 cookie 的标准名称. 浏览器只能存储这个随机行， 数据本身在服务器上."},
@@ -675,80 +675,80 @@ code{color:var(--accent)}
 <section class="sec" data-toc="关于实验课" data-sub="导论">
   <h2>关于实验课</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 实验目的</h4><p>处理PHP会话并创建简单但安全的身份验证系统：登录，保护页面，角色，退出，停用. 实践基本的反会话攻击 （盗窃，伪造） 和防御. 在JavaScript中编写客户端界面逻辑.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 设备与软件</h4><p>无论是电脑或智能手机，还是现代浏览器. HTML/CSS/JS命令都会在此页面上运行. PHP部分： <b>XAMPP</b> 或根据 <b>服务器</b> （Apache + PHP 8.x + MySQL/MariaDB），phpMyAdmin，VS Code. 浏览器的DevTools面板 （F12 → Application → Cookies） 用于跟踪会话cookie的情况</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 实验目的</h4><p>掌握 PHP 会话，构建一个简单但安全的身份认证系统：登录、受保护页面、角色、退出、闲置超时。在实践中了解针对会话的主要攻击（劫持、固定）及其防护方法。用 JavaScript 编写客户端界面逻辑。</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 设备与软件</h4><p>一台电脑或智能手机和现代浏览器。HTML/CSS/JS 任务可直接在本页面运行。PHP 部分需要：<b>XAMPP</b> 或 <b>OpenServer</b>（Apache + PHP 8.x + MySQL/MariaDB）、phpMyAdmin、VS Code。使用浏览器的 DevTools 面板（F12 → Application → Cookies）观察会话 cookie。</p></div>
   </div>
   <h3>执行步骤</h3>
   <ol class="num-list">
-    <li>阅读笔记，并按照图表来看会话链.</li>
-    <li>在"会话实验室"中，尝试登录，浏览页面，将时间推进，退出;然后在保护开启和关闭的情况下重复这两次攻击.</li>
-    <li>在HAMPP的示例任务 <code>sessiya.php</code>, <code>login.php</code>, <code>auth.php</code>, <code>profil.php</code>, <code>logout.php</code> 写入文件; 在 DevTools 中跟踪 PHPSESSID 的变化.</li>
-    <li>在测试工作中，先预测结果，然后验证.</li>
-    <li>完成8个独立任务 ，每次 <b>检查</b> 按一下"开始".</li>
+    <li>阅读“理论提示”，并在示意图上跟踪会话流程。</li>
+    <li>在“会话实验室”中试试登录、在页面间跳转、把时间快进以及退出；然后分别在开启和关闭防护的情况下重现两种攻击。</li>
+    <li>按照示例任务，在 XAMPP 中编写 <code>sessiya.php</code>、<code>login.php</code>、<code>auth.php</code>、<code>profil.php</code>、<code>logout.php</code> 文件；在 DevTools 中观察 PHPSESSID 的变化。</li>
+    <li>做试验题时，先预测结果，再进行验证。</li>
+    <li>完成 8 个自主练习任务，并在每个任务中点击 <b>🧪 检查</b>。</li>
     <li>请完成 Boss level 并准备报告。</li>
   </ol>
   <h3>报告格式</h3>
   <ul class="checklist">
-    <li data-pts="1">标题：科目，实验室工作号码和主题，个人资料，组</li>
-    <li data-pts="2">带有PHP文件代码注释; <code>foydalanuvchilar</code> 表格结构 （密码列哈希）</li>
-    <li data-pts="2">DevTools 屏幕截图： 在登录前和之后的 PHPSESSID值 （是否可再生）， HttpOnly符号</li>
-    <li data-pts="2">测试：错误的密码，未登录保护页面而尝试访问，缺少角色，退出后使用"返回"按</li>
-    <li data-pts="2">独立任务和Boss级别结果 （所有要求为绿色）</li>
-    <li data-pts="1">摘要： 两起Sessio实验室袭击以及阻止它们的防御措施</li>
+    <li data-pts="1">封面：课程名称、实验课编号与题目、姓名、班级</li>
+    <li data-pts="2">带注释的 PHP 文件代码；<code>foydalanuvchilar</code> 表的结构（密码列存放哈希值）</li>
+    <li data-pts="2">DevTools 截图：登录前后的 PHPSESSID 值（说明 regenerate 生效）以及 HttpOnly 标记</li>
+    <li data-pts="2">测试：密码错误、未登录访问受保护页面、角色权限不足、退出后点击“后退”按钮</li>
+    <li data-pts="2">自主练习任务和终极关卡的 🧪 检查结果（所有要求均为绿色）</li>
+    <li data-pts="1">总结：“会话实验室”中的两种攻击以及阻止它们的防护措施</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <p class="lead-p">会议衣柜系统：你把外套 （数据） 交给我， <b>数字代币</b> 子会留在衣柜里，如果丢掉它的人可以拿到.</p>
+  <p class="lead-p">会话就像“衣帽间系统”：你把外套（数据）交出去，手里只拿到一个<b>号码牌</b>（PHPSESSID）。外套留在衣帽间（服务器）里；如果号码牌丢了，谁捡到谁就能取走外套。</p>
   <figure class="fig">
-    <svg viewBox="0 0 760 250" role="img" aria-label="节点链">
+    <svg viewBox="0 0 760 250" role="img" aria-label="会话流程">
       <defs><marker id="a18ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#60A5FA"/></marker></defs>
       <g font-family="DM Sans, Segoe UI, sans-serif" font-size="13" fill="currentColor">
         <rect x="10" y="20" width="170" height="210" rx="16" fill="#60A5FA" fill-opacity=".1" stroke="#60A5FA"/>
-        <text x="95" y="46" text-anchor="middle" font-weight="700">浏览器</text>
-        <text x="95" y="80" text-anchor="middle" font-family="Fira Code, monospace" font-size="11">PHPSESSID= 在</text>
-        <text x="95" y="96" text-anchor="middle" font-family="Fira Code, monospace" font-size="11">k3v9...q1 没有</text>
-        <text x="95" y="130" text-anchor="middle" fill="#7C82A8">只有一个代币，</text><text x="95" y="146" text-anchor="middle" fill="#7C82A8">没有信息</text>
+        <text x="95" y="46" text-anchor="middle" font-weight="700">🌐 浏览器</text>
+        <text x="95" y="80" text-anchor="middle" font-family="Fira Code, monospace" font-size="11">🍪 PHPSESSID=</text>
+        <text x="95" y="96" text-anchor="middle" font-family="Fira Code, monospace" font-size="11">k3v9…q1</text>
+        <text x="95" y="130" text-anchor="middle" fill="#7C82A8">只是号码牌，</text><text x="95" y="146" text-anchor="middle" fill="#7C82A8">不是数据</text>
         <rect x="580" y="20" width="170" height="210" rx="16" fill="#34D399" fill-opacity=".1" stroke="#34D399"/>
-        <text x="665" y="46" text-anchor="middle" font-weight="700">服务器 （PHP）</text>
+        <text x="665" y="46" text-anchor="middle" font-weight="700">🖥 服务器（PHP）</text>
         <rect x="598" y="64" width="134" height="92" rx="10" fill="#0B1020" stroke="#34D399"/>
         <text x="665" y="84" text-anchor="middle" fill="#34D399" font-family="Fira Code, monospace" font-size="11">sess_k3v9…q1</text>
         <text x="665" y="106" text-anchor="middle" fill="#CFE3FF" font-family="Fira Code, monospace" font-size="10">user_id|i:7;</text>
         <text x="665" y="122" text-anchor="middle" fill="#CFE3FF" font-family="Fira Code, monospace" font-size="10">ism|s:5:"Aziza";</text>
         <text x="665" y="138" text-anchor="middle" fill="#CFE3FF" font-family="Fira Code, monospace" font-size="10">rol|s:6:"talaba";</text>
-        <text x="665" y="185" text-anchor="middle" fill="#7C82A8">session.save_path 在此位置</text><text x="665" y="201" text-anchor="middle" fill="#7C82A8">（例如，C：\xampp\tmp）</text>
+        <text x="665" y="185" text-anchor="middle" fill="#7C82A8">session.save_path</text><text x="665" y="201" text-anchor="middle" fill="#7C82A8">（例如 C:\xampp\tmp）</text>
         <line x1="180" y1="70" x2="576" y2="70" stroke="#60A5FA" stroke-width="2" marker-end="url(#a18ar)"/>
-        <text x="378" y="62" text-anchor="middle">1 POST /login.php （登录方式，密码）</text>
+        <text x="378" y="62" text-anchor="middle">① POST /login.php（登录名、密码）</text>
         <line x1="576" y1="110" x2="184" y2="110" stroke="#34D399" stroke-width="2" marker-end="url(#a18ar)"/>
-        <text x="378" y="102" text-anchor="middle">2 设置cookie： PHPSESSID=k3v9...q1; HttpOnly</text>
+        <text x="378" y="102" text-anchor="middle">② Set-Cookie: PHPSESSID=k3v9…q1; HttpOnly</text>
         <line x1="180" y1="160" x2="576" y2="160" stroke="#60A5FA" stroke-width="2" marker-end="url(#a18ar)"/>
-        <text x="378" y="152" text-anchor="middle">3 获取 /profil.php + Cookie： PHPSESSID=k3v9...q1 在线查看</text>
+        <text x="378" y="152" text-anchor="middle">③ GET /profil.php + Cookie: PHPSESSID=k3v9…q1</text>
         <line x1="576" y1="200" x2="184" y2="200" stroke="#34D399" stroke-width="2" marker-end="url(#a18ar)"/>
-        <text x="378" y="192" text-anchor="middle">4 session_start() 阅读文件 → 你好，亲爱的！</text>
+        <text x="378" y="192" text-anchor="middle">④ session_start() 读取文件 →“你好，Aziza！”</text>
       </g>
     </svg>
-    <figcaption><b>18.1 图</b> 会话链：仅浏览器中的ID，数据在服务器文件中</figcaption>
+    <figcaption><b>图 18.1。</b>会话流程：浏览器里只有标识符，数据保存在服务器的文件中</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">表18.1 . 会话和身份验证的基本功能</div>
-  <table><thead><tr><th>函数</th><th>作用</th><th>何时</th></tr></thead><tbody>
-    <tr><td><code>session_set_cookie_params([...])</code></td><td>会话 Cookie 标签： <code>httponly</code>, <code>secure</code>, <code>samesite</code>, <code>lifetime</code></td><td><code>session_start()</code> 标题： <b>在此之前</b></td></tr>
-    <tr><td><code>session_start()</code></td><td>根据cookie重新启动或恢复现有会话</td><td>在每页的顶部，在没有任何内容被删除之前</td></tr>
-    <tr><td><code>session_regenerate_id(true)</code></td><td>提供新的ID，删除旧的会话文件</td><td>登录成功后 （以及角色更改）</td></tr>
-    <tr><td><code>password_hash($p, PASSWORD_DEFAULT)</code></td><td>密码的缓冲 （bcrypt， <code>$2y$…</code>， 60 标志）</td><td>在登录，更改密码时</td></tr>
-    <tr><td><code>password_verify($p, $hash)</code></td><td>将输入的密码与哈希进行比较 （true/false）</td><td>在登录中</td></tr>
-    <tr><td><code>session_unset()</code> / <code>$_SESSION = []</code></td><td>清除会话变量</td><td>在退出时</td></tr>
-    <tr><td><code>session_destroy()</code></td><td>删除服务器上的会话文件</td><td>退出时 （也可以删除cookie！）</td></tr>
+  <div class="table-wrap"><div class="cap">表 18.1 会话与身份认证的主要函数</div>
+  <table><thead><tr><th>函数</th><th>作用</th><th>适用场合</th></tr></thead><tbody>
+    <tr><td><code>session_set_cookie_params([...])</code></td><td>会话 cookie 的标志：<code>httponly</code>、<code>secure</code>、<code>samesite</code>、<code>lifetime</code></td><td>在 <code>session_start()</code> <b>之前</b></td></tr>
+    <tr><td><code>session_start()</code></td><td>开启会话，或根据 cookie 恢复已有会话</td><td>在每个页面开头、输出任何内容之前</td></tr>
+    <tr><td><code>session_regenerate_id(true)</code></td><td>分配新的 ID 并删除旧的会话文件</td><td>成功登录后（以及角色变更后）</td></tr>
+    <tr><td><code>password_hash($p, PASSWORD_DEFAULT)</code></td><td>密码哈希（bcrypt，<code>$2y$…</code>，60 个字符）</td><td>注册时、修改密码时</td></tr>
+    <tr><td><code>password_verify($p, $hash)</code></td><td>将输入的密码与哈希值比较（true/false）</td><td>登录时</td></tr>
+    <tr><td><code>session_unset()</code> / <code>$_SESSION = []</code></td><td>清空会话变量</td><td>退出时</td></tr>
+    <tr><td><code>session_destroy()</code></td><td>删除服务器上的会话文件</td><td>退出时（cookie 也要删除！）</td></tr>
   </tbody></table></div>
-  <div class="table-wrap"><div class="cap">在表 18.2 中的重要会话设置</div>
+  <div class="table-wrap"><div class="cap">表 18.2 php.ini 中重要的会话设置</div>
   <table><thead><tr><th>配置</th><th>默认</th><th>建议</th></tr></thead><tbody>
-    <tr><td><code>session.name</code></td><td><code>PHPSESSID</code></td><td>可以更改 （例如， <code>HEMISSID</code>)</td></tr>
-    <tr><td><code>session.gc_maxlifetime</code></td><td><code>1440</code> 秒 （24 分钟）</td><td>已过期的文件会在运行垃圾收集器 （GC） 时关闭，这取决于可能性，因此请检查代码中是否有停用时间</td></tr>
-    <tr><td><code>session.cookie_httponly</code></td><td>关闭</td><td>东京市 （<code>1</code>)</td></tr>
-    <tr><td><code>session.cookie_secure</code></td><td>关闭</td><td>在 HTTPS 站点上启用</td></tr>
-    <tr><td><code>session.cookie_samesite</code></td><td>空</td><td><code>Lax</code> 或根据 <code>Strict</code></td></tr>
-    <tr><td><code>session.use_strict_mode</code></td><td><code>0</code></td><td><code>1</code> 服务器无法接受未自定义的ID</td></tr>
-    <tr><td><code>session.use_only_cookies</code></td><td><code>1</code></td><td>保持状态  不要在URL中使用ID</td></tr>
+    <tr><td><code>session.name</code></td><td><code>PHPSESSID</code></td><td>可以修改（例如 <code>HEMISSID</code>）</td></tr>
+    <tr><td><code>session.gc_maxlifetime</code></td><td><code>1440</code> 秒（24 分钟）</td><td>过期文件在“垃圾回收”（GC）运行时才会删除，而它何时运行取决于概率，因此闲置超时也要在代码中检查</td></tr>
+    <tr><td><code>session.cookie_httponly</code></td><td>关闭</td><td>启用（<code>1</code>）</td></tr>
+    <tr><td><code>session.cookie_secure</code></td><td>关闭</td><td>在 HTTPS 网站上启用</td></tr>
+    <tr><td><code>session.cookie_samesite</code></td><td>空</td><td><code>Lax</code> 或 <code>Strict</code></td></tr>
+    <tr><td><code>session.use_strict_mode</code></td><td><code>0</code></td><td><code>1</code>——服务器不接受并非自己发放的 ID</td></tr>
+    <tr><td><code>session.use_only_cookies</code></td><td><code>1</code></td><td>保持原样——不要让 ID 出现在 URL 中</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
   [{"s":"会话数据 （姓名，角色） 存储在浏览器的cookie中.","a":false,"e":"浏览器只包含一个ID （PHPSESSID）. 服务器的会话文件中记录了这些数据."},
@@ -758,12 +758,12 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="会话和身份验证" data-sub="第十八实验室">
+<section class="sec" data-toc="会话与身份认证" data-sub="实验18">
   <h2>PHP 会话管理与简单的用户身份认证</h2>
-  <p class="lead-p">首先，我们将在模拟器中观察会话的"内存"： Cookie 是什么时候被创建的，服务器上的文件保存了什么，身份证是什么时候被更改的，以及攻击者如何成为无人.</p>
+  <p class="lead-p">我们先在模拟器中观察会话的“内部活动”：cookie 何时出现、服务器上的文件保存什么、标识符何时更换，以及攻击者如何变成“你”。</p>
 
-  <h3>实验室： 会话实验室</h3>
-  <p>左边是受害者浏览器和其DevTools面板. 右边是服务器的会话文件和攻击者的浏览器. 登录： <code>aziza</code>， 密码： <code>Qwerty_2026</code>实验计划： <b>1)</b> 输入并查看 PHPSESSID 的变化; <b>2)</b> 将时间推迟+10分钟; <b>3)</b> 试验Fixation和SS窃取攻击，关闭保护; <b>4)</b> 启动保护，然后重复.</p>
+  <h3>实验：“会话实验室”</h3>
+  <p>左侧是受害者（Aziza）的浏览器及其 DevTools 面板。右侧是服务器上的会话文件和攻击者的浏览器。登录名：<code>aziza</code>，密码：<code>Qwerty_2026</code>。实验步骤：<b>1)</b> 登录并观察 PHPSESSID 已更换；<b>2)</b> 用“+10 分钟”把时间快进；<b>3)</b> 关闭防护，尝试“会话固定”和“XSS 窃取”攻击；<b>4)</b> 开启防护后再重复一遍。</p>
   <div class="card" id="a18-lab">
     <style>
       #a18-lab .a18-g{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
@@ -793,28 +793,28 @@ code{color:var(--accent)}
       #a18-lab .a18-alert.r{background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.5)}
       #a18-lab .a18-alert.g{background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.5)}
     </style>
-    <h4 style="margin-top:0">会话实验室</h4>
+    <h4 style="margin-top:0">🔐 会话实验室</h4>
     <div class="a18-ctrl">
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="a18-regen" checked> <code>session_regenerate_id(true)</code> 在登录中</label>
-      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="a18-http" checked> 只有http</label>
-      <button class="btn sm a18-time" type="button">+10 分钟</button>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="a18-http" checked> HttpOnly</label>
+      <button class="btn sm a18-time" type="button">⏩ +10 分钟</button>
       <span class="a18-clock">⏱ 00:00</span>
-      <button class="btn sm a18-reset" type="button">↺ 从头开始</button>
+      <button class="btn sm a18-reset" type="button">↺ 重新开始</button>
     </div>
     <div class="a18-g">
       <div class="a18-win">
         <div class="a18-bar"><i></i><i></i><i></i><span class="a18-url">https://hemis.adu.uz/login.php</span></div>
-        <div class="a18-nav"><b style="font-size:.85rem">阿齐莎的浏览器：</b><button class="btn sm" type="button" data-go="login">登录. php</button><button class="btn sm" type="button" data-go="profil">个人资料. php</button><button class="btn sm" type="button" data-go="logout">这里是 logout.php</button></div>
+        <div class="a18-nav"><b style="font-size:.85rem">👩‍🎓 Aziza 的浏览器：</b><button class="btn sm" type="button" data-go="login">login.php</button><button class="btn sm" type="button" data-go="profil">profil.php</button><button class="btn sm" type="button" data-go="logout">logout.php</button></div>
         <div class="a18-page"></div>
-        <div class="a18-dev"><div>DevTools → 应用程序 → Cookies</div><table><thead><tr><th>Name</th><th>Value</th><th>只有http</th><th>在 SameSite</th></tr></thead><tbody class="a18-ck"></tbody></table><div>&gt; document.cookie<br><span class="a18-js" style="color:#FDE68A"></span></div></div>
+        <div class="a18-dev"><div>🛠 DevTools → Application → Cookies</div><table><thead><tr><th>Name</th><th>Value</th><th>HttpOnly</th><th>SameSite</th></tr></thead><tbody class="a18-ck"></tbody></table><div>&gt; document.cookie<br><span class="a18-js" style="color:#FDE68A"></span></div></div>
       </div>
       <div>
-        <b>服务器： session.save_path</b>
+        <b>🗄 服务器：session.save_path</b>
         <div class="a18-files"></div>
         <div class="a18-win a18-att" style="margin-top:10px">
-          <div class="a18-bar"><i></i><i></i><i></i><span class="a18-url a18-aurl">攻击浏览器</span></div>
-          <div class="a18-nav"><button class="btn sm a18-fix" type="button">固定：输入自己的ID</button><button class="btn sm a18-xss" type="button">XSS： 盗取cookie的方法</button><button class="btn sm a18-aprof" type="button">➡ 打开profile.php</button></div>
-          <div class="a18-page a18-apage" style="min-height:70px">攻击者目前没有cookie.</div>
+          <div class="a18-bar"><i></i><i></i><i></i><span class="a18-url a18-aurl">🕵 攻击者的浏览器</span></div>
+          <div class="a18-nav"><button class="btn sm a18-fix" type="button">🕵 会话固定：塞入自己的 ID</button><button class="btn sm a18-xss" type="button">🍪 XSS：窃取 cookie</button><button class="btn sm a18-aprof" type="button">➡ 打开 profil.php</button></div>
+          <div class="a18-page a18-apage" style="min-height:70px">攻击者目前还没有 cookie。</div>
         </div>
         <div class="a18-log"></div>
       </div>
@@ -921,15 +921,15 @@ code{color:var(--accent)}
   </script>
   <div class="callout tip"><span class="ct">请观察</span><p><b>会话固定：</b>若关闭regenerate，Aziza用攻击者塞给她的ID登录，该ID就变为“已登录”状态——攻击者无需密码即可进入。开启regenerate后，登录时ID会更换，攻击者手里的旧ID就成了空的。<b>劫持：</b>开启HttpOnly后，<code>document.cookie</code>中根本看不到PHPSESSID。<b>时间：</b>若15分钟没有请求，应用会让你退出；24分钟（1440秒）后，GC会删除该文件。</p></div>
 
-  <h3>典型任务. 小柜：登录 → 保护页面 → 退出</h3>
-  <p><b>条件：</b> <code>foydalanuvchilar</code> 学生登录时使用了登录名和密码; <code>profil.php</code> 只有登录用户， <code>admin.php</code> 只有管理员才能看到; 15 分钟的不活动会结束，退出时会完全删除.</p>
+  <h3>示例任务。迷你个人中心：登录 → 受保护页面 → 退出</h3>
+  <p><b>要求：</b><code>foydalanuvchilar</code> 表中的学生用登录名和密码登录；<code>profil.php</code> 只有已登录用户能看，<code>admin.php</code> 只有管理员能看；闲置 15 分钟后会话结束；退出时彻底销毁会话。</p>
   <ol class="steps">
-    <li><div class="st-title">表和密码的缓冲</div><p>密码列用<code>VARCHAR(255)</code>——即使算法改变，哈希也放得下。测试用户的哈希先在PHP中生成一次：<code>echo password_hash('Qwerty_2026', PASSWORD_DEFAULT);</code>，再把结果INSERT进去。</p></li>
-    <li><div class="st-title">一般的起始文件： <code>sessiya.php</code></div><p>cookie 标志和 <code>session_start()</code> 在一个地方  每一页 <code>require</code> 这样一来，你就不会在任何页面上丢弃旗.</p></li>
-    <li><div class="st-title">登录： 检查 → 再生 → $_SESSION</div><p>查找已准备声明的用户 <code>password_verify()</code> 在成功中， <code>session_regenerate_id(true)</code>然后是数据和PRG. 错误信息只有一个：登录或密码不准确 请不要告诉我哪个是错误的</p></li>
-    <li><div class="st-title">守护者： <code>auth.php</code></div><p>在每一个保护页面的上方 <code>require 'auth.php';</code>它检查了登录，停留时间和 （如果需要的话） 角色.</p></li>
-    <li><div class="st-title">退出： 三个步骤</div><p><code>$_SESSION = []</code> → 删除会话cookie的时间 → <code>session_destroy()</code>只有 . <code>session_destroy()</code> 不够： 在当前脚本中 <code>$_SESSION</code> 它会留在浏览器中.</p></li>
-    <li><div class="st-title">测试</div><p>在 DevTools 中下载登录前和后的 PHPSESSID （应该是不同的）. 退出之后 ，点击"回程 " <code>profil.php</code> 需要重新登录更新页面.</p></li>
+    <li><div class="st-title">数据表与密码哈希</div><p>密码列用<code>VARCHAR(255)</code>——即使算法改变，哈希也放得下。测试用户的哈希先在PHP中生成一次：<code>echo password_hash('Qwerty_2026', PASSWORD_DEFAULT);</code>，再把结果INSERT进去。</p></li>
+    <li><div class="st-title">公共起始文件：<code>sessiya.php</code></div><p>cookie 标志和 <code>session_start()</code> 集中在一处——每个页面都用 <code>require</code> 引入它。这样就不会有某个页面漏掉标志的风险。</p></li>
+    <li><div class="st-title">登录：校验 → regenerate → $_SESSION</div><p>用预处理语句（prepared statement）查找用户，再用 <code>password_verify()</code> 比对。成功时先执行 <code>session_regenerate_id(true)</code>，然后写入数据并执行 PRG。错误提示只有一种：«Login yoki parol noto‘g‘ri»——不要说明错的是哪一项。</p></li>
+    <li><div class="st-title">守卫：<code>auth.php</code></div><p>在每个受保护页面的开头写 <code>require 'auth.php';</code>。它检查是否已登录、闲置是否超时，以及（需要时）角色是否符合。</p></li>
+    <li><div class="st-title">退出：三个步骤</div><p><code>$_SESSION = []</code> → 用过去的时间删除会话 cookie → <code>session_destroy()</code>。只调用 <code>session_destroy()</code> 是不够的：当前脚本中 <code>$_SESSION</code> 仍然存在，浏览器中 cookie 也还在。</p></li>
+    <li><div class="st-title">测试</div><p>在 DevTools 中记下登录前后的 PHPSESSID（两者应当不同）。退出后点击“后退”并刷新 <code>profil.php</code>——应当回到登录页面。</p></li>
   </ol>
   <pre class="code"><span class="code-cap">jadval.sql</span><span class="tk">CREATE TABLE</span> foydalanuvchilar (
   id         <span class="tk">INT AUTO_INCREMENT PRIMARY KEY</span>,
@@ -1023,10 +1023,10 @@ $_SESSION = [];                        <span class="tc">// 1) ma’lumotlar</spa
 <span class="tb">header</span>(<span class="ts">'Location: login.php'</span>);
 <span class="tk">exit</span>;</pre>
   </div>
-  <div class="callout info"><span class="ct">你知道吗？</span><p><code>password_hash()</code> 的标准算法 <b>这样做不了</b>; 结果 <code>$2y$</code> 首先是 cost，然后是 cost：从PHP 8.4开始的标准值. <code>12</code>， 在此之前 <code>10</code> 这就是为什么我总是会检查密码. <code>password_verify()</code> 时间安排 ，并按期 <code>password_needs_rehash()</code> 更新你的内存.</p></div>
+  <div class="callout info"><span class="ct">你知道吗？</span><p><code>password_hash()</code> 的默认算法是 <b>bcrypt</b>；结果以 <code>$2y$</code> 开头，其后是“代价”（cost，即计算复杂度）：从 PHP 8.4 起默认值为 <code>12</code>，此前为 <code>10</code>。因此，密码校验一律交给 <code>password_verify()</code>，并定期用 <code>password_needs_rehash()</code> 更新哈希值。</p></div>
 
-  <h3>实验室：密码是如何构建的？</h3>
-  <p>输入一个密码 <b>标注</b> 按一下重复键入：相同的密码每次都会变化，因为它是新的. 检查将从存储的缓冲中获取盐并重新检查输入的密码并进行比较 <code>password_verify()</code> 它们的运行方式也一样. <i>这是一个示例，显示了的结构：它使用的是SHA-256，而不是真正的bcrypt.</i></p>
+  <h3>实验：密码哈希的结构是怎样的？</h3>
+  <p>输入密码并多次点击<b>“生成哈希”</b>：同一个密码每次的结果都不一样，因为盐（salt）是新的。“检查”则从保存的哈希中取出盐，对输入的密码重新做哈希并比较——<code>password_verify()</code> 的工作方式完全相同。<i>这只是展示结构的示例：内部使用的是 SHA-256，并非真正的 bcrypt。</i></p>
   <div class="card" id="a18-hash">
     <style>
       #a18-hash input{padding:7px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--bg);color:var(--text);font:14px var(--f-mono);width:100%}
@@ -1035,14 +1035,14 @@ $_SESSION = [];                        <span class="tc">// 1) ma’lumotlar</spa
       #a18-hash .a18-leg{display:flex;flex-wrap:wrap;gap:12px;font-size:.85rem;margin-top:8px}
       #a18-hash .a18-res{margin-top:8px;font-weight:700}
     </style>
-    <h4 style="margin-top:0">密码_哈希 （hash） 的样式结构</h4>
+    <h4 style="margin-top:0">🧂 password_hash()——结构示例</h4>
     <div class="grid c2">
-      <label>在注册时的密码<input class="a18-p1" value="Qwerty_2026"></label>
+      <label>注册时的密码<input class="a18-p1" value="Qwerty_2026"></label>
       <label>登录时输入的密码<input class="a18-p2" value="qwerty_2026"></label>
     </div>
-    <div class="row" style="margin-top:10px;gap:8px"><button class="btn sm primary a18-do" type="button">标注</button><button class="btn sm a18-ver" type="button">✅ 验证</button></div>
+    <div class="row" style="margin-top:10px;gap:8px"><button class="btn sm primary a18-do" type="button">🔒 生成哈希</button><button class="btn sm a18-ver" type="button">✅ 检查（verify）</button></div>
     <div class="a18-h">—</div>
-    <div class="a18-leg"><span><b style="color:#F472B6">时间 $2y$</b> 一个算法</span><span><b style="color:#FBBF24">12$</b> 价格 （212次）</span><span><b style="color:#60A5FA">22 个标志</b> 盐 的</span><span><b style="color:#34D399">31 个标志</b> 一个哈希</span></div>
+    <div class="a18-leg"><span><b style="color:#F472B6">$2y$</b> 算法</span><span><b style="color:#FBBF24">12$</b> 代价（2¹² 次迭代）</span><span><b style="color:#60A5FA">22 个字符</b> 盐</span><span><b style="color:#34D399">31 个字符</b> 哈希值</span></div>
     <div class="a18-res"></div>
   </div>
   <script>
@@ -1070,7 +1070,7 @@ $_SESSION = [];                        <span class="tc">// 1) ma’lumotlar</spa
   </script>
 
   <h3>测试：先预测，再验证</h3>
-  <div class="w-trials" data-title="会话陷"><script type="application/json">
+  <div class="w-trials" data-title="会话中的陷阱"><script type="application/json">
   [{"t":"session_start() kech chaqirildi","task":"<pre class=\"code\">&lt;?php\necho '&lt;h1&gt;Kabinet&lt;/h1&gt;';\nsession_start();\n$_SESSION['ism'] = 'Aziza';</pre>","predict":{"q":"Nima bo‘ladi?","o":["Hammasi ishlaydi","Warning: headers already sent; sessiya cookie’si o‘rnatilmaydi","Fatal error","让页面空白"],"a":1},"result":"<b>Warning: session_start(): Session cannot be started after headers have already been sent</b>","why":"<code>echo</code> 答复开始时，您将无法发送Set-Cookie标题. 下一页会显示为\"没有会话\".","more":"<code>session_start()</code> — fayldagi birinchi amallardan biri bo‘lsin."},
    {"t":"一个密码 两个哈希","task":"<pre class=\"code\">$a = password_hash('Qwerty_2026', PASSWORD_DEFAULT);\n$b = password_hash('Qwerty_2026', PASSWORD_DEFAULT);\nvar_dump($a === $b, password_verify('Qwerty_2026', $b));</pre>","predict":{"q":"Natija?","o":["bool(true) bool(true)","bool(false) bool(true)","bool(false) bool(false)","bool(true) bool(false)"],"a":1},"result":"<code>bool(false) bool(true)</code>","why":"Har bir xeshda alohida tasodifiy tuz bor — satrlar har xil. <code>password_verify()</code> tuzni xeshning ichidan o‘qib, to‘g‘ri tekshiradi.","more":"Shu sababli login’da <code>WHERE parol_hash = password_hash(...)</code> deb qidirib bo‘lmaydi: avval login bo‘yicha topiladi, keyin verify."},
    {"t":"session_destroy() dan keyin","task":"<pre class=\"code\">session_start();\n$_SESSION['ism'] = 'Aziza';\nsession_destroy();\necho $_SESSION['ism'] ?? 'yo‘q';</pre>","predict":{"q":"屏幕上会显示什么？","o":["yo‘q","Aziza","Warning","Bo‘sh satr"],"a":1},"result":"<code>Aziza</code>","why":"<code>session_destroy()</code> serverdagi sessiya ma’lumotini yo‘q qiladi, lekin joriy skriptdagi <code>$_SESSION</code> massivini tozalamaydi va brauzerdagi cookie’ni ham o‘chirmaydi.","more":"Shuning uchun logout’da uch qadam: <code>$_SESSION = []</code>, cookie o‘chirish, <code>session_destroy()</code>."},
@@ -1083,7 +1083,7 @@ $_SESSION = [];                        <span class="tc">// 1) ma’lumotlar</spa
   <h2>自主任务</h2>
   <p class="lead-p">8个任务由易到难——登录界面和身份认证逻辑的客户端部分。每个任务点击<b>🧪 检查</b>。在这些编辑器中不要使用<code>document.cookie</code>和<code>localStorage</code>（它们与教材页面共用），请把状态保存在JS变量中，就像服务器把它保存在<code>$_SESSION</code>里一样。</p>
 
-  <div class="w-web" data-title="1 正确的登录形式" data-desc="修复形式： method=&quot;在线&quot;， 动作=&quot;登录. php&quot;登录字段： name=&quot;进行登录&quot;， 自动完成=&quot;使用者name&quot;需要的. 密码字段： type=&quot;一个密码&quot;， name= 没有&quot;一个密码&quot;， 自动完成=&quot;目前的密码&quot;， required. 让每个字段都用id + label for进行链接. 记住我  checkbox name=&quot;记住&quot;. 按类型=&quot;提交&quot;." data-height="260">
+  <div class="w-web" data-title="1. 正确的登录表单" data-desc="改好表单：method=&quot;post&quot;，action=&quot;login.php&quot;。登录名字段：name=&quot;login&quot;，autocomplete=&quot;username&quot;，required。密码字段：type=&quot;password&quot;，name=&quot;parol&quot;，autocomplete=&quot;current-password&quot;，required。每个字段都要用 id + label for 关联。“记住我”是 name=&quot;eslab&quot; 的复选框。按钮为 type=&quot;submit&quot;。" data-height="260">
   <script type="text/plain" class="html">
 <h3>🎓 HEMIS — tizimga kirish</h3>
 <form>
@@ -1122,9 +1122,9 @@ document.addEventListener('submit', function (e) {
 </form>
 <p id="javob"></p>
   </script></div>
-  <div class="callout note"><span class="ct">备注</span><p><code>autocomplete="current-password"</code> 在登录表格中，他们会告诉密码管理员"输入你存储的密码"， <code>new-password</code> 浏览器会提供一个强大的密码. <code>type="text"</code> URL 会留在历史和服务器日志中.</p></div>
+  <div class="callout note"><span class="ct">说明</span><p><code>autocomplete="current-password"</code> 是告诉密码管理器“在这里填入已保存的密码”，而注册表单中应写 <code>new-password</code>——浏览器会建议一个强密码。绝不要把密码字段设为 <code>type="text"</code>，也不要用 GET 发送密码——URL 会留在历史记录和服务器日志中。</p></div>
 
-  <div class="w-web" data-title="2 ， 读取cookie的行" data-desc="浏览器会发送一个标题，如Cookie：PHPSESSID=k3v9q1;thema=dark;language=long. 请输入cookieOl （字符串，名称） 函数：按;分别返回对值与名称相同的值 （无视外部空格;值通过decodeURIComponent;值内可能有=）. 如果没有找到，则返回null." data-height="170">
+  <div class="w-web" data-title="2. cookieOl()：读取 cookie 字符串" data-desc="浏览器向服务器发送形如 «Cookie: PHPSESSID=k3v9q1; tema=dark; til=uz» 的请求头。编写函数 cookieOl(satr, nom)：按 «; » 分割，返回名称恰好等于 nom 的那一对的值（忽略首尾空格；值要经过 decodeURIComponent；值内部可能含有“=”）。找不到则返回 null。" data-height="170">
   <script type="text/plain" class="html">
 <p>Cookie sarlavhasi: <code id="s">PHPSESSID=k3v9q1; tema=dark; til=uz</code></p>
 <p>PHPSESSID = <b id="n"></b></p>
@@ -1145,7 +1145,7 @@ document.getElementById('n').textContent = cookieOl(document.getElementById('s')
    {"js":"return window.cookieOl('  ism=Aziza%20Karimova ;tema=dark','ism')==='Aziza Karimova';","nom":"忽略空格，解码值"},
    {"js":"return window.cookieOl('token=YWJj==; a=1','token')==='YWJj==';","nom":"Qiymat ichidagi «=» saqlanadi"}
   ]</script></div>
-  <details class="qa"><summary>解决方案 （JS）</summary>
+  <details class="qa"><summary>💡 参考答案（JS）</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">cookieOl</span>(satr, nom) {
   <span class="tk">var</span> qismlar = String(satr).split(<span class="ts">';'</span>);
   <span class="tk">for</span> (<span class="tk">var</span> i = <span class="tn">0</span>; i &lt; qismlar.length; i++) {
@@ -1156,7 +1156,7 @@ document.getElementById('n').textContent = cookieOl(document.getElementById('s')
 }
 <span class="tc">// PHP buni o‘zi qiladi: $_COOKIE['tema']</span></pre></details>
 
-  <div class="w-web" data-title="3. passwordKuchi()： 密码强度测量器" data-desc="passwordKuchi（p） 返回04分：如果长度小于6，则总是0.否则：+1长度≥8;+1有大小拉丁字母;+1有数字;+1有字母/非数字符号.每次输入#password （输入事件）： #宽度为*25%，对应的词为#text： 0非常弱，1很弱，2中等，3好，4强." data-height="200">
+  <div class="w-web" data-title="3. parolKuchi()：密码强度计" data-desc="parolKuchi(p) 返回 0–4 分：长度小于 6 时一律为 0。否则：长度 ≥ 8 加 1；同时含有小写和大写拉丁字母加 1；含有数字加 1；含有既非字母也非数字的字符加 1。每当在 #parol 中输入时（input 事件）：#olchov 的宽度应为分数×25 %（style.width），#matn 显示对应的词：0 «Juda zaif»、1 «Zaif»、2 «O‘rtacha»、3 «Yaxshi»、4 «Kuchli»。" data-height="200">
   <script type="text/plain" class="html">
 <label for="parol">Yangi parol:</label>
 <input id="parol" type="password" autocomplete="new-password">
@@ -1184,7 +1184,7 @@ var SOZLAR = ['Juda zaif', 'Zaif', 'O‘rtacha', 'Yaxshi', 'Kuchli'];
    {"js":"var p=document.getElementById('parol'); p.value='Qwerty12'; p.dispatchEvent(new window.Event('input',{bubbles:true})); return document.getElementById('matn').textContent==='Yaxshi' && document.getElementById('olchov').style.width==='75%';","nom":"input： 好 ，宽度为75%"},
    {"js":"var p=document.getElementById('parol'); p.value='abc'; p.dispatchEvent(new window.Event('input',{bubbles:true})); return document.getElementById('matn').textContent==='Juda zaif' && document.getElementById('olchov').style.width==='0%';","nom":"简短的密码： 非常弱和0%"}
   ]</script></div>
-  <details class="qa"><summary>解决方案 （JS）</summary>
+  <details class="qa"><summary>💡 参考答案（JS）</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">parolKuchi</span>(p) {
   <span class="tk">if</span> (p.length &lt; <span class="tn">6</span>) <span class="tk">return</span> <span class="tn">0</span>;
   <span class="tk">var</span> b = <span class="tn">0</span>;
@@ -1200,7 +1200,7 @@ document.getElementById(<span class="ts">'parol'</span>).addEventListener(<span 
   document.getElementById(<span class="ts">'matn'</span>).textContent = SOZLAR[b];
 });</pre></details>
 
-  <div class="w-web" data-title="4. 输入： login ， 有限尝试" data-desc="登录 （login，password） 输入 （服务器逻辑模型）. 如果这个登录的连续错误尝试数量达到3次 → 帐户被禁用 （即使密码是正确的）. 如果无法找到登录或密码不正确 → 计分器 +1 和 Login 或密码不正确 （两种情况下都是相同的消息！）. 如果是正确的， → 计时器会降为0和OK. 数据已准备好：用户和尝试对象." data-height="170">
+  <div class="w-web" data-title="4. kirish()：带尝试次数限制的登录" data-desc="编写 kirish(login, parol)（服务器逻辑的模型）。登录名先 trim 并转为小写。如果该登录名连续失败次数已达 3 次 →«Hisob bloklandi»（即使密码正确）。如果登录名不存在或密码错误 → 计数器加 1 并返回 «Login yoki parol noto‘g‘ri»（两种情况提示相同！）。如果正确 → 计数器清零并返回 «OK»。数据已准备好：foydalanuvchilar 和 urinish 对象。" data-height="170">
   <script type="text/plain" class="html">
 <pre id="sinov"></pre>
   </script>
@@ -1229,7 +1229,7 @@ document.getElementById('sinov').textContent = [
    {"js":"window.kirish('admin','1'); window.kirish('admin','2'); window.kirish('admin','3'); return window.kirish('admin','Adm!n_2026')==='Hisob bloklandi';","nom":"3 次错误后，正确的密码也是 → 帐户被禁用"},
    {"js":"return window.kirish('aziza','Qwerty_2026')==='OK';","nom":"其他用户的禁令不会影响您的宝贝"}
   ]</script></div>
-  <details class="qa"><summary>解决方案 （JS）</summary>
+  <details class="qa"><summary>💡 参考答案（JS）</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">kirish</span>(login, parol) {
   login = String(login).trim().toLowerCase();
   <span class="tk">if</span> ((urinish[login] || <span class="tn">0</span>) &gt;= <span class="tn">3</span>) <span class="tk">return</span> <span class="ts">'Hisob bloklandi'</span>;
@@ -1242,7 +1242,7 @@ document.getElementById('sinov').textContent = [
   <span class="tk">return</span> <span class="ts">'OK'</span>;
 }</pre></details>
 
-  <div class="w-web" data-title="5.允许 （）： 角色授权" data-desc="允许 （user，页面） 回 true/false. user  null （客人） 或 {name，角色}. 规则： 主管 所有; 个人资料 登录的任何人; 价值 角色学生或管理员; 管理员 只有管理员; 其它任何页面无人 （false）. 下方将自动绘制表格" data-height="230">
+  <div class="w-web" data-title="5. ruxsat()：基于角色的授权" data-desc="ruxsat(user, sahifa) 返回 true/false。user 为 null（访客）或 {ism, rol}。规则：«bosh»——所有人；«profil»——任何已登录用户；«baholar»——角色为 «talaba» 或 «admin»；«admin»——仅 «admin»；其他任何页面——无人可访问（false）。下方表格会自动绘制。" data-height="230">
   <script type="text/plain" class="html">
 <table id="j" border="1" cellpadding="4"></table>
   </script>
@@ -1268,7 +1268,7 @@ document.getElementById('j').innerHTML = t;
    {"js":"return window.ruxsat({rol:'admin'},'admin')===true && window.ruxsat({rol:'talaba'},'admin')===false && window.ruxsat(null,'admin')===false;","nom":"admin 仅限管理员"},
    {"js":"return window.ruxsat({rol:'admin'},'sozlamalar')===false && window.ruxsat({rol:'admin'},'')===false;","nom":"不知名的页面 任何人 （白色列表）"}
   ]</script></div>
-  <details class="qa"><summary>解决方案 （JS）</summary>
+  <details class="qa"><summary>💡 参考答案（JS）</summary>
 <pre class="code"><span class="tk">var</span> QOIDALAR = {
   bosh:    <span class="tk">function</span> (u) { <span class="tk">return true</span>; },
   profil:  <span class="tk">function</span> (u) { <span class="tk">return</span> !!u; },
@@ -1279,7 +1279,7 @@ document.getElementById('j').innerHTML = t;
   <span class="tk">return</span> QOIDALAR.hasOwnProperty(sahifa) ? QOIDALAR[sahifa](user) : <span class="tk">false</span>;
 }</pre></details>
 
-  <div class="w-web" data-title="6. 输入和输出：接口状态" data-desc="在提交时 （preventDefault）： 检查（登录，密码） 将返回用户名或null. 如果 null 是  #邮件的 登录或密码错误，请清除密码字段. 如果找到  请在会话变量中输入用户名，隐藏表单 （hidden），显示#cabinet，用textContent输入名称到#ism，空置#邮件 当#退出按：会话 = null， #隐藏柜子， 显示表单并清除 （reset）." data-height="250" data-rows="12">
+  <div class="w-web" data-title="6. 登录与退出：界面状态" data-desc="在 submit 时（preventDefault）：tekshir(login, parol) 返回用户或 null（已写好）。若为 null——向 #xabar 写入 «Login yoki parol noto‘g‘ri»，并清空密码框。若找到——把用户写入会话变量，隐藏表单（hidden），显示 #kabinet，用 textContent 把姓名写入 #ism，清空 #xabar。点击 #chiqish 时：sessiya = null，隐藏 #kabinet，显示表单并清空（reset）。" data-height="250" data-rows="12">
   <script type="text/plain" class="html">
 <form id="kirish">
   <input name="login" placeholder="login">
@@ -1309,7 +1309,7 @@ var forma = document.getElementById('kirish');
    {"js":"return !!window.sessiya && window.sessiya.ism==='Aziza';","nom":"用户存储在会话变量中"},
    {"js":"document.getElementById('chiqish').click(); var f=document.getElementById('kirish'); return window.sessiya===null && document.getElementById('kabinet').hidden===true && f.hidden===false && f.elements.login.value==='' && f.elements.parol.value==='';","nom":"输出：没有会话，柜子隐藏，外套干净"}
   ]</script></div>
-  <details class="qa"><summary>解决方案 （JS）</summary>
+  <details class="qa"><summary>💡 参考答案（JS）</summary>
 <pre class="code">forma.addEventListener(<span class="ts">'submit'</span>, <span class="tk">function</span> (e) {
   e.preventDefault();
   <span class="tk">var</span> u = tekshir(forma.elements.login.value, forma.elements.parol.value);
@@ -1332,7 +1332,7 @@ document.getElementById(<span class="ts">'chiqish'</span>).addEventListener(<spa
   forma.reset();
 });</pre></details>
 
-  <div class="w-web" data-title="7 ， 停工时间： 是否活跃 （） 和剩余时间 （）" data-desc="时间以秒计 （如PHP中的time(). ifactive（last，now，limit） 如果自上次活动以来的时间超过了限值 true （简单限制 仍在活跃），否则 false. remainingTime （（last，now，limit）） 返回剩余时间为MM：SS （二进制，例如04：05）; 如果过期是00：00" data-height="160">
+  <div class="w-web" data-title="7. 闲置超时：faolmi() 和 qolganVaqt()" data-desc="时间以秒为单位（同 PHP 中的 time()）。faolmi(oxirgi, hozir, limit)——距上次活动的时间不超过 limit 时返回 true（恰好等于 limit 仍算活跃），否则返回 false。qolganVaqt(oxirgi, hozir, limit)——以 «MM:SS» 形式返回剩余时间（两位数，例如 «04:05»）；超时则返回 «00:00»。" data-height="160">
   <script type="text/plain" class="html">
 <p>Sessiya tugashiga: <b id="taymer">--:--</b></p>
   </script>
@@ -1357,7 +1357,7 @@ setInterval(function () {
    {"js":"return window.qolganVaqt(0,1435,1440)==='00:05' && window.qolganVaqt(0,655,900)==='04:05';","nom":"Ikki xonali format: «00:05», «04:05»"},
    {"js":"return window.qolganVaqt(0,2000,1440)==='00:00' && window.qolganVaqt(0,1440,1440)==='00:00';","nom":"Muddat tugagan → «00:00»"}
   ]</script></div>
-  <details class="qa"><summary>解决方案 （JS）</summary>
+  <details class="qa"><summary>💡 参考答案（JS）</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">faolmi</span>(oxirgi, hozir, limit) {
   <span class="tk">return</span> hozir - oxirgi &lt;= limit;             <span class="tc">// PHP: time() - $_SESSION['oxirgi'] &lt;= 900</span>
 }
@@ -1367,7 +1367,7 @@ setInterval(function () {
   <span class="tk">return</span> String(m).padStart(<span class="tn">2</span>, <span class="ts">'0'</span>) + <span class="ts">':'</span> + String(s).padStart(<span class="tn">2</span>, <span class="ts">'0'</span>);
 }</pre></details>
 
-  <div class="w-web" data-title="8 ， 快闪消息的设计" data-desc="Flash 一次性消息 （$_SESSION['flash']）. 输入CSS： .flash 内置 ≥ 8px，角半径≥ 6px; .flash.ok 绿色背景 （g频道大于r和b）; .flash.error 红色背景 （r频道大于g和b）; 空的.flash不要显示 （：empty → display：none）; .flash.errore左边至少4px厚的边框" data-height="230">
+  <div class="w-web" data-title="8. flash 消息的样式设计" data-desc="flash 是一次性消息（$_SESSION['flash']）。编写 CSS：.flash——内边距（padding）≥ 8px，圆角半径 ≥ 6px；.flash.ok——绿色背景（g 通道大于 r 和 b）；.flash.xato——偏红背景（r 通道大于 g 和 b）；空的 .flash 完全不显示（:empty → display:none）；.flash.xato 左侧有至少 4px 宽的边框。" data-height="230">
   <script type="text/plain" class="html">
 <p class="flash ok">Xush kelibsiz, Aziza!</p>
 <p class="flash xato">Login yoki parol noto‘g‘ri</p>
@@ -1401,16 +1401,16 @@ setInterval(function () {
 <section class="sec" data-toc="常见错误" data-sub="注意">
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
-    <tr><td>打开密码或使用 <code>md5()</code>/<code>sha1()</code> 存储在</td><td>如果数据库发生故障 ， 所有密码都会立即恢复</td><td><code>password_hash()</code> + <code>password_verify()</code></td></tr>
-    <tr><td><code>session_start()</code> 在 HTML 或空行之前</td><td>headers already sent，没有会话cookie</td><td><code>&lt;?php</code> 文件的开始，第一步 <code>session_start()</code></td></tr>
-    <tr><td>在登录后 <code>session_regenerate_id()</code> 没有</td><td>会议虚构攻击</td><td><code>session_regenerate_id(true)</code></td></tr>
-    <tr><td>只有在logout上 <code>session_destroy()</code></td><td>在浏览器中， <code>$_SESSION</code> 在脚本中保持</td><td><code>$_SESSION = []</code> + 删除cookie + 毁灭</td></tr>
-    <tr><td>在受保护的页面上 <code>header('Location: login.php')</code> 在 <code>exit</code> 没有</td><td>页面的其余部分 （隐私信息） 都会被发送</td><td><code>header(…); exit;</code></td></tr>
-    <tr><td>没有这样的登录 / 密码错误 单独消息</td><td>攻击者查找已有的帐户</td><td>单个消息</td></tr>
-    <tr><td>从隐藏的域或cookie中获取角色： <code>$_POST['rol']</code></td><td>每个人都会让自己成为管理员</td><td>角色只来自一个数据库， <code>$_SESSION</code> 在</td></tr>
-    <tr><td>不限次的下载</td><td>强迫选择密码的攻击</td><td>限制，临时禁令，CAPTCHA</td></tr>
+    <tr><td>以明文或用 <code>md5()</code>/<code>sha1()</code> 保存密码</td><td>一旦数据库泄露，所有密码转眼就能被还原</td><td><code>password_hash()</code> + <code>password_verify()</code></td></tr>
+    <tr><td><code>session_start()</code> 之前有 HTML 或空行</td><td>出现“headers already sent”，没有会话 cookie</td><td>文件开头即是 <code>&lt;?php</code>，第一个操作是 <code>session_start()</code></td></tr>
+    <tr><td>登录后没有调用 <code>session_regenerate_id()</code></td><td>会话固定攻击</td><td><code>session_regenerate_id(true)</code></td></tr>
+    <tr><td>退出时只调用 <code>session_destroy()</code></td><td>cookie 仍留在浏览器中，<code>$_SESSION</code> 仍留在脚本中</td><td><code>$_SESSION = []</code> + 删除 cookie + destroy</td></tr>
+    <tr><td>受保护页面中 <code>header('Location: login.php')</code> 之后没有 <code>exit</code></td><td>页面的其余部分（机密数据）照样会发送出去</td><td><code>header(…); exit;</code></td></tr>
+    <tr><td>分别提示“没有该登录名”/“密码错误”</td><td>攻击者能识别出哪些账户存在</td><td>统一的提示信息</td></tr>
+    <tr><td>从隐藏字段或 cookie 中获取角色：<code>$_POST['rol']</code></td><td>任何人都能把自己作为“admin”提交</td><td>角色只从数据库读取，保存在 <code>$_SESSION</code> 中</td></tr>
+    <tr><td>尝试次数没有限制</td><td>密码猜解（暴力破解）攻击</td><td>限制次数、临时封禁、CAPTCHA</td></tr>
   </tbody></table></div>
-  <div class="w-match" data-title="攻击和反击"><script type="application/json">
+  <div class="w-match" data-title="攻击及其应对措施"><script type="application/json">
   [["Sessiya fiksatsiyasi","<code>session_regenerate_id(true)</code> va <code>use_strict_mode=1</code>"],["通过 XSS 窃取cookie","HttpOnly 标志 （并选择退出）"],["在开放的 Wi-Fi 上听取 Cookie","HTTPS + 安全标志"],["从另一个站点发送请求 （CSRF）","SameSite=Lax/Strict va CSRF token"],["选择一个密码 （brute force）","Urinishlar cheklovi"],["数据库的删除","password_hash() (bcrypt + tuz)"]]
   </script></div>
 </section>
@@ -1418,15 +1418,15 @@ setInterval(function () {
 <section class="sec" data-toc="Boss level" data-sub="项目">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>主人级别： HEMIS内 小单页应用</h3>
-    <p>HTML和数据已经准备好了. 在 JavaScript 中编写输入，退出，角色，尝试截止和闪存消息，就像 PHP 后台中的逻辑一样 <span class="xp">+ 70 个XP</span></p>
+    <h3>终极关卡：“HEMIS 个人中心”——迷你单页应用</h3>
+    <p>HTML 和数据已经准备好。用 JS 编写登录、退出、角色、尝试次数限制和 flash 消息——逻辑与 PHP 后端完全一样 <span class="xp">+70 XP</span></p>
     <ol>
-      <li><b>输入</b> (<code>#kirish</code> submit， preventDefault）： login trim + 小写. 如果此登录有3次错误尝试 闪光 帐户被禁用. 如果不真实 计数器+1， 闪光 登录或密码是不正确的. 如果正确 计数器0， <code>sessiya</code> = 用户，模板可以隐藏 <code>#chiqish</code> 这样看起来. <code>#foydalanuvchi</code> = ISM （角色） ，闪光灯 欢迎您！</li>
-      <li><b>在菜单中</b> (<code>button[data-sahifa]</code>）： 准入规则与第5题相同. 如果有准入，那么 <code>#kontent</code> = <code>SAHIFALAR[sahifa]</code>， 闪存将被释放.否则：客户 先登录，登录者 没有权限 （错误）.</li>
-      <li><b>退出</b> (<code>#chiqish</code>): <code>sessiya = null</code>形的外观和清洁， <code>#chiqish</code> 隐藏在自己的 <code>#foydalanuvchi</code> = 客人 <code>#kontent</code> = 首页文本，闪光灯你离开了我的网 （ok）.</li>
-      <li><b>在Flash中</b>: <code>#flash</code> 这里是 className <code>flash ok</code> 或根据 <code>闪存错误</code>; 文本与 textContent 相结合</li>
+      <li><b>登录</b>（<code>#kirish</code> submit，preventDefault）：登录名 trim 并转小写。若该登录名已失败 3 次——flash «Hisob bloklandi»。若错误——计数器加 1，flash «Login yoki parol noto‘g‘ri»。若正确——计数器清零，<code>sessiya</code> = 用户，隐藏表单，显示 <code>#chiqish</code>，<code>#foydalanuvchi</code> = «ISM (rol)»，flash «Xush kelibsiz, ISM!»（ok）。</li>
+      <li><b>菜单</b>（<code>button[data-sahifa]</code>）：访问规则与任务 5 相同。有权限时——<code>#kontent</code> = <code>SAHIFALAR[sahifa]</code>，并清空 flash。无权限时：访客提示 «Avval tizimga kiring»，已登录用户提示 «Ruxsat yo‘q»（xato）。</li>
+      <li><b>退出</b>（<code>#chiqish</code>）：<code>sessiya = null</code>，显示并清空表单，隐藏 <code>#chiqish</code>，<code>#foydalanuvchi</code> = «Mehmon»，<code>#kontent</code> = 首页文字，flash «Tizimdan chiqdingiz»（ok）。</li>
+      <li><b>Flash</b>：<code>#flash</code> 的 className 为 <code>flash ok</code> 或 <code>flash xato</code>；文字用 textContent 写入。</li>
     </ol>
-    <div class="w-web" data-title="所有的柜" data-height="360" data-rows="16">
+    <div class="w-web" data-title="HEMIS 个人中心" data-height="360" data-rows="16">
     <script type="text/plain" class="html">
 <header>
   <b>🎓 HEMIS</b> · <span id="foydalanuvchi">Mehmon</span>
@@ -1481,7 +1481,7 @@ var urinish = {};
      {"js":"var c=document.getElementById('chiqish'); if(!c.hidden) c.click(); var f=document.getElementById('kirish'); function k(p){f.elements.login.value='admin'; f.elements.parol.value=p; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true}));} k('1'); k('2'); k('3'); k('Adm!n_2026'); return document.getElementById('flash').textContent==='Hisob bloklandi' && document.getElementById('foydalanuvchi').textContent==='Mehmon';","nom":"经过3次错误后 ，管理员将被禁用"},
      {"js":"var c=document.getElementById('chiqish'); if(!c.hidden) c.click(); var f=document.getElementById('kirish'); f.elements.login.value='aziza'; f.elements.parol.value='Qwerty_2026'; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.getElementById('foydalanuvchi').textContent==='Aziza (talaba)';","nom":"只有管理员的用户才能访问该块"}
     ]</script></div>
-    <details class="qa"><summary>老板的解法 （JS）  只要你自己解决了</summary>
+    <details class="qa"><summary>💡 终极关卡答案（JS）——请自己解出后再看</summary>
 <pre class="code"><span class="tk">var</span> $ = <span class="tk">function</span> (id) { <span class="tk">return</span> document.getElementById(id); };
 <span class="tk">function</span> <span class="tb">flash</span>(matn, tur) { $(<span class="ts">'flash'</span>).className = <span class="ts">'flash '</span> + (tur || <span class="ts">''</span>); $(<span class="ts">'flash'</span>).textContent = matn; }
 <span class="tk">function</span> <span class="tb">ruxsat</span>(u, s) {
@@ -1521,7 +1521,7 @@ $(<span class="ts">'chiqish'</span>).addEventListener(<span class="ts">'click'</
 
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
-  <div class="w-quiz" data-title="5个问题"><script type="application/json">
+  <div class="w-quiz" data-title="5 个问题"><script type="application/json">
   [{"q":"Sessiya ma’lumotlari (masalan, <code>$_SESSION['rol']</code>) qayerda saqlanadi?","o":["在服务器上 （默认是会话文件）","Brauzer cookie’sida","URL’da","localStorage’da"],"a":0,"e":"浏览器只能使用 PHPSESSID."},
    {"q":"在成功登录后，应调用哪个函数？","o":["<code>session_regenerate_id(true)</code>","<code>session_destroy()</code>","<code>session_unset()</code>","<code>setcookie()</code>"],"a":0,"e":"替换 ID 已预设的 ID 将会被取消."},
    {"q":"有时密码列中会存储什么？","o":["<code>password_hash()</code> natijasi","Ochiq parol","<code>md5($parol)</code>","<code>base64_encode($parol)</code>"],"a":0,"e":"Bcrypt + tuz; tekshirish — <code>password_verify()</code>."},
@@ -1533,27 +1533,27 @@ $(<span class="ts">'chiqish'</span>).addEventListener(<span class="ts">'click'</
 <section class="sec" data-toc="复习题" data-sub="问答">
   <h2>复习题</h2>
   <div class="qa-list">
-    <details class="qa"><summary>为什么 HTTP 需要一个会话？</summary><p>无状态 HTTP：每个请求都是独立的.服务器提供身份证，以便在请求之间记用户并将数据存储在此会话中.</p></details>
-    <details class="qa"><summary>什么是会话和cookie的区别？</summary><p>cookie是存储在浏览器中的一个小文本，每次请求都会发送到服务器;用户可以查看和修改它. 会话存储在服务器中;仅存储其ID （通常是在 cookie 中）.</p></details>
-    <details class="qa"><summary>用一个例子来区分身份验证和授权.</summary><p>认证：使用登录和密码登陆 HEMIS （你是小姐）.授权：小姐可以查看评分，但不能访问管理员板 （你可/不可）.</p></details>
-    <details class="qa"><summary>password_hash() 为什么每次都会产生不同的结果，这是否会妨碍验证？</summary><p>每次添加一个新的随机盐. 和算法参数都被存储在哈希行中， <code>password_verify()</code> 它可以读取和重新计算它们， 不妨碍检查.</p></details>
-    <details class="qa"><summary>什么是会话虚构，我们如何阻止它？</summary><p>攻击者给受害者设置一个已知的会话ID; 当受害人登录时，该 ID 将被打开. <code>session_regenerate_id(true)</code>, <code>session.use_strict_mode=1</code>在 URL 中不使用 ID</p></details>
-    <details class="qa"><summary>auth.php 保护文件检查什么？</summary><p>用户已登录 （<code>$_SESSION['user_id']</code>） 没有超过不活动时间 （<code>time() - $_SESSION['oxirgi']</code>），如果需要，是否有足够的角色.否则，请转到登录页面或403和 <code>exit</code>.</p></details>
-    <details class="qa"><summary>session.gc_maxlifetime 是什么，我们可以完全信任它吗？</summary><p>禁用会话设定了文件被认为是"暂停"的时间 （标准为 1440 s）. 但是，当 GC 启动时，删除可能会发生，因此您可以在代码中自行检查禁用期.</p></details>
-    <details class="qa"><summary>为什么登录错误必须是一个？</summary><p>没有这样的登录信息和密码错误告诉攻击者有哪些帐户 （用户数）.</p></details>
-    <details class="qa"><summary>Secure 和 SameSite 的旗保护我们免受什么？</summary><p>安全cookie只能通过HTTPS发送. SameSite=Lax/Strict 不会添加来自其他网站的请求 （减少CSRF风险）.</p></details>
+    <details class="qa"><summary>HTTP 中为什么需要会话？</summary><p>HTTP 是无状态的（stateless）：每个请求相互独立。为了在请求之间“记住”用户，服务器发放一个标识符，并把数据保存在自己这里——这就是会话。</p></details>
+    <details class="qa"><summary>会话和 cookie 有什么区别？</summary><p>cookie 是保存在浏览器中的一小段文本，每次请求都会发送给服务器；用户可以查看和修改它。会话保存在服务器上；浏览器里只有它的 ID（通常放在 cookie 中）。</p></details>
+    <details class="qa"><summary>请举例区分身份认证和授权。</summary><p>身份认证：用登录名和密码登录 HEMIS（“原来你是 Aziza”）。授权：Aziza 可以查看自己的成绩，但不能进入管理后台（“你可以/不可以”）。</p></details>
+    <details class="qa"><summary>为什么 password_hash() 每次结果都不同？这会妨碍校验吗？</summary><p>每次都会加入一个新的随机盐。盐和算法参数都保存在哈希字符串内部，<code>password_verify()</code> 读取它们后重新计算——不会妨碍校验。</p></details>
+    <details class="qa"><summary>什么是会话固定？如何阻止？</summary><p>攻击者给受害者植入一个自己知道的会话 ID；受害者登录后，这个 ID 就成了“已登录”状态。阻止方法：登录时调用 <code>session_regenerate_id(true)</code>，设置 <code>session.use_strict_mode=1</code>，不要在 URL 中传递 ID。</p></details>
+    <details class="qa"><summary>守卫文件 auth.php 检查哪些内容？</summary><p>用户是否已登录（<code>$_SESSION['user_id']</code>），闲置是否超时（<code>time() - $_SESSION['oxirgi']</code>），需要时还要检查角色是否足够。否则重定向到登录页面或返回 403，并执行 <code>exit</code>。</p></details>
+    <details class="qa"><summary>session.gc_maxlifetime 是什么？能完全依赖它吗？</summary><p>它规定闲置会话文件经过多久后算作“垃圾”（默认 1440 秒）。但删除只在 GC 运行时进行，而 GC 是按概率触发的——所以闲置超时要在代码中自己检查。</p></details>
+    <details class="qa"><summary>为什么登录错误提示只应有一种？</summary><p>“没有该登录名”和“密码错误”这两种提示会让攻击者知道哪些账户存在（用户枚举）。</p></details>
+    <details class="qa"><summary>Secure 和 SameSite 标志防范什么？</summary><p>Secure：cookie 只通过 HTTPS 发送（防止在开放网络中被窃听）。SameSite=Lax/Strict：从其他网站发起的请求不附带 cookie（降低 CSRF 风险）。</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="自主学习" data-sub="任务">
   <h2>自主学习</h2>
-  <p>科目课程中的独立教育主题： <b>CMS系统 （WordPress） 与框架 （Laravel） 的比较分析.</b> （6 小时）</p>
-  <p>现在，从实验室的角度来看：你在WordPress和Laravel中手动编写的登录/会话/角色系统是如何预装的？例如，在WordPress中，用户角色 （管理员，编辑器，作者，贡献者，订阅者） 和 <code>wp_login_form()</code>在拉拉维尔 <code>Auth</code> 面部， <code>auth</code> 中间软件， Breeze/Fortify 软件包 <code>Hash::make()</code>哪些防护 （再生，CSRF令牌，尝试限制） 是自动启用的，你需要打开哪些？</p>
+  <p>课程大纲中的自主学习主题：<b>“CMS 系统（WordPress）与框架（Laravel）的比较分析。”</b>（6 学时）。</p>
+  <p>请从今天实验课的角度进行比较：你手写的登录/会话/角色系统，在 WordPress 和 Laravel 中是以怎样的现成形式提供的？例如，WordPress 有用户角色（Administrator、Editor、Author、Contributor、Subscriber）和 <code>wp_login_form()</code>，Laravel 则有 <code>Auth</code> 门面、<code>auth</code> 中间件、Breeze/Fortify 扩展包和 <code>Hash::make()</code>。哪些防护（regenerate、CSRF 令牌、尝试次数限制）是“开箱即用”的，哪些需要你自己启用？</p>
   <ol class="num-list">
-    <li>根据您的选项：手写PHP / WordPress / Laravel （至少6个标准） 的方面 ，建立一个比较表 .</li>
-    <li>请从官方文档 （wordpress.org， laravel.com） 提供示例代码或设置并注明来源.</li>
-    <li>在你的实验室代码中，把相应的部分放在一边，然后写出缺少什么.</li>
-    <li>一页或两页的摘要：哪种方法对某个项目来说是正确的 （博客，大学门户网站，在线商店）.</li>
+    <li>针对你的题目所指定的方面制作比较表：手写 PHP / WordPress / Laravel（至少 6 项指标）。</li>
+    <li>从官方文档（wordpress.org、laravel.com）中引用示例代码或配置，并注明来源。</li>
+    <li>把你自己实验代码中的对应部分并排放在一起，写出它还缺少什么。</li>
+    <li>撰写 1–2 页结论：哪种方案适合哪类项目（博客、大学门户、网上商店）。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
   ["Parollarni saqlash: password_hash() / WordPress (wp_hash_password) / Laravel (Hash::make, bcrypt va argon2 sozlamasi).",
@@ -1570,25 +1570,25 @@ $(<span class="ts">'chiqish'</span>).addEventListener(<span class="ts">'click'</
    "用户注册：手动表单和验证 / WordPress 注册 / Laravel RegisteredUserController 和验证规则"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
-  <table><thead><tr><th>标准</th><th>分数</th></tr></thead><tbody>
-    <tr><td>比较表是完整而明确的 （至少6个标准，三种方法）</td><td>2</td></tr>
-    <tr><td>官方文件中的例子和来源</td><td>1</td></tr>
-    <tr><td>用您的实验室代码进行分析</td><td>1</td></tr>
-    <tr><td>有依据的结论与建议</td><td>1</td></tr>
+  <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
+    <tr><td>比较表完整准确（至少 6 项指标，涵盖三种方案）</td><td>2</td></tr>
+    <tr><td>来自官方文档的示例和来源</td><td>1</td></tr>
+    <tr><td>结合你自己实验代码的分析</td><td>1</td></tr>
+    <tr><td>有依据的结论和建议</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="小结" data-sub="总结">
   <h2>小结</h2>
   <div class="takeaways">
-    <div><b>会话 = 代码 + 服务器文件</b>浏览器只有 PHPSESSID，数据在服务器上.</div>
-    <div><b>第一个 session_start</b>没有任何东西被释放之前;旗甚至更早.</div>
-    <div><b>只有密码</b><code>password_hash()</code> 保持一个 <code>password_verify()</code> 他会检查.</div>
-    <div><b>登录后重建</b><code>session_regenerate_id(true)</code> 这样一来，</div>
-    <div><b>守护文件</b>auth.php： 是否输入，期限，角色 否则重定向和 <code>exit</code>.</div>
-    <div><b>完全退出</b><code>$_SESSION = []</code> + 删除cookie + <code>session_destroy()</code>.</div>
-    <div><b>cookie 标志</b>提供HttpOnly，Secure和SameSite的防盗功能.</div>
-    <div><b>唯一的错误和限制</b>错误的登录或密码 + 不允许尝试</div>
+    <div><b>会话 = 号码牌 + 服务器文件</b>浏览器里只有 PHPSESSID，数据在服务器上。</div>
+    <div><b>session_start() 放最前</b>在任何输出之前；标志设置要比它更早。</div>
+    <div><b>密码只存哈希</b><code>password_hash()</code> 负责保存，<code>password_verify()</code> 负责校验。</div>
+    <div><b>登录后重新生成 ID</b><code>session_regenerate_id(true)</code> 可阻止会话固定。</div>
+    <div><b>守卫文件</b>auth.php：检查登录、超时、角色，不符则重定向并 <code>exit</code>。</div>
+    <div><b>彻底退出</b><code>$_SESSION = []</code> + 删除 cookie + <code>session_destroy()</code>。</div>
+    <div><b>cookie 标志</b>HttpOnly、Secure、SameSite——防范窃取、窃听和 CSRF。</div>
+    <div><b>统一错误与次数限制</b>“Login yoki parol noto‘g‘ri”+ 尝试次数限制。</div>
   </div>
 </section>
 <section class="final" id="natija">

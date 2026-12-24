@@ -652,12 +652,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">17</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>receive form data in PHP without errors using $_POST, $_GET and $_SERVER['REQUEST_METHOD']</li><li>explain the difference between validation (checking) and sanitisation (cleaning) and write rules with trim(), filter_var() and preg_match()</li><li>build a “sticky” form that shows messages under fields from an error array ($xatolar) and keeps the entered values</li><li>close the simplest route to XSS by protecting output with htmlspecialchars()</li><li>Post/Redirect/Get (PRG) can prevent a form from being sent twice</li><li>With HTML5 attributes and JavaScript, you can write client-side verification and customize it with server rules</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Processing forms and validating data in PHP</li></ol></div></div><div class="pyto"><p>This is the golden rule of the lab: <b>Browser verification is for convenience, server verification is for security</b>In DevTools, you can disable browser authentication instantly, but no one is going to bypass server authentication. <i>to the same rules</i> Let him do it.</p></div></section>
-<div class="hook"><b class="q">You pressed F5 and the order was processed twice?</b><p>Imagine that you've clicked on the "Order" button in an online store, and the page is slow to load, and you get impatient. <b>F5</b> Browser: Would you confirm the resubmission of the form? You say Yes... As a result, your card has been debited twice. <code>&lt;script&gt;</code> And now when you open the admin panel, it's showing a strange window. <b>process the form</b>Today, we're going to learn how to avoid them.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>receive form data in PHP without errors using $_POST, $_GET and $_SERVER['REQUEST_METHOD']</li><li>explain the difference between validation (checking) and sanitisation (cleaning) and write rules with trim(), filter_var() and preg_match()</li><li>build a “sticky” form that shows messages under fields from an error array ($xatolar) and keeps the entered values</li><li>close the simplest route to XSS by protecting output with htmlspecialchars()</li><li>Post/Redirect/Get (PRG) can prevent a form from being sent twice</li><li>With HTML5 attributes and JavaScript, you can write client-side verification and customize it with server rules</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Processing forms and validating data in PHP</li></ol></div></div><div class="pyto"><p>The golden rule of this lab: <b>checking in the browser is for convenience, checking on the server is for security</b>. A browser check can be switched off in DevTools in an instant, but nobody can bypass the server check. So today we write both, and they must follow <i>the same rules</i>.</p></div></section>
+<div class="hook"><b class="q">You pressed F5 — and the order was placed twice?</b><p>Imagine: you pressed “Place order” in an online store, the page loaded slowly, and you impatiently pressed <b>F5</b>. The browser asks: “Confirm form resubmission?” — you say “Yes”… As a result, money is taken from your card twice. Or the other way round: someone typed <code>&lt;script&gt;</code> into the name field, and now strange windows pop up when the admin panel is opened. Both problems come from errors in <b>form processing</b>. Today you will learn how to prevent them.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
-  <p class="lead-p">First, try to memorize the meaning of a term and then click on it to check.</p>
+  <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
    {"t":"$_POST / $_GET","d":"PHP’ning superglobal massivlari. <code>method=\"post\"</code> formaning maydonlari <code>$_POST</code> ga, URL’dagi <code>?q=…</code> parametrlari <code>$_GET</code> ga tushadi. Kalit — maydonning <code>name</code> atributi."},
@@ -675,71 +675,71 @@ code{color:var(--accent)}
 <section class="sec" data-toc="About the lab work" data-sub="Introduction">
   <h2>About the lab work</h2>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Aim of the work</h4><p>Build skills to accept, clean and verify form data in PHP: <code>$_POST</code> working with <code>filter_var()</code> and write rules with regular expressions, get error messages under the square, output <code>htmlspecialchars()</code> Repeat the same rules on the client side with HTML5 and JavaScript.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Equipment and software</h4><p>A computer or smartphone, a modern browser (Chrome, Edge, Firefox). HTML/CSS/JS commands will run on this page. To test the PHP part at home: <b>XAMPP</b> or <b>OpenServer is</b> (Apache + PHP 8.x), VS Code. project folder is: <code>C:\xampp\htdocs\lab17\</code>, address of opening: <code>http://localhost/lab17/ariza.php</code>.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🎯 Aim of the work</h4><p>To develop the skill of receiving, cleaning and validating form data in PHP: working with <code>$_POST</code>, writing rules with <code>filter_var()</code> and regular expressions, showing error messages under the fields, protecting output with <code>htmlspecialchars()</code> and applying the PRG pattern. To repeat the same rules on the client side with HTML5 and JavaScript.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--accent)">🧰 Equipment and software</h4><p>A computer or smartphone and a modern browser (Chrome, Edge, Firefox). The HTML/CSS/JS tasks work on this page. To test the PHP part at home: <b>XAMPP</b> or <b>OpenServer</b> (Apache + PHP 8.x), VS Code. Project folder: <code>C:\xampp\htdocs\lab17\</code>, address to open: <code>http://localhost/lab17/ariza.php</code>.</p></div>
   </div>
   <h3>Procedure</h3>
   <ol class="num-list">
-    <li>Read the abstract note: See how form data travels from browser to PHP in this diagram.</li>
-    <li>In the Server Response simulator, submit a form with correct and incorrect information; turn on/off PRG and press F5.</li>
-    <li>Perform the sample task step by step: <code>ariza.php</code> and <code>rahmat.php</code> write files to XAMPP.</li>
-    <li>In test cases, predict the result first and then verify. <code>filter_var</code> And I think it's really important that you do your own experimentation on the pitch.</li>
-    <li>Perform 8 independent tasks , and in each <b>Checking</b> Click the button to make all requirements green.</li>
+    <li>Read the “Theory notes”: follow in the diagram the path form data takes from the browser to PHP.</li>
+    <li>In the “Server response” simulator, submit the form with correct and incorrect data; turn PRG on and off and press F5.</li>
+    <li>Do the sample task step by step: write the <code>ariza.php</code> and <code>rahmat.php</code> files in XAMPP.</li>
+    <li>In the trial runs, predict the result first, then check it; experiment yourself in the <code>filter_var</code> playground.</li>
+    <li>Complete the 8 independent tasks and press the <b>🧪 Check</b> button in each — all requirements must be green.</li>
     <li>Solve the Boss level and prepare the report.</li>
   </ol>
   <h3>Report format</h3>
   <ul class="checklist">
-    <li data-pts="1">Title: subject, number and topic of laboratory work, F.I.S., group</li>
-    <li data-pts="2"><code>ariza.php</code> and <code>rahmat.php</code> code with notes; next to each rule , what it stops</li>
-    <li data-pts="2">Testing in XAMPP: screenshots of the correct application and at least 4 different errors (under error message field, stored values)</li>
-    <li data-pts="2">Screenshots of the independent assignments Test results (all requirements green)</li>
-    <li data-pts="2">Boss level: form code and working drawing (list of errors and successes)</li>
-    <li data-pts="1">Conclusion: table of client and server checks which rule is written where</li>
+    <li data-pts="1">Title page: subject, lab work number and topic, full name, group</li>
+    <li data-pts="2">The code of <code>ariza.php</code> and <code>rahmat.php</code> with comments; next to each rule, write what it stops</li>
+    <li data-pts="2">Testing in XAMPP: screenshots of a correct application and at least 4 different error cases (error message under the field, values preserved)</li>
+    <li data-pts="2">Screenshots of the 🧪 Check results of the independent tasks (all requirements green)</li>
+    <li data-pts="2">Boss level: the form code and a picture of it working (the error list and the success state)</li>
+    <li data-pts="1">Conclusion: a table of client and server checks — which rule is written where</li>
   </ul>
 </section>
 
 <section class="sec" data-toc="Theory notes" data-sub="Review">
   <h2>Theory notes</h2>
-  <p class="lead-p">Format Email conversion between user and server. <code>name=qiymat</code> And the rest of the work is to make sure that you have a list of all the numbers in your array. <b>your code</b>.</p>
+  <p class="lead-p">A form is a “postal envelope” between the user and the server. The browser turns the fields into <code>name=value</code> pairs and sends them, and PHP puts them into a ready array. All the rest of the work is <b>your code</b>.</p>
   <figure class="fig">
-    <svg viewBox="0 0 760 230" role="img" aria-label="Chain of form processing">
+    <svg viewBox="0 0 760 230" role="img" aria-label="The form processing chain">
       <defs><marker id="a17ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#60A5FA"/></marker></defs>
       <g font-family="DM Sans, Segoe UI, sans-serif" font-size="13" fill="currentColor">
         <rect x="10" y="20" width="130" height="80" rx="14" fill="#60A5FA" fill-opacity=".12" stroke="#60A5FA"/>
-        <text x="75" y="52" text-anchor="middle" font-weight="700">Go to</text><text x="75" y="74" text-anchor="middle">empty form</text>
+        <text x="75" y="52" text-anchor="middle" font-weight="700">🌐 GET</text><text x="75" y="74" text-anchor="middle">empty form</text>
         <rect x="185" y="20" width="140" height="80" rx="14" fill="#F472B6" fill-opacity=".12" stroke="#F472B6"/>
-        <text x="255" y="52" text-anchor="middle" font-weight="700">POST is</text><text x="255" y="74" text-anchor="middle">ism=Aziza&amp;…</text>
+        <text x="255" y="52" text-anchor="middle" font-weight="700">📨 POST</text><text x="255" y="74" text-anchor="middle">ism=Aziza&amp;…</text>
         <rect x="370" y="20" width="150" height="80" rx="14" fill="#FBBF24" fill-opacity=".14" stroke="#FBBF24"/>
-        <text x="445" y="46" text-anchor="middle" font-weight="700">trim + check 🔍</text><text x="445" y="68" text-anchor="middle">$ errors = [...]</text><text x="445" y="88" text-anchor="middle">is it empty?</text>
+        <text x="445" y="46" text-anchor="middle" font-weight="700">🧹 trim + 🔍 check</text><text x="445" y="68" text-anchor="middle">$xatolar = [...]</text><text x="445" y="88" text-anchor="middle">empty?</text>
         <rect x="570" y="10" width="180" height="60" rx="12" fill="#FB7185" fill-opacity=".12" stroke="#FB7185"/>
-        <text x="660" y="36" text-anchor="middle" font-weight="700">There is an error</text><text x="660" y="56" text-anchor="middle">form + messages + values</text>
+        <text x="660" y="36" text-anchor="middle" font-weight="700">❌ there are errors</text><text x="660" y="56" text-anchor="middle">form + messages + values</text>
         <rect x="570" y="95" width="180" height="60" rx="12" fill="#34D399" fill-opacity=".12" stroke="#34D399"/>
-        <text x="660" y="121" text-anchor="middle" font-weight="700">✅ No errors found</text><text x="660" y="141" text-anchor="middle">save → 303 Location</text>
+        <text x="660" y="121" text-anchor="middle" font-weight="700">✅ no errors</text><text x="660" y="141" text-anchor="middle">save → 303 Location</text>
         <rect x="570" y="170" width="180" height="50" rx="12" fill="#60A5FA" fill-opacity=".12" stroke="#60A5FA"/>
-        <text x="660" y="200" text-anchor="middle" font-weight="700">Thank you .</text>
+        <text x="660" y="200" text-anchor="middle" font-weight="700">GET rahmat.php</text>
         <line x1="140" y1="60" x2="181" y2="60" stroke="#60A5FA" stroke-width="2" marker-end="url(#a17ar)"/>
         <line x1="325" y1="60" x2="366" y2="60" stroke="#60A5FA" stroke-width="2" marker-end="url(#a17ar)"/>
         <line x1="520" y1="50" x2="566" y2="40" stroke="#FB7185" stroke-width="2" marker-end="url(#a17ar)"/>
         <line x1="520" y1="80" x2="566" y2="120" stroke="#34D399" stroke-width="2" marker-end="url(#a17ar)"/>
         <line x1="660" y1="155" x2="660" y2="166" stroke="#60A5FA" stroke-width="2" marker-end="url(#a17ar)"/>
         <path d="M570 40 C 520 -10, 200 -10, 190 18" fill="none" stroke="#FB7185" stroke-dasharray="5 4" stroke-width="1.5" marker-end="url(#a17ar)"/>
-        <text x="300" y="130" text-anchor="middle" fill="#FB7185">if it is incorrect , the user will correct and resend it</text>
+        <text x="300" y="130" text-anchor="middle" fill="#FB7185">if there is an error, the user fixes it and submits again</text>
       </g>
     </svg>
-    <figcaption><b>Figure 17.1 is shown below.</b> Form rework chain: GET → POST → clean and check → reformat if wrong, or PRG</figcaption>
+    <figcaption><b>Figure 17.1.</b> The form processing chain: GET → POST → cleaning and validation → the form again if there are errors, otherwise PRG</figcaption>
   </figure>
-  <div class="table-wrap"><div class="cap">Table 17.1 - Main means of form processing</div>
+  <div class="table-wrap"><div class="cap">Table 17.1. The main tools for form processing</div>
   <table><thead><tr><th>Tool</th><th>What it does</th><th>Example</th></tr></thead><tbody>
-    <tr><td><code>$_SERVER['REQUEST_METHOD']</code></td><td>Specifies the query method</td><td><code>if ($_SERVER['REQUEST_METHOD'] === 'POST') { … }</code></td></tr>
-    <tr><td><code>??</code> (join to zero)</td><td>Returns the default value if no key is given</td><td><code>$ism = $_POST['ism'] ?? '';</code></td></tr>
-    <tr><td><code>trim()</code></td><td>Removes spaces at the beginning / end</td><td><code>trim('  Aziza ')</code> → <code>'Aziza'</code></td></tr>
+    <tr><td><code>$_SERVER['REQUEST_METHOD']</code></td><td>Determines the request method</td><td><code>if ($_SERVER['REQUEST_METHOD'] === 'POST') { … }</code></td></tr>
+    <tr><td><code>??</code> (null coalescing)</td><td>Gives a default value if the key is missing</td><td><code>$ism = $_POST['ism'] ?? '';</code></td></tr>
+    <tr><td><code>trim()</code></td><td>Removes spaces at the start and end</td><td><code>trim('  Aziza ')</code> → <code>'Aziza'</code></td></tr>
     <tr><td><code>mb_strlen()</code></td><td>String length (in UTF-8 characters)</td><td><code>mb_strlen('Oydin')</code> → 5</td></tr>
-    <tr><td><code>filter_var()</code></td><td>Checks the format if it doesn't match <code>false</code></td><td><code>filter_var($e, FILTER_VALIDATE_EMAIL)</code></td></tr>
-    <tr><td><code>preg_match()</code></td><td>Regular expression compatibility (1 or 0)</td><td><code>preg_match('/^\+998\d{9}$/', $tel)</code></td></tr>
-    <tr><td><code>htmlspecialchars()</code></td><td>Protects the output from SSRs</td><td><code>&lt;?= htmlspecialchars($ism) ?&gt;</code></td></tr>
-    <tr><td><code>header('Location: …', true, 303)</code> + <code>exit</code></td><td>PRG: redirect to another page</td><td><code>header('Location: rahmat.php', true, 303); exit;</code></td></tr>
+    <tr><td><code>filter_var()</code></td><td>Checks the format; returns <code>false</code> if it does not match</td><td><code>filter_var($e, FILTER_VALIDATE_EMAIL)</code></td></tr>
+    <tr><td><code>preg_match()</code></td><td>Matching a regular expression (1 or 0)</td><td><code>preg_match('/^\+998\d{9}$/', $tel)</code></td></tr>
+    <tr><td><code>htmlspecialchars()</code></td><td>Protects output from XSS</td><td><code>&lt;?= htmlspecialchars($ism) ?&gt;</code></td></tr>
+    <tr><td><code>header('Location: …', true, 303)</code> + <code>exit</code></td><td>PRG: redirects to another page</td><td><code>header('Location: rahmat.php', true, 303); exit;</code></td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">Attention</span><p><code>header()</code> page only <b>before anything is released</b> One blank line at the top of the file or <code>&lt;?php</code> The space before is also considered to be an exit, and will result in the warning Cannot modify header information headers already sent.</p></div>
+  <div class="callout warn"><span class="ct">Attention</span><p><code>header()</code> works only <b>before anything has been output</b> to the page. A single empty line at the start of the file or a space before <code>&lt;?php</code> also counts as “output” and leads to the warning «Cannot modify header information — headers already sent».</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
   [{"s":"In the Browser <code>required</code> If you have an attribute, the server doesn't need to check this field.","a":false,"e":"<code>required</code> Delete the query in DevTools or <code>curl</code> The server always checks it."},
    {"s":"Unchecked checkboxes will not be sent to the server at all.","a":true,"e":"Shuning uchun <code>isset($_POST['rozilik'])</code> bilan tekshiriladi. Belgilangan bo‘lsa, sukut bo‘yicha qiymati <code>on</code>."},
@@ -748,12 +748,12 @@ code{color:var(--accent)}
   </script></div>
 </section>
 
-<section class="sec" data-toc="Rework the form" data-sub="The 17th Lab">
+<section class="sec" data-toc="Processing the form" data-sub="Lab 17">
   <h2>Processing forms and validating data in PHP</h2>
-  <p class="lead-p">First we see the entire chain in a simulator, and then we write that same logic into PHP.</p>
+  <p class="lead-p">First we will look at the whole chain “from the inside” in a simulator, then write the same logic in PHP.</p>
 
-  <h3>Laboratory: Simulating the response of a server</h3>
-  <p>On the left A mock-browser for a student accommodation website (SHU). Fill out the form: what should the server see on the right <b>The HTTP request is raw</b>, <code>$_POST</code> In this form, the output of each PHP rule and server response is displayed step by step. <code>novalidate</code> There's nothing to stop the browser all the verification is on the server. <b>F5</b> try the button with PRG on and off.</p>
+  <h3>Lab: “Server response” simulator</h3>
+  <p>On the left is a mock browser with a student dormitory website. Fill in the form and submit it: on the right you will see, step by step, what the server sees: the <b>raw HTTP request</b>, the <code>$_POST</code> array, the result of each PHP rule and the server response. The form has <code>novalidate</code>, which means the browser stops nothing: all checks happen on the server. Then try the <b>⟳ F5</b> button with PRG switched on and off.</p>
   <div class="card" id="a17-srv">
     <style>
       #a17-srv .a17-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
@@ -778,11 +778,11 @@ code{color:var(--accent)}
       #a17-srv .a17-dlg{margin-top:10px;padding:12px;border-radius:12px;border:1px solid #F59E0B;background:rgba(245,158,11,.1)}
       #a17-srv .a17-cnt{font:700 .85rem var(--f-mono)}
     </style>
-    <h4 style="margin-top:0">Server response View inside the form</h4>
+    <h4 style="margin-top:0">🖥 Server response: see the form from the inside</h4>
     <div class="row" style="flex-wrap:wrap;gap:10px;margin-bottom:10px">
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="a17-prg" checked> PRG (303 redirect after success)</label>
-      <button class="btn sm a17-demo" type="button">Filling the template</button>
-      <button class="btn sm a17-demo2" type="button">✅ Fill in the correct template</button>
+      <button class="btn sm a17-demo" type="button">🎲 Fill in a sample with errors</button>
+      <button class="btn sm a17-demo2" type="button">✅ Fill in a correct sample</button>
       <span class="a17-cnt">Applications in the database: <span class="a17-n">0</span></span>
     </div>
     <div class="a17-g">
@@ -791,8 +791,8 @@ code{color:var(--accent)}
         <div class="a17-page"></div>
       </div>
       <div class="a17-side">
-        <div class="a17-tabs"><button class="btn sm on" type="button" data-t="req">1 . HTTP requested</button><button class="btn sm" type="button" data-t="post">2 . $_POST is</button><button class="btn sm" type="button" data-t="val">3 . Verification of</button><button class="btn sm" type="button" data-t="res">4. answer</button></div>
-        <pre class="a17-out">Fill out the form and click Send...</pre>
+        <div class="a17-tabs"><button class="btn sm on" type="button" data-t="req">1. HTTP request</button><button class="btn sm" type="button" data-t="post">2. $_POST</button><button class="btn sm" type="button" data-t="val">3. Validation</button><button class="btn sm" type="button" data-t="res">4. Response</button></div>
+        <pre class="a17-out">Fill in the form and click “Submit”…</pre>
         <div class="a17-log"><div>GET /ariza.php → 200 OK (empty form)</div></div>
       </div>
     </div>
@@ -887,17 +887,17 @@ code{color:var(--accent)}
     renderForm();
   })();
   </script>
-  <div class="callout tip"><span class="ct">Observe</span><p>Phone in the mailbox <code>90 123 45 67</code> even after the server removes spaces <code>+998</code> No, so it's going to be rejected. <code>+998 (90) 123-45-67</code> When the brackets, dashes and spaces are cleared, <code>+998901234567</code> This is . <b>first sanitization, then validation</b> It's called the principle.</p></div>
+  <div class="callout tip"><span class="ct">Observe</span><p>In the sample with errors the phone number is <code>90 123 45 67</code>: even after the server removes the spaces there is no <code>+998</code>, so it is rejected. In the correct sample it is <code>+998 (90) 123-45-67</code>: once the parentheses, hyphens and spaces are cleaned out, <code>+998901234567</code> remains. This is the principle of <b>sanitize first, then validate</b>.</p></div>
 
-  <h3>Model assignment. Application to an R&amp; D: <code>ariza.php</code></h3>
-  <p><b>Condition:</b> The form accepts name, email, phone number and age. Rules: name at least 3 letters; email correct format; phone <code>+998XXXXXXXXX</code> (space, parentheses and dash allow them to be cleared); age is an integer between 1635. If it's wrong, retracts the form values, with each error under its own field; otherwise <code>rahmat.php</code> 303 of this Act.</p>
+  <h3>Worked example. Dormitory application: <code>ariza.php</code></h3>
+  <p><b>Task:</b> the form accepts a name, email, phone and age. Rules: name — at least 3 letters; email — a correct format; phone — <code>+998XXXXXXXXX</code> (spaces, parentheses and hyphens are allowed and get cleaned out); age — an integer from 16 to 35. If there is an error, the form is shown again with its values, each error under its own field; if there are no errors, the user is redirected with a 303 to <code>rahmat.php</code>.</p>
   <ol class="steps">
-    <li><div class="st-title">Create a file and verify the method</div><p><code>C:\xampp\htdocs\lab17\ariza.php</code>. All processing code goes inside <code>if ($_SERVER['REQUEST_METHOD'] === 'POST')</code>: when the page is first opened (GET), nothing is checked and no errors appear.</p></li>
-    <li><div class="st-title">Secure and clean values</div><p><code>$_POST['ism'] ?? ''</code> No warning even if the square doesn't appear at all. <code>trim()</code>and for telephone <code>preg_replace('/[\s\-()]/', '', …)</code>.</p></li>
-    <li><div class="st-title">Check the rules and collect errors</div><p>Each violated policy <code>$xatolar['maydon'] = 'xabar'</code> Do not stop at the first mistake user <b>all of them</b> I'm going to let him see his mistakes in some way.</p></li>
-    <li><div class="st-title">Save and PRG if there is no error</div><p><code>header('Location: rahmat.php', true, 303); exit;</code>: don't forget <code>exit</code>, otherwise the script keeps running and also outputs the HTML below.</p></li>
-    <li><div class="st-title">Make the form sticky</div><p>Each of the <code>value</code> and message <code>htmlspecialchars()</code> through: <code>value="&lt;?= e($ism) ?&gt;"</code>. Then the user <code>"&gt;&lt;script&gt;</code> It doesn't break the page.</p></li>
-    <li><div class="st-title">Test suite</div><p>Empty form (4 errors); only email error; phone <code>+998 90 123-45-67</code> (needs to pass); age 15, 16, 35, 36, <code>0</code>, <code>20a</code>name; <code>&lt;b&gt;Ali&lt;/b&gt;</code> (should not be thick on the page).</p></li>
+    <li><div class="st-title">Create the file and check the method</div><p><code>C:\xampp\htdocs\lab17\ariza.php</code>. All processing code goes inside <code>if ($_SERVER['REQUEST_METHOD'] === 'POST')</code>: when the page is first opened (GET), nothing is checked and no errors appear.</p></li>
+    <li><div class="st-title">Get the values safely and clean them</div><p><code>$_POST['ism'] ?? ''</code> raises no warning even if the field is not sent at all. Then apply <code>trim()</code>, and for the phone <code>preg_replace('/[\s\-()]/', '', …)</code>.</p></li>
+    <li><div class="st-title">Check the rules and collect the errors</div><p>Each broken rule is recorded as <code>$xatolar['maydon'] = 'xabar'</code>. Do not stop at the first error: let the user see <b>all</b> their errors at once.</p></li>
+    <li><div class="st-title">If there are no errors, save and apply PRG</div><p><code>header('Location: rahmat.php', true, 303); exit;</code>: don't forget <code>exit</code>, otherwise the script keeps running and also outputs the HTML below.</p></li>
+    <li><div class="st-title">Output the form as a “sticky” form</div><p>Pass every <code>value</code> and message through <code>htmlspecialchars()</code>: <code>value="&lt;?= e($ism) ?&gt;"</code>. Then the page will not break even if the user types <code>"&gt;&lt;script&gt;</code>.</p></li>
+    <li><div class="st-title">Test suite</div><p>Empty form (4 errors); only the email is wrong; phone <code>+998 90 123-45-67</code> (must pass); age 15, 16, 35, 36, <code>0</code>, <code>20a</code>; name <code>&lt;b&gt;Ali&lt;/b&gt;</code> (it must not appear in bold on the page).</p></li>
   </ol>
   <pre class="code"><span class="code-cap">ariza.php</span><span class="tk">&lt;?php</span>
 <span class="tk">declare</span>(strict_types=<span class="tn">1</span>);
@@ -955,10 +955,10 @@ $ism = $email = $telefon = $yosh = <span class="ts">''</span>;
 &lt;h2&gt;✅ Arizangiz qabul qilindi&lt;/h2&gt;
 &lt;p&gt;Natija 3 ish kuni ichida e’lon qilinadi.&lt;/p&gt;
 &lt;a href="ariza.php"&gt;Yana ariza yuborish&lt;/a&gt;</pre>
-  <div class="callout info"><span class="ct">Did you know?</span><p>Why exactly <b>303</b>? <code>302 Found</code> works as well, but the HTTP standard <code>303 See Other</code> the same POST result from a different location <b>GET</b> In PHP, this is the same as saying "get". <code>header('Location: …')</code> If you write PHP without the third parameter, PHP itself <code>302</code> You use a session to take the success message to the next page, and you do that in Lab 18.</p></div>
+  <div class="callout info"><span class="ct">Did you know?</span><p>Why exactly <b>303</b>? <code>302 Found</code> also works, but in the HTTP standard it is <code>303 See Other</code> that means precisely “fetch the result of the POST from another address with <b>GET</b>”. If you write <code>header('Location: …')</code> in PHP without the third parameter, PHP sets <code>302</code> by itself. A session (flash message) is used to “carry” the success message to the next page: you will do this in Lab work 18.</p></div>
 
-  <h3>Laboratory: the filter_var () field</h3>
-  <p><code>filter_var()</code> Sometimes the behavior of PHP is unexpected. Select a filter, type a value and then let PHP <code>var_dump()</code> This is a simplified JS model of the PHP rules (clear for basic cases).</p>
+  <h3>Lab: filter_var() playground</h3>
+  <p>The behaviour of <code>filter_var()</code> can sometimes be surprising. Choose a filter, type a value and see what PHP’s <code>var_dump()</code> prints. This is a simplified JS model of the PHP rules (accurate for the main cases).</p>
   <div class="card" id="a17-flt">
     <style>
       #a17-flt .a17-fr{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;align-items:end}
@@ -970,17 +970,17 @@ $ism = $email = $telefon = $yosh = <span class="ts">''</span>;
       #a17-flt .a17-chips button{font-family:var(--f-mono)}
       #a17-flt .a17-why{margin-top:8px;font-size:.9rem;color:var(--text-2)}
     </style>
-    <h4 style="margin-top:0">filter_var ()) field</h4>
+    <h4 style="margin-top:0">🧪 filter_var() playground</h4>
     <div class="a17-fr">
       <label>Filter<select class="a17-f">
         <option value="int">FILTER_VALIDATE_INT</option>
-        <option value="intr">Filter_VALIDATE_INT (within the range of 16..35)</option>
+        <option value="intr">FILTER_VALIDATE_INT (range 16..35)</option>
         <option value="float">FILTER_VALIDATE_FLOAT</option>
         <option value="email">FILTER_VALIDATE_EMAIL</option>
         <option value="url">FILTER_VALIDATE_URL</option>
         <option value="bool">FILTER_VALIDATE_BOOLEAN</option>
       </select></label>
-      <label>Value ($ came from _ POST always row)<input class="a17-v" value="12abc"></label>
+      <label>Value (it came from $_POST, so it is always a string)<input class="a17-v" value="12abc"></label>
     </div>
     <div class="a17-chips"></div>
     <div class="a17-code"></div>
@@ -1051,9 +1051,9 @@ $ism = $email = $telefon = $yosh = <span class="ts">''</span>;
 
 <section class="sec" data-toc="Independent tasks" data-sub="Practice">
   <h2>Independent tasks</h2>
-  <p class="lead-p">8 tasks in easy → difficult order. <b>twin on the client side</b> You write HTML5 attributes, CSS checks, error messages and sticky fields. <b>Checking</b> The forms don't go to the server here but are held by the server simulator in the JS section.</p>
+  <p class="lead-p">8 tasks ordered from easy to hard. You will write the <b>client-side twin</b> of the PHP rules: HTML5 attributes, JS validators, error messages and “sticky” fields. In each one click <b>🧪 Check</b>. Forms here are not sent to a server: a “server simulator” in the JS section intercepts them.</p>
 
-  <div class="w-web" data-title="1 . Structure of the form for an RTI application" data-desc="Prepare the form for PHP: method=&quot;the post&quot;, action=&quot;the application . php&quot;. Four fields: name=&quot;name&quot; (text), name=&quot;e-mail name&quot; (type=email), name=&quot;the telephone&quot; (type=tel), name=&quot;years old&quot; (type=number). Give each field an id, and link it with a label for.&quot;Submit to&quot;." data-height="300">
+  <div class="w-web" data-title="1. Structure of the dormitory application form" data-desc="Prepare the form for PHP: method=&quot;post&quot;, action=&quot;ariza.php&quot;. Four fields: name=&quot;ism&quot; (text), name=&quot;email&quot; (type=email), name=&quot;telefon&quot; (type=tel), name=&quot;yosh&quot; (type=number). Give each field an id and link it with label for. The button is type=&quot;submit&quot;." data-height="300">
   <script type="text/plain" class="html">
 <h3>🏠 TTJ’ga ariza</h3>
 <form>
@@ -1095,7 +1095,7 @@ document.addEventListener('submit', function (e) {
 <pre id="javob"></pre>
   </script></div>
 
-  <div class="w-web" data-title="2 . HTML5 verification attributes are" data-desc="Configure browser checks to the server rules: name required and minlength=&quot;3&quot;; email required; phone pattern with exactly +998 and 9 digits (e.g., \+998[0-9]{9}), placeholder=&quot;+998901234567&quot; and title explaining the format; age min=&quot;16&quot;, max=&quot;35&quot;. Do not put novalidate in the form. Try sending it: the browser will automatically display the error field." data-height="300">
+  <div class="w-web" data-title="2. HTML5 validation attributes" data-desc="Match the browser validation to the server rules: name — required and minlength=&quot;3&quot;; email — required; phone — a pattern for exactly +998 and 9 digits (for example, \+998[0-9]{9}), placeholder=&quot;+998901234567&quot; and a title explaining the format; age — min=&quot;16&quot;, max=&quot;35&quot;. Do not add novalidate to the form. Try submitting it: the browser itself points to the field with the error." data-height="300">
   <script type="text/plain" class="html">
 <h3>🏠 TTJ’ga ariza</h3>
 <form method="post" action="ariza.php">
@@ -1133,9 +1133,9 @@ document.addEventListener('submit', function (e) {
 </form>
 <p id="javob"></p>
   </script></div>
-  <div class="callout note"><span class="ct">Note</span><p>In the HTML <code>pattern</code> automatically applies to integer <code>^…$</code> You don ' t have to write it . <code>preg_match()</code> and the <code>^</code> and <code>$</code> and <b>yourself</b> write it down, otherwise <code>abc+998901234567xyz</code> It will pass away.</p></div>
+  <div class="callout note"><span class="ct">Note</span><p>The HTML <code>pattern</code> is automatically applied to the whole value, so you do not have to write <code>^…$</code>. With PHP’s <code>preg_match()</code>, however, you write <code>^</code> and <code>$</code> <b>yourself</b>, otherwise <code>abc+998901234567xyz</code> will pass too.</p></div>
 
-  <div class="w-web" data-title="3 . Cleaning: the JS twin of htmlspecialchars" data-desc="In the JS partition, write a function to clean () s. It should behave like htmlspecialchars () $s in PHP: &amp; → &amp;amp;, &lt; → &amp;lt;, &gt; → &amp;gt;, &quot; → &amp;&quot; , ' → &amp;#039;. Boshqa belgilar (o‘zbekcha ‘ ham) o‘zgarmasin. Pastdagi maydonda sinab ko‘ring." data-height="210">
+  <div class="w-web" data-title="3. tozala(): a JS twin of htmlspecialchars()" data-desc="In the JS section write a function tozala(s). It should work like PHP’s htmlspecialchars($s, ENT_QUOTES): &amp; → &amp;amp;, &lt; → &amp;lt;, &gt; → &amp;gt;, &quot; → &amp;quot;, ' → &amp;#039;. Other characters (including the Uzbek ‘) must stay unchanged. Try it in the field below." data-height="210">
   <script type="text/plain" class="html">
 <label>Kiriting: <input id="kirit" value="<b>Ali</b> & 'Vali'" style="width:70%"></label>
 <p>tozala() natijasi: <code id="chiqish"></code></p>
@@ -1164,17 +1164,17 @@ yangila();
    {"js":"return window.tozala('Oydin ko‘li, 2026-yil')==='Oydin ko‘li, 2026-yil';","nom":"Plain text and English ' will not change"},
    {"js":"var j=document.getElementById('jonli'); return !!j && j.querySelector('b')===null;","nom":"#jonli da <b> teg sifatida ishlamaydi"}
   ]</script></div>
-  <details class="qa"><summary>Solution (JS) Try it yourself first</summary>
+  <details class="qa"><summary>💡 Solution (JS): try it yourself first</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">tozala</span>(s) {
   <span class="tk">return</span> String(s)
-    .replace(<span class="ts">/&amp;/g</span>, <span class="ts">'&amp;amp;'</span>)      <span class="tc">// birinchi! aks holda &amp;lt; dagi &amp; qayta o‘zgaradi</span>
+    .replace(<span class="ts">/&amp;/g</span>, <span class="ts">'&amp;amp;'</span>)      <span class="tc">// first! otherwise the &amp; in &amp;lt; gets replaced again</span>
     .replace(<span class="ts">/&lt;/g</span>, <span class="ts">'&amp;lt;'</span>)
     .replace(<span class="ts">/&gt;/g</span>, <span class="ts">'&amp;gt;'</span>)
     .replace(<span class="ts">/"/g</span>, <span class="ts">'&amp;quot;'</span>)
     .replace(<span class="ts">/'/g</span>, <span class="ts">'&amp;#039;'</span>);
 }</pre></details>
 
-  <div class="w-web" data-title="4. emailTogri ((() and telephoneTogri ((())" data-desc="Write two functions. emailTogether: first trim; then spaceless nimadir@nimadir.zona look like @ exactly one, zone (after the last dot) at least 2 Latin letters → true, otherwise false. phoneTogether: space, -, ( and ) removed if it is +998 and 9 digitally → true (like preg_replace + preg_match in PHP)." data-height="200">
+  <div class="w-web" data-title="4. emailTogri() and telefonTogri()" data-desc="Write two functions. emailTogri(s): first trim; then the form “something@something.zone” without spaces, exactly one @, and a zone (after the last dot) of at least 2 Latin letters → true, otherwise false. telefonTogri(s): true if, after removing spaces, “-”, “(” and “)”, what remains is exactly +998 and 9 digits (like preg_replace + preg_match in PHP)." data-height="200">
   <script type="text/plain" class="html">
 <p>Email: <input id="e" value="aziza@mail.uz"> <b id="eh"></b></p>
 <p>Telefon: <input id="t" value="+998 (90) 123-45-67"> <b id="th"></b></p>
@@ -1204,7 +1204,7 @@ holat();
    {"js":"return ['901234567','+99890123456','+9989012345678','+998 90 123 45 6a','998901234567'].every(function(x){return window.telefonTogri(x)===false;});","nom":"Wrong numbers → false"},
    {"js":"return window.emailTogri('ALI@MAIL.UZ')===true;","nom":"Large letter email is also accepted"}
   ]</script></div>
-  <details class="qa"><summary>Solution (S)</summary>
+  <details class="qa"><summary>💡 Solution (JS)</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">emailTogri</span>(s) {
   <span class="tk">return</span> <span class="ts">/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/</span>.test(String(s).trim());
 }
@@ -1213,7 +1213,7 @@ holat();
   <span class="tk">return</span> <span class="ts">/^\+998\d{9}$/</span>.test(t);
 }</pre></details>
 
-  <div class="w-web" data-title="5. checkForm(): the twin of $error array" data-desc="checkForm(d) Type d {name, email, phone, age, faculty} object (some keys may not exist at all Think of it as a blank string like ' ??' in PHP). Return only the object that is the key for the broken rules: name (less than 3 characters after the period) → Ism at least 3 letters; email → Email incorrect; telephone → Telephone format: +998XXXXXXX; age (numbers only after the trim and 1635) → Age between 1635; faculty vacant → Select faculty. emailCorrect and phoneCorrect ready" data-height="190">
+  <div class="w-web" data-title="5. tekshirForma(): a twin of the $xatolar array" data-desc="Write tekshirForma(d). d is an object {ism, email, telefon, yosh, fakultet} (some keys may be missing entirely — treat them as an empty string, like ?? '' in PHP). It must return an object whose keys are only the broken rules: ism (fewer than 3 characters after trim) → «Ism kamida 3 harf»; email → «Email noto‘g‘ri»; telefon → «Telefon formati: +998XXXXXXXXX»; yosh (only digits after trim, and 16–35) → «Yosh 16–35 oralig‘ida»; fakultet empty → «Fakultetni tanlang». emailTogri and telefonTogri are ready." data-height="190">
   <script type="text/plain" class="html">
 <pre id="sinov"></pre>
   </script>
@@ -1238,7 +1238,7 @@ document.getElementById('sinov').textContent = JSON.stringify(
    {"js":"var b={ism:'Aziza',email:'a@b.uz',telefon:'+998901234567',fakultet:'mat'}; function y(v){b.yosh=v; return !window.tekshirForma(b).yosh;} return y('16')&&y('35')&&y(' 20 ')&&!y('15')&&!y('36')&&!y('20a')&&!y('')&&!y('2.5');","nom":"yosh: 16 va 35 — to‘g‘ri; 15, 36, 20a, 2.5, bo‘sh — xato"},
    {"js":"var r=window.tekshirForma({ism:'Aziza',email:'a@b.uz',telefon:'+998901234567',yosh:'20',fakultet:''}); return r.fakultet==='Fakultetni tanlang';","nom":"Faculty not selected Message"}
   ]</script></div>
-  <details class="qa"><summary>Solution (S)</summary>
+  <details class="qa"><summary>💡 Solution (JS)</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">tekshirForma</span>(d) {
   <span class="tk">var</span> x = {};
   <span class="tk">var</span> ism = String(d.ism || <span class="ts">''</span>).trim();
@@ -1251,7 +1251,7 @@ document.getElementById('sinov').textContent = JSON.stringify(
   <span class="tk">return</span> x;
 }</pre></details>
 
-  <div class="w-web" data-title="6. Show errors under the field" data-desc="In the Submit event (preventDefault already exists): sum values and checkForm () call. Write your message to each small.error[data-for=...] (empty line if it is not an error). Add the incorrect class to the Error field, remove from the corrected one. If there is no error: Hide the form, show #success and type in textContent with Thank you ISM! Your application was accepted. (ISM trimmed)." data-height="330" data-rows="12">
+  <div class="w-web" data-title="6. Showing errors under the fields" data-desc="In the submit event (preventDefault is already there): collect the values and call tekshirForma(). Write its message into every small.xato[data-for=…] (an empty string if there is no error). Add the class notogri to a field with an error and remove it from a corrected one. If there are no errors: hide the form (hidden), show #muvaffaqiyat and write «Rahmat, ISM! Arizangiz qabul qilindi.» into it with textContent (ISM is the trimmed name)." data-height="330" data-rows="12">
   <script type="text/plain" class="html">
 <form id="ariza" novalidate>
   <label>Ism <input name="ism"></label> <small class="xato" data-for="ism"></small><br>
@@ -1300,7 +1300,7 @@ forma.addEventListener('submit', function (e) {
    {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','<b>Aziza</b>'); s('email','aziza@mail.uz'); s('telefon','+998 90 123 45 67'); s('yosh','19'); s('fakultet','kif'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var m=document.getElementById('muvaffaqiyat'); return m.querySelector('b')===null && m.textContent.indexOf('<b>Aziza</b>')>=0;","nom":"Success message with textContent (HTML not supported)"},
    {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','  Aziza '); s('email','aziza@mail.uz'); s('telefon','+998901234567'); s('yosh','19'); s('fakultet','kif'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var m=document.getElementById('muvaffaqiyat'); return f.hidden===true && m.hidden===false && m.textContent==='Rahmat, Aziza! Arizangiz qabul qilindi.';","nom":"In the correct data: The form is hidden, and Thank you, Santa! ... appears."}
   ]</script></div>
-  <details class="qa"><summary>Solution (JS, submit within)</summary>
+  <details class="qa"><summary>💡 Solution (JS, inside submit)</summary>
 <pre class="code">forma.addEventListener(<span class="ts">'submit'</span>, <span class="tk">function</span> (e) {
   e.preventDefault();
   <span class="tk">var</span> el = forma.elements;
@@ -1320,7 +1320,7 @@ forma.addEventListener('submit', function (e) {
   }
 });</pre></details>
 
-  <div class="w-web" data-title="Field 7 ((): closed field template" data-desc="value= in the PHP template&quot;&lt;?= e($ism) ?&gt;&quot; Type the JS twin of: field ((number, value, error) row returns: &lt;input name=&quot;NOM&quot; value=&quot;Q&quot;&gt; where Q = net (value), blank if value is undefined/null. &lt;small class=&quot;wrong number&quot;&gt;XATO&lt;/ small&gt; join (also cleared by ERROR). clean ((() ready." data-height="220">
+  <div class="w-web" data-title="7. maydon(): a “sticky” field template" data-desc="Write a JS twin of value=&quot;&lt;?= e($ism) ?&gt;&quot; from the PHP template: maydon(nom, qiymat, xato) should return the string &lt;input name=&quot;NOM&quot; value=&quot;Q&quot;&gt;, where Q = tozala(qiymat), or an empty string if qiymat is undefined/null. If xato is not empty, append &lt;small class=&quot;xato&quot;&gt;XATO&lt;/small&gt; immediately (without a space); XATO must also go through tozala. tozala() is ready." data-height="220">
   <script type="text/plain" class="html">
 <form id="f"></form>
 <pre id="kod"></pre>
@@ -1351,7 +1351,7 @@ document.getElementById('kod').textContent = html;
    {"js":"return window.maydon('email','a@b','Email noto‘g‘ri')==='<input name=\"email\" value=\"a@b\"><small class=\"xato\">Email noto‘g‘ri</small>';","nom":"Xato bo‘lsa — small.xato darhol qo‘shiladi"},
    {"js":"var f=document.getElementById('f'); return !!f.querySelector('input[name=ism]') && f.querySelector('b')===null && f.querySelector('input[name=ism]').value==='Al\"><b>hack</b>';","nom":"On the page, attack text stands as a value rather than a tag"}
   ]</script></div>
-  <details class="qa"><summary>Solution (S)</summary>
+  <details class="qa"><summary>💡 Solution (JS)</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">maydon</span>(nom, qiymat, xato) {
   <span class="tk">var</span> s = <span class="ts">'&lt;input name="'</span> + nom + <span class="ts">'" value="'</span> + tozala(qiymat == <span class="tk">null</span> ? <span class="ts">''</span> : qiymat) + <span class="ts">'"&gt;'</span>;
   <span class="tk">if</span> (xato) s += <span class="ts">'&lt;small class="xato"&gt;'</span> + tozala(xato) + <span class="ts">'&lt;/small&gt;'</span>;
@@ -1360,7 +1360,7 @@ document.getElementById('kod').textContent = html;
 <span class="tc">// PHP’dagi aynan shu narsa:</span>
 <span class="tc">// &lt;input name="ism" value="&lt;?= e($ism) ?&gt;"&gt;&lt;?php if(isset($x['ism'])): ?&gt;&lt;small class="xato"&gt;…</span></pre></details>
 
-  <div class="w-web" data-title="8 . Design of failure and success cases" data-desc="Type CSS: label display:block; input.incorrect thickness at least 2px red border (r &gt; 180, g and b &lt; 100); input.togri the green border (g &gt; 120, see &lt; 100); .error red color, display:block, font is smaller than 14px; button given background color and cursor:pointer." data-height="300">
+  <div class="w-web" data-title="8. Design of the error and success states" data-desc="Write the CSS: label — display:block; input.notogri — a red border at least 2px thick (r &gt; 180, g and b &lt; 100); input.togri — a green border (g &gt; 120, r &lt; 100); .xato — red colour, display:block, font smaller than 14px; the button — with a background colour and cursor:pointer." data-height="300">
   <script type="text/plain" class="html">
 <form>
   <label for="i">Ism</label>
@@ -1406,17 +1406,17 @@ button { margin-top: 12px; padding: 8px 16px; border: 0; border-radius: 8px; bac
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Faulty code</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td><code>$ism = $_POST['ism'];</code></td><td>Warning if field is missing Undefined array key</td><td><code>$ism = trim($_POST['ism'] ?? '');</code></td></tr>
-    <tr><td>Verification only in JavaScript</td><td>DevTools or <code>curl</code> to send any information</td><td>The server always checks itself; JS only for convenience</td></tr>
-    <tr><td><code>if (!filter_var($y, FILTER_VALIDATE_INT))</code></td><td>True value <code>0</code> detected as error</td><td><code>if (filter_var(…) === false)</code></td></tr>
-    <tr><td><code>if (empty($_POST['soni']))</code></td><td><code>'0'</code> is also empty</td><td><code>trim($x) === ''</code></td></tr>
-    <tr><td><code>value="&lt;?= $ism ?&gt;"</code></td><td><code>"&gt;&lt;script&gt;</code> inserted XSS, page is broken</td><td><code>value="&lt;?= htmlspecialchars($ism) ?&gt;"</code></td></tr>
-    <tr><td><code>preg_match('/\+998\d{9}/', $t)</code></td><td><code>^</code> and <code>$</code> no passes with extra text around it</td><td><code>'/^\+998\d{9}$/'</code></td></tr>
-    <tr><td><code>header('Location: …')</code> after <code>exit</code> not available</td><td>The script continues, the code below is executed</td><td><code>header(…); exit;</code></td></tr>
-    <tr><td>Display the page in a POST response after success</td><td>F5 Re-send the form, write twice</td><td>The PRG: <code>303</code> + <code>Location</code></td></tr>
-    <tr><td>First error <code>return</code>/<code>die</code></td><td>The user finds errors one by one</td><td>Fix all errors <code>$xatolar</code> add to</td></tr>
+    <tr><td><code>$ism = $_POST['ism'];</code></td><td>The field is not sent: an “Undefined array key” warning</td><td><code>$ism = trim($_POST['ism'] ?? '');</code></td></tr>
+    <tr><td>Validation only in JavaScript</td><td>Any data can be sent with DevTools or <code>curl</code></td><td>The server always validates on its own; JS is only a convenience</td></tr>
+    <tr><td><code>if (!filter_var($y, FILTER_VALIDATE_INT))</code></td><td>The valid value <code>0</code> is reported as an error</td><td><code>if (filter_var(…) === false)</code></td></tr>
+    <tr><td><code>if (empty($_POST['soni']))</code></td><td><code>'0'</code> is also treated as empty</td><td><code>trim($x) === ''</code></td></tr>
+    <tr><td><code>value="&lt;?= $ism ?&gt;"</code></td><td>If <code>"&gt;&lt;script&gt;</code> is entered: XSS, the page breaks</td><td><code>value="&lt;?= htmlspecialchars($ism) ?&gt;"</code></td></tr>
+    <tr><td><code>preg_match('/\+998\d{9}/', $t)</code></td><td>No <code>^</code> and <code>$</code>: it passes even with extra text around it</td><td><code>'/^\+998\d{9}$/'</code></td></tr>
+    <tr><td>No <code>exit</code> after <code>header('Location: …')</code></td><td>The script keeps going and the code below is executed</td><td><code>header(…); exit;</code></td></tr>
+    <tr><td>Showing the success page in the POST response</td><td>F5 resubmits the form, creating a duplicate record</td><td>The PRG: <code>303</code> + <code>Location</code></td></tr>
+    <tr><td><code>return</code>/<code>die</code> at the first error</td><td>The user discovers the errors one by one</td><td>Collect all errors in <code>$xatolar</code></td></tr>
   </tbody></table></div>
-  <div class="w-match" data-title="The rule and the problem it stops"><script type="application/json">
+  <div class="w-match" data-title="The rule and the problem it prevents"><script type="application/json">
   [["<code>?? ''</code>","Undefined array key warning"],["<code>trim()</code>","Random spaces such as Dear"],["<code>htmlspecialchars()</code>","Whether a script or tag is embedded in the page (SSL)"],["<code>=== false</code>","Calculating 0 as an error"],["PRG (303)","Resend the form in F5"],["<code>isset($_POST['rozilik'])</code>","Determining unchecked checkboxes"]]
   </script></div>
 </section>
@@ -1424,15 +1424,15 @@ button { margin-top: 12px; padding: 8px 16px; border: 0; border-radius: 8px; bac
 <section class="sec" data-toc="Boss level" data-sub="Project">
   <h2>Boss level</h2>
   <div class="boss">
-    <h3>Boss level: Application for student accommodation Full client portion</h3>
-    <p>The form HTML is ready. You write the complete set of server rules in JavaScript <span class="xp">+ 60 XP</span></p>
+    <h3>Boss level: “Dormitory application” — the complete client side</h3>
+    <p>The form HTML is ready. In JS you write a complete twin of the server rules <span class="xp">+60 XP</span></p>
     <ol>
-      <li>To the form <code>method="post"</code> and <code>action="ttj.php"</code> add (HTML). The faculty list should have at least 3 faculties in addition to the first option with a null value.</li>
-      <li>In the submission (preventDefault): rules ≥ 3 characters after name trim; phone (<code>+998</code> and 9 digits, space/column/stripe allowed); faculty selected; room type (radio <code>name="xona"</code>) selected; <code>rozilik</code> is set. Each error <code>#xatolar</code> separately to list <code>&lt;li&gt;</code> to drop (the list will be generated for each submission).</li>
-      <li>If there is no error: <code>#xatolar</code> is released, <code>#natija</code> Application received: ISM is written (<b>textContent</b> with), button <code>disabled</code> (protection against duplicate sending).</li>
-      <li><code>#sorov</code> Enter the body that goes to server: <code>new URLSearchParams(new FormData(forma)).toString()</code> as if the browser is sending it (either erroneous or not).</li>
+      <li>Add <code>method="post"</code> and <code>action="ttj.php"</code> to the form (HTML). The faculty list must have at least 3 faculties besides the first option with an empty value.</li>
+      <li>On submit (preventDefault): the rules are: name ≥ 3 characters after trim; phone (<code>+998</code> and 9 digits, spaces/parentheses/hyphens allowed); a faculty is chosen; a room type (radio <code>name="xona"</code>) is chosen; <code>rozilik</code> is ticked. Each error must go into the <code>#xatolar</code> list as a separate <code>&lt;li&gt;</code> (the list is rebuilt on every submission).</li>
+      <li>If there are no errors: <code>#xatolar</code> is emptied, «Ariza qabul qilindi: ISM» is written into <code>#natija</code> (using <b>textContent</b>), and the button becomes <code>disabled</code> (protection against double submission).</li>
+      <li>Write into <code>#sorov</code> the body that goes to the server: <code>new URLSearchParams(new FormData(forma)).toString()</code> — exactly as the browser would send it (whether there are errors or not).</li>
     </ol>
-    <div class="w-web" data-title="Application of the TTJ" data-height="380" data-rows="14">
+    <div class="w-web" data-title="Dormitory application" data-height="380" data-rows="14">
     <script type="text/plain" class="html">
 <h3>🏠 TTJ’ga ariza — 2026/2027 o‘quv yili</h3>
 <form id="forma" novalidate>
@@ -1477,7 +1477,7 @@ forma.addEventListener('submit', function (e) {
      {"js":"var b=document.querySelector('#forma button'); return b.disabled===true;","nom":"Button disabled after success"},
      {"js":"var s=document.getElementById('sorov').textContent; return s.indexOf('ism=')>=0 && s.indexOf('rozilik=on')>=0 && s.indexOf('xona=')>=0 && s.indexOf('telefon=%2B998')>=0;","nom":"#sorov: urlencoded tana (telefon=%2B998…, rozilik=on)"}
     ]</script></div>
-    <details class="qa"><summary>Boss solution (JS) only after you solve it</summary>
+    <details class="qa"><summary>💡 Boss solution (JS): only after solving it yourself</summary>
 <pre class="code"><span class="tk">var</span> forma = document.getElementById(<span class="ts">'forma'</span>);
 forma.addEventListener(<span class="ts">'submit'</span>, <span class="tk">function</span> (e) {
   e.preventDefault();
@@ -1519,22 +1519,22 @@ forma.addEventListener(<span class="ts">'submit'</span>, <span class="tk">functi
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>When are $_GET and $_POST used?</summary><p><code>$_GET</code> For queries that do not change the data (search, filter, page number: <code>?q=noutbuk&amp;page=2</code>); appears in the address and is saved as a bookmark. <code>$_POST</code> to send/modify data (registration, application, order); goes in the body.</p></details>
-    <details class="qa"><summary>What's the difference between validation and sanitization?</summary><p>Validation checks that the value matches the rule and rejects it if it does not. Sanitization clears the value (blank, redundant characters).<code>trim</code>, <code>preg_replace</code>), followed by validation.</p></details>
-    <details class="qa"><summary>Why ? <code>$_POST['x'] ?? ''</code> What does it say?</summary><p>If the field is not in the query (such as an unchecked checkbox or a false query), it avoids the Undefined array key warning and returns the default value.</p></details>
-    <details class="qa"><summary><code>filter_var()</code> And how do you check for the whole number range?</summary><p><code>filter_var($y, FILTER_VALIDATE_INT, ['options' =&gt; ['min_range' =&gt; 16, 'max_range' =&gt; 35]])</code>; compare the result with <code>=== false</code>.</p></details>
-    <details class="qa"><summary>How is the adhesive form written, and what does it emphasize?</summary><p>The value of each field <code>value</code> value from POST. The value must be <code>htmlspecialchars()</code> passes, otherwise <code>"&gt;</code> You can add code from the attribute.</p></details>
-    <details class="qa"><summary>htmlspecialchars ((() changes which characters?</summary><p><code>&amp;</code> → <code>&amp;amp;</code>, <code>&lt;</code> → <code>&amp;lt;</code>, <code>&gt;</code> → <code>&amp;gt;</code>, <code>"</code> → <code>&amp;quot;</code>, <code>'</code> → <code>&amp;#039;</code> (ENT_QUOTES; these are the default flags from PHP 8.1)</p></details>
-    <details class="qa"><summary>What problem does the PRG standard solve?</summary><p>After a successful POST, redirecting to the GET page with 303 prevents the form from being resent and re-written (double order/payment) when F5/Back is clicked.</p></details>
-    <details class="qa"><summary>How does an unchecked checkbox and a blank text box get to the server?</summary><p>Unchecked checkbox will not be sent at all (no key). The blank text box is an empty line <code>''</code> It's called a "call".</p></details>
-    <details class="qa"><summary>Why should the client and server have the same rules?</summary><p>Otherwise, the information received by the browser is rejected by the server (or vice versa) and the user gets confused. Client review quick tip, server review final referee; they should follow the same rules.</p></details>
+    <details class="qa"><summary>When are $_GET and $_POST used? Give examples.</summary><p><code>$_GET</code> is for requests that do not change data (search, filter, page number: <code>?q=noutbuk&amp;page=2</code>); it is visible in the address and can be bookmarked. <code>$_POST</code> is for sending or changing data (registration, application, order); it travels in the request body.</p></details>
+    <details class="qa"><summary>What is the difference between validation and sanitization?</summary><p>Validation checks whether a value satisfies a rule and rejects it if it does not. Sanitization cleans the value (spaces, extra characters). Usually you sanitize first (<code>trim</code>, <code>preg_replace</code>) and then validate.</p></details>
+    <details class="qa"><summary>Why write <code>$_POST['x'] ?? ''</code>?</summary><p>If the field is absent from the request (for example, an unticked checkbox or a forged request), it prevents the “Undefined array key” warning and supplies a default value.</p></details>
+    <details class="qa"><summary>How do you check an integer range with <code>filter_var()</code>?</summary><p><code>filter_var($y, FILTER_VALIDATE_INT, ['options' =&gt; ['min_range' =&gt; 16, 'max_range' =&gt; 35]])</code>; compare the result with <code>=== false</code>.</p></details>
+    <details class="qa"><summary>How is a sticky form written and what should you pay attention to?</summary><p>The value received from POST is put into the <code>value</code> attribute of each field. The value must go through <code>htmlspecialchars()</code>, otherwise a <code>"&gt;</code> makes it possible to break out of the attribute and inject code.</p></details>
+    <details class="qa"><summary>Which characters does htmlspecialchars() replace?</summary><p><code>&amp;</code> → <code>&amp;amp;</code>, <code>&lt;</code> → <code>&amp;lt;</code>, <code>&gt;</code> → <code>&amp;gt;</code>, <code>"</code> → <code>&amp;quot;</code>, <code>'</code> → <code>&amp;#039;</code> (ENT_QUOTES; these have been the default flags since PHP 8.1).</p></details>
+    <details class="qa"><summary>Which problem does the PRG pattern solve?</summary><p>Redirecting to a GET page with a 303 after a successful POST prevents the form from being resubmitted on F5 or “Back” and prevents duplicate records (a double order or payment).</p></details>
+    <details class="qa"><summary>How do an unticked checkbox and an empty text field arrive at the server?</summary><p>An unticked checkbox is not sent at all (there is no key). An empty text field arrives as an empty string <code>''</code>.</p></details>
+    <details class="qa"><summary>Why must the client and server rules be the same?</summary><p>Otherwise the server rejects data the browser accepted (or vice versa) and the user is confused. Client validation is quick advice, server validation is the final judge; both must rest on the same rules.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Learn the basics of object-oriented programming (class, object, inheritance) in PHP.</b> (6 hours)</p>
-  <p>Let ' s link this topic to today ' s lab: form verification code <b>classes</b> You can rewrite the abstract. <code>Qoida</code> class and its heir <code>MajburiyQoida</code>, <code>EmailQoida</code>, <code>OraliqQoida</code>, <code>RegexQoida</code> sinflari; <code>Tekshiruvchi</code> And the classroom has rules for squares. <code>xatolar()</code> and returns an array.</p>
+  <p>Independent work topic from the course syllabus: <b>“Studying the basics of object-oriented programming in PHP (class, object, inheritance).”</b> (6 hours).</p>
+  <p>We connect this topic with today’s lab: you will rewrite the form validation code using <b>classes</b>. An abstract class <code>Qoida</code> and the classes <code>MajburiyQoida</code>, <code>EmailQoida</code>, <code>OraliqQoida</code> and <code>RegexQoida</code> that inherit from it; the <code>Tekshiruvchi</code> class attaches rules to fields and returns the <code>xatolar()</code> array.</p>
   <pre class="code"><span class="code-cap">sample (starter skeleton)</span><span class="tk">abstract class</span> Qoida {
     <span class="tk">public function</span> <span class="tb">__construct</span>(<span class="tk">protected string</span> $xabar) {}
     <span class="tk">abstract public function</span> <span class="tb">otdimi</span>(<span class="tk">string</span> $qiymat): <span class="tk">bool</span>;
@@ -1549,10 +1549,10 @@ $t = <span class="tk">new</span> Tekshiruvchi($_POST);                       <sp
 $t-&gt;qoida(<span class="ts">'email'</span>, <span class="tk">new</span> EmailQoida(<span class="ts">'Email noto‘g‘ri'</span>));
 <span class="tk">if</span> ($t-&gt;xatolar()) { <span class="tc">/* forma qayta */</span> }</pre>
   <ol class="num-list">
-    <li>HTML + for the form of your choice <code>ishlov.php</code> write; check only through classes (at least 4 rule classes, abstract class and inheritance).</li>
-    <li>Adhesive form <code>htmlspecialchars()</code> and use PRG; write the success page in a separate file.</li>
-    <li>Repeat the same rules on the client side with HTML5 attributes and JavaScript.</li>
-    <li>Test table: at least one true and one false value for each rule, expected and received.</li>
+    <li>Write HTML + <code>ishlov.php</code> for the form in your variant; validation must be done only through classes (at least 4 rule classes, an abstract class and inheritance).</li>
+    <li>Use a sticky form, <code>htmlspecialchars()</code> and PRG; write the success page in a separate file.</li>
+    <li>Repeat the same rules on the client side with HTML5 attributes and JS.</li>
+    <li>Test table: for each rule at least one correct and one incorrect value, the expected and the actual result.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
   ["Grape order form: name, telephone (+998), address (≥ 10 characters), number of products (120), delivery method (radio).",
@@ -1570,10 +1570,10 @@ $t-&gt;qoida(<span class="ts">'email'</span>, <span class="tk">new</span> EmailQ
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Full server check: all rules, the error matrix, the sticky form, <code>htmlspecialchars()</code></td><td>2</td></tr>
-    <tr><td>OOP: abstract class, at least 4 inheritance rule classes <code>Tekshiruvchi</code> the object</td><td>1</td></tr>
-    <tr><td>PRG and separate success page; compatible HTML5/JS client-side checks</td><td>1</td></tr>
-    <tr><td>Test table and screenshots in XAMPP, with code annotated</td><td>1</td></tr>
+    <tr><td>Complete server validation: all rules, an error array, a sticky form, <code>htmlspecialchars()</code></td><td>2</td></tr>
+    <tr><td>OOP: an abstract class, at least 4 inheriting rule classes, a <code>Tekshiruvchi</code> object</td><td>1</td></tr>
+    <tr><td>PRG and a separate success page; matching HTML5/JS validation on the client side</td><td>1</td></tr>
+    <tr><td>Test table and screenshots from XAMPP, commented code</td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
@@ -1581,13 +1581,13 @@ $t-&gt;qoida(<span class="ts">'email'</span>, <span class="tk">new</span> EmailQ
   <h2>Summary</h2>
   <div class="takeaways">
     <div><b>Only on POST</b>The processing code is inside the <code>REQUEST_METHOD === 'POST'</code> condition.</div>
-    <div><b>?? ' and trim ((()</b>Without a lock, it's not faulty; the outer spaces are cleaned.</div>
-    <div><b>Clean first, then check</b>Remove the parenthesis/stripe from your phone, then <code>preg_match('/^…$/')</code>.</div>
+    <div><b>?? '' and trim()</b>No errors even if the key is missing; surrounding spaces are removed.</div>
+    <div><b>Clean first, then check</b>Parentheses and hyphens are removed from the phone number, then <code>preg_match('/^…$/')</code>.</div>
     <div><b>filter_var === false</b>Email, integer (with a range), URL are ready-made filters; don't forget about 0.</div>
-    <div><b>All errors in one path</b><code>$xatolar['maydon']</code> messages from the array and sub-field.</div>
-    <div><b>Sticky + safe</b>Values stay in the form, but always <code>htmlspecialchars()</code> through.</div>
-    <div><b>PRG</b>After Success <code>303</code> + <code>Location</code> + <code>exit</code> F5 safe.</div>
-    <div><b>Two layers of protection</b>HTML5/JS convenience, PHP security; the rules are the same.</div>
+    <div><b>All errors at once</b><code>$xatolar['maydon']</code> array and messages under the fields.</div>
+    <div><b>Sticky + safe</b>Values stay in the form, but always through <code>htmlspecialchars()</code>.</div>
+    <div><b>PRG</b>After success <code>303</code> + <code>Location</code> + <code>exit</code>: F5 is safe.</div>
+    <div><b>Two layers of protection</b>HTML5/JS for convenience, PHP for security; the rules are the same.</div>
   </div>
 </section>
 <section class="final" id="natija">

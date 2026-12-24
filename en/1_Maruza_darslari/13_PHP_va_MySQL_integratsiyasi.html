@@ -652,12 +652,12 @@ code{color:var(--accent)}
   </div>
   <div class="num">13</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>Explain the origins of MySQL and MariaDB, client-server architecture, basic data types, and utf8mb4 encoding</li><li>You can create databases and tables through phpMyAdmin and the console client</li><li>You can connect from PHP to MySQL using PDO (DSN, error mode, encoding), catch errors with try/catch</li><li>You can safely add user information to a query with prepared/execute requests</li><li>fetch SELECT results with fetch()/fetchAll() and output them into an HTML table through htmlspecialchars()</li><li>write CRUD operations (INSERT, SELECT, UPDATE, DELETE) in PHP and use lastInsertId(), rowCount() and transactions</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>MySQL/MariaDB</li><li>Database connections and queries</li><li>CRUD operations</li></ol></div></div><div class="pyto"><p>Hello, I'm going to introduce PHP and MySQL today. <b>Never paste a value from the user into an SQL string</b> only <code>?</code> or <code>:nom</code> This one habit can save your site from some of the worst attacks in history.</p></div></section>
-<div class="hook"><b class="q">Why aren't there separate HTML pages for each of the 1 million products on Vine?</b><p>Imagine: manually for each product <code>noutbuk-1.html</code>, <code>noutbuk-2.html</code>... thousands of files to edit when the price changes. <code>mahsulot.php?id=…</code>PHP . This is <code>id</code> It's like, you know, if the price of a product changes one cell in the database, it updates everywhere instantly.</p></div>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will…</h4><ul class="clean"><li>Explain the origins of MySQL and MariaDB, client-server architecture, basic data types, and utf8mb4 encoding</li><li>You can create databases and tables through phpMyAdmin and the console client</li><li>You can connect from PHP to MySQL using PDO (DSN, error mode, encoding), catch errors with try/catch</li><li>You can safely add user information to a query with prepared/execute requests</li><li>fetch SELECT results with fetch()/fetchAll() and output them into an HTML table through htmlspecialchars()</li><li>write CRUD operations (INSERT, SELECT, UPDATE, DELETE) in PHP and use lastInsertId(), rowCount() and transactions</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>MySQL/MariaDB</li><li>Database connections and queries</li><li>CRUD operations</li></ol></div></div><div class="pyto"><p>Hi! I am 🧩 — today I will “introduce” PHP and MySQL to each other. The most important rule: <b>never paste a value coming from the user into an SQL string</b> — only pass it through the <code>?</code> or <code>:nom</code> placeholders. This one habit saves your site from one of the most dangerous attacks.</p></div></section>
+<div class="hook"><b class="q">Why hasn’t a separate HTML page been written for each of the 1 million products on Uzum?</b><p>Imagine a hand-made <code>noutbuk-1.html</code>, <code>noutbuk-2.html</code>… for every product. If the price changes, thousands of files must be edited. In fact there is just one page — <code>mahsulot.php?id=…</code>. PHP takes the <code>id</code>, asks the database “give me the product with this id” and builds a page from the answer. If the price changes in one cell of the database, it is updated everywhere at once. Today we open up this “magic”.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
   <h2>Key terms</h2>
-  <p class="lead-p">First, try to memorize the meaning of a term and then click on it to check.</p>
+  <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
    {"t":"MBBT (RDBMS)","d":"A relational database management system (RDBMS) that stores data in tables and performs SQL queries, such as MySQL, MariaDB, PostgreSQL, SQLite."},
@@ -676,43 +676,43 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="MySQL/MariaDB" data-sub="Topic 13.1">
   <h2>MySQL/MariaDB</h2>
-  <p class="lead-p">PHP shelf, database warehouse. The shelf goes to the warehouse for each order and retrieves the desired product. MySQL and MariaDB are the most popular repositories on the web.</p>
+  <p class="lead-p">PHP is the “cook”, the database is the “storeroom”. For every order the cook goes to the storeroom and takes the needed product. MySQL and MariaDB are the most popular storerooms in the web world.</p>
 
-  <div class="callout def"><span class="ct">Definition</span><p><strong>The MySQL</strong> and <strong>MariaDB is</strong> relational database management systems: data is interconnected <b>tables and</b>in (rows and columns) <b>SQL</b> It allows you to query in Structured Query Language (SQL). <b>the server</b> works as: a separate process (<code>mysqld</code>) usually <b>3306</b>-waits for the customer's request at the port.</p></div>
+  <div class="callout def"><span class="ct">Definition</span><p><strong>MySQL</strong> and <strong>MariaDB</strong> are relational database management systems: they store data in interrelated <b>tables</b> (rows and columns) and let you work with it through queries in <b>SQL</b> (Structured Query Language). Both work as a <b>server</b>: a separate process (<code>mysqld</code>) waits for client requests, usually on port <b>3306</b>.</p></div>
 
-  <h3>A brief history: one father two daughters</h3>
-  <div class="table-wrap"><div class="cap">Table 13.1 Major milestones in the history of MySQL and MariaDB</div>
+  <h3>A short history: one father, two “daughters”</h3>
+  <div class="table-wrap"><div class="cap">Table 13.1. Milestones in the history of MySQL and MariaDB</div>
   <table><thead><tr><th>Year</th><th>Event</th></tr></thead><tbody>
-    <tr><td>1995</td><td>MySQL AB is a Swedish company (M. Videnius, D. Aksmark, A. Larsson) that released MySQL in the name of My Videnius's daughter.</td></tr>
-    <tr><td>2000s</td><td>MySQL + PHP + Apache + Linux is equal to <b>LAMP</b> WordPress, the first version of Facebook, Wikipedia all grew out of this.</td></tr>
-    <tr><td>2008</td><td>Sun Microsystems has acquired MySQL AB.</td></tr>
-    <tr><td>2009</td><td>Project from Videnius MySQL <b>MariaDB is</b>The goal is to keep it open source forever.</td></tr>
-    <tr><td>2010</td><td>Oracle acquired Sun MySQL also moved to Oracle.</td></tr>
-    <tr><td>Today</td><td>MySQL 8.x and MariaDB 10.x/11.x are being developed in parallel. XAMPP, many Linux distributions and hosts offer MariaDB as standard.</td></tr>
+    <tr><td>1995</td><td>The Swedish company MySQL AB (M. Widenius, D. Axmark, A. Larsson) released MySQL. The “My” in the name is the name of Widenius’s daughter.</td></tr>
+    <tr><td>2000s</td><td>MySQL + PHP + Apache + Linux = the <b>LAMP</b> stack. Projects such as WordPress, the early version of Facebook and Wikipedia grew on this basis.</td></tr>
+    <tr><td>2008</td><td>Sun Microsystems bought MySQL AB.</td></tr>
+    <tr><td>2009</td><td>Widenius started a “twin” project from MySQL — <b>MariaDB</b> (in honor of his second daughter, Maria). The goal was to remain open source forever.</td></tr>
+    <tr><td>2010</td><td>Oracle bought Sun — so MySQL passed to Oracle too.</td></tr>
+    <tr><td>Today</td><td>MySQL 8.x and MariaDB 10.x/11.x are developing in parallel. XAMPP, many Linux distributions and hosting providers offer MariaDB by default.</td></tr>
   </tbody></table></div>
-  <div class="callout tip"><span class="ct">Practical conclusion</span><p>In this discipline, the difference between MySQL and MariaDB is subtle: SQL commands, phpMyAdmin, and PHP code (<code>mysql:</code> In XAMPP, if you click the MySQL button, it will actually start MariaDB.</p></div>
+  <div class="callout tip"><span class="ct">Practical conclusion</span><p>Within this course you will not notice any difference between MySQL and MariaDB: SQL commands, phpMyAdmin and PHP code (PDO with the <code>mysql:</code> DSN) are the same. Even when you press the “MySQL” button in XAMPP, it is actually MariaDB that starts.</p></div>
 
-  <h3>The client-server architecture</h3>
+  <h3>Client-server structure</h3>
   <figure class="fig">
-    <svg viewBox="0 0 760 230" role="img" aria-label="The MySQL client-server architecture">
+    <svg viewBox="0 0 760 230" role="img" aria-label="MySQL client-server structure">
       <defs><marker id="m13ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#60A5FA"/></marker></defs>
       <g font-family="DM Sans, Segoe UI, sans-serif" font-size="13" fill="currentColor">
-        <rect x="10" y="14" width="190" height="56" rx="12" fill="#60A5FA" fill-opacity=".12" stroke="#60A5FA"/><text x="105" y="38" text-anchor="middle" font-weight="700">PHP (PDO / mouse)</text><text x="105" y="57" text-anchor="middle" fill="#7C82A8">web site code</text>
-        <rect x="10" y="86" width="190" height="56" rx="12" fill="#F472B6" fill-opacity=".12" stroke="#F472B6"/><text x="105" y="110" text-anchor="middle" font-weight="700">phpMyAdmin</text><text x="105" y="129" text-anchor="middle" fill="#7C82A8">Browser-based control</text>
-        <rect x="10" y="158" width="190" height="56" rx="12" fill="#FBBF24" fill-opacity=".14" stroke="#FBBF24"/><text x="105" y="182" text-anchor="middle" font-weight="700">mysql (console)</text><text x="105" y="201" text-anchor="middle" fill="#7C82A8">mysql and root</text>
-        <rect x="330" y="50" width="190" height="130" rx="16" fill="#34D399" fill-opacity=".12" stroke="#34D399"/><text x="425" y="80" text-anchor="middle" font-weight="700">mysqld (server)</text><text x="425" y="102" text-anchor="middle" font-family="Fira Code, monospace">port number 3306</text><text x="425" y="126" text-anchor="middle" fill="#7C82A8">analyzes the survey,</text><text x="425" y="144" text-anchor="middle" fill="#7C82A8">He plans, he executes.</text><text x="425" y="162" text-anchor="middle" fill="#7C82A8">user rights</text>
-        <rect x="600" y="40" width="150" height="150" rx="16" fill="#A78BFA" fill-opacity=".12" stroke="#A78BFA"/><text x="675" y="68" text-anchor="middle" font-weight="700">The Disk</text><text x="675" y="94" text-anchor="middle" font-family="Fira Code, monospace" font-size="12">The InnoDB</text><text x="675" y="114" text-anchor="middle" fill="#7C82A8" font-size="12">the tables,</text><text x="675" y="132" text-anchor="middle" fill="#7C82A8" font-size="12">the indices,</text><text x="675" y="150" text-anchor="middle" fill="#7C82A8" font-size="12">the transaction journal is</text>
+        <rect x="10" y="14" width="190" height="56" rx="12" fill="#60A5FA" fill-opacity=".12" stroke="#60A5FA"/><text x="105" y="38" text-anchor="middle" font-weight="700">🐘 PHP (PDO / mysqli)</text><text x="105" y="57" text-anchor="middle" fill="#7C82A8">website code</text>
+        <rect x="10" y="86" width="190" height="56" rx="12" fill="#F472B6" fill-opacity=".12" stroke="#F472B6"/><text x="105" y="110" text-anchor="middle" font-weight="700">🌐 phpMyAdmin</text><text x="105" y="129" text-anchor="middle" fill="#7C82A8">management through the browser</text>
+        <rect x="10" y="158" width="190" height="56" rx="12" fill="#FBBF24" fill-opacity=".14" stroke="#FBBF24"/><text x="105" y="182" text-anchor="middle" font-weight="700">⌨ mysql (console)</text><text x="105" y="201" text-anchor="middle" fill="#7C82A8">mysql -u root -p</text>
+        <rect x="330" y="50" width="190" height="130" rx="16" fill="#34D399" fill-opacity=".12" stroke="#34D399"/><text x="425" y="80" text-anchor="middle" font-weight="700">🗄 mysqld (server)</text><text x="425" y="102" text-anchor="middle" font-family="Fira Code, monospace">port 3306</text><text x="425" y="126" text-anchor="middle" fill="#7C82A8">analyzes the query,</text><text x="425" y="144" text-anchor="middle" fill="#7C82A8">plans and executes it,</text><text x="425" y="162" text-anchor="middle" fill="#7C82A8">user privileges</text>
+        <rect x="600" y="40" width="150" height="150" rx="16" fill="#A78BFA" fill-opacity=".12" stroke="#A78BFA"/><text x="675" y="68" text-anchor="middle" font-weight="700">💾 Disk</text><text x="675" y="94" text-anchor="middle" font-family="Fira Code, monospace" font-size="12">InnoDB</text><text x="675" y="114" text-anchor="middle" fill="#7C82A8" font-size="12">tables,</text><text x="675" y="132" text-anchor="middle" fill="#7C82A8" font-size="12">indexes,</text><text x="675" y="150" text-anchor="middle" fill="#7C82A8" font-size="12">transaction log</text>
         <line x1="200" y1="42" x2="326" y2="90" stroke="#60A5FA" stroke-width="2" marker-end="url(#m13ar)"/>
         <line x1="200" y1="114" x2="326" y2="114" stroke="#60A5FA" stroke-width="2" marker-end="url(#m13ar)"/>
         <line x1="200" y1="186" x2="326" y2="140" stroke="#60A5FA" stroke-width="2" marker-end="url(#m13ar)"/>
         <line x1="520" y1="115" x2="596" y2="115" stroke="#34D399" stroke-width="2" marker-end="url(#m13ar)"/>
-        <text x="263" y="225" text-anchor="middle" fill="#7C82A8">customers (clients)</text>
+        <text x="263" y="225" text-anchor="middle" fill="#7C82A8">clients</text>
       </g>
     </svg>
-    <figcaption><b>Figure 13.1 is shown below.</b> The MySQL/MariaDB server and the clients that connect to it. PHP is also a common client for</figcaption>
+    <figcaption><b>Figure 13.1.</b> The MySQL/MariaDB server and the clients connecting to it. PHP is also just an ordinary client to the server</figcaption>
   </figure>
-  <p>Key point: web server (Apache) and the base server <b>two different programs</b>. On a small site , they are on one computer (<code>localhost</code>PHP connects to the database through a network, with a login and password, just as a browser would connect to a web server.</p>
-  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>The XAMPP Shell console client</span></div><pre>C:\xampp&gt; mysql -u root -p
+  <p>An important point: the web server (Apache) and the database server are <b>two different programs</b>. On a small site they sit on one computer (<code>localhost</code>), in large projects on separate machines. PHP connects to the database just as a browser connects to a web server — over the network, with a login and password.</p>
+  <div class="term"><div class="tbar"><i></i><i></i><i></i><span>XAMPP Shell — console client</span></div><pre>C:\xampp&gt; mysql -u root -p
 Enter password:
 MariaDB [(none)]&gt; CREATE DATABASE dokon CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 Query OK, 1 row affected
@@ -721,7 +721,7 @@ Database changed
 MariaDB [dokon]&gt; SHOW TABLES;
 Empty set</pre></div>
 
-  <h3>Table creation and data types</h3>
+  <h3>Creating a table and data types</h3>
   <pre class="code"><span class="code-cap">dokon.sql</span><span class="tk">CREATE TABLE</span> mahsulotlar (
     id            <span class="tk">INT UNSIGNED AUTO_INCREMENT PRIMARY KEY</span>,
     nom           <span class="tk">VARCHAR</span>(<span class="tn">150</span>)   <span class="tk">NOT NULL</span>,
@@ -731,20 +731,20 @@ Empty set</pre></div>
     yaratilgan    <span class="tk">TIMESTAMP DEFAULT CURRENT_TIMESTAMP</span>,
     <span class="tk">FOREIGN KEY</span> (kategoriya_id) <span class="tk">REFERENCES</span> kategoriyalar(id)
 ) <span class="tk">ENGINE</span>=InnoDB <span class="tk">DEFAULT CHARSET</span>=utf8mb4;</pre>
-  <div class="table-wrap"><div class="cap">Table 13.2 - The most common MySQL types in web applications</div>
-  <table><thead><tr><th>Type</th><th>Why</th><th>Example</th></tr></thead><tbody>
-    <tr><td><code>INT</code>, <code>BIGINT</code></td><td>Whole numbers: id, number, age</td><td><code>soni INT NOT NULL DEFAULT 0</code></td></tr>
-    <tr><td><code>DECIMAL(p,s)</code></td><td>Clear fractions <b>money</b></td><td><code>narx DECIMAL(12,2)</code> → 6490000.00</td></tr>
-    <tr><td><code>VARCHAR(n)</code></td><td>Short text (up to n characters)</td><td>name, email, address</td></tr>
-    <tr><td><code>TEXT</code></td><td>Long text</td><td>the article, commentary, description</td></tr>
+  <div class="table-wrap"><div class="cap">Table 13.2. The MySQL types most used in web applications</div>
+  <table><thead><tr><th>Type</th><th>What it is for</th><th>Example</th></tr></thead><tbody>
+    <tr><td><code>INT</code>, <code>BIGINT</code></td><td>Integers: id, quantity, age</td><td><code>soni INT NOT NULL DEFAULT 0</code></td></tr>
+    <tr><td><code>DECIMAL(p,s)</code></td><td>Exact decimal numbers — <b>money</b></td><td><code>narx DECIMAL(12,2)</code> → 6490000.00</td></tr>
+    <tr><td><code>VARCHAR(n)</code></td><td>Short text (up to n characters)</td><td>name, email, title</td></tr>
+    <tr><td><code>TEXT</code></td><td>Long text</td><td>article, comment, description</td></tr>
     <tr><td><code>DATE</code>, <code>DATETIME</code>, <code>TIMESTAMP</code></td><td>Date and time</td><td><code>'2026-11-28 14:30:00'</code></td></tr>
-    <tr><td><code>ENUM('a','b')</code></td><td>One of the predefined values</td><td><code>holat ENUM('yangi','yetkazildi')</code></td></tr>
-    <tr><td><code>BOOLEAN</code></td><td>Yes / no (actually <code>TINYINT(1)</code>: 0/1)</td><td><code>faol BOOLEAN DEFAULT 1</code></td></tr>
+    <tr><td><code>ENUM('a','b')</code></td><td>One of predefined values</td><td><code>holat ENUM('yangi','yetkazildi')</code></td></tr>
+    <tr><td><code>BOOLEAN</code></td><td>Yes/no (actually <code>TINYINT(1)</code>: 0/1)</td><td><code>faol BOOLEAN DEFAULT 1</code></td></tr>
   </tbody></table></div>
-  <div class="callout warn"><span class="ct">Attention</span><p>Encoding <b>from the beginning</b> <code>utf8mb4</code> in the database, table and link (<code>charset=utf8mb4</code>Otherwise, instead of past days , use past days or <code>??????</code> InnoDB, on the other hand, supports standard "engine" - transactions and FOREIGN KEYs since MySQL 5.5.</p></div>
+  <div class="callout warn"><span class="ct">Attention</span><p>Set the encoding to <code>utf8mb4</code> <b>from the very start</b> — in the database, the table and the connection (<code>charset=utf8mb4</code>). Otherwise instead of «O‘tkan kunlar» you will see «Oâ€˜tkan kunlar» or <code>??????</code>, and emoji will not be saved at all. InnoDB has been the standard “engine” since MySQL 5.5: it supports transactions and foreign keys (FOREIGN KEY).</p></div>
 
-  <h3>This is a phpMyAdmin simulator</h3>
-  <p>A simplified version of phpMyAdmin in XAMPP. Select the tables on the left and replace the top tabs: <b>View of</b> data, <b>Setting up</b> columns and keys, <b>SQL</b> The command that created the table. Click a column name Rows are sorted by this column (even <code>ORDER BY</code>).</p>
+  <h3>Lab: phpMyAdmin simulator</h3>
+  <p>A simplified copy of phpMyAdmin from XAMPP. Select tables on the left and switch the tabs at the top: <b>Browse</b> — the data, <b>Structure</b> — columns and keys, <b>SQL</b> — the command that created the table. Click a column name and the rows are sorted by that column (just like <code>ORDER BY</code>).</p>
   <div class="card" id="m13-pma">
     <style>
       #m13-pma .m13-win{border:1px solid var(--line-2);border-radius:14px;overflow:hidden;background:var(--surface)}
@@ -772,10 +772,10 @@ Empty set</pre></div>
     <div class="m13-win">
       <div class="m13-bar"><i></i><i></i><i></i><span class="m13-url">http://localhost/phpmyadmin/index.php?db=dokon</span></div>
       <div class="m13-body">
-        <div class="m13-tree"><b>other</b></div>
+        <div class="m13-tree"><b>🗄 dokon</b></div>
         <div class="m13-main">
-          <div class="m13-info">The server is 127.0.0.1:3306 · MariaDB (XAMPP) · utf8mb4_unicode_ci</div>
-          <div class="m13-tabs"><button type="button" data-t="kor" class="on">View</button><button type="button" data-t="tuz">Configuration</button><button type="button" data-t="sql">SQL</button></div>
+          <div class="m13-info">Server: 127.0.0.1:3306 · MariaDB (XAMPP) · utf8mb4_unicode_ci</div>
+          <div class="m13-tabs"><button type="button" data-t="kor" class="on">📄 Browse</button><button type="button" data-t="tuz">🧱 Structure</button><button type="button" data-t="sql">⌨ SQL</button></div>
           <div class="m13-out"></div>
         </div>
       </div>
@@ -825,9 +825,9 @@ Empty set</pre></div>
   })();
   </script>
 
-  <h3>Try SQL here</h3>
-  <p>The following editors are available in the browser <b>SQLite</b> Simple queries (SELECT, INSERT, UPDATE, DELETE, JOIN) are written in the same way as MySQL; the difference is mainly table creation: <code>INT AUTO_INCREMENT PRIMARY KEY</code> instead of SQLite <code>INTEGER PRIMARY KEY</code> is written and <code>VARCHAR</code>/<code>DECIMAL</code> the types are kept simplified.</p>
-  <div class="w-sql" data-title="Creating a library table" data-desc="Create a table of books: id (INTEGER PRIMARY KEY), name (TEXT NOT NULL), author (TEXT NOT Null), year (INTEGER), number (INTEGER NOT NULL DEFAULT 1). The columns should be in exactly this order ." data-tekshir="SELECT name, pk, &quot;notnull&quot; FROM pragma_table_info('kitoblar') ORDER BY cid">
+  <h3>Try SQL right here</h3>
+  <p>The editors below work on an <b>SQLite</b> database inside the browser. Simple queries (SELECT, INSERT, UPDATE, DELETE, JOIN) are written the same way as in MySQL; the difference is mainly in creating tables: instead of MySQL’s <code>INT AUTO_INCREMENT PRIMARY KEY</code>, SQLite uses <code>INTEGER PRIMARY KEY</code>, and the <code>VARCHAR</code>/<code>DECIMAL</code> types are stored in simplified form.</p>
+  <div class="w-sql" data-title="Create a library table" data-desc="Create the kitoblar table: id (INTEGER PRIMARY KEY), nom (TEXT NOT NULL), muallif (TEXT NOT NULL), yil (INTEGER), soni (INTEGER NOT NULL DEFAULT 1). The columns must be in exactly this order." data-tekshir="SELECT name, pk, &quot;notnull&quot; FROM pragma_table_info('kitoblar') ORDER BY cid">
   <script type="text/plain" class="baza">
 CREATE TABLE talabalar (id INTEGER PRIMARY KEY, ism TEXT);
   </script>
@@ -855,16 +855,16 @@ CREATE TABLE kitoblar (
   </script></div>
 </section>
 
-<section class="sec" data-toc="Connections and requests" data-sub="Topic 13.2">
+<section class="sec" data-toc="Connection and queries" data-sub="Topic 13.2">
   <h2>Database connections and queries</h2>
-  <p class="lead-p">There are two modern ways to connect from PHP to MySQL: <b>with mouse</b> (for MySQL only) and <b>PDO</b> In this tutorial, we're going to use PDO - it's universal and easy to use with custom queries.</p>
-  <div class="table-wrap"><div class="cap">Table 13.3 . Muscle and PDO</div>
+  <p class="lead-p">There are two modern ways to connect to MySQL from PHP: <b>mysqli</b> (MySQL only) and <b>PDO</b> (a single interface for many databases). In this textbook we use PDO — it is universal and convenient with prepared statements.</p>
+  <div class="table-wrap"><div class="cap">Table 13.3. mysqli and PDO</div>
   <table><thead><tr><th>Criterion</th><th>mysqli</th><th>PDO</th></tr></thead><tbody>
-    <tr><td>Which databases</td><td>MySQL/MariaDB only</td><td>MySQL, PostgreSQL, SQLite, SQL Server and many more.</td></tr>
-    <tr><td>Style</td><td>Procedural and Objective</td><td>Object only</td></tr>
-    <tr><td>Prepared queries</td><td>Bor (<code>?</code>, <code>bind_param</code>)</td><td>Bor (<code>?</code> and <code>:nom</code>, <code>execute([...])</code>)</td></tr>
-    <tr><td>Errors</td><td>The exception mode is standard since PHP 8.1</td><td>PHP from 8.0 <code>ERRMODE_EXCEPTION</code> the standard</td></tr>
-    <tr><td>When to choose it</td><td>Old projects, specific to MySQL</td><td>New projects, both inside frameworks like Laravel</td></tr>
+    <tr><td>Which databases</td><td>MySQL/MariaDB only</td><td>MySQL, PostgreSQL, SQLite, SQL Server, etc.</td></tr>
+    <tr><td>Style</td><td>Procedural and object-oriented</td><td>Object-oriented only</td></tr>
+    <tr><td>Prepared statements</td><td>Yes (<code>?</code>, <code>bind_param</code>)</td><td>Yes (<code>?</code> and <code>:nom</code>, <code>execute([...])</code>)</td></tr>
+    <tr><td>Errors</td><td>Exception mode is the default since PHP 8.1</td><td><code>ERRMODE_EXCEPTION</code> is the default since PHP 8.0</td></tr>
+    <tr><td>When to choose it</td><td>Old projects, MySQL-specific features</td><td>New projects, also inside frameworks such as Laravel</td></tr>
   </tbody></table></div>
 
   <h3>Step 1: the connection file <code>db.php</code></h3>
@@ -886,35 +886,35 @@ $opts = [
     <span class="tb">http_response_code</span>(<span class="tn">500</span>);
     <span class="tk">exit</span>(<span class="ts">'Baza bilan bog‘lanib bo‘lmadi. Keyinroq urinib ko‘ring.'</span>);
 }</pre>
-  <div class="callout warn"><span class="ct">Attention</span><p>The error message is<code>$e-&gt;getMessage()</code>Don't show user: it may contain the server address, username and SQL partition. General message for user, log for programmer. <code>db.php</code> and ni on each page <code>require 'db.php';</code> The password will be stored in a single file.</p></div>
+  <div class="callout warn"><span class="ct">Attention</span><p>Do not show the error message (<code>$e-&gt;getMessage()</code>) to the user: it may contain the server address, the user name and a piece of SQL. The user gets a general message, the developer gets a log. Include <code>db.php</code> on every page with <code>require 'db.php';</code> — the password stays in one file.</p></div>
 
-  <h3>Step 2: Send the request query (() and prepare ())</h3>
+  <h3>Step 2: sending a query — query() and prepare()</h3>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--ok)">query() without a variable</h4><pre class="code">$st = $pdo-&gt;<span class="tb">query</span>(<span class="ts">'SELECT id, nom FROM kategoriyalar ORDER BY nom'</span>);
-$kategoriyalar = $st-&gt;<span class="tb">fetchAll</span>();</pre><p style="margin:0">External value in the query <b>not available</b> is safe.</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--ok)">A query with the value prepare() + execute()</h4><pre class="code">$st = $pdo-&gt;<span class="tb">prepare</span>(<span class="ts">'SELECT * FROM mahsulotlar WHERE nom LIKE ?'</span>);
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">query() — a query without variables</h4><pre class="code">$st = $pdo-&gt;<span class="tb">query</span>(<span class="ts">'SELECT id, nom FROM kategoriyalar ORDER BY nom'</span>);
+$kategoriyalar = $st-&gt;<span class="tb">fetchAll</span>();</pre><p style="margin:0">The query has <b>no</b> value from outside — it is safe.</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">prepare() + execute() — a query with values</h4><pre class="code">$st = $pdo-&gt;<span class="tb">prepare</span>(<span class="ts">'SELECT * FROM mahsulotlar WHERE nom LIKE ?'</span>);
 $st-&gt;<span class="tb">execute</span>([<span class="ts">'%'</span> . $q . <span class="ts">'%'</span>]);
-$natija = $st-&gt;<span class="tb">fetchAll</span>();</pre><p style="margin:0">Value from SQL <b>separately</b> will be sent.</p></div>
+$natija = $st-&gt;<span class="tb">fetchAll</span>();</pre><p style="margin:0">The value is sent <b>separately</b> from the SQL text.</p></div>
   </div>
   <div class="grid c2">
-    <div class="card"><h4 style="margin-top:0;color:var(--bad)">Never like this</h4><pre class="code">$q = $_GET[<span class="ts">'q'</span>];
+    <div class="card"><h4 style="margin-top:0;color:var(--bad)">✕ Never like this</h4><pre class="code">$q = $_GET[<span class="ts">'q'</span>];
 $sql = <span class="ts">"SELECT * FROM mahsulotlar
         WHERE nom LIKE '%$q%'"</span>;   <span class="tc">// 💀</span>
-$pdo-&gt;<span class="tb">query</span>($sql);</pre><p style="margin:0"><code>q</code> and <code>' OR '1'='1</code> would break the query logic. <b>SQL injection</b> (For more information , see the box " What Does God Require of Us ?</p></div>
-    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Named Substitutes</h4><pre class="code">$st = $pdo-&gt;<span class="tb">prepare</span>(
+$pdo-&gt;<span class="tb">query</span>($sql);</pre><p style="margin:0">If <code>' OR '1'='1</code> is written into <code>q</code>, the query logic breaks. This is <b>SQL injection</b> (details in Lecture 15).</p></div>
+    <div class="card"><h4 style="margin-top:0;color:var(--ok)">✓ Named placeholders</h4><pre class="code">$st = $pdo-&gt;<span class="tb">prepare</span>(
   <span class="ts">'SELECT * FROM mahsulotlar
    WHERE narx BETWEEN :min AND :max'</span>);
-$st-&gt;<span class="tb">execute</span>([<span class="ts">'min'</span> =&gt; <span class="tn">500000</span>, <span class="ts">'max'</span> =&gt; <span class="tn">3000000</span>]);</pre><p style="margin:0">If the value is large <code>:nom</code> It's easier to read.</p></div>
+$st-&gt;<span class="tb">execute</span>([<span class="ts">'min'</span> =&gt; <span class="tn">500000</span>, <span class="ts">'max'</span> =&gt; <span class="tn">3000000</span>]);</pre><p style="margin:0">When there are many values, <code>:nom</code> is easier to read.</p></div>
   </div>
 
-  <h3>Step 3: Get the result and publish it</h3>
-  <div class="table-wrap"><div class="cap">Table 13.4 - The main methods of PDOSstatement</div>
-  <table><thead><tr><th>Method</th><th>What it returns</th><th>When</th></tr></thead><tbody>
-    <tr><td><code>fetch()</code></td><td>One row (massive) or <code>false</code></td><td>One entry: <code>WHERE id = ?</code></td></tr>
-    <tr><td><code>fetchAll()</code></td><td>All row arrays (if empty) <code>[]</code>)</td><td>Lists, tables</td></tr>
-    <tr><td><code>fetchColumn()</code></td><td>First column of the next row</td><td><code>SELECT COUNT(*) …</code></td></tr>
-    <tr><td><code>rowCount()</code></td><td>Number of rows affected by INSERT/UPDATE/DELETE</td><td>How many records were changed?</td></tr>
-    <tr><td><code>$pdo-&gt;lastInsertId()</code></td><td>The AUTO_INCREMENT given by the last INSERT</td><td>Redirect to new entry</td></tr>
+  <h3>Step 3: getting the result and showing it on the page</h3>
+  <div class="table-wrap"><div class="cap">Table 13.4. The main PDOStatement methods</div>
+  <table><thead><tr><th>Method</th><th>What it returns</th><th>When to use</th></tr></thead><tbody>
+    <tr><td><code>fetch()</code></td><td>The next single row (an array) or <code>false</code></td><td>A single record: <code>WHERE id = ?</code></td></tr>
+    <tr><td><code>fetchAll()</code></td><td>An array of all rows (<code>[]</code> if empty)</td><td>Lists, tables</td></tr>
+    <tr><td><code>fetchColumn()</code></td><td>The first column of the next row</td><td><code>SELECT COUNT(*) …</code></td></tr>
+    <tr><td><code>rowCount()</code></td><td>Number of rows affected by INSERT/UPDATE/DELETE</td><td>“How many records changed?”</td></tr>
+    <tr><td><code>$pdo-&gt;lastInsertId()</code></td><td>The AUTO_INCREMENT value given by the last INSERT</td><td>Redirecting to the new record</td></tr>
   </tbody></table></div>
   <pre class="code"><span class="code-cap">qidiruv.php</span><span class="tk">&lt;?php</span>
 <span class="tk">require</span> <span class="ts">'db.php'</span>;
@@ -936,8 +936,8 @@ $natija = $st-&gt;<span class="tb">fetchAll</span>();
 <span class="tk">&lt;?php endforeach; ?&gt;</span>
 &lt;/table&gt;</pre>
 
-  <h3>Laboratory: survey visit</h3>
-  <p>Click the Search button and see how the query progresses step by step: browser → Apache/PHP → PDO → MySQL → PHP → HTML → browser. At each stage, you'll be shown what is in the package. Change your search word (for example, <code>quloq</code>, <code>A3</code>, <code>kitob</code>), and then by turning on the "Dangerous method" checkmark. <code>' OR '1'='1</code> Write it down.</p>
+  <h3>Lab: the journey of a query</h3>
+  <p>Press the “Search” button and watch the path the query travels step by step: browser → Apache/PHP → PDO → MySQL → PHP again → HTML → browser. At each step you are shown what is inside the “packet”. Change the search word (for example, <code>quloq</code>, <code>A3</code>, <code>kitob</code>), then tick “Unsafe method” and try writing <code>' OR '1'='1</code> into the query.</p>
   <div class="card" id="m13-flow">
     <style>
       #m13-flow .m13-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
@@ -952,12 +952,12 @@ $natija = $st-&gt;<span class="tb">fetchAll</span>();
       #m13-flow .m13-cap{font-weight:700;margin:6px 0}
       #m13-flow .m13-bad{color:#FB7185}
     </style>
-    <h4 style="margin-top:0">The query path is search.php?q=...</h4>
+    <h4 style="margin-top:0">🛰 The journey of a request: qidiruv.php?q=…</h4>
     <div class="m13-row"><span>🔍</span><input type="text" class="m13-q" value="noutbuk" aria-label="search term"><button class="btn sm primary m13-go" type="button">Search</button><button class="btn sm m13-next" type="button">Next step ▶</button><button class="btn sm m13-auto" type="button">▶▶ Auto</button></div>
-    <label style="display:flex;gap:6px;align-items:center;font-size:.9rem"><input type="checkbox" class="m13-xavf"> Dangerous method: pasting a value to an SQL string (concatenation)</label>
+    <label style="display:flex;gap:6px;align-items:center;font-size:.9rem"><input type="checkbox" class="m13-xavf"> Dangerous way: gluing the value into the SQL string (concatenation)</label>
     <div class="m13-nodes"></div>
     <div class="m13-cap"></div>
-    <div class="m13-pkt">Click on the Search...</div>
+    <div class="m13-pkt">Click “Search”…</div>
   </div>
   <script>
   (function(){
@@ -1005,9 +1005,9 @@ $natija = $st-&gt;<span class="tb">fetchAll</span>();
   })();
   </script>
 
-  <h3>Practice the query</h3>
-  <p>In PHP <code>prepare()</code> Write the SELECT query to be written in here. Tables: <code>kategoriyalar(id, nom)</code> and <code>mahsulotlar(id, nom, narx, soni, kategoriya_id)</code>. Displays the contents of the Tables button.</p>
-  <div class="w-sql" data-title="1 . Laptops in storage" data-desc="category_id = 1 (Notebooks) and is in the store (number &gt; 0) Outline the columns for name and price of products in order of increasing price.">
+  <h3>Practise your queries</h3>
+  <p>Write here the SELECT queries that go inside PHP’s <code>prepare()</code>. Tables: <code>kategoriyalar(id, nom)</code> and <code>mahsulotlar(id, nom, narx, soni, kategoriya_id)</code>. The “📋 Tables” button shows their contents.</p>
+  <div class="w-sql" data-title="1. Laptops in stock" data-desc="Output the nom and narx columns of the products that have kategoriya_id = 1 (Laptops) and are in stock (soni &gt; 0), sorted by price in ascending order.">
   <script type="text/plain" class="baza">
 CREATE TABLE kategoriyalar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL);
 CREATE TABLE mahsulotlar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, narx INTEGER NOT NULL, soni INTEGER NOT NULL DEFAULT 0, kategoriya_id INTEGER REFERENCES kategoriyalar(id));
@@ -1026,7 +1026,7 @@ WHERE kategoriya_id = 1 AND soni > 0
 ORDER BY narx;
   </script></div>
 
-  <div class="w-sql" data-title="2 Search by LIKE and LIMIT" data-desc="Repeat the search.php operation: subtract columns for name and price of the 2 most expensive products with noutbuk in their names (decrease by value).">
+  <div class="w-sql" data-title="2. Search: LIKE and LIMIT" data-desc="Reproduce what qidiruv.php does: among the products whose name contains the word “noutbuk”, output the nom and narx columns of the 2 most expensive ones (price descending).">
   <script type="text/plain" class="baza">
 CREATE TABLE kategoriyalar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL);
 CREATE TABLE mahsulotlar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, narx INTEGER NOT NULL, soni INTEGER NOT NULL DEFAULT 0, kategoriya_id INTEGER REFERENCES kategoriyalar(id));
@@ -1043,7 +1043,7 @@ ORDER BY narx DESC
 LIMIT 2;
   </script></div>
 
-  <div class="w-sql" data-title="3.JOIN: product and category" data-desc="Subtract the name (product) and the category (category) of cheaper products from 1,000,000, in ascending order of price. The column names are exactly: product, category (with AS).">
+  <div class="w-sql" data-title="3. JOIN: product and category" data-desc="Output the product name (mahsulot) and category name (kategoriya) for products cheaper than 1,000,000 soum, sorted by price in ascending order. The column names must be exactly mahsulot and kategoriya (using AS).">
   <script type="text/plain" class="baza">
 CREATE TABLE kategoriyalar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL);
 CREATE TABLE mahsulotlar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, narx INTEGER NOT NULL, soni INTEGER NOT NULL DEFAULT 0, kategoriya_id INTEGER REFERENCES kategoriyalar(id));
@@ -1062,9 +1062,9 @@ WHERE m.narx < 1000000
 ORDER BY m.narx;
   </script></div>
 
-  <h3>Translate the result to HTML: JS twin of foreach</h3>
-  <p>PHP <code>fetchAll()</code> Imagine that the return came to a client as massive JSON (just like in AJAX). Extract it safely from the table This is a PHP template <code>foreach</code> + <code>htmlspecialchars()</code> And that's exactly what it is.</p>
-  <div class="w-web" data-title="table from fetchAll (()) result" data-desc="1) priceFormat(n) number, separated by a space of three digits, and add soums to the end: 6490000 → 6 490 000 soums. 2) clean out line ((rows) tbody#t and add tr for each product: cell 1 name, cell 2 priceFormat(price), cell 3 number &gt; If 0 is Bor (N) , otherwise Tugagan and tr ga no class. The texts are already called with only textContent! draw{output}." data-height="300" data-rows="12">
+  <h3>From result to HTML: the JavaScript twin of foreach</h3>
+  <p>Imagine that the array returned by PHP’s <code>fetchAll()</code> has reached the client as JSON (just like with AJAX). Output it safely into a table: this is exactly what <code>foreach</code> + <code>htmlspecialchars()</code> do in a PHP template.</p>
+  <div class="w-web" data-title="A table from the fetchAll() result" data-desc="1) narxFormat(n) should group the digits of a number in threes with spaces and append « so‘m»: 6490000 → «6 490 000 so‘m». 2) chiz(rows) should clear tbody#t and add a tr for each product: cell 1 is nom, cell 2 is narxFormat(narx), cell 3 is «Bor (N ta)» if soni &gt; 0, otherwise «Tugagan», and the tr gets the class yoq. Set text only with textContent! chiz(natija) is already called." data-height="300" data-rows="12">
   <script type="text/plain" class="html">
 <h3>🔍 «noutbuk» bo‘yicha natijalar</h3>
 <table border="1" cellpadding="6">
@@ -1106,7 +1106,7 @@ chiz(natija);
    {"js":"var r=document.querySelectorAll('#t tr')[2]; return r.querySelector('b')===null && r.children[0].textContent.indexOf('<b>')>=0;","nom":"HTML characters output as text (no CSS)"},
    {"js":"window.chiz([{nom:'X',narx:1,soni:1}]); var n=document.querySelectorAll('#t tr').length; window.chiz(window.natija); return n===1;","nom":"chiz() qayta chaqirilganda jadval tozalanadi"}
   ]</script></div>
-  <details class="qa"><summary>Solution (JS) Try it yourself first</summary>
+  <details class="qa"><summary>💡 Solution (JS): try it yourself first</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">narxFormat</span>(n) {
   <span class="tk">return</span> String(n).replace(<span class="ts">/\B(?=(\d{3})+(?!\d))/g</span>, <span class="ts">' '</span>) + <span class="ts">' so‘m'</span>;   <span class="tc">// PHP: number_format($n, 0, '', ' ')</span>
 }
@@ -1125,7 +1125,7 @@ chiz(natija);
   });
 }</pre></details>
 
-  <div class="w-trials" data-title="Predict: How will the PDO respond?"><script type="application/json">
+  <div class="w-trials" data-title="Predict: how will PDO respond?"><script type="application/json">
   [{"t":"Topilmagan yozuv","task":"<pre class=\"code\">$st = $pdo-&gt;prepare('SELECT * FROM mahsulotlar WHERE id = ?');\n$st-&gt;execute([999]);   // bunday id yo‘q\nvar_dump($st-&gt;fetch());</pre>","predict":{"q":"Natija?","o":["NULL","bool(false)","array(0) {}","PDOException"],"a":1},"result":"<code>bool(false)</code>","why":"<code>fetch()</code> qator qolmaganida <code>false</code> qaytaradi. Shuning uchun: <code>$m = $st-&gt;fetch(); if (!$m) { http_response_code(404); … }</code>","more":"<code>fetchAll()</code> esa bunday holatda bo‘sh massiv <code>[]</code> qaytaradi."},
    {"t":"Noto‘g‘ri parol","task":"<pre class=\"code\">$pdo = new PDO('mysql:host=localhost;dbname=dokon', 'root', 'xato_parol');</pre>","predict":{"q":"What happens (no try/catch)?","o":["$pdo = null bo‘ladi","Fatal error: Uncaught PDOException: SQLSTATE[HY000] [1045] Access was denied...","Alert is displayed, script continues","None Check the connection later"],"a":1},"result":"<b>Fatal error: Uncaught PDOException is not supported</b> … <code>[1045] Access denied for user 'root'@'localhost'</code>","why":"The PDO constructor always throws an exception in connection failure. An uncaught exception stops the script and <code>display_errors</code> If enabled, will display the message.","more":"Therefore connect <code>try/catch</code> It's a general message to the user."},
    {"t":"Kodlash ko‘rsatilmagan","task":"<p>DSN’da <code>charset=utf8mb4</code> yozilmagan, baza esa utf8mb4. Ba’zi eski sozlamalarda ulanish <code>latin1</code> bo‘lib qoladi.</p>","predict":{"q":"How should past days appear on the page?","o":["To‘g‘ri","The past few days or The past couple of days","Bo‘sh satr","PHP xatosi"],"a":1},"result":"Previous days or question marks","why":"The bytes are interpreted as other encoding krakozyabra (mojibake) appears.","more":"Doim: <code>…;charset=utf8mb4</code> DSN’da + <code>&lt;meta charset=\"utf-8\"&gt;</code> sahifada."},
@@ -1135,17 +1135,17 @@ chiz(natija);
 
 <section class="sec" data-toc="CRUD operations" data-sub="Topic 13.3">
   <h2>CRUD operations</h2>
-  <p class="lead-p">Almost any web application Instagram, HEMIS, Uzum, library system does four things with the data: <b>create, read, update and delete</b>. English capital letters <b>CRUD</b>.</p>
-  <div class="table-wrap"><div class="cap">Table 13.5 Compatibility between CRUD, SQL and HTTP</div>
-  <table><thead><tr><th>Operation</th><th>SQL</th><th>HTTP as usual</th><th>From life</th></tr></thead><tbody>
-    <tr><td><b>C from</b>reate create</td><td><code>INSERT INTO … VALUES …</code></td><td><code>POST /kitoblar</code></td><td>Share a post to Instagram</td></tr>
-    <tr><td><b>R is</b>ead reading</td><td><code>SELECT … FROM … WHERE …</code></td><td><code>GET /kitoblar</code>, <code>GET /kitob.php?id=7</code></td><td>View the Tape</td></tr>
-    <tr><td><b>It is</b>pdate is updated</td><td><code>UPDATE … SET … WHERE …</code></td><td><code>POST</code> (in the REST <code>PUT</code>/<code>PATCH</code>)</td><td>Edit the text of the post</td></tr>
-    <tr><td><b>D. Other</b>elete delete</td><td><code>DELETE FROM … WHERE …</code></td><td><code>POST</code> (in the REST <code>DELETE</code>)</td><td>Delete the post</td></tr>
+  <p class="lead-p">Almost every web application (Instagram, HEMIS, Uzum, a library system) performs four operations on data: <b>create, read, update, delete</b>. Their English initials spell <b>CRUD</b>.</p>
+  <div class="table-wrap"><div class="cap">Table 13.5. How CRUD, SQL and HTTP correspond</div>
+  <table><thead><tr><th>Operation</th><th>SQL</th><th>Typical HTTP</th><th>From real life</th></tr></thead><tbody>
+    <tr><td><b>C</b>reate: creating</td><td><code>INSERT INTO … VALUES …</code></td><td><code>POST /kitoblar</code></td><td>Publishing a post on Instagram</td></tr>
+    <tr><td><b>R</b>ead: reading</td><td><code>SELECT … FROM … WHERE …</code></td><td><code>GET /kitoblar</code>, <code>GET /kitob.php?id=7</code></td><td>Viewing the feed</td></tr>
+    <tr><td><b>U</b>pdate: updating</td><td><code>UPDATE … SET … WHERE …</code></td><td><code>POST</code> (<code>PUT</code>/<code>PATCH</code> in REST)</td><td>Editing the text of a post</td></tr>
+    <tr><td><b>D</b>elete: deleting</td><td><code>DELETE FROM … WHERE …</code></td><td><code>POST</code> (<code>DELETE</code> in REST)</td><td>Deleting a post</td></tr>
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Rule</span><p>Operations that <b>change</b> data (C, U, D) must never be performed through an ordinary link (<code>&lt;a href="ochir.php?id=7"&gt;</code>, i.e. GET): search robots, the browser's “prefetch” feature or an image tag on someone else's site could “click” such a link on its own. Use only a <code>method="post"</code> form (and a CSRF token, lecture 15).</p></div>
 
-  <h3>Four actions in PHP</h3>
+  <h3>The four operations in PHP</h3>
   <div class="tabs">
     <div class="tab" data-label="C — INSERT"><pre class="code"><span class="code-cap">qosh.php</span>$st = $pdo-&gt;<span class="tb">prepare</span>(
     <span class="ts">'INSERT INTO kitoblar (nom, muallif, yil, soni) VALUES (?, ?, ?, ?)'</span>);
@@ -1175,8 +1175,8 @@ $st-&gt;<span class="tb">execute</span>([$id]);
 <span class="tc">// UPDATE kitoblar SET ochirilgan = 1 WHERE id = ?</span></pre></div>
   </div>
 
-  <h3>Laboratory: the CRUD studio</h3>
-  <p>A live model of the library admin panel. Add, edit, delete a workbook To the right is the browser initiator for each action <b>The HTTP request</b>, who performed it <b>The PHP code</b>, to MySQL <b>SQL</b> and result (<code>lastInsertId()</code>, <code>rowCount()</code>Then turn on the Forget WHERE sign and try editing one book...</p>
+  <h3>Lab: CRUD studio</h3>
+  <p>A live mock-up of a library admin panel. Add, edit and delete books: on the right you will see, for each action, the <b>HTTP request</b> sent by the browser, the <b>PHP code</b> that handled it, the <b>SQL</b> sent to MySQL and the result (<code>lastInsertId()</code>, <code>rowCount()</code>). Then tick “⚠ Forget WHERE” and try editing a single book…</p>
   <div class="card" id="m13-crud">
     <style>
       #m13-crud .m13-cg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px}
@@ -1201,23 +1201,23 @@ $st-&gt;<span class="tb">execute</span>([$id]);
       #m13-crud .m13-code pre.bad{outline:2px solid #F43F5E}
     </style>
     <div class="row" style="flex-wrap:wrap;gap:10px;margin-bottom:10px">
-      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="m13-nowhere"> Forgetting where (UPDATE/DELETE)</label>
-      <button class="btn sm m13-reset" type="button">Restore the database</button>
+      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="m13-nowhere"> ⚠ Forget WHERE (UPDATE/DELETE)</label>
+      <button class="btn sm m13-reset" type="button">↺ Restore the database</button>
     </div>
     <div class="m13-cg">
       <div class="m13-win">
         <div class="m13-bar"><i></i><i></i><i></i><span class="m13-url">http://localhost/kutubxona/admin/kitoblar.php</span></div>
         <div class="m13-pg">
-          <b>Library Books included</b>
+          <b>📚 Library: books</b>
           <table><thead><tr><th>id</th><th>Name</th><th>Author</th><th>Year</th><th>Count</th><th></th></tr></thead><tbody class="m13-tb"></tbody></table>
           <div class="m13-f"><input class="m13-nom" placeholder="Name"><input class="m13-mua" placeholder="Author"><input class="m13-yil" placeholder="Year" inputmode="numeric"><input class="m13-son" placeholder="Count" inputmode="numeric"><button class="btn sm primary m13-save" type="button">➕ Add</button></div>
         </div>
       </div>
       <div class="m13-code">
-        <div>1 . HTTP requested</div><pre class="m13-http">Do something...</pre>
-        <div>PHP (PDO) is</div><pre class="m13-php"></pre>
+        <div>1. HTTP request</div><pre class="m13-http">Perform any action…</pre>
+        <div>2. PHP (PDO)</div><pre class="m13-php"></pre>
         <div>3. SQL executed by MySQL</div><pre class="m13-sql"></pre>
-        <div>4 The result</div><pre class="m13-res"></pre>
+        <div>4. Result</div><pre class="m13-res"></pre>
       </div>
     </div>
   </div>
@@ -1227,7 +1227,7 @@ $st-&gt;<span class="tb">execute</span>([$id]);
     var $=function(s){return w.querySelector(s);};
     var BOSH=[[1,'O‘tkan kunlar','Abdulla Qodiriy',1926,4],[2,'Mehrobdan chayon','Abdulla Qodiriy',1929,2],[3,'Riding the Yellow Giant','Xudoyberdi To‘xtaboyev',1968,6],[4,'Ufq','Said Ahmad',1964,3]];
     var rows, nextId, edit=null, hl={};
-    function reset(){ rows=BOSH.map(function(r){return r.slice();}); nextId=5; edit=null; hl={}; $('.m13-save').textContent='➕ Add'; ['nom','mua','yil','son'].forEach(function(k){$('.m13-'+k).value='';}); ['http','php','sql','res'].forEach(function(k){$('.m13-'+k).textContent=k==='http'?'Do something...':'';}); draw(); }
+    function reset(){ rows=BOSH.map(function(r){return r.slice();}); nextId=5; edit=null; hl={}; $('.m13-save').textContent='➕ Add'; ['nom','mua','yil','son'].forEach(function(k){$('.m13-'+k).value='';}); ['http','php','sql','res'].forEach(function(k){$('.m13-'+k).textContent=k==='http'?'Perform any action…':'';}); draw(); }
     function q(s){return "'"+String(s).replace(/'/g,"''")+"'";}
     function enc(s){return encodeURIComponent(s).replace(/%20/g,'+');}
     function draw(){
@@ -1284,10 +1284,10 @@ $st-&gt;<span class="tb">execute</span>([$id]);
     reset();
   })();
   </script>
-  <div class="callout tip"><span class="ct">Conclusion of the experiment</span><p>Without WHERE <code>UPDATE</code>/<code>DELETE</code> So, if you're going to make a mistake, it's one of the most costly mistakes that we can make. <code>WHERE</code> with the <code>SELECT</code> try it; make important changes <b>the transaction</b> run it internally; make regular backups of the database; in MySQL console <code>--safe-updates</code> mode will not allow UPDATE/DELETE without a key.</p></div>
+  <div class="callout tip"><span class="ct">Conclusion of the experiment</span><p><code>UPDATE</code>/<code>DELETE</code> without WHERE is one of the most expensive mistakes. Protective habits: first run a <code>SELECT</code> with the very same <code>WHERE</code>; make important changes inside a <b>transaction</b>; back up the database regularly; in the MySQL console, the <code>--safe-updates</code> mode forbids UPDATE/DELETE without a key.</p></div>
 
-  <h3>Transaction: All or nothing</h3>
-  <p>When an order is placed in the vineyard , two actions must be performed simultaneously: <b>and</b> If the second one ends with an error, the first one must also be canceled otherwise there will remain a arvoh order. InnoDB guarantees this by transaction:</p>
+  <h3>Transaction: “all or nothing”</h3>
+  <p>When an order is placed on Uzum, two operations must happen together: the order is recorded <b>and</b> the stock quantity goes down. If the second one fails with an error, the first must be cancelled too, otherwise a “ghost” order remains. InnoDB guarantees this with a transaction:</p>
   <pre class="code"><span class="code-cap">buyurtma.php</span><span class="tk">try</span> {
     $pdo-&gt;<span class="tb">beginTransaction</span>();
     $pdo-&gt;<span class="tb">prepare</span>(<span class="ts">'INSERT INTO buyurtmalar (mahsulot_id, miqdor, telefon) VALUES (?, ?, ?)'</span>)
@@ -1303,8 +1303,8 @@ $st-&gt;<span class="tb">execute</span>([$id]);
     $xato = <span class="ts">'Buyurtma rasmiylashmadi: '</span> . $e-&gt;<span class="tb">getMessage</span>();
 }</pre>
 
-  <h3>Exercise CRUD in SQL</h3>
-  <div class="w-sql" data-title="C: new product (INSERT)" data-desc="Write a query that qosh.php will do: Huawei MatePad 11 tablet into the category of Smartphones (category_id = 2) with price 3990000, plus 9. don't write id it is given automatically" data-tekshir="SELECT nom, narx, soni, kategoriya_id FROM mahsulotlar ORDER BY id">
+  <h3>Practise CRUD in SQL</h3>
+  <div class="w-sql" data-title="C: a new product (INSERT)" data-desc="Write the query that qosh.php runs: add the “Huawei MatePad 11” tablet to the Smartphones category (kategoriya_id = 2) with price 3990000 and quantity 9. Do not specify id: it is assigned automatically." data-tekshir="SELECT nom, narx, soni, kategoriya_id FROM mahsulotlar ORDER BY id">
   <script type="text/plain" class="baza">
 CREATE TABLE mahsulotlar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, narx INTEGER NOT NULL, soni INTEGER NOT NULL DEFAULT 0, kategoriya_id INTEGER);
 INSERT INTO mahsulotlar VALUES (1,'Lenovo IdeaPad 3 noutbuk',6490000,12,1),(2,'HP 250 G9 noutbuk',5890000,0,1),(3,'Samsung Galaxy A35',4290000,25,2),(4,'Redmi Note 13',2790000,40,2),(5,'Apple AirPods Pro',3190000,7,3),(6,'JBL Tune 520BT',590000,31,3),(7,'«O‘tkan kunlar» (A. Qodiriy)',65000,120,4),(8,'Python. Boshlang‘ich kurs',89000,0,4);
@@ -1318,7 +1318,7 @@ INSERT INTO mahsulotlar (nom, narx, soni, kategoriya_id)
 VALUES ('Huawei MatePad 11', 3990000, 9, 2);
   </script></div>
 
-  <div class="w-sql" data-title="U: goods arrived in the warehouse (UPDATE)" data-desc="For all the products that are out of stock (number = 0), there are 10 items in stock. Multiply them by 10." data-tekshir="SELECT id, soni FROM mahsulotlar ORDER BY id">
+  <div class="w-sql" data-title="U: goods arrived at the warehouse (UPDATE)" data-desc="10 units have arrived for every product that was out of stock (soni = 0). Increase their quantity by 10. Other products must not change!" data-tekshir="SELECT id, soni FROM mahsulotlar ORDER BY id">
   <script type="text/plain" class="baza">
 CREATE TABLE mahsulotlar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, narx INTEGER NOT NULL, soni INTEGER NOT NULL DEFAULT 0, kategoriya_id INTEGER);
 INSERT INTO mahsulotlar VALUES (1,'Lenovo IdeaPad 3 noutbuk',6490000,12,1),(2,'HP 250 G9 noutbuk',5890000,0,1),(3,'Samsung Galaxy A35',4290000,25,2),(4,'Redmi Note 13',2790000,40,2),(5,'Apple AirPods Pro',3190000,7,3),(6,'JBL Tune 520BT',590000,31,3),(7,'«O‘tkan kunlar» (A. Qodiriy)',65000,120,4),(8,'Python. Boshlang‘ich kurs',89000,0,4);
@@ -1333,7 +1333,7 @@ SET soni = soni + 10
 WHERE soni = 0;
   </script></div>
 
-  <div class="w-sql" data-title="U: price correction one product" data-desc="Bug hunt : The manager wanted to reduce the price of Redmi Note 13 (id = 4) by 2,490,000, but the written request changed the price of all products." data-tekshir="SELECT id, narx FROM mahsulotlar ORDER BY id">
+  <div class="w-sql" data-title="U: fixing a price for a single product" data-desc="Bug hunt 🐞: the manager meant to lower the price of Redmi Note 13 (id = 4) to 2,490,000, but the query as written changes the price of every product. Fix it." data-tekshir="SELECT id, narx FROM mahsulotlar ORDER BY id">
   <script type="text/plain" class="baza">
 CREATE TABLE mahsulotlar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, narx INTEGER NOT NULL, soni INTEGER NOT NULL DEFAULT 0, kategoriya_id INTEGER);
 INSERT INTO mahsulotlar VALUES (1,'Lenovo IdeaPad 3 noutbuk',6490000,12,1),(2,'HP 250 G9 noutbuk',5890000,0,1),(3,'Samsung Galaxy A35',4290000,25,2),(4,'Redmi Note 13',2790000,40,2),(5,'Apple AirPods Pro',3190000,7,3),(6,'JBL Tune 520BT',590000,31,3),(7,'«O‘tkan kunlar» (A. Qodiriy)',65000,120,4),(8,'Python. Boshlang‘ich kurs',89000,0,4);
@@ -1345,7 +1345,7 @@ UPDATE mahsulotlar SET narx = 2490000;
 UPDATE mahsulotlar SET narx = 2490000 WHERE id = 4;
   </script></div>
 
-  <div class="w-sql" data-title="D: Delete completed books" data-desc="Delete products in the Books category (category_id = 4) that are not in the repository (number = 0). Keep finished products from other categories!" data-tekshir="SELECT id FROM mahsulotlar ORDER BY id">
+  <div class="w-sql" data-title="D: deleting sold-out books (DELETE)" data-desc="Delete the products in the Books category (kategoriya_id = 4) that are out of stock (soni = 0). Sold-out products in other categories must stay!" data-tekshir="SELECT id FROM mahsulotlar ORDER BY id">
   <script type="text/plain" class="baza">
 CREATE TABLE mahsulotlar (id INTEGER PRIMARY KEY, nom TEXT NOT NULL, narx INTEGER NOT NULL, soni INTEGER NOT NULL DEFAULT 0, kategoriya_id INTEGER);
 INSERT INTO mahsulotlar VALUES (1,'Lenovo IdeaPad 3 noutbuk',6490000,12,1),(2,'HP 250 G9 noutbuk',5890000,0,1),(3,'Samsung Galaxy A35',4290000,25,2),(4,'Redmi Note 13',2790000,40,2),(5,'Apple AirPods Pro',3190000,7,3),(6,'JBL Tune 520BT',590000,31,3),(7,'«O‘tkan kunlar» (A. Qodiriy)',65000,120,4),(8,'Python. Boshlang‘ich kurs',89000,0,4);
@@ -1357,8 +1357,8 @@ DELETE FROM mahsulotlar WHERE soni = 0;
 DELETE FROM mahsulotlar WHERE kategoriya_id = 4 AND soni = 0;
   </script></div>
 
-  <h3>Forms to edit and delete</h3>
-  <div class="w-web" data-title="Admin: edit and delete forms" data-desc="Delete now with a simple GET link this is dangerous. Fix: 1) Edit form: method=&quot;the post&quot;, action=&quot;and edit . php&quot;, hidden id (value=&quot;7&quot;), fields name=&quot;name&quot; (required) and name=&quot;number of&quot; (type=number, min=&quot;0&quot;2). Delete the link and replace it with a separate form: method=&quot;the post&quot;, action=&quot;open.php&quot;, hidden id=7 and type=&quot;Submit to&quot; button. on the page open.php without leaving a tag that leads to it" data-height="250">
+  <h3>Edit and delete forms</h3>
+  <div class="w-web" data-title="Admin: edit and delete forms" data-desc="Right now deletion is done by a plain link (GET), and that is dangerous. Fix it: 1) Edit form: method=&quot;post&quot;, action=&quot;tahrir.php&quot;, a hidden id (value=&quot;7&quot;), fields name=&quot;nom&quot; (required) and name=&quot;soni&quot; (type=number, min=&quot;0&quot;). 2) Remove the link and add a separate form instead: method=&quot;post&quot;, action=&quot;ochir.php&quot;, a hidden id=7 and a type=&quot;submit&quot; button. No a tag leading to ochir.php may remain on the page." data-height="250">
   <script type="text/plain" class="html">
 <h3>✏ «O‘tkan kunlar» (id = 7)</h3>
 <form>
@@ -1401,7 +1401,7 @@ document.addEventListener('submit', function (e) {
 <p id="javob"></p>
   </script></div>
 
-  <div class="w-order" data-title="Save new order: sort the steps" data-desc="Get the order of actions in order.php to be correct"><script type="application/json">
+  <div class="w-order" data-title="Saving a new order: put the steps in order" data-desc="Put the actions in buyurtma.php into the correct sequence."><script type="application/json">
   ["<code>require 'db.php';</code> — PDO ulanishi","<code>$_POST</code> qiymatlarini olish va tekshirish","<code>$pdo-&gt;beginTransaction();</code>","<code>INSERT INTO buyurtmalar …</code> (prepare + execute)","<code>UPDATE mahsulotlar SET soni = soni - ? …</code>","<code>$pdo-&gt;commit();</code>","<code>header('Location: rahmat.php', true, 303); exit;</code>"]
   </script></div>
 </section>
@@ -1409,31 +1409,31 @@ document.addEventListener('submit', function (e) {
 <section class="sec" data-toc="Common mistakes" data-sub="Warning">
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
-    <tr><td><code>"… WHERE id = $id"</code> Paste value to the line</td><td>SQL injection, syntax error with aliases (O'Brien)</td><td><code>prepare('… WHERE id = ?')</code> + <code>execute([$id])</code></td></tr>
-    <tr><td>In DSN <code>charset</code> not available</td><td>Krakozyabra: Oâ€ ̃tkan is the most common</td><td><code>;charset=utf8mb4</code></td></tr>
-    <tr><td>Display the connection error</td><td>Login, server and SQL details visible to an attacker</td><td><code>try/catch</code>, log + common message</td></tr>
-    <tr><td><code>UPDATE</code>/<code>DELETE</code> in the <code>WHERE</code> forgotten</td><td>Changes/cuts all rows</td><td>Verify with SELECT first, transact, backup</td></tr>
-    <tr><td><code>fetch()</code> do not check the result</td><td>Trying to access array offset on value of type bool</td><td><code>if (!$m) { 404 }</code></td></tr>
-    <tr><td>Money is <code>FLOAT</code> to save</td><td>The optimization errors are: 0.1 + 0.2 ≠ 0.3</td><td><code>DECIMAL(12,2)</code></td></tr>
-    <tr><td>Delete by GET link</td><td>A robot or an unknown site sends a message</td><td>POST form (+ CSRF token) is used</td></tr>
-    <tr><td>The page <code>root</code> connect to user</td><td>If the code is broken entire server databases are at risk</td><td>Only separate users with the required permissions</td></tr>
+    <tr><td><code>"… WHERE id = $id"</code>: gluing the value into the string</td><td>SQL injection; syntax error on names with an apostrophe (O‘Brien)</td><td><code>prepare('… WHERE id = ?')</code> + <code>execute([$id])</code></td></tr>
+    <tr><td>No <code>charset</code> in the DSN</td><td>Mojibake: «Oâ€˜tkan»</td><td><code>;charset=utf8mb4</code></td></tr>
+    <tr><td>Printing the connection error on screen</td><td>The attacker sees the login, server and SQL details</td><td><code>try/catch</code>, logging + a generic message</td></tr>
+    <tr><td><code>WHERE</code> forgotten in <code>UPDATE</code>/<code>DELETE</code></td><td>All rows get changed/deleted</td><td>Check with SELECT first; transaction; backup</td></tr>
+    <tr><td>Not checking the result of <code>fetch()</code></td><td>«Trying to access array offset on value of type bool»</td><td><code>if (!$m) { 404 }</code></td></tr>
+    <tr><td>Storing money as <code>FLOAT</code></td><td>Rounding errors: 0.1 + 0.2 ≠ 0.3</td><td><code>DECIMAL(12,2)</code></td></tr>
+    <tr><td>Deleting via a GET link</td><td>A bot or a third-party site can “click” it for you</td><td>POST form (+ CSRF token)</td></tr>
+    <tr><td>Connecting the site as the <code>root</code> user</td><td>If the code is hacked, every database on the server is at risk</td><td>A separate user with only the privileges needed</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="minut"><h4>// REMEMBER IN 1 MINUTE</h4><ol>
-    <li>MySQL/MariaDB server on port 3306; PHP, phpMyAdmin, the console its clients.</li>
-    <li>Encoding everywhere <code>utf8mb4</code>, money <code>DECIMAL</code>, engine InnoDB.</li>
-    <li>Connection: <code>new PDO('mysql:host=…;dbname=…;charset=utf8mb4', $u, $p, $opts)</code> — <code>try/catch</code> It's in there.</li>
-    <li>External value → only <code>prepare()</code> + <code>execute([...])</code>; on exit <code>htmlspecialchars()</code>.</li>
-    <li><code>fetch()</code> single row or false; <code>fetchAll()</code> the massif; <code>rowCount()</code>, <code>lastInsertId()</code>.</li>
-    <li>CRUD = INSERT · SELECT · UPDATE · DELETE; modifying actions with POST, WHERE, when needed in the transaction.</li>
+    <li>MySQL/MariaDB is a server on port 3306; PHP, phpMyAdmin and the console are its clients.</li>
+    <li>Use <code>utf8mb4</code> encoding everywhere, <code>DECIMAL</code> for money, InnoDB as the engine.</li>
+    <li>Connection: <code>new PDO('mysql:host=…;dbname=…;charset=utf8mb4', $u, $p, $opts)</code>, inside <code>try/catch</code>.</li>
+    <li>External value → only <code>prepare()</code> + <code>execute([...])</code>; on output, <code>htmlspecialchars()</code>.</li>
+    <li><code>fetch()</code>: one row or false; <code>fetchAll()</code>: an array; <code>rowCount()</code>, <code>lastInsertId()</code>.</li>
+    <li>CRUD = INSERT · SELECT · UPDATE · DELETE; operations that change data go via POST, with WHERE, and in a transaction if needed.</li>
   </ol></div>
   <div class="hayot">
-    <div><span class="e">🛒</span><b>Grapes and raisins</b>Search SELECT + LIKE; add to cart INSERT; order transaction.  in search engines.</div>
-    <div><span class="e">🎓</span><b>HEMIS</b>The page of grades is JOIN'd SELECT; the teacher grade is INSERT/UPDATE.</div>
-    <div><span class="e">📸</span><b>This is Instagram</b>Posting C, tape R, editing U, deleting D.</div>
+    <div><span class="e">🛒</span><b>Uzum</b>Search: SELECT + LIKE; adding to the cart: INSERT; an order: a transaction.</div>
+    <div><span class="e">🎓</span><b>HEMIS</b>Grades page: SELECT with JOIN; a teacher entering a grade: INSERT/UPDATE.</div>
+    <div><span class="e">📸</span><b>Instagram</b>Publishing a post is C, the feed is R, editing is U, deleting is D.</div>
   </div>
   <div class="w-match" data-title="Task and PDO method"><script type="application/json">
   [["Get a single product by id","<code>fetch()</code>"],["List of all products in the category","<code>fetchAll()</code>"],["Getting the number of finished products (COUNT)","<code>fetchColumn()</code>"],["ID assigned to the new workbook","<code>lastInsertId()</code>"],["How many rows were affected by UPDATE","<code>rowCount()</code>"],["Cancel both order and store changes","<code>rollBack()</code>"]]
@@ -1459,27 +1459,27 @@ document.addEventListener('submit', function (e) {
 <section class="sec" data-toc="Review questions" data-sub="Q&A">
   <h2>Review questions</h2>
   <div class="qa-list">
-    <details class="qa"><summary>Explain the relationship between MySQL and MariaDB.</summary><p>Both are relational MBBTs. MySQL was launched in 1995 and is now owned by Oracle. MariaDB is an open source fork started in 2009 by MySQL co-founder M. Videnius; it's almost fully compatible with SQL and PHP code.</p></details>
-    <details class="qa"><summary>What is the client-server architecture of MySQL?</summary><p><code>mysqld</code> The server process (usually port 3306) receives and executes requests; PHP (PDO/mysql), phpMyAdmin, the console client are clients that connect to it with a login/password.</p></details>
-    <details class="qa"><summary>Why ? <code>utf8mb4</code> What is the recommended dose?</summary><p>It supports full UTF-8 (up to 4 bytes): all languages and emoji. <code>utf8</code> 3 bytes (utf8mb3) and cannot store some characters.</p></details>
-    <details class="qa"><summary>How is the connection to PDO written, and what parameters are important?</summary><p><code>new PDO($dsn, $user, $pass, $opts)</code>; host, dbname and charset in the DSN; <code>ERRMODE_EXCEPTION</code>, <code>FETCH_ASSOC</code>, <code>EMULATE_PREPARES =&gt; false</code>; connecting <code>try/catch</code> It's in there.</p></details>
-    <details class="qa"><summary>What is a probate petition, and what protection does it afford?</summary><p>SQL template (<code>?</code> or <code>:nom</code> with) and the values are sent separately; the value is not interpreted as SQL code Protects against SQL injection.</p></details>
-    <details class="qa"><summary>What's the difference between fetch (), fetchAll (), and fetchColumn ()?</summary><p>fetch is a single row (or false), fetchAll is the array of all rows, and fetchColumn is the first column in the next row (e.g., COUNT result).</p></details>
-    <details class="qa"><summary>Link CRUD actions with SQL and HTTP.</summary><p>Create INSERT (POST), Read SELECT (GET), Update UPDATE (POST; PUT/PATCH at REST), Delete DELETE (POST; DELETE at REST).</p></details>
-    <details class="qa"><summary>Why can't a GET link perform the deletion operation?</summary><p>GET is considered secure: it can be invoked automatically by robots, preloaders, and tags on a foreign site.</p></details>
-    <details class="qa"><summary>When are rowCount() and lastInsertId (()) used?</summary><p>rowCount The number of rows that were affected by INSERT/UPDATE/DELETE (e.g., detecting the status "No record found"). lastInsertId The AUTO_INCREMENT value given in the last INSERT</p></details>
-    <details class="qa"><summary>What is a transaction and when do you need it?</summary><p>Performing multiple queries as a single unit: either commit all, or rollback none (e.g., writing orders and unloading from storage; money transfers).</p></details>
+    <details class="qa"><summary>What are MySQL and MariaDB? Explain how they are related.</summary><p>Both are relational database management systems. MySQL was released in 1995 and now belongs to Oracle. MariaDB is an open-source fork started in 2009 by MySQL’s founder M. Widenius; it is almost fully compatible in terms of SQL and PHP code.</p></details>
+    <details class="qa"><summary>How is MySQL’s client-server architecture organised?</summary><p>The <code>mysqld</code> server process (usually on port 3306) accepts and executes queries; PHP (PDO/mysqli), phpMyAdmin and the console client are clients that connect to it with a login and password.</p></details>
+    <details class="qa"><summary>Why is <code>utf8mb4</code> recommended?</summary><p>It is full UTF-8 (up to 4 bytes): all languages and emoji fit. MySQL’s old <code>utf8</code> is 3-byte (utf8mb3) and cannot store some characters.</p></details>
+    <details class="qa"><summary>How do you write a PDO connection, and which parameters matter?</summary><p><code>new PDO($dsn, $user, $pass, $opts)</code>; the DSN holds host, dbname and charset; <code>ERRMODE_EXCEPTION</code>, <code>FETCH_ASSOC</code>, <code>EMULATE_PREPARES =&gt; false</code>; the connection goes inside <code>try/catch</code>.</p></details>
+    <details class="qa"><summary>What is a prepared statement and what does it protect against?</summary><p>The SQL template (with <code>?</code> or <code>:nom</code>) and the values are sent separately; a value is never interpreted as SQL code, which protects against SQL injection.</p></details>
+    <details class="qa"><summary>What is the difference between fetch(), fetchAll() and fetchColumn()?</summary><p>fetch returns one row (or false), fetchAll returns an array of all rows, fetchColumn returns the first column of the next row (for example, the result of COUNT).</p></details>
+    <details class="qa"><summary>Match the CRUD operations with SQL and HTTP.</summary><p>Create: INSERT (POST), Read: SELECT (GET), Update: UPDATE (POST; PUT/PATCH in REST), Delete: DELETE (POST; DELETE in REST).</p></details>
+    <details class="qa"><summary>Why must deletion not be done with a GET link?</summary><p>GET is considered safe (it changes nothing): bots, prefetching and tags on a third-party site may call it automatically. An action that changes data must use only a POST form with CSRF protection.</p></details>
+    <details class="qa"><summary>When are rowCount() and lastInsertId() used?</summary><p>rowCount is the number of rows affected by INSERT/UPDATE/DELETE (for example, to detect “record not found”). lastInsertId is the AUTO_INCREMENT value assigned by the last INSERT.</p></details>
+    <details class="qa"><summary>What is a transaction and when is it needed?</summary><p>Executing several queries as a single unit: either all of them are saved (commit) or none (rollBack). For example, recording an order and deducting stock, or money transfers.</p></details>
   </div>
 </section>
 
 <section class="sec" data-toc="Independent work" data-sub="Assignment">
   <h2>Independent work</h2>
-  <p>The subject of independent education in the science program is: <b>Developing a database schema for a simple blog system using PHP and MySQL.</b> (6 hours)</p>
+  <p>Independent work topic from the course syllabus: <b>“Designing a database schema for a simple blog system using PHP and MySQL.”</b> (6 hours).</p>
   <ol class="num-list">
-    <li>You should have at least 4 table designs for your blog: <code>foydalanuvchilar</code>, <code>maqolalar</code>, <code>kategoriyalar</code>, <code>izohlar</code> (+ optional extra) The type of each column, <code>PRIMARY KEY</code>, <code>FOREIGN KEY</code>, <code>NOT NULL</code>, <code>UNIQUE</code>, <code>DEFAULT</code> justify the limitations.</li>
-    <li>Draw an ER-diagram (draw.io or phpMyAdmin Designer section) specify the type of links (1:N, N:M).</li>
-    <li><code>blog.sql</code> write file: <code>CREATE DATABASE … utf8mb4</code>, all <code>CREATE TABLE</code> and not less than 5 samples per table <code>INSERT</code>.</li>
-    <li>4 pages with PHP (PDO): list of articles (author and category with JOIN), one article + comments, add commentary (INSERT, POST), edit the article (UPDATE).</li>
+    <li>Design at least 4 tables for the blog: <code>foydalanuvchilar</code>, <code>maqolalar</code>, <code>kategoriyalar</code>, <code>izohlar</code> (+ the extra one from your variant). Justify the type of every column and the <code>PRIMARY KEY</code>, <code>FOREIGN KEY</code>, <code>NOT NULL</code>, <code>UNIQUE</code> and <code>DEFAULT</code> constraints.</li>
+    <li>Draw an ER diagram (draw.io or the “Designer” section of phpMyAdmin) showing the types of relationships (1:N, N:M).</li>
+    <li>Write a <code>blog.sql</code> file: <code>CREATE DATABASE … utf8mb4</code>, all the <code>CREATE TABLE</code> statements and at least 5 sample <code>INSERT</code> rows for each table.</li>
+    <li>4 pages in PHP (PDO): a list of articles (with author and category via JOIN), a single article with its comments, adding a comment (INSERT, POST), editing an article (UPDATE).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment (blog type and additional requirement)"><script type="application/json">
   ["Universitet yangiliklari blogi + teglar (maqola_teglar N:M jadvali).",
@@ -1497,24 +1497,24 @@ document.addEventListener('submit', function (e) {
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
-    <tr><td>Schema valid: tables, types, keys and constraints based on utf8mb4, InnoDB</td><td>2</td></tr>
-    <tr><td>ER-diagram and links (1:N, N:M) are shown correctly</td><td>1</td></tr>
-    <tr><td><code>blog.sql</code> works without errors, standard data is entered</td><td>1</td></tr>
-    <tr><td>PHP pages with PDO and custom queries, output <code>htmlspecialchars()</code> through</td><td>1</td></tr>
+    <tr><td>The schema is correct: tables, types, keys and constraints are justified, utf8mb4, InnoDB</td><td>2</td></tr>
+    <tr><td>The ER diagram and relationships (1:N, N:M) are shown correctly</td><td>1</td></tr>
+    <tr><td><code>blog.sql</code> runs without errors and sample data is inserted</td><td>1</td></tr>
+    <tr><td>PHP pages use PDO and prepared statements, output goes through <code>htmlspecialchars()</code></td><td>1</td></tr>
   </tbody></table></div>
 </section>
 
 <section class="sec" data-toc="Summary" data-sub="Wrap-up">
   <h2>Summary</h2>
   <div class="takeaways">
-    <div><b>This is MySQL/MariaDB</b>Relational MBBT, server on port 3306; MariaDB is an open fork compatible with MySQL.</div>
-    <div><b>The correct schema</b>InnoDB, utf8mb4, DECIMAL for money and PRIMARY/FOREIGN KEY for the currency.</div>
-    <div><b>PDO connection</b>DSN + ERRMODE_EXCEPTION + FETCH_ASSOC; try/catch and the common error message.</div>
-    <div><b>only prepare ())</b>External Values <code>?</code> / <code>:nom</code> through; no path to SQL injection.</div>
-    <div><b>The result → HTML</b>fetch / fetchAll / fetchColumn + foreach + htmlspecialchars is the name of this file type.</div>
+    <div><b>MySQL/MariaDB</b>A relational DBMS, a server on port 3306; MariaDB is an open fork compatible with MySQL.</div>
+    <div><b>A correct schema</b>InnoDB, utf8mb4, DECIMAL for money, PRIMARY/FOREIGN KEY.</div>
+    <div><b>PDO connection</b>DSN + ERRMODE_EXCEPTION + FETCH_ASSOC; try/catch and a generic error message.</div>
+    <div><b>Only prepare()</b>External values go through <code>?</code> / <code>:nom</code>; no way in for SQL injection.</div>
+    <div><b>Result → HTML</b>fetch / fetchAll / fetchColumn + foreach + htmlspecialchars.</div>
     <div><b>CRUD</b>INSERT · SELECT · UPDATE · DELETE; lastInsertId(), rowCount().</div>
-    <div><b>WHERE shield</b>Check with SELECT before UPDATE/DELETE; change only to POST.</div>
-    <div><b>The transaction</b>Related changes: beginTransaction → commit or rollBack</div>
+    <div><b>WHERE is your shield</b>Check with SELECT before UPDATE/DELETE; change data only via POST.</div>
+    <div><b>Transaction</b>Related changes: beginTransaction → commit or rollBack.</div>
   </div>
 </section>
 <section class="final" id="natija">
