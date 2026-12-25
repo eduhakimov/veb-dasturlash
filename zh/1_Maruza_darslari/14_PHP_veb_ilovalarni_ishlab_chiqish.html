@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/1_Maruza_darslari/14_PHP_veb_ilovalarni_ishlab_chiqish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/1_Maruza_darslari/14_PHP_veb_ilovalarni_ishlab_chiqish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/1_Maruza_darslari/14_PHP_veb_ilovalarni_ishlab_chiqish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/1_Maruza_darslari/14_PHP_veb_ilovalarni_ishlab_chiqish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/1_Maruza_darslari/14_PHP_veb_ilovalarni_ishlab_chiqish.html">
 </head>
 <body data-prog="veb">
-<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "veb", "title": "开发 PHP Web 应用程序", "lead": "你登录HEMIS一次，之后成绩、课表、缴费页面都不再要求输入密码。你在Uzum把商品放进购物车——它会“跟着”你从一页到另一页。你在my.gov.uz填写申请表并上传护照复印件。在服务器端，这一切由四块砖搭成：<b>会话</b>、<b>表单</b>、<b>文件上传</b>和<b>安全</b>。本课中你将学习如何用PHP编写它们，浏览器部分则在本页的实时编辑器里亲手制作。", "duration": "2 个学时（80 分钟）", "goals": ["解释 HTTP 的无状态性，并举例展示 cookie 与会话的区别", "编写session_start()、$_SESSION、session_regenerate_id()以及正确的退出（logout）代码", "运用GET与POST的区别、$_GET/$_POST数组、校验（validation）和PRG模式", "分析文件上传表单（enctype）和$_FILES数组，并编写安全存储代码", "运用 6 条基本安全规则（输入校验、输出转义、密码哈希、预处理语句、隐藏错误信息、文件分离）", "在实时编辑器中创建浏览器端表单，并通过自动检查"], "plan": ["会话管理", "表单处理", "文件上传", "安全基础"], "file": "14_PHP_veb_ilovalarni_ishlab_chiqish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M14", "kind": "maruza", "num": 14, "prog": "veb", "title": "开发 PHP Web 应用程序", "lead": "你登录HEMIS一次，之后成绩、课表、缴费页面都不再要求输入密码。你在Uzum把商品放进购物车——它会“跟着”你从一页到另一页。你在my.gov.uz填写申请表并上传护照复印件。在服务器端，这一切由四块砖搭成：<b>会话</b>、<b>表单</b>、<b>文件上传</b>和<b>安全</b>。本课中你将学习如何用PHP编写它们，浏览器部分则在本页的实时编辑器里亲手制作。", "duration": "2课时（80分钟）", "goals": ["解释 HTTP 的无状态性，并举例展示 cookie 与会话的区别", "编写session_start()、$_SESSION、session_regenerate_id()以及正确的退出（logout）代码", "运用GET与POST的区别、$_GET/$_POST数组、校验（validation）和PRG模式", "分析文件上传表单（enctype）和$_FILES数组，并编写安全存储代码", "运用 6 条基本安全规则（输入校验、输出转义、密码哈希、预处理语句、隐藏错误信息、文件分离）", "在实时编辑器中创建浏览器端表单，并通过自动检查"], "plan": ["会话管理", "表单处理", "文件上传", "安全基础"], "file": "14_PHP_veb_ilovalarni_ishlab_chiqish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo"></></span><span>Web 编程入门</span></a>
@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Holatsizlik (stateless)","d":"HTTP 将每个请求视为独立于前一个请求：服务器无法自动回答\"这个用户是否先来过这里？\""},
-   {"t":"Cookie (kuki)","d":"服务器 <code>Set-Cookie</code> 一个小文本 （通常 ≤ 4 KB） 标题和下载到浏览器 . <code>Cookie</code> 现在，我们可以把它写在标题上."},
-   {"t":"Sessiya (session)","d":"提供用户信息 <b>在服务器上</b> 浏览器的存储机制. 它只包含一个ID （PHPSESSID）."},
-   {"t":"$_SESSION","d":"PHP’dagi superglobal massiv: <code>session_start()</code> dan keyin unga yozilgan qiymatlar keyingi so‘rovlarda ham saqlanib qoladi."},
-   {"t":"Superglobal","d":"PHP’ning istalgan joyda ko‘rinadigan maxsus massivlari: <code>$_GET</code>, <code>$_POST</code>, <code>$_FILES</code>, <code>$_SESSION</code>, <code>$_COOKIE</code>, <code>$_SERVER</code>."},
-   {"t":"Validatsiya (validation)","d":"检查收到的数据是否符合规则：电子邮件是正确的，年龄在1660之间，没有空格."},
-   {"t":"Ekranlash (escaping)","d":"Maxsus belgilarni xavfsiz ko‘rinishga o‘tkazish: <code>&lt;</code> → <code>&amp;lt;</code>. PHP’da <code>htmlspecialchars()</code>."},
-   {"t":"multipart/form-data","d":"这种编码是用来将表单与文件一起发送的. <code>enctype</code> 如果属性未指定，文件将无法到达服务器."},
-   {"t":"Xesh (hash)","d":"Ma’lumotdan olinadigan bir tomonlama «barmoq izi». Parollar ochiq emas, <code>password_hash()</code> bilan xesh ko‘rinishida saqlanadi."},
-   {"t":"PRG naqshi","d":"邮件/转发/获取：在重复处理 POST后，将其转移到另一个页面.按F5不会再次发送表格."}
+   {"t":"无状态（stateless）","d":"HTTP 把每个请求看作与之前无关：服务器自身无法回答“这个用户以前来过吗？”。"},
+   {"t":"Cookie","d":"服务器通过 <code>Set-Cookie</code> 头写入浏览器的一小段文本（通常 ≤ 4 KB）。浏览器在每次请求中通过 <code>Cookie</code> 头把它发回。"},
+   {"t":"会话（session）","d":"把用户信息保存在<b>服务器上</b>的机制。浏览器中只保存其标识符（PHPSESSID）。"},
+   {"t":"$_SESSION","d":"PHP 的超全局数组：调用 <code>session_start()</code> 后，写入其中的值在后续请求中仍然保留。"},
+   {"t":"超全局变量（Superglobal）","d":"PHP 中随处可见的特殊数组：<code>$_GET</code>、<code>$_POST</code>、<code>$_FILES</code>、<code>$_SESSION</code>、<code>$_COOKIE</code>、<code>$_SERVER</code>。"},
+   {"t":"确认（validation）","d":"检查传入数据是否符合规则：邮箱是否正确，年龄是否在 16–60 之间，字段是否非空。"},
+   {"t":"转义（escaping）","d":"把特殊字符转换为安全形式：<code>&lt;</code> → <code>&amp;lt;</code>。PHP 中用 <code>htmlspecialchars()</code>。"},
+   {"t":"multipart/form-data","d":"带文件提交表单所用的编码类型。如果不在 <code>enctype</code> 属性中指定，文件无法到达服务器。"},
+   {"t":"哈希（hash）","d":"从数据得到的单向“指纹”。密码不以明文保存，而是用 <code>password_hash()</code> 生成哈希后保存。"},
+   {"t":"PRG 模式","d":"Post/Redirect/Get：处理完 POST 后重定向到另一页面。按 F5 时表单不会再次提交。"}
   ]
   </script></div>
 </section>
@@ -686,7 +686,7 @@ code{color:var(--accent)}
     <tr><td>存储位置</td><td>在浏览器中</td><td>在服务器上（文件、Redis 或数据库）</td></tr>
     <tr><td>容量</td><td>通常单个 cookie ≤ 4 KB</td><td>受服务器资源限制</td></tr>
     <tr><td>用户能修改吗？</td><td><b>能</b>，在 DevTools 中轻而易举</td><td>不能，只能看到标识符</td></tr>
-    <tr><td>有效期</td><td><code>expires</code> / <code>max-age</code> 根据</td><td>长时间无活动则由 GC 删除（默认 1440 秒 = 24 分钟）</td></tr>
+    <tr><td>有效期</td><td>按 <code>expires</code> / <code>max-age</code></td><td>长时间无活动则由 GC 删除（默认 1440 秒 = 24 分钟）</td></tr>
     <tr><td>适合存什么</td><td>语言、主题（深色/浅色）、“记住我”</td><td>登录者身份、角色、购物车、CSRF 令牌</td></tr>
   </tbody></table></div>
   <div class="callout warn"><span class="ct">注意</span><p>绝不要在 cookie 中保存 <code>rol=admin</code> 或 <code>user_id=5</code> 这类需要“信任”的数据：用户可以在 DevTools 里自己改成 <code>rol=admin</code>。这类数据只能放在 <code>$_SESSION</code> 中。</p></div>
@@ -769,7 +769,7 @@ $p = <span class="tb">session_get_cookie_params</span>();
   <script>
   (function(){
     var w=document.getElementById('m14-ses'); if(!w) return;
-    var cookie=null, store={}, yangiId=null, mahsulot=['Kitob','Quloqchin','Flesh-karta','Daftar'], mi=0;
+    var cookie=null, store={}, yangiId=null, mahsulot=['Kitob','耳机','闪卡','笔记本'], mi=0;
     var url=w.querySelector('.m14-url'), page=w.querySelector('.m14-page'), ck=w.querySelector('.m14-ck'), fl=w.querySelector('.m14-files'), lg=w.querySelector('.m14-log'), first=true;
     function bayt(s){ try{ return new TextEncoder().encode(s).length; }catch(e){ return s.length; } }
     function ser(v){
@@ -782,40 +782,40 @@ $p = <span class="tb">session_get_cookie_params</span>();
     function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
     function log(cls,t){ if(first){ lg.innerHTML=''; first=false; } lg.innerHTML+='<span class="'+cls+'">'+esc(t)+'</span>\n'; lg.scrollTop=lg.scrollHeight; }
     function chiz(){
-      ck.innerHTML = cookie ? '<table><tr><th>名字：</th><th>值 （%）</th><th>只有http</th><th>在 SameSite</th><th>已过期</th></tr><tr><td>PHPSESSID</td><td>'+cookie+'</td><td>✓</td><td>Lax</td><td>Session</td></tr></table>' : '<i style="color:#7C82A8">cookie yo‘q</i>';
+      ck.innerHTML = cookie ? '<table><tr><th>Name</th><th>Value</th><th>HttpOnly</th><th>SameSite</th><th>Expires</th></tr><tr><td>PHPSESSID</td><td>'+cookie+'</td><td>✓</td><td>Lax</td><td>Session</td></tr></table>' : '<i style="color:#7C82A8">没有 cookie</i>';
       var ks=Object.keys(store);
-      fl.innerHTML = ks.length ? ks.map(function(id){ return '<div class="f'+(id===yangiId?' yangi':'')+'"><span style="color:#FDE68A">sess_'+id+'</span>'+(id===cookie?' <span style="color:#34D399">← 浏览器正在查看此文件</span>':'')+'<br>'+(esc(enc(store[id]))||'<i style="color:#7C82A8">(bo‘sh)</i>')+'</div>'; }).join('') : '<div style="color:#7C82A8;margin-top:6px">(bo‘sh papka)</div>';
+      fl.innerHTML = ks.length ? ks.map(function(id){ return '<div class="f'+(id===yangiId?' yangi':'')+'"><span style="color:#FDE68A">sess_'+id+'</span>'+(id===cookie?' <span style="color:#34D399">← 浏览器出示的是这个文件</span>':'')+'<br>'+(esc(enc(store[id]))||'<i style="color:#7C82A8">（空）</i>')+'</div>'; }).join('') : '<div style="color:#7C82A8;margin-top:6px">（空文件夹）</div>';
       yangiId=null;
     }
     // session_start() ning soddalashtirilgan modeli (use_strict_mode = 1)
     function sessionStart(){
       if(cookie && store[cookie]) return false;
-      if(cookie && !store[cookie]) log('wr','  ⚠ server sess_'+cookie+' 无法找到文件 → strict mode： 将赋值一个新的ID');
+      if(cookie && !store[cookie]) log('wr','  ⚠ server sess_'+cookie+' 文件未找到 → strict mode：分配新 ID');
       cookie=yangiID(); store[cookie]={}; yangiId=cookie; return true;
     }
     function sorov(metod,yol,tana){
       url.textContent='https://hemis.univer.uz/'+yol;
-      log('rq','→ '+metod+' /'+yol+' HTTP/1.1'+(cookie?'\n  Cookie: PHPSESSID='+cookie:'\n  (Cookie sarlavhasi yo‘q)')+(tana?'\n  '+tana:''));
+      log('rq','→ '+metod+' /'+yol+' HTTP/1.1'+(cookie?'\n  Cookie: PHPSESSID='+cookie:'\n  （没有 Cookie 头）')+(tana?'\n  '+tana:''));
     }
     function setc(){ log('rs','← Set-Cookie: PHPSESSID='+cookie+'; path=/; HttpOnly; SameSite=Lax'); }
     var amal={
       login:function(){
         sorov('POST','login.php','login=aziza&parol=••••••');
         var yangi=sessionStart();
-        if(w.querySelector('.m14-regen').checked && !yangi){ var eski=cookie, d=store[eski]; delete store[eski]; cookie=yangiID(); store[cookie]=d; yangiId=cookie; log('wr','  session_regenerate_id(true): sess_'+eski+' o‘chirildi'); yangi=true; }
+        if(w.querySelector('.m14-regen').checked && !yangi){ var eski=cookie, d=store[eski]; delete store[eski]; cookie=yangiID(); store[cookie]=d; yangiId=cookie; log('wr','  session_regenerate_id(true): sess_'+eski+' 已关闭'); yangi=true; }
         else if(w.querySelector('.m14-regen').checked && yangi){ /* yangi sessiya baribir yangi ID */ }
         var d=store[cookie]; d.user_id=7; d.login='aziza'; d.rol='talaba'; d.vaqt=Math.floor(Date.now()/1000);
         if(yangi) setc();
         log('rs','← 302 Found, Location: profil.php');
-        page.innerHTML='✅ Kirish muvaffaqiyatli. Brauzer <code>profil.php</code> ga yo‘naltirilmoqda…';
+        page.innerHTML='✅ 登录成功。浏览器正在跳转到 <code>profil.php</code>……';
         chiz();
       },
       profil:function(){
         sorov('GET','profil.php');
         var yangi=sessionStart(); if(yangi) setc();
         var d=store[cookie];
-        if(d.user_id){ log('rs','← 200 OK'); page.innerHTML='👋 Xush kelibsiz, <b>'+d.login+'</b>! Rol: <span class="m14-pill">'+d.rol+'</span><br>Savatda: '+(d.savat?d.savat.length:0)+' ta mahsulot'; }
-        else { log('rs','← 302 Found, Location: login.php  ($_SESSION[\'user_id\'] yo‘q)'); page.innerHTML='🔒 Bu sahifa faqat kirganlar uchun. Siz <code>login.php</code> ga qaytarildingiz.'; url.textContent='https://hemis.univer.uz/login.php'; }
+        if(d.user_id){ log('rs','← 200 OK'); page.innerHTML='👋 欢迎你，<b>'+d.login+'</b>! Rol: <span class="m14-pill">'+d.rol+'</span><br>购物车中： '+(d.savat?d.savat.length:0)+' 件商品'; }
+        else { log('rs','← 302 Found, Location: login.php  （没有 $_SESSION[\'user_id\']）'); page.innerHTML='🔒 本页面仅限已登录用户。你已被退回到 <code>login.php</code>。'; url.textContent='https://hemis.univer.uz/login.php'; }
         chiz();
       },
       savat:function(){
@@ -823,22 +823,22 @@ $p = <span class="tb">session_get_cookie_params</span>();
         sorov('GET','savat.php?add='+encodeURIComponent(m));
         var yangi=sessionStart(); if(yangi) setc();
         var d=store[cookie]; if(!d.savat) d.savat=[]; d.savat.push(m);
-        log('rs','← 200 OK'); page.innerHTML='🛒 «'+m+'被添加到购物篮. 在购物篮： '+d.savat.join(', ');
+        log('rs','← 200 OK'); page.innerHTML='🛒 «'+m+'» 已加入购物车。购物车中： '+d.savat.join(', ');
         chiz();
       },
       logout:function(){
         sorov('GET','logout.php');
-        if(cookie && store[cookie]){ delete store[cookie]; log('rs','  session_destroy(): fayl o‘chirildi'); }
+        if(cookie && store[cookie]){ delete store[cookie]; log('rs','  session_destroy()：文件已删除'); }
         log('rs','← Set-Cookie: PHPSESSID=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT');
-        cookie=null; page.innerHTML='，你已经退出了系统.'; chiz();
+        cookie=null; page.innerHTML='👋 你已退出登录。'; chiz();
       },
       yop:function(){
-        log('wr','浏览器关闭：会话cookie已被删除，但文件仍在服务器上！');
-        cookie=null; url.textContent='about:blank'; page.textContent='Yangi oyna. Endi profil.php ni ochib ko‘ring.'; chiz();
+        log('wr','🗙 浏览器已关闭：没有期限的（会话）cookie 已删除，但服务器上的文件仍在！');
+        cookie=null; url.textContent='about:blank'; page.textContent='新窗口。现在试着打开 profil.php。'; chiz();
       },
       gc:function(){
         var n=Object.keys(store).length; store={};
-        log('wr','1440秒没有活动 → 垃圾收集器 （GC） '+n+' 删除了旧文件');
+        log('wr','⏱ 1440 秒无活动 → 垃圾回收器（GC）删除了 '+n+' 个旧文件');
         chiz();
       }
     };
@@ -861,15 +861,15 @@ $p = <span class="tb">session_get_cookie_params</span>();
   <p>这些设置也可以在代码中指定：<code>session_set_cookie_params(['httponly' =&gt; true, 'secure' =&gt; true, 'samesite' =&gt; 'Lax']);</code>——务必在<code>session_start()</code><b>之前</b>。</p>
 
   <div class="w-order" data-title="给安全登录流程排序" data-desc="把 login.php 中的步骤排成正确顺序。"><script type="application/json">
-  ["<code>session_start()</code> — hech qanday chiqishdan oldin","<code>$_SERVER['REQUEST_METHOD'] === 'POST'</code> ekanini tekshirish","在数据库中查找用户登录 （预备查询）","<code>password_verify()</code> bilan parolni tekshirish","<code>session_regenerate_id(true)</code> — ID’ni yangilash","<code>$_SESSION['user_id']</code> ga yozish","<code>header('Location: profil.php'); exit;</code>"]
+  ["<code>session_start()</code>——在任何输出之前","检查 <code>$_SERVER['REQUEST_METHOD'] === 'POST'</code>","按登录名在数据库中查找用户（预处理语句）","用 <code>password_verify()</code> 验证密码","<code>session_regenerate_id(true)</code>——更新 ID","写入 <code>$_SESSION['user_id']</code>","<code>header('Location: profil.php'); exit;</code>"]
   </script></div>
 
   <div class="w-tf" data-title="快速检测：主题 14.1"><script type="application/json">
-  [{"s":"<code>echo \"Salom\";</code> dan keyin <code>session_start()</code> chaqirsa ham har doim muammosiz ishlaydi.","a":false,"e":"session_start() Set-Cookie sarlavhasini yuboradi. Chiqish boshlangan bo‘lsa, «headers already sent» ogohlantirishi chiqadi (chiqish buferlanmagan bo‘lsa)."},
-   {"s":"Sessiya ma’lumotlari (<code>$_SESSION</code>) brauzerda saqlanadi.","a":false,"e":"它们被存储在服务器上.浏览器只能使用一个ID （PHPSESSID cookie）."},
-   {"s":"<code>session_destroy()</code> brauzerdagi cookie’ni ham avtomatik o‘chiradi.","a":false,"e":"Yo‘q, u faqat serverdagi ma’lumotni yo‘q qiladi. Cookie’ni setcookie() bilan o‘tgan vaqtga qo‘yib o‘chirish kerak."},
-   {"s":"Kirish (login) muvaffaqiyatli bo‘lgach <code>session_regenerate_id(true)</code> chaqirish sessiya fiksatsiyasidan himoyalaydi.","a":true,"e":"攻击者预先设置的 ID 将在输入后失效."},
-   {"s":"存储用户角色在cookie中是安全的，因为它被加密.","a":false,"e":"Oddiy cookie shifrlanmaydi va foydalanuvchi uni o‘zgartira oladi. Rol $_SESSION’da saqlanadi."}]
+  [{"s":"在 <code>echo \"Salom\";</code> 之后调用 <code>session_start()</code> 也总是毫无问题。","a":false,"e":"session_start() 会发送 Set-Cookie 头。如果输出已经开始，就会出现“headers already sent”警告（未开启输出缓冲时）。"},
+   {"s":"会话数据（<code>$_SESSION</code>）保存在浏览器中。","a":false,"e":"它们保存在服务器上。浏览器中只有标识符（PHPSESSID cookie）。"},
+   {"s":"<code>session_destroy()</code> 会自动删除浏览器中的 cookie。","a":false,"e":"不会，它只销毁服务器上的数据。需要用 setcookie() 把过期时间设为过去来删除 cookie。"},
+   {"s":"登录成功后调用 <code>session_regenerate_id(true)</code> 可防止会话固定攻击。","a":true,"e":"攻击者事先“塞入”的 ID 在登录后即失效。"},
+   {"s":"把用户角色保存在 cookie 中是安全的，因为它是加密的。","a":false,"e":"普通 cookie 不加密，用户可以修改它。角色应保存在 $_SESSION 中。"}]
   </script></div>
 </section>
 
@@ -924,7 +924,7 @@ $p = <span class="tb">session_get_cookie_params</span>();
       arr+=')\n\n$_'+(m==='GET'?'POST':'GET')+' = Array\n(\n)';
       if(m==='GET'){
         w.querySelector('.m14-u').textContent='https://univer.uz/ariza.php?'+s;
-        raw='GET /ariza.php?'+s+' HTTP/1.1\nHost: univer.uz\nUser-Agent: Mozilla/5.0 …\nAccept: text/html\n\n(tana yo‘q)';
+        raw='GET /ariza.php?'+s+' HTTP/1.1\nHost: univer.uz\nUser-Agent: Mozilla/5.0 …\nAccept: text/html\n\n（无正文）';
       } else {
         w.querySelector('.m14-u').textContent='https://univer.uz/ariza.php';
         raw='POST /ariza.php HTTP/1.1\nHost: univer.uz\nContent-Type: application/x-www-form-urlencoded\nContent-Length: '+bayt(s)+'\n\n'+s;
@@ -975,10 +975,10 @@ $ism = $email = <span class="ts">''</span>;
   <div class="callout warn"><span class="ct">重要规则</span><p>浏览器中的 <code>required</code>、<code>type="email"</code>、<code>pattern</code> 只是为了<b>方便</b>。在 DevTools 里一秒钟就能删掉它们，也可以用 <code>curl</code> 直接发送请求。所以<b>服务器端校验是必须的</b>，浏览器端校验只是补充。</p></div>
 
   <div class="w-trials" data-title="猜一猜：isset、empty 与表单字段"><script type="application/json">
-  [{"t":"Bo‘sh maydon","task":"<p>Foydalanuvchi «ism» maydonini bo‘sh qoldirib yubordi. PHP’da:</p><pre class=\"code\">var_dump(isset($_POST['ism']));</pre>","predict":{"q":"Nima chiqadi?","o":["bool(true)","bool(false)","NULL","错误"],"a":0},"result":"<code>bool(true)</code>","why":"Matn maydoni bo‘sh bo‘lsa ham yuboriladi: <code>ism=</code>. Kalit bor, qiymati bo‘sh satr <code>''</code>. isset() faqat kalit yo‘q yoki null bo‘lsa false.","more":"Bo‘shlikni tekshirish uchun <code>trim($_POST['ism'] ?? '') === ''</code> yozing."},
-   {"t":"Belgilanmagan checkbox","task":"<p>Formada <code>&lt;input type=\"checkbox\" name=\"rozi\"&gt;</code> bor, foydalanuvchi belgilamadi.</p><pre class=\"code\">var_dump(isset($_POST['rozi']));</pre>","predict":{"q":"Nima chiqadi?","o":["bool(true)","bool(false)","string(0) \"\"","string(3) \"off\""],"a":1},"result":"<code>bool(false)</code>","why":"没有选项的检查框 <b>根本不会发送</b>如果没有value <code>on</code> 他会来."},
-   {"t":"«0» ham bo‘shmi?","task":"<p>Talaba «Farzandlar soni» maydoniga <code>0</code> yozdi.</p><pre class=\"code\">if (empty($_POST['farzand'])) { echo 'Maydon to‘ldirilmagan'; }</pre>","predict":{"q":"Nima bo‘ladi?","o":["什么都不会输出","显示没有填写的字段","错误","0 chiqadi"],"a":1},"result":"<code>Maydon to‘ldirilmagan</code>","why":"<code>empty(\"0\")</code> — true! PHP «0» satrini ham «bo‘sh» deb hisoblaydi. Bu ko‘p uchraydigan mantiqiy xato.","more":"Sonlarni <code>filter_input(..., FILTER_VALIDATE_INT)</code> bilan tekshiring va natijani <code>=== false</code> bilan solishtiring."},
-   {"t":"域名相同","task":"<p>Formada ikkita maydon: <code>&lt;input name=\"til\" value=\"uz\"&gt;</code> va <code>&lt;input name=\"til\" value=\"en\"&gt;</code>.</p><pre class=\"code\">echo $_POST['til'];</pre>","predict":{"q":"Nima chiqadi?","o":["uz","en","Array","uz,en"],"a":1},"result":"<code>en</code>","why":"Oxirgisi oldingisini ustidan yozadi. Bir nechta qiymat olish uchun nomga <code>[]</code> qo‘shiladi: <code>name=\"til[]\"</code> → <code>$_POST['til']</code> massiv bo‘ladi."}]
+  [{"t":"空字段","task":"<p>用户让“ism”字段留空就提交了。在 PHP 中：</p><pre class=\"code\">var_dump(isset($_POST['ism']));</pre>","predict":{"q":"输出什么？","o":["bool(true)","bool(false)","NULL","错误"],"a":0},"result":"<code>bool(true)</code>","why":"文本字段即使为空也会发送：<code>ism=</code>。键存在，值为空字符串 <code>''</code>。只有键不存在或为 null 时 isset() 才为 false。","more":"判断是否为空应写 <code>trim($_POST['ism'] ?? '') === ''</code>。"},
+   {"t":"未勾选的复选框","task":"<p>表单中有 <code>&lt;input type=\"checkbox\" name=\"rozi\"&gt;</code>，用户没有勾选。</p><pre class=\"code\">var_dump(isset($_POST['rozi']));</pre>","predict":{"q":"输出什么？","o":["bool(true)","bool(false)","string(0) \"\"","string(3) \"off\""],"a":1},"result":"<code>bool(false)</code>","why":"未勾选的复选框浏览器<b>根本不发送</b>。勾选且没有 value 时，传来的是 <code>on</code>。"},
+   {"t":"“0”也算空吗？","task":"<p>一名学生在“子女人数”字段中输入了 <code>0</code>。</p><pre class=\"code\">if (empty($_POST['farzand'])) { echo 'Maydon to‘ldirilmagan'; }</pre>","predict":{"q":"会发生什么？","o":["什么都不会输出","输出“Maydon to‘ldirilmagan”","错误","输出 0"],"a":1},"result":"<code>Maydon to‘ldirilmagan</code>","why":"<code>empty(\"0\")</code> 为 true！PHP 把字符串“0”也视为“空”。这是常见的逻辑错误。","more":"数字请用 <code>filter_input(..., FILTER_VALIDATE_INT)</code> 检查，并用 <code>=== false</code> 比较结果。"},
+   {"t":"同名字段","task":"<p>表单中有两个字段：<code>&lt;input name=\"til\" value=\"uz\"&gt;</code> 和 <code>&lt;input name=\"til\" value=\"en\"&gt;</code>。</p><pre class=\"code\">echo $_POST['til'];</pre>","predict":{"q":"输出什么？","o":["uz","en","Array","uz,en"],"a":1},"result":"<code>en</code>","why":"后一个会覆盖前一个。要获取多个值，在名称后加 <code>[]</code>：<code>name=\"til[]\"</code> → <code>$_POST['til']</code> 成为数组。"}]
   </script></div>
 
   <h3>实时编辑器：制作一个申请表单</h3>
@@ -1010,14 +1010,14 @@ document.addEventListener('submit', function (e) {
 });
   </script>
   <script type="application/json" class="talablar">[
-   {"sel":"form[method=post i]","nom":"将表单以 POST 方式发送"},
+   {"sel":"form[method=post i]","nom":"表单使用 POST 方法提交"},
    {"sel":"form[action='ariza.php']","nom":"action=\"ariza.php\""},
-   {"sel":"input[name=ism][required]","nom":"Ism maydonida name=\"ism\" va required bor"},
-   {"sel":"input[type=email][name=email]","nom":"type=\"email\", name=\"email\" maydoni bor"},
-   {"sel":"select[name=guruh] option","min":3,"nom":"name=\"guruh\" ro‘yxatida kamida 3 ta variant"},
-   {"sel":"textarea[name=izoh]","nom":"name=\"izoh\" textarea bor"},
-   {"js":"var b=document.querySelector('form button, form input[type=submit]'); return !!b && (b.type==='submit');","nom":"表格包含提交按"},
-   {"js":"return Array.prototype.every.call(document.querySelectorAll('form input, form select, form textarea'), function(x){ return x.type==='submit' || !!x.name; });","nom":"每个字段都有name属性"}
+   {"sel":"input[name=ism][required]","nom":"姓名字段带有 name=\"ism\" 和 required"},
+   {"sel":"input[type=email][name=email]","nom":"有 type=\"email\"、name=\"email\" 的字段"},
+   {"sel":"select[name=guruh] option","min":3,"nom":"name=\"guruh\" 列表至少有 3 个选项"},
+   {"sel":"textarea[name=izoh]","nom":"有 name=\"izoh\" 的 textarea"},
+   {"js":"var b=document.querySelector('form button, form input[type=submit]'); return !!b && (b.type==='submit');","nom":"表单中有提交（submit）按钮"},
+   {"js":"return Array.prototype.every.call(document.querySelectorAll('form input, form select, form textarea'), function(x){ return x.type==='submit' || !!x.name; });","nom":"每个字段都有 name 属性"}
   ]</script>
   <script type="text/plain" class="yechim">
 <form method="post" action="ariza.php">
@@ -1132,18 +1132,18 @@ document.addEventListener('submit', function (e) {
     function chiqar(f,bytes){
       var L=+lim.value, err=!f?4:(f.size>L?1:0);
       dump.textContent='Array\n(\n    [name] => '+(f?f.name:'')+'\n    [full_path] => '+(f?f.name:'')+'\n    [type] => '+(f&&err===0?(f.type||'application/octet-stream'):'')+'\n    [tmp_name] => '+(err===0?tmp():'')+'\n    [error] => '+err+'\n    [size] => '+(err===0?f.size:0)+'\n)';
-      if(err===4){ hex.textContent='—'; ver.innerHTML=qator(false,'error = 4 (UPLOAD_ERR_NO_FILE): fayl tanlanmagan.'); return; }
-      if(err===1){ hex.textContent='(fayl serverga qabul qilinmadi)'; ver.innerHTML=qator(false,'error = 1 (UPLOAD_ERR_INI_SIZE): fayl '+(f.size/1048576).toFixed(2)+' MB, chegara '+lim.options[lim.selectedIndex].text+'. tmp_name bo‘sh, size = 0.'); return; }
+      if(err===4){ hex.textContent='—'; ver.innerHTML=qator(false,'error = 4（UPLOAD_ERR_NO_FILE）：未选择文件。'); return; }
+      if(err===1){ hex.textContent='（服务器未接收该文件）'; ver.innerHTML=qator(false,'error = 1 (UPLOAD_ERR_INI_SIZE): fayl '+(f.size/1048576).toFixed(2)+' MB，上限 '+lim.options[lim.selectedIndex].text+'. tmp_name bo‘sh, size = 0.'); return; }
       var h=''; for(var i=0;i<bytes.length;i++){ h+=('0'+bytes[i].toString(16)).slice(-2).toUpperCase()+' '; }
       var mime=aniqla(bytes), qism=f.name.split('.'), ext=(qism.length>1?qism.pop().toLowerCase():'');
       hex.textContent=h+'\n\nfinfo → '+mime;
       var v=qator(true,'error = 0 (UPLOAD_ERR_OK)');
-      var hajmOk=f.size<=2097152; v+=qator(hajmOk,'附件大小为 2 MB： '+(f.size/1024).toFixed(1)+' KB');
-      var mimeOk=!!RUX[mime]; v+=qator(mimeOk,'真正的MIME （字节）： '+mime+(mimeOk?'':' — ruxsat etilmagan'));
-      if(f.type && f.type!==mime) v+=qator(false,'Diqqat: brauzer «'+esc(f.type)+'» deb yozgan, lekin fayl ichi boshqacha. $_FILES[\'rasm\'][\'type\'] ga ishonib bo‘lmasligi shu!');
-      var extOk=mimeOk && RUX[mime].indexOf(ext)>=0; v+=qator(extOk,'Kengaytma «.'+esc(ext)+'» MIME’ga '+(extOk?'mos':'mos emas'));
-      if(hajmOk&&mimeOk&&extOk){ v+=qator(true,'move_uploaded_file() → <code>/var/www/storage/uploads/'+rhex(32)+'.'+RUX[mime][0]+'</code> (yangi tasodifiy nom, veb-ildizdan tashqarida)'); }
-      else v+=qator(false,'文件已被查找  在请求结束时删除临时文件.');
+      var hajmOk=f.size<=2097152; v+=qator(hajmOk,'应用限制 2 MB： '+(f.size/1024).toFixed(1)+' KB');
+      var mimeOk=!!RUX[mime]; v+=qator(mimeOk,'实际 MIME（按字节判断）： '+mime+(mimeOk?'':' ——不允许'));
+      if(f.type && f.type!==mime) v+=qator(false,'注意：浏览器“'+esc(f.type)+'”，但文件内容并非如此。这就是不能相信 $_FILES[\'rasm\'][\'type\'] 的原因！');
+      var extOk=mimeOk && RUX[mime].indexOf(ext)>=0; v+=qator(extOk,'扩展名“.'+esc(ext)+'» 与 MIME 类型 '+(extOk?'mos':'不匹配'));
+      if(hajmOk&&mimeOk&&extOk){ v+=qator(true,'move_uploaded_file() → <code>/var/www/storage/uploads/'+rhex(32)+'.'+RUX[mime][0]+'</code>（新的随机名称，位于 Web 根目录之外）'); }
+      else v+=qator(false,'文件被拒绝——临时文件在请求结束时删除。');
       ver.innerHTML=v;
     }
     function oqi(){
@@ -1180,7 +1180,7 @@ $manzil   = <span class="ts">'/var/www/storage/uploads/'</span> . $yangiNom;    
   <div class="callout info"><span class="ct">多个文件</span><p>使用 <code>&lt;input type="file" name="rasmlar[]" multiple&gt;</code> 时，<code>$_FILES</code> 会以“翻转”的结构传来：<code>$_FILES['rasmlar']['name'][0]</code>、<code>$_FILES['rasmlar']['name'][1]</code>、<code>$_FILES['rasmlar']['tmp_name'][0]</code>……因此要写成 <code>foreach ($_FILES['rasmlar']['tmp_name'] as $i =&gt; $tmp)</code> 这样的循环。详见实验课 16。</p></div>
 
   <div class="w-match" data-title="错误代码与对应情况"><script type="application/json">
-  [["<code>error = 0</code>","所有的文件都在tmp文件中等待"],["<code>error = 1</code>","文件大于 upload_max_filesize"],["<code>error = 2</code>","文件格式大于MAX_FILE_SIZE"],["<code>error = 3</code>","地铁中断了互联网 文件没有到达"],["<code>error = 4</code>","用户没有选择文件，只需点击\"上传\""]]
+  [["<code>error = 0</code>","一切正常，文件正在 tmp 文件夹中等待"],["<code>error = 1</code>","文件超过 upload_max_filesize"],["<code>error = 2</code>","文件超过表单中的 MAX_FILE_SIZE"],["<code>error = 3</code>","地铁里断网了——文件只传到一半"],["<code>error = 4</code>","用户未选择文件就点了“Yuklash”"]]
   </script></div>
 
   <div class="w-web" data-title="2. 头像上传表单" data-height="300" data-desc="编写上传个人头像的表单：POST，enctype=multipart/form-data，action=yukla.php；在文件字段之前放 MAX_FILE_SIZE（2 MB = 2097152）；name=avatar，并用 accept 只显示图片；label 要与文件字段关联（for ↔ id）。">
@@ -1216,10 +1216,10 @@ document.addEventListener('submit', function (e) {
    {"sel":"form[method=post i]","nom":"method=\"post\""},
    {"sel":"form[enctype='multipart/form-data']","nom":"enctype=\"multipart/form-data\""},
    {"sel":"form[action='yukla.php']","nom":"action=\"yukla.php\""},
-   {"sel":"input[type=file][name=avatar]","nom":"Fayl maydoni name=\"avatar\""},
-   {"js":"var a=(document.querySelector('input[type=file]')||{}).accept||''; return /image\\//.test(a);","nom":"接受只显示图片 （image/...）"},
-   {"js":"var h=document.querySelector('input[type=hidden][name=MAX_FILE_SIZE]'), f=document.querySelector('input[type=file]'); return !!h && !!f && h.value==='2097152' && !!(h.compareDocumentPosition(f) & 4);","nom":"MAX_FILE_SIZE=2097152 fayl maydonidan oldin turibdi"},
-   {"js":"var f=document.querySelector('input[type=file]'); if(!f||!f.id) return false; var l=document.querySelector('label[for=\"'+f.id+'\"]'); return !!l && l.textContent.trim().length>0;","nom":"label for=… fayl maydonining id siga bog‘langan"}
+   {"sel":"input[type=file][name=avatar]","nom":"文件字段 name=\"avatar\""},
+   {"js":"var a=(document.querySelector('input[type=file]')||{}).accept||''; return /image\\//.test(a);","nom":"accept 只显示图片（image/…）"},
+   {"js":"var h=document.querySelector('input[type=hidden][name=MAX_FILE_SIZE]'), f=document.querySelector('input[type=file]'); return !!h && !!f && h.value==='2097152' && !!(h.compareDocumentPosition(f) & 4);","nom":"MAX_FILE_SIZE=2097152 位于文件字段之前"},
+   {"js":"var f=document.querySelector('input[type=file]'); if(!f||!f.id) return false; var l=document.querySelector('label[for=\"'+f.id+'\"]'); return !!l && l.textContent.trim().length>0;","nom":"label for=… 与文件字段的 id 关联"}
   ]</script>
   <script type="text/plain" class="yechim">
 <h3>Profil rasmi</h3>
@@ -1307,11 +1307,11 @@ document.getElementById('qosh').addEventListener('click', function () {
   </script>
   <script type="application/json" class="talablar">[
    {"js":"return typeof window.xavfsiz==='function' && window.xavfsiz('<b>')==='&lt;b&gt;';","nom":"xavfsiz('<b>') → &lt;b&gt;"},
-   {"js":"return window.xavfsiz('a & b')==='a &amp; b' && window.xavfsiz('&lt;')==='&amp;lt;';","nom":"&amp; true 和第一更换"},
-   {"js":"return window.xavfsiz('\"salom\"')==='&quot;salom&quot;' && window.xavfsiz(\"it's\")==='it&#039;s';","nom":"显示副本和插号"},
-   {"js":"var i=document.querySelector('#izoh'); i.value='<b>salom</b>'; document.querySelector('#qosh').click(); var li=document.querySelector('#royxat li:last-child'); return !!li && !document.querySelector('#royxat b') && li.textContent.indexOf('<b>salom</b>')>=0;","nom":"标签失效 显示为注释文本"},
-   {"js":"var i=document.querySelector('#izoh'), n=document.querySelectorAll('#royxat li').length; i.value='   '; document.querySelector('#qosh').click(); return document.querySelectorAll('#royxat li').length===n;","nom":"不能添加空或只有值的注释"},
-   {"js":"var i=document.querySelector('#izoh'); i.value='Zo‘r dars!'; document.querySelector('#qosh').click(); var li=document.querySelector('#royxat li:last-child'); return !!li && li.textContent.trim()==='Zo‘r dars!';","nom":"将简单注释添加到列表中"}
+   {"js":"return window.xavfsiz('a & b')==='a &amp; b' && window.xavfsiz('&lt;')==='&amp;lt;';","nom":"& 被正确地且最先替换"},
+   {"js":"return window.xavfsiz('\"salom\"')==='&quot;salom&quot;' && window.xavfsiz(\"it's\")==='it&#039;s';","nom":"引号和撇号被转义"},
+   {"js":"var i=document.querySelector('#izoh'); i.value='<b>salom</b>'; document.querySelector('#qosh').click(); var li=document.querySelector('#royxat li:last-child'); return !!li && !document.querySelector('#royxat b') && li.textContent.indexOf('<b>salom</b>')>=0;","nom":"标签不起作用——评论按文本显示"},
+   {"js":"var i=document.querySelector('#izoh'), n=document.querySelectorAll('#royxat li').length; i.value='   '; document.querySelector('#qosh').click(); return document.querySelectorAll('#royxat li').length===n;","nom":"空白或只含空格的评论不会被添加"},
+   {"js":"var i=document.querySelector('#izoh'); i.value='Zo‘r dars!'; document.querySelector('#qosh').click(); var li=document.querySelector('#royxat li:last-child'); return !!li && li.textContent.trim()==='Zo‘r dars!';","nom":"普通评论会被添加到列表中"}
   ]</script></div>
   <details class="qa"><summary>💡 参考答案（JS）</summary><pre class="code"><span class="tk">function</span> <span class="tb">xavfsiz</span>(s) {
   <span class="tk">return</span> String(s)
@@ -1364,10 +1364,10 @@ session.use_strict_mode = 1</pre></div>
   <p>而在开发（dev）电脑上正好相反：设置 <code>display_errors = On</code> 和 <code>error_reporting = E_ALL</code>，以便立刻看到错误。如果线上网站出现“Access denied for user 'root'@'localhost'”这样的提示，你就是把用户名和服务器结构的信息白白送给了攻击者。</p>
 
   <div class="w-quiz" data-title="哪条规则能防住它？"><script type="application/json">
-  [{"q":"在注释中 <code>&lt;script&gt;</code> 如何防止其他用户使用它？","o":["Chiqarishda <code>htmlspecialchars()</code>","Parolni <code>password_hash()</code> qilish","<code>display_errors = Off</code>","<code>session_regenerate_id()</code>"],"a":0,"e":"屏蔽这些输出是SSD的主要预防措施."},
-   {"q":"存储密码的正确方法是什么？","o":["<code>password_hash($p, PASSWORD_DEFAULT)</code>","<code>md5($p)</code>","<code>sha1($p . 'tuz')</code>","<code>base64_encode($p)</code>"],"a":0,"e":"md5/sha1是非常快的，base64不是一个哈希."},
-   {"q":"上传图片的最安全位置是哪里？","o":["随机命名的网页外文件","<code>public_html/uploads/</code> 用原名表示","Sessiya ichida","Brauzer cookie’sida"],"a":0,"e":"Ildizdan tashqaridagi fayl URL orqali to‘g‘ridan-to‘g‘ri ishga tushirilmaydi; nomni ham hujumchi tanlay olmaydi."},
-   {"q":"如何设置工作服务器，以防止用户看到PHP错误文本？","o":["<code>display_errors = Off</code>","<code>log_errors = Off</code>","<code>error_reporting = E_ALL</code>","<code>file_uploads = Off</code>"],"a":0,"e":"Xatolar yashiriladi, log_errors = On bo‘lsa esa jurnalga yoziladi."}]
+  [{"q":"如何使评论中的 <code>&lt;script&gt;</code> 不在其他用户那里执行？","o":["输出时使用 <code>htmlspecialchars()</code>","对密码做 <code>password_hash()</code> 处理","<code>display_errors = Off</code>","<code>session_regenerate_id()</code>"],"a":0,"e":"这是输出转义——防范 XSS 的主要措施。"},
+   {"q":"哪种是存储密码的正确方法？","o":["<code>password_hash($p, PASSWORD_DEFAULT)</code>","<code>md5($p)</code>","<code>sha1($p . 'tuz')</code>","<code>base64_encode($p)</code>"],"a":0,"e":"md5/sha1 速度太快，而 base64 根本不是哈希——很容易还原。"},
+   {"q":"上传的图片放在哪里最安全？","o":["Web 根目录外的文件夹，使用随机名称","<code>public_html/uploads/</code> 并保留原名称","在会话期间","浏览器 cookie 中"],"a":0,"e":"根目录外的文件无法通过 URL 直接执行；攻击者也无法指定名称。"},
+   {"q":"在生产服务器上，哪个设置能让用户看不到 PHP 错误信息？","o":["<code>display_errors = Off</code>","<code>log_errors = Off</code>","<code>error_reporting = E_ALL</code>","<code>file_uploads = Off</code>"],"a":0,"e":"错误被隐藏；若 log_errors = On，则写入日志。"}]
   </script></div>
 </section>
 
@@ -1401,30 +1401,30 @@ session.use_strict_mode = 1</pre></div>
     <div><span class="e">🏛</span><b>my.gov.uz</b>上传证件扫描件：<code>multipart/form-data</code>，并检查大小和格式（通常为 PDF/JPG，且限制大小）。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"<code>accept=\"image/*\"</code> atributi serverni zararli fayllardan to‘liq himoya qiladi.","a":false,"e":"它只会过文件选择窗口. 服务器仍然需要进行验证."},
-   {"s":"Butun so‘rov <code>post_max_size</code> dan oshsa, <code>$_POST</code> va <code>$_FILES</code> bo‘sh bo‘lib qoladi.","a":true,"e":"所以当你发送一个非常大的文件时，表格会看起来好像什么都没有到来."},
-   {"s":"<code>password_hash()</code> bir xil parol uchun har safar bir xil natija beradi.","a":false,"e":"Har safar yangi tasodifiy tuz ishlatiladi — natija har xil. Tekshirish faqat password_verify() bilan."},
-   {"s":"PRG naqshida POST’dan keyin <code>header('Location: …')</code> bilan GET sahifaga yo‘naltiriladi.","a":true,"e":"按F5只会重复最后一个GET请求，而不是重新发送表单."},
-   {"s":"在浏览器中 <code>required</code> 如果是这样，你不需要检查服务器上的空格.","a":false,"e":"通过浏览器检查很容易 （DevTools，curl）. 服务器检查是强制性的."}]
+  [{"s":"<code>accept=\"image/*\"</code> 属性能完全保护服务器不受恶意文件侵害。","a":false,"e":"它只过滤文件选择窗口。服务器仍然必须检查。"},
+   {"s":"如果整个请求超过 <code>post_max_size</code>，<code>$_POST</code> 和 <code>$_FILES</code> 会变为空。","a":true,"e":"所以发送过大的文件时，表单看起来像是“什么都没收到”。"},
+   {"s":"对同一密码，<code>password_hash()</code> 每次给出相同的结果。","a":false,"e":"每次都使用新的随机盐——结果各不相同。只能用 password_verify() 校验。"},
+   {"s":"在 PRG 模式中，POST 之后用 <code>header('Location: …')</code> 重定向到 GET 页面。","a":true,"e":"按 F5 时只重复最后一次 GET 请求，表单不会重新提交。"},
+   {"s":"浏览器端有 <code>required</code>，服务器就不必检查空字段。","a":false,"e":"浏览器校验很容易绕过（DevTools、curl）。服务器端校验必不可少。"}]
   </script></div>
   <div class="w-match" data-title="函数及其作用"><script type="application/json">
-  [["<code>session_start()</code>","启动或延续会话"],["<code>session_regenerate_id(true)</code>","更新会话ID并删除旧 ID"],["<code>move_uploaded_file()</code>","将已上传的文件从 tmp 移动到固定的位置"],["<code>htmlspecialchars()</code>","屏幕显示文本以安全输出到 HTML"],["<code>password_verify()</code>","将密码与已存储的缓冲区进行比较"],["<code>filter_var($e, FILTER_VALIDATE_EMAIL)</code>","检查电子邮件的格式"]]
+  [["<code>session_start()</code>","开启或继续会话"],["<code>session_regenerate_id(true)</code>","更新会话 ID 并删除旧 ID"],["<code>move_uploaded_file()</code>","把上传的文件从 tmp 移到永久位置"],["<code>htmlspecialchars()</code>","对文本转义，以便安全输出到 HTML"],["<code>password_verify()</code>","把密码与已保存的哈希比对"],["<code>filter_var($e, FILTER_VALIDATE_EMAIL)</code>","检查电子邮件格式"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 14 结业测试"><script type="application/json">
-  [{"q":"PHP sessiyasining ma’lumotlari (<code>$_SESSION</code>) qayerda saqlanadi?","o":["在服务器上 （按节点文件）","Brauzer cookie’sida","URL manzilida","localStorage’da"],"a":0,"e":"浏览器只有一个会话ID."},
-   {"q":"PHP 会话 Cookie 的默认名称是什么？","o":["PHPSESSID","SESSION_ID","PHP_COOKIE","SID_TOKEN"],"a":0,"e":"Uni session_name() yoki session.name sozlamasi bilan o‘zgartirish mumkin."},
-   {"q":"<code>session.gc_maxlifetime</code> ning sukut qiymati?","o":["1440 soniya (24 daqiqa)","3600 soniya","0 — cheksiz","86400 soniya"],"a":0,"e":"如果没有活动，会话文件可能在此之后被GC删除."},
-   {"q":"对于密码的形式，哪种方法是正确的？","o":["POST （通过 HTTPS）","GET","两个相同的安全","没有区别，只有动作才是重要的"],"a":0,"e":"在 GET 中，密码会保留在 URL，历史记录和日志中."},
-   {"q":"文件上传表格必须包含哪个属性？","o":["<code>enctype=\"multipart/form-data\"</code>","<code>accept=\"*/*\"</code>","<code>novalidate</code>","<code>autocomplete=\"off\"</code>"],"a":0,"e":"如果没有它，浏览器将无法发送文件."},
-   {"q":"<code>$_FILES['rasm']['error']</code> 4 ga teng. Bu nimani bildiradi?","o":["没有选择文件","文件太大了","文件部分加载","写入磁盘失败"],"a":0,"e":"UPLOAD_ERR_NO_FILE."},
-   {"q":"<code>$_FILES</code> dagi qaysi qiymatlarga ishonish mumkin emas?","o":["<code>type</code> 和第 <code>name</code>","<code>tmp_name</code>","<code>error</code>","<code>size</code>"],"a":0,"e":"浏览器提供 type 和 name."},
-   {"q":"<code>htmlspecialchars(\"a&lt;b\")</code> natijasi?","o":["<code>a&amp;lt;b</code>","<code>a&lt;b</code>","<code>a%3Cb</code>","<code>a\\&lt;b</code>"],"a":0,"e":"&lt; belgisi &amp;lt; ga aylanadi va brauzerda oddiy «&lt;» bo‘lib ko‘rinadi."},
-   {"q":"什么是PRG模式？","o":["按F5时不发送表单","Parolni shifrlashga","Faylni siqishga","Sessiyani uzaytirishga"],"a":0,"e":"转发 → 重定向 → 获取：最后一个请求是 GET."},
-   {"q":"如何防止SQL注入？","o":["预备的请求 （prepare + execute）","htmlspecialchars()","session_start()","display_errors = On"],"a":0,"e":"数据是独立于SQL文本发送的，而不是被解释为代码."}]
+  [{"q":"PHP 会话数据（<code>$_SESSION</code>）存储在哪里？","o":["服务器上（默认存为文件）","浏览器 cookie 中","在 URL 地址中","localStorage 中"],"a":0,"e":"浏览器中只有会话标识符。"},
+   {"q":"PHP 会话 cookie 的默认名称是什么？","o":["PHPSESSID","SESSION_ID","PHP_COOKIE","SID_TOKEN"],"a":0,"e":"可用 session_name() 或 session.name 设置来修改。"},
+   {"q":"<code>session.gc_maxlifetime</code> 的默认值是？","o":["1440 秒（24 分钟）","3600 秒","0——不限时","86400 秒"],"a":0,"e":"若无活动，超过此时间后会话文件可能被 GC 删除。"},
+   {"q":"密码表单应使用哪种方法？","o":["POST（通过 HTTPS）","GET","两者同样安全","没有区别，只有 action 重要"],"a":0,"e":"用 GET 时密码会留在 URL、历史记录和日志中。"},
+   {"q":"文件上传表单中必须有哪个属性？","o":["<code>enctype=\"multipart/form-data\"</code>","<code>accept=\"*/*\"</code>","<code>novalidate</code>","<code>autocomplete=\"off\"</code>"],"a":0,"e":"没有它，浏览器不会发送文件本身。"},
+   {"q":"<code>$_FILES['rasm']['error']</code> 等于 4。这表示什么？","o":["没有选择文件","文件过大","文件只上传了一部分","写入磁盘失败"],"a":0,"e":"UPLOAD_ERR_NO_FILE."},
+   {"q":"<code>$_FILES</code> 中哪些值不可信？","o":["<code>type</code> 和第 <code>name</code>","<code>tmp_name</code>","<code>error</code>","<code>size</code>"],"a":0,"e":"type 和 name 由浏览器（即用户）提供。"},
+   {"q":"<code>htmlspecialchars(\"a&lt;b\")</code> 的结果是什么？","o":["<code>a&amp;lt;b</code>","<code>a&lt;b</code>","<code>a%3Cb</code>","<code>a\\&lt;b</code>"],"a":0,"e":"字符 &lt; 变成 &amp;lt;，在浏览器中显示为普通的“&lt;”。"},
+   {"q":"PRG 模式有什么作用？","o":["使按 F5 时表单不会重复提交","用于加密密码","用于压缩文件","用于延长会话"],"a":0,"e":"Post → Redirect → Get：最后一次请求是 GET。"},
+   {"q":"防范 SQL 注入的主要措施是什么？","o":["预处理语句（prepare + execute）","htmlspecialchars()","session_start()","display_errors = On"],"a":0,"e":"数据与 SQL 文本分开发送，不会被当作代码解释。"}]
   </script></div>
 </section>
 
@@ -1455,18 +1455,18 @@ session.use_strict_mode = 1</pre></div>
     <li>列一份 10 项的检查清单（checklist）：开发者如何检查自己的项目中没有该漏洞。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["A01 Broken Access Control: talaba URL’dagi ?id= ni o‘zgartirib boshqa talabaning baholarini ko‘radi. Zaif va tuzatilgan profil.php ni yozing (sessiyadagi user_id bilan tekshiruv).",
-   "A02 Cryptographic Failures: parollar md5 bilan saqlangan bazani password_hash() ga o‘tkazish rejasi va kodini (kirish paytida qayta xeshlash) yozing.",
-   "A03 Injection: kutubxona sayti kitob qidiruvida SQL injection. Zaif so‘rovni va PDO prepare() bilan tuzatilganini yozing, 3 ta hujum satrini tahlil qiling.",
-   "A04 不安全的设计： 短信密码恢复功能是没有尝试数限制的. 请计算风险 （4位代码） 并提供正确的设计.",
-   "A05 Security Misconfiguration: ishchi serverda display_errors = On, papka ro‘yxati ochiq, phpinfo.php qolib ketgan. Xavfsiz php.ini va .htaccess sozlamalarini yozing.",
-   "A06 漏洞和过时组件：编写指导，以检测 Composer 中的库是否已过时 （composer outdated， composer audit）.",
-   "A07 识别和身份验证失败：保护登录页面免受会话固定和粗暴的密码选择： regenerate_id，尝试计数器，暂时封锁.",
-   "A08 Software and Data Integrity Failures: unserialize() ni foydalanuvchi cookie’si bilan ishlatish xavfi. Uni json_decode() ga almashtirilgan variantini yozing.",
-   "A09 安全记录和监控故障：开发一个 PHP 函数和日志格式，以记录失败的登录 （时间，IP，登录）.",
-   "A10 Server-Side Request Forgery: «URL bo‘yicha rasm yuklash» funksiyasida SSRF xavfi. Ichki manzillarni (127.0.0.1, 10.x, 192.168.x) bloklovchi tekshiruv yozing.",
-   "Fayl yuklash zaifliklari (A04/A05 bilan bog‘liq): shell.php.jpg, ikki kengaytma va MIME soxtalashtirish. Ushbu darsdagi yukla.php ni kengaytirib himoyalang.",
-   "Sessiya xavfsizligi: HttpOnly, Secure, SameSite, use_strict_mode sozlamalarining har biri qaysi hujumga qarshi ekanini jadvalda tushuntiring va namunaviy session_set_cookie_params() kodini yozing."]
+  ["A01 访问控制失效：学生修改 URL 中的 ?id= 就能看到其他学生的成绩。编写有漏洞和修复后的 profil.php（用会话中的 user_id 校验）。",
+   "A02 加密机制失效：编写把 md5 密码数据库迁移到 password_hash() 的方案和代码（登录时重新哈希）。",
+   "A03 注入：图书馆网站图书搜索中的 SQL 注入。写出有漏洞的查询和用 PDO prepare() 修复后的查询，并分析 3 个攻击字符串。",
+   "A04 不安全设计：短信验证码找回密码功能没有限制尝试次数。计算风险（4 位验证码）并提出正确的设计。",
+   "A05 安全配置错误：生产服务器上 display_errors = On、目录列表开放、遗留了 phpinfo.php。编写安全的 php.ini 和 .htaccess 配置。",
+   "A06 易受攻击和过时的组件：编写查找 Composer 项目中过时库的指南（composer outdated、composer audit）。",
+   "A07 身份识别和认证失败：保护登录页面，防止会话固定和密码暴力破解（brute force）：regenerate_id、尝试次数计数器、临时锁定。",
+   "A08 软件和数据完整性失败：对用户 cookie 使用 unserialize() 的危险。编写改用 json_decode() 的版本。",
+   "A09 安全日志和监控失败：设计记录登录失败（时间、IP、登录名）的 PHP 函数和日志格式。",
+   "A10 服务器端请求伪造：“按 URL 上传图片”功能中的 SSRF 风险。编写拦截内部地址（127.0.0.1、10.x、192.168.x）的检查。",
+   "文件上传漏洞（与 A04/A05 相关）：shell.php.jpg、双扩展名和 MIME 伪造。扩展并加固本课的 yukla.php。",
+   "会话安全：用表格说明 HttpOnly、Secure、SameSite、use_strict_mode 各项设置分别防范哪种攻击，并编写 session_set_cookie_params() 示例代码。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1664,7 +1664,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1678,7 +1678,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1687,7 +1687,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1810,7 +1810,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Holatsizlik (stateless)","d":"HTTP treats each request as independent of the previous one: the server cannot automatically answer the question \"Has this user been here before?\""},
-   {"t":"Cookie (kuki)","d":"The server <code>Set-Cookie</code> a small text (usually ≤ 4 KB) that the browser writes to the browser with its title . <code>Cookie</code> as a letter."},
-   {"t":"Sessiya (session)","d":"Adding user information <b>on the server</b> The browser has only its PHPSESSID."},
-   {"t":"$_SESSION","d":"PHP’dagi superglobal massiv: <code>session_start()</code> dan keyin unga yozilgan qiymatlar keyingi so‘rovlarda ham saqlanib qoladi."},
-   {"t":"Superglobal","d":"PHP’ning istalgan joyda ko‘rinadigan maxsus massivlari: <code>$_GET</code>, <code>$_POST</code>, <code>$_FILES</code>, <code>$_SESSION</code>, <code>$_COOKIE</code>, <code>$_SERVER</code>."},
-   {"t":"Validatsiya (validation)","d":"Check that the incoming data matches the rule: whether the email is valid, age between 16 and 60 years old, or if there's a space."},
-   {"t":"Ekranlash (escaping)","d":"Maxsus belgilarni xavfsiz ko‘rinishga o‘tkazish: <code>&lt;</code> → <code>&amp;lt;</code>. PHP’da <code>htmlspecialchars()</code>."},
-   {"t":"multipart/form-data","d":"The type of encoding used to send the form along with the files. <code>enctype</code> if the file is not specified in the attribute, it will not reach the server."},
-   {"t":"Xesh (hash)","d":"Ma’lumotdan olinadigan bir tomonlama «barmoq izi». Parollar ochiq emas, <code>password_hash()</code> bilan xesh ko‘rinishida saqlanadi."},
-   {"t":"PRG naqshi","d":"Post/Redirect/Get: Redirects to another page after reworking the POST.F5 will not send the form a second time"}
+   {"t":"Statelessness (stateless)","d":"HTTP treats every request independently of the previous ones: by itself the server cannot answer “has this user been here before?”."},
+   {"t":"Cookie","d":"A small text (usually ≤ 4 KB) that the server writes into the browser with the <code>Set-Cookie</code> header. The browser sends it back with every request in the <code>Cookie</code> header."},
+   {"t":"Session","d":"A mechanism for storing information about a user <b>on the server</b>. The browser holds only its identifier (PHPSESSID)."},
+   {"t":"$_SESSION","d":"A superglobal array in PHP: after <code>session_start()</code>, values written to it are kept for later requests too."},
+   {"t":"Superglobal","d":"PHP's special arrays visible everywhere: <code>$_GET</code>, <code>$_POST</code>, <code>$_FILES</code>, <code>$_SESSION</code>, <code>$_COOKIE</code>, <code>$_SERVER</code>."},
+   {"t":"Validation","d":"Checking incoming data against the rules: is the email correct, is the age between 16 and 60, is the field not empty."},
+   {"t":"Escaping","d":"Turning special characters into a safe form: <code>&lt;</code> → <code>&amp;lt;</code>. In PHP it is <code>htmlspecialchars()</code>."},
+   {"t":"multipart/form-data","d":"The encoding type for sending a form with files. Unless set in the <code>enctype</code> attribute, the file does not reach the server."},
+   {"t":"Hash","d":"A one-way “fingerprint” of data. Passwords are not stored in the open but as a hash made with <code>password_hash()</code>."},
+   {"t":"PRG pattern","d":"Post/Redirect/Get: after handling a POST, redirect to another page. Pressing F5 does not send the form a second time."}
   ]
   </script></div>
 </section>
@@ -686,7 +686,7 @@ code{color:var(--accent)}
     <tr><td>Where it is stored</td><td>In the browser</td><td>On the server (a file, Redis or a database)</td></tr>
     <tr><td>Size</td><td>Usually one cookie ≤ 4 KB</td><td>Limited by server resources</td></tr>
     <tr><td>Can the user change it?</td><td><b>Yes</b>, easily in DevTools</td><td>No, the user sees only the identifier</td></tr>
-    <tr><td>Lifetime</td><td><code>expires</code> / <code>max-age</code> by the</td><td>If there is no activity, the GC deletes it (default: 1440 s = 24 minutes)</td></tr>
+    <tr><td>Lifetime</td><td>by <code>expires</code> / <code>max-age</code></td><td>If there is no activity, the GC deletes it (default: 1440 s = 24 minutes)</td></tr>
     <tr><td>Good for</td><td>Language, theme (dark/light), “remember me”</td><td>Who is signed in, role, cart, CSRF token</td></tr>
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Attention</span><p>Never store “trust” data such as <code>rol=admin</code> or <code>user_id=5</code> in a cookie: the user can set it to <code>rol=admin</code> in DevTools. Such data belongs only in <code>$_SESSION</code>.</p></div>
@@ -769,7 +769,7 @@ $p = <span class="tb">session_get_cookie_params</span>();
   <script>
   (function(){
     var w=document.getElementById('m14-ses'); if(!w) return;
-    var cookie=null, store={}, yangiId=null, mahsulot=['Kitob','Quloqchin','Flesh-karta','Daftar'], mi=0;
+    var cookie=null, store={}, yangiId=null, mahsulot=['Kitob','Headphones','Flashcard','Notebook'], mi=0;
     var url=w.querySelector('.m14-url'), page=w.querySelector('.m14-page'), ck=w.querySelector('.m14-ck'), fl=w.querySelector('.m14-files'), lg=w.querySelector('.m14-log'), first=true;
     function bayt(s){ try{ return new TextEncoder().encode(s).length; }catch(e){ return s.length; } }
     function ser(v){
@@ -782,40 +782,40 @@ $p = <span class="tb">session_get_cookie_params</span>();
     function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
     function log(cls,t){ if(first){ lg.innerHTML=''; first=false; } lg.innerHTML+='<span class="'+cls+'">'+esc(t)+'</span>\n'; lg.scrollTop=lg.scrollHeight; }
     function chiz(){
-      ck.innerHTML = cookie ? '<table><tr><th>Name of file</th><th>The value</th><th>HttpOnly</th><th>The SameSite</th><th>Expires</th></tr><tr><td>PHPSESSID</td><td>'+cookie+'</td><td>✓</td><td>Lax</td><td>Session</td></tr></table>' : '<i style="color:#7C82A8">cookie yo‘q</i>';
+      ck.innerHTML = cookie ? '<table><tr><th>Name</th><th>Value</th><th>HttpOnly</th><th>SameSite</th><th>Expires</th></tr><tr><td>PHPSESSID</td><td>'+cookie+'</td><td>✓</td><td>Lax</td><td>Session</td></tr></table>' : '<i style="color:#7C82A8">no cookie</i>';
       var ks=Object.keys(store);
-      fl.innerHTML = ks.length ? ks.map(function(id){ return '<div class="f'+(id===yangiId?' yangi':'')+'"><span style="color:#FDE68A">sess_'+id+'</span>'+(id===cookie?' <span style="color:#34D399">← the browser is displaying this file</span>':'')+'<br>'+(esc(enc(store[id]))||'<i style="color:#7C82A8">(bo‘sh)</i>')+'</div>'; }).join('') : '<div style="color:#7C82A8;margin-top:6px">(bo‘sh papka)</div>';
+      fl.innerHTML = ks.length ? ks.map(function(id){ return '<div class="f'+(id===yangiId?' yangi':'')+'"><span style="color:#FDE68A">sess_'+id+'</span>'+(id===cookie?' <span style="color:#34D399">← the browser is showing this file</span>':'')+'<br>'+(esc(enc(store[id]))||'<i style="color:#7C82A8">(empty)</i>')+'</div>'; }).join('') : '<div style="color:#7C82A8;margin-top:6px">(empty folder)</div>';
       yangiId=null;
     }
     // session_start() ning soddalashtirilgan modeli (use_strict_mode = 1)
     function sessionStart(){
       if(cookie && store[cookie]) return false;
-      if(cookie && !store[cookie]) log('wr','  ⚠ server sess_'+cookie+' file not found → strict mode: assigns new ID');
+      if(cookie && !store[cookie]) log('wr','  ⚠ server sess_'+cookie+' file was not found → strict mode: a new ID is issued');
       cookie=yangiID(); store[cookie]={}; yangiId=cookie; return true;
     }
     function sorov(metod,yol,tana){
       url.textContent='https://hemis.univer.uz/'+yol;
-      log('rq','→ '+metod+' /'+yol+' HTTP/1.1'+(cookie?'\n  Cookie: PHPSESSID='+cookie:'\n  (Cookie sarlavhasi yo‘q)')+(tana?'\n  '+tana:''));
+      log('rq','→ '+metod+' /'+yol+' HTTP/1.1'+(cookie?'\n  Cookie: PHPSESSID='+cookie:'\n  (no Cookie header)')+(tana?'\n  '+tana:''));
     }
     function setc(){ log('rs','← Set-Cookie: PHPSESSID='+cookie+'; path=/; HttpOnly; SameSite=Lax'); }
     var amal={
       login:function(){
         sorov('POST','login.php','login=aziza&parol=••••••');
         var yangi=sessionStart();
-        if(w.querySelector('.m14-regen').checked && !yangi){ var eski=cookie, d=store[eski]; delete store[eski]; cookie=yangiID(); store[cookie]=d; yangiId=cookie; log('wr','  session_regenerate_id(true): sess_'+eski+' o‘chirildi'); yangi=true; }
+        if(w.querySelector('.m14-regen').checked && !yangi){ var eski=cookie, d=store[eski]; delete store[eski]; cookie=yangiID(); store[cookie]=d; yangiId=cookie; log('wr','  session_regenerate_id(true): sess_'+eski+' switched off'); yangi=true; }
         else if(w.querySelector('.m14-regen').checked && yangi){ /* yangi sessiya baribir yangi ID */ }
         var d=store[cookie]; d.user_id=7; d.login='aziza'; d.rol='talaba'; d.vaqt=Math.floor(Date.now()/1000);
         if(yangi) setc();
         log('rs','← 302 Found, Location: profil.php');
-        page.innerHTML='✅ Kirish muvaffaqiyatli. Brauzer <code>profil.php</code> ga yo‘naltirilmoqda…';
+        page.innerHTML='✅ Login successful. The browser is being redirected to <code>profil.php</code>…';
         chiz();
       },
       profil:function(){
         sorov('GET','profil.php');
         var yangi=sessionStart(); if(yangi) setc();
         var d=store[cookie];
-        if(d.user_id){ log('rs','← 200 OK'); page.innerHTML='👋 Xush kelibsiz, <b>'+d.login+'</b>! Rol: <span class="m14-pill">'+d.rol+'</span><br>Savatda: '+(d.savat?d.savat.length:0)+' ta mahsulot'; }
-        else { log('rs','← 302 Found, Location: login.php  ($_SESSION[\'user_id\'] yo‘q)'); page.innerHTML='🔒 Bu sahifa faqat kirganlar uchun. Siz <code>login.php</code> ga qaytarildingiz.'; url.textContent='https://hemis.univer.uz/login.php'; }
+        if(d.user_id){ log('rs','← 200 OK'); page.innerHTML='👋 Welcome, <b>'+d.login+'</b>! Rol: <span class="m14-pill">'+d.rol+'</span><br>In the cart: '+(d.savat?d.savat.length:0)+' product(s)'; }
+        else { log('rs','← 302 Found, Location: login.php  (no $_SESSION[\'user_id\'])'); page.innerHTML='🔒 This page is only for signed-in users. You were sent back to <code>login.php</code>.'; url.textContent='https://hemis.univer.uz/login.php'; }
         chiz();
       },
       savat:function(){
@@ -823,22 +823,22 @@ $p = <span class="tb">session_get_cookie_params</span>();
         sorov('GET','savat.php?add='+encodeURIComponent(m));
         var yangi=sessionStart(); if(yangi) setc();
         var d=store[cookie]; if(!d.savat) d.savat=[]; d.savat.push(m);
-        log('rs','← 200 OK'); page.innerHTML='🛒 «'+m+'added to cart. '+d.savat.join(', ');
+        log('rs','← 200 OK'); page.innerHTML='🛒 «'+m+'» was added to the cart. In the cart: '+d.savat.join(', ');
         chiz();
       },
       logout:function(){
         sorov('GET','logout.php');
-        if(cookie && store[cookie]){ delete store[cookie]; log('rs','  session_destroy(): fayl o‘chirildi'); }
+        if(cookie && store[cookie]){ delete store[cookie]; log('rs','  session_destroy(): the file was deleted'); }
         log('rs','← Set-Cookie: PHPSESSID=deleted; expires=Thu, 01 Jan 1970 00:00:01 GMT');
-        cookie=null; page.innerHTML='You\'re out of the system.'; chiz();
+        cookie=null; page.innerHTML='👋 You have signed out.'; chiz();
       },
       yop:function(){
-        log('wr','Browser closed: session cookie is deleted, but file still exists on the server!');
-        cookie=null; url.textContent='about:blank'; page.textContent='Yangi oyna. Endi profil.php ni ochib ko‘ring.'; chiz();
+        log('wr','🗙 The browser was closed: the session cookie with no expiry was deleted, but the file on the server is still there!');
+        cookie=null; url.textContent='about:blank'; page.textContent='A new window. Now try opening profil.php.'; chiz();
       },
       gc:function(){
         var n=Object.keys(store).length; store={};
-        log('wr','No activity for 1440 seconds → Garbage collector (GC) '+n+' deleted the old file');
+        log('wr','⏱ No activity for 1440 seconds → the garbage collector (GC) deleted '+n+' old file(s)');
         chiz();
       }
     };
@@ -861,15 +861,15 @@ $p = <span class="tb">session_get_cookie_params</span>();
   <p>These settings can also be given in code: <code>session_set_cookie_params(['httponly' =&gt; true, 'secure' =&gt; true, 'samesite' =&gt; 'Lax']);</code>, and definitely <b>before</b> <code>session_start()</code>.</p>
 
   <div class="w-order" data-title="Put the secure sign-in process in order" data-desc="Put the steps in login.php into the correct order."><script type="application/json">
-  ["<code>session_start()</code> — hech qanday chiqishdan oldin","<code>$_SERVER['REQUEST_METHOD'] === 'POST'</code> ekanini tekshirish","Locating a logged-in user in the database (prepared query)","<code>password_verify()</code> bilan parolni tekshirish","<code>session_regenerate_id(true)</code> — ID’ni yangilash","<code>$_SESSION['user_id']</code> ga yozish","<code>header('Location: profil.php'); exit;</code>"]
+  ["<code>session_start()</code> before any output","Check that <code>$_SERVER['REQUEST_METHOD'] === 'POST'</code>","Find the user in the database by login (prepared statement)","Check the password with <code>password_verify()</code>","<code>session_regenerate_id(true)</code>: renew the ID","Write to <code>$_SESSION['user_id']</code>","<code>header('Location: profil.php'); exit;</code>"]
   </script></div>
 
   <div class="w-tf" data-title="Quick check: Topic 14.1"><script type="application/json">
-  [{"s":"<code>echo \"Salom\";</code> dan keyin <code>session_start()</code> chaqirsa ham har doim muammosiz ishlaydi.","a":false,"e":"session_start() Set-Cookie sarlavhasini yuboradi. Chiqish boshlangan bo‘lsa, «headers already sent» ogohlantirishi chiqadi (chiqish buferlanmagan bo‘lsa)."},
-   {"s":"Sessiya ma’lumotlari (<code>$_SESSION</code>) brauzerda saqlanadi.","a":false,"e":"They are stored on the server. The browser only has a PHPSESSID cookie."},
-   {"s":"<code>session_destroy()</code> brauzerdagi cookie’ni ham avtomatik o‘chiradi.","a":false,"e":"Yo‘q, u faqat serverdagi ma’lumotni yo‘q qiladi. Cookie’ni setcookie() bilan o‘tgan vaqtga qo‘yib o‘chirish kerak."},
-   {"s":"Kirish (login) muvaffaqiyatli bo‘lgach <code>session_regenerate_id(true)</code> chaqirish sessiya fiksatsiyasidan himoyalaydi.","a":true,"e":"An attacker's pre-configured ID will be invalidated after entering it."},
-   {"s":"Saving the user role in a cookie is safe because it's encrypted.","a":false,"e":"Oddiy cookie shifrlanmaydi va foydalanuvchi uni o‘zgartira oladi. Rol $_SESSION’da saqlanadi."}]
+  [{"s":"Calling <code>session_start()</code> after <code>echo \"Salom\";</code> always works without problems.","a":false,"e":"session_start() sends a Set-Cookie header. If output has already started, you get the “headers already sent” warning (when output is not buffered)."},
+   {"s":"Session data (<code>$_SESSION</code>) is stored in the browser.","a":false,"e":"They are stored on the server. The browser holds only the identifier (the PHPSESSID cookie)."},
+   {"s":"<code>session_destroy()</code> also deletes the cookie in the browser automatically.","a":false,"e":"No, it destroys only the data on the server. The cookie must be removed with setcookie() by setting a past time."},
+   {"s":"Calling <code>session_regenerate_id(true)</code> after a successful login protects against session fixation.","a":true,"e":"The ID the attacker “planted” beforehand becomes invalid after login."},
+   {"s":"Storing the user's role in a cookie is safe because it is encrypted.","a":false,"e":"An ordinary cookie is not encrypted and the user can change it. The role is kept in $_SESSION."}]
   </script></div>
 </section>
 
@@ -924,7 +924,7 @@ $p = <span class="tb">session_get_cookie_params</span>();
       arr+=')\n\n$_'+(m==='GET'?'POST':'GET')+' = Array\n(\n)';
       if(m==='GET'){
         w.querySelector('.m14-u').textContent='https://univer.uz/ariza.php?'+s;
-        raw='GET /ariza.php?'+s+' HTTP/1.1\nHost: univer.uz\nUser-Agent: Mozilla/5.0 …\nAccept: text/html\n\n(tana yo‘q)';
+        raw='GET /ariza.php?'+s+' HTTP/1.1\nHost: univer.uz\nUser-Agent: Mozilla/5.0 …\nAccept: text/html\n\n(no body)';
       } else {
         w.querySelector('.m14-u').textContent='https://univer.uz/ariza.php';
         raw='POST /ariza.php HTTP/1.1\nHost: univer.uz\nContent-Type: application/x-www-form-urlencoded\nContent-Length: '+bayt(s)+'\n\n'+s;
@@ -975,10 +975,10 @@ $ism = $email = <span class="ts">''</span>;
   <div class="callout warn"><span class="ct">Important rule</span><p>The browser’s <code>required</code>, <code>type="email"</code> and <code>pattern</code> exist only for <b>convenience</b>. They can be removed in DevTools in a second, or the request can be sent directly with <code>curl</code>. That is why <b>server-side validation is mandatory</b>, and browser validation is an extra.</p></div>
 
   <div class="w-trials" data-title="Predict: isset, empty and form fields"><script type="application/json">
-  [{"t":"Bo‘sh maydon","task":"<p>Foydalanuvchi «ism» maydonini bo‘sh qoldirib yubordi. PHP’da:</p><pre class=\"code\">var_dump(isset($_POST['ism']));</pre>","predict":{"q":"Nima chiqadi?","o":["bool(true)","bool(false)","NULL","Error"],"a":0},"result":"<code>bool(true)</code>","why":"Matn maydoni bo‘sh bo‘lsa ham yuboriladi: <code>ism=</code>. Kalit bor, qiymati bo‘sh satr <code>''</code>. isset() faqat kalit yo‘q yoki null bo‘lsa false.","more":"Bo‘shlikni tekshirish uchun <code>trim($_POST['ism'] ?? '') === ''</code> yozing."},
-   {"t":"Belgilanmagan checkbox","task":"<p>Formada <code>&lt;input type=\"checkbox\" name=\"rozi\"&gt;</code> bor, foydalanuvchi belgilamadi.</p><pre class=\"code\">var_dump(isset($_POST['rozi']));</pre>","predict":{"q":"Nima chiqadi?","o":["bool(true)","bool(false)","string(0) \"\"","string(3) \"off\""],"a":1},"result":"<code>bool(false)</code>","why":"Unchecked checkbox by browser <b>not sent at all</b>. If selected, if no value is specified <code>on</code> It's coming."},
-   {"t":"«0» ham bo‘shmi?","task":"<p>Talaba «Farzandlar soni» maydoniga <code>0</code> yozdi.</p><pre class=\"code\">if (empty($_POST['farzand'])) { echo 'Maydon to‘ldirilmagan'; }</pre>","predict":{"q":"Nima bo‘ladi?","o":["Nothing is output","Field left blank","Error","0 chiqadi"],"a":1},"result":"<code>Maydon to‘ldirilmagan</code>","why":"<code>empty(\"0\")</code> — true! PHP «0» satrini ham «bo‘sh» deb hisoblaydi. Bu ko‘p uchraydigan mantiqiy xato.","more":"Sonlarni <code>filter_input(..., FILTER_VALIDATE_INT)</code> bilan tekshiring va natijani <code>=== false</code> bilan solishtiring."},
-   {"t":"Fields with the same name","task":"<p>Formada ikkita maydon: <code>&lt;input name=\"til\" value=\"uz\"&gt;</code> va <code>&lt;input name=\"til\" value=\"en\"&gt;</code>.</p><pre class=\"code\">echo $_POST['til'];</pre>","predict":{"q":"Nima chiqadi?","o":["uz","en","Array","uz,en"],"a":1},"result":"<code>en</code>","why":"Oxirgisi oldingisini ustidan yozadi. Bir nechta qiymat olish uchun nomga <code>[]</code> qo‘shiladi: <code>name=\"til[]\"</code> → <code>$_POST['til']</code> massiv bo‘ladi."}]
+  [{"t":"An empty field","task":"<p>The user left the “ism” field empty and submitted. In PHP:</p><pre class=\"code\">var_dump(isset($_POST['ism']));</pre>","predict":{"q":"What will be output?","o":["bool(true)","bool(false)","NULL","Error"],"a":0},"result":"<code>bool(true)</code>","why":"A text field is sent even when empty: <code>ism=</code>. The key exists and its value is the empty string <code>''</code>. isset() is false only if the key is missing or null.","more":"To check for emptiness, write <code>trim($_POST['ism'] ?? '') === ''</code>."},
+   {"t":"Unchecked checkbox","task":"<p>The form has <code>&lt;input type=\"checkbox\" name=\"rozi\"&gt;</code> and the user did not tick it.</p><pre class=\"code\">var_dump(isset($_POST['rozi']));</pre>","predict":{"q":"What will be output?","o":["bool(true)","bool(false)","string(0) \"\"","string(3) \"off\""],"a":1},"result":"<code>bool(false)</code>","why":"An unticked checkbox is <b>not sent at all</b> by the browser. If ticked and there is no value, <code>on</code> arrives."},
+   {"t":"Is “0” empty too?","task":"<p>A student typed <code>0</code> in the “Number of children” field.</p><pre class=\"code\">if (empty($_POST['farzand'])) { echo 'Maydon to‘ldirilmagan'; }</pre>","predict":{"q":"What happens?","o":["Nothing is output","“Maydon to‘ldirilmagan” is printed","Error","0 is printed"],"a":1},"result":"<code>Maydon to‘ldirilmagan</code>","why":"<code>empty(\"0\")</code> is true! PHP considers the string “0” “empty” too. This is a common logic error.","more":"Check numbers with <code>filter_input(..., FILTER_VALIDATE_INT)</code> and compare the result with <code>=== false</code>."},
+   {"t":"Fields with the same name","task":"<p>The form has two fields: <code>&lt;input name=\"til\" value=\"uz\"&gt;</code> and <code>&lt;input name=\"til\" value=\"en\"&gt;</code>.</p><pre class=\"code\">echo $_POST['til'];</pre>","predict":{"q":"What will be output?","o":["uz","en","Array","uz,en"],"a":1},"result":"<code>en</code>","why":"The last one overwrites the previous one. To get several values, add <code>[]</code> to the name: <code>name=\"til[]\"</code> → <code>$_POST['til']</code> becomes an array."}]
   </script></div>
 
   <h3>Live editor: build an application form</h3>
@@ -1010,14 +1010,14 @@ document.addEventListener('submit', function (e) {
 });
   </script>
   <script type="application/json" class="talablar">[
-   {"sel":"form[method=post i]","nom":"The form will be sent in POST mode"},
+   {"sel":"form[method=post i]","nom":"The form is sent with the POST method"},
    {"sel":"form[action='ariza.php']","nom":"action=\"ariza.php\""},
-   {"sel":"input[name=ism][required]","nom":"Ism maydonida name=\"ism\" va required bor"},
-   {"sel":"input[type=email][name=email]","nom":"type=\"email\", name=\"email\" maydoni bor"},
-   {"sel":"select[name=guruh] option","min":3,"nom":"name=\"guruh\" ro‘yxatida kamida 3 ta variant"},
-   {"sel":"textarea[name=izoh]","nom":"name=\"izoh\" textarea bor"},
+   {"sel":"input[name=ism][required]","nom":"The name field has name=\"ism\" and required"},
+   {"sel":"input[type=email][name=email]","nom":"there is a type=\"email\", name=\"email\" field"},
+   {"sel":"select[name=guruh] option","min":3,"nom":"The name=\"guruh\" list has at least 3 options"},
+   {"sel":"textarea[name=izoh]","nom":"there is a name=\"izoh\" textarea"},
    {"js":"var b=document.querySelector('form button, form input[type=submit]'); return !!b && (b.type==='submit');","nom":"The form has a submit button"},
-   {"js":"return Array.prototype.every.call(document.querySelectorAll('form input, form select, form textarea'), function(x){ return x.type==='submit' || !!x.name; });","nom":"Each field has a name attribute"}
+   {"js":"return Array.prototype.every.call(document.querySelectorAll('form input, form select, form textarea'), function(x){ return x.type==='submit' || !!x.name; });","nom":"Every field has a name attribute"}
   ]</script>
   <script type="text/plain" class="yechim">
 <form method="post" action="ariza.php">
@@ -1132,18 +1132,18 @@ document.addEventListener('submit', function (e) {
     function chiqar(f,bytes){
       var L=+lim.value, err=!f?4:(f.size>L?1:0);
       dump.textContent='Array\n(\n    [name] => '+(f?f.name:'')+'\n    [full_path] => '+(f?f.name:'')+'\n    [type] => '+(f&&err===0?(f.type||'application/octet-stream'):'')+'\n    [tmp_name] => '+(err===0?tmp():'')+'\n    [error] => '+err+'\n    [size] => '+(err===0?f.size:0)+'\n)';
-      if(err===4){ hex.textContent='—'; ver.innerHTML=qator(false,'error = 4 (UPLOAD_ERR_NO_FILE): fayl tanlanmagan.'); return; }
-      if(err===1){ hex.textContent='(fayl serverga qabul qilinmadi)'; ver.innerHTML=qator(false,'error = 1 (UPLOAD_ERR_INI_SIZE): fayl '+(f.size/1048576).toFixed(2)+' MB, chegara '+lim.options[lim.selectedIndex].text+'. tmp_name bo‘sh, size = 0.'); return; }
+      if(err===4){ hex.textContent='—'; ver.innerHTML=qator(false,'error = 4 (UPLOAD_ERR_NO_FILE): no file was selected.'); return; }
+      if(err===1){ hex.textContent='(the file was not accepted by the server)'; ver.innerHTML=qator(false,'error = 1 (UPLOAD_ERR_INI_SIZE): fayl '+(f.size/1048576).toFixed(2)+' MB, limit '+lim.options[lim.selectedIndex].text+'. tmp_name bo‘sh, size = 0.'); return; }
       var h=''; for(var i=0;i<bytes.length;i++){ h+=('0'+bytes[i].toString(16)).slice(-2).toUpperCase()+' '; }
       var mime=aniqla(bytes), qism=f.name.split('.'), ext=(qism.length>1?qism.pop().toLowerCase():'');
       hex.textContent=h+'\n\nfinfo → '+mime;
       var v=qator(true,'error = 0 (UPLOAD_ERR_OK)');
-      var hajmOk=f.size<=2097152; v+=qator(hajmOk,'Attachment size is 2 MB: '+(f.size/1024).toFixed(1)+' KB');
-      var mimeOk=!!RUX[mime]; v+=qator(mimeOk,'The actual MIME (in bytes) is: '+mime+(mimeOk?'':' — ruxsat etilmagan'));
-      if(f.type && f.type!==mime) v+=qator(false,'Diqqat: brauzer «'+esc(f.type)+'» deb yozgan, lekin fayl ichi boshqacha. $_FILES[\'rasm\'][\'type\'] ga ishonib bo‘lmasligi shu!');
-      var extOk=mimeOk && RUX[mime].indexOf(ext)>=0; v+=qator(extOk,'Kengaytma «.'+esc(ext)+'» MIME’ga '+(extOk?'mos':'mos emas'));
-      if(hajmOk&&mimeOk&&extOk){ v+=qator(true,'move_uploaded_file() → <code>/var/www/storage/uploads/'+rhex(32)+'.'+RUX[mime][0]+'</code> (yangi tasodifiy nom, veb-ildizdan tashqarida)'); }
-      else v+=qator(false,'The temporary file is deleted at the end of the query.');
+      var hajmOk=f.size<=2097152; v+=qator(hajmOk,'Application limit 2 MB: '+(f.size/1024).toFixed(1)+' KB');
+      var mimeOk=!!RUX[mime]; v+=qator(mimeOk,'Real MIME (by bytes): '+mime+(mimeOk?'':' — not allowed'));
+      if(f.type && f.type!==mime) v+=qator(false,'Note: the browser “'+esc(f.type)+'” was written, but the content of the file is different. That is why $_FILES[\'rasm\'][\'type\'] cannot be trusted!');
+      var extOk=mimeOk && RUX[mime].indexOf(ext)>=0; v+=qator(extOk,'The extension “.'+esc(ext)+'» to the MIME type '+(extOk?'mos':'does not match'));
+      if(hajmOk&&mimeOk&&extOk){ v+=qator(true,'move_uploaded_file() → <code>/var/www/storage/uploads/'+rhex(32)+'.'+RUX[mime][0]+'</code> (a new random name, outside the web root)'); }
+      else v+=qator(false,'The file was REJECTED: the temporary file is deleted at the end of the request.');
       ver.innerHTML=v;
     }
     function oqi(){
@@ -1180,7 +1180,7 @@ $manzil   = <span class="ts">'/var/www/storage/uploads/'</span> . $yangiNom;    
   <div class="callout info"><span class="ct">Several files</span><p>With <code>&lt;input type="file" name="rasmlar[]" multiple&gt;</code>, <code>$_FILES</code> arrives in a “flipped” structure: <code>$_FILES['rasmlar']['name'][0]</code>, <code>$_FILES['rasmlar']['name'][1]</code>, <code>$_FILES['rasmlar']['tmp_name'][0]</code>… That is why you write a loop of the form <code>foreach ($_FILES['rasmlar']['tmp_name'] as $i =&gt; $tmp)</code>. More on this in Lab work 16.</p></div>
 
   <div class="w-match" data-title="Error code and situation"><script type="application/json">
-  [["<code>error = 0</code>","All in place, file waiting in tmp folder"],["<code>error = 1</code>","The file is larger than upload_max_filesize"],["<code>error = 2</code>","The file format is larger than MAX_FILE_SIZE"],["<code>error = 3</code>","Internet lost in the subway file half arrived"],["<code>error = 4</code>","The user clicked Upload without selecting a file"]]
+  [["<code>error = 0</code>","All is well, the file is waiting in the tmp folder"],["<code>error = 1</code>","The file is larger than upload_max_filesize"],["<code>error = 2</code>","The file is larger than the form's MAX_FILE_SIZE"],["<code>error = 3</code>","The internet dropped in the metro: the file arrived only partly"],["<code>error = 4</code>","The user pressed “Yuklash” without choosing a file"]]
   </script></div>
 
   <div class="w-web" data-title="2. Avatar upload form" data-height="300" data-desc="Write a form for uploading a profile avatar: POST, enctype=multipart/form-data, action=yukla.php; MAX_FILE_SIZE (2 MB = 2097152) BEFORE the file field; name=avatar and an accept that shows only images; a label tied to the file field (for ↔ id).">
@@ -1216,10 +1216,10 @@ document.addEventListener('submit', function (e) {
    {"sel":"form[method=post i]","nom":"method=\"post\""},
    {"sel":"form[enctype='multipart/form-data']","nom":"enctype=\"multipart/form-data\""},
    {"sel":"form[action='yukla.php']","nom":"action=\"yukla.php\""},
-   {"sel":"input[type=file][name=avatar]","nom":"Fayl maydoni name=\"avatar\""},
-   {"js":"var a=(document.querySelector('input[type=file]')||{}).accept||''; return /image\\//.test(a);","nom":"accept shows only images (image/...)"},
-   {"js":"var h=document.querySelector('input[type=hidden][name=MAX_FILE_SIZE]'), f=document.querySelector('input[type=file]'); return !!h && !!f && h.value==='2097152' && !!(h.compareDocumentPosition(f) & 4);","nom":"MAX_FILE_SIZE=2097152 fayl maydonidan oldin turibdi"},
-   {"js":"var f=document.querySelector('input[type=file]'); if(!f||!f.id) return false; var l=document.querySelector('label[for=\"'+f.id+'\"]'); return !!l && l.textContent.trim().length>0;","nom":"label for=… fayl maydonining id siga bog‘langan"}
+   {"sel":"input[type=file][name=avatar]","nom":"File field name=\"avatar\""},
+   {"js":"var a=(document.querySelector('input[type=file]')||{}).accept||''; return /image\\//.test(a);","nom":"accept shows only images (image/…)"},
+   {"js":"var h=document.querySelector('input[type=hidden][name=MAX_FILE_SIZE]'), f=document.querySelector('input[type=file]'); return !!h && !!f && h.value==='2097152' && !!(h.compareDocumentPosition(f) & 4);","nom":"MAX_FILE_SIZE=2097152 comes before the file field"},
+   {"js":"var f=document.querySelector('input[type=file]'); if(!f||!f.id) return false; var l=document.querySelector('label[for=\"'+f.id+'\"]'); return !!l && l.textContent.trim().length>0;","nom":"label for=… is linked to the id of the file field"}
   ]</script>
   <script type="text/plain" class="yechim">
 <h3>Profil rasmi</h3>
@@ -1307,11 +1307,11 @@ document.getElementById('qosh').addEventListener('click', function () {
   </script>
   <script type="application/json" class="talablar">[
    {"js":"return typeof window.xavfsiz==='function' && window.xavfsiz('<b>')==='&lt;b&gt;';","nom":"xavfsiz('<b>') → &lt;b&gt;"},
-   {"js":"return window.xavfsiz('a & b')==='a &amp; b' && window.xavfsiz('&lt;')==='&amp;lt;';","nom":"& true and first swapped"},
-   {"js":"return window.xavfsiz('\"salom\"')==='&quot;salom&quot;' && window.xavfsiz(\"it's\")==='it&#039;s';","nom":"Prefix and apostrophe are displayed"},
-   {"js":"var i=document.querySelector('#izoh'); i.value='<b>salom</b>'; document.querySelector('#qosh').click(); var li=document.querySelector('#royxat li:last-child'); return !!li && !document.querySelector('#royxat b') && li.textContent.indexOf('<b>salom</b>')>=0;","nom":"Tag not working appears as comment text"},
-   {"js":"var i=document.querySelector('#izoh'), n=document.querySelectorAll('#royxat li').length; i.value='   '; document.querySelector('#qosh').click(); return document.querySelectorAll('#royxat li').length===n;","nom":"Do not add a blank or null-only comment"},
-   {"js":"var i=document.querySelector('#izoh'); i.value='Zo‘r dars!'; document.querySelector('#qosh').click(); var li=document.querySelector('#royxat li:last-child'); return !!li && li.textContent.trim()==='Zo‘r dars!';","nom":"Add simple comment to list"}
+   {"js":"return window.xavfsiz('a & b')==='a &amp; b' && window.xavfsiz('&lt;')==='&amp;lt;';","nom":"& is replaced correctly and first"},
+   {"js":"return window.xavfsiz('\"salom\"')==='&quot;salom&quot;' && window.xavfsiz(\"it's\")==='it&#039;s';","nom":"Quotes and apostrophes are escaped"},
+   {"js":"var i=document.querySelector('#izoh'); i.value='<b>salom</b>'; document.querySelector('#qosh').click(); var li=document.querySelector('#royxat li:last-child'); return !!li && !document.querySelector('#royxat b') && li.textContent.indexOf('<b>salom</b>')>=0;","nom":"The tag does not work: the comment is shown as text"},
+   {"js":"var i=document.querySelector('#izoh'), n=document.querySelectorAll('#royxat li').length; i.value='   '; document.querySelector('#qosh').click(); return document.querySelectorAll('#royxat li').length===n;","nom":"An empty or spaces-only comment is not added"},
+   {"js":"var i=document.querySelector('#izoh'); i.value='Zo‘r dars!'; document.querySelector('#qosh').click(); var li=document.querySelector('#royxat li:last-child'); return !!li && li.textContent.trim()==='Zo‘r dars!';","nom":"An ordinary comment is added to the list"}
   ]</script></div>
   <details class="qa"><summary>💡 Solution (JS)</summary><pre class="code"><span class="tk">function</span> <span class="tb">xavfsiz</span>(s) {
   <span class="tk">return</span> String(s)
@@ -1364,10 +1364,10 @@ session.use_strict_mode = 1</pre></div>
   <p>On your development (dev) computer it is the other way round: <code>display_errors = On</code> and <code>error_reporting = E_ALL</code>, so that you see errors immediately. If a message like “Access denied for user 'root'@'localhost'” appears on a live site, you hand the attacker free information about the user name and the server setup.</p>
 
   <div class="w-quiz" data-title="Which rule protects you?"><script type="application/json">
-  [{"q":"In the footnote <code>&lt;script&gt;</code> So what do you do to make sure it doesn't run on other users?","o":["Chiqarishda <code>htmlspecialchars()</code>","Parolni <code>password_hash()</code> qilish","<code>display_errors = Off</code>","<code>session_regenerate_id()</code>"],"a":0,"e":"Screening this output is the primary measure against SARS."},
-   {"q":"What is the correct way to store passwords?","o":["<code>password_hash($p, PASSWORD_DEFAULT)</code>","<code>md5($p)</code>","<code>sha1($p . 'tuz')</code>","<code>base64_encode($p)</code>"],"a":0,"e":"md5/sha1 is very fast, and base64 isn't a hash at all."},
-   {"q":"What's the safest place to upload an image?","o":["A folder outside the web browser, with a random name","<code>public_html/uploads/</code> with the original name","Sessiya ichida","Brauzer cookie’sida"],"a":0,"e":"Ildizdan tashqaridagi fayl URL orqali to‘g‘ridan-to‘g‘ri ishga tushirilmaydi; nomni ham hujumchi tanlay olmaydi."},
-   {"q":"What is the setting to prevent a user from seeing PHP error text on the working server?","o":["<code>display_errors = Off</code>","<code>log_errors = Off</code>","<code>error_reporting = E_ALL</code>","<code>file_uploads = Off</code>"],"a":0,"e":"Xatolar yashiriladi, log_errors = On bo‘lsa esa jurnalga yoziladi."}]
+  [{"q":"What is done so that a <code>&lt;script&gt;</code> in a comment does not run for other users?","o":["<code>htmlspecialchars()</code> on output","Apply <code>password_hash()</code> to the password","<code>display_errors = Off</code>","<code>session_regenerate_id()</code>"],"a":0,"e":"This is output escaping, the main measure against XSS."},
+   {"q":"Which is the correct way to store passwords?","o":["<code>password_hash($p, PASSWORD_DEFAULT)</code>","<code>md5($p)</code>","<code>sha1($p . 'tuz')</code>","<code>base64_encode($p)</code>"],"a":0,"e":"md5/sha1 are very fast, and base64 is not a hash at all: it is easily reversed."},
+   {"q":"Which is the safest place for an uploaded image?","o":["A folder outside the web root, with a random name","<code>public_html/uploads/</code> with the original name","Within a session","In the browser cookie"],"a":0,"e":"A file outside the root cannot be run directly via a URL; nor can the attacker choose the name."},
+   {"q":"Which setting keeps users of a production server from seeing PHP error text?","o":["<code>display_errors = Off</code>","<code>log_errors = Off</code>","<code>error_reporting = E_ALL</code>","<code>file_uploads = Off</code>"],"a":0,"e":"Errors are hidden and, if log_errors = On, written to the log."}]
   </script></div>
 </section>
 
@@ -1401,30 +1401,30 @@ session.use_strict_mode = 1</pre></div>
     <div><span class="e">🏛</span><b>my.gov.uz</b>Uploading a scanned document: <code>multipart/form-data</code>, a check of size and format (usually PDF/JPG, with a size limit).</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"<code>accept=\"image/*\"</code> atributi serverni zararli fayllardan to‘liq himoya qiladi.","a":false,"e":"It only filters the file selection window. The server must check anyway."},
-   {"s":"Butun so‘rov <code>post_max_size</code> dan oshsa, <code>$_POST</code> va <code>$_FILES</code> bo‘sh bo‘lib qoladi.","a":true,"e":"So when you send a very large file, the form looks like it never got there."},
-   {"s":"<code>password_hash()</code> bir xil parol uchun har safar bir xil natija beradi.","a":false,"e":"Har safar yangi tasodifiy tuz ishlatiladi — natija har xil. Tekshirish faqat password_verify() bilan."},
-   {"s":"PRG naqshida POST’dan keyin <code>header('Location: …')</code> bilan GET sahifaga yo‘naltiriladi.","a":true,"e":"When F5 is pressed, only the last GET request is repeated, and the form isn't resent."},
-   {"s":"In the Browser <code>required</code> If it is, you don't need to check the empty space on the server.","a":false,"e":"Browser checks are easy to bypass (DevTools, curl). Server checks are mandatory."}]
+  [{"s":"The <code>accept=\"image/*\"</code> attribute fully protects the server from malicious files.","a":false,"e":"It only filters the file selection window. The server must check anyway."},
+   {"s":"If the whole request exceeds <code>post_max_size</code>, <code>$_POST</code> and <code>$_FILES</code> end up empty.","a":true,"e":"That is why, when a very large file is sent, the form looks as if “nothing arrived”."},
+   {"s":"<code>password_hash()</code> gives the same result every time for the same password.","a":false,"e":"A new random salt is used each time, so the result differs. Check only with password_verify()."},
+   {"s":"In the PRG pattern, after POST you redirect to a GET page with <code>header('Location: …')</code>.","a":true,"e":"Pressing F5 repeats only the last GET request; the form is not resent."},
+   {"s":"If there is <code>required</code> in the browser, the server need not check for an empty field.","a":false,"e":"Browser checks are easy to bypass (DevTools, curl). Server-side checking is mandatory."}]
   </script></div>
   <div class="w-match" data-title="Function and its purpose"><script type="application/json">
-  [["<code>session_start()</code>","Start or continue session"],["<code>session_regenerate_id(true)</code>","Updates the session ID and deletes the old one"],["<code>move_uploaded_file()</code>","Moves the uploaded file from tmp to a permanent location"],["<code>htmlspecialchars()</code>","Screen text for safe output to HTML"],["<code>password_verify()</code>","Compares the password with a stored cache"],["<code>filter_var($e, FILTER_VALIDATE_EMAIL)</code>","Checks the email format"]]
+  [["<code>session_start()</code>","Starts or resumes a session"],["<code>session_regenerate_id(true)</code>","Renews the session ID and deletes the old one"],["<code>move_uploaded_file()</code>","Moves an uploaded file from tmp to a permanent place"],["<code>htmlspecialchars()</code>","Escapes text for safe output into HTML"],["<code>password_verify()</code>","Compares a password with the stored hash"],["<code>filter_var($e, FILTER_VALIDATE_EMAIL)</code>","Checks the email format"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 14"><script type="application/json">
-  [{"q":"PHP sessiyasining ma’lumotlari (<code>$_SESSION</code>) qayerda saqlanadi?","o":["On the server (in files by block)","Brauzer cookie’sida","URL manzilida","localStorage’da"],"a":0,"e":"The browser only has a session ID."},
-   {"q":"What is the default name of a PHP session cookie?","o":["PHPSESSID","SESSION_ID","PHP_COOKIE","SID_TOKEN"],"a":0,"e":"Uni session_name() yoki session.name sozlamasi bilan o‘zgartirish mumkin."},
-   {"q":"<code>session.gc_maxlifetime</code> ning sukut qiymati?","o":["1440 soniya (24 daqiqa)","3600 soniya","0 — cheksiz","86400 soniya"],"a":0,"e":"If there is no activity, the session file may be deleted by the GC after this time."},
-   {"q":"What is the correct method for password formatting?","o":["POST (through HTTPS)","GET","Both are the same safe","It doesn't matter, only the action matters"],"a":0,"e":"In GET, the password remains in the URL, history and logs."},
-   {"q":"Which attribute is mandatory on a file upload form?","o":["<code>enctype=\"multipart/form-data\"</code>","<code>accept=\"*/*\"</code>","<code>novalidate</code>","<code>autocomplete=\"off\"</code>"],"a":0,"e":"Without it, the browser will not send the file itself."},
-   {"q":"<code>$_FILES['rasm']['error']</code> 4 ga teng. Bu nimani bildiradi?","o":["No file selected","The file is too large","The file is partially loaded","Could not write to disk"],"a":0,"e":"UPLOAD_ERR_NO_FILE."},
-   {"q":"<code>$_FILES</code> dagi qaysi qiymatlarga ishonish mumkin emas?","o":["<code>type</code> and <code>name</code>","<code>tmp_name</code>","<code>error</code>","<code>size</code>"],"a":0,"e":"type and name are provided by the browser (i.e., user)."},
-   {"q":"<code>htmlspecialchars(\"a&lt;b\")</code> natijasi?","o":["<code>a&amp;lt;b</code>","<code>a&lt;b</code>","<code>a%3Cb</code>","<code>a\\&lt;b</code>"],"a":0,"e":"&lt; belgisi &amp;lt; ga aylanadi va brauzerda oddiy «&lt;» bo‘lib ko‘rinadi."},
-   {"q":"What does the PRG pattern do?","o":["Do not resend the form when F5 is pressed","Parolni shifrlashga","Faylni siqishga","Sessiyani uzaytirishga"],"a":0,"e":"Post → Redirect → Get: the last request is GET."},
-   {"q":"What is the main measure against SQL injection?","o":["Prepared requests (prepare + execute)","htmlspecialchars()","session_start()","display_errors = On"],"a":0,"e":"The data is sent separately from the SQL text and not interpreted as code."}]
+  [{"q":"Where is PHP session data (<code>$_SESSION</code>) stored?","o":["On the server (in files by default)","In the browser cookie","In the URL","In localStorage"],"a":0,"e":"The browser holds only the session identifier."},
+   {"q":"What is the default name of the PHP session cookie?","o":["PHPSESSID","SESSION_ID","PHP_COOKIE","SID_TOKEN"],"a":0,"e":"It can be changed with session_name() or the session.name setting."},
+   {"q":"The default value of <code>session.gc_maxlifetime</code>?","o":["1440 seconds (24 minutes)","3600 seconds","0 (unlimited)","86400 seconds"],"a":0,"e":"Without activity, after this time the session file may be removed by the GC."},
+   {"q":"Which method is right for a password form?","o":["POST (over HTTPS)","GET","Both are equally safe","No difference, only action matters"],"a":0,"e":"With GET the password stays in the URL, history and logs."},
+   {"q":"Which attribute is required in a file upload form?","o":["<code>enctype=\"multipart/form-data\"</code>","<code>accept=\"*/*\"</code>","<code>novalidate</code>","<code>autocomplete=\"off\"</code>"],"a":0,"e":"Without it the browser does not send the file itself."},
+   {"q":"<code>$_FILES['rasm']['error']</code> equals 4. What does this mean?","o":["No file selected","The file is too large","The file was partly uploaded","Could not write to disk"],"a":0,"e":"UPLOAD_ERR_NO_FILE."},
+   {"q":"Which values in <code>$_FILES</code> cannot be trusted?","o":["<code>type</code> and <code>name</code>","<code>tmp_name</code>","<code>error</code>","<code>size</code>"],"a":0,"e":"type and name are supplied by the browser (that is, the user)."},
+   {"q":"What is the result of <code>htmlspecialchars(\"a&lt;b\")</code>?","o":["<code>a&amp;lt;b</code>","<code>a&lt;b</code>","<code>a%3Cb</code>","<code>a\\&lt;b</code>"],"a":0,"e":"The &lt; character turns into &amp;lt; and appears in the browser as an ordinary “&lt;”."},
+   {"q":"What is the PRG pattern for?","o":["So that the form is not resent on F5","To encrypt the password","To compress the file","To extending the session"],"a":0,"e":"Post → Redirect → Get: the last request is a GET."},
+   {"q":"What is the main measure against SQL injection?","o":["Prepared statements (prepare + execute)","htmlspecialchars()","session_start()","display_errors = On"],"a":0,"e":"Data is sent separately from the SQL text and is not interpreted as code."}]
   </script></div>
 </section>
 
@@ -1455,18 +1455,18 @@ session.use_strict_mode = 1</pre></div>
     <li>Compile a 10-item checklist: how a developer verifies that their project does not have this vulnerability.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["A01 Broken Access Control: talaba URL’dagi ?id= ni o‘zgartirib boshqa talabaning baholarini ko‘radi. Zaif va tuzatilgan profil.php ni yozing (sessiyadagi user_id bilan tekshiruv).",
-   "A02 Cryptographic Failures: parollar md5 bilan saqlangan bazani password_hash() ga o‘tkazish rejasi va kodini (kirish paytida qayta xeshlash) yozing.",
-   "A03 Injection: kutubxona sayti kitob qidiruvida SQL injection. Zaif so‘rovni va PDO prepare() bilan tuzatilganini yozing, 3 ta hujum satrini tahlil qiling.",
-   "A04 Insecure Design: The SMS-coded password recovery function is designed with no limit to the number of attempts. Calculate the risk (a 4-digit code) and suggest a correct design.",
-   "A05 Security Misconfiguration: ishchi serverda display_errors = On, papka ro‘yxati ochiq, phpinfo.php qolib ketgan. Xavfsiz php.ini va .htaccess sozlamalarini yozing.",
-   "A06 Vulnerable and Outdated Components: Create a directive to detect outdated libraries in the Composer project (composer outdated, composer audit).",
-   "A07 Identification and Authentication Failures: Protect the login page from session fixation and brute force password selection: regenerate_id, attempt counter, temporary lock.",
-   "A08 Software and Data Integrity Failures: unserialize() ni foydalanuvchi cookie’si bilan ishlatish xavfi. Uni json_decode() ga almashtirilgan variantini yozing.",
-   "A09 Security Logging and Monitoring Failures: Develop a PHP function and log format that logs the failed logins (time, IP, login).",
-   "A10 Server-Side Request Forgery: «URL bo‘yicha rasm yuklash» funksiyasida SSRF xavfi. Ichki manzillarni (127.0.0.1, 10.x, 192.168.x) bloklovchi tekshiruv yozing.",
-   "Fayl yuklash zaifliklari (A04/A05 bilan bog‘liq): shell.php.jpg, ikki kengaytma va MIME soxtalashtirish. Ushbu darsdagi yukla.php ni kengaytirib himoyalang.",
-   "Sessiya xavfsizligi: HttpOnly, Secure, SameSite, use_strict_mode sozlamalarining har biri qaysi hujumga qarshi ekanini jadvalda tushuntiring va namunaviy session_set_cookie_params() kodini yozing."]
+  ["A01 Broken Access Control: a student changes ?id= in the URL and sees another student's grades. Write the vulnerable and the fixed profil.php (check against user_id from the session).",
+   "A02 Cryptographic Failures: write a plan and code for moving a database of md5 passwords to password_hash() (rehash at login).",
+   "A03 Injection: SQL injection in the book search of a library site. Write the vulnerable query and the one fixed with PDO prepare(), and analyze 3 attack strings.",
+   "A04 Insecure Design: password reset by SMS code is designed with unlimited attempts. Calculate the risk (4-digit code) and propose a correct design.",
+   "A05 Security Misconfiguration: on a production server display_errors = On, directory listing is open and phpinfo.php was left behind. Write safe php.ini and .htaccess settings.",
+   "A06 Vulnerable and Outdated Components: draw up a guide to finding outdated libraries in a Composer project (composer outdated, composer audit).",
+   "A07 Identification and Authentication Failures: protect the login page from session fixation and password guessing (brute force): regenerate_id, an attempt counter, temporary blocking.",
+   "A08 Software and Data Integrity Failures: the danger of using unserialize() on a user's cookie. Write a version where it is replaced with json_decode().",
+   "A09 Security Logging and Monitoring Failures: develop a PHP function that logs failed logins (time, IP, login) and a log format.",
+   "A10 Server-Side Request Forgery: SSRF risk in an “upload image by URL” function. Write a check that blocks internal addresses (127.0.0.1, 10.x, 192.168.x).",
+   "File upload vulnerabilities (related to A04/A05): shell.php.jpg, double extension and MIME spoofing. Extend and protect the yukla.php from this lesson.",
+   "Session security: explain in a table which attack each of the HttpOnly, Secure, SameSite and use_strict_mode settings counters, and write sample session_set_cookie_params() code."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1687,7 +1687,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1810,7 +1810,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

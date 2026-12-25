@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Obyektlar massivi","d":"Har bir elementi obyekt bo‘lgan massiv: <code>[{ism:\"Aziza\", ball:87}, …]</code>. Jadval ma’lumotining JS’dagi ko‘rinishi: massiv — qatorlar, xossalar — ustunlar."},
-   {"t":"Callback","d":"Massiv metodiga beriladigan funksiya: <code>arr.filter(t =&gt; t.ball &gt;= 55)</code> dagi strelkali funksiya."},
-   {"t":"Akkumulyator","d":"<code>reduce</code> dagi to‘planuvchi qiymat: <code>(s, x) =&gt; s + x</code> da <code>s</code>. Boshlang‘ich qiymati ikkinchi argument."},
-   {"t":"Taqqoslash funksiyasi","d":"sort uchun: <code>(a, b) =&gt; a.ball - b.ball</code>. Manfiy — a oldinda, musbat — b oldinda, 0 — o‘zgarmaydi."},
-   {"t":"Destrukturizatsiya","d":"<code>const {ism, ball} = talaba;</code>, <code>const [birinchi, ikkinchi] = top;</code> — xossa va elementlarni o‘zgaruvchilarga ajratish."},
-   {"t":"Spread (...)","d":"Massiv yoki obyektni «yoyish»: <code>[...a, ...b]</code> — birlashtirish, <code>{...t, ball: 90}</code> — nusxa + o‘zgartirish."},
-   {"t":"Object.entries","d":"Obyektni <code>[kalit, qiymat]</code> juftliklari massiviga aylantiradi — obyektni map/forEach bilan aylanib chiqish uchun."},
-   {"t":"Mutatsiya","d":"Перемещение исходного массива или объекта (push, sort, splice, write to property) может стать источником непредвиденных ошибок."}
+   {"t":"Массив объектов","d":"Массив, каждый элемент которого — объект: <code>[{ism:\"Aziza\", ball:87}, …]</code>. Так табличные данные выглядят в JS: массив — строки, свойства — столбцы."},
+   {"t":"Функция обратного вызова (Callback)","d":"Функция, передаваемая методу массива: стрелочная функция в <code>arr.filter(t =&gt; t.ball &gt;= 55)</code>."},
+   {"t":"Аккумулятор","d":"Накапливаемое значение в <code>reduce</code>: <code>s</code> в <code>(s, x) =&gt; s + x</code>. Начальное значение — второй аргумент."},
+   {"t":"Функция сравнения","d":"Для sort: <code>(a, b) =&gt; a.ball - b.ball</code>. Отрицательное — a впереди, положительное — b впереди, 0 — без изменений."},
+   {"t":"Деструктуризация","d":"<code>const {ism, ball} = talaba;</code>, <code>const [birinchi, ikkinchi] = top;</code> — разбор свойств и элементов по переменным."},
+   {"t":"Оператор расширения (Spread, ...)","d":"«Разворачивание» массива или объекта: <code>[...a, ...b]</code> — объединение, <code>{...t, ball: 90}</code> — копия с изменением."},
+   {"t":"Object.entries","d":"Превращает объект в массив пар <code>[ключ, значение]</code> — чтобы обходить объект через map/forEach."},
+   {"t":"Мутация","d":"Изменение исходного массива или объекта на месте (push, sort, splice, запись в свойство). Может быть источником неожиданных ошибок."}
   ]
   </script></div>
 </section>
@@ -763,7 +763,7 @@ Object.entries(t);  <span class="tc">// [["ism","Aziza"], ["guruh","KI-21"], ["b
   <script>
   (function(){
     var w=document.getElementById('a10-sorov'); if(!w) return;
-    var D=[{ism:'Aziza',guruh:'KI-21',viloyat:'Andijon',ball:87},{ism:'Bekzod',guruh:'KI-21',viloyat:'Namangan',ball:92},{ism:'Dilnoza',guruh:'KI-22',viloyat:'Andijon',ball:54},{ism:'Sardor',guruh:'KI-22',viloyat:'Farg‘ona',ball:75},{ism:'Malika',guruh:'KI-21',viloyat:'Andijon',ball:68},{ism:'Jasur',guruh:'KI-23',viloyat:'Namangan',ball:81},{ism:'Nodira',guruh:'KI-23',viloyat:'Farg‘ona',ball:96},{ism:'Otabek',guruh:'KI-22',viloyat:'Andijon',ball:49},{ism:'Shahzoda',guruh:'KI-23',viloyat:'Andijon',ball:73},{ism:'Ulug‘bek',guruh:'KI-21',viloyat:'Farg‘ona',ball:88}];
+    var D=[{ism:'Aziza',guruh:'KI-21',viloyat:'Андижан',ball:87},{ism:'Bekzod',guruh:'KI-21',viloyat:'Namangan',ball:92},{ism:'Dilnoza',guruh:'KI-22',viloyat:'Андижан',ball:54},{ism:'Sardor',guruh:'KI-22',viloyat:'Фергана',ball:75},{ism:'Malika',guruh:'KI-21',viloyat:'Андижан',ball:68},{ism:'Jasur',guruh:'KI-23',viloyat:'Namangan',ball:81},{ism:'Nodira',guruh:'KI-23',viloyat:'Фергана',ball:96},{ism:'Otabek',guruh:'KI-22',viloyat:'Андижан',ball:49},{ism:'Shahzoda',guruh:'KI-23',viloyat:'Андижан',ball:73},{ism:'Ulug‘bek',guruh:'KI-21',viloyat:'Фергана',ball:88}];
     function q(c){ return w.querySelector(c); }
     function esc(s){ return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
     function run(){
@@ -784,7 +784,7 @@ Object.entries(t);  <span class="tc">// [["ism","Aziza"], ["guruh","KI-21"], ["b
         box.hidden=false; box.textContent='→ '+r; }
       else code+=';';
       q('.a10-code').textContent=code;
-      q('.a10-tb').innerHTML='<tr><th>#</th><th>ism</th><th>guruh</th><th>viloyat</th><th>ball</th></tr>'+(a.length?a.map(function(t,i){ return '<tr><td>'+(i+1)+'</td><td>'+esc(t.ism)+'</td><td>'+t.guruh+'</td><td>'+esc(t.viloyat)+'</td><td><b>'+t.ball+'</b></td></tr>'; }).join(''):'<tr><td colspan="5">Bo‘sh massiv: []</td></tr>');
+      q('.a10-tb').innerHTML='<tr><th>#</th><th>ism</th><th>guruh</th><th>viloyat</th><th>ball</th></tr>'+(a.length?a.map(function(t,i){ return '<tr><td>'+(i+1)+'</td><td>'+esc(t.ism)+'</td><td>'+t.guruh+'</td><td>'+esc(t.viloyat)+'</td><td><b>'+t.ball+'</b></td></tr>'; }).join(''):'<tr><td colspan="5">Пустой массив: []</td></tr>');
     }
     w.addEventListener('input',run); w.addEventListener('change',run); run();
   })();
@@ -908,10 +908,10 @@ document.getElementById("diagramma").innerHTML = Object.entries(soni)
 
   <h3>Пробные задания: сначала прогноз, затем проверка в консоли</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"sort mutatsiyasi","task":"<pre class=\"code\">const a = [3, 1, 2];\nconst b = a.sort();\nconsole.log(a, a === b);</pre>","predict":{"q":"Nima chiqadi?","o":["[3, 1, 2] false","[1, 2, 3] true","[1, 2, 3] false","[3, 1, 2] true"],"a":1},"result":"<code>[1, 2, 3] true</code>","why":"sort отсортирует исходный массив и возвращает его.","more":"Aslini saqlash uchun: <code>[...a].sort()</code> yoki ES2023 dagi <code>a.toSorted()</code>."},
-   {"t":"find topmasa","task":"<pre class=\"code\">[5, 8, 12].find(x =&gt; x &gt; 20)</pre>","predict":{"q":"Natija?","o":["-1","null","undefined","[]"],"a":2},"result":"<code>undefined</code>","why":"Если find не найдено, undefined, то findIndex возвращает -1.","more":"Ishlatishdan oldin tekshiring: <code>const t = arr.find(…); if (t) { … }</code>"},
-   {"t":"Глубина распространенной копии?","task":"<pre class=\"code\">const a = { ism: \"Aziz\", baho: [5, 4] };\nconst b = { ...a };\nb.baho.push(3);\nconsole.log(a.baho.length);</pre>","predict":{"q":"Nima chiqadi?","o":["2","3","undefined","Ошибка"],"a":1},"result":"<code>3</code>","why":"Spread shallow copy: ссылка на внутренний массив одинакова для обоих объектов.","more":"Chuqur nusxa: <code>structuredClone(a)</code>."},
-   {"t":"map с индексом","task":"<pre class=\"code\">[\"a\", \"b\", \"c\"].map((x, i) =&gt; x + i).join(\"\")</pre>","predict":{"q":"Natija?","o":["\"abc\"","\"a0b1c2\"","\"012\"","[\"a0\",\"b1\",\"c2\"]"],"a":1},"result":"<code>\"a0b1c2\"</code>","why":"map callback’ining ikkinchi argumenti — indeks; join satrga yig‘adi.","more":"Третий аргумент - сам массив."}]
+  [{"t":"sort mutatsiyasi","task":"<pre class=\"code\">const a = [3, 1, 2];\nconst b = a.sort();\nconsole.log(a, a === b);</pre>","predict":{"q":"Что выведет?","o":["[3, 1, 2] false","[1, 2, 3] true","[1, 2, 3] false","[3, 1, 2] true"],"a":1},"result":"<code>[1, 2, 3] true</code>","why":"sort сортирует исходный массив на месте и возвращает его же.","more":"Чтобы сохранить оригинал: <code>[...a].sort()</code> или <code>a.toSorted()</code> из ES2023."},
+   {"t":"Если find ничего не найдёт","task":"<pre class=\"code\">[5, 8, 12].find(x =&gt; x &gt; 20)</pre>","predict":{"q":"Результат?","o":["-1","null","undefined","[]"],"a":2},"result":"<code>undefined</code>","why":"Если ничего не найдено, find вернёт undefined, а findIndex — −1.","more":"Перед использованием проверяйте: <code>const t = arr.find(…); if (t) { … }</code>"},
+   {"t":"Копия через spread глубокая?","task":"<pre class=\"code\">const a = { ism: \"Aziz\", baho: [5, 4] };\nconst b = { ...a };\nb.baho.push(3);\nconsole.log(a.baho.length);</pre>","predict":{"q":"Что выведет?","o":["2","3","undefined","Ошибка"],"a":1},"result":"<code>3</code>","why":"Spread — поверхностная (shallow) копия: ссылка на вложенный массив у обоих объектов одна.","more":"Глубокая копия: <code>structuredClone(a)</code>."},
+   {"t":"map с индексом","task":"<pre class=\"code\">[\"a\", \"b\", \"c\"].map((x, i) =&gt; x + i).join(\"\")</pre>","predict":{"q":"Результат?","o":["\"abc\"","\"a0b1c2\"","\"012\"","[\"a0\",\"b1\",\"c2\"]"],"a":1},"result":"<code>\"a0b1c2\"</code>","why":"Второй аргумент callback’а map — индекс; join собирает строку.","more":"Третий аргумент — сам массив."}]
   </script></div>
 </section>
 
@@ -931,8 +931,8 @@ document.getElementById("n").textContent = JSON.stringify(juftlar([3, 8, 10, 7, 
   </script>
   <script type="application/json" class="talablar">[
     {"js":"return JSON.stringify(window.juftlar([3,8,10,7,4]))==='[8,10,4]'","nom":"[3,8,10,7,4] → [8,10,4]"},
-    {"js":"return JSON.stringify(window.juftlar([1,3,5]))==='[]' && JSON.stringify(window.juftlar([]))==='[]'","nom":"непарная или пустая → []"},
-    {"js":"var a=[2,5,6]; window.juftlar(a); return JSON.stringify(a)==='[2,5,6]'","nom":"исходная массивная величина неизменна"}
+    {"js":"return JSON.stringify(window.juftlar([1,3,5]))==='[]' && JSON.stringify(window.juftlar([]))==='[]'","nom":"нет чётных или пусто → []"},
+    {"js":"var a=[2,5,6]; window.juftlar(a); return JSON.stringify(a)==='[2,5,6]'","nom":"исходный массив не меняется"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -955,10 +955,10 @@ function ortacha(baholar) {
 document.getElementById("n").textContent = ortacha([5, 4, 4]);
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.ortacha([5,4,4])===4.3","nom":"[5,4,4] → 4.3 (son)"},
+    {"js":"return window.ortacha([5,4,4])===4.3","nom":"[5,4,4] → 4.3 (число)"},
     {"js":"return window.ortacha([5,5])===5 && window.ortacha([3,4])===3.5","nom":"[5,5] → 5, [3,4] → 3.5"},
     {"js":"return window.ortacha([])===0","nom":"[] → 0"},
-    {"js":"return typeof window.ortacha([2,3,3])==='number'","nom":"Тип результата number"}
+    {"js":"return typeof window.ortacha([2,3,3])==='number'","nom":"тип результата — number"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -983,9 +983,9 @@ function tanishtir(t) {
 document.getElementById("n").textContent = tanishtir({ ism: "Aziza", familiya: "Karimova", kurs: 3 });
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.tanishtir({ism:'Aziza',familiya:'Karimova',kurs:3})==='Aziza Karimova, 3-kurs'","nom":"Азиза Каримова, 3-й курс"},
-    {"js":"return window.tanishtir({familiya:'Toshev',ism:'Jasur',kurs:2,guruh:'KI-24'})==='Jasur Toshev, 2-kurs'","nom":"порядок свойств и дополнительное свойство не мешают"},
-    {"js":"return window.tanishtir({ism:'Malika',familiya:'Olimova'})==='Malika Olimova, 1-kurs'","nom":"отсутствует курс → 1-курс"}
+    {"js":"return window.tanishtir({ism:'Aziza',familiya:'Karimova',kurs:3})==='Aziza Karimova, 3-kurs'","nom":"«Aziza Karimova, 3-kurs»"},
+    {"js":"return window.tanishtir({familiya:'Toshev',ism:'Jasur',kurs:2,guruh:'KI-24'})==='Jasur Toshev, 2-kurs'","nom":"порядок свойств и лишнее свойство не мешают"},
+    {"js":"return window.tanishtir({ism:'Malika',familiya:'Olimova'})==='Malika Olimova, 1-kurs'","nom":"нет kurs → «1-kurs»"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1011,8 +1011,8 @@ document.getElementById("n").textContent = `${r.soni} ta, ${r.summa} so‘m`;
   </script>
   <script type="application/json" class="talablar">[
     {"js":"var r=window.savatJami([{nom:'Non',narx:4000,soni:3},{nom:'Sut',narx:12000,soni:2}]); return r.soni===5 && r.summa===36000","nom":"Non×3 + Sut×2 → {soni: 5, summa: 36000}"},
-    {"js":"var r=window.savatJami([]); return r.soni===0 && r.summa===0","nom":"bo‘sh savat → {soni: 0, summa: 0}"},
-    {"js":"var r=window.savatJami([{nom:'Choy',narx:28000,soni:1}]); return r.soni===1 && r.summa===28000","nom":"bitta mahsulot"}
+    {"js":"var r=window.savatJami([]); return r.soni===0 && r.summa===0","nom":"пустая корзина → {soni: 0, summa: 0}"},
+    {"js":"var r=window.savatJami([{nom:'Choy',narx:28000,soni:1}]); return r.soni===1 && r.summa===28000","nom":"один товар"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1043,9 +1043,9 @@ function qidir(kontaktlar, soz) {
 document.getElementById("n").textContent = (qidir(kontaktlar, "az") || []).join(", ");
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var k=[{ism:'Aziza'},{ism:'Azamat'},{ism:'Bekzod'},{ism:'Nazira'}]; return JSON.stringify(window.qidir(k,'az'))==='[\"Aziza\",\"Azamat\",\"Nazira\"]'","nom":"az → Азиза, Азамат, Назира"},
-    {"js":"var k=[{ism:'Aziza'},{ism:'Azamat'},{ism:'Bekzod'},{ism:'Nazira'}]; return JSON.stringify(window.qidir(k,'  BEK '))==='[\"Bekzod\"]'","nom":"БЕЗ → Без (не чувствителен к буквам и пробелу)"},
-    {"js":"var k=[{ism:'Aziza'},{ism:'Bekzod'}]; return JSON.stringify(window.qidir(k,'xyz'))==='[]'","nom":"topilmasa → []"}
+    {"js":"var k=[{ism:'Aziza'},{ism:'Azamat'},{ism:'Bekzod'},{ism:'Nazira'}]; return JSON.stringify(window.qidir(k,'az'))==='[\"Aziza\",\"Azamat\",\"Nazira\"]'","nom":"«az» → Aziza, Azamat, Nazira"},
+    {"js":"var k=[{ism:'Aziza'},{ism:'Azamat'},{ism:'Bekzod'},{ism:'Nazira'}]; return JSON.stringify(window.qidir(k,'  BEK '))==='[\"Bekzod\"]'","nom":"«  BEK » → Bekzod (не чувствительно к регистру и пробелам)"},
+    {"js":"var k=[{ism:'Aziza'},{ism:'Bekzod'}]; return JSON.stringify(window.qidir(k,'xyz'))==='[]'","nom":"если не найдено → []"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1078,7 +1078,7 @@ document.getElementById("n").textContent = JSON.stringify(
   </script>
   <script type="application/json" class="talablar">[
     {"js":"var r=window.guruhla([{ism:'A',guruh:'KI-21'},{ism:'B',guruh:'KI-21'},{ism:'C',guruh:'KI-22'}]); return r['KI-21']===2 && r['KI-22']===1 && Object.keys(r).length===2","nom":"{KI-21: 2, KI-22: 1}"},
-    {"js":"var r=window.guruhla([]); return r && typeof r==='object' && Object.keys(r).length===0","nom":"bo‘sh massiv → {}"},
+    {"js":"var r=window.guruhla([]); return r && typeof r==='object' && Object.keys(r).length===0","nom":"пустой массив → {}"},
     {"js":"var r=window.guruhla([{guruh:'X'},{guruh:'Y'},{guruh:'X'},{guruh:'Z'},{guruh:'X'}]); return r.X===3 && r.Y===1 && r.Z===1","nom":"{X: 3, Y: 1, Z: 1}"}
   ]</script>
   <script type="text/plain" class="yechim">
@@ -1113,9 +1113,9 @@ const mahsulotlar = [
 
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return document.querySelectorAll('#royxat li').length===3","nom":"#royxat da 3 ta li"},
-    {"js":"var l=document.querySelectorAll('#royxat li'); return l.length===3 && l[0].textContent.trim()==='Sichqoncha — 99000 so‘m' && l[1].textContent.trim()==='Powerbank — 185000 so‘m' && l[2].textContent.trim()==='Simsiz quloqchin — 249000 so‘m'","nom":"Порядок и формат: Мышь, Powerbank, Беспроводные наушники"},
-    {"js":"var t=document.getElementById('royxat').textContent; return t.indexOf('Smart soat')<0 && t.indexOf('Kolonka')<0","nom":"Ничего ценнее 300000 (Смарт-часы, Колонка)"}
+    {"js":"return document.querySelectorAll('#royxat li').length===3","nom":"в #royxat 3 элемента li"},
+    {"js":"var l=document.querySelectorAll('#royxat li'); return l.length===3 && l[0].textContent.trim()==='Sichqoncha — 99000 so‘m' && l[1].textContent.trim()==='Powerbank — 185000 so‘m' && l[2].textContent.trim()==='Simsiz quloqchin — 249000 so‘m'","nom":"порядок и формат: Sichqoncha, Powerbank, Simsiz quloqchin"},
+    {"js":"var t=document.getElementById('royxat').textContent; return t.indexOf('Smart soat')<0 && t.indexOf('Kolonka')<0","nom":"тех, что дороже 300000 (Smart soat, Kolonka), нет"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1149,10 +1149,10 @@ document.getElementById("n").textContent = (top3([
 ]) || []).join(", ");
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var a=[{ism:'Aziza',ball:87},{ism:'Bekzod',ball:92},{ism:'Dilnoza',ball:54},{ism:'Nodira',ball:96}]; return JSON.stringify(window.top3(a))==='[\"Nodira\",\"Bekzod\",\"Aziza\"]'","nom":"→ Нодира, Бекзод, Азиза"},
-    {"js":"var a=[{ism:'Aziza',ball:87},{ism:'Bekzod',ball:92},{ism:'Dilnoza',ball:54}]; window.top3(a); return a[0].ism==='Aziza' && a[2].ism==='Dilnoza'","nom":"сохранится оригинальный массивный порядок"},
-    {"js":"return JSON.stringify(window.top3([{ism:'Jasur',ball:70}]))==='[\"Jasur\"]' && JSON.stringify(window.top3([]))==='[]'","nom":"1 штука → [Действие], пустое → []"},
-    {"js":"var a=[{ism:'A',ball:9},{ism:'B',ball:100},{ism:'C',ball:10},{ism:'D',ball:11}]; return JSON.stringify(window.top3(a))==='[\"B\",\"D\",\"C\"]'","nom":"числовая сортировка (9, 10, 11, 100 правильно сортируются)"}
+    {"js":"var a=[{ism:'Aziza',ball:87},{ism:'Bekzod',ball:92},{ism:'Dilnoza',ball:54},{ism:'Nodira',ball:96}]; return JSON.stringify(window.top3(a))==='[\"Nodira\",\"Bekzod\",\"Aziza\"]'","nom":"→ Nodira, Bekzod, Aziza"},
+    {"js":"var a=[{ism:'Aziza',ball:87},{ism:'Bekzod',ball:92},{ism:'Dilnoza',ball:54}]; window.top3(a); return a[0].ism==='Aziza' && a[2].ism==='Dilnoza'","nom":"порядок исходного массива сохраняется"},
+    {"js":"return JSON.stringify(window.top3([{ism:'Jasur',ball:70}]))==='[\"Jasur\"]' && JSON.stringify(window.top3([]))==='[]'","nom":"1 эл. → [Jasur], пусто → []"},
+    {"js":"var a=[{ism:'A',ball:9},{ism:'B',ball:100},{ism:'C',ball:10},{ism:'D',ball:11}]; return JSON.stringify(window.top3(a))==='[\"B\",\"D\",\"C\"]'","nom":"числовая сортировка (9, 10, 11, 100 идут правильно)"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1196,7 +1196,7 @@ const eng = postlar.sort((a, b) => a.korish - b.korish)[0];
 document.getElementById("n").textContent = `Jami: ${jami}, eng mashhur: ${eng.sarlavha}`;
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return document.getElementById('n').textContent.trim()==='Jami: 9300, eng mashhur: Imtihon jadvali'","nom":"Всего: 9300, наиболее популярные: Экзаменационная таблица"}
+    {"js":"return document.getElementById('n').textContent.trim()==='Jami: 9300, eng mashhur: Imtihon jadvali'","nom":"«Jami: 9300, eng mashhur: Imtihon jadvali»"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- To‘g‘ri JS:
@@ -1250,11 +1250,11 @@ function statistika(postlar) {
 // sahifaga chiqarish
     </script>
     <script type="application/json" class="talablar">[
-      {"js":"var p=[{sarlavha:'A',korish:100,layk:1},{sarlavha:'B',korish:300,layk:2},{sarlavha:'C',korish:201,layk:3}]; var r=window.statistika(p); return r.jami===601 && r.ortacha===200 && r.eng==='B'","nom":"статистика: всего 601, в среднем 200, наиболее B"},
-      {"js":"var r=window.statistika([]); return r.jami===0 && r.ortacha===0 && r.eng===null","nom":"bo‘sh massiv → {0, 0, null}"},
-      {"js":"var p=[{sarlavha:'A',korish:5,layk:1},{sarlavha:'B',korish:9,layk:1}]; window.statistika(p); return p[0].sarlavha==='A'","nom":"статистика не изменяет исходный массив"},
-      {"js":"return document.getElementById('jami').textContent.replace(/\\s/g,'')==='13900' && document.getElementById('ortacha').textContent.replace(/\\s/g,'')==='2780'","nom":"Всего 13900 на странице , в среднем 2780"},
-      {"js":"var l=document.querySelectorAll('#top li'); return l.length===3 && l[0].textContent.trim()==='Imtihon jadvali — 5400' && l[1].textContent.trim()==='Stipendiya to‘landi — 3900' && l[2].textContent.trim()==='Dars jadvali o‘zgardi — 2100'","nom":"#top: 3 ta post to‘g‘ri tartib va formatda"},
+      {"js":"var p=[{sarlavha:'A',korish:100,layk:1},{sarlavha:'B',korish:300,layk:2},{sarlavha:'C',korish:201,layk:3}]; var r=window.statistika(p); return r.jami===601 && r.ortacha===200 && r.eng==='B'","nom":"statistika: всего 601, среднее 200, лидер «B»"},
+      {"js":"var r=window.statistika([]); return r.jami===0 && r.ortacha===0 && r.eng===null","nom":"пустой массив → {0, 0, null}"},
+      {"js":"var p=[{sarlavha:'A',korish:5,layk:1},{sarlavha:'B',korish:9,layk:1}]; window.statistika(p); return p[0].sarlavha==='A'","nom":"statistika не меняет исходный массив"},
+      {"js":"return document.getElementById('jami').textContent.replace(/\\s/g,'')==='13900' && document.getElementById('ortacha').textContent.replace(/\\s/g,'')==='2780'","nom":"На странице: всего 13900, среднее 2780"},
+      {"js":"var l=document.querySelectorAll('#top li'); return l.length===3 && l[0].textContent.trim()==='Imtihon jadvali — 5400' && l[1].textContent.trim()==='Stipendiya to‘landi — 3900' && l[2].textContent.trim()==='Dars jadvali o‘zgardi — 2100'","nom":"#top: 3 поста в правильном порядке и формате"},
       {"js":"return document.getElementById('layk').textContent.trim()==='3'","nom":"#layk = 3"}
     ]</script>
     <script type="text/plain" class="yechim">
@@ -1293,11 +1293,11 @@ document.getElementById("top").innerHTML = [...postlar]
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какой метод для получения одного числа (например, суммы) из массива?","o":["reduce","map","filter","forEach"],"a":0,"e":"reduce собирает массив в одно значение."},
-   {"q":"<code>[{n:1},{n:2}].map(x =&gt; x.n * 10)</code> natijasi?","o":["[10, 20]","[{n:10},{n:20}]","30","[1, 2]"],"a":0,"e":"map создает новую величину (число) из каждого объекта."},
-   {"q":"Отсортировать без нарушения исходного массива?","o":["<code>[...a].sort(fn)</code>","<code>a.sort(fn)</code>","<code>a.sort(fn).slice()</code>","<code>sort(a)</code>"],"a":0,"e":"Avval nusxa, keyin sort. a.sort().slice() — a baribir saralanib bo‘ladi."},
-   {"q":"Метод, который массивирует пары ключа-ценности объекта?","o":["Object.entries","Object.keys","Object.values","Object.assign"],"a":0,"e":"entries → [ключ, значение], ...]."},
-   {"q":"<code>const {ism, yosh = 18} = {ism: \"Aziz\"}</code> dan keyin yosh nechaga teng?","o":["18","undefined","null","Ошибка"],"a":0,"e":"Используется в деструктуризации, когда не существует стандартного значения."}]
+  [{"q":"Какой метод получает из массива одно число (например, сумму)?","o":["reduce","map","filter","forEach"],"a":0,"e":"reduce сворачивает массив в одно значение."},
+   {"q":"Каков результат <code>[{n:1},{n:2}].map(x =&gt; x.n * 10)</code>?","o":["[10, 20]","[{n:10},{n:20}]","30","[1, 2]"],"a":0,"e":"map делает из каждого объекта новое значение (число)."},
+   {"q":"Как отсортировать, не испортив исходный массив?","o":["<code>[...a].sort(fn)</code>","<code>a.sort(fn)</code>","<code>a.sort(fn).slice()</code>","<code>sort(a)</code>"],"a":0,"e":"Сначала копия, потом sort. При a.sort().slice() массив a всё равно отсортируется."},
+   {"q":"Какой метод выдаёт пары ключ-значение объекта в виде массива?","o":["Object.entries","Object.keys","Object.values","Object.assign"],"a":0,"e":"entries → [[ключ, значение], …]."},
+   {"q":"Чему равен yosh после <code>const {ism, yosh = 18} = {ism: \"Aziz\"}</code>?","o":["18","undefined","null","Ошибка"],"a":0,"e":"Значение по умолчанию в деструктуризации применяется, когда свойства нет."}]
   </script></div>
 </section>
 
@@ -1324,7 +1324,7 @@ document.getElementById("top").innerHTML = [...postlar]
     <li>По желанию (+): прочитайте XML-строку с помощью <code>DOMParser</code>, получите те же данные через <code>querySelectorAll</code> и сравните два способа по объёму кода.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Kutubxona: kitoblar (nom, muallif, yil, janr, mavjud). So‘rovlar: janr bo‘yicha soni; 2000-yildan keyingilar; eng eski kitob.","Футбольная лига: команды (название, игра, победа, поединок, поражение).","Onlayn do‘kon: mahsulotlar (nom, kategoriya, narx, reyting). Kategoriya bo‘yicha o‘rtacha narx; reyting ≥ 4.5; eng arzon 3 ta.","Avtobus yo‘nalishlari: (raqam, bekatlar soni, uzunlik km, interval daq). Eng uzun yo‘nalish; jami bekatlar; interval ≤ 10.","Imtihon natijalari: talabalar (ism, fan, ball). Fan bo‘yicha o‘rtacha; 55 dan pastlar; har fanning eng yaxshisi.","Kinoteatr: seanslar (film, zal, vaqt, sotilgan, sig‘im). Bandlik foizi (map); to‘lgan seanslar; film bo‘yicha jami tomoshabin.","Ob-havo arxivi: kunlar (sana, harorat, yog‘in mm). O‘rtacha harorat; yomg‘irli kunlar; eng issiq 3 kun.","Kafe buyurtmalari: (stol, taomlar massivi, summa, vaqt). Stol bo‘yicha jami; eng katta buyurtma; 12:00–14:00 dagilar.","Sport zali: a’zolar (ism, yosh, abonement turi, tashriflar). Tur bo‘yicha soni; faol (≥ 12 tashrif); o‘rtacha yosh.","Telegram kanal: postlar (sarlavha, ko‘rish, layk, sana). Engagement (layk/ko‘rish %) map; top-3; oy bo‘yicha guruhlash.","Talabalar turar joyi: xonalar (raqam, qavat, sig‘im, band). Bo‘sh joylar soni; qavat bo‘yicha bandlik; to‘lgan xonalar.","Mobil ilovalar reytingi: (nom, kategoriya, yuklab olish, baho). Kategoriya bo‘yicha jami yuklab olish; baho ≥ 4.7; eng mashhur."]
+  ["Библиотека: книги (название, автор, год, жанр, наличие). Запросы: количество по жанрам; изданные после 2000 года; самая старая книга.","Футбольная лига: команды (название, игры, победы, ничьи, поражения). Очки (map), таблица (sort), больше всего ничьих.","Интернет-магазин: товары (название, категория, цена, рейтинг). Средняя цена по категориям; рейтинг ≥ 4.5; 3 самых дешёвых.","Автобусные маршруты: (номер, число остановок, длина км, интервал мин). Самый длинный маршрут; всего остановок; интервал ≤ 10.","Результаты экзамена: студенты (имя, предмет, балл). Среднее по предмету; ниже 55; лучший по каждому предмету.","Кинотеатр: сеансы (фильм, зал, время, продано, вместимость). Процент заполняемости (map); полные сеансы; всего зрителей по фильмам.","Архив погоды: дни (дата, температура, осадки мм). Средняя температура; дождливые дни; 3 самых жарких дня.","Заказы кафе: (стол, массив блюд, сумма, время). Итог по столам; самый крупный заказ; сделанные с 12:00 до 14:00.","Спортзал: члены (имя, возраст, тип абонемента, посещения). Количество по типам; активные (≥ 12 посещений); средний возраст.","Telegram-канал: посты (заголовок, просмотры, лайки, дата). Engagement (лайки/просмотры %) через map; топ-3; группировка по месяцам.","Студенческое общежитие: комнаты (номер, этаж, вместимость, занято). Число свободных мест; заполненность по этажам; полные комнаты.","Рейтинг мобильных приложений: (название, категория, загрузки, оценка). Всего загрузок по категориям; оценка ≥ 4.7; самое популярное."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1543,7 +1543,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1555,7 +1555,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1666,7 +1666,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

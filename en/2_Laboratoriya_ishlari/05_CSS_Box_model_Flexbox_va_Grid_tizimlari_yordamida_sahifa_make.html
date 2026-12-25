@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Maket (layout)","d":"The layout of the page blocks: where is the header, menu, main part, side panel, footer."},
-   {"t":"Container and element","d":"<code>display: flex</code> yoki <code>grid</code> yozilgan ota — konteyner; uning bevosita farzandlari — flex/grid elementlari (items)."},
-   {"t":"offsetWidth","d":"The actual width of the element as measured by the browser (up to the border, without margin). Also visible in DevTools → Computed panel."},
-   {"t":"margin: 0 auto","d":"Horizontal centering of a block element with given width: left and right margins equals space."},
-   {"t":"flex-wrap","d":"Move flex elements to the next row if there is not enough space: <code>flex-wrap: wrap</code>."},
-   {"t":"grid-template-areas","d":"Grid maketini «rasm» qilib chizish: <code>\"header header\" \"aside main\"</code>; elementlar <code>grid-area</code> nomi bilan joylashadi."},
-   {"t":"auto-fit + minmax()","d":"<code>repeat(auto-fit, minmax(160px, 1fr))</code> — kenglikka qarab ustunlar soni o‘zi o‘zgaradi, media so‘rovsiz."},
-   {"t":"DevTools (F12)","d":"In the browser, the Elements, Computed, Flexbox/Grid badges are used to draw a layout."}
+   {"t":"Layout","d":"A layout scheme of page blocks: where the header, menu, main content, sidebar and footer sit."},
+   {"t":"Container and item","d":"A parent with <code>display: flex</code> or <code>grid</code> is a container; its direct children are flex/grid items."},
+   {"t":"offsetWidth","d":"The element’s actual width as measured by the browser (up to the border, without margin). You can also see it in the DevTools → Computed panel."},
+   {"t":"margin: 0 auto","d":"Horizontally centring a block element of a given width: the left and right margins share the free space equally."},
+   {"t":"flex-wrap","d":"Moving flex items to the next line when there is not enough room: <code>flex-wrap: wrap</code>."},
+   {"t":"grid-template-areas","d":"Drawing the grid layout as a “picture”: <code>\"header header\" \"aside main\"</code>; elements are placed by their <code>grid-area</code> name."},
+   {"t":"auto-fit + minmax()","d":"<code>repeat(auto-fit, minmax(160px, 1fr))</code>: the number of columns adjusts itself to the width, without media queries."},
+   {"t":"DevTools (F12)","d":"Developer tools built into the browser: Elements, Computed and the Flexbox/Grid badges draw the layout for you."}
   ]
   </script></div>
 </section>
@@ -713,10 +713,10 @@ code{color:var(--accent)}
     <tr><td>Page sketch</td><td><code>grid-template-areas</code> + <code>grid-area</code></td><td>each name must form a rectangle</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"<code>justify-content</code> It works even if it's written to the child element.","a":false,"e":"It is a container property. one element per child in the alignment <code>align-self</code> or <code>margin-left: auto</code> There is."},
-   {"s":"<code>margin: 0 auto</code> does not center the block with no width.","a":true,"e":"A block occupies the entire width along the silent with no space to center."},
-   {"s":"<code>grid-template-areas</code> A single name can also be represented by the letter G.","a":false,"e":"Every square has to be a rectangle, otherwise the whole rule is broken."},
-   {"s":"<code>gap</code> This feature works on both Flexbox and Grid.","a":true,"e":"Most modern browsers support speech for flex as well."}]
+  [{"s":"<code>justify-content</code> works even when written on a child element.","a":false,"e":"It is a property of the container (parent). To align a single child there is <code>align-self</code> or <code>margin-left: auto</code>."},
+   {"s":"<code>margin: 0 auto</code> does not centre a block that has no width set.","a":true,"e":"By default a block takes the full width, leaving no free space for centring."},
+   {"s":"In <code>grid-template-areas</code> one name can be arranged in the shape of the letter “L”.","a":false,"e":"Every area must be a rectangle, otherwise the whole rule is discarded."},
+   {"s":"The <code>gap</code> property works in both Flexbox and Grid.","a":true,"e":"All modern browsers support gap for flex as well."}]
   </script></div>
 </section>
 
@@ -875,14 +875,14 @@ footer { grid-area: footer; background: #11142A; color: #ccc; padding: 10px; fon
     var R=4,C=4, rang={header:'#93C5FD',nav:'#FDE68A',main:'#86EFAC',aside:'#F9A8D4',footer:'#C4B5FD',hero:'#FDBA74','.':'transparent'};
     var nomlar=['header','nav','hero','main','aside','footer','.'], joriy='header', k=[], bos=false;
     var P={
-      blog:['header header header','acid main main','acid main main','footer footer footer'],
-      dash:['header type header','variety main main acid','variety main main acid','type footer footer footer'],
-      hg:['header header header','variety main main acid','variety main main acid','footer footer footer'],
-      g:['header header header','main acid','main acidic acid','footer footer footer'],
+      blog:['header header header header','aside main main main','aside main main main','footer footer footer footer'],
+      dash:['nav header header header','nav main main aside','nav main main aside','nav footer footer footer'],
+      hg:['header header header header','nav main main aside','nav main main aside','footer footer footer footer'],
+      g:['header header header header','main main main aside','main aside aside aside','footer footer footer footer'],
       toza:['. . . .','. . . .','. . . .','. . . .']
     };
     var pal=w.querySelector('.a05-pal'), to=w.querySelector('.a05-to'), kor=w.querySelector('.a05-kor'), msg=w.querySelector('.a05-msg'), css=w.querySelector('.a05-css');
-    nomlar.forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.textContent=n==='.'?'. (bo‘sh)':n; b.style.background=n==='.'?'var(--surface-2)':rang[n]; if(n==='.') b.style.color='var(--text)'; b.addEventListener('click',function(){joriy=n;belgi();}); b.setAttribute('data-n',n); pal.appendChild(b); });
+    nomlar.forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.textContent=n==='.'?'. (empty)':n; b.style.background=n==='.'?'var(--surface-2)':rang[n]; if(n==='.') b.style.color='var(--text)'; b.addEventListener('click',function(){joriy=n;belgi();}); b.setAttribute('data-n',n); pal.appendChild(b); });
     function belgi(){ pal.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-n')===joriy); }); }
     for(var i=0;i<R*C;i++){ (function(i){ var d=document.createElement('div'); d.addEventListener('mousedown',function(e){e.preventDefault();bos=true;bo(i);}); d.addEventListener('mouseenter',function(){ if(bos) bo(i); }); d.addEventListener('click',function(){ if(!bos) bo(i); }); to.appendChild(d); })(i); }
     document.addEventListener('mouseup',function(){bos=false;});
@@ -906,9 +906,9 @@ footer { grid-area: footer; background: #11142A; color: #ccc; padding: 10px; fon
       var qabul=kor.style.gridTemplateAreas!=='none' && kor.style.gridTemplateAreas!=='';
       bor.forEach(function(n){ var d=document.createElement('div'); d.textContent=n; d.style.background=rang[n]; if(qabul) d.style.gridArea=n; kor.appendChild(d); });
       var x=tekshir();
-      if(!bor.length){ msg.className='a05-msg no'; msg.textContent='No fields have been drawn yet.'; }
-      else if(x.length||!qabul){ msg.className='a05-msg no'; msg.textContent='The browser has rejected grid-template-area:'+x.join(', ')+'So it\'s a simple sequence of cells.'; }
-      else { msg.className='a05-msg ok'; msg.textContent='✓ Maket to‘g‘ri: '+bor.length+' Copy the CSS and paste it into your Template 3 editor.'; }
+      if(!bor.length){ msg.className='a05-msg no'; msg.textContent='No area has been drawn yet.'; }
+      else if(x.length||!qabul){ msg.className='a05-msg no'; msg.textContent='✕ The browser rejected grid-template-areas: the area “'+x.join(', ')+'” is not a rectangle. As a result the elements fell into the cells one after another.'; }
+      else { msg.className='a05-msg ok'; msg.textContent='✓ The layout is valid: '+bor.length+' area(s), all rectangular. Copy the CSS and try it in the Example 3 editor.'; }
     }
     w.querySelectorAll('[data-p]').forEach(function(b){ b.addEventListener('click',function(){ yukla(b.getAttribute('data-p')); }); });
     belgi(); yukla('blog');
@@ -917,11 +917,11 @@ footer { grid-area: footer; background: #11142A; color: #ccc; padding: 10px; fon
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Qancha keng?","task":"<pre class=\"code\">.quti { width: 200px; padding: 20px; border: 5px solid; }</pre><p>box-sizing yozilmagan. Namuna 1 muharririda sinang.</p>","predict":{"q":"How many pixels wide is this box on the screen?","o":["200px","250px","245px","225px"],"a":1},"result":"<code>250px</code>","why":"Sukut — content-box: 200 + 2×20 + 2×5 = 250px.","more":"With border-box, it would be exactly 200px and the content would be shrunk to 150px."},
-   {"t":"Marginlar qo‘shiladimi?","task":"<pre class=\"code\">.a { margin-bottom: 20px; }\n.b { margin-top: 30px; }</pre><p>.a va .b — ketma-ket kelgan oddiy bloklar.</p>","predict":{"q":"The distance between them?","o":["50px","30px","20px","10px"],"a":1},"result":"<code>30px</code>","why":"Vertical margins collapse: the larger one is taken.","more":"That's not going to happen inside a Flex or grid container there is 50px."},
-   {"t":"Ustunda justify-content","task":"<pre class=\"code\">.k { display: flex; flex-direction: column;\n     height: 300px; justify-content: center; }</pre>","predict":{"q":"In what direction do the elements center?","o":["Gorizontal","Vertikal","Ikkala yo‘nalishda","Hech qaysi"],"a":1},"result":"<b>vertikal</b>","why":"In column, the main arrow is vertical and justify-content always controls the main arrow.","more":"This is the case for horizontal centering <code>align-items: center</code>."},
-   {"t":"What does fr get?","task":"<pre class=\"code\">.g { display: grid; width: 600px;\n     grid-template-columns: 200px 1fr; }</pre>","predict":{"q":"The width of the second column?","o":["300px","400px","200px","600px"],"a":1},"result":"<code>400px</code>","why":"fr — qat’iy o‘lchamlar ajratilgandan keyin <b>qolgan</b> joy: 600 − 200 = 400px.","more":"<code>1fr 1fr</code> And when you're in the middle, it's 300px."},
-   {"t":"width to inline element","task":"<pre class=\"code\">span { width: 150px; background: gold; }</pre>","predict":{"q":"What's the width of span?","o":["150px","Matn uzunligicha","0","Butun qator"],"a":1},"result":"<b>matn uzunligicha</b>","why":"width and height don't affect inline elements.","more":"<code>display: inline-block</code> or a flex element, works."}]
+  [{"t":"How wide?","task":"<pre class=\"code\">.quti { width: 200px; padding: 20px; border: 5px solid; }</pre><p>box-sizing is not set. Try it in the Sample 1 editor.</p>","predict":{"q":"How many pixels wide is the box on screen?","o":["200px","250px","245px","225px"],"a":1},"result":"<code>250px</code>","why":"The default is content-box: 200 + 2×20 + 2×5 = 250px.","more":"With border-box it would be exactly 200px, and the content would shrink to 150px."},
+   {"t":"Do margins add up?","task":"<pre class=\"code\">.a { margin-bottom: 20px; }\n.b { margin-top: 30px; }</pre><p>.a and .b are ordinary blocks that follow one another.</p>","predict":{"q":"What is the distance between them?","o":["50px","30px","20px","10px"],"a":1},"result":"<code>30px</code>","why":"Vertical margins collapse (margin collapsing): the larger one is taken.","more":"This does not happen inside a flex or grid container — there it would be 50px."},
+   {"t":"justify-content in a column","task":"<pre class=\"code\">.k { display: flex; flex-direction: column;\n     height: 300px; justify-content: center; }</pre>","predict":{"q":"In which direction are the elements centred?","o":["Horizontal","Vertical","In both directions","None of them"],"a":1},"result":"<b>vertical</b>","why":"With column the main axis is vertical, and justify-content always controls the main axis.","more":"To centre horizontally in this case, use <code>align-items: center</code>."},
+   {"t":"What does fr get?","task":"<pre class=\"code\">.g { display: grid; width: 600px;\n     grid-template-columns: 200px 1fr; }</pre>","predict":{"q":"Width of the second column?","o":["300px","400px","200px","600px"],"a":1},"result":"<code>400px</code>","why":"fr is the space <b>left over</b> after fixed sizes are allocated: 600 − 200 = 400px.","more":"With <code>1fr 1fr</code> it would be 300px each."},
+   {"t":"width on an inline element","task":"<pre class=\"code\">span { width: 150px; background: gold; }</pre>","predict":{"q":"How wide will the span be?","o":["150px","As wide as the text","0","The whole row"],"a":1},"result":"<b>as wide as the text</b>","why":"width and height have no effect on inline elements.","more":"Turn it into <code>display: inline-block</code> or a flex item and it works."}]
   </script></div>
 </section>
 
@@ -943,7 +943,7 @@ footer { grid-area: footer; background: #11142A; color: #ccc; padding: 10px; fon
   /* shu yerdan davom ettiring */
 }
   </script>
-  <script type="application/json" class="talablar">[{"js":"return document.querySelector('.karta').offsetWidth===280;","nom":"Map width exactly 280px (offsetWidth)"},{"js":"return window.getComputedStyle(document.querySelector('.karta')).paddingLeft==='20px';","nom":"Internal space is stored at 20px"},{"js":"return window.getComputedStyle(document.querySelector('.karta')).boxSizing==='border-box';","nom":"box-sizing: border-box is used"},{"js":"return window.getComputedStyle(document.querySelector('.karta')).marginBottom==='16px';","nom":"16px between cards (margin-bottom)"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return document.querySelector('.karta').offsetWidth===280;","nom":"Card width exactly 280px (offsetWidth)"},{"js":"return window.getComputedStyle(document.querySelector('.karta')).paddingLeft==='20px';","nom":"Inner spacing of 20px is preserved"},{"js":"return window.getComputedStyle(document.querySelector('.karta')).boxSizing==='border-box';","nom":"box-sizing: border-box is used"},{"js":"return window.getComputedStyle(document.querySelector('.karta')).marginBottom==='16px';","nom":"16px between the cards (margin-bottom)"}]</script>
   <script type="text/plain" class="yechim">
 <style>
 .karta {
@@ -972,7 +972,7 @@ footer { grid-area: footer; background: #11142A; color: #ccc; padding: 10px; fon
   padding: 16px;
 }
   </script>
-  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.konteyner')).maxWidth==='420px';","nom":"max-width: 420px"},{"js":"var r=document.querySelector('.konteyner').getBoundingClientRect(),o=document.documentElement.clientWidth-r.right;return r.left>14&&Math.abs(r.left-o)<=1;","nom":"Container horizontally centered (left and right spaces equal)"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.konteyner')).maxWidth==='420px';","nom":"max-width: 420px"},{"js":"var r=document.querySelector('.konteyner').getBoundingClientRect(),o=document.documentElement.clientWidth-r.right;return r.left>14&&Math.abs(r.left-o)<=1;","nom":"Container centred horizontally (equal space left and right)"}]</script>
   <script type="text/plain" class="yechim">
 <style>
 .konteyner {
@@ -1000,7 +1000,7 @@ header { background: #064E3B; padding: 12px 16px; border-radius: 12px; }
 .logo { color: #fff; font-size: 20px; }
 nav a { color: #A7F3D0; text-decoration: none; }
   </script>
-  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('header')).display==='flex';","nom":"header flex container"},{"js":"return window.getComputedStyle(document.querySelector('header')).justifyContent==='space-between';","nom":"Logo and menu space-between"},{"js":"return window.getComputedStyle(document.querySelector('header')).alignItems==='center';","nom":"Centered vertically (align-items: center)"},{"js":"var s=window.getComputedStyle(document.querySelector('nav'));return s.display==='flex'&&s.columnGap==='16px';","nom":"type flex, gap is 16px"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('header')).display==='flex';","nom":"header is a flex container"},{"js":"return window.getComputedStyle(document.querySelector('header')).justifyContent==='space-between';","nom":"Logo and menu at opposite edges (space-between)"},{"js":"return window.getComputedStyle(document.querySelector('header')).alignItems==='center';","nom":"Vertical centring (align-items: center)"},{"js":"var s=window.getComputedStyle(document.querySelector('nav'));return s.display==='flex'&&s.columnGap==='16px';","nom":"nav: flex, gap 16px"}]</script>
   <script type="text/plain" class="yechim">
 <style>
 header { background: #064E3B; padding: 12px 16px; border-radius: 12px;
@@ -1025,7 +1025,7 @@ nav a { color: #A7F3D0; text-decoration: none; }
   <script type="text/plain" class="css">
 .karta { background: #E0E7FF; padding: 18px; border-radius: 10px; text-align: center; }
   </script>
-  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.kartalar')).display==='flex';","nom":".kartalar — flex"},{"js":"return window.getComputedStyle(document.querySelector('.kartalar')).flexWrap==='wrap';","nom":"flex-wrap: wrap"},{"js":"return window.getComputedStyle(document.querySelector('.kartalar')).rowGap==='12px';","nom":"Map spacing is 12px"},{"js":"var s=window.getComputedStyle(document.querySelector('.karta'));return s.flexGrow==='1'&&s.flexShrink==='1'&&s.flexBasis==='180px';","nom":"The map is flex: 1 1 180px"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.kartalar')).display==='flex';","nom":".kartalar — flex"},{"js":"return window.getComputedStyle(document.querySelector('.kartalar')).flexWrap==='wrap';","nom":"flex-wrap: wrap"},{"js":"return window.getComputedStyle(document.querySelector('.kartalar')).rowGap==='12px';","nom":"12px between cards"},{"js":"var s=window.getComputedStyle(document.querySelector('.karta'));return s.flexGrow==='1'&&s.flexShrink==='1'&&s.flexBasis==='180px';","nom":"Card: flex: 1 1 180px"}]</script>
   <script type="text/plain" class="yechim">
 <style>
 .kartalar { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -1047,7 +1047,7 @@ nav a { color: #A7F3D0; text-decoration: none; }
 .ekran { height: 200px; background: #11142A; border-radius: 14px; }
 .oyna { background: #fff; padding: 16px 22px; border-radius: 12px; text-align: center; }
   </script>
-  <script type="application/json" class="talablar">[{"js":"var e=document.querySelector('.ekran').getBoundingClientRect(),o=document.querySelector('.oyna').getBoundingClientRect();return Math.abs((e.left+e.right)/2-(o.left+o.right)/2)<=1&&o.width<e.width-40;","nom":"Gorizontal markazda"},{"js":"var e=document.querySelector('.ekran').getBoundingClientRect(),o=document.querySelector('.oyna').getBoundingClientRect();return Math.abs((e.top+e.bottom)/2-(o.top+o.bottom)/2)<=1;","nom":"Vertikal markazda"},{"js":"var s=window.getComputedStyle(document.querySelector('.oyna'));return s.position==='static'&&s.marginTop==='0px'&&s.marginLeft==='0px';","nom":".oyna da margin/position ishlatilmagan"}]</script>
+  <script type="application/json" class="talablar">[{"js":"var e=document.querySelector('.ekran').getBoundingClientRect(),o=document.querySelector('.oyna').getBoundingClientRect();return Math.abs((e.left+e.right)/2-(o.left+o.right)/2)<=1&&o.width<e.width-40;","nom":"Centered horizontally"},{"js":"var e=document.querySelector('.ekran').getBoundingClientRect(),o=document.querySelector('.oyna').getBoundingClientRect();return Math.abs((e.top+e.bottom)/2-(o.top+o.bottom)/2)<=1;","nom":"Centered vertically"},{"js":"var s=window.getComputedStyle(document.querySelector('.oyna'));return s.position==='static'&&s.marginTop==='0px'&&s.marginLeft==='0px';","nom":"no margin/position used in .oyna"}]</script>
   <script type="text/plain" class="yechim">
 <style>
 .ekran { height: 200px; background: #11142A; border-radius: 14px;
@@ -1069,7 +1069,7 @@ nav a { color: #A7F3D0; text-decoration: none; }
   <script type="text/plain" class="css">
 .galereya div { background: #FCE7F3; min-height: 60px; display: grid; place-items: center; font-size: 28px; border-radius: 8px; }
   </script>
-  <script type="application/json" class="talablar">[{"js":"var s=window.getComputedStyle(document.querySelector('.galereya'));return s.display==='grid'&&s.gridTemplateColumns.trim().split(/\\s+/).length===4;","nom":".galereya — 4 ustunli grid"},{"js":"var c=window.getComputedStyle(document.querySelector('.galereya')).gridTemplateColumns.trim().split(/\\s+/);return Math.abs(parseFloat(c[0])-parseFloat(c[3]))<1;","nom":"Columns are equal (1fr)"},{"js":"return window.getComputedStyle(document.querySelector('.galereya')).columnGap==='8px';","nom":"gap: 8px"},{"js":"var d=document.querySelectorAll('.galereya div'),k=d[0].getBoundingClientRect(),o=d[1].getBoundingClientRect();return k.width>o.width*1.8&&k.height>o.height*1.8;","nom":".katta 2×2 katakni egallaydi"}]</script>
+  <script type="application/json" class="talablar">[{"js":"var s=window.getComputedStyle(document.querySelector('.galereya'));return s.display==='grid'&&s.gridTemplateColumns.trim().split(/\\s+/).length===4;","nom":".galereya — 4-column grid"},{"js":"var c=window.getComputedStyle(document.querySelector('.galereya')).gridTemplateColumns.trim().split(/\\s+/);return Math.abs(parseFloat(c[0])-parseFloat(c[3]))<1;","nom":"Columns equal (1fr)"},{"js":"return window.getComputedStyle(document.querySelector('.galereya')).columnGap==='8px';","nom":"gap: 8px"},{"js":"var d=document.querySelectorAll('.galereya div'),k=d[0].getBoundingClientRect(),o=d[1].getBoundingClientRect();return k.width>o.width*1.8&&k.height>o.height*1.8;","nom":".katta occupies 2×2 cells"}]</script>
   <script type="text/plain" class="yechim">
 <style>
 .galereya { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -1097,7 +1097,7 @@ aside { background: #DBEAFE; padding: 12px; }
 main { background: #F8FAFF; padding: 12px; min-height: 100px; }
 footer { background: #11142A; color: #ddd; padding: 10px; }
   </script>
-  <script type="application/json" class="talablar">[{"js":"var s=window.getComputedStyle(document.querySelector('.sahifa'));return s.display==='grid'&&s.gridTemplateAreas!=='none';","nom":".sahifa — grid, grid-template-areas berilgan"},{"js":"var s=document.querySelector('.sahifa').getBoundingClientRect(),h=document.querySelector('header').getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();return Math.abs(h.width-s.width)<2&&h.top<m.top;","nom":"header, full width above"},{"js":"var a=document.querySelector('aside').getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();return Math.abs(a.top-m.top)<2&&a.left<m.left&&Math.abs(a.width-180)<2;","nom":"acid on the left (180px), side by side with main"},{"js":"var s=document.querySelector('.sahifa').getBoundingClientRect(),f=document.querySelector('footer').getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();return Math.abs(f.width-s.width)<2&&f.top>=m.bottom;","nom":"the footer down, full width"}]</script>
+  <script type="application/json" class="talablar">[{"js":"var s=window.getComputedStyle(document.querySelector('.sahifa'));return s.display==='grid'&&s.gridTemplateAreas!=='none';","nom":".sahifa — grid with grid-template-areas"},{"js":"var s=document.querySelector('.sahifa').getBoundingClientRect(),h=document.querySelector('header').getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();return Math.abs(h.width-s.width)<2&&h.top<m.top;","nom":"header at the top, full width"},{"js":"var a=document.querySelector('aside').getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();return Math.abs(a.top-m.top)<2&&a.left<m.left&&Math.abs(a.width-180)<2;","nom":"aside on the left (180px), next to main"},{"js":"var s=document.querySelector('.sahifa').getBoundingClientRect(),f=document.querySelector('footer').getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();return Math.abs(f.width-s.width)<2&&f.top>=m.bottom;","nom":"footer at the bottom, full width"}]</script>
   <script type="text/plain" class="yechim">
 <style>
 .sahifa {
@@ -1132,7 +1132,7 @@ footer { grid-area: footer; background: #11142A; color: #ddd; padding: 10px; }
   <script type="text/plain" class="css">
 .xizmatlar div { background: #ECFDF5; border: 1px solid #A7F3D0; padding: 16px; border-radius: 10px; text-align: center; }
   </script>
-  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.xizmatlar')).display==='grid';","nom":".xizmatlar — grid"},{"js":"for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){var t=r[j].style&&r[j].style.gridTemplateColumns;if(t&&/auto-(fit|fill)/.test(t)&&/minmax\\(\\s*150px/.test(t))return true;}}return false;","nom":"repeat(auto-fit, minmax(150px, 1fr)) ishlatilgan"},{"js":"return window.getComputedStyle(document.querySelector('.xizmatlar')).columnGap==='10px';","nom":"gap: 10px"},{"js":"for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media)return false;}}return true;","nom":"@media ishlatilmagan"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.xizmatlar')).display==='grid';","nom":".xizmatlar — grid"},{"js":"for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){var t=r[j].style&&r[j].style.gridTemplateColumns;if(t&&/auto-(fit|fill)/.test(t)&&/minmax\\(\\s*150px/.test(t))return true;}}return false;","nom":"repeat(auto-fit, minmax(150px, 1fr)) is used"},{"js":"return window.getComputedStyle(document.querySelector('.xizmatlar')).columnGap==='10px';","nom":"gap: 10px"},{"js":"for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media)return false;}}return true;","nom":"@media not used"}]</script>
   <script type="text/plain" class="yechim">
 <style>
 .xizmatlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
@@ -1169,7 +1169,7 @@ footer { grid-area: footer; background: #11142A; color: #ddd; padding: 10px; }
 .menyu div { background: #FEF3C7; padding: 14px; border-radius: 10px; }
 .btn { background: #B45309; color: #fff; padding: 8px 14px; border-radius: 99px; text-decoration: none }
   </script>
-  <script type="application/json" class="talablar">[{"js":"var s=window.getComputedStyle(document.querySelector('.tepa'));return s.display==='flex'&&s.justifyContent==='space-between';","nom":".tepa — flex, ikki chetga tarqalgan"},{"js":"return window.getComputedStyle(document.querySelector('.menyu')).gridTemplateColumns.trim().split(/\\s+/).length===3;","nom":".menyu — 3 ustun"},{"js":"return window.getComputedStyle(document.querySelector('.menyu')).columnGap==='12px';","nom":"gap: 12px"},{"js":"return window.getComputedStyle(document.querySelector('.btn')).textDecorationLine==='none';","nom":"No footer on the flag"}]</script>
+  <script type="application/json" class="talablar">[{"js":"var s=window.getComputedStyle(document.querySelector('.tepa'));return s.display==='flex'&&s.justifyContent==='space-between';","nom":".tepa — flex, spread to both sides"},{"js":"return window.getComputedStyle(document.querySelector('.menyu')).gridTemplateColumns.trim().split(/\\s+/).length===3;","nom":".menyu — 3 columns"},{"js":"return window.getComputedStyle(document.querySelector('.menyu')).columnGap==='12px';","nom":"gap: 12px"},{"js":"return window.getComputedStyle(document.querySelector('.btn')).textDecorationLine==='none';","nom":"No underline on the button"}]</script>
   <script type="text/plain" class="yechim">
 <style>
 .tepa { display: flex; justify-content: space-between; align-items: center; }
@@ -1226,7 +1226,7 @@ header a { color: #FDE68A; text-decoration: none; margin-left: 12px; }
 .taom span { color: #B45309; font-weight: bold; }
 footer { text-align: center; color: #777; font-size: 13px; }
     </script>
-    <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.taom')).boxSizing==='border-box'&&window.getComputedStyle(document.querySelector('header')).boxSizing==='border-box';","nom":"box-sizing: border-box (all the elements)"},{"js":"var s=window.getComputedStyle(document.querySelector('.sahifa'));return s.display==='grid'&&s.gridTemplateAreas!=='none'&&s.rowGap==='12px';","nom":".sahifa — grid-template-areas, gap 12px"},{"js":"var s=window.getComputedStyle(document.querySelector('header'));return s.display==='flex'&&s.justifyContent==='space-between'&&s.alignItems==='center';","nom":"header flex, space-between, center"},{"js":"var h=document.querySelector('.hero').getBoundingClientRect(),t=document.querySelector('.shior').getBoundingClientRect();return h.height>=160&&Math.abs((h.top+h.bottom)/2-(t.top+t.bottom)/2)<=2&&Math.abs((h.left+h.right)/2-(t.left+t.right)/2)<=2;","nom":".hero ≥ 160px, matn qoq markazda"},{"js":"var ok=false;for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media)return false;var t=r[j].style&&r[j].style.gridTemplateColumns;if(t&&/auto-(fit|fill)/.test(t)&&/minmax\\(\\s*140px/.test(t))ok=true;}}return ok&&window.getComputedStyle(document.querySelector('.menyu')).display==='grid';","nom":".menyu — auto-fit + minmax(140px, 1fr), @media’siz"},{"js":"var k=document.querySelector('.taom'),s=window.getComputedStyle(k),sp=k.querySelector('span').getBoundingClientRect(),r=k.getBoundingClientRect();return s.display==='flex'&&s.flexDirection==='column'&&r.bottom-sp.bottom<=parseFloat(s.paddingBottom)+3;","nom":".taom — flex column, narx eng pastda"}]</script>
+    <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.taom')).boxSizing==='border-box'&&window.getComputedStyle(document.querySelector('header')).boxSizing==='border-box';","nom":"box-sizing: border-box (all elements)"},{"js":"var s=window.getComputedStyle(document.querySelector('.sahifa'));return s.display==='grid'&&s.gridTemplateAreas!=='none'&&s.rowGap==='12px';","nom":".sahifa — grid-template-areas, gap 12px"},{"js":"var s=window.getComputedStyle(document.querySelector('header'));return s.display==='flex'&&s.justifyContent==='space-between'&&s.alignItems==='center';","nom":"header: flex, space-between, center"},{"js":"var h=document.querySelector('.hero').getBoundingClientRect(),t=document.querySelector('.shior').getBoundingClientRect();return h.height>=160&&Math.abs((h.top+h.bottom)/2-(t.top+t.bottom)/2)<=2&&Math.abs((h.left+h.right)/2-(t.left+t.right)/2)<=2;","nom":".hero ≥ 160px, text exactly in the centre"},{"js":"var ok=false;for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media)return false;var t=r[j].style&&r[j].style.gridTemplateColumns;if(t&&/auto-(fit|fill)/.test(t)&&/minmax\\(\\s*140px/.test(t))ok=true;}}return ok&&window.getComputedStyle(document.querySelector('.menyu')).display==='grid';","nom":".menyu — auto-fit + minmax(140px, 1fr), without @media"},{"js":"var k=document.querySelector('.taom'),s=window.getComputedStyle(k),sp=k.querySelector('span').getBoundingClientRect(),r=k.getBoundingClientRect();return s.display==='flex'&&s.flexDirection==='column'&&r.bottom-sp.bottom<=parseFloat(s.paddingBottom)+3;","nom":".taom — flex column, price at the very bottom"}]</script>
     <script type="text/plain" class="yechim">
 <style>
 *, *::before, *::after { box-sizing: border-box; }
@@ -1270,11 +1270,11 @@ footer { grid-area: footer; text-align: center; color: #777; font-size: 13px; }
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What do you need for a 100%-width block with padding that doesn't leave the container?","o":["box-sizing: border-box","margin: 0 auto","display: inline","overflow: visible"],"a":0,"e":"In the border-box, it goes into padding width."},
-   {"q":"The logo is placed on the left, and the menu is placed on the right in the header...","o":["display: flex; justify-content: space-between;","display: grid; place-items: center;","text-align: justify;","float: left;"],"a":0,"e":"Flex + space-between the classic navigation panel."},
-   {"q":"<code>grid-template-columns: 250px 1fr 1fr</code>, container 850px. width of column 2?","o":["300px","425px","283px","250px"],"a":0,"e":"(850 − 250) / 2 = 300px."},
-   {"q":"Which grid-template-area is correct?","o":["<code>\"a a\" \"b c\"</code>","<code>\"a a\" \"b\"</code>","<code>\"a b\" \"b a\"</code>","<code>\"a b a\"</code>"],"a":0,"e":"Each row should have the same number of columns, and each name should be a rectangle."},
-   {"q":"The number of columns without media query is a variable grid:","o":["<code>repeat(auto-fit, minmax(160px, 1fr))</code>","<code>repeat(4, 1fr)</code>","<code>flex: 1</code>","<code>columns: auto</code>"],"a":0,"e":"auto-fit will create as many 160px columns as it can hold in width."}]
+  [{"q":"What does a 100%-wide block with padding need so that it does not stick out of its parent container?","o":["box-sizing: border-box","margin: 0 auto","display: inline","overflow: visible"],"a":0,"e":"With border-box, padding is included in width."},
+   {"q":"To put the logo on the left and the menu on the right, give header…","o":["display: flex; justify-content: space-between;","display: grid; place-items: center;","text-align: justify;","float: left;"],"a":0,"e":"Flex + space-between is the classic navigation bar."},
+   {"q":"<code>grid-template-columns: 250px 1fr 1fr</code>, container 850px. Width of column 2?","o":["300px","425px","283px","250px"],"a":0,"e":"(850 − 250) / 2 = 300px."},
+   {"q":"Which grid-template-areas is correct?","o":["<code>\"a a\" \"b c\"</code>","<code>\"a a\" \"b\"</code>","<code>\"a b\" \"b a\"</code>","<code>\"a b a\"</code>"],"a":0,"e":"Every row must have the same number of columns and each name must form a rectangle."},
+   {"q":"A grid whose number of columns changes by itself without media queries:","o":["<code>repeat(auto-fit, minmax(160px, 1fr))</code>","<code>repeat(4, 1fr)</code>","<code>flex: 1</code>","<code>columns: auto</code>"],"a":0,"e":"auto-fit creates as many 160px columns as fit in the width."}]
   </script></div>
 </section>
 
@@ -1296,18 +1296,18 @@ footer { grid-area: footer; text-align: center; color: #777; font-size: 13px; }
   <h2>Independent work</h2>
   <p>Independent study topic from the course syllabus: <b>“Comparing the CSS Flexbox and Grid systems and creating practical examples.”</b> (6 hours). Create a one-page layout according to your variant: the page skeleton with <b>Grid</b> (<code>grid-template-areas</code>), the inner components with <b>Flexbox</b>. First draw the layout on paper or in the “Layout builder”, then write it in VS Code as <code>index.html</code> + <code>style.css</code>.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["The library site: header, book search panel, auto-fit, Newly arrived books sidebar, footer.",
-   "Car show: header, banner (hero), car cards (picture, price, the Detail button is flexed), filters on the side panel.",
-   "Fitness club: 3 cards for tariffs (the middle one is larger), gallery of coaches (4 columns), communication block.",
-   "Faculty page: block about the dean (picture + text side-by-side), a row of departments, news ribbon on the side panel.",
-   "The movie poster: a network of posters (one premyera poster in spanish 2×2), with buttons for the session times on flex-wrap.",
-   "A tour of Samarkand: the hero, a gallery of sights, route stages (flex row), footer.",
-   "Music platform: left-hand menu, album row in the center, full-width player panel (flex) at bottom.",
-   "Weather dashboard: city and temperature in a large block, hourly forecast flex column, 7-day forecast grid.",
-   "Football club: header, last game score block (both team logos are on the flex), tournament table, players' circle.",
-   "The recipes site: recipe cards (picture, name, time of preparation), a category panel, and the large block Recipe of the day.",
-   "IT training center: course cards (auto-fit), teacher block, price table, registration form is on the side panel.",
-   "Flower shop: product gallery (one card with 2 columns Weekly offer), basket side panel, delivery terms in footer."]
+  ["Library website: header, book search bar, book grid (auto-fit), “New arrivals” sidebar, footer.",
+   "Car dealership: header, hero banner, car cards (picture, price, “Details” button in flex), filter sidebar.",
+   "Fitness club: 3 pricing cards (the middle one larger), trainer gallery (4 columns), contact block.",
+   "Faculty page: a block about the dean (photo + text side by side), a grid of departments, a news feed in the sidebar.",
+   "Cinema listings: poster grid (one 2×2 “premiere” poster using span), showtime buttons in flex-wrap.",
+   "A trip around Samarkand: hero, gallery of landmarks, route stages (a flex row), footer.",
+   "Music platform: left side menu, album grid in the centre, full-width player bar at the bottom (flex).",
+   "Weather dashboard: city and temperature in a large block, hourly forecast in a flex row, 7-day forecast in a grid.",
+   "Football club: header, latest match result block (two team logos in flex), league table, player grid.",
+   "Recipe website: recipe cards (picture, name, cooking time), category panel, a large “Recipe of the day” block.",
+   "IT training centre: course cards (auto-fit), teachers block, price table, sign-up form in the sidebar.",
+   "Flower shop: product gallery (one card spans 2 columns as “Offer of the week”), cart sidebar, delivery terms in the footer."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1528,7 +1528,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1651,7 +1651,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

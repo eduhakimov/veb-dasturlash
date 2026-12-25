@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"CSS","d":"Cascading Style Sheets Cascading style sheets. a language that defines the appearance of HTML elements (color, font, layout)."},
-   {"t":"Qoida (rule)","d":"Selektor + figurali qavsdagi deklaratsiyalar: <code>h1 { color: navy; }</code>."},
-   {"t":"Deklaratsiya","d":"<code>xossa: qiymat;</code> juftligi. Masalan, <code>font-size: 18px;</code>. Oxiridagi nuqtali vergul keyingisidan ajratadi."},
-   {"t":"Inline stil","d":"Tegning <code>style</code> atributidagi CSS: <code>&lt;p style=\"color:red\"&gt;</code>. Faqat shu bitta elementga ta’sir qiladi."},
-   {"t":"Internal style","d":"The HTML document is <code>&lt;head&gt;</code> of the second <code>&lt;style&gt;…&lt;/style&gt;</code> It only affects this page."},
-   {"t":"External style","d":"Alohida <code>.css</code> fayl, sahifaga <code>&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;</code> bilan ulanadi. Ko‘p sahifaga bittadan."},
-   {"t":"Kaskad","d":"The order of selection for a winner when multiple rules apply to the same element is: importance (!important) → uniqueness → source order."},
-   {"t":"Specificity","d":"Selektor «og‘irligi»: inline &gt; id &gt; class/:hover &gt; teg. <code>#logo</code> har doim <code>.sarlavha</code>dan kuchli."}
+   {"t":"CSS","d":"Cascading Style Sheets. A language that defines how HTML elements look (colour, font, layout)."},
+   {"t":"Rule","d":"A selector plus declarations in curly braces: <code>h1 { color: navy; }</code>."},
+   {"t":"Declaration","d":"A <code>property: value;</code> pair. For example, <code>font-size: 18px;</code>. The semicolon at the end separates it from the next one."},
+   {"t":"Inline style","d":"CSS in a tag’s <code>style</code> attribute: <code>&lt;p style=\"color:red\"&gt;</code>. It affects only this one element."},
+   {"t":"Internal style","d":"A <code>&lt;style&gt;…&lt;/style&gt;</code> block in the <code>&lt;head&gt;</code> of the HTML document. It affects only this page."},
+   {"t":"External style","d":"A separate <code>.css</code> file linked to the page with <code>&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;</code>. One file for many pages."},
+   {"t":"Cascade","d":"The order for picking a winner when several rules match one element: importance (!important) → specificity → source order."},
+   {"t":"Specificity","d":"The “weight” of a selector: inline &gt; id &gt; class/:hover &gt; tag. <code>#logo</code> is always stronger than <code>.sarlavha</code>."}
   ]
   </script></div>
 </section>
@@ -711,8 +711,8 @@ code{color:var(--accent)}
         <text x="500" y="78" fill="#94A3B8">}</text>
       </g>
       <g font-family="DM Sans, sans-serif" font-size="13">
-        <path d="M52 88 v20" stroke="#DB2777"/><text x="20" y="126" fill="#DB2777">selektor</text>
-        <path d="M140 88 v20" stroke="#2563EB"/><text x="115" y="126" fill="#2563EB">xossa</text>
+        <path d="M52 88 v20" stroke="#DB2777"/><text x="20" y="126" fill="#DB2777">selector</text>
+        <path d="M140 88 v20" stroke="#2563EB"/><text x="115" y="126" fill="#2563EB">property</text>
         <path d="M222 88 v20" stroke="#059669"/><text x="200" y="126" fill="#059669">value</text>
         <path d="M110 40 h400" stroke="#94A3B8" stroke-dasharray="4 3"/><text x="230" y="30" fill="#64748B">declaration block { … }</text>
         <path d="M110 92 h150" stroke="#F59E0B" stroke-width="2"/><text x="290" y="126" fill="#D97706">1 declaration = property: value;</text>
@@ -728,10 +728,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout info"><span class="ct">The cascade — 3 questions</span><p>When two rules apply to the same element, the browser asks in turn: <b>1)</b> Which one is <code>!important</code>? <b>2)</b> Which selector is more specific (inline &gt; <code>#id</code> &gt; <code>.class</code> &gt; <code>tag</code>)? <b>3)</b> If everything is equal, which one is written <b>later</b>? The way of attaching (internal or external) gives no priority by itself — only the order in which they appear on the page matters.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"External CSS is always stronger than internal CSS.","a":false,"e":"It doesn't matter which link you use, as long as the peculiarity is equal, the later one on the page wins."},
-   {"s":"Inline stil bilan <code>:hover</code> holatini yozib bo‘lmaydi.","a":true,"e":"The style attribute is only used for declarations no selector, pseudo-class or media query."},
-   {"s":"<code>&lt;link&gt;</code> is usually <code>&lt;head&gt;</code> It's going to be written in.","a":true,"e":"The browser loads the styles before drawing the page, and you can't \"move\" without a style."},
-   {"s":"You can always skip the decimal point after declaration.","a":false,"e":"It's only optional on the last declaration in a block, so if you drop it somewhere else, the next row will be broken as well."}]
+  [{"s":"External CSS is always stronger than internal CSS.","a":false,"e":"The way CSS is attached gives no priority. If specificity is equal, whatever comes later on the page wins."},
+   {"s":"You cannot write a <code>:hover</code> state with an inline style.","a":true,"e":"The style attribute takes only declarations: no selectors, no pseudo-classes, no media queries."},
+   {"s":"The <code>&lt;link&gt;</code> tag is usually placed inside <code>&lt;head&gt;</code>.","a":true,"e":"This way the browser loads the styles before drawing the page, so there is no flash of unstyled content."},
+   {"s":"The semicolon after a declaration can always be omitted.","a":false,"e":"It is optional only after the last declaration in a block. Omit it elsewhere and the next line breaks too."}]
   </script></div>
 </section>
 
@@ -831,7 +831,7 @@ a:hover { text-decoration: underline; }
         <div class="a04-src"><input type="checkbox" data-s="ext" checked><span><b>style.css</b> (external)<br><code>.sarlavha { color: blue }</code></span><label class="a04-imp"><input type="checkbox" data-i="ext">!important</label></div>
         <div class="a04-src"><input type="checkbox" data-s="int" checked><span><b>&lt;style&gt;</b> (internal)<br><code>h1 { color: green }</code></span><label class="a04-imp"><input type="checkbox" data-i="int">!important</label></div>
         <div class="a04-src"><input type="checkbox" data-s="id"><span><b>&lt;style&gt;</b> (internal)<br><code>#logo { color: orange }</code></span><label class="a04-imp"><input type="checkbox" data-i="id">!important</label></div>
-        <div class="a04-src"><input type="checkbox" data-s="inl"><span><b>style=""</b> (included)<br><code>style="color: red"</code></span><label class="a04-imp"><input type="checkbox" data-i="inl">!important</label></div>
+        <div class="a04-src"><input type="checkbox" data-s="inl"><span><b>style=""</b> (inline)<br><code>style="color: red"</code></span><label class="a04-imp"><input type="checkbox" data-i="inl">!important</label></div>
         <label style="display:flex;gap:8px;align-items:center;font-size:.9rem;margin-top:6px"><input type="checkbox" data-o="swap"> Write <span>&lt;link&gt; <b>after</b> &lt;style&gt;</span></label>
       </div>
       <div>
@@ -856,18 +856,18 @@ a:hover { text-decoration: underline; }
       ['ext','int','id','inl'].forEach(function(k){ if(on(k)){ var r=R[k]; L.push({k:k,sel:r.sel,sp:r.sp,c:r.c,hex:r.hex,nom:r.nom,imp:imp(k),ord:ordr[k]}); } });
       L.sort(function(a,b){return cmp(b,a);});
       var h=w.querySelector('#a04-h'), dev=w.querySelector('.a04-dev'), why=w.querySelector('.a04-why');
-      var html='<div style="color:#94A3B8">/* Styles — element.style va qoidalar (yuqorida — g‘olib) */</div>';
-      L.forEach(function(r,i){ html+='<div class="'+(i===0?'w':'x')+'"><span class="a04-sw" style="background:'+r.hex+'"></span>'+(r.k==='inl'?'element.style':r.sel)+' { color: '+r.c+(r.imp?' !important':'')+' } <span style="color:#64748B">— '+r.nom+', '+spt(r)+', tartib '+r.ord+'</span></div>'; });
-      html+='<div class="'+(L.length?'x':'w')+'"><span class="a04-sw" style="background:#111"></span>h1 { color: black } <span style="color:#64748B">— brauzer standarti</span></div>';
+      var html='<div style="color:#94A3B8">/* Styles — element.style and rules (top one wins) */</div>';
+      L.forEach(function(r,i){ html+='<div class="'+(i===0?'w':'x')+'"><span class="a04-sw" style="background:'+r.hex+'"></span>'+(r.k==='inl'?'element.style':r.sel)+' { color: '+r.c+(r.imp?' !important':'')+' } <span style="color:#64748B">— '+r.nom+', '+spt(r)+', order '+r.ord+'</span></div>'; });
+      html+='<div class="'+(L.length?'x':'w')+'"><span class="a04-sw" style="background:#111"></span>h1 { color: black } <span style="color:#64748B">— browser default</span></div>';
       dev.innerHTML=html;
-      if(!L.length){ h.style.color='#111'; why.innerHTML='There is no copyright policy The default browser style (user-agent) works: black.'; return; }
+      if(!L.length){ h.style.color='#111'; why.innerHTML='There are no author rules, so the browser’s default (user-agent) style applies: black.'; return; }
       var g=L[0]; h.style.color=g.hex;
-      var t='🏆 G‘olib: <b>'+(g.k==='inl'?'inline stil':g.sel)+'</b> → <b style="color:'+g.hex+'">'+g.c+'</b>. ';
-      if(L.length===1){ t+='No competition The single author policy defeats the browser standard.'; }
+      var t='🏆 Winner: <b>'+(g.k==='inl'?'inline stil':g.sel)+'</b> → <b style="color:'+g.hex+'">'+g.c+'</b>. ';
+      if(L.length===1){ t+='No competitors: the only author rule beats the browser default.'; }
       else { var s=L[1];
-        if(g.imp&&!s.imp) t+='The reason: <code>!important</code> The first question of the cascade, which is superior to both singularity and inline (beware, it\'s hard to undo!).';
-        else if(cmp({imp:false,sp:g.sp,ord:0},{imp:false,sp:s.sp,ord:0})!==0) t+='Cause: uniqueness '+spt(g)+' &gt; '+spt(s)+'. Manba tartibi bu yerda ahamiyatsiz'+(g.ord<s.ord?' winner <b>earlier</b> It is written!':'.');
-        else t+='Reason: uniqueness is equal '+spt(g)+', therefore <b>written later</b> rule has been defeated (order '+g.ord+' &gt; '+s.ord+').';
+        if(g.imp&&!s.imp) t+='Reason: <code>!important</code> is the cascade’s first question. It outranks both specificity and inline styles (be careful, it is hard to override!).';
+        else if(cmp({imp:false,sp:g.sp,ord:0},{imp:false,sp:s.sp,ord:0})!==0) t+='Reason: specificity '+spt(g)+' &gt; '+spt(s)+'. Source order does not matter here'+(g.ord<s.ord?' — the winner was even written <b>earlier</b>!':'.');
+        else t+='Reason: specificity is equal '+spt(g)+', so the rule <b>written later</b> won (order '+g.ord+' &gt; '+s.ord+').';
       }
       why.innerHTML=t;
     }
@@ -899,7 +899,7 @@ a:hover { text-decoration: underline; }
   <table><thead><tr><th>Selector</th><th>Example</th><th>What it selects</th><th>Specificity</th></tr></thead><tbody>
     <tr><td>The Tag</td><td><code>p</code></td><td>All paragraphs</td><td>(0,0,1)</td></tr>
     <tr><td>Class</td><td><code>.narx</code></td><td>Every element with <code>class="narx"</code></td><td>(0,1,0)</td></tr>
-    <tr><td>The id</td><td><code>#asosiy</code></td><td>The single element with <code>id="asosiy"</code></td><td>(1,0,0)</td></tr>
+    <tr><td>Id</td><td><code>#asosiy</code></td><td>The single element with <code>id="asosiy"</code></td><td>(1,0,0)</td></tr>
     <tr><td>Group</td><td><code>h2, h3</code></td><td>Both h2 and h3 (the comma means “and”)</td><td>each one separately</td></tr>
     <tr><td>Generation</td><td><code>nav a</code></td><td>All a elements inside nav (a space means “inside”)</td><td>(0,0,2)</td></tr>
     <tr><td>Pseudo-class</td><td><code>a:hover</code></td><td>A link under the mouse pointer</td><td>(0,1,1)</td></tr>
@@ -940,14 +940,14 @@ a:hover { text-decoration: underline; }
     var w=document.getElementById('a04-kesh'); if(!w) return;
     var mode='ext', cached=false, tot=0, n=0, body=w.querySelector('.a04-body');
     function row(nm,st,sz,tm,c){ body.insertAdjacentHTML('beforeend','<div class="r'+(c?' c':'')+'"><span>'+nm+'</span><span>'+st+'</span><span>'+sz+'</span><span>'+tm+'</span></div>'); body.scrollTop=1e5; }
-    function reset(){ body.innerHTML=''; tot=0; n=0; cached=false; show('The counters are cleared.'); }
+    function reset(){ body.innerHTML=''; tot=0; n=0; cached=false; show('Counters reset. The cache has been cleared too.'); }
     function show(t){ w.querySelector('.a04-t').textContent=tot+' KB'; w.querySelector('.a04-n').textContent=n; w.querySelector('.a04-why').innerHTML=t; }
     function open(p,hard){
       n++; body.insertAdjacentHTML('beforeend','<div class="sep">— '+(hard?'Ctrl+F5: ':'')+p+' —</div>');
-      if(mode==='int'){ row(p,'200','38 KB',(60+Math.round(Math.random()*30))+' ms'); tot+=38; show('Internal: styles within each HTML on each page <b>38 KB or more</b> (8 KB text + 30 KB styles) will be reloaded. Cannot be cached because the style is in HTML.'); return; }
+      if(mode==='int'){ row(p,'200','38 KB',(60+Math.round(Math.random()*30))+' ms'); tot+=38; show('Internal: the styles sit inside every HTML file, so <b>38 KB</b> (8 KB of text + 30 KB of styles) is reloaded on every page. Caching is impossible because the styles come with the HTML.'); return; }
       row(p,'200','8 KB',(25+Math.round(Math.random()*15))+' ms'); tot+=8;
-      if(cached&&!hard){ row('style.css','200','(disk cache)','0 ms',true); show('✅ <code>style.css</code> <b>keshdan</b> olindi: 0 KB, 0 ms. Faqat 8 KB HTML yuklandi. Mana external CSS’ning kuchi!'); }
-      else { row('style.css','200','30 KB',(40+Math.round(Math.random()*25))+' ms'); tot+=30; cached=true; show(hard?'Ctrl+F5 bypassed the cache and reloaded everything (which programmers do when they change CSS).':'Birinchi ochilish: <code>style.css</code> tarmoqdan yuklandi (30 KB) va keshga saqlandi. Endi boshqa sahifani oching.'); }
+      if(cached&&!hard){ row('style.css','200','(disk cache)','0 ms',true); show('✅ <code>style.css</code> was taken <b>from the cache</b>: 0 KB, 0 ms. Only 8 KB of HTML was loaded. That is the power of external CSS!'); }
+      else { row('style.css','200','30 KB',(40+Math.round(Math.random()*25))+' ms'); tot+=30; cached=true; show(hard?'Ctrl+F5 bypassed the cache and reloaded everything (developers do this after changing CSS).':'First visit: <code>style.css</code> was downloaded from the network (30 KB) and saved to the cache. Now open another page.'); }
     }
     w.querySelectorAll('[data-m]').forEach(function(b){ b.addEventListener('click',function(){ mode=b.getAttribute('data-m'); w.querySelectorAll('[data-m]').forEach(function(x){x.classList.toggle('primary',x===b);}); reset(); }); });
     w.querySelectorAll('[data-p]').forEach(function(b){ b.addEventListener('click',function(){ open(b.getAttribute('data-p'),false); }); });
@@ -959,10 +959,10 @@ a:hover { text-decoration: underline; }
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Predict the cascade"><script type="application/json">
-  [{"t":"Equal force decides order","task":"<pre class=\"code\">&lt;style&gt; p { color: green } &lt;/style&gt;\n&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;  /* p { color: blue } */\n&lt;p&gt;Salom&lt;/p&gt;</pre>","predict":{"q":"What color is the text?","o":["yashil","ko‘k","qora","aralash"],"a":1},"result":"<b>ko‘k</b>","why":"Both selectors <code>p</code> is the singularity. <code>&lt;link&gt;</code> Because of the delay, his rule is swallowed up.","more":"Usually, the link is written before the style so that page-specific edits will bypass the general file ."},
-   {"t":"Class and tag","task":"<pre class=\"code\">.izoh { color: gray }\np { color: black }\n&lt;p class=\"izoh\"&gt;Matn&lt;/p&gt;</pre>","predict":{"q":"Rang?","o":["gray","black"],"a":0},"result":"<b>gray</b>","why":"Class (0,1,0) is stronger than tag (0,0,1). The sequence loses here even if the insignificant p rule was written later."},
-   {"t":"Inline and id","task":"<pre class=\"code\">#banner { background: yellow }\n&lt;div id=\"banner\" style=\"background: pink\"&gt;Aksiya&lt;/div&gt;</pre>","predict":{"q":"Fon rangi?","o":["yellow","pink"],"a":1},"result":"<b>pink</b>","why":"Inline style is stronger than any selector (only <code>!important</code> can overcome it).","more":"Because of this, the inline style often becomes an unchangeable avoid it."},
-   {"t":"Meros (inheritance)","task":"<pre class=\"code\">body { color: navy; font-family: Georgia }\n&lt;p&gt;Matn &lt;a href=\"#\"&gt;havola&lt;/a&gt;&lt;/p&gt;</pre>","predict":{"q":"What color is the paragraph text?","o":["navy","qora","blue (as in reference)"],"a":0},"result":"<b>the navy</b>, the font Georgia","why":"<code>color</code> and <code>font-family</code> A hyperlink is inherited from the body to the page, and a link has its own browser style (blue), so it's going to override inheritance.","more":"Havolani ham moslash uchun: <code>a { color: inherit }</code>."}]
+  [{"t":"Equal strength: order decides","task":"<pre class=\"code\">&lt;style&gt; p { color: green } &lt;/style&gt;\n&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;  /* p { color: blue } */\n&lt;p&gt;Salom&lt;/p&gt;</pre>","predict":{"q":"What colour is the text?","o":["green","blue","black","mixed"],"a":1},"result":"<b>blue</b>","why":"Both selectors are <code>p</code>, so specificity is equal. Since <code>&lt;link&gt;</code> comes later, its rule wins.","more":"Usually link is written before style, so that page-specific tweaks override the shared file."},
+   {"t":"Class and tag","task":"<pre class=\"code\">.izoh { color: gray }\np { color: black }\n&lt;p class=\"izoh\"&gt;Matn&lt;/p&gt;</pre>","predict":{"q":"Color?","o":["gray","black"],"a":0},"result":"<b>gray</b>","why":"A class (0,1,0) is stronger than a tag (0,0,1). Order does not matter here: the p rule loses even if it is written later."},
+   {"t":"Inline and id","task":"<pre class=\"code\">#banner { background: yellow }\n&lt;div id=\"banner\" style=\"background: pink\"&gt;Aksiya&lt;/div&gt;</pre>","predict":{"q":"Background color?","o":["yellow","pink"],"a":1},"result":"<b>pink</b>","why":"An inline style is stronger than any selector (only <code>!important</code> can beat it).","more":"That is why an inline style often ends up “impossible to change” — avoid it."},
+   {"t":"Inheritance","task":"<pre class=\"code\">body { color: navy; font-family: Georgia }\n&lt;p&gt;Matn &lt;a href=\"#\"&gt;havola&lt;/a&gt;&lt;/p&gt;</pre>","predict":{"q":"What colour is the paragraph text?","o":["navy","black","blue (like a link)"],"a":0},"result":"<b>navy</b>, Georgia font","why":"<code>color</code> and <code>font-family</code> are inherited: from body to p. A link, however, has the browser’s own style (blue), so it overrides inheritance.","more":"To make the link match too: <code>a { color: inherit }</code>."}]
   </script></div>
 </section>
 
@@ -976,10 +976,10 @@ a:hover { text-decoration: underline; }
 <p>Narxi: 249 000 so‘m <span id="aksiya">−30%</span></p>
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return document.getElementById('aksiya').hasAttribute('style')","nom":"The style attribute (inline) is used for −30%"},
-    {"js":"return window.getComputedStyle(document.getElementById('aksiya')).color==='rgb(220, 38, 38)'","nom":"Color of the text # DC2626"},
-    {"js":"return +window.getComputedStyle(document.getElementById('aksiya')).fontWeight>=700","nom":"Text is thick (bold / 700)"},
-    {"js":"return window.getComputedStyle(document.getElementById('aksiya')).backgroundColor==='rgb(254, 242, 242)'","nom":"The background color is # FEF2F2"}
+    {"js":"return document.getElementById('aksiya').hasAttribute('style')","nom":"The style attribute (inline) is used for “−30%”"},
+    {"js":"return window.getComputedStyle(document.getElementById('aksiya')).color==='rgb(220, 38, 38)'","nom":"Text colour #DC2626"},
+    {"js":"return +window.getComputedStyle(document.getElementById('aksiya')).fontWeight>=700","nom":"Text is bold (bold / 700)"},
+    {"js":"return window.getComputedStyle(document.getElementById('aksiya')).backgroundColor==='rgb(254, 242, 242)'","nom":"Background colour #FEF2F2"}
   ]</script>
   <script type="text/plain" class="yechim">
 <h2>Simsiz quloqchin</h2>
@@ -994,11 +994,11 @@ a:hover { text-decoration: underline; }
 <p>Kurs ishlarini topshirish muddati — 20-dekabr.</p>
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return !!document.body.querySelector('style')","nom":"Within the HTML <style> has block"},
+    {"js":"return !!document.body.querySelector('style')","nom":"The HTML contains a <style> block"},
     {"js":"return !document.querySelector('[style]')","nom":"No inline style attributes are used"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('h1'));return s.textAlign==='center'&&s.color==='rgb(30, 58, 138)'","nom":"h1: center and color #1E3A8A"},
-    {"js":"var ps=document.querySelectorAll('p');return ps.length>=2&&[].every.call(ps,function(p){return window.getComputedStyle(p).color==='rgb(51, 65, 85)'})","nom":"Barcha p — #334155 rangda"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('p'));return Math.abs(parseFloat(s.lineHeight)/parseFloat(s.fontSize)-1.6)<0.05","nom":"p qator oralig‘i 1.6"}
+    {"js":"var s=window.getComputedStyle(document.querySelector('h1'));return s.textAlign==='center'&&s.color==='rgb(30, 58, 138)'","nom":"h1: centred, colour #1E3A8A"},
+    {"js":"var ps=document.querySelectorAll('p');return ps.length>=2&&[].every.call(ps,function(p){return window.getComputedStyle(p).color==='rgb(51, 65, 85)'})","nom":"All p are in #334155"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('p'));return Math.abs(parseFloat(s.lineHeight)/parseFloat(s.fontSize)-1.6)<0.05","nom":"p line height 1.6"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1022,12 +1022,12 @@ a:hover { text-decoration: underline; }
 /* style.css — shu yerga yozing */
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.getComputedStyle(document.querySelector('.vizitka')).backgroundColor==='rgb(239, 246, 255)'","nom":".vizitka foni #EFF6FF"},
-    {"js":"return window.getComputedStyle(document.querySelector('.vizitka')).paddingTop==='16px'","nom":".vizitka ichki bo‘shlig‘i 16px"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('.vizitka'));return s.borderTopStyle==='solid'&&s.borderTopColor==='rgb(37, 99, 235)'","nom":".vizitka chegarasi solid va #2563EB"},
-    {"js":"return window.getComputedStyle(document.querySelector('.vizitka')).borderTopLeftRadius==='12px'","nom":"Corners are 12px round"},
-    {"js":"return window.getComputedStyle(document.querySelector('.vizitka h2')).color==='rgb(30, 58, 138)'","nom":"Ism (h2) #1E3A8A rangda"},
-    {"js":"return !document.querySelector('[style]')&&!document.body.querySelector('style')","nom":"Only external: inline and <style> not available"}
+    {"js":"return window.getComputedStyle(document.querySelector('.vizitka')).backgroundColor==='rgb(239, 246, 255)'","nom":".vizitka background #EFF6FF"},
+    {"js":"return window.getComputedStyle(document.querySelector('.vizitka')).paddingTop==='16px'","nom":".vizitka padding 16px"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.vizitka'));return s.borderTopStyle==='solid'&&s.borderTopColor==='rgb(37, 99, 235)'","nom":".vizitka border solid and #2563EB"},
+    {"js":"return window.getComputedStyle(document.querySelector('.vizitka')).borderTopLeftRadius==='12px'","nom":"Corners rounded 12px"},
+    {"js":"return window.getComputedStyle(document.querySelector('.vizitka h2')).color==='rgb(30, 58, 138)'","nom":"The name (h2) is in #1E3A8A"},
+    {"js":"return !document.querySelector('[style]')&&!document.body.querySelector('style')","nom":"External only: no inline and no <style>"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1055,10 +1055,10 @@ a:hover { text-decoration: underline; }
 /* selektorlarni yozing */
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var n=document.querySelectorAll('.narx');return n.length===3&&[].every.call(n,function(e){var s=window.getComputedStyle(e);return s.color==='rgb(22, 163, 74)'&&+s.fontWeight>=700})","nom":"All .price # 16A34A and thick"},
-    {"js":"return window.getComputedStyle(document.getElementById('tanlov')).backgroundColor==='rgb(254, 243, 199)'","nom":"#tanlov foni #FEF3C7"},
-    {"js":"return ['h2','h3'].every(function(t){return /georgia/i.test(window.getComputedStyle(document.querySelector(t)).fontFamily)})","nom":"h2 and h3 Georgian font"},
-    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/h2\\s*,\\s*h3|h3\\s*,\\s*h2/.test(r.selectorText)&&/serif/.test(r.style.fontFamily))ok=true})});return ok","nom":"h2, h3 in a single group selector, the backup font is serif"}
+    {"js":"var n=document.querySelectorAll('.narx');return n.length===3&&[].every.call(n,function(e){var s=window.getComputedStyle(e);return s.color==='rgb(22, 163, 74)'&&+s.fontWeight>=700})","nom":"All .narx elements are #16A34A and bold"},
+    {"js":"return window.getComputedStyle(document.getElementById('tanlov')).backgroundColor==='rgb(254, 243, 199)'","nom":"#tanlov background #FEF3C7"},
+    {"js":"return ['h2','h3'].every(function(t){return /georgia/i.test(window.getComputedStyle(document.querySelector(t)).fontFamily)})","nom":"h2 and h3 use the Georgia font"},
+    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/h2\\s*,\\s*h3|h3\\s*,\\s*h2/.test(r.selectorText)&&/serif/.test(r.style.fontFamily))ok=true})});return ok","nom":"h2, h3 in one grouped selector, fallback font serif"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1089,10 +1089,10 @@ h2, h3 { font-family: Georgia, serif; }
 /* tipografiya */
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var f=window.getComputedStyle(document.body).fontFamily;return /arial/i.test(f)&&/sans-serif/.test(f)","nom":"body Arial, with a backup sans-serif"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('.teg'));return s.textTransform==='uppercase'&&s.letterSpacing==='2px'","nom":".teg — uppercase va 2px harf oralig‘i"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('.muallif'));return s.fontStyle==='italic'&&s.color==='rgb(100, 116, 139)'","nom":".muallif — kursiv va #64748B"},
-    {"js":"return window.getComputedStyle(document.querySelector('blockquote')).textAlign==='center'","nom":"blockquote markazda"}
+    {"js":"var f=window.getComputedStyle(document.body).fontFamily;return /arial/i.test(f)&&/sans-serif/.test(f)","nom":"body: Arial, fallback sans-serif"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.teg'));return s.textTransform==='uppercase'&&s.letterSpacing==='2px'","nom":".teg — uppercase and 2px letter spacing"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.muallif'));return s.fontStyle==='italic'&&s.color==='rgb(100, 116, 139)'","nom":".muallif — italic and #64748B"},
+    {"js":"return window.getComputedStyle(document.querySelector('blockquote')).textAlign==='center'","nom":"blockquote is centered"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1125,10 +1125,10 @@ nav a { margin-right: 14px; }
 /* davom ettiring */
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.getComputedStyle(document.querySelector('nav')).backgroundColor==='rgb(15, 23, 42)'","nom":"nav foni #0F172A"},
-    {"js":"var a=document.querySelectorAll('nav a');return a.length===4&&[].every.call(a,function(e){var s=window.getComputedStyle(e);return s.color==='rgb(255, 255, 255)'&&+s.fontWeight>=700})","nom":"White and thick links"},
-    {"js":"return [].every.call(document.querySelectorAll('nav a'),function(e){return window.getComputedStyle(e).textDecorationLine==='none'})","nom":"No footers in links"},
-    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/a:hover/.test(r.selectorText)&&r.style.color.replace(/\\s/g,'')==='rgb(251,191,36)')ok=true})});return ok","nom":"a:hover qoidasida rang #FBBF24"}
+    {"js":"return window.getComputedStyle(document.querySelector('nav')).backgroundColor==='rgb(15, 23, 42)'","nom":"nav background is #0F172A"},
+    {"js":"var a=document.querySelectorAll('nav a');return a.length===4&&[].every.call(a,function(e){var s=window.getComputedStyle(e);return s.color==='rgb(255, 255, 255)'&&+s.fontWeight>=700})","nom":"Links white and bold"},
+    {"js":"return [].every.call(document.querySelectorAll('nav a'),function(e){return window.getComputedStyle(e).textDecorationLine==='none'})","nom":"Links have no underline"},
+    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/a:hover/.test(r.selectorText)&&r.style.color.replace(/\\s/g,'')==='rgb(251,191,36)')ok=true})});return ok","nom":"color #FBBF24 in the a:hover rule"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1158,10 +1158,10 @@ nav a:hover { color: #FBBF24; }
 /* barcha stillar shu yerda bo‘lishi kerak */
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return !document.querySelector('[style]')","nom":"No style attributes left in any element"},
-    {"js":"var bad=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.style)for(var i=0;i<r.style.length;i++)if(r.style.getPropertyPriority(r.style[i])==='important')bad=true})});return !bad","nom":"CSS does not contain !important"},
-    {"js":"return window.getComputedStyle(document.querySelector('h1')).color==='rgb(124, 58, 237)'","nom":"h1 is stored as # 7C3AED"},
-    {"js":"var k=document.querySelectorAll('.karta');return k.length===2&&[].every.call(k,function(e){var s=window.getComputedStyle(e);return s.backgroundColor==='rgb(245, 243, 255)'&&s.paddingTop==='10px'})","nom":"Both .maps: background # F5F3FF and padding 10px"},
+    {"js":"return !document.querySelector('[style]')","nom":"No element has a style attribute left"},
+    {"js":"var bad=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.style)for(var i=0;i<r.style.length;i++)if(r.style.getPropertyPriority(r.style[i])==='important')bad=true})});return !bad","nom":"No !important in the CSS"},
+    {"js":"return window.getComputedStyle(document.querySelector('h1')).color==='rgb(124, 58, 237)'","nom":"h1 colour #7C3AED is preserved"},
+    {"js":"var k=document.querySelectorAll('.karta');return k.length===2&&[].every.call(k,function(e){var s=window.getComputedStyle(e);return s.backgroundColor==='rgb(245, 243, 255)'&&s.paddingTop==='10px'})","nom":"Both .karta: background #F5F3FF and padding 10px"},
     {"js":"var b=document.querySelectorAll('.karta b');return b.length===2&&[].every.call(b,function(e){return window.getComputedStyle(e).color==='rgb(219, 39, 119)'})","nom":".karta b — #DB2777"}
   ]</script>
   <script type="text/plain" class="yechim">
@@ -1213,11 +1213,11 @@ tavsif {
   padding: 8px 14px;
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.getComputedStyle(document.querySelector('h1')).color==='rgb(15, 118, 110)'","nom":"h1 rangi #0F766E"},
-    {"js":"return window.getComputedStyle(document.querySelector('h1')).fontSize==='32px'","nom":"h1 o‘lchami 32px"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('.tavsif'));return s.color==='rgb(71, 85, 105)'&&s.fontSize==='18px'","nom":".tavsif — #475569 va 18px"},
-    {"js":"return window.getComputedStyle(document.querySelector('.tugma')).backgroundColor==='rgb(15, 118, 110)'","nom":".tugma foni #0F766E"},
-    {"js":"return window.getComputedStyle(document.querySelector('.tugma')).color==='rgb(255, 255, 255)'","nom":".tugma matni oq"}
+    {"js":"return window.getComputedStyle(document.querySelector('h1')).color==='rgb(15, 118, 110)'","nom":"h1 color is #0F766E"},
+    {"js":"return window.getComputedStyle(document.querySelector('h1')).fontSize==='32px'","nom":"h1 size 32px"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.tavsif'));return s.color==='rgb(71, 85, 105)'&&s.fontSize==='18px'","nom":".tavsif — #475569 and 18px"},
+    {"js":"return window.getComputedStyle(document.querySelector('.tugma')).backgroundColor==='rgb(15, 118, 110)'","nom":".tugma background #0F766E"},
+    {"js":"return window.getComputedStyle(document.querySelector('.tugma')).color==='rgb(255, 255, 255)'","nom":".tugma text white"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1282,14 +1282,14 @@ h1 {
 /* style.css — rezyume dizayni */
     </script>
     <script type="application/json" class="talablar">[
-      {"js":"var s=window.getComputedStyle(document.body);return /segoe ui/i.test(s.fontFamily)&&/sans-serif/.test(s.fontFamily)&&s.color==='rgb(31, 41, 55)'","nom":"body: ' Segoe UI' ... sans-serif, colored as #1F2937"},
-      {"js":"var s=window.getComputedStyle(document.body);return Math.abs(parseFloat(s.lineHeight)/parseFloat(s.fontSize)-1.5)<0.05","nom":"body qator oralig‘i 1.5"},
-      {"js":"var s=window.getComputedStyle(document.querySelector('header'));return s.backgroundColor==='rgb(30, 58, 138)'&&s.textAlign==='center'&&window.getComputedStyle(document.querySelector('header h1')).color==='rgb(255, 255, 255)'","nom":"header: background #1E3A8A, white and centered"},
-      {"js":"var h=document.querySelectorAll('h2');return h.length===3&&[].every.call(h,function(e){var s=window.getComputedStyle(e);return s.color==='rgb(30, 58, 138)'&&s.textTransform==='uppercase'})","nom":"h2: #1E3A8A va uppercase"},
-      {"js":"var k=document.querySelectorAll('.konikma');return k.length===4&&[].every.call(k,function(e){var s=window.getComputedStyle(e);return s.backgroundColor==='rgb(219, 234, 254)'&&s.color==='rgb(30, 64, 175)'&&parseFloat(s.borderTopLeftRadius)>=999})","nom":".konikma: fon #DBEAFE, rang #1E40AF, radius 999px"},
-      {"js":"return [].every.call(document.querySelectorAll('a'),function(e){return window.getComputedStyle(e).textDecorationLine==='none'})","nom":"Havolalar tagchiziqsiz"},
-      {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/:hover/.test(r.selectorText)&&/underline/.test(r.style.textDecoration+r.style.textDecorationLine))ok=true})});return ok","nom":":hover holatida tagchiziq"},
-      {"js":"return !document.querySelector('[style]')&&!document.body.querySelector('style')","nom":"Only external: inline and <style> not available"}
+      {"js":"var s=window.getComputedStyle(document.body);return /segoe ui/i.test(s.fontFamily)&&/sans-serif/.test(s.fontFamily)&&s.color==='rgb(31, 41, 55)'","nom":"body: 'Segoe UI' … sans-serif, colour #1F2937"},
+      {"js":"var s=window.getComputedStyle(document.body);return Math.abs(parseFloat(s.lineHeight)/parseFloat(s.fontSize)-1.5)<0.05","nom":"body line height 1.5"},
+      {"js":"var s=window.getComputedStyle(document.querySelector('header'));return s.backgroundColor==='rgb(30, 58, 138)'&&s.textAlign==='center'&&window.getComputedStyle(document.querySelector('header h1')).color==='rgb(255, 255, 255)'","nom":"header: background #1E3A8A, text white and centred"},
+      {"js":"var h=document.querySelectorAll('h2');return h.length===3&&[].every.call(h,function(e){var s=window.getComputedStyle(e);return s.color==='rgb(30, 58, 138)'&&s.textTransform==='uppercase'})","nom":"h2: #1E3A8A and uppercase"},
+      {"js":"var k=document.querySelectorAll('.konikma');return k.length===4&&[].every.call(k,function(e){var s=window.getComputedStyle(e);return s.backgroundColor==='rgb(219, 234, 254)'&&s.color==='rgb(30, 64, 175)'&&parseFloat(s.borderTopLeftRadius)>=999})","nom":".konikma: background #DBEAFE, color #1E40AF, radius 999px"},
+      {"js":"return [].every.call(document.querySelectorAll('a'),function(e){return window.getComputedStyle(e).textDecorationLine==='none'})","nom":"Links without underline"},
+      {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/:hover/.test(r.selectorText)&&/underline/.test(r.style.textDecoration+r.style.textDecorationLine))ok=true})});return ok","nom":"underline in the :hover state"},
+      {"js":"return !document.querySelector('[style]')&&!document.body.querySelector('style')","nom":"External only: no inline and no <style>"}
     ]</script>
     <script type="text/plain" class="yechim">
 <style>
@@ -1329,11 +1329,11 @@ a:hover { text-decoration: underline; }
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"How do I link the overall design for a 30-page website?","o":["External — bitta style.css va har sahifada link","Internal on each page &lt;style&gt;","Inline style for each tag","Merge pages into a single file"],"a":0,"e":"Changing a single file updates the entire site, and the file is truncated."},
-   {"q":"<code>&lt;link&gt;</code> What attribute is required when linking via CSS?","o":["rel=\"stylesheet\"","type=\"css\"","src=\"style.css\"","media=\"all\""],"a":0,"e":"rel brauzerga bu fayl stil jadvali ekanini aytadi; manzil esa href’da."},
-   {"q":"<code>.izoh { color: gray }</code> va <code>p { color: black }</code>. <code>&lt;p class=\"izoh\"&gt;</code> qaysi rangda?","o":["gray","black","Depends on which one is written later","Brauzer standarti"],"a":0,"e":"The class (0,1,0) is stronger than the label (0,0,1) order negligible."},
-   {"q":"Which is syntactically correct?","o":["<code>h1 { color: navy; font-size: 24px; }</code>","<code>h1 ( color: navy )</code>","<code>h1 { color = navy }</code>","<code>h1 { color: navy font-size: 24px }</code>"],"a":0,"e":"A figure bracket, a dot com between two points and declarations."},
-   {"q":"Why does the second page load faster with external CSS?","o":["style.css brauzer keshidan olinadi","CSS file is compressed","CSS not working on the second page","The server inserts CSS into the HTML"],"a":0,"e":"The file is cached the first time it's opened and cannot be reloaded."}]
+  [{"q":"Which method is right for applying a common design to the 30 pages of a site?","o":["External: one style.css and a link on every page","An internal &lt;style&gt; on every page","An inline style on every tag","Merging all the pages into one file"],"a":0,"e":"Changing one file updates the whole site, and the file is cached."},
+   {"q":"Which attribute is required when linking CSS with <code>&lt;link&gt;</code>?","o":["rel=\"stylesheet\"","type=\"css\"","src=\"style.css\"","media=\"all\""],"a":0,"e":"rel tells the browser that this file is a style sheet; the address goes in href."},
+   {"q":"<code>.izoh { color: gray }</code> and <code>p { color: black }</code>. What colour is <code>&lt;p class=\"izoh\"&gt;</code>?","o":["gray","black","Depends on which one is written later","Browser default"],"a":0,"e":"A class (0,1,0) is stronger than a tag (0,0,1), so order does not matter."},
+   {"q":"Which notation is syntactically correct?","o":["<code>h1 { color: navy; font-size: 24px; }</code>","<code>h1 ( color: navy )</code>","<code>h1 { color = navy }</code>","<code>h1 { color: navy font-size: 24px }</code>"],"a":0,"e":"Curly braces, a colon, and semicolons between declarations."},
+   {"q":"Why does the second page open faster with external CSS?","o":["style.css is taken from the browser cache","The CSS file gets compressed","CSS does not work on the second page","The server inserts CSS into the HTML"],"a":0,"e":"The file downloaded on the first visit is kept in the cache and not downloaded again."}]
   </script></div>
 </section>
 
@@ -1361,7 +1361,7 @@ a:hover { text-decoration: underline; }
     <li>A 1–2 page report: how the cache works, what a CDN gives you, and how much traffic was saved on your site (with a table).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Kafedra sayti (Bosh sahifa, O‘qituvchilar, Aloqa); CDN: Google Fonts «Roboto».","Choyxona sayti (Menyu, Biz haqimizda, Band qilish); CDN: Google Fonts «Playfair Display».","IT-kurs markazi (Kurslar, Ustozlar, Ro‘yxat); CDN: Bootstrap CSS (jsDelivr).","Shaxsiy portfolio (Men haqimda, Loyihalar, Aloqa); CDN: Font Awesome ikonkalari.","Kitob do‘koni (Katalog, Yangiliklar, Savat); CDN: normalize.css.","Sport klubi (Mashg‘ulotlar, Trenerlar, Narxlar); CDN: Google Fonts «Montserrat».","Turistik firma (Turlar, Galereya, Aloqa); CDN: Animate.css.","Avtomaktab (Kurslar, Instruktorlar, Imtihon); CDN: Bootstrap Icons.","Shifoxona (Bo‘limlar, Shifokorlar, Qabul); CDN: Google Fonts «Inter».","Talabalar kengashi (E’lonlar, Tadbirlar, A’zolik); CDN: Pico.css.","Onlayn kutubxona (Kitoblar, Mualliflar, Qidiruv); CDN: Google Fonts «Merriweather».","Hakaton sayti (Dastur, Hakamlar, Ro‘yxat); CDN: Tailwind (Play CDN) — faqat tajriba uchun, xulosada nima uchun ishlab chiqarishda tavsiya etilmasligini yozing."]
+  ["Department website (Home, Teachers, Contact); CDN: Google Fonts “Roboto”.","Teahouse website (Menu, About us, Booking); CDN: Google Fonts “Playfair Display”.","IT training centre (Courses, Instructors, Sign-up); CDN: Bootstrap CSS (jsDelivr).","Personal portfolio (About me, Projects, Contact); CDN: Font Awesome icons.","Bookshop (Catalogue, News, Cart); CDN: normalize.css.","Sports club (Training, Coaches, Prices); CDN: Google Fonts “Montserrat”.","Travel company (Tours, Gallery, Contact); CDN: Animate.css.","Driving school (Courses, Instructors, Exam); CDN: Bootstrap Icons.","Hospital (Departments, Doctors, Appointments); CDN: Google Fonts “Inter”.","Student council (Announcements, Events, Membership); CDN: Pico.css.","Online library (Books, Authors, Search); CDN: Google Fonts “Merriweather”.","Hackathon website (Programme, Judges, Registration); CDN: Tailwind (Play CDN), for experiments only; explain in your conclusion why it is not recommended for production."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1581,7 +1581,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1593,7 +1593,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1704,7 +1704,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

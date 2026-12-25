@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/1_Maruza_darslari/09_JavaScript_DOM_va_asinxron_dasturlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/1_Maruza_darslari/09_JavaScript_DOM_va_asinxron_dasturlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/1_Maruza_darslari/09_JavaScript_DOM_va_asinxron_dasturlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/1_Maruza_darslari/09_JavaScript_DOM_va_asinxron_dasturlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/1_Maruza_darslari/09_JavaScript_DOM_va_asinxron_dasturlash.html">
 </head>
 <body data-prog="veb">
-<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "veb", "title": "JavaScript DOM and asynchronous programming", "lead": "When a new message arrives in Telegram Web, it is added to the list without reloading the page; when you tap “Add to cart” on Uzum, the counter at the top goes up instantly; an exchange-rate site quietly fetches data from the server. In this lesson you learn the three parts of this magic: <b>events</b> (what did the user do?), the <b>DOM</b> (how do we change the page?) and <b>asynchronous requests</b>: Promise, Fetch and AJAX (how do we get data from the server?).", "duration": "2 academic hours (80 minutes)", "goals": ["explain the idea of event-driven programming and handle click, input, submit and keydown events with addEventListener", "use the event object (target, key, preventDefault), event bubbling and delegation", "explain the DOM tree, find an element with querySelector and change its text, classes, styles and attributes", "add and remove page elements dynamically with createElement, append and remove", "apply the difference between synchronous and asynchronous code, Promise states (pending, fulfilled, rejected) and the then/catch and async/await syntax", "get JSON data with fetch, display it on the page and explain what AJAX is"], "plan": ["Event-driven programming", "DOM manipulyatsiyasi", "Promises, Fetch and AJAX"], "file": "09_JavaScript_DOM_va_asinxron_dasturlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "veb", "title": "JavaScript DOM and asynchronous programming", "lead": "When a new message arrives in Telegram Web, it is added to the list without reloading the page; when you tap “Add to cart” on Uzum, the counter at the top goes up instantly; an exchange-rate site quietly fetches data from the server. In this lesson you learn the three parts of this magic: <b>events</b> (what did the user do?), the <b>DOM</b> (how do we change the page?) and <b>asynchronous requests</b>: Promise, Fetch and AJAX (how do we get data from the server?).", "duration": "2 academic hours (80 minutes)", "goals": ["explain the idea of event-driven programming and handle click, input, submit and keydown events with addEventListener", "use the event object (target, key, preventDefault), event bubbling and delegation", "explain the DOM tree, find an element with querySelector and change its text, classes, styles and attributes", "add and remove page elements dynamically with createElement, append and remove", "apply the difference between synchronous and asynchronous code, Promise states (pending, fulfilled, rejected) and the then/catch and async/await syntax", "get JSON data with fetch, display it on the page and explain what AJAX is"], "plan": ["Event-driven programming", "DOM manipulation", "Promises, Fetch and AJAX"], "file": "09_JavaScript_DOM_va_asinxron_dasturlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo"></></span><span>Introduction to Web Programming</span></a>
@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">Remember my father, then click the card.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"Hodisa (event)","d":"An event occurred on the page: click , input , submit form , keydown , load ."},
-   {"t":"The listener of events","d":"Hodisa sodir bo‘lganda chaqiriladigan funksiya: <code>btn.addEventListener(\"click\", fn)</code>."},
-   {"t":"Event obyekti","d":"Tinglovchiga beriladigan hodisa haqidagi ma’lumot: <code>e.target</code> (qaysi element), <code>e.key</code> (qaysi tugma), <code>e.preventDefault()</code>."},
-   {"t":"Ko‘tarilish (bubbling)","d":"Hodisa ichki elementdan boshlanib, ota elementlarga qarab «ko‘tariladi»: button → li → ul → body → document."},
-   {"t":"DOM (document object model)","d":"A tree of objects that the browser builds from HTML.JS reads and modifies a page through this tree."},
-   {"t":"Tugun (node)","d":"Each node in the DOM tree: element nodes (&lt;p&gt;, &lt;li&gt;), text nodes, and footnotes."},
-   {"t":"querySelector","d":"CSS selektor bo‘yicha birinchi mos elementni qaytaradi: <code>document.querySelector(\".karta h3\")</code>."},
-   {"t":"Asinxron (asynchronous)","d":"Continuing to execute the next code without waiting for the result of a long-running task (network request, timer)."},
-   {"t":"Promise (va’da)","d":"An object that represents a future outcome . Its states are pending , fulfilled , rejected"},
-   {"t":"AJAX","d":"Asynchronous JavaScript and XML A way of exchanging data with a server without reloading the page. Today it is mostly done by fetch and JSON."}
+   {"t":"Event","d":"Something that happened on the page: a click, typing (input), a form submit, a key press (keydown), page load (load)."},
+   {"t":"Event listener","d":"A function called when an event happens: <code>btn.addEventListener(\"click\", fn)</code>."},
+   {"t":"Event object","d":"Information about the event passed to the listener: <code>e.target</code> (which element), <code>e.key</code> (which key), <code>e.preventDefault()</code>."},
+   {"t":"Bubbling","d":"An event starts at the inner element and “bubbles up” towards the parents: button → li → ul → body → document."},
+   {"t":"DOM (Document Object Model)","d":"The tree of objects that the browser builds from HTML. JS reads and changes the page through this tree."},
+   {"t":"Node","d":"Every link in the DOM tree: element nodes (&lt;p&gt;, &lt;li&gt;), text nodes, comments."},
+   {"t":"querySelector","d":"Returns the first element matching a CSS selector: <code>document.querySelector(\".karta h3\")</code>."},
+   {"t":"Asynchronous","d":"Carrying on with the following code without waiting for the result of a long task (network request, timer)."},
+   {"t":"Promise","d":"An object representing a future result. States: pending, fulfilled, rejected."},
+   {"t":"AJAX","d":"Asynchronous JavaScript and XML is a way of exchanging data with a server without reloading the page. Today it is mostly done with fetch and JSON."}
   ]
   </script></div>
 </section>
@@ -748,14 +748,14 @@ code{color:var(--accent)}
     var z=w.querySelector('.m09-zona'), log=w.querySelector('.m09-log'), n=0, mm=w.querySelector('.m09-mm'), last=0;
     function nom(el){ return el.tagName.toLowerCase()+(el.id?'#'+el.id:''); }
     function yoz(e,extra){
-      n++; w.querySelector('.m09-cnt').textContent=n+' ta hodisa';
+      n++; w.querySelector('.m09-cnt').textContent=n+' event(s)';
       var d=document.createElement('div'); d.className='ev-'+e.type;
       d.innerHTML='<b>'+e.type+'</b> target: '+nom(e.target)+(extra?' · '+extra:'');
       log.appendChild(d); while(log.children.length>80) log.removeChild(log.firstChild); log.scrollTop=log.scrollHeight;
     }
     ['click','dblclick'].forEach(function(t){ z.addEventListener(t,function(e){ yoz(e,'x='+Math.round(e.offsetX)+', y='+Math.round(e.offsetY)); }); });
     z.addEventListener('input',function(e){ yoz(e,'value="'+e.target.value.slice(-24)+'"'); });
-    z.addEventListener('keydown',function(e){ yoz(e,'key="'+e.key+'"'+(e.key==='Enter'?' ↵ (yuborish!)':'')); });
+    z.addEventListener('keydown',function(e){ yoz(e,'key="'+e.key+'"'+(e.key==='Enter'?' ↵ (submit!)':'')); });
     z.addEventListener('focusin',function(e){ yoz({type:'focus',target:e.target}); });
     z.addEventListener('focusout',function(e){ yoz({type:'blur',target:e.target}); });
     var k=w.querySelector('#m09-kvadrat');
@@ -763,7 +763,7 @@ code{color:var(--accent)}
     k.addEventListener('mouseleave',function(e){ yoz(e); k.style.background=''; });
     k.addEventListener('dblclick',function(){ k.textContent='❤️ Yoqtirildi!'; });
     z.addEventListener('mousemove',function(e){ if(!mm.checked) return; var t=Date.now(); if(t-last<60) return; last=t; yoz(e,'x='+Math.round(e.offsetX)+', y='+Math.round(e.offsetY)); });
-    w.querySelector('.m09-clr').onclick=function(){ log.innerHTML=''; n=0; w.querySelector('.m09-cnt').textContent='0 ta hodisa'; };
+    w.querySelector('.m09-clr').onclick=function(){ log.innerHTML=''; n=0; w.querySelector('.m09-cnt').textContent='0 events'; };
   })();
   </script>
 
@@ -814,10 +814,10 @@ ism.addEventListener("input", () => {
   </script></div>
 
   <div class="w-tf" data-title="Quick check: events"><script type="application/json">
-  [{"s":"<code>addEventListener</code> You can connect multiple click listeners to a single button.","a":true,"e":"They're called in the order of their connections. <code>onclick</code> And in the case, only one will be preserved."},
-   {"s":"<code>btn.addEventListener(\"click\", salom())</code> to‘g‘ri yozuv.","a":false,"e":"When a function is in parentheses, it will be called immediately and its result (usually undefined) will connect. <code>salom</code> without brackets."},
-   {"s":"<code>input</code> The event occurs when each character is typed.","a":true,"e":"change only when you leave the field (or change your selection)."},
-   {"s":"<code>e.preventDefault()</code> hodisaning ota elementlarga ko‘tarilishini to‘xtatadi.","a":false,"e":"Bu — stopPropagation(). preventDefault brauzerning standart amalini (forma yuborish, havolaga o‘tish) bekor qiladi."}]
+  [{"s":"With <code>addEventListener</code> you can attach several click listeners to one button.","a":true,"e":"They are called in the order they were attached. The <code>onclick</code> property keeps only one."},
+   {"s":"<code>btn.addEventListener(\"click\", salom())</code> is the correct way to write it.","a":false,"e":"With parentheses the function is called immediately and its result (usually undefined) is attached. The right way: <code>salom</code> without parentheses."},
+   {"s":"The <code>input</code> event fires every time a character is typed.","a":true,"e":"change, however, fires only on leaving the field (or when the selection changes)."},
+   {"s":"<code>e.preventDefault()</code> stops the event from bubbling up to parent elements.","a":false,"e":"That is stopPropagation(). preventDefault cancels the browser's default action (submitting a form, following a link)."}]
   </script></div>
 </section>
 
@@ -898,7 +898,7 @@ ism.addEventListener("input", () => {
   (function(){
     var w=document.getElementById('m09-dom'); if(!w) return;
     var pg=w.querySelector('.m09-pg'), tr=w.querySelector('.m09-tree'), cmd=w.querySelector('.m09-cmd');
-    var BOSH='<h1>The Store</h1><ul id="royxat"><li>Bread</li><li>Sut</li></ul>';
+    var BOSH='<h1>Store</h1><ul id="royxat"><li>Bread</li><li>Milk</li></ul>';
     var yangi=['Olma','Choy','Asal','Guruch','Qatiq'], k=0, ranglar=['#2563EB','#DB2777','#059669','#D97706'], r=0;
     function esc(s){ return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
     var map=[];
@@ -923,10 +923,10 @@ ism.addEventListener("input", () => {
         case 'add': var nm=yangi[k++%yangi.length], li=document.createElement('li'); li.textContent=nm; li.className='m09-new'; ul.append(li); setTimeout(function(){ li.classList.remove('m09-new'); if(!li.className) li.removeAttribute('class'); yangila(); },1000);
           cmd.textContent='const li = document.createElement("li");\nli.textContent = "'+nm+'";\ndocument.querySelector("#royxat").append(li);'; break;
         case 'del': var l=ul.lastElementChild; if(l){ l.remove(); cmd.textContent='document.querySelector("#royxat").lastElementChild.remove();'; } else cmd.textContent='// Ro‘yxat bo‘sh — lastElementChild = null, null.remove() → TypeError!'; break;
-        case 'txt': h1.textContent=h1.textContent==='Do‘kon'?'Mahalla do‘koni 🛒':'Do‘kon'; cmd.textContent='document.querySelector("h1").textContent = "'+h1.textContent+'";'; break;
+        case 'txt': h1.textContent=h1.textContent==='Shop'?'Neighborhood store 🛒':'Shop'; cmd.textContent='document.querySelector("h1").textContent = "'+h1.textContent+'";'; break;
         case 'cls': var f=ul.firstElementChild; if(f){ f.classList.toggle('aksiya'); if(!f.className) f.removeAttribute('class'); cmd.textContent='document.querySelector("#royxat li").classList.toggle("aksiya");'; } break;
         case 'sty': r=(r+1)%ranglar.length; h1.style.color=ranglar[r]; cmd.textContent='document.querySelector("h1").style.color = "'+ranglar[r]+'";'; break;
-        case 'rst': pg.innerHTML=BOSH; k=0; cmd.textContent='// Sahifa boshlang‘ich holatga qaytdi'; break;
+        case 'rst': pg.innerHTML=BOSH; k=0; cmd.textContent='// The page returned to its initial state'; break;
       }
       yangila();
     });
@@ -1001,9 +1001,9 @@ const btn = document.getElementById("rejim");
 
     </script>
     <script type="application/json" class="talablar">[
-      {"js":"var b=document.getElementById('rejim'); document.body.classList.remove('tun'); b.click(); return document.body.classList.contains('tun')","nom":"Step 1: Add tun class to body"},
-      {"js":"var b=document.getElementById('rejim'); return b.textContent.trim()==='☀️ Kunduzgi'","nom":"button text in night mode ☀️ Daytime"},
-      {"js":"var b=document.getElementById('rejim'); document.body.classList.remove('tun'); b.click(); var on=document.body.classList.contains('tun'); b.click(); return on && !document.body.classList.contains('tun') && b.textContent.trim()==='🌙 Tungi'","nom":"Stage 2: class is taken, text Night"}
+      {"js":"var b=document.getElementById('rejim'); document.body.classList.remove('tun'); b.click(); return document.body.classList.contains('tun')","nom":"1st click: the “tun” class is added to body"},
+      {"js":"var b=document.getElementById('rejim'); return b.textContent.trim()==='☀️ Kunduzgi'","nom":"in night mode the button text is “☀️ Kunduzgi”"},
+      {"js":"var b=document.getElementById('rejim'); document.body.classList.remove('tun'); b.click(); var on=document.body.classList.contains('tun'); b.click(); return on && !document.body.classList.contains('tun') && b.textContent.trim()==='🌙 Tungi'","nom":"2nd click: the class is removed, the text is “🌙 Tungi”"}
     ]</script>
     <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1019,7 +1019,7 @@ btn.addEventListener("click", () => {
   </div>
 
   <div class="w-match" data-title="Task and DOM method"><script type="application/json">
-  [["Creating a new field","<code>document.createElement(\"li\")</code>"],["Add the element to parentheses","<code>ul.append(li)</code>"],["All elements by CSS selector","<code>document.querySelectorAll(\".karta\")</code>"],["Add or Remove a Class","<code>el.classList.toggle(\"faol\")</code>"],["Remove the item from this page","<code>el.remove()</code>"],["Finding the nearest parent","<code>el.closest(\"li\")</code>"]]
+  [["Create a new element","<code>document.createElement(\"li\")</code>"],["Append an element to the end of the parent","<code>ul.append(li)</code>"],["All elements matching a CSS selector","<code>document.querySelectorAll(\".karta\")</code>"],["Add/remove a class","<code>el.classList.toggle(\"faol\")</code>"],["Remove an element from the page","<code>el.remove()</code>"],["Find the nearest parent li","<code>el.closest(\"li\")</code>"]]
   </script></div>
 </section>
 
@@ -1087,20 +1087,20 @@ osh.then(x =&gt; <span class="tb">console</span>.log(x)).catch(e =&gt; <span cla
     var A=[{n:'🌤 /api/obhavo',t:1200},{n:'💱 /api/kurslar',t:800},{n:'📰 /api/yangiliklar',t:1500}], MAX=3600, busy=false;
     var rows=w.querySelector('.m09-rows');
     A.forEach(function(a,i){ var r=document.createElement('div'); r.className='m09-r';
-      r.innerHTML='<span>'+a.n+' <label><input type="checkbox" data-i="'+i+'"> xato</label></span><div class="m09-tr"><div class="m09-b"></div></div><span class="m09-s">—</span>'; rows.appendChild(r); a.el=r; });
+      r.innerHTML='<span>'+a.n+' <label><input type="checkbox" data-i="'+i+'"> err.</label></span><div class="m09-tr"><div class="m09-b"></div></div><span class="m09-s">—</span>'; rows.appendChild(r); a.el=r; });
     function sorov(i,t0){ var a=A[i], bar=a.el.querySelector('.m09-b'), s=a.el.querySelector('.m09-s'), fail=a.el.querySelector('input').checked;
       var start=performance.now()-t0; bar.className='m09-b'; bar.style.left=(start/MAX*100)+'%'; bar.style.width='0'; s.className='m09-s pending'; s.textContent='pending';
       return new Promise(function(res,rej){ var st=performance.now(), done=false;
         (function anim(){ if(done) return; var el=performance.now()-st; bar.style.width=(Math.min(el,a.t)/MAX*100)+'%'; requestAnimationFrame(anim); })();
         setTimeout(function(){ done=true; bar.style.width=(a.t/MAX*100)+'%';
-          if(fail){ bar.className='m09-b no'; s.className='m09-s no'; s.textContent='rejected'; rej(new Error(a.n+' — 500 Server xatosi')); } else { bar.className='m09-b ok'; s.className='m09-s ok'; s.textContent='fulfilled'; res(a.n); } },a.t); }); }
+          if(fail){ bar.className='m09-b no'; s.className='m09-s no'; s.textContent='rejected'; rej(new Error(a.n+' — 500 Server error')); } else { bar.className='m09-b ok'; s.className='m09-s ok'; s.textContent='fulfilled'; res(a.n); } },a.t); }); }
     function fin(t0,txt){ w.querySelector('.m09-res').textContent=txt+'\nUmumiy vaqt: '+((performance.now()-t0)/1000).toFixed(1)+' s'; busy=false; }
     w.querySelector('.m09-seq').onclick=async function(){ if(busy) return; busy=true; var t0=performance.now(); w.querySelector('.m09-res').textContent='await sorov(1); await sorov(2); await sorov(3); …';
-      try{ for(var i=0;i<A.length;i++){ await sorov(i,t0); } fin(t0,'✓ All arrived but each waited for the next.'); }
-      catch(e){ fin(t0,'✕ catch: '+e.message+'\nKeyingi so‘rovlar umuman yuborilmadi!'); } };
+      try{ for(var i=0;i<A.length;i++){ await sorov(i,t0); } fin(t0,'✓ Everything arrived, but each one waited for the previous one.'); }
+      catch(e){ fin(t0,'✕ catch: '+e.message+'\nThe following requests were not sent at all!'); } };
     w.querySelector('.m09-par').onclick=async function(){ if(busy) return; busy=true; var t0=performance.now(); w.querySelector('.m09-res').textContent='await Promise.all([sorov(1), sorov(2), sorov(3)]) …';
-      try{ await Promise.all(A.map(function(a,i){ return sorov(i,t0); })); fin(t0,'✓ All went in parallel: total time is the slowest request time.'); }
-      catch(e){ fin(t0,'✕ catch: '+e.message+'\nPromise.all birinchi xatodayoq rad etiladi (boshqalari baribir ishlayveradi).'); } };
+      try{ await Promise.all(A.map(function(a,i){ return sorov(i,t0); })); fin(t0,'✓ All went in parallel: total time ≈ the time of the slowest request.'); }
+      catch(e){ fin(t0,'✕ catch: '+e.message+'\nPromise.all rejects on the very first error (the others keep running anyway).'); } };
   })();
   </script>
 
@@ -1189,9 +1189,9 @@ const URL = "data:application/json," + encodeURIComponent(JSON.stringify([
 
     </script>
     <script type="application/json" class="talablar">[
-      {"sel":"#royxat li","min":3,"nom":"#royxat ichida 3 ta li"},
-      {"js":"var l=document.querySelectorAll('#royxat li'); return l.length===3 && l[0].textContent.trim()==='Aziza (87)' && l[2].textContent.trim()==='Sardor (75)'","nom":"Format: Small (87) ... Large (75)"},
-      {"js":"return document.getElementById('holat').textContent.trim()==='Yuklandi: 3 ta'","nom":"#holat: «Yuklandi: 3 ta»"}
+      {"sel":"#royxat li","min":3,"nom":"3 li elements inside #royxat"},
+      {"js":"var l=document.querySelectorAll('#royxat li'); return l.length===3 && l[0].textContent.trim()==='Aziza (87)' && l[2].textContent.trim()==='Sardor (75)'","nom":"Format: “Aziza (87)” … “Sardor (75)”"},
+      {"js":"return document.getElementById('holat').textContent.trim()==='Yuklandi: 3 ta'","nom":"#holat: “Yuklandi: 3 ta”"}
     ]</script>
     <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1213,10 +1213,10 @@ yukla();
   </div>
 
   <div class="w-trials" data-title="Predict: asynchronous order"><script type="application/json">
-  [{"t":"setTimeout 0","task":"<pre class=\"code\">console.log(\"A\");\nsetTimeout(() =&gt; console.log(\"B\"), 0);\nconsole.log(\"C\");</pre>","predict":{"q":"Chiqish tartibi?","o":["A B C","A C B","B A C","C A B"],"a":1},"result":"<code>A C B</code>","why":"The 0 ms timer is also asynchronous: its callback occurs via an event loop after the current code has finished.","more":"This is the shortest representation of an event loop."},
-   {"t":"Promise and synchronous code","task":"<pre class=\"code\">console.log(1);\nPromise.resolve().then(() =&gt; console.log(2));\nconsole.log(3);</pre>","predict":{"q":"Tartib?","o":["1 2 3","1 3 2","2 1 3","3 2 1"],"a":1},"result":"<code>1 3 2</code>","why":"then the callback is executed when the current synchronous code ends (micro-task queue), not immediately.","more":"Promise callbacks are executed before setTimeout callbacks."},
-   {"t":"fetch va 404","task":"<pre class=\"code\">fetch(\"/yoq-sahifa\")\n  .then(r =&gt; console.log(\"then\", r.status))\n  .catch(() =&gt; console.log(\"catch\"));</pre>","predict":{"q":"What happens if the server returns a 404?","o":["catch","then 404","Hech narsa","then 200"],"a":1},"result":"<code>then 404</code>","why":"fetch is rejected only in network error. HTTP error codes successfully received response.","more":"Shuning uchun doim <code>if (!res.ok) throw …</code> yozing."},
-   {"t":"await’siz async","task":"<pre class=\"code\">async function f() { return 5; }\nconsole.log(f());</pre>","predict":{"q":"Nima chiqadi?","o":["5","Promise {&lt;fulfilled&gt;: 5}","undefined","Error"],"a":1},"result":"<code>Promise {&lt;fulfilled&gt;: 5}</code>","why":"async funksiya har doim Promise qaytaradi. Qiymatni olish uchun <code>await f()</code> yoki <code>f().then(…)</code>.","more":"await is only used inside an async function (or at the module level)."}]
+  [{"t":"setTimeout 0","task":"<pre class=\"code\">console.log(\"A\");\nsetTimeout(() =&gt; console.log(\"B\"), 0);\nconsole.log(\"C\");</pre>","predict":{"q":"What is the output order?","o":["A B C","A C B","B A C","C A B"],"a":1},"result":"<code>A C B</code>","why":"A 0 ms timer is asynchronous too: its callback runs after the current code finishes, through the queue (event loop).","more":"This is the shortest demonstration of how the “event loop” works."},
+   {"t":"Promise and synchronous code","task":"<pre class=\"code\">console.log(1);\nPromise.resolve().then(() =&gt; console.log(2));\nconsole.log(3);</pre>","predict":{"q":"Order?","o":["1 2 3","1 3 2","2 1 3","3 2 1"],"a":1},"result":"<code>1 3 2</code>","why":"The then callback runs not immediately but after the current synchronous code finishes (microtask queue).","more":"Promise callbacks run before setTimeout callbacks."},
+   {"t":"fetch and 404","task":"<pre class=\"code\">fetch(\"/yoq-sahifa\")\n  .then(r =&gt; console.log(\"then\", r.status))\n  .catch(() =&gt; console.log(\"catch\"));</pre>","predict":{"q":"What is printed if the server returns 404?","o":["catch","then 404","Nothing","then 200"],"a":1},"result":"<code>then 404</code>","why":"fetch rejects only on a network error. HTTP error codes are responses that arrived successfully.","more":"So always write <code>if (!res.ok) throw …</code>."},
+   {"t":"async without await","task":"<pre class=\"code\">async function f() { return 5; }\nconsole.log(f());</pre>","predict":{"q":"What will be output?","o":["5","Promise {&lt;fulfilled&gt;: 5}","undefined","Error"],"a":1},"result":"<code>Promise {&lt;fulfilled&gt;: 5}</code>","why":"An async function always returns a Promise. To get the value, use <code>await f()</code> or <code>f().then(…)</code>.","more":"await is used only inside an async function (or at module level)."}]
   </script></div>
 </section>
 
@@ -1251,9 +1251,9 @@ function bos() {
 btn.addEventListener("onclick", bos());
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var b=document.getElementById('layk'); b.click(); b.click(); return document.getElementById('son').textContent==='2'","nom":"Ikki bosishdan keyin #son = 2"},
-    {"js":"return document.getElementById('layk').classList.contains('bosildi')","nom":"The flag has the class bosildi"},
-    {"js":"return ![].some.call(document.querySelectorAll('pre'),function(p){return p.textContent.indexOf('JS xato')===0;})","nom":"No JS error has occurred"}
+    {"js":"var b=document.getElementById('layk'); b.click(); b.click(); return document.getElementById('son').textContent==='2'","nom":"After two clicks #son = 2"},
+    {"js":"return document.getElementById('layk').classList.contains('bosildi')","nom":"The button has the “bosildi” class"},
+    {"js":"return ![].some.call(document.querySelectorAll('pre'),function(p){return p.textContent.indexOf('JS xato')===0;})","nom":"No JS errors"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- To‘g‘ri JS:
@@ -1287,27 +1287,27 @@ btn.addEventListener("click", bos);
     <div><span class="e">🌤</span><b>Weather widget</b>When the page opens (DOMContentLoaded): fetch → JSON → drawing into the DOM.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"When a DOM is changed, the HTML file on the server changes as well.","a":false,"e":"The DOM is a browser memory model. Everything returns to the original state when the page is refreshed."},
-   {"s":"<code>querySelector</code> mos keluvchi birinchi elementni qaytaradi.","a":true,"e":"Hammasini olish uchun — querySelectorAll."},
-   {"s":"Promise can be fulfilled again after the rejected state.","a":false,"e":"The state of a promissory note changes once and remains constant."},
-   {"s":"<code>await</code> It's going to load the entire browser page.","a":false,"e":"Faqat shu async funksiya bajarilishi to‘xtaydi; hodisalar va boshqa kod ishlashda davom etadi."},
-   {"s":"when fetch server returns error 500 <code>catch</code> It's going to fall into a block.","a":false,"e":"Yo‘q — fetch faqat tarmoq xatosida rad etiladi; res.ok ni tekshirish kerak."}]
+  [{"s":"When the DOM is changed, the HTML file on the server changes too.","a":false,"e":"The DOM is a model in the browser's memory. When the page is refreshed, everything returns to its original state."},
+   {"s":"<code>querySelector</code> returns the first matching element.","a":true,"e":"To get all of them, use querySelectorAll."},
+   {"s":"After a Promise is rejected, it can become fulfilled again.","a":false,"e":"A Promise's state changes once and then stays fixed."},
+   {"s":"<code>await</code> freezes the whole browser page.","a":false,"e":"Only this async function pauses; events and other code keep running."},
+   {"s":"fetch goes to the <code>catch</code> block when the server returns error 500.","a":false,"e":"No: fetch rejects only on a network error; you need to check res.ok."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 9"><script type="application/json">
-  [{"q":"Is this the correct spelling for connecting a button click listener?","o":["<code>btn.addEventListener(\"click\", salom)</code>","<code>btn.addEventListener(\"onclick\", salom)</code>","<code>btn.addEventListener(\"click\", salom())</code>","<code>btn.click = salom</code>"],"a":0,"e":"The name of the event is on, and the function is without brackets."},
-   {"q":"What happens when each character is typed?","o":["input","change","submit","load"],"a":0,"e":"change only when leaving the square."},
-   {"q":"What is called to prevent the page from reloading when a form is submitted?","o":["e.preventDefault()","e.stopPropagation()","e.target.reset()","return true"],"a":0,"e":"preventDefault overrides the default browser action."},
-   {"q":"What is event delegation based on?","o":["To bubble the event to parent elements","CSS selektorlariga","Promise’larga","setTimeout’ga"],"a":0,"e":"A single listener in the parent element captures the children's events."},
-   {"q":"What is the property for displaying user-entered text safely on a page?","o":["textContent","innerHTML","outerHTML","insertAdjacentHTML"],"a":0,"e":"textContent does not interpret text as HTML."},
-   {"q":"The New &lt;li&gt; method that creates the element?","o":["document.createElement(\"li\")","document.newElement(\"li\")","new Element(\"li\")","document.append(\"li\")"],"a":0,"e":"Creates an element and adds an append."},
-   {"q":"Where does Promise start?","o":["pending","fulfilled","rejected","resolved"],"a":0,"e":"pending until you get the result."},
-   {"q":"<code>async</code> What does the function always return?","o":["Promise","undefined","return qiymatini to‘g‘ridan-to‘g‘ri","JSON"],"a":0,"e":"The returned value is wrapped in Promise."},
-   {"q":"fetch the JSON data from a response?","o":["<code>await res.json()</code>","<code>res.body.json</code>","<code>JSON(res)</code>","<code>res.data</code>"],"a":0,"e":"res.json() ham Promise qaytaradi, shuning uchun await."},
-   {"q":"What does AJAX stand for?","o":["Share asynchronous data with the server without reloading a page","New programming language","CSS freymvorki","Server operating system"],"a":0,"e":"Asynchronous JavaScript and XML method name."}]
+  [{"q":"What is the correct way to attach a click listener to a button?","o":["<code>btn.addEventListener(\"click\", salom)</code>","<code>btn.addEventListener(\"onclick\", salom)</code>","<code>btn.addEventListener(\"click\", salom())</code>","<code>btn.click = salom</code>"],"a":0,"e":"The event name without “on”, the function without parentheses."},
+   {"q":"Which event fires every time a character is typed?","o":["input","change","submit","load"],"a":0,"e":"change fires only on leaving the field."},
+   {"q":"What is called so that the page does not reload when a form is submitted?","o":["e.preventDefault()","e.stopPropagation()","e.target.reset()","return true"],"a":0,"e":"preventDefault cancels the browser's default action."},
+   {"q":"What is event delegation based on?","o":["Events bubbling up to parent elements","CSS selektorlariga","On Promises","On setTimeout"],"a":0,"e":"One listener on the parent element catches the children's events."},
+   {"q":"Which property outputs user-entered text to the page safely?","o":["textContent","innerHTML","outerHTML","insertAdjacentHTML"],"a":0,"e":"textContent does not interpret the text as HTML."},
+   {"q":"Which method creates a new &lt;li&gt; element?","o":["document.createElement(\"li\")","document.newElement(\"li\")","new Element(\"li\")","document.append(\"li\")"],"a":0,"e":"createElement creates it, append adds it."},
+   {"q":"In which state does a Promise start?","o":["pending","fulfilled","rejected","resolved"],"a":0,"e":"Until the result arrives it is pending."},
+   {"q":"What does an <code>async</code> function always return?","o":["Promise","undefined","The return value directly","JSON"],"a":0,"e":"The returned value is wrapped in a Promise."},
+   {"q":"How do you get JSON data from a fetch response?","o":["<code>await res.json()</code>","<code>res.body.json</code>","<code>JSON(res)</code>","<code>res.data</code>"],"a":0,"e":"res.json() also returns a Promise, hence await."},
+   {"q":"What does AJAX mean?","o":["Asynchronous data exchange with a server without reloading the page","A new programming language","A CSS framework","A server operating system"],"a":0,"e":"Asynchronous JavaScript and XML is the name of a technique."}]
   </script></div>
 </section>
 
@@ -1336,7 +1336,7 @@ btn.addEventListener("click", bos);
     <li>Create a page for your variant: data is fetched with fetch + async/await, a loading state («⏳») and an error state (try/catch, res.ok) are shown, the result is drawn into the DOM, and at least one event (search, filter or button) works. If the internet API does not work, use a data: URL or a local JSON file.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Postlar lentasi: /posts dan ro‘yxat olib, kartalar ko‘rinishida chiqaring; «Yana yuklash» tugmasi keyingi 5 tasini qo‘shsin.","Foydalanuvchilar katalogi: /users ro‘yxati; ism bo‘yicha jonli qidiruv (input hodisasi).","Tasks (truth): completed/unfinished filter, sample PATCH request when checkbox is clicked.","Comments: Load comments for the selected post ID (select change event).","Albums and photos: Once you've selected an album, go to the photo gallery and create a small gallery.","Currency rates: The exchange rate from the JSON file, converted when you enter a sum (input event).","Weather ticket: When a city is selected (Andijan, Tashkent, Samarkand), get the data from JSON and display with an icon.","Book catalog: books from JSON, filtered by genre buttons (delegation).","New message form: Send JSON with a POST request, displaying the id of the response on the page.","Victoria: questions are loaded from JSON, true/false color when clicked, score at the end.","Parallel yuklash: uch xil resursni Promise.all bilan bir vaqtda olib, umumiy yuklanish vaqtini ko‘rsating.","Error-resistant page: the request to the wrong URL, a user-defined error message and a Retry button."]
+  ["Post feed: get the list from /posts and show it as cards; a “Load more” button adds the next 5.","User directory: the /users list; live search by name (input event).","Tasks (todos): a done / not done filter and a sample PATCH request when a checkbox is clicked.","Comments: load comments for the selected post ID (select change event).","Albums and photos: when an album is selected, fetch its photos and build a small gallery.","Exchange rates: rates from a JSON file, conversion when an amount is typed (input event).","Weather widget: when a city is chosen (Andijan, Tashkent, Samarkand), get data from JSON and show it with an icon.","Book catalog: books from JSON, filtering with genre buttons (delegation).","New message form: send JSON with a POST request and show the id from the response on the page.","Quiz: questions are loaded from JSON; correct/wrong color when an answer is clicked, the score at the end.","Parallel loading: fetch three different resources at once with Promise.all and show the total loading time.","Error-tolerant page: a request to a wrong URL, a clear error message to the user and a “Try again” button."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1557,7 +1557,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1680,7 +1680,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

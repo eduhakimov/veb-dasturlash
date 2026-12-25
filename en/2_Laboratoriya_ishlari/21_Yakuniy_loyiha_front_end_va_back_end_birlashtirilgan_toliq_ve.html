@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"MVP (Minimum Viable Product)","d":"It's the smallest working version that does its primary job, first MVP, then add-ons."},
-   {"t":"The technical assignment (TZ)","d":"It's a document that describes what the project is going to do, who it's for, which pages and features there are going to be, what technologies will be used."},
-   {"t":"Sitemap of the site","d":"Sahifalar va bo‘limlar daraxti. SEO uchun alohida <code>sitemap.xml</code> fayli ham bor (15-ma’ruza)."},
-   {"t":"Wireframe (karkas)","d":"A colorless, simple rectangular page layout: where something stands."},
-   {"t":"Front-end and back-end","d":"Front-end the part that runs in the browser (HTML, CSS, JS). Back-end the server part (PHP, MySQL). They communicate over HTTP and JSON."},
-   {"t":"API endpoint","d":"Ma’lum vazifani bajaruvchi server manzili: <code>GET /api/loyihalar.php</code> → JSON ro‘yxat."},
-   {"t":"Deploy (joylashtirish)","d":"Move the project to a server (hosting) that users can access: files, database, settings, domain, HTTPS."},
-   {"t":"Lighthouse","d":"The audit tool in Chrome DevTools gives you a score of 0100 on performance, accessibility, best practices and SEO."}
+   {"t":"MVP (Minimum Viable Product)","d":"The smallest working version that does the main task. MVP first, extras later."},
+   {"t":"Terms of reference (spec)","d":"A document stating what the project will do, for whom, which pages and functions it will have and which technologies are used."},
+   {"t":"Sitemap","d":"A tree of pages and sections. For SEO there is also a separate <code>sitemap.xml</code> file (lecture 15)."},
+   {"t":"Wireframe","d":"A colourless layout of a page made of simple rectangles: what goes where. Drawn on paper or in Figma."},
+   {"t":"Front-end and back-end","d":"Front-end is the part running in the browser (HTML, CSS, JS). Back-end is the server part (PHP, MySQL). They talk via HTTP and JSON."},
+   {"t":"API endpoint","d":"A server address that performs a specific task: <code>GET /api/loyihalar.php</code> → a JSON list."},
+   {"t":"Deploy","d":"Moving the project to a server (hosting) that users can reach: files, database, settings, domain, HTTPS."},
+   {"t":"Lighthouse","d":"The audit tool in Chrome DevTools: gives 0–100 scores for performance, accessibility, best practices and SEO."}
   ]
   </script></div>
 </section>
@@ -702,7 +702,7 @@ code{color:var(--accent)}
         <g style="font:12px var(--f-mono)"><text x="306" y="74">db.php — PDO connection</text><text x="306" y="98">api/loyihalar.php — GET</text><text x="306" y="122">api/xabar.php — POST</text><text x="306" y="146">admin/ — session + CRUD</text><text x="306" y="170">validation, prepare</text></g>
         <rect x="540" y="60" width="130" height="110" rx="14" fill="rgba(52,211,153,.12)" stroke="#34D399" stroke-width="2"></rect>
         <text x="605" y="86" text-anchor="middle">🐬 MySQL</text>
-        <g style="font:12px var(--f-mono)"><text x="556" y="114">loyihalar</text><text x="556" y="136">xabarlar</text><text x="556" y="158">adminlar</text></g>
+        <g style="font:12px var(--f-mono)"><text x="556" y="114">projects</text><text x="556" y="136">messages</text><text x="556" y="158">admins</text></g>
         <g stroke="currentColor" stroke-width="2" fill="none"><path d="M242 95 H286" marker-end="url(#a21-ar)"></path><path d="M286 135 H244" marker-end="url(#a21-ar)"></path><path d="M492 105 H536" marker-end="url(#a21-ar)"></path><path d="M536 130 H494" marker-end="url(#a21-ar)"></path></g>
         <text x="264" y="86" text-anchor="middle" style="font-size:10px">HTTP</text><text x="264" y="152" text-anchor="middle" style="font-size:10px">JSON</text><text x="514" y="96" text-anchor="middle" style="font-size:10px">SQL</text>
       </g>
@@ -723,10 +723,10 @@ code{color:var(--accent)}
 │   └── index.php
 └── baza.sql              <span class="tc">← CREATE TABLE + sinov ma’lumotlari (import uchun)</span></pre>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"GitHub Pages allows you to host a site that runs PHP and MySQL.","a":false,"e":"GitHub Pages only provides static files (HTML, CSS, JS, images). PHP+ MySQL requires hosting that supports these languages."},
-   {"s":"An MVP must have all of the planned functionality.","a":false,"e":"The MVP is the smallest version that provides only the core value, and the rest comes in later iterations."},
-   {"s":"Mobile first Write for a narrow screen first, then add wider screens with min-width media queries.","a":true,"e":"The 56 lab approach: basic CSS for the phone, @media (min-width: ...) for adults."},
-   {"s":"db.php dagi parolni ommaviy GitHub repozitoriysiga yuklash xavfsiz, chunki PHP kodini brauzer ko‘rmaydi.","a":false,"e":"The browser can't see it, but the repository is visible to everyone. Extract your password settings into a separate file and add them to .gitignore."}]
+  [{"s":"A working PHP and MySQL site can be hosted on GitHub Pages.","a":false,"e":"GitHub Pages serves only static files (HTML, CSS, JS, images). PHP + MySQL need hosting that supports them."},
+   {"s":"An MVP must contain all the planned functions.","a":false,"e":"An MVP is the smallest version giving only the core value. The rest comes in later iterations."},
+   {"s":"Mobile first: write for a narrow screen first, then add wider screens with min-width media queries.","a":true,"e":"The approach of labs 5–6: the base CSS is for phones, @media (min-width: …) is for larger screens."},
+   {"s":"Uploading the password in db.php to a public GitHub repository is safe, because the browser does not see PHP code.","a":false,"e":"The browser does not see it, but everyone sees the repository. Move secret settings to a separate file and add it to .gitignore."}]
   </script></div>
 </section>
 
@@ -770,29 +770,29 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('a21-plan'); if(!w) return;
     var T={
-      portfolio:{map:['/ Bosh sahifa','  ─ #hero name, profession, CTA button','  ─ # about me','  ─ #connics HTML, CSS, JS, PHP... and so on','  ├─ #loyihalar — kartalar','  ─ #contact form, social media'],db:[['loyihalar','id, name, description, type, image, and link']]},
-      landing:{map:['/ Bosh sahifa (bitta sahifa)','  ─ #hero Invitation + Subscribe to CTA','  ─ #courses Python, Web, English','  ├─ #ustozlar','  ├─ #narxlar — tariflar','  ─ #faq details/summary','  ─ #subscribe application form'],db:[['kurslar','id, name, duration, price and description'],['arizalar','id, name, phone, course_id, time']]},
-      katalog:{map:['/ Bosh sahifa','  ├─ katalog.html — kategoriya bo‘yicha','  ├─ mahsulot.html?id=… — batafsil','  ─ tray JS + localStorage','  └─ buyurtma — forma'],db:[['kategoriyalar','id, nom'],['mahsulotlar','id, category_id, name, price, image, number of'],['buyurtmalar','id, ism, telefon, tarkib(JSON), summa, vaqt']]},
-      blog:{map:['/ Bosh sahifa — so‘nggi maqolalar','  ├─ maqola.php?id=… — maqola + izohlar','  ├─ kategoriya.php?slug=…','  ─ author about me','  └─ aloqa'],db:[['kategoriyalar','id, name, slug'],['maqolalar','id, category_id, title, text and date'],['izohlar','id, article_id, name, text, time']]},
-      tadbir:{map:['/ Tadbir sahifasi','  ─ #hero date, location, remaining time (JS timer)','  ─ # schedule of the application','  ├─ #spikerlar','  ├─ #joy — xarita','  ─ # draft registration form'],db:[['tadbirlar','id, name, date, place and dates'],['ishtirokchilar','id, event_id, name, email, phone, time']]}
+      portfolio:{map:['/ Bosh sahifa','  ├─ #hero: name, profession, CTA button','  ├─ #haqida: about me','  ├─ #konikmalar: HTML, CSS, JS, PHP…','  ├─ #loyihalar: cards','  └─ #aloqa: form, social networks'],db:[['loyihalar','id, nom, tavsif, tur, rasm, havola']]},
+      landing:{map:['/ Bosh sahifa (bitta sahifa)','  ├─ #hero: offer + “Sign up” CTA','  ├─ #kurslar: Python, Web, English','  ├─ #ustozlar','  ├─ #narxlar: pricing plans','  ├─ #faq — details/summary','  └─ #yozilish: application form'],db:[['kurslar','id, nom, davomiylik, narx, tavsif'],['arizalar','id, ism, telefon, kurs_id, vaqt']]},
+      katalog:{map:['/ Bosh sahifa','  ├─ katalog.html: by category','  ├─ mahsulot.html?id=… — batafsil','  ├─ savat — JS + localStorage','  └─ order — form'],db:[['kategoriyalar','id, nom'],['mahsulotlar','id, kategoriya_id, nom, narx, rasm, soni'],['buyurtmalar','id, ism, telefon, tarkib(JSON), summa, vaqt']]},
+      blog:{map:['/ Home page: latest articles','  ├─ maqola.php?id=…: article + comments','  ├─ kategoriya.php?slug=…','  ├─ muallif: about me','  └─ contacts'],db:[['kategoriyalar','id, nom, slug'],['maqolalar','id, kategoriya_id, sarlavha, matn, sana'],['izohlar','id, maqola_id, ism, matn, vaqt']]},
+      tadbir:{map:['/ Event page','  ├─ #hero: date, place, time left (JS timer)','  ├─ #dastur: schedule','  ├─ #spikerlar','  ├─ #joy — map','  └─ #royxat: registration form'],db:[['tadbirlar','id, nom, sana, joy, orinlar'],['ishtirokchilar','id, tadbir_id, ism, email, telefon, vaqt']]}
     };
-    var F={aloqa:{db:['xabarlar','id, name, email, text, time'],fs:['api/xabar.php'],h:3,n:'Aloqa formasi + api/xabar.php'},
-      ajax:{fs:['api/kontent.php'],h:3,n:'AJAX: extract content from JSON'},
-      mavzu:{h:1,n:'Dark mode and localStorage'},
+    var F={aloqa:{db:['xabarlar','id, ism, email, matn, vaqt'],fs:['api/xabar.php'],h:3,n:'Contact form + api/xabar.php'},
+      ajax:{fs:['api/kontent.php'],h:3,n:'AJAX: rendering content from JSON'},
+      mavzu:{h:1,n:'Dark mode + localStorage'},
       filtr:{h:2,n:'Search / filter (JS or LIKE ?)'},
-      admin:{db:['adminlar','id, login and password'],fs:['admin/login.php','admin/index.php','admin/chiqish.php'],h:6,n:'Admin: login (password_verify) + CRUD which is used to verify'},
-      fayl:{fs:['admin/yuklash.php','uploads/'],h:3,n:'Rasm yuklash ($_FILES, tur/hajm tekshiruvi)'}};
-    var BASE=[['Plan, TZ, wireframe',3],['HTML skeleton (semantically)',3],['CSS: layout + responsive',6],['JS: interaktivlik',3],['MySQL + db.php + API',4],['Test, Lighthouse, and Repair',3],['Deploy + HTTPS',2],['Taqdimot tayyorlash',2]];
+      admin:{db:['adminlar','id, login, parol_hash'],fs:['admin/login.php','admin/index.php','admin/chiqish.php'],h:6,n:'Admin: login (password_verify) + CRUD'},
+      fayl:{fs:['admin/yuklash.php','uploads/'],h:3,n:'Image upload ($_FILES, type/size check)'}};
+    var BASE=[['Plan, spec, wireframe',3],['HTML skeleton (semantic)',3],['CSS: layout + responsive',6],['JS: interactivity',3],['MySQL + db.php + API',4],['Testing, Lighthouse, fixes',3],['Deploy + HTTPS',2],['Preparing the presentation',2]];
     function draw(){
       var t=T[w.querySelector('.a21-tur').value], on=[].slice.call(w.querySelectorAll('.a21-f input:checked')).map(function(x){return x.value;});
       var db=t.db.slice(), fs=['index.html','css/style.css','js/app.js','img/','db.php','baza.sql'], pl=BASE.slice();
       on.forEach(function(k){var f=F[k]; if(f.db) db.push(f.db); if(f.fs) fs=fs.concat(f.fs); pl.splice(pl.length-3,0,[f.n,f.h,1]);});
-      w.querySelector('.a21-map').textContent=t.map.join('\n')+(on.indexOf('admin')>=0?'\n/admin/ — login → boshqaruv paneli':'');
+      w.querySelector('.a21-map').textContent=t.map.join('\n')+(on.indexOf('admin')>=0?'\n/admin/ — login → admin panel':'');
       w.querySelector('.a21-db').textContent=db.map(function(d){return 'CREATE TABLE '+d[0]+' (\n  '+d[1].split(', ').join(',\n  ')+'\n);';}).join('\n');
       w.querySelector('.a21-fs').textContent=fs.sort().join('\n');
       var jami=pl.reduce(function(s,x){return s+x[1];},0), mx=Math.max.apply(null,pl.map(function(x){return x[1];}));
       w.querySelector('.a21-pl').innerHTML=pl.map(function(x){return '<div class="a21-bar'+(x[2]?' q':'')+'"><span>'+x[0]+'</span><i style="width:'+(x[1]/mx*100)+'%"></i><b>'+x[1]+' s</b></div>';}).join('')+
-        '<div class="a21-sum">Jami: '+jami+' soat ≈ '+Math.ceil(jami/3)+' days (3 hours a day). '+(jami>40?'Too much! Leave some of the functionality for MVP.':'✅ 2 haftaga sig‘adi.')+'</div><div style="font-size:.75rem;color:var(--muted)">Linear columns additional functions.</div>';
+        '<div class="a21-sum">Jami: '+jami+' h ≈ '+Math.ceil(jami/3)+' day(s) (3 hours a day). '+(jami>40?'⚠ Too much! Leave some functions for later to get an MVP.':'✅ Fits into 2 weeks.')+'</div><div style="font-size:.75rem;color:var(--muted)">Striped bars are extra features.</div>';
     }
     w.addEventListener('change',draw); draw();
   })();
@@ -838,16 +838,16 @@ code{color:var(--accent)}
       '@media (min-width:600px){.kartalar{grid-template-columns:repeat(2,1fr)}.tag::after{content:" · 2 ustun"}}'+
       '@media (min-width:900px){nav{display:flex}.burger{display:none}.hero{display:flex;align-items:center;gap:28px;text-align:left;padding:48px 40px}.hero h1{font-size:40px}.hero img{width:160px;height:160px}}'+
       '@media (min-width:1200px){.kartalar{grid-template-columns:repeat(3,1fr);max-width:1140px;margin:0 auto}.tag::after{content:" · 3 ustun, max 1140px"}}';
-    var html='<header><b>Aziza.dev</b><nav><a href="#">Haqida</a><a href="#">Loyihalar</a><a href="#">Ko‘nikmalar</a><a href="#">Aloqa</a></nav><button class="burger" aria-label="Menyu">☰</button></header>'+
-      '<section class="hero"><img alt=""><div><small>Front-end developer from Andijan</small><h1>Hi, this is Aziza</h1><p>I create websites with HTML, CSS, JS, PHP and MySQL.</p><a class="btn" href="#">My Projects</a></div></section>'+
-      '<section class="kartalar">'+['Appendix of the lesson schedule','Kafe menyusi','Guruh chati','Ob-havo vidjeti','Kutubxona CRUD','Portfolio v1'].map(function(n){return '<article class="karta"><i></i><b>'+n+'</b><p style="margin:4px 0 0;font-size:14px;color:#555">HTML and CSS</p></article>';}).join('')+'</section><div class="tag" id="tg"></div>';
+    var html='<header><b>Aziza.dev</b><nav><a href="#">About</a><a href="#">Projects</a><a href="#">Skills</a><a href="#">Contact</a></nav><button class="burger" aria-label="Menyu">☰</button></header>'+
+      '<section class="hero"><img alt=""><div><small>Front-end developer · Andijan</small><h1>Hi, I’m Aziza 👋</h1><p>I build websites with HTML, CSS, JS, PHP and MySQL.</p><a class="btn" href="#">My projects</a></div></section>'+
+      '<section class="kartalar">'+['Timetable app','Cafe menu','Group chat','Weather widget','Library CRUD','Portfolio v1'].map(function(n){return '<article class="karta"><i></i><b>'+n+'</b><p style="margin:4px 0 0;font-size:14px;color:#555">HTML · CSS · JS</p></article>';}).join('')+'</section><div class="tag" id="tg"></div>';
     fr.srcdoc='<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>'+css+'</style></head><body>'+html+'</body></html>';
     function set(px){
       px=+px; sl.value=px; w.querySelector('.a21-px').textContent=px+' px';
       var W=st.clientWidth||600, k=Math.min(1,W/px);
       fr.style.width=px+'px'; fr.style.height=H+'px'; fr.style.transform='scale('+k+')';
       st.style.height=(H*k)+'px'; fr.style.marginLeft=Math.max(0,(W-px*k)/2)+'px';
-      w.querySelector('.a21-sc').textContent=k<1?'masshtab '+Math.round(k*100)+'%':'';
+      w.querySelector('.a21-sc').textContent=k<1?'scale '+Math.round(k*100)+'%':'';
       [].forEach.call(w.querySelectorAll('[data-w]'),function(b){b.classList.toggle('primary',+b.dataset.w===px);});
       setTimeout(function(){
         var cw=fr.contentWindow; if(!cw) return;
@@ -948,15 +948,15 @@ $xabarlar = $pdo-&gt;<span class="tb">query</span>(<span class="ts">'SELECT * FR
   <h3>Stage 6. Presentation and defence 🎤</h3>
   <p>The defence is a 5–7 minute presentation + 3 minutes of questions and answers. Put the following steps in the correct order:</p>
   <div class="w-order" data-title="Presentation structure"><script type="application/json">
-  ["Problem and audience: who the site is for and what problem it solves (30 s)","Live demo: look of the phone and computer, basic functions (2×3 min)","Internal structure: architectural schematic, base charts, and one interesting piece of code (12 minutes)","Security and quality: prepare, htmlspecialchars, Lighthouse results (1 min)","Challenges and next steps: what you learned, what you added (30 s)","Savollarga javob"]
+  ["Problem and audience: who the site is for and which problem it solves (30 s)","Live demo: phone and desktop views, main functions (2–3 min)","Internals: architecture diagram, database tables, one interesting code snippet (1–2 min)","Security and quality: prepare, htmlspecialchars, Lighthouse results (1 min)","Difficulties and next steps: what you learned, what you would add (30 s)","Answering questions"]
   </script></div>
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Deployment traps"><script type="application/json">
-  [{"t":"localhost’dan hostingga","task":"<p>XAMPP’da hammasi ishladi. Fayllar hostingga yuklandi, <code>db.php</code> o‘zgartirilmadi (<code>root</code>, bo‘sh parol).</p>","predict":{"q":"What's going to be on the site?","o":["Unable to connect to the database 500 error","Hammasi ishlaydi","CSS only crashes","Redirects site to GitHub"],"a":0},"result":"<b>PDOException is</b> → our <code>catch</code> Cannot connect to the database","why":"The host has a different database name, username and password (often <code>akkaunt_jurnal</code> as). root user is not provided in shared hosting.","more":"Sozlamalarni alohida <code>config.php</code> ga chiqaring: lokal va hosting uchun ikki xil nusxa."},
-   {"t":"Katta-kichik harf","task":"<p>Windows’dagi XAMPP’da <code>&lt;img src=\"img/Logo.PNG\"&gt;</code> ishlaydi, fayl nomi esa <code>logo.png</code>. Sayt Linux hostingga yuklandi.</p>","predict":{"q":"Does the Linux server output an image?","o":["No 404, file names on Linux are case sensitive","Yes, it doesn't matter","Only works in Chrome","Black and white image"],"a":0},"result":"404 Not Found","why":"Windows fayl tizimi odatda harf registrini farqlamaydi, Linux esa farqlaydi: <code>Logo.PNG ≠ logo.png</code>.","more":"Rule: file and folder names only lowercase Latin letters, numbers and dashes."},
-   {"t":"Aralash kontent","task":"<p>Sayt HTTPS’da ochiladi, lekin sahifada <code>&lt;script src=\"http://cdn.example.com/lib.js\"&gt;</code> bor.</p>","predict":{"q":"What does the browser do?","o":["Blocking the script (mixed content)","Oddiy yuklaydi","Saytni yopadi","Automatically migrates scripts to HTTPS and loads them every time"],"a":0},"result":"On the console <b>Mixed Content</b> error, the script will not load","why":"Loading unencrypted scripts within a secure page is prohibited it can be modified on the way.","more":"All resources are <code>https://</code> Or connect in a relative way."},
-   {"t":"Statik hosting","task":"<p>Talaba to‘liq loyihani (PHP fayllari bilan) GitHub Pages’ga joyladi va <code>api/xabar.php</code> ga fetch yubordi.</p>","predict":{"q":"Forma ishlaydimi?","o":["No PHP cannot be executed, returns an error to POST","Yes, GitHub is running PHP","Yes, but slowly","The message is sent to GitHub Issues"],"a":0},"result":"Form does not work: PHP code cannot be executed (file may be sent as text or POST rejected)","why":"GitHub Pages static hosting: no code running on the server side.","more":"In the front-end demo Pages, store the full application in PHP hosting."}]
+  [{"t":"From localhost to hosting","task":"<p>Everything worked in XAMPP. The files were uploaded to the hosting, <code>db.php</code> was not changed (<code>root</code>, empty password).</p>","predict":{"q":"What happens on the site?","o":["“Bazaga ulanib bo‘lmadi”: a 500 error","Everything works","Only the CSS breaks","The site redirects to GitHub"],"a":0},"result":"<b>PDOException</b> → our <code>catch</code> says “Bazaga ulanib bo‘lmadi”","why":"On hosting the database name, user and password are different (often like <code>akkaunt_jurnal</code>). The root user is not given on shared hosting.","more":"Move the settings into a separate <code>config.php</code>: two different copies for local and hosting."},
+   {"t":"Upper and lower case","task":"<p>In XAMPP on Windows <code>&lt;img src=\"img/Logo.PNG\"&gt;</code> works, although the file is named <code>logo.png</code>. The site was uploaded to Linux hosting.</p>","predict":{"q":"Will the image show on the Linux server?","o":["No: 404, file names on Linux are case-sensitive","Yes, it makes no difference","It shows only in Chrome","The image comes out black and white"],"a":0},"result":"404 Not Found","why":"The Windows file system usually does not distinguish letter case, but Linux does: <code>Logo.PNG ≠ logo.png</code>.","more":"Rule: file and folder names use only lower-case Latin letters, digits and hyphens."},
+   {"t":"Mixed content","task":"<p>The site opens over HTTPS, but the page has <code>&lt;script src=\"http://cdn.example.com/lib.js\"&gt;</code>.</p>","predict":{"q":"What does the browser do?","o":["Blocks the script (mixed content)","Loads normally","Closes the site","Upgrades the script to HTTPS automatically and always loads it"],"a":0},"result":"A <b>Mixed Content</b> error in the console, the script does not load","why":"Loading an unencrypted script inside a secure page is forbidden: it could be altered on the way.","more":"Link all resources with <code>https://</code> or a relative path."},
+   {"t":"Static hosting","task":"<p>A student deployed the whole project (with PHP files) to GitHub Pages and sent a fetch to <code>api/xabar.php</code>.</p>","predict":{"q":"Does the form work?","o":["No: PHP is not executed, POST returns an error","Yes, GitHub runs PHP","Yes, but slowly","The message goes to GitHub Issues"],"a":0},"result":"The form will not work: PHP code is not executed (the file may be served as text or the POST rejected)","why":"GitHub Pages is static hosting: no code runs on the server side.","more":"Keep the front-end demo on Pages and the full application on PHP hosting."}]
   </script></div>
 </section>
 
@@ -977,12 +977,12 @@ $xabarlar = $pdo-&gt;<span class="tb">query</span>(<span class="ts">'SELECT * FR
 <div class="past">© Aziza</div>
   </script>
   <script type="application/json" class="talablar">[
-   {"sel":"header nav a[href^=\"#\"]","min":4,"nom":"header > nav da kamida 4 ta #langar havola"},
+   {"sel":"header nav a[href^=\"#\"]","min":4,"nom":"At least 4 #anchor links in header > nav"},
    {"js":"var a=[...document.querySelectorAll('nav a[href^=\"#\"]')];return a.length>=4&&a.every(function(x){return !!document.getElementById(x.getAttribute('href').slice(1))})","nom":"Each link leads to an existing id"},
-   {"sel":"main section[id]","min":4,"nom":"at least 4 sections with id in the main"},
-   {"js":"var s=[...document.querySelectorAll('main section')];return s.length>=4&&s.every(function(x){return !!x.querySelector('h2')})","nom":"Title h2 in each section"},
-   {"js":"return document.querySelectorAll('h1').length===1","nom":"There is only one h1 on a page"},
-   {"sel":"footer","nom":"footer mavjud"}
+   {"sel":"main section[id]","min":4,"nom":"At least 4 sections with an id inside main"},
+   {"js":"var s=[...document.querySelectorAll('main section')];return s.length>=4&&s.every(function(x){return !!x.querySelector('h2')})","nom":"An h2 heading in every section"},
+   {"js":"return document.querySelectorAll('h1').length===1","nom":"Exactly one h1 on the page"},
+   {"sel":"footer","nom":"footer exists"}
   ]</script>
   <script type="text/plain" class="yechim">
 <header>
@@ -1020,12 +1020,12 @@ $xabarlar = $pdo-&gt;<span class="tb">query</span>(<span class="ts">'SELECT * FR
 .btn { padding: 10px 18px; color: #fff; text-decoration: none; border-radius: 999px; }
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var s=window.getComputedStyle(document.documentElement);return s.getPropertyValue('--asosiy').trim()!==''&&s.getPropertyValue('--fon').trim()!==''","nom":":root da --asosiy va --fon o‘zgaruvchilari"},
-   {"js":"var d=window.getComputedStyle(document.querySelector('.hero')).display;return d==='flex'||d==='grid'","nom":".hero — flex yoki grid"},
-   {"js":"return parseFloat(window.getComputedStyle(document.querySelector('.hero')).columnGap)>0||parseFloat(window.getComputedStyle(document.querySelector('.hero')).rowGap)>0","nom":".hero da gap bor"},
-   {"js":"return window.getComputedStyle(document.querySelector('.avatar')).borderTopLeftRadius==='50%'","nom":".avatar dumaloq (border-radius: 50%)"},
-   {"js":"var c=[...document.styleSheets].map(function(s){return [...s.cssRules].map(function(r){return r.cssText}).join('\\n')}).join('\\n');return /\\.btn[^{]*\\{[^}]*var\\(--asosiy\\)/.test(c)","nom":".btn foni var(--asosiy) orqali"},
-   {"js":"var c=[...document.styleSheets].map(function(s){return [...s.cssRules].map(function(r){return r.cssText}).join('\\n')}).join('\\n');return /\\.btn:hover/.test(c)&&window.getComputedStyle(document.querySelector('.btn')).transitionDuration!=='0s'","nom":".btn:hover holati va transition"}
+   {"js":"var s=window.getComputedStyle(document.documentElement);return s.getPropertyValue('--asosiy').trim()!==''&&s.getPropertyValue('--fon').trim()!==''","nom":"The --asosiy and --fon variables in :root"},
+   {"js":"var d=window.getComputedStyle(document.querySelector('.hero')).display;return d==='flex'||d==='grid'","nom":".hero — flex or grid"},
+   {"js":"return parseFloat(window.getComputedStyle(document.querySelector('.hero')).columnGap)>0||parseFloat(window.getComputedStyle(document.querySelector('.hero')).rowGap)>0","nom":".hero has gap"},
+   {"js":"return window.getComputedStyle(document.querySelector('.avatar')).borderTopLeftRadius==='50%'","nom":".avatar is round (border-radius: 50%)"},
+   {"js":"var c=[...document.styleSheets].map(function(s){return [...s.cssRules].map(function(r){return r.cssText}).join('\\n')}).join('\\n');return /\\.btn[^{]*\\{[^}]*var\\(--asosiy\\)/.test(c)","nom":".btn background via var(--asosiy)"},
+   {"js":"var c=[...document.styleSheets].map(function(s){return [...s.cssRules].map(function(r){return r.cssText}).join('\\n')}).join('\\n');return /\\.btn:hover/.test(c)&&window.getComputedStyle(document.querySelector('.btn')).transitionDuration!=='0s'","nom":".btn:hover state and transition"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1067,11 +1067,11 @@ $xabarlar = $pdo-&gt;<span class="tb">query</span>(<span class="ts">'SELECT * FR
 .karta img { display: block; height: 90px; background: linear-gradient(135deg, #c7d2fe, #fbcfe8); }
   </script>
   <script type="application/json" class="talablar">[
-   {"sel":".kartalar > .karta","min":3,"nom":"At least 3 cards"},
-   {"js":"var k=[...document.querySelectorAll('.karta')];return k.length>=3&&k.every(function(x){var i=x.querySelector('img');return i&&i.getAttribute('alt')&&i.getAttribute('alt').trim().length>3&&x.querySelector('h3')&&x.querySelector('a')})","nom":"Each card has a caption, h3, and link"},
-   {"js":"var s=window.getComputedStyle(document.querySelector('.kartalar'));return s.display==='grid'&&parseFloat(s.columnGap)>0","nom":".kartalar — grid, gap bilan"},
-   {"js":"var c=[...document.styleSheets].map(function(s){return [...s.cssRules].map(function(r){return r.cssText}).join('\\n')}).join('\\n');return /auto-(fit|fill)/.test(c)||/@media[^{]*\\{[^@]*grid-template-columns/.test(c)","nom":"Flexible columns: auto-fit/auto-fill or @ media"},
-   {"js":"var c=[...document.styleSheets].map(function(s){return [...s.cssRules].map(function(r){return r.cssText}).join('\\n')}).join('\\n');return /img[^{]*\\{[^}]*max-width:\\s*100%/.test(c)","nom":"Max width for images: 100%"}
+   {"sel":".kartalar > .karta","min":3,"nom":"At least 3 .karta"},
+   {"js":"var k=[...document.querySelectorAll('.karta')];return k.length>=3&&k.every(function(x){var i=x.querySelector('img');return i&&i.getAttribute('alt')&&i.getAttribute('alt').trim().length>3&&x.querySelector('h3')&&x.querySelector('a')})","nom":"Each card has an image with meaningful alt, an h3 and a link"},
+   {"js":"var s=window.getComputedStyle(document.querySelector('.kartalar'));return s.display==='grid'&&parseFloat(s.columnGap)>0","nom":".kartalar — grid with gap"},
+   {"js":"var c=[...document.styleSheets].map(function(s){return [...s.cssRules].map(function(r){return r.cssText}).join('\\n')}).join('\\n');return /auto-(fit|fill)/.test(c)||/@media[^{]*\\{[^@]*grid-template-columns/.test(c)","nom":"Flexible columns: auto-fit/auto-fill or @media"},
+   {"js":"var c=[...document.styleSheets].map(function(s){return [...s.cssRules].map(function(r){return r.cssText}).join('\\n')}).join('\\n');return /img[^{]*\\{[^}]*max-width:\\s*100%/.test(c)","nom":"max-width: 100% for images"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1118,8 +1118,8 @@ input, textarea { padding: 8px; border-radius: 8px; border: 1px solid #c7cbe0; f
   <script type="application/json" class="talablar">[
    {"sel":"form#aloqa-forma input[name=\"ism\"][required]","nom":"Ism: name=\"ism\", required"},
    {"sel":"form#aloqa-forma input[type=\"email\"][name=\"email\"][required]","nom":"Email: type=\"email\", name=\"email\", required"},
-   {"sel":"form#aloqa-forma textarea[name=\"xabar\"][required][minlength=\"10\"]","nom":"Xabar: textarea, required, minlength=\"10\""},
-   {"js":"var f=document.querySelector('#aloqa-forma');if(!f)return false;var c=[...f.querySelectorAll('input,textarea')];return c.length>=3&&c.every(function(i){return i.id&&f.querySelector('label[for=\"'+i.id+'\"]')})","nom":"Har bir maydon label for=… bilan bog‘langan"},
+   {"sel":"form#aloqa-forma textarea[name=\"xabar\"][required][minlength=\"10\"]","nom":"Message: textarea, required, minlength=\"10\""},
+   {"js":"var f=document.querySelector('#aloqa-forma');if(!f)return false;var c=[...f.querySelectorAll('input,textarea')];return c.length>=3&&c.every(function(i){return i.id&&f.querySelector('label[for=\"'+i.id+'\"]')})","nom":"Every field is linked with label for=…"},
    {"sel":"form#aloqa-forma button[type=\"submit\"]","nom":"type=\"submit\" tugma"}
   ]</script>
   <script type="text/plain" class="yechim">
@@ -1154,11 +1154,11 @@ const tugma = document.querySelector('#mavzu');
 // TODO: saqlangan mavzuni tiklash, click’da almashtirish
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var b=document.body,was=b.classList.contains('qorongi');document.querySelector('#mavzu').click();var now=b.classList.contains('qorongi');document.querySelector('#mavzu').click();return now!==was&&b.classList.contains('qorongi')===was","nom":"Bosish body.qorongi ni almashtiradi (ikki bosish — asl holat)"},
-   {"js":"var b=document.body,t=document.querySelector('#mavzu'),w0=b.classList.contains('qorongi');t.click();var ok1=b.classList.contains('qorongi')!==w0&&t.getAttribute('aria-pressed')===String(b.classList.contains('qorongi'));t.click();return ok1&&t.getAttribute('aria-pressed')===String(b.classList.contains('qorongi'))","nom":"matches aria-pressed"},
-   {"js":"var b=document.body,t=document.querySelector('#mavzu');t.click();var a=window.localStorage.getItem('mavzu')===(b.classList.contains('qorongi')?'qorongi':'yorug');t.click();return a&&window.localStorage.getItem('mavzu')===(b.classList.contains('qorongi')?'qorongi':'yorug')","nom":"Selection in the key of topic on localStorage"},
-   {"js":"var b=document.body,t=document.querySelector('#mavzu');b.style.transition='none';var c1=window.getComputedStyle(b).backgroundColor;t.click();var c2=window.getComputedStyle(b).backgroundColor;t.click();b.style.transition='';return c1!==c2","nom":"body.qorongi foni boshqacha (CSS)"},
-   {"js":"var s=document.scripts[document.scripts.length-1].textContent;return /localStorage\\.getItem\\(/.test(s)","nom":"Read the saved selection when opening (getItem)"}
+   {"js":"var b=document.body,was=b.classList.contains('qorongi');document.querySelector('#mavzu').click();var now=b.classList.contains('qorongi');document.querySelector('#mavzu').click();return now!==was&&b.classList.contains('qorongi')===was","nom":"Click toggles body.qorongi (two clicks give the original state)"},
+   {"js":"var b=document.body,t=document.querySelector('#mavzu'),w0=b.classList.contains('qorongi');t.click();var ok1=b.classList.contains('qorongi')!==w0&&t.getAttribute('aria-pressed')===String(b.classList.contains('qorongi'));t.click();return ok1&&t.getAttribute('aria-pressed')===String(b.classList.contains('qorongi'))","nom":"aria-pressed matches the state"},
+   {"js":"var b=document.body,t=document.querySelector('#mavzu');t.click();var a=window.localStorage.getItem('mavzu')===(b.classList.contains('qorongi')?'qorongi':'yorug');t.click();return a&&window.localStorage.getItem('mavzu')===(b.classList.contains('qorongi')?'qorongi':'yorug')","nom":"The choice is under the “mavzu” key in localStorage"},
+   {"js":"var b=document.body,t=document.querySelector('#mavzu');b.style.transition='none';var c1=window.getComputedStyle(b).backgroundColor;t.click();var c2=window.getComputedStyle(b).backgroundColor;t.click();b.style.transition='';return c1!==c2","nom":"body.qorongi has a different background (CSS)"},
+   {"js":"var s=document.scripts[document.scripts.length-1].textContent;return /localStorage\\.getItem\\(/.test(s)","nom":"The saved choice is read on opening (getItem)"}
   ]</script></div>
   <details class="qa"><summary>💡 Task 5 solution</summary>
   <pre class="code"><span class="tc">/* CSS: body.qorongi { background: #0f172a; color: #e5e7eb; } */</span>
@@ -1201,10 +1201,10 @@ const kartalar = document.querySelectorAll('.karta');
 // TODO
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"function v(){return [...document.querySelectorAll('.karta')].filter(function(k){return window.getComputedStyle(k).display!=='none'}).length}document.querySelector('[data-filtr=web]').click();return v()===3","nom":"Displays Web → 3 maps"},
-   {"js":"function v(){return [...document.querySelectorAll('.karta')].filter(function(k){return window.getComputedStyle(k).display!=='none'}).length}document.querySelector('[data-filtr=dizayn]').click();return v()===1","nom":"Design → 1 card"},
-   {"js":"function v(){return [...document.querySelectorAll('.karta')].filter(function(k){return window.getComputedStyle(k).display!=='none'}).length}document.querySelector('[data-filtr=mobil]').click();var m=v();document.querySelector('[data-filtr=hammasi]').click();return m===1&&v()===5","nom":"All → 5 cards are returned"},
-   {"js":"document.querySelector('[data-filtr=web]').click();var f=[...document.querySelectorAll('[data-filtr].faol')];return f.length===1&&f[0].dataset.filtr==='web'","nom":".faol faqat bosilgan tugmada"}
+   {"js":"function v(){return [...document.querySelectorAll('.karta')].filter(function(k){return window.getComputedStyle(k).display!=='none'}).length}document.querySelector('[data-filtr=web]').click();return v()===3","nom":"“Web” → 3 cards shown"},
+   {"js":"function v(){return [...document.querySelectorAll('.karta')].filter(function(k){return window.getComputedStyle(k).display!=='none'}).length}document.querySelector('[data-filtr=dizayn]').click();return v()===1","nom":"“Dizayn” → 1 card"},
+   {"js":"function v(){return [...document.querySelectorAll('.karta')].filter(function(k){return window.getComputedStyle(k).display!=='none'}).length}document.querySelector('[data-filtr=mobil]').click();var m=v();document.querySelector('[data-filtr=hammasi]').click();return m===1&&v()===5","nom":"“Hammasi” → all 5 cards return"},
+   {"js":"document.querySelector('[data-filtr=web]').click();var f=[...document.querySelectorAll('[data-filtr].faol')];return f.length===1&&f[0].dataset.filtr==='web'","nom":".faol only on the clicked button"}
   ]</script></div>
   <details class="qa"><summary>💡 Task 6 solution</summary>
   <pre class="code">tugmalar.forEach(t =&gt; t.addEventListener('click', () =&gt; {
@@ -1235,10 +1235,10 @@ const menyu = document.querySelector('#menyu');
 // TODO
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var t=document.querySelector('.menyu-tugma'),m=document.querySelector('#menyu');m.classList.remove('ochiq');t.setAttribute('aria-expanded','false');t.click();return m.classList.contains('ochiq')&&t.getAttribute('aria-expanded')==='true'","nom":"Bosish → .ochiq va aria-expanded=\"true\""},
-   {"js":"var t=document.querySelector('.menyu-tugma'),m=document.querySelector('#menyu');m.classList.remove('ochiq');t.setAttribute('aria-expanded','false');t.click();var o=m.classList.contains('ochiq');t.click();return o&&!m.classList.contains('ochiq')&&t.getAttribute('aria-expanded')==='false'","nom":"Qayta bosish → yopiladi, aria-expanded=\"false\""},
-   {"js":"var t=document.querySelector('.menyu-tugma'),m=document.querySelector('#menyu');t.click();if(!m.classList.contains('ochiq'))return false;document.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return !m.classList.contains('ochiq')&&t.getAttribute('aria-expanded')==='false'","nom":"Closes the Escape menu"},
-   {"js":"var c=[...document.styleSheets].map(function(s){return [...s.cssRules].map(function(r){return r.cssText}).join('\\n')}).join('\\n');return /@media[^{]*min-width[^{]*\\{[\\s\\S]*(menyu-tugma|#menyu)/.test(c)","nom":"Broad-screen rules for @ media (min-width: ...)"}
+   {"js":"var t=document.querySelector('.menyu-tugma'),m=document.querySelector('#menyu');m.classList.remove('ochiq');t.setAttribute('aria-expanded','false');t.click();return m.classList.contains('ochiq')&&t.getAttribute('aria-expanded')==='true'","nom":"Click → .ochiq and aria-expanded=\"true\""},
+   {"js":"var t=document.querySelector('.menyu-tugma'),m=document.querySelector('#menyu');m.classList.remove('ochiq');t.setAttribute('aria-expanded','false');t.click();var o=m.classList.contains('ochiq');t.click();return o&&!m.classList.contains('ochiq')&&t.getAttribute('aria-expanded')==='false'","nom":"Click again → closes, aria-expanded=\"false\""},
+   {"js":"var t=document.querySelector('.menyu-tugma'),m=document.querySelector('#menyu');t.click();if(!m.classList.contains('ochiq'))return false;document.dispatchEvent(new window.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return !m.classList.contains('ochiq')&&t.getAttribute('aria-expanded')==='false'","nom":"Escape closes the menu"},
+   {"js":"var c=[...document.styleSheets].map(function(s){return [...s.cssRules].map(function(r){return r.cssText}).join('\\n')}).join('\\n');return /@media[^{]*min-width[^{]*\\{[\\s\\S]*(menyu-tugma|#menyu)/.test(c)","nom":"@media (min-width: …) rules for wide screens"}
   ]</script></div>
   <details class="qa"><summary>💡 Task 7 solution</summary>
   <pre class="code">function ochYop(ochiq) {
@@ -1284,11 +1284,11 @@ window.fetch = (url, o = {}) => {
 const forma = document.querySelector('#aloqa-forma');
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var f=document.querySelector('#aloqa-forma');f.ism.value='Aziza';f.email.value='aziza';f.xabar.value='Salom, hamkorlik haqida';var e=new window.Event('submit',{cancelable:true});f.dispatchEvent(e);return e.defaultPrevented&&window.SERVER.log.length===0","nom":"Invalid email → request could not be sent (checkValidity)"},
-   {"js":"var f=document.querySelector('#aloqa-forma');f.ism.value='Aziza';f.email.value='aziza@mail.uz';f.xabar.value='Salom, hamkorlik haqida';f.dispatchEvent(new window.Event('submit',{cancelable:true}));var x=window.SERVER.log[window.SERVER.log.length-1];if(!x||x.m!=='POST'||!/api\\/xabar\\.php$/.test(x.url))return false;var d=JSON.parse(x.body);return d.ism==='Aziza'&&d.email==='aziza@mail.uz'&&d.xabar==='Salom, hamkorlik haqida'","nom":"To‘g‘ri forma → POST api/xabar.php, JSON {ism, email, xabar}"},
+   {"js":"var f=document.querySelector('#aloqa-forma');f.ism.value='Aziza';f.email.value='aziza';f.xabar.value='Salom, hamkorlik haqida';var e=new window.Event('submit',{cancelable:true});f.dispatchEvent(e);return e.defaultPrevented&&window.SERVER.log.length===0","nom":"Invalid email → no request is sent (checkValidity)"},
+   {"js":"var f=document.querySelector('#aloqa-forma');f.ism.value='Aziza';f.email.value='aziza@mail.uz';f.xabar.value='Salom, hamkorlik haqida';f.dispatchEvent(new window.Event('submit',{cancelable:true}));var x=window.SERVER.log[window.SERVER.log.length-1];if(!x||x.m!=='POST'||!/api\\/xabar\\.php$/.test(x.url))return false;var d=JSON.parse(x.body);return d.ism==='Aziza'&&d.email==='aziza@mail.uz'&&d.xabar==='Salom, hamkorlik haqida'","nom":"Valid form → POST api/xabar.php, JSON {ism, email, xabar}"},
    {"js":"var x=window.SERVER.log[window.SERVER.log.length-1];if(!x)return false;var h=x.h,ct=h&&typeof h.get==='function'?h.get('content-type'):(h['Content-Type']||h['content-type']);return /application\\/json/.test(ct||'')","nom":"Content-Type: application/json"},
-   {"js":"return document.querySelector('#aloqa-forma button[type=submit]').disabled===true","nom":"Button disabled when sending (does not send twice)"},
-   {"js":"return /^api\\//.test((document.scripts[document.scripts.length-1].textContent.match(/fetch\\(\\s*['\"`]([^'\"`]+)/)||[])[1]||'')","nom":"Nisbiy yo‘l: fetch('api/xabar.php') — «/» siz"}
+   {"js":"return document.querySelector('#aloqa-forma button[type=submit]').disabled===true","nom":"The button is disabled while sending (no double submission)"},
+   {"js":"return /^api\\//.test((document.scripts[document.scripts.length-1].textContent.match(/fetch\\(\\s*['\"`]([^'\"`]+)/)||[])[1]||'')","nom":"Relative path: fetch('api/xabar.php'), without “/”"}
   ]</script></div>
   <details class="qa"><summary>💡 Task 8 solution</summary>
   <pre class="code">forma.addEventListener('submit', async ev =&gt; {
@@ -1317,7 +1317,7 @@ const forma = document.querySelector('#aloqa-forma');
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
     <tr><td>Leaving everything to the last night</td><td>No time is left for deployment and testing; at the defence it is “it worked on localhost…”</td><td>Put the MVP on the internet by the end of week 1</td></tr>
-    <tr><td><code>&lt;meta name="viewport"&gt;</code> not available</td><td>On a phone the site opens as a shrunken “desktop version” and media queries do not work as expected</td><td><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code></td></tr>
+    <tr><td>no <code>&lt;meta name="viewport"&gt;</code></td><td>On a phone the site opens as a shrunken “desktop version” and media queries do not work as expected</td><td><code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code></td></tr>
     <tr><td>5 MB images</td><td>The page loads slowly on mobile internet, the Lighthouse score is low</td><td>Compression (WebP/JPG), size up to 1600 px, <code>loading="lazy"</code></td></tr>
     <tr><td>No <code>alt</code>, or just “image”</td><td>Screen readers and search engines do not know what the image shows</td><td>A meaningful alt: “Screenshot of the class timetable app”</td></tr>
     <tr><td>There is front-end validation but none in PHP</td><td>Any data gets into the database via Postman or DevTools</td><td>Always validate on the server too</td></tr>
@@ -1370,20 +1370,20 @@ window.fetch = (url, o = {}) => {
 // ===== siz shu yerdan yozasiz =====
     </script>
     <script type="application/json" class="talablar">[
-     {"js":"var a=[...document.querySelectorAll('header nav a[href^=\"#\"]')];return a.length>=4&&a.every(function(x){var id=x.getAttribute('href').slice(1);return id&&!!document.getElementById(id)})","nom":"1. header > nav: ≥ 4 langar havola, hammasi mavjud id’larga"},
-     {"js":"return document.querySelectorAll('h1').length===1","nom":"2. Aynan bitta h1"},
-     {"js":"var s=[...document.querySelectorAll('main section[id]')];return s.length>=4&&s.every(function(x){return !!x.querySelector('h2')})","nom":"3. ≥ 4 idle sections, each with h2"},
-     {"js":"var k=[...document.querySelectorAll('.karta')];return k.length>=3&&k.every(function(x){var i=x.querySelector('img');return i&&(i.getAttribute('alt')||'').trim().length>3&&x.querySelector('h3')&&x.dataset.tur})","nom":"4. ≥ 3 maps: image with subtitle, h3, data type"},
-     {"js":"return window.getComputedStyle(document.documentElement).getPropertyValue('--asosiy').trim()!==''","nom":"5. :root da --asosiy o‘zgaruvchisi"},
-     {"js":"var e=[...document.body.querySelectorAll('*')].map(function(x){return window.getComputedStyle(x).display});return e.indexOf('grid')>=0&&e.indexOf('flex')>=0","nom":"6.The grid and flex are used in the model"},
-     {"js":"return [...document.styleSheets].some(function(s){return [...s.cssRules].some(function(r){return r.constructor.name==='CSSMediaRule'})})","nom":"7 . At least one @ media query"},
+     {"js":"var a=[...document.querySelectorAll('header nav a[href^=\"#\"]')];return a.length>=4&&a.every(function(x){var id=x.getAttribute('href').slice(1);return id&&!!document.getElementById(id)})","nom":"1. header > nav: ≥ 4 anchor links, all to existing ids"},
+     {"js":"return document.querySelectorAll('h1').length===1","nom":"2. Exactly one h1"},
+     {"js":"var s=[...document.querySelectorAll('main section[id]')];return s.length>=4&&s.every(function(x){return !!x.querySelector('h2')})","nom":"3. ≥ 4 sections with an id in main, each with an h2"},
+     {"js":"var k=[...document.querySelectorAll('.karta')];return k.length>=3&&k.every(function(x){var i=x.querySelector('img');return i&&(i.getAttribute('alt')||'').trim().length>3&&x.querySelector('h3')&&x.dataset.tur})","nom":"4. ≥ 3 .karta: image with alt, h3, data-tur"},
+     {"js":"return window.getComputedStyle(document.documentElement).getPropertyValue('--asosiy').trim()!==''","nom":"5. The --asosiy variable in :root"},
+     {"js":"var e=[...document.body.querySelectorAll('*')].map(function(x){return window.getComputedStyle(x).display});return e.indexOf('grid')>=0&&e.indexOf('flex')>=0","nom":"6. Both grid and flex are used in the layout"},
+     {"js":"return [...document.styleSheets].some(function(s){return [...s.cssRules].some(function(r){return r.constructor.name==='CSSMediaRule'})})","nom":"7. At least one @media query"},
      {"js":"var c=[...document.styleSheets].map(function(s){return [...s.cssRules].map(function(r){return r.cssText}).join('\\n')}).join('\\n');return /transition|animation/.test(c)","nom":"8. transition or animation"},
-     {"js":"var f=document.querySelector('#aloqa-forma');if(!f||!f.querySelector('input[type=email][required]')||!f.querySelector('textarea[required]'))return false;var c=[...f.querySelectorAll('input,textarea')];return c.every(function(i){return i.id&&f.querySelector('label[for=\"'+i.id+'\"]')})","nom":"9. #contact-form: email, textarea, required, labels"},
-     {"js":"var b=document.body,t=document.querySelector('#mavzu');if(!t)return false;var was=b.classList.contains('qorongi');t.click();var now=b.classList.contains('qorongi');t.click();return now!==was","nom":"10. #mavzu → body.qorongi almashadi"},
-     {"js":"function v(){return [...document.querySelectorAll('.karta')].filter(function(k){return window.getComputedStyle(k).display!=='none'}).length}var all=v(),btn=[...document.querySelectorAll('[data-filtr]')].find(function(b){return b.dataset.filtr!=='hammasi'});if(!btn)return false;btn.click();var n=v();var h=document.querySelector('[data-filtr=hammasi]');if(h)h.click();return n>0&&n<all","nom":"11. the [data-filter] button filters the cards"},
-     {"js":"var f=document.querySelector('#aloqa-forma');if(!f)return false;var n=window.SERVER.log.length;f.querySelector('input[type=email]').value='test@mail.uz';[...f.querySelectorAll('input:not([type=email]),textarea')].forEach(function(i){if(i.type!=='hidden'&&i.type!=='checkbox')i.value='Sinov xabari matni'});f.dispatchEvent(new window.Event('submit',{cancelable:true}));var x=window.SERVER.log[n];return !!x&&x.m==='POST'&&/api\\/xabar\\.php$/.test(x.url)","nom":"12. Forma AJAX bilan POST api/xabar.php ga yuboriladi"},
-     {"js":"var y=document.querySelector('#yil');return !!y&&y.textContent.trim()===String(new Date().getFullYear())","nom":"13 # current year (with JS)"},
-     {"js":"var i=[...document.querySelectorAll('img')],b=[...document.querySelectorAll('button')];return i.length>0&&i.every(function(x){return (x.getAttribute('alt')||'').trim()!==''})&&b.every(function(x){return x.textContent.trim()!==''||(x.getAttribute('aria-label')||'').trim()!==''})","nom":"14. Feature: subtitle on all images, text or aria-label on buttons"}
+     {"js":"var f=document.querySelector('#aloqa-forma');if(!f||!f.querySelector('input[type=email][required]')||!f.querySelector('textarea[required]'))return false;var c=[...f.querySelectorAll('input,textarea')];return c.every(function(i){return i.id&&f.querySelector('label[for=\"'+i.id+'\"]')})","nom":"9. #aloqa-forma: email, textarea, required, labels"},
+     {"js":"var b=document.body,t=document.querySelector('#mavzu');if(!t)return false;var was=b.classList.contains('qorongi');t.click();var now=b.classList.contains('qorongi');t.click();return now!==was","nom":"10. #mavzu → body.qorongi toggles"},
+     {"js":"function v(){return [...document.querySelectorAll('.karta')].filter(function(k){return window.getComputedStyle(k).display!=='none'}).length}var all=v(),btn=[...document.querySelectorAll('[data-filtr]')].find(function(b){return b.dataset.filtr!=='hammasi'});if(!btn)return false;btn.click();var n=v();var h=document.querySelector('[data-filtr=hammasi]');if(h)h.click();return n>0&&n<all","nom":"11. A [data-filtr] button filters the cards"},
+     {"js":"var f=document.querySelector('#aloqa-forma');if(!f)return false;var n=window.SERVER.log.length;f.querySelector('input[type=email]').value='test@mail.uz';[...f.querySelectorAll('input:not([type=email]),textarea')].forEach(function(i){if(i.type!=='hidden'&&i.type!=='checkbox')i.value='Sinov xabari matni'});f.dispatchEvent(new window.Event('submit',{cancelable:true}));var x=window.SERVER.log[n];return !!x&&x.m==='POST'&&/api\\/xabar\\.php$/.test(x.url)","nom":"12. The form is sent via AJAX with POST to api/xabar.php"},
+     {"js":"var y=document.querySelector('#yil');return !!y&&y.textContent.trim()===String(new Date().getFullYear())","nom":"13. The current year in #yil (via JS)"},
+     {"js":"var i=[...document.querySelectorAll('img')],b=[...document.querySelectorAll('button')];return i.length>0&&i.every(function(x){return (x.getAttribute('alt')||'').trim()!==''})&&b.every(function(x){return x.textContent.trim()!==''||(x.getAttribute('aria-label')||'').trim()!==''})","nom":"14. Accessibility: alt on all images, text or aria-label on buttons"}
     ]</script></div>
     <p><b>Next step:</b> once the requirements are met, move the code into your project folder (<code>index.html</code>, <code>css/style.css</code>, <code>js/app.js</code>), delete the fake server block, write <code>api/xabar.php</code> and <code>api/loyihalar.php</code>, load the cards from the database with AJAX and publish to hosting.</p>
   </div>
@@ -1406,11 +1406,11 @@ window.fetch = (url, o = {}) => {
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"The final project is in PHP + MySQL.","o":["To a host or VPS that supports PHP and MySQL","GitHub Pages only","Faqat Netlify’ga","This is for Google Drive only"],"a":0,"e":"Static hosts do not run server code."},
-   {"q":"What media queries are typical of a mobile-first approach?","o":["<code>@media (min-width: 768px) { … }</code>","<code>@media (max-width: 9999px) { … }</code>","<code>@media print { … }</code>","No media request needed"],"a":0,"e":"Asosiy CSS — tor ekran uchun; min-width bilan kattaroq ekranlar qo‘shiladi."},
-   {"q":"Sayt <code>example.uz/portfolio/</code> da. Qaysi fetch chaqiruvi <code>portfolio/api/xabar.php</code> ga boradi?","o":["<code>fetch('api/xabar.php')</code>","<code>fetch('/api/xabar.php')</code>","<code>fetch('http://localhost/api/xabar.php')</code>","<code>fetch('C:/xampp/htdocs/api/xabar.php')</code>"],"a":0,"e":"Nisbiy yo‘l joriy sahifa papkasidan hisoblanadi; «/» bilan boshlansa — domen ildizidan."},
-   {"q":"What attribute for the menu opener button tells the screen reader the status of the menu?","o":["<code>aria-expanded</code>","<code>title</code>","<code>data-holat</code>","<code>tabindex</code>"],"a":0,"e":"aria-expanded=\"true/false\" — ochiq yoki yopiq holat."},
-   {"q":"MVP nima?","o":["The smallest working version that performs the main function","The most beautiful design","Final version with all functions","Presentation slides of the project"],"a":0,"e":"The minimum that works first, then the improvement."}]
+  [{"q":"The final project uses PHP + MySQL. Where can it be deployed?","o":["To hosting or a VPS that supports PHP and MySQL","Only to GitHub Pages","Only to Netlify","Only to Google Drive"],"a":0,"e":"Static hosting services do not execute server code."},
+   {"q":"Which media query is usual in the mobile first approach?","o":["<code>@media (min-width: 768px) { … }</code>","<code>@media (max-width: 9999px) { … }</code>","<code>@media print { … }</code>","No media query is needed"],"a":0,"e":"The base CSS is for a narrow screen; larger screens are added with min-width."},
+   {"q":"The site is at <code>example.uz/portfolio/</code>. Which fetch call goes to <code>portfolio/api/xabar.php</code>?","o":["<code>fetch('api/xabar.php')</code>","<code>fetch('/api/xabar.php')</code>","<code>fetch('http://localhost/api/xabar.php')</code>","<code>fetch('C:/xampp/htdocs/api/xabar.php')</code>"],"a":0,"e":"A relative path is resolved from the current page’s folder; one starting with “/” is from the domain root."},
+   {"q":"For the ☰ button that opens the menu, which attribute tells a screen reader the menu state?","o":["<code>aria-expanded</code>","<code>title</code>","<code>data-holat</code>","<code>tabindex</code>"],"a":0,"e":"aria-expanded=\"true/false\": the open or closed state."},
+   {"q":"What is an MVP?","o":["The smallest working version that does the main task","The most beautiful design","The final version with all the functions","The project’s presentation slides"],"a":0,"e":"First a working minimum, then improvements."}]
   </script></div>
 </section>
 
@@ -1432,18 +1432,18 @@ window.fetch = (url, o = {}) => {
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Final independent project: creating and defending a complete website on a chosen topic.”</b> (6 hours). According to your variant, create a complete website: a responsive front-end, a PHP + MySQL back-end (at least 2 tables, one form written to the database, one part updated via AJAX), an admin page (with a session) and a GitHub repository; defend it according to the lab work grading criteria.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Personal portfolio: projects from the database (with filter), contact form, admin add/edit project.",
-   "Learning center landing: courses and prices from the database, application form, admin list of applications and status.",
-   "Cafe menu: dishes by category, JS basket (localStorage), order form → to the base.",
-   "News from the department: news feed (Show new with AJAX), article page, admin CRUD.",
-   "Student conference: program, speakers, registration (seats are limited), and the remaining time timer.",
-   "Library catalog: book search (AJAX live search), form to reserve a book, admin return.",
-   "Sports club: training schedule, coaches, membership application, admin edit the schedule.",
-   "Neighborhood bulletin board: add an announcement (with image upload), filter by category, admin moderation",
-   "A recipe site with recipes and ingredients, ratings (like AJAX), annotations (with SSL protection).",
-   "Tourist guide: Locations, maps, reviews and star ratings of the Andijan/Ferghana Valley, admin Adding a location.",
-   "Portfolio of the photo studio: gallery (Grid, lightbox JS), services and prices, employment form (date check).",
-   "Job ads for graduates of IT-courses: vacancies, filter (city, salary), how to send an application, admin vacancy CRUD."]
+  ["Personal portfolio: projects from the database (with a filter), contact form, admin: add/edit projects.",
+   "Training centre landing page: courses and prices from the database, application form, admin: application list and statuses.",
+   "Café menu: dishes by category, a JS cart (localStorage), order form → database.",
+   "Department news: news feed (“Load more” via AJAX), article page, admin: CRUD.",
+   "Student conference: programme, speakers, registration (limited seats), countdown timer.",
+   "Library catalogue: book search (live AJAX search), book reservation form, admin: returns.",
+   "Sports club: training schedule, coaches, membership application, admin: edit the schedule.",
+   "Mahalla notice board: post a notice (with image upload), category filter, admin: moderation.",
+   "Recipe site: recipes and ingredients, rating (like via AJAX), comments (with XSS protection).",
+   "Tourist guide: places of Andijan/the Fergana Valley, map, reviews and star ratings, admin: add places.",
+   "Photo studio portfolio: gallery (Grid, JS lightbox), services and prices, booking form (date check).",
+   "Job ads for IT course graduates: vacancies, filter (city, salary), sending applications, admin: vacancy CRUD."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1663,7 +1663,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1786,7 +1786,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

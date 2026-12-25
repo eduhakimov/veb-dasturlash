@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/04_CSS_integratsiya_usullari_va_asosiy_stillarni_qollash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/2_Laboratoriya_ishlari/04_CSS_integratsiya_usullari_va_asosiy_stillarni_qollash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/2_Laboratoriya_ishlari/04_CSS_integratsiya_usullari_va_asosiy_stillarni_qollash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/2_Laboratoriya_ishlari/04_CSS_integratsiya_usullari_va_asosiy_stillarni_qollash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/04_CSS_integratsiya_usullari_va_asosiy_stillarni_qollash.html">
 </head>
 <body data-prog="veb">
-<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "laboratoriya", "num": 4, "prog": "veb", "title": "CSS 集成方式（inline、internal、external）与基本样式的应用", "lead": "HTML页面的“骨头”已经就绪——现在给它穿上“衣服”。把CSS接入页面有三种方式：写在标签内（行内）、写在页面内（内部）和写在单独文件中（外部）。今天我们在实时编辑器里把三种都试一遍，在<b>层叠之战</b>模拟器中看它们冲突时谁胜出，并运用颜色、字体、文本、背景等基本样式美化一个简历页面。", "duration": "2 个学时（80 分钟）", "goals": ["用行内（inline）、内部（internal）和外部（external）三种方式引入 CSS，并论证各自的适用场合", "无语法错误地编写 CSS 规则（选择器、属性、值）", "正确选择标签、class、id、分组和后代选择器", "结合层叠顺序（!important、优先级、源码顺序）预判哪条规则生效", "运用颜色、背景、字体、文本和链接状态（:hover）的基本属性", "在 DevTools 中观察外部 CSS 文件缓存对页面速度的影响"], "plan": ["CSS 集成方式（inline、internal、external）与基本样式的应用"], "file": "04_CSS_integratsiya_usullari_va_asosiy_stillarni_qollash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A04", "kind": "laboratoriya", "num": 4, "prog": "veb", "title": "CSS 集成方式（inline、internal、external）与基本样式的应用", "lead": "HTML页面的“骨头”已经就绪——现在给它穿上“衣服”。把CSS接入页面有三种方式：写在标签内（行内）、写在页面内（内部）和写在单独文件中（外部）。今天我们在实时编辑器里把三种都试一遍，在<b>层叠之战</b>模拟器中看它们冲突时谁胜出，并运用颜色、字体、文本、背景等基本样式美化一个简历页面。", "duration": "2课时（80分钟）", "goals": ["用行内（inline）、内部（internal）和外部（external）三种方式引入 CSS，并论证各自的适用场合", "无语法错误地编写 CSS 规则（选择器、属性、值）", "正确选择标签、class、id、分组和后代选择器", "结合层叠顺序（!important、优先级、源码顺序）预判哪条规则生效", "运用颜色、背景、字体、文本和链接状态（:hover）的基本属性", "在 DevTools 中观察外部 CSS 文件缓存对页面速度的影响"], "plan": ["CSS 集成方式（inline、internal、external）与基本样式的应用"], "file": "04_CSS_integratsiya_usullari_va_asosiy_stillarni_qollash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo"></></span><span>Web 编程入门</span></a>
@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"CSS","d":"布式样表 （Cascading Style Sheets） 是一种语言，用于定义 HTML 元素的颜色，字体和位置."},
-   {"t":"Qoida (rule)","d":"Selektor + figurali qavsdagi deklaratsiyalar: <code>h1 { color: navy; }</code>."},
-   {"t":"Deklaratsiya","d":"<code>xossa: qiymat;</code> juftligi. Masalan, <code>font-size: 18px;</code>. Oxiridagi nuqtali vergul keyingisidan ajratadi."},
-   {"t":"Inline stil","d":"Tegning <code>style</code> atributidagi CSS: <code>&lt;p style=\"color:red\"&gt;</code>. Faqat shu bitta elementga ta’sir qiladi."},
-   {"t":"内部风格","d":"在 HTML 文档中 <code>&lt;head&gt;</code> 第四十五条 <code>&lt;style&gt;…&lt;/style&gt;</code> 这只会影响到这个页面."},
-   {"t":"外部风格","d":"Alohida <code>.css</code> fayl, sahifaga <code>&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;</code> bilan ulanadi. Ko‘p sahifaga bittadan."},
-   {"t":"Kaskad","d":"当一个元素有多个规则时，获胜者的选择顺序是：重要！ → 独特性 → 来源."},
-   {"t":"特定性 （specificity）","d":"Selektor «og‘irligi»: inline &gt; id &gt; class/:hover &gt; teg. <code>#logo</code> har doim <code>.sarlavha</code>dan kuchli."}
+   {"t":"CSS","d":"Cascading Style Sheets，即层叠样式表。用于定义 HTML 元素外观（颜色、字体、布局）的语言。"},
+   {"t":"规则（rule）","d":"选择器加花括号中的声明：<code>h1 { color: navy; }</code>。"},
+   {"t":"声明","d":"<code>属性: 值;</code> 组成的键值对。例如 <code>font-size: 18px;</code>。末尾的分号用于与下一条声明分隔。"},
+   {"t":"行内样式","d":"写在标签 <code>style</code> 属性中的 CSS：<code>&lt;p style=\"color:red\"&gt;</code>。只影响这一个元素。"},
+   {"t":"内部样式（internal）","d":"位于 HTML 文档 <code>&lt;head&gt;</code> 部分的 <code>&lt;style&gt;…&lt;/style&gt;</code> 代码块。只影响当前页面。"},
+   {"t":"外部样式（external）","d":"单独的 <code>.css</code> 文件，通过 <code>&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;</code> 引入页面。多个页面共用一个。"},
+   {"t":"层叠","d":"当多条规则匹配同一元素时决定胜者的顺序：重要性（!important）→ 特异性 → 源码顺序。"},
+   {"t":"特异性（specificity）","d":"选择器的“权重”：inline &gt; id &gt; class/:hover &gt; 标签。<code>#logo</code> 总是强于 <code>.sarlavha</code>。"}
   ]
   </script></div>
 </section>
@@ -711,8 +711,8 @@ code{color:var(--accent)}
         <text x="500" y="78" fill="#94A3B8">}</text>
       </g>
       <g font-family="DM Sans, sans-serif" font-size="13">
-        <path d="M52 88 v20" stroke="#DB2777"/><text x="20" y="126" fill="#DB2777">selektor</text>
-        <path d="M140 88 v20" stroke="#2563EB"/><text x="115" y="126" fill="#2563EB">xossa</text>
+        <path d="M52 88 v20" stroke="#DB2777"/><text x="20" y="126" fill="#DB2777">选择器</text>
+        <path d="M140 88 v20" stroke="#2563EB"/><text x="115" y="126" fill="#2563EB">属性</text>
         <path d="M222 88 v20" stroke="#059669"/><text x="200" y="126" fill="#059669">数值</text>
         <path d="M110 40 h400" stroke="#94A3B8" stroke-dasharray="4 3"/><text x="230" y="30" fill="#64748B">声明块 { … }</text>
         <path d="M110 92 h150" stroke="#F59E0B" stroke-width="2"/><text x="290" y="126" fill="#D97706">1 条声明 = 属性: 值;</text>
@@ -728,10 +728,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout info"><span class="ct">层叠——三个问题</span><p>当两条规则作用于同一个元素时，浏览器依次问：<b>1)</b> 哪一条带 <code>!important</code>？<b>2)</b> 哪个选择器的特异性更高（inline &gt; <code>#id</code> &gt; <code>.class</code> &gt; <code>标签</code>）？<b>3)</b> 如果都相同，哪一条写得<b>更靠后</b>？引入方式（internal 或 external）本身不带来优先级——只看它们在页面中出现的先后顺序。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"外部CSS总是比内部CSS强.","a":false,"e":"连接方式并不重要，只要特点等于特色，页面上的后者就会获胜."},
-   {"s":"Inline stil bilan <code>:hover</code> holatini yozib bo‘lmaydi.","a":true,"e":"style 属性只有声明，没有选择函数，伪类和媒体查询."},
-   {"s":"<code>&lt;link&gt;</code> 通常是 <code>&lt;head&gt;</code> 它们会被写进去.","a":true,"e":"这样，浏览器在绘制页面之前会加载风格，而没有风格就无法缩."},
-   {"s":"声明后的点总是可以省略.","a":false,"e":"只有在这个块的最后一个声明中是可选的.如果把它放在别的地方，下一行也会被打破."}]
+  [{"s":"外部 CSS 总是强于内部 CSS。","a":false,"e":"引入方式不带来优先级。特异性相同时，页面中后出现的规则胜出。"},
+   {"s":"行内样式无法书写 <code>:hover</code> 状态。","a":true,"e":"style 属性中只能写声明——没有选择器、没有伪类，也没有媒体查询。"},
+   {"s":"<code>&lt;link&gt;</code> 标签通常写在 <code>&lt;head&gt;</code> 内部。","a":true,"e":"这样浏览器会在绘制页面前先加载样式，不会出现“无样式闪烁”。"},
+   {"s":"声明后面的分号任何时候都可以省略。","a":false,"e":"只有代码块中最后一条声明可以省略。其他位置省略，下一行也会失效。"}]
   </script></div>
 </section>
 
@@ -831,7 +831,7 @@ a:hover { text-decoration: underline; }
         <div class="a04-src"><input type="checkbox" data-s="ext" checked><span><b>style.css</b>（external）<br><code>.sarlavha { color: blue }</code></span><label class="a04-imp"><input type="checkbox" data-i="ext">!important</label></div>
         <div class="a04-src"><input type="checkbox" data-s="int" checked><span><b>&lt;style&gt;</b>（internal）<br><code>h1 { color: green }</code></span><label class="a04-imp"><input type="checkbox" data-i="int">!important</label></div>
         <div class="a04-src"><input type="checkbox" data-s="id"><span><b>&lt;style&gt;</b>（internal）<br><code>#logo { color: orange }</code></span><label class="a04-imp"><input type="checkbox" data-i="id">!important</label></div>
-        <div class="a04-src"><input type="checkbox" data-s="inl"><span><b>style=""</b> （线上）<br><code>style="color: red"</code></span><label class="a04-imp"><input type="checkbox" data-i="inl">!important</label></div>
+        <div class="a04-src"><input type="checkbox" data-s="inl"><span><b>style=""</b> (inline)<br><code>style="color: red"</code></span><label class="a04-imp"><input type="checkbox" data-i="inl">!important</label></div>
         <label style="display:flex;gap:8px;align-items:center;font-size:.9rem;margin-top:6px"><input type="checkbox" data-o="swap"> 把 <span>&lt;link&gt; 写在 &lt;style&gt; <b>之后</b></span></label>
       </div>
       <div>
@@ -856,18 +856,18 @@ a:hover { text-decoration: underline; }
       ['ext','int','id','inl'].forEach(function(k){ if(on(k)){ var r=R[k]; L.push({k:k,sel:r.sel,sp:r.sp,c:r.c,hex:r.hex,nom:r.nom,imp:imp(k),ord:ordr[k]}); } });
       L.sort(function(a,b){return cmp(b,a);});
       var h=w.querySelector('#a04-h'), dev=w.querySelector('.a04-dev'), why=w.querySelector('.a04-why');
-      var html='<div style="color:#94A3B8">/* Styles — element.style va qoidalar (yuqorida — g‘olib) */</div>';
-      L.forEach(function(r,i){ html+='<div class="'+(i===0?'w':'x')+'"><span class="a04-sw" style="background:'+r.hex+'"></span>'+(r.k==='inl'?'element.style':r.sel)+' { color: '+r.c+(r.imp?' !important':'')+' } <span style="color:#64748B">— '+r.nom+', '+spt(r)+', tartib '+r.ord+'</span></div>'; });
-      html+='<div class="'+(L.length?'x':'w')+'"><span class="a04-sw" style="background:#111"></span>h1 { color: black } <span style="color:#64748B">— brauzer standarti</span></div>';
+      var html='<div style="color:#94A3B8">/* Styles — element.style 与规则（最上方胜出） */</div>';
+      L.forEach(function(r,i){ html+='<div class="'+(i===0?'w':'x')+'"><span class="a04-sw" style="background:'+r.hex+'"></span>'+(r.k==='inl'?'element.style':r.sel)+' { color: '+r.c+(r.imp?' !important':'')+' } <span style="color:#64748B">— '+r.nom+', '+spt(r)+'，顺序 '+r.ord+'</span></div>'; });
+      html+='<div class="'+(L.length?'x':'w')+'"><span class="a04-sw" style="background:#111"></span>h1 { color: black } <span style="color:#64748B">——浏览器默认</span></div>';
       dev.innerHTML=html;
-      if(!L.length){ h.style.color='#111'; why.innerHTML='没有版权规则 使用标准的浏览器 （user-agent） 风格：黑色.'; return; }
+      if(!L.length){ h.style.color='#111'; why.innerHTML='没有任何作者规则，因此使用浏览器默认（user-agent）样式：黑色。'; return; }
       var g=L[0]; h.style.color=g.hex;
-      var t='🏆 G‘olib: <b>'+(g.k==='inl'?'inline stil':g.sel)+'</b> → <b style="color:'+g.hex+'">'+g.c+'</b>. ';
-      if(L.length===1){ t+='没有竞争者 单一的版权政策超过了浏览器标准.'; }
+      var t='🏆 胜者：<b>'+(g.k==='inl'?'inline stil':g.sel)+'</b> → <b style="color:'+g.hex+'">'+g.c+'</b>. ';
+      if(L.length===1){ t+='没有竞争者——唯一的作者规则胜过浏览器默认样式。'; }
       else { var s=L[1];
-        if(g.imp&&!s.imp) t+='原因： <code>!important</code> 级联的第一个问题.它超越了特异性和直线性 （请注意，很难取消！）.';
-        else if(cmp({imp:false,sp:g.sp,ord:0},{imp:false,sp:s.sp,ord:0})!==0) t+='原因：特殊性 '+spt(g)+' &gt; '+spt(s)+'. Manba tartibi bu yerda ahamiyatsiz'+(g.ord<s.ord?' 胜利了 <b>之前的</b> 没有！':'.');
-        else t+='原因： 特异性等同 '+spt(g)+'因此 ， <b>后来写的</b> 规则已经失败 （按 '+g.ord+' &gt; '+s.ord+').';
+        if(g.imp&&!s.imp) t+='原因：<code>!important</code> 是层叠首先考虑的问题。它高于特异性，也高于行内样式（请谨慎使用，很难撤销！）。';
+        else if(cmp({imp:false,sp:g.sp,ord:0},{imp:false,sp:s.sp,ord:0})!==0) t+='原因：特异性 '+spt(g)+' &gt; '+spt(s)+'。源码顺序在这里无关紧要'+(g.ord<s.ord?' ——胜者甚至写得<b>更早</b>！':'.');
+        else t+='原因：特异性相同 '+spt(g)+'，因此<b>后写的</b>规则胜出（顺序 '+g.ord+' &gt; '+s.ord+').';
       }
       why.innerHTML=t;
     }
@@ -899,7 +899,7 @@ a:hover { text-decoration: underline; }
   <table><thead><tr><th>选择器</th><th>示例</th><th>选中对象</th><th>特异性</th></tr></thead><tbody>
     <tr><td>标签</td><td><code>p</code></td><td>所有段落</td><td>(0,0,1)</td></tr>
     <tr><td>Class</td><td><code>.narx</code></td><td>所有带 <code>class="narx"</code> 的元素</td><td>(0,1,0)</td></tr>
-    <tr><td>标识字</td><td><code>#asosiy</code></td><td>唯一带 <code>id="asosiy"</code> 的元素</td><td>(1,0,0)</td></tr>
+    <tr><td>Id</td><td><code>#asosiy</code></td><td>唯一带 <code>id="asosiy"</code> 的元素</td><td>(1,0,0)</td></tr>
     <tr><td>类别</td><td><code>h2, h3</code></td><td>h2 和 h3 都选中（逗号表示“和”）</td><td>各自单独计算</td></tr>
     <tr><td>代</td><td><code>nav a</code></td><td>nav 内的所有 a（空格表示“在……内部”）</td><td>(0,0,2)</td></tr>
     <tr><td>伪类</td><td><code>a:hover</code></td><td>鼠标悬停时的链接</td><td>(0,1,1)</td></tr>
@@ -940,14 +940,14 @@ a:hover { text-decoration: underline; }
     var w=document.getElementById('a04-kesh'); if(!w) return;
     var mode='ext', cached=false, tot=0, n=0, body=w.querySelector('.a04-body');
     function row(nm,st,sz,tm,c){ body.insertAdjacentHTML('beforeend','<div class="r'+(c?' c':'')+'"><span>'+nm+'</span><span>'+st+'</span><span>'+sz+'</span><span>'+tm+'</span></div>'); body.scrollTop=1e5; }
-    function reset(){ body.innerHTML=''; tot=0; n=0; cached=false; show('计时器被清除了，缓存也被清除.'); }
+    function reset(){ body.innerHTML=''; tot=0; n=0; cached=false; show('计数器已清零。缓存也已清空。'); }
     function show(t){ w.querySelector('.a04-t').textContent=tot+' KB'; w.querySelector('.a04-n').textContent=n; w.querySelector('.a04-why').innerHTML=t; }
     function open(p,hard){
       n++; body.insertAdjacentHTML('beforeend','<div class="sep">— '+(hard?'Ctrl+F5: ':'')+p+' —</div>');
-      if(mode==='int'){ row(p,'200','38 KB',(60+Math.round(Math.random()*30))+' ms'); tot+=38; show('内部： 每个HTML中的样式每一页 <b>38 KB 的</b> （8KB的文本+30KB的样式） 将被重新加载. 无法进行缓存，因为样式与HTML相结合.'); return; }
+      if(mode==='int'){ row(p,'200','38 KB',(60+Math.round(Math.random()*30))+' ms'); tot+=38; show('内部样式：样式写在每个 HTML 里——每个页面都要重新加载 <b>38 KB</b>（8 KB 文本 + 30 KB 样式）。样式与 HTML 在一起，因此无法缓存。'); return; }
       row(p,'200','8 KB',(25+Math.round(Math.random()*15))+' ms'); tot+=8;
-      if(cached&&!hard){ row('style.css','200','(disk cache)','0 ms',true); show('✅ <code>style.css</code> <b>keshdan</b> olindi: 0 KB, 0 ms. Faqat 8 KB HTML yuklandi. Mana external CSS’ning kuchi!'); }
-      else { row('style.css','200','30 KB',(40+Math.round(Math.random()*25))+' ms'); tot+=30; cached=true; show(hard?'Ctrl+F5 绕过缓存并重新加载所有内容 （当程序员修改CSS时会这样做）.':'Birinchi ochilish: <code>style.css</code> tarmoqdan yuklandi (30 KB) va keshga saqlandi. Endi boshqa sahifani oching.'); }
+      if(cached&&!hard){ row('style.css','200','(disk cache)','0 ms',true); show('✅ <code>style.css</code> <b>从缓存</b>读取：0 KB，0 ms。只加载了 8 KB 的 HTML。这就是外部 CSS 的威力！'); }
+      else { row('style.css','200','30 KB',(40+Math.round(Math.random()*25))+' ms'); tot+=30; cached=true; show(hard?'Ctrl+F5 绕过缓存，重新加载了全部内容（开发者修改 CSS 后常这样做）。':'首次打开：<code>style.css</code> 从网络下载（30 KB）并保存到缓存。现在请打开另一个页面。'); }
     }
     w.querySelectorAll('[data-m]').forEach(function(b){ b.addEventListener('click',function(){ mode=b.getAttribute('data-m'); w.querySelectorAll('[data-m]').forEach(function(x){x.classList.toggle('primary',x===b);}); reset(); }); });
     w.querySelectorAll('[data-p]').forEach(function(b){ b.addEventListener('click',function(){ open(b.getAttribute('data-p'),false); }); });
@@ -959,10 +959,10 @@ a:hover { text-decoration: underline; }
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="预测层叠结果"><script type="application/json">
-  [{"t":"平等的力量决定了秩序","task":"<pre class=\"code\">&lt;style&gt; p { color: green } &lt;/style&gt;\n&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;  /* p { color: blue } */\n&lt;p&gt;Salom&lt;/p&gt;</pre>","predict":{"q":"文本的颜色是什么？","o":["yashil","ko‘k","qora","aralash"],"a":1},"result":"<b>ko‘k</b>","why":"两个选择器 <code>p</code> 等于特异性. <code>&lt;link&gt;</code> 由于迟到，他的规则会被吞.","more":"链接通常会在样式之前写成，这样页面特定的修改就能绕过整体文件."},
-   {"t":"类和标签","task":"<pre class=\"code\">.izoh { color: gray }\np { color: black }\n&lt;p class=\"izoh\"&gt;Matn&lt;/p&gt;</pre>","predict":{"q":"Rang?","o":["gray","black"],"a":0},"result":"<b>gray</b>","why":"class （0，1，0） 强于标签 （0，0，1）. 这里，即使是后面写的无关紧要的规则p也会失败."},
-   {"t":"在线和id","task":"<pre class=\"code\">#banner { background: yellow }\n&lt;div id=\"banner\" style=\"background: pink\"&gt;Aksiya&lt;/div&gt;</pre>","predict":{"q":"Fon rangi?","o":["yellow","pink"],"a":1},"result":"<b>pink</b>","why":"线式风格比任何选择器强 （仅限 <code>!important</code> （见\" 如何应对疾病 \"）.","more":"因此，直线风格往往会变成\"不可更改的\"."},
-   {"t":"Meros (inheritance)","task":"<pre class=\"code\">body { color: navy; font-family: Georgia }\n&lt;p&gt;Matn &lt;a href=\"#\"&gt;havola&lt;/a&gt;&lt;/p&gt;</pre>","predict":{"q":"段落的颜色是什么？","o":["navy","qora","蓝色 （如链接）"],"a":0},"result":"<b>海军</b>， 字体为乔治亚","why":"<code>color</code> 和第 <code>font-family</code> 链接的样式是浏览器自己的 （蓝色），所以它会代遗传.","more":"Havolani ham moslash uchun: <code>a { color: inherit }</code>."}]
+  [{"t":"权重相同——由顺序决定","task":"<pre class=\"code\">&lt;style&gt; p { color: green } &lt;/style&gt;\n&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;  /* p { color: blue } */\n&lt;p&gt;Salom&lt;/p&gt;</pre>","predict":{"q":"文字是什么颜色？","o":["绿","蓝色","黑色","混合"],"a":1},"result":"<b>蓝色</b>","why":"两个选择器都是 <code>p</code>，特异性相同。<code>&lt;link&gt;</code> 出现得更晚，所以它的规则胜出。","more":"通常把 link 写在 style 之前——这样页面专用的调整就能“覆盖”公共文件。"},
+   {"t":"类与标签","task":"<pre class=\"code\">.izoh { color: gray }\np { color: black }\n&lt;p class=\"izoh\"&gt;Matn&lt;/p&gt;</pre>","predict":{"q":"颜色？","o":["gray","black"],"a":0},"result":"<b>gray</b>","why":"类（0,1,0）强于标签（0,0,1）。这里顺序无关紧要——p 规则即使后写也会输。"},
+   {"t":"行内样式与 id","task":"<pre class=\"code\">#banner { background: yellow }\n&lt;div id=\"banner\" style=\"background: pink\"&gt;Aksiya&lt;/div&gt;</pre>","predict":{"q":"背景颜色？","o":["yellow","pink"],"a":1},"result":"<b>pink</b>","why":"行内样式强于任何选择器（只有 <code>!important</code> 能胜过它）。","more":"因此行内样式常常变得“无法修改”——应避免使用。"},
+   {"t":"继承（inheritance）","task":"<pre class=\"code\">body { color: navy; font-family: Georgia }\n&lt;p&gt;Matn &lt;a href=\"#\"&gt;havola&lt;/a&gt;&lt;/p&gt;</pre>","predict":{"q":"段落文字是什么颜色？","o":["navy","黑色","蓝色（与链接相同）"],"a":0},"result":"<b>navy</b>，字体 Georgia","why":"<code>color</code> 和 <code>font-family</code> 会被继承：从 body 传给 p。而链接有浏览器自带样式（蓝色），因此会“盖过”继承。","more":"若要让链接也一致：<code>a { color: inherit }</code>。"}]
   </script></div>
 </section>
 
@@ -976,10 +976,10 @@ a:hover { text-decoration: underline; }
 <p>Narxi: 249 000 so‘m <span id="aksiya">−30%</span></p>
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return document.getElementById('aksiya').hasAttribute('style')","nom":"使用 style 属性 （inline） 对−30%"},
-    {"js":"return window.getComputedStyle(document.getElementById('aksiya')).color==='rgb(220, 38, 38)'","nom":"字体颜色为 # DC2626"},
-    {"js":"return +window.getComputedStyle(document.getElementById('aksiya')).fontWeight>=700","nom":"字体厚度 （满分 / 700）"},
-    {"js":"return window.getComputedStyle(document.getElementById('aksiya')).backgroundColor==='rgb(254, 242, 242)'","nom":"背景颜色是 # FEF2F2"}
+    {"js":"return document.getElementById('aksiya').hasAttribute('style')","nom":"“−30%”使用了 style 属性（行内样式）"},
+    {"js":"return window.getComputedStyle(document.getElementById('aksiya')).color==='rgb(220, 38, 38)'","nom":"文字颜色 #DC2626"},
+    {"js":"return +window.getComputedStyle(document.getElementById('aksiya')).fontWeight>=700","nom":"文字加粗（bold / 700）"},
+    {"js":"return window.getComputedStyle(document.getElementById('aksiya')).backgroundColor==='rgb(254, 242, 242)'","nom":"背景颜色 #FEF2F2"}
   ]</script>
   <script type="text/plain" class="yechim">
 <h2>Simsiz quloqchin</h2>
@@ -994,11 +994,11 @@ a:hover { text-decoration: underline; }
 <p>Kurs ishlarini topshirish muddati — 20-dekabr.</p>
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return !!document.body.querySelector('style')","nom":"在HTML中 <style> 有一个区块"},
-    {"js":"return !document.querySelector('[style]')","nom":"没有使用Inline style属性"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('h1'));return s.textAlign==='center'&&s.color==='rgb(30, 58, 138)'","nom":"h1： 中心和颜色为 #1E3A8A"},
-    {"js":"var ps=document.querySelectorAll('p');return ps.length>=2&&[].every.call(ps,function(p){return window.getComputedStyle(p).color==='rgb(51, 65, 85)'})","nom":"Barcha p — #334155 rangda"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('p'));return Math.abs(parseFloat(s.lineHeight)/parseFloat(s.fontSize)-1.6)<0.05","nom":"p qator oralig‘i 1.6"}
+    {"js":"return !!document.body.querySelector('style')","nom":"HTML 中包含 <style> 代码块"},
+    {"js":"return !document.querySelector('[style]')","nom":"未使用行内 style 属性"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('h1'));return s.textAlign==='center'&&s.color==='rgb(30, 58, 138)'","nom":"h1：居中，颜色 #1E3A8A"},
+    {"js":"var ps=document.querySelectorAll('p');return ps.length>=2&&[].every.call(ps,function(p){return window.getComputedStyle(p).color==='rgb(51, 65, 85)'})","nom":"所有 p 使用 #334155 颜色"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('p'));return Math.abs(parseFloat(s.lineHeight)/parseFloat(s.fontSize)-1.6)<0.05","nom":"p 行高 1.6"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1022,12 +1022,12 @@ a:hover { text-decoration: underline; }
 /* style.css — shu yerga yozing */
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.getComputedStyle(document.querySelector('.vizitka')).backgroundColor==='rgb(239, 246, 255)'","nom":".vizitka foni #EFF6FF"},
-    {"js":"return window.getComputedStyle(document.querySelector('.vizitka')).paddingTop==='16px'","nom":".vizitka ichki bo‘shlig‘i 16px"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('.vizitka'));return s.borderTopStyle==='solid'&&s.borderTopColor==='rgb(37, 99, 235)'","nom":".vizitka chegarasi solid va #2563EB"},
-    {"js":"return window.getComputedStyle(document.querySelector('.vizitka')).borderTopLeftRadius==='12px'","nom":"角为圆形的 12px"},
-    {"js":"return window.getComputedStyle(document.querySelector('.vizitka h2')).color==='rgb(30, 58, 138)'","nom":"Ism (h2) #1E3A8A rangda"},
-    {"js":"return !document.querySelector('[style]')&&!document.body.querySelector('style')","nom":"只有外部： inline 和 <style> 没有"}
+    {"js":"return window.getComputedStyle(document.querySelector('.vizitka')).backgroundColor==='rgb(239, 246, 255)'","nom":".vizitka 背景为 #EFF6FF"},
+    {"js":"return window.getComputedStyle(document.querySelector('.vizitka')).paddingTop==='16px'","nom":".vizitka 内边距 16px"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.vizitka'));return s.borderTopStyle==='solid'&&s.borderTopColor==='rgb(37, 99, 235)'","nom":".vizitka 边框为 solid 且 #2563EB"},
+    {"js":"return window.getComputedStyle(document.querySelector('.vizitka')).borderTopLeftRadius==='12px'","nom":"圆角 12px"},
+    {"js":"return window.getComputedStyle(document.querySelector('.vizitka h2')).color==='rgb(30, 58, 138)'","nom":"姓名（h2）使用 #1E3A8A 颜色"},
+    {"js":"return !document.querySelector('[style]')&&!document.body.querySelector('style')","nom":"仅外部样式：无行内样式和 <style>"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1055,10 +1055,10 @@ a:hover { text-decoration: underline; }
 /* selektorlarni yozing */
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var n=document.querySelectorAll('.narx');return n.length===3&&[].every.call(n,function(e){var s=window.getComputedStyle(e);return s.color==='rgb(22, 163, 74)'&&+s.fontWeight>=700})","nom":"所有 . 价格  #16A34A 和厚"},
-    {"js":"return window.getComputedStyle(document.getElementById('tanlov')).backgroundColor==='rgb(254, 243, 199)'","nom":"#tanlov foni #FEF3C7"},
-    {"js":"return ['h2','h3'].every(function(t){return /georgia/i.test(window.getComputedStyle(document.querySelector(t)).fontFamily)})","nom":"h2 和 h3  格鲁吉亚字体"},
-    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/h2\\s*,\\s*h3|h3\\s*,\\s*h2/.test(r.selectorText)&&/serif/.test(r.style.fontFamily))ok=true})});return ok","nom":"在h2，h3单组选择器中，备份字体为serif"}
+    {"js":"var n=document.querySelectorAll('.narx');return n.length===3&&[].every.call(n,function(e){var s=window.getComputedStyle(e);return s.color==='rgb(22, 163, 74)'&&+s.fontWeight>=700})","nom":"所有 .narx 为 #16A34A 并加粗"},
+    {"js":"return window.getComputedStyle(document.getElementById('tanlov')).backgroundColor==='rgb(254, 243, 199)'","nom":"#tanlov 背景为 #FEF3C7"},
+    {"js":"return ['h2','h3'].every(function(t){return /georgia/i.test(window.getComputedStyle(document.querySelector(t)).fontFamily)})","nom":"h2 和 h3 使用 Georgia 字体"},
+    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/h2\\s*,\\s*h3|h3\\s*,\\s*h2/.test(r.selectorText)&&/serif/.test(r.style.fontFamily))ok=true})});return ok","nom":"h2、h3 写在同一组合选择器中，备用字体 serif"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1089,10 +1089,10 @@ h2, h3 { font-family: Georgia, serif; }
 /* tipografiya */
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var f=window.getComputedStyle(document.body).fontFamily;return /arial/i.test(f)&&/sans-serif/.test(f)","nom":"body  阿里亚尔，备份的无字体"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('.teg'));return s.textTransform==='uppercase'&&s.letterSpacing==='2px'","nom":".teg — uppercase va 2px harf oralig‘i"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('.muallif'));return s.fontStyle==='italic'&&s.color==='rgb(100, 116, 139)'","nom":".muallif — kursiv va #64748B"},
-    {"js":"return window.getComputedStyle(document.querySelector('blockquote')).textAlign==='center'","nom":"blockquote markazda"}
+    {"js":"var f=window.getComputedStyle(document.body).fontFamily;return /arial/i.test(f)&&/sans-serif/.test(f)","nom":"body 使用 Arial，备用 sans-serif"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.teg'));return s.textTransform==='uppercase'&&s.letterSpacing==='2px'","nom":".teg——大写且字母间距 2px"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.muallif'));return s.fontStyle==='italic'&&s.color==='rgb(100, 116, 139)'","nom":".muallif——斜体且 #64748B"},
+    {"js":"return window.getComputedStyle(document.querySelector('blockquote')).textAlign==='center'","nom":"blockquote 居中"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1125,10 +1125,10 @@ nav a { margin-right: 14px; }
 /* davom ettiring */
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.getComputedStyle(document.querySelector('nav')).backgroundColor==='rgb(15, 23, 42)'","nom":"nav foni #0F172A"},
-    {"js":"var a=document.querySelectorAll('nav a');return a.length===4&&[].every.call(a,function(e){var s=window.getComputedStyle(e);return s.color==='rgb(255, 255, 255)'&&+s.fontWeight>=700})","nom":"链接为白色和粗色"},
-    {"js":"return [].every.call(document.querySelectorAll('nav a'),function(e){return window.getComputedStyle(e).textDecorationLine==='none'})","nom":"链接没有底标"},
-    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/a:hover/.test(r.selectorText)&&r.style.color.replace(/\\s/g,'')==='rgb(251,191,36)')ok=true})});return ok","nom":"a:hover qoidasida rang #FBBF24"}
+    {"js":"return window.getComputedStyle(document.querySelector('nav')).backgroundColor==='rgb(15, 23, 42)'","nom":"nav 背景为 #0F172A"},
+    {"js":"var a=document.querySelectorAll('nav a');return a.length===4&&[].every.call(a,function(e){var s=window.getComputedStyle(e);return s.color==='rgb(255, 255, 255)'&&+s.fontWeight>=700})","nom":"链接为白色且加粗"},
+    {"js":"return [].every.call(document.querySelectorAll('nav a'),function(e){return window.getComputedStyle(e).textDecorationLine==='none'})","nom":"链接无下划线"},
+    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/a:hover/.test(r.selectorText)&&r.style.color.replace(/\\s/g,'')==='rgb(251,191,36)')ok=true})});return ok","nom":"a:hover 规则中颜色为 #FBBF24"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1158,10 +1158,10 @@ nav a:hover { color: #FBBF24; }
 /* barcha stillar shu yerda bo‘lishi kerak */
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return !document.querySelector('[style]')","nom":"没有任何元素剩余的 style属性"},
-    {"js":"var bad=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.style)for(var i=0;i<r.style.length;i++)if(r.style.getPropertyPriority(r.style[i])==='important')bad=true})});return !bad","nom":"在 CSS 中没有 ！important"},
-    {"js":"return window.getComputedStyle(document.querySelector('h1')).color==='rgb(124, 58, 237)'","nom":"保存h1的颜色为#7C3AED"},
-    {"js":"var k=document.querySelectorAll('.karta');return k.length===2&&[].every.call(k,function(e){var s=window.getComputedStyle(e);return s.backgroundColor==='rgb(245, 243, 255)'&&s.paddingTop==='10px'})","nom":"两个 .card： #F5F3FF背景和10px填充"},
+    {"js":"return !document.querySelector('[style]')","nom":"所有元素都不再带 style 属性"},
+    {"js":"var bad=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.style)for(var i=0;i<r.style.length;i++)if(r.style.getPropertyPriority(r.style[i])==='important')bad=true})});return !bad","nom":"CSS 中没有 !important"},
+    {"js":"return window.getComputedStyle(document.querySelector('h1')).color==='rgb(124, 58, 237)'","nom":"h1 颜色 #7C3AED 保持不变"},
+    {"js":"var k=document.querySelectorAll('.karta');return k.length===2&&[].every.call(k,function(e){var s=window.getComputedStyle(e);return s.backgroundColor==='rgb(245, 243, 255)'&&s.paddingTop==='10px'})","nom":"两个 .karta：背景 #F5F3FF，padding 10px"},
     {"js":"var b=document.querySelectorAll('.karta b');return b.length===2&&[].every.call(b,function(e){return window.getComputedStyle(e).color==='rgb(219, 39, 119)'})","nom":".karta b — #DB2777"}
   ]</script>
   <script type="text/plain" class="yechim">
@@ -1213,11 +1213,11 @@ tavsif {
   padding: 8px 14px;
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.getComputedStyle(document.querySelector('h1')).color==='rgb(15, 118, 110)'","nom":"h1 rangi #0F766E"},
-    {"js":"return window.getComputedStyle(document.querySelector('h1')).fontSize==='32px'","nom":"h1 o‘lchami 32px"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('.tavsif'));return s.color==='rgb(71, 85, 105)'&&s.fontSize==='18px'","nom":".tavsif — #475569 va 18px"},
-    {"js":"return window.getComputedStyle(document.querySelector('.tugma')).backgroundColor==='rgb(15, 118, 110)'","nom":".tugma foni #0F766E"},
-    {"js":"return window.getComputedStyle(document.querySelector('.tugma')).color==='rgb(255, 255, 255)'","nom":".tugma matni oq"}
+    {"js":"return window.getComputedStyle(document.querySelector('h1')).color==='rgb(15, 118, 110)'","nom":"h1 颜色为 #0F766E"},
+    {"js":"return window.getComputedStyle(document.querySelector('h1')).fontSize==='32px'","nom":"h1 字号 32px"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.tavsif'));return s.color==='rgb(71, 85, 105)'&&s.fontSize==='18px'","nom":".tavsif——#475569 且 18px"},
+    {"js":"return window.getComputedStyle(document.querySelector('.tugma')).backgroundColor==='rgb(15, 118, 110)'","nom":".tugma 背景为 #0F766E"},
+    {"js":"return window.getComputedStyle(document.querySelector('.tugma')).color==='rgb(255, 255, 255)'","nom":".tugma 文字为白色"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1282,14 +1282,14 @@ h1 {
 /* style.css — rezyume dizayni */
     </script>
     <script type="application/json" class="talablar">[
-      {"js":"var s=window.getComputedStyle(document.body);return /segoe ui/i.test(s.fontFamily)&&/sans-serif/.test(s.fontFamily)&&s.color==='rgb(31, 41, 55)'","nom":"body： 'Segoe UI' ... 没有标识字，颜色为 #1F2937"},
-      {"js":"var s=window.getComputedStyle(document.body);return Math.abs(parseFloat(s.lineHeight)/parseFloat(s.fontSize)-1.5)<0.05","nom":"body qator oralig‘i 1.5"},
-      {"js":"var s=window.getComputedStyle(document.querySelector('header'));return s.backgroundColor==='rgb(30, 58, 138)'&&s.textAlign==='center'&&window.getComputedStyle(document.querySelector('header h1')).color==='rgb(255, 255, 255)'","nom":"标题：背景为#1E3A8A，文本是白色的"},
-      {"js":"var h=document.querySelectorAll('h2');return h.length===3&&[].every.call(h,function(e){var s=window.getComputedStyle(e);return s.color==='rgb(30, 58, 138)'&&s.textTransform==='uppercase'})","nom":"h2: #1E3A8A va uppercase"},
-      {"js":"var k=document.querySelectorAll('.konikma');return k.length===4&&[].every.call(k,function(e){var s=window.getComputedStyle(e);return s.backgroundColor==='rgb(219, 234, 254)'&&s.color==='rgb(30, 64, 175)'&&parseFloat(s.borderTopLeftRadius)>=999})","nom":".konikma: fon #DBEAFE, rang #1E40AF, radius 999px"},
-      {"js":"return [].every.call(document.querySelectorAll('a'),function(e){return window.getComputedStyle(e).textDecorationLine==='none'})","nom":"Havolalar tagchiziqsiz"},
-      {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/:hover/.test(r.selectorText)&&/underline/.test(r.style.textDecoration+r.style.textDecorationLine))ok=true})});return ok","nom":":hover holatida tagchiziq"},
-      {"js":"return !document.querySelector('[style]')&&!document.body.querySelector('style')","nom":"只有外部： inline 和 <style> 没有"}
+      {"js":"var s=window.getComputedStyle(document.body);return /segoe ui/i.test(s.fontFamily)&&/sans-serif/.test(s.fontFamily)&&s.color==='rgb(31, 41, 55)'","nom":"body：'Segoe UI' … sans-serif，颜色 #1F2937"},
+      {"js":"var s=window.getComputedStyle(document.body);return Math.abs(parseFloat(s.lineHeight)/parseFloat(s.fontSize)-1.5)<0.05","nom":"body 行高 1.5"},
+      {"js":"var s=window.getComputedStyle(document.querySelector('header'));return s.backgroundColor==='rgb(30, 58, 138)'&&s.textAlign==='center'&&window.getComputedStyle(document.querySelector('header h1')).color==='rgb(255, 255, 255)'","nom":"header：背景 #1E3A8A，文字白色居中"},
+      {"js":"var h=document.querySelectorAll('h2');return h.length===3&&[].every.call(h,function(e){var s=window.getComputedStyle(e);return s.color==='rgb(30, 58, 138)'&&s.textTransform==='uppercase'})","nom":"h2：#1E3A8A 且 uppercase"},
+      {"js":"var k=document.querySelectorAll('.konikma');return k.length===4&&[].every.call(k,function(e){var s=window.getComputedStyle(e);return s.backgroundColor==='rgb(219, 234, 254)'&&s.color==='rgb(30, 64, 175)'&&parseFloat(s.borderTopLeftRadius)>=999})","nom":".konikma：背景 #DBEAFE，颜色 #1E40AF，圆角 999px"},
+      {"js":"return [].every.call(document.querySelectorAll('a'),function(e){return window.getComputedStyle(e).textDecorationLine==='none'})","nom":"链接不带下划线"},
+      {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/:hover/.test(r.selectorText)&&/underline/.test(r.style.textDecoration+r.style.textDecorationLine))ok=true})});return ok","nom":":hover 状态下有下划线"},
+      {"js":"return !document.querySelector('[style]')&&!document.body.querySelector('style')","nom":"仅外部样式：无行内样式和 <style>"}
     ]</script>
     <script type="text/plain" class="yechim">
 <style>
@@ -1329,11 +1329,11 @@ a:hover { text-decoration: underline; }
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"对于一个30页的网站，我应该如何将整体设计连接起来？","o":["External — bitta style.css va har sahifada link","每个页面的internal &lt;style 字体&gt;","每一个标签的 inline 样式","将页面合并为一个文件"],"a":0,"e":"修改一个文件会更新整个网站，而该文件则被删除."},
-   {"q":"<code>&lt;link&gt;</code> 通过CSS连接时必须使用哪个属性？","o":["rel=\"stylesheet\"","type=\"css\"","src=\"style.css\"","media=\"all\""],"a":0,"e":"rel brauzerga bu fayl stil jadvali ekanini aytadi; manzil esa href’da."},
-   {"q":"<code>.izoh { color: gray }</code> va <code>p { color: black }</code>. <code>&lt;p class=\"izoh\"&gt;</code> qaysi rangda?","o":["gray","black","取决于后面写的内容","Brauzer standarti"],"a":0,"e":"类 （0，1，0） 比标签 （0，0，1） 更强，顺序不重要."},
-   {"q":"在语法上，哪个字是正确的？","o":["<code>h1 { color: navy; font-size: 24px; }</code>","<code>h1 ( color: navy )</code>","<code>h1 { color = navy }</code>","<code>h1 { color: navy font-size: 24px }</code>"],"a":0,"e":"括号，两个点和声明之间的点直线."},
-   {"q":"为什么使用external CSS的第二页更快？","o":["style.css brauzer keshidan olinadi","将 CSS 文件压缩","第二页的 CSS 无法运行","服务器将CSS添加到HTML中"],"a":0,"e":"首次打开时，已加载的文件将被缓存，不会重启."}]
+  [{"q":"要给网站的 30 个页面套用统一设计，应采用哪种方式？","o":["外部样式：一个 style.css，每页用 link 引入","每个页面写内部 &lt;style&gt;","给每个标签写行内样式","把所有页面合并到一个文件"],"a":0,"e":"修改一个文件即可更新整个网站，而且该文件会被缓存。"},
+   {"q":"用 <code>&lt;link&gt;</code> 引入 CSS 时，哪个属性是必需的？","o":["rel=\"stylesheet\"","type=\"css\"","src=\"style.css\"","media=\"all\""],"a":0,"e":"rel 告诉浏览器该文件是样式表；地址写在 href 中。"},
+   {"q":"有 <code>.izoh { color: gray }</code> 和 <code>p { color: black }</code>。<code>&lt;p class=\"izoh\"&gt;</code> 是什么颜色？","o":["gray","black","取决于哪一条写在后面","浏览器默认样式"],"a":0,"e":"类（0,1,0）强于标签（0,0,1）——顺序无关紧要。"},
+   {"q":"下列哪种写法语法正确？","o":["<code>h1 { color: navy; font-size: 24px; }</code>","<code>h1 ( color: navy )</code>","<code>h1 { color = navy }</code>","<code>h1 { color: navy font-size: 24px }</code>"],"a":0,"e":"花括号、冒号，声明之间用分号。"},
+   {"q":"为什么使用外部 CSS 时第二个页面打开得更快？","o":["style.css 从浏览器缓存读取","CSS 文件会被压缩","第二个页面上 CSS 不生效","服务器把 CSS 嵌入 HTML"],"a":0,"e":"首次打开时下载的文件保存在缓存中，不再重复下载。"}]
   </script></div>
 </section>
 
@@ -1361,7 +1361,7 @@ a:hover { text-decoration: underline; }
     <li>1–2 页的报告：缓存如何工作、CDN 带来什么好处、你的网站节省了多少流量（附表格）。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Kafedra sayti (Bosh sahifa, O‘qituvchilar, Aloqa); CDN: Google Fonts «Roboto».","Choyxona sayti (Menyu, Biz haqimizda, Band qilish); CDN: Google Fonts «Playfair Display».","IT-kurs markazi (Kurslar, Ustozlar, Ro‘yxat); CDN: Bootstrap CSS (jsDelivr).","Shaxsiy portfolio (Men haqimda, Loyihalar, Aloqa); CDN: Font Awesome ikonkalari.","Kitob do‘koni (Katalog, Yangiliklar, Savat); CDN: normalize.css.","Sport klubi (Mashg‘ulotlar, Trenerlar, Narxlar); CDN: Google Fonts «Montserrat».","Turistik firma (Turlar, Galereya, Aloqa); CDN: Animate.css.","Avtomaktab (Kurslar, Instruktorlar, Imtihon); CDN: Bootstrap Icons.","Shifoxona (Bo‘limlar, Shifokorlar, Qabul); CDN: Google Fonts «Inter».","Talabalar kengashi (E’lonlar, Tadbirlar, A’zolik); CDN: Pico.css.","Onlayn kutubxona (Kitoblar, Mualliflar, Qidiruv); CDN: Google Fonts «Merriweather».","Hakaton sayti (Dastur, Hakamlar, Ro‘yxat); CDN: Tailwind (Play CDN) — faqat tajriba uchun, xulosada nima uchun ishlab chiqarishda tavsiya etilmasligini yozing."]
+  ["教研室网站（首页、教师、联系方式）；CDN：Google Fonts “Roboto”。","茶馆网站（菜单、关于我们、订座）；CDN：Google Fonts “Playfair Display”。","IT培训中心（课程、导师、报名）；CDN：Bootstrap CSS（jsDelivr）。","个人作品集（关于我、项目、联系方式）；CDN：Font Awesome 图标。","书店（目录、新闻、购物车）；CDN：normalize.css。","体育俱乐部（训练课、教练、价格）；CDN：Google Fonts “Montserrat”。","旅游公司（线路、图库、联系方式）；CDN：Animate.css。","驾校（课程、教练、考试）；CDN：Bootstrap Icons。","医院（科室、医生、挂号）；CDN：Google Fonts “Inter”。","学生会（公告、活动、入会）；CDN：Pico.css。","在线图书馆（图书、作者、搜索）；CDN：Google Fonts “Merriweather”。","黑客松网站（日程、评委、报名）；CDN：Tailwind（Play CDN）——仅供试验，请在结论中写明为什么不建议用于生产环境。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1558,7 +1558,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1572,7 +1572,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1581,7 +1581,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1593,7 +1593,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1704,7 +1704,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

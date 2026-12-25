@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/10_JavaScript_massivlar_obyektlar_va_ular_ustida_amallar_bajaris.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/2_Laboratoriya_ishlari/10_JavaScript_massivlar_obyektlar_va_ular_ustida_amallar_bajaris.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/2_Laboratoriya_ishlari/10_JavaScript_massivlar_obyektlar_va_ular_ustida_amallar_bajaris.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/2_Laboratoriya_ishlari/10_JavaScript_massivlar_obyektlar_va_ular_ustida_amallar_bajaris.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/10_JavaScript_massivlar_obyektlar_va_ular_ustida_amallar_bajaris.html">
 </head>
 <body data-prog="veb">
-<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "veb", "title": "JavaScript 数组、对象及其操作", "lead": "任何Web应用的“内核”都是数据：学生名单、购物车里的商品、频道帖子。在今天的实验课上，你将对<b>数组</b>和<b>对象</b>做真正的操作：排序、过滤、分组、计算统计数据，并把结果显示到页面上。在查询构造器工作室里无需写代码即可搭出链式操作——然后你在8个自动检查的任务中亲手写出同样的内容。", "duration": "2 个学时（80 分钟）", "goals": ["创建数组和对象，访问、添加、修改和删除其元素与属性", "链式调用 map、filter、reduce、sort、find、some/every 方法，从数据中得到所需结果", "按属性对对象数组进行排序和分组，并计算统计值（数量、总和、平均值、最大值）", "用解构、展开运算符和Object.keys/values/entries方便地处理对象", "使用 map + join 将处理后的数据以 HTML 列表和表格形式输出"], "plan": ["JavaScript 数组、对象及其操作"], "file": "10_JavaScript_massivlar_obyektlar_va_ular_ustida_amallar_bajaris.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A10", "kind": "laboratoriya", "num": 10, "prog": "veb", "title": "JavaScript 数组、对象及其操作", "lead": "任何Web应用的“内核”都是数据：学生名单、购物车里的商品、频道帖子。在今天的实验课上，你将对<b>数组</b>和<b>对象</b>做真正的操作：排序、过滤、分组、计算统计数据，并把结果显示到页面上。在查询构造器工作室里无需写代码即可搭出链式操作——然后你在8个自动检查的任务中亲手写出同样的内容。", "duration": "2课时（80分钟）", "goals": ["创建数组和对象，访问、添加、修改和删除其元素与属性", "链式调用 map、filter、reduce、sort、find、some/every 方法，从数据中得到所需结果", "按属性对对象数组进行排序和分组，并计算统计值（数量、总和、平均值、最大值）", "用解构、展开运算符和Object.keys/values/entries方便地处理对象", "使用 map + join 将处理后的数据以 HTML 列表和表格形式输出"], "plan": ["JavaScript 数组、对象及其操作"], "file": "10_JavaScript_massivlar_obyektlar_va_ular_ustida_amallar_bajaris.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo"></></span><span>Web 编程入门</span></a>
@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Obyektlar massivi","d":"Har bir elementi obyekt bo‘lgan massiv: <code>[{ism:\"Aziza\", ball:87}, …]</code>. Jadval ma’lumotining JS’dagi ko‘rinishi: massiv — qatorlar, xossalar — ustunlar."},
-   {"t":"Callback","d":"Massiv metodiga beriladigan funksiya: <code>arr.filter(t =&gt; t.ball &gt;= 55)</code> dagi strelkali funksiya."},
-   {"t":"Akkumulyator","d":"<code>reduce</code> dagi to‘planuvchi qiymat: <code>(s, x) =&gt; s + x</code> da <code>s</code>. Boshlang‘ich qiymati ikkinchi argument."},
-   {"t":"Taqqoslash funksiyasi","d":"sort uchun: <code>(a, b) =&gt; a.ball - b.ball</code>. Manfiy — a oldinda, musbat — b oldinda, 0 — o‘zgarmaydi."},
-   {"t":"Destrukturizatsiya","d":"<code>const {ism, ball} = talaba;</code>, <code>const [birinchi, ikkinchi] = top;</code> — xossa va elementlarni o‘zgaruvchilarga ajratish."},
-   {"t":"Spread (...)","d":"Massiv yoki obyektni «yoyish»: <code>[...a, ...b]</code> — birlashtirish, <code>{...t, ball: 90}</code> — nusxa + o‘zgartirish."},
-   {"t":"Object.entries","d":"Obyektni <code>[kalit, qiymat]</code> juftliklari massiviga aylantiradi — obyektni map/forEach bilan aylanib chiqish uchun."},
-   {"t":"Mutatsiya","d":"修改原始数组或对象的位置 （push，sort，splice，写入属性）. 这可能是意外错误的来源."}
+   {"t":"对象数组","d":"每个元素都是对象的数组：<code>[{ism:\"Aziza\", ball:87}, …]</code>。这就是表格数据在 JS 中的形式：数组是行，属性是列。"},
+   {"t":"回调函数（Callback）","d":"传给数组方法的函数：<code>arr.filter(t =&gt; t.ball &gt;= 55)</code> 中的箭头函数。"},
+   {"t":"累加器","d":"<code>reduce</code> 中的累积值：即 <code>(s, x) =&gt; s + x</code> 里的 <code>s</code>。初始值由第二个参数给出。"},
+   {"t":"比较函数","d":"用于 sort：<code>(a, b) =&gt; a.ball - b.ball</code>。负数表示 a 在前，正数表示 b 在前，0 表示不变。"},
+   {"t":"解构","d":"<code>const {ism, ball} = talaba;</code>、<code>const [birinchi, ikkinchi] = top;</code>——把属性和元素拆分到变量中。"},
+   {"t":"展开运算符（Spread，...）","d":"“展开”数组或对象：<code>[...a, ...b]</code> 用于合并，<code>{...t, ball: 90}</code> 用于复制并修改。"},
+   {"t":"Object.entries","d":"把对象转换为 <code>[键, 值]</code> 对组成的数组——便于用 map/forEach 遍历对象。"},
+   {"t":"变异","d":"就地修改原数组或对象（push、sort、splice、给属性赋值）。可能成为意外错误的来源。"}
   ]
   </script></div>
 </section>
@@ -763,7 +763,7 @@ Object.entries(t);  <span class="tc">// [["ism","Aziza"], ["guruh","KI-21"], ["b
   <script>
   (function(){
     var w=document.getElementById('a10-sorov'); if(!w) return;
-    var D=[{ism:'Aziza',guruh:'KI-21',viloyat:'Andijon',ball:87},{ism:'Bekzod',guruh:'KI-21',viloyat:'Namangan',ball:92},{ism:'Dilnoza',guruh:'KI-22',viloyat:'Andijon',ball:54},{ism:'Sardor',guruh:'KI-22',viloyat:'Farg‘ona',ball:75},{ism:'Malika',guruh:'KI-21',viloyat:'Andijon',ball:68},{ism:'Jasur',guruh:'KI-23',viloyat:'Namangan',ball:81},{ism:'Nodira',guruh:'KI-23',viloyat:'Farg‘ona',ball:96},{ism:'Otabek',guruh:'KI-22',viloyat:'Andijon',ball:49},{ism:'Shahzoda',guruh:'KI-23',viloyat:'Andijon',ball:73},{ism:'Ulug‘bek',guruh:'KI-21',viloyat:'Farg‘ona',ball:88}];
+    var D=[{ism:'Aziza',guruh:'KI-21',viloyat:'安集延',ball:87},{ism:'Bekzod',guruh:'KI-21',viloyat:'Namangan',ball:92},{ism:'Dilnoza',guruh:'KI-22',viloyat:'安集延',ball:54},{ism:'Sardor',guruh:'KI-22',viloyat:'费尔干纳',ball:75},{ism:'Malika',guruh:'KI-21',viloyat:'安集延',ball:68},{ism:'Jasur',guruh:'KI-23',viloyat:'Namangan',ball:81},{ism:'Nodira',guruh:'KI-23',viloyat:'费尔干纳',ball:96},{ism:'Otabek',guruh:'KI-22',viloyat:'安集延',ball:49},{ism:'Shahzoda',guruh:'KI-23',viloyat:'安集延',ball:73},{ism:'Ulug‘bek',guruh:'KI-21',viloyat:'费尔干纳',ball:88}];
     function q(c){ return w.querySelector(c); }
     function esc(s){ return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
     function run(){
@@ -784,7 +784,7 @@ Object.entries(t);  <span class="tc">// [["ism","Aziza"], ["guruh","KI-21"], ["b
         box.hidden=false; box.textContent='→ '+r; }
       else code+=';';
       q('.a10-code').textContent=code;
-      q('.a10-tb').innerHTML='<tr><th>#</th><th>ism</th><th>guruh</th><th>viloyat</th><th>ball</th></tr>'+(a.length?a.map(function(t,i){ return '<tr><td>'+(i+1)+'</td><td>'+esc(t.ism)+'</td><td>'+t.guruh+'</td><td>'+esc(t.viloyat)+'</td><td><b>'+t.ball+'</b></td></tr>'; }).join(''):'<tr><td colspan="5">Bo‘sh massiv: []</td></tr>');
+      q('.a10-tb').innerHTML='<tr><th>#</th><th>ism</th><th>guruh</th><th>viloyat</th><th>ball</th></tr>'+(a.length?a.map(function(t,i){ return '<tr><td>'+(i+1)+'</td><td>'+esc(t.ism)+'</td><td>'+t.guruh+'</td><td>'+esc(t.viloyat)+'</td><td><b>'+t.ball+'</b></td></tr>'; }).join(''):'<tr><td colspan="5">空数组：[]</td></tr>');
     }
     w.addEventListener('input',run); w.addEventListener('change',run); run();
   })();
@@ -908,10 +908,10 @@ document.getElementById("diagramma").innerHTML = Object.entries(soni)
 
   <h3>试验题：先预测，再到控制台验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"sort mutatsiyasi","task":"<pre class=\"code\">const a = [3, 1, 2];\nconst b = a.sort();\nconsole.log(a, a === b);</pre>","predict":{"q":"Nima chiqadi?","o":["[3, 1, 2] false","[1, 2, 3] true","[1, 2, 3] false","[3, 1, 2] true"],"a":1},"result":"<code>[1, 2, 3] true</code>","why":"sort 将原始数组进行排序，并返回该数组本身.","more":"Aslini saqlash uchun: <code>[...a].sort()</code> yoki ES2023 dagi <code>a.toSorted()</code>."},
-   {"t":"find topmasa","task":"<pre class=\"code\">[5, 8, 12].find(x =&gt; x &gt; 20)</pre>","predict":{"q":"Natija?","o":["-1","null","undefined","[]"],"a":2},"result":"<code>undefined</code>","why":"如果没有找到 undefined，findIndex 则返回 -1.","more":"Ishlatishdan oldin tekshiring: <code>const t = arr.find(…); if (t) { … }</code>"},
-   {"t":"扩散复制有没有深度？","task":"<pre class=\"code\">const a = { ism: \"Aziz\", baho: [5, 4] };\nconst b = { ...a };\nb.baho.push(3);\nconsole.log(a.baho.length);</pre>","predict":{"q":"Nima chiqadi?","o":["2","3","undefined","错误"],"a":1},"result":"<code>3</code>","why":"散布浅的副本：在两个对象中，内部质量链接相同.","more":"Chuqur nusxa: <code>structuredClone(a)</code>."},
-   {"t":"带有索引的 map","task":"<pre class=\"code\">[\"a\", \"b\", \"c\"].map((x, i) =&gt; x + i).join(\"\")</pre>","predict":{"q":"Natija?","o":["\"abc\"","\"a0b1c2\"","\"012\"","[\"a0\",\"b1\",\"c2\"]"],"a":1},"result":"<code>\"a0b1c2\"</code>","why":"map callback’ining ikkinchi argumenti — indeks; join satrga yig‘adi.","more":"第三个参数是本身."}]
+  [{"t":"sort mutatsiyasi","task":"<pre class=\"code\">const a = [3, 1, 2];\nconst b = a.sort();\nconsole.log(a, a === b);</pre>","predict":{"q":"输出什么？","o":["[3, 1, 2] false","[1, 2, 3] true","[1, 2, 3] false","[3, 1, 2] true"],"a":1},"result":"<code>[1, 2, 3] true</code>","why":"sort 就地排序原数组，并返回该数组本身。","more":"要保留原数组：使用 <code>[...a].sort()</code> 或 ES2023 的 <code>a.toSorted()</code>。"},
+   {"t":"如果 find 没有找到","task":"<pre class=\"code\">[5, 8, 12].find(x =&gt; x &gt; 20)</pre>","predict":{"q":"结果是什么？","o":["-1","null","undefined","[]"],"a":2},"result":"<code>undefined</code>","why":"找不到时，find 返回 undefined，findIndex 返回 −1。","more":"使用前先检查：<code>const t = arr.find(…); if (t) { … }</code>"},
+   {"t":"spread 复制是深拷贝吗？","task":"<pre class=\"code\">const a = { ism: \"Aziz\", baho: [5, 4] };\nconst b = { ...a };\nb.baho.push(3);\nconsole.log(a.baho.length);</pre>","predict":{"q":"输出什么？","o":["2","3","undefined","错误"],"a":1},"result":"<code>3</code>","why":"spread 是浅（shallow）拷贝：内部数组的引用在两个对象中是同一个。","more":"深拷贝：<code>structuredClone(a)</code>。"},
+   {"t":"带索引的 map","task":"<pre class=\"code\">[\"a\", \"b\", \"c\"].map((x, i) =&gt; x + i).join(\"\")</pre>","predict":{"q":"结果是什么？","o":["\"abc\"","\"a0b1c2\"","\"012\"","[\"a0\",\"b1\",\"c2\"]"],"a":1},"result":"<code>\"a0b1c2\"</code>","why":"map 回调的第二个参数是索引；join 拼成字符串。","more":"第三个参数是数组本身。"}]
   </script></div>
 </section>
 
@@ -931,8 +931,8 @@ document.getElementById("n").textContent = JSON.stringify(juftlar([3, 8, 10, 7, 
   </script>
   <script type="application/json" class="talablar">[
     {"js":"return JSON.stringify(window.juftlar([3,8,10,7,4]))==='[8,10,4]'","nom":"[3,8,10,7,4] → [8,10,4]"},
-    {"js":"return JSON.stringify(window.juftlar([1,3,5]))==='[]' && JSON.stringify(window.juftlar([]))==='[]'","nom":"没有对或空 → []"},
-    {"js":"var a=[2,5,6]; window.juftlar(a); return JSON.stringify(a)==='[2,5,6]'","nom":"原始质量没有变化"}
+    {"js":"return JSON.stringify(window.juftlar([1,3,5]))==='[]' && JSON.stringify(window.juftlar([]))==='[]'","nom":"没有偶数或为空 → []"},
+    {"js":"var a=[2,5,6]; window.juftlar(a); return JSON.stringify(a)==='[2,5,6]'","nom":"原数组不被修改"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -955,10 +955,10 @@ function ortacha(baholar) {
 document.getElementById("n").textContent = ortacha([5, 4, 4]);
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.ortacha([5,4,4])===4.3","nom":"[5,4,4] → 4.3 (son)"},
+    {"js":"return window.ortacha([5,4,4])===4.3","nom":"[5,4,4] → 4.3（数字）"},
     {"js":"return window.ortacha([5,5])===5 && window.ortacha([3,4])===3.5","nom":"[5,5] → 5, [3,4] → 3.5"},
     {"js":"return window.ortacha([])===0","nom":"[] → 0"},
-    {"js":"return typeof window.ortacha([2,3,3])==='number'","nom":"结果类型："}
+    {"js":"return typeof window.ortacha([2,3,3])==='number'","nom":"结果类型为 number"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -983,9 +983,9 @@ function tanishtir(t) {
 document.getElementById("n").textContent = tanishtir({ ism: "Aziza", familiya: "Karimova", kurs: 3 });
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.tanishtir({ism:'Aziza',familiya:'Karimova',kurs:3})==='Aziza Karimova, 3-kurs'","nom":"阿齐扎·卡里莫娃，三年级"},
-    {"js":"return window.tanishtir({familiya:'Toshev',ism:'Jasur',kurs:2,guruh:'KI-24'})==='Jasur Toshev, 2-kurs'","nom":"不妨碍属性顺序和附加属性"},
-    {"js":"return window.tanishtir({ism:'Malika',familiya:'Olimova'})==='Malika Olimova, 1-kurs'","nom":"没有课程 → 1级"}
+    {"js":"return window.tanishtir({ism:'Aziza',familiya:'Karimova',kurs:3})==='Aziza Karimova, 3-kurs'","nom":"“Aziza Karimova, 3-kurs”"},
+    {"js":"return window.tanishtir({familiya:'Toshev',ism:'Jasur',kurs:2,guruh:'KI-24'})==='Jasur Toshev, 2-kurs'","nom":"属性顺序和多余属性不影响结果"},
+    {"js":"return window.tanishtir({ism:'Malika',familiya:'Olimova'})==='Malika Olimova, 1-kurs'","nom":"缺少 kurs → “1-kurs”"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1011,8 +1011,8 @@ document.getElementById("n").textContent = `${r.soni} ta, ${r.summa} so‘m`;
   </script>
   <script type="application/json" class="talablar">[
     {"js":"var r=window.savatJami([{nom:'Non',narx:4000,soni:3},{nom:'Sut',narx:12000,soni:2}]); return r.soni===5 && r.summa===36000","nom":"Non×3 + Sut×2 → {soni: 5, summa: 36000}"},
-    {"js":"var r=window.savatJami([]); return r.soni===0 && r.summa===0","nom":"bo‘sh savat → {soni: 0, summa: 0}"},
-    {"js":"var r=window.savatJami([{nom:'Choy',narx:28000,soni:1}]); return r.soni===1 && r.summa===28000","nom":"bitta mahsulot"}
+    {"js":"var r=window.savatJami([]); return r.soni===0 && r.summa===0","nom":"空购物车 → {soni: 0, summa: 0}"},
+    {"js":"var r=window.savatJami([{nom:'Choy',narx:28000,soni:1}]); return r.soni===1 && r.summa===28000","nom":"单个商品"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1043,9 +1043,9 @@ function qidir(kontaktlar, soz) {
 document.getElementById("n").textContent = (qidir(kontaktlar, "az") || []).join(", ");
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var k=[{ism:'Aziza'},{ism:'Azamat'},{ism:'Bekzod'},{ism:'Nazira'}]; return JSON.stringify(window.qidir(k,'az'))==='[\"Aziza\",\"Azamat\",\"Nazira\"]'","nom":"az → 阿齐扎，阿萨马特，纳西拉"},
-    {"js":"var k=[{ism:'Aziza'},{ism:'Azamat'},{ism:'Bekzod'},{ism:'Nazira'}]; return JSON.stringify(window.qidir(k,'  BEK '))==='[\"Bekzod\"]'","nom":"BEK  → 不含字母和空格）"},
-    {"js":"var k=[{ism:'Aziza'},{ism:'Bekzod'}]; return JSON.stringify(window.qidir(k,'xyz'))==='[]'","nom":"topilmasa → []"}
+    {"js":"var k=[{ism:'Aziza'},{ism:'Azamat'},{ism:'Bekzod'},{ism:'Nazira'}]; return JSON.stringify(window.qidir(k,'az'))==='[\"Aziza\",\"Azamat\",\"Nazira\"]'","nom":"“az” → Aziza、Azamat、Nazira"},
+    {"js":"var k=[{ism:'Aziza'},{ism:'Azamat'},{ism:'Bekzod'},{ism:'Nazira'}]; return JSON.stringify(window.qidir(k,'  BEK '))==='[\"Bekzod\"]'","nom":"“  BEK ” → Bekzod（忽略大小写和空格）"},
+    {"js":"var k=[{ism:'Aziza'},{ism:'Bekzod'}]; return JSON.stringify(window.qidir(k,'xyz'))==='[]'","nom":"找不到时 → []"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1078,7 +1078,7 @@ document.getElementById("n").textContent = JSON.stringify(
   </script>
   <script type="application/json" class="talablar">[
     {"js":"var r=window.guruhla([{ism:'A',guruh:'KI-21'},{ism:'B',guruh:'KI-21'},{ism:'C',guruh:'KI-22'}]); return r['KI-21']===2 && r['KI-22']===1 && Object.keys(r).length===2","nom":"{KI-21: 2, KI-22: 1}"},
-    {"js":"var r=window.guruhla([]); return r && typeof r==='object' && Object.keys(r).length===0","nom":"bo‘sh massiv → {}"},
+    {"js":"var r=window.guruhla([]); return r && typeof r==='object' && Object.keys(r).length===0","nom":"空数组 → {}"},
     {"js":"var r=window.guruhla([{guruh:'X'},{guruh:'Y'},{guruh:'X'},{guruh:'Z'},{guruh:'X'}]); return r.X===3 && r.Y===1 && r.Z===1","nom":"{X: 3, Y: 1, Z: 1}"}
   ]</script>
   <script type="text/plain" class="yechim">
@@ -1113,9 +1113,9 @@ const mahsulotlar = [
 
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return document.querySelectorAll('#royxat li').length===3","nom":"#royxat da 3 ta li"},
-    {"js":"var l=document.querySelectorAll('#royxat li'); return l.length===3 && l[0].textContent.trim()==='Sichqoncha — 99000 so‘m' && l[1].textContent.trim()==='Powerbank — 185000 so‘m' && l[2].textContent.trim()==='Simsiz quloqchin — 249000 so‘m'","nom":"顺序和格式：鼠标，Powerbank，无线耳机"},
-    {"js":"var t=document.getElementById('royxat').textContent; return t.indexOf('Smart soat')<0 && t.indexOf('Kolonka')<0","nom":"没有超过300000的 （智能手表，科隆卡）"}
+    {"js":"return document.querySelectorAll('#royxat li').length===3","nom":"#royxat 中有 3 个 li"},
+    {"js":"var l=document.querySelectorAll('#royxat li'); return l.length===3 && l[0].textContent.trim()==='Sichqoncha — 99000 so‘m' && l[1].textContent.trim()==='Powerbank — 185000 so‘m' && l[2].textContent.trim()==='Simsiz quloqchin — 249000 so‘m'","nom":"顺序和格式：Sichqoncha、Powerbank、Simsiz quloqchin"},
+    {"js":"var t=document.getElementById('royxat').textContent; return t.indexOf('Smart soat')<0 && t.indexOf('Kolonka')<0","nom":"不含价格超过 300000 的（Smart soat、Kolonka）"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1149,10 +1149,10 @@ document.getElementById("n").textContent = (top3([
 ]) || []).join(", ");
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var a=[{ism:'Aziza',ball:87},{ism:'Bekzod',ball:92},{ism:'Dilnoza',ball:54},{ism:'Nodira',ball:96}]; return JSON.stringify(window.top3(a))==='[\"Nodira\",\"Bekzod\",\"Aziza\"]'","nom":"→ 诺迪拉，贝克佐德，阿齐莎"},
-    {"js":"var a=[{ism:'Aziza',ball:87},{ism:'Bekzod',ball:92},{ism:'Dilnoza',ball:54}]; window.top3(a); return a[0].ism==='Aziza' && a[2].ism==='Dilnoza'","nom":"保持原来的阵地顺序"},
-    {"js":"return JSON.stringify(window.top3([{ism:'Jasur',ball:70}]))==='[\"Jasur\"]' && JSON.stringify(window.top3([]))==='[]'","nom":"1个 → [事件]，空的 → []"},
-    {"js":"var a=[{ism:'A',ball:9},{ism:'B',ball:100},{ism:'C',ball:10},{ism:'D',ball:11}]; return JSON.stringify(window.top3(a))==='[\"B\",\"D\",\"C\"]'","nom":"数字排序 （9，10，11，100是正确的排序）"}
+    {"js":"var a=[{ism:'Aziza',ball:87},{ism:'Bekzod',ball:92},{ism:'Dilnoza',ball:54},{ism:'Nodira',ball:96}]; return JSON.stringify(window.top3(a))==='[\"Nodira\",\"Bekzod\",\"Aziza\"]'","nom":"→ Nodira、Bekzod、Aziza"},
+    {"js":"var a=[{ism:'Aziza',ball:87},{ism:'Bekzod',ball:92},{ism:'Dilnoza',ball:54}]; window.top3(a); return a[0].ism==='Aziza' && a[2].ism==='Dilnoza'","nom":"原数组顺序保持不变"},
+    {"js":"return JSON.stringify(window.top3([{ism:'Jasur',ball:70}]))==='[\"Jasur\"]' && JSON.stringify(window.top3([]))==='[]'","nom":"1 个元素 → [Jasur]，空 → []"},
+    {"js":"var a=[{ism:'A',ball:9},{ism:'B',ball:100},{ism:'C',ball:10},{ism:'D',ball:11}]; return JSON.stringify(window.top3(a))==='[\"B\",\"D\",\"C\"]'","nom":"按数值排序（9、10、11、100 顺序正确）"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1196,7 +1196,7 @@ const eng = postlar.sort((a, b) => a.korish - b.korish)[0];
 document.getElementById("n").textContent = `Jami: ${jami}, eng mashhur: ${eng.sarlavha}`;
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return document.getElementById('n').textContent.trim()==='Jami: 9300, eng mashhur: Imtihon jadvali'","nom":"总数：9300，最受欢迎的是：考试表"}
+    {"js":"return document.getElementById('n').textContent.trim()==='Jami: 9300, eng mashhur: Imtihon jadvali'","nom":"“Jami: 9300, eng mashhur: Imtihon jadvali”"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- To‘g‘ri JS:
@@ -1250,11 +1250,11 @@ function statistika(postlar) {
 // sahifaga chiqarish
     </script>
     <script type="application/json" class="talablar">[
-      {"js":"var p=[{sarlavha:'A',korish:100,layk:1},{sarlavha:'B',korish:300,layk:2},{sarlavha:'C',korish:201,layk:3}]; var r=window.statistika(p); return r.jami===601 && r.ortacha===200 && r.eng==='B'","nom":"统计：共601人，平均200人，最多"},
-      {"js":"var r=window.statistika([]); return r.jami===0 && r.ortacha===0 && r.eng===null","nom":"bo‘sh massiv → {0, 0, null}"},
-      {"js":"var p=[{sarlavha:'A',korish:5,layk:1},{sarlavha:'B',korish:9,layk:1}]; window.statistika(p); return p[0].sarlavha==='A'","nom":"统计数据不会改变原始数量"},
-      {"js":"return document.getElementById('jami').textContent.replace(/\\s/g,'')==='13900' && document.getElementById('ortacha').textContent.replace(/\\s/g,'')==='2780'","nom":"每页13900个，平均2780个"},
-      {"js":"var l=document.querySelectorAll('#top li'); return l.length===3 && l[0].textContent.trim()==='Imtihon jadvali — 5400' && l[1].textContent.trim()==='Stipendiya to‘landi — 3900' && l[2].textContent.trim()==='Dars jadvali o‘zgardi — 2100'","nom":"#top: 3 ta post to‘g‘ri tartib va formatda"},
+      {"js":"var p=[{sarlavha:'A',korish:100,layk:1},{sarlavha:'B',korish:300,layk:2},{sarlavha:'C',korish:201,layk:3}]; var r=window.statistika(p); return r.jami===601 && r.ortacha===200 && r.eng==='B'","nom":"statistika：总计 601，平均 200，最高“B”"},
+      {"js":"var r=window.statistika([]); return r.jami===0 && r.ortacha===0 && r.eng===null","nom":"空数组 → {0, 0, null}"},
+      {"js":"var p=[{sarlavha:'A',korish:5,layk:1},{sarlavha:'B',korish:9,layk:1}]; window.statistika(p); return p[0].sarlavha==='A'","nom":"statistika 不修改原数组"},
+      {"js":"return document.getElementById('jami').textContent.replace(/\\s/g,'')==='13900' && document.getElementById('ortacha').textContent.replace(/\\s/g,'')==='2780'","nom":"页面显示：总计 13900，平均 2780"},
+      {"js":"var l=document.querySelectorAll('#top li'); return l.length===3 && l[0].textContent.trim()==='Imtihon jadvali — 5400' && l[1].textContent.trim()==='Stipendiya to‘landi — 3900' && l[2].textContent.trim()==='Dars jadvali o‘zgardi — 2100'","nom":"#top：3 条帖子，顺序和格式正确"},
       {"js":"return document.getElementById('layk').textContent.trim()==='3'","nom":"#layk = 3"}
     ]</script>
     <script type="text/plain" class="yechim">
@@ -1293,11 +1293,11 @@ document.getElementById("top").innerHTML = [...postlar]
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"如何从数组中得到一个单一的数字 （比如和）？","o":["reduce","map","filter","forEach"],"a":0,"e":"这将使redu的数组变成一个值."},
-   {"q":"<code>[{n:1},{n:2}].map(x =&gt; x.n * 10)</code> natijasi?","o":["[10, 20]","[{n:10},{n:20}]","30","[1, 2]"],"a":0,"e":"map 将从每个对象创建一个新的值 （数字）."},
-   {"q":"在不破坏原始数组的情况下进行排序？","o":["<code>[...a].sort(fn)</code>","<code>a.sort(fn)</code>","<code>a.sort(fn).slice()</code>","<code>sort(a)</code>"],"a":0,"e":"Avval nusxa, keyin sort. a.sort().slice() — a baribir saralanib bo‘ladi."},
-   {"q":"如何将一个对象的关键-价值组合量化？","o":["Object.entries","Object.keys","Object.values","Object.assign"],"a":0,"e":"entries → [关键，值]， ...]."},
-   {"q":"<code>const {ism, yosh = 18} = {ism: \"Aziz\"}</code> dan keyin yosh nechaga teng?","o":["18","undefined","null","错误"],"a":0,"e":"在结构化中，如果属性不存在，则使用默认值."}]
+  [{"q":"要从数组得到一个数（如总和），用哪个方法？","o":["reduce","map","filter","forEach"],"a":0,"e":"reduce 把数组归并为一个值。"},
+   {"q":"<code>[{n:1},{n:2}].map(x =&gt; x.n * 10)</code> 的结果是什么？","o":["[10, 20]","[{n:10},{n:20}]","30","[1, 2]"],"a":0,"e":"map 从每个对象生成一个新值（数字）。"},
+   {"q":"如何排序而不破坏原数组？","o":["<code>[...a].sort(fn)</code>","<code>a.sort(fn)</code>","<code>a.sort(fn).slice()</code>","<code>sort(a)</code>"],"a":0,"e":"先复制，再排序。a.sort().slice() 中 a 仍然会被排序。"},
+   {"q":"哪个方法把对象的键值对作为数组返回？","o":["Object.entries","Object.keys","Object.values","Object.assign"],"a":0,"e":"entries → [[键, 值], …]。"},
+   {"q":"执行 <code>const {ism, yosh = 18} = {ism: \"Aziz\"}</code> 后 yosh 等于多少？","o":["18","undefined","null","错误"],"a":0,"e":"解构中的默认值在属性缺失时使用。"}]
   </script></div>
 </section>
 
@@ -1324,7 +1324,7 @@ document.getElementById("top").innerHTML = [...postlar]
     <li>选做（+）：用<code>DOMParser</code>读取XML字符串，通过<code>querySelectorAll</code>取得同样的数据，并按代码量比较两种方法。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Kutubxona: kitoblar (nom, muallif, yil, janr, mavjud). So‘rovlar: janr bo‘yicha soni; 2000-yildan keyingilar; eng eski kitob.","足球联赛：球队 （名字，比赛，胜利，平局，失败） 点数 （地图），表格 （排列），最多的比分.","Onlayn do‘kon: mahsulotlar (nom, kategoriya, narx, reyting). Kategoriya bo‘yicha o‘rtacha narx; reyting ≥ 4.5; eng arzon 3 ta.","Avtobus yo‘nalishlari: (raqam, bekatlar soni, uzunlik km, interval daq). Eng uzun yo‘nalish; jami bekatlar; interval ≤ 10.","Imtihon natijalari: talabalar (ism, fan, ball). Fan bo‘yicha o‘rtacha; 55 dan pastlar; har fanning eng yaxshisi.","Kinoteatr: seanslar (film, zal, vaqt, sotilgan, sig‘im). Bandlik foizi (map); to‘lgan seanslar; film bo‘yicha jami tomoshabin.","Ob-havo arxivi: kunlar (sana, harorat, yog‘in mm). O‘rtacha harorat; yomg‘irli kunlar; eng issiq 3 kun.","Kafe buyurtmalari: (stol, taomlar massivi, summa, vaqt). Stol bo‘yicha jami; eng katta buyurtma; 12:00–14:00 dagilar.","Sport zali: a’zolar (ism, yosh, abonement turi, tashriflar). Tur bo‘yicha soni; faol (≥ 12 tashrif); o‘rtacha yosh.","Telegram kanal: postlar (sarlavha, ko‘rish, layk, sana). Engagement (layk/ko‘rish %) map; top-3; oy bo‘yicha guruhlash.","Talabalar turar joyi: xonalar (raqam, qavat, sig‘im, band). Bo‘sh joylar soni; qavat bo‘yicha bandlik; to‘lgan xonalar.","Mobil ilovalar reytingi: (nom, kategoriya, yuklab olish, baho). Kategoriya bo‘yicha jami yuklab olish; baho ≥ 4.7; eng mashhur."]
+  ["图书馆：图书（书名、作者、年份、类别、是否在馆）。查询：按类别统计数量；2000 年以后的书；最古老的书。","足球联赛：球队（名称、场次、胜、平、负）。积分（map）、积分榜（sort）、平局最多的队。","网店：商品（名称、类别、价格、评分）。各类别均价；评分 ≥ 4.5；最便宜的 3 件。","公交线路：（编号、站点数、长度 km、间隔分钟）。最长线路；站点总数；间隔 ≤ 10。","考试成绩：学生（姓名、科目、分数）。各科平均分；55 分以下者；各科最高分。","电影院：场次（影片、影厅、时间、已售、容量）。上座率（map）；满座场次；各影片观众总数。","天气档案：日期记录（日期、气温、降水 mm）。平均气温；雨天；最热的 3 天。","咖啡馆订单：（桌号、菜品数组、金额、时间）。各桌合计；最大订单；12:00–14:00 的订单。","健身房：会员（姓名、年龄、会籍类型、到访次数）。按类型统计人数；活跃会员（≥ 12 次）；平均年龄。","Telegram 频道：帖子（标题、浏览、点赞、日期）。用 map 算互动率（点赞/浏览 %）；前 3 名；按月分组。","学生宿舍：房间（编号、楼层、容量、已住）。空床位数；各楼层入住情况；住满的房间。","移动应用排行：（名称、类别、下载量、评分）。各类别总下载量；评分 ≥ 4.7；最受欢迎的应用。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1520,7 +1520,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1534,7 +1534,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1543,7 +1543,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1555,7 +1555,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1666,7 +1666,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

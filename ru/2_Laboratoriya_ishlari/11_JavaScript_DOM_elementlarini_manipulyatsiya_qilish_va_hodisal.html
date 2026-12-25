@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Element havolasi","d":"<code>const btn = document.querySelector(\"#btn\")</code> — DOM elementiga ishora. Bir marta topib, o‘zgaruvchida saqlash yaxshi odat."},
-   {"t":"classList","d":"Работа с классами элементов: <code>add</code>, <code>remove</code>, <code>toggle</code>, <code>contains</code>, <code>replace</code>."},
-   {"t":"data-* atributlari","d":"HTML elementga qo‘shimcha ma’lumot: <code>&lt;button data-id=\"7\" data-narx=\"12000\"&gt;</code> → JS’da <code>btn.dataset.id</code>, <code>btn.dataset.narx</code> (satr!)."},
-   {"t":"Поток событий","d":"Событие проходит через три этапа: capturing (document → target), target (в самом элементе), bubbling (target → document)."},
-   {"t":"stopPropagation()","d":"Прекращает распространение события на следующие элементы (например, кнопка в модуле не достигает фона)."},
-   {"t":"Hodisa delegatsiyasi","d":"Ko‘p bola elementlar uchun ota elementga bitta tinglovchi qo‘yish va <code>e.target.closest(…)</code> bilan qaysi bola bosilganini aniqlash."},
-   {"t":"closest(selektor)","d":"Elementning o‘zidan boshlab yuqoriga qarab selektorga mos birinchi ajdodni topadi: <code>e.target.closest(\"li\")</code>."},
-   {"t":"Holat (state)","d":"Текущая информация интерфейса (продукты в ящике, выбранная вкладка)."}
+   {"t":"Ссылка на элемент","d":"<code>const btn = document.querySelector(\"#btn\")</code> — ссылка на DOM-элемент. Хорошая привычка — найти один раз и сохранить в переменной."},
+   {"t":"classList","d":"Работа с классами элемента: <code>add</code>, <code>remove</code>, <code>toggle</code>, <code>contains</code>, <code>replace</code>."},
+   {"t":"Атрибуты data-*","d":"Дополнительные данные у HTML-элемента: <code>&lt;button data-id=\"7\" data-narx=\"12000\"&gt;</code> → в JS <code>btn.dataset.id</code>, <code>btn.dataset.narx</code> (строка!)."},
+   {"t":"Поток событий (event flow)","d":"Событие проходит три фазы: capturing (document → target), target (на самом элементе), bubbling (target → document)."},
+   {"t":"stopPropagation()","d":"Останавливает дальнейшее распространение события (например, чтобы клик внутри модального окна не дошёл до фона)."},
+   {"t":"Делегирование событий","d":"Один обработчик на родителе для многих дочерних элементов и определение нажатого через <code>e.target.closest(…)</code>."},
+   {"t":"closest(selektor)","d":"Находит первого подходящего под селектор предка, начиная с самого элемента и поднимаясь вверх: <code>e.target.closest(\"li\")</code>."},
+   {"t":"Состояние (state)","d":"Текущие данные интерфейса (товары в корзине, выбранная вкладка). Хороший стиль: состояние в переменной JS, а DOM перерисовывается из него."}
   ]
   </script></div>
 </section>
@@ -721,10 +721,10 @@ code{color:var(--accent)}
     <tr><td>Одноразовый обработчик</td><td><code>el.addEventListener("click", fn, { once: true })</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"<code>btn.dataset.narx</code> qiymati son turida bo‘ladi, agar HTML’da <code>data-narx=\"12000\"</code> yozilgan bo‘lsa.","a":false,"e":"Atribut qiymatlari har doim satr. Hisoblashdan oldin Number()."},
-   {"s":"Предварительно настроенный слушатель делегации также работает для элементов, добавленных позже на страницу.","a":true,"e":"Событие переносится от элемента ребенка к его отцу не имеет значения, когда ребенок был создан."},
-   {"s":"По умолчанию addEventListener фиксирует событие во время захвата.","a":false,"e":"Sukut bo‘yicha — bubbling bosqichida. Capturing uchun {capture: true}."},
-   {"s":"<code>el.classList.toggle(\"ochiq\")</code> klass bo‘lsa olib tashlaydi, bo‘lmasa qo‘shadi.","a":true,"e":"Ikkinchi argument bilan majburlash mumkin: toggle(\"ochiq\", true)."}]
+  [{"s":"Значение <code>btn.dataset.narx</code> будет числом, если в HTML написано <code>data-narx=\"12000\"</code>.","a":false,"e":"Значения атрибутов всегда строки. Перед вычислениями — Number()."},
+   {"s":"Обработчик делегирования, заранее повешенный на родителя, работает и для элементов, добавленных позже.","a":true,"e":"Событие всплывает от дочернего элемента к родителю — неважно, когда дочерний был создан."},
+   {"s":"По умолчанию addEventListener ловит событие на фазе capturing.","a":false,"e":"По умолчанию — на фазе всплытия. Для capturing: {capture: true}."},
+   {"s":"<code>el.classList.toggle(\"ochiq\")</code> убирает класс, если он есть, и добавляет, если нет.","a":true,"e":"Можно принудить вторым аргументом: toggle(\"ochiq\", true)."}]
   </script></div>
 </section>
 
@@ -772,15 +772,15 @@ code{color:var(--accent)}
       if(cap){ seq.push([T,'cap','capturing','c']); seq.push([O,'cap','capturing','c']); }
       seq.push([B,'tgt','target','g']);
       seq.push([O,'bub','bubbling','b']);
-      if(stop) seq.push([O,'stop','stopPropagation() — oqim to‘xtadi','s']);
+      if(stop) seq.push([O,'stop','stopPropagation() — поток остановлен','s']);
       else seq.push([T,'bub','bubbling','b']);
       log.innerHTML='';
       function step(){
         [T,O].forEach(function(x){ x.classList.remove('cap','bub','tgt'); });
-        if(n>=seq.length){ var d=document.createElement('div'); d.innerHTML=stop?'<span class="s">section.tashqi tinglovchisi chaqirilmadi.</span>':'<span class="g">✓ Событие дошло до документа.</span>'; log.appendChild(d); busy=false; B.style.outline=''; return; }
+        if(n>=seq.length){ var d=document.createElement('div'); d.innerHTML=stop?'<span class="s">Обработчик section.tashqi не вызван.</span>':'<span class="g">✓ Событие дошло до document.</span>'; log.appendChild(d); busy=false; B.style.outline=''; return; }
         var s=seq[n++], d2=document.createElement('div');
         if(s[1]==='stop'){ d2.innerHTML='<span class="s">⛔ '+s[2]+'</span>'; log.appendChild(d2); setTimeout(step,700); return; }
-        if(s[0]===B){ B.style.outline='4px твердый #FBBF24'; } else { B.style.outline=''; s[0].classList.add(s[1]); }
+        if(s[0]===B){ B.style.outline='4px solid #FBBF24'; } else { B.style.outline=''; s[0].classList.add(s[1]); }
         d2.innerHTML=n+'. <span class="'+s[3]+'">'+s[2]+'</span> → '+s[0].dataset.n; log.appendChild(d2);
         setTimeout(step,700);
       }
@@ -905,10 +905,10 @@ document.addEventListener("keydown", e => {
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"querySelectorAll va classList","task":"<pre class=\"code\">document.querySelectorAll(\".tab\").classList.add(\"x\");</pre>","predict":{"q":"Nima bo‘ladi?","o":["Добавить x ко всем вкладкам","Faqat birinchisiga","TypeError","Ничего, без ошибок"],"a":2},"result":"<b>Ошибка типа</b>: Cannot read properties of undefined (reading ' add') Невозможно прочитать свойства неопределенного","why":"querySelectorAll NodeList qaytaradi — unda classList yo‘q.","more":"<code>.forEach(t =&gt; t.classList.add(\"x\"))</code>"},
-   {"t":"e.target va e.currentTarget","task":"<pre class=\"code\">ul.addEventListener(\"click\", e =&gt; {\n  console.log(e.target.tagName, e.currentTarget.tagName);\n});\n// li ichidagi &lt;b&gt; bosildi</pre>","predict":{"q":"Что выведется в консоли?","o":["LI UL","B UL","B LI","UL UL"],"a":1},"result":"<code>B UL</code>","why":"target самый внутренний элемент (b), к которому нажали , currentTarget элемент , к которому подключен слушатель (ul).","more":"Shuning uchun delegatsiyada <code>e.target.closest(\"li\")</code> ishlatiladi."},
-   {"t":"innerHTML += va tinglovchilar","task":"<pre class=\"code\">btn.addEventListener(\"click\", salom);\ndocument.body.innerHTML += \"&lt;p&gt;Yangi&lt;/p&gt;\";\n// endi btn bosildi</pre>","predict":{"q":"salom() ishlaydimi?","o":["Ha","Нет body вновь создан","Двойная работа","Xato chiqadi"],"a":1},"result":"Ishlamaydi","why":"innerHTML += butun ichki HTML’ni qayta tahlil qilib, YANGI elementlar yaratadi; eski tugma va uning tinglovchisi yo‘q bo‘ladi (btn o‘zgaruvchisi eski elementga ishora qiladi).","more":"Добавить ... <code>append</code> либо <code>insertAdjacentHTML</code>."},
-   {"t":"Форма и preventDefault","task":"<pre class=\"code\">form.addEventListener(\"submit\", () =&gt; {\n  ul.append(yangiLi());\n});</pre>","predict":{"q":"Остается ли новый ли после отправки?","o":["Ha","Нет перезагрузка страницы","Faqat 1 soniya","Xato beradi"],"a":1},"result":"Не видно (перезагрузка страницы)","why":"Formaning standart amali — sahifani yuborib qayta yuklash; DOM o‘zgarishlari yo‘qoladi.","more":"<code>e.preventDefault()</code> — birinchi qator."}]
+  [{"t":"querySelectorAll и classList","task":"<pre class=\"code\">document.querySelectorAll(\".tab\").classList.add(\"x\");</pre>","predict":{"q":"Что произойдёт?","o":["x добавится всем вкладкам","Только первой","TypeError","Ничего, без ошибок"],"a":2},"result":"<b>TypeError</b>: Cannot read properties of undefined (reading 'add')","why":"querySelectorAll возвращает NodeList — у него нет classList.","more":"<code>.forEach(t =&gt; t.classList.add(\"x\"))</code>"},
+   {"t":"e.target и e.currentTarget","task":"<pre class=\"code\">ul.addEventListener(\"click\", e =&gt; {\n  console.log(e.target.tagName, e.currentTarget.tagName);\n});\n// нажат &lt;b&gt; внутри li</pre>","predict":{"q":"Что выведется в консоли?","o":["LI UL","B UL","B LI","UL UL"],"a":1},"result":"<code>B UL</code>","why":"target — самый внутренний элемент, по которому нажали (b), currentTarget — элемент, на котором висит обработчик (ul).","more":"Поэтому при делегировании используют <code>e.target.closest(\"li\")</code>."},
+   {"t":"innerHTML += и обработчики","task":"<pre class=\"code\">btn.addEventListener(\"click\", salom);\ndocument.body.innerHTML += \"&lt;p&gt;Yangi&lt;/p&gt;\";\n// endi btn bosildi</pre>","predict":{"q":"Работает ли salom()?","o":["Ha","Нет — содержимое body создано заново","Сработает дважды","Возникнет ошибка"],"a":1},"result":"Не работает","why":"innerHTML += заново разбирает весь внутренний HTML и создаёт НОВЫЕ элементы; старая кнопка и её обработчик исчезают (переменная btn указывает на старый элемент).","more":"Для добавления — <code>append</code> или <code>insertAdjacentHTML</code>."},
+   {"t":"Форма и preventDefault","task":"<pre class=\"code\">form.addEventListener(\"submit\", () =&gt; {\n  ul.append(yangiLi());\n});</pre>","predict":{"q":"Останется ли новый li виден после отправки?","o":["Ha","Нет — страница перезагрузится","Только 1 секунду","Выдаст ошибку"],"a":1},"result":"Не виден (страница перезагружается)","why":"Стандартное действие формы — отправить и перезагрузить страницу; изменения DOM пропадают.","more":"<code>e.preventDefault()</code> — первая строка."}]
   </script></div>
 </section>
 
@@ -931,10 +931,10 @@ let son = 0;
 
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var p=document.getElementById('plus'),s=document.getElementById('son'); p.click();p.click();p.click(); return s.textContent==='3'","nom":"3 marta + → 3"},
-    {"js":"var m=document.getElementById('minus'),s=document.getElementById('son'); for(var i=0;i<6;i++) m.click(); return s.textContent==='0'","nom":"часто останавливается на − → 0"},
-    {"js":"var p=document.getElementById('plus'),s=document.getElementById('son'); for(var i=0;i<10;i++) p.click(); return s.textContent==='10' && s.classList.contains('max')","nom":"Класс max при 10"},
-    {"js":"var m=document.getElementById('minus'),s=document.getElementById('son'); m.click(); return s.textContent==='9' && !s.classList.contains('max')","nom":"Попадая на 9 , max удаляется"}
+    {"js":"var p=document.getElementById('plus'),s=document.getElementById('son'); p.click();p.click();p.click(); return s.textContent==='3'","nom":"3 раза + → 3"},
+    {"js":"var m=document.getElementById('minus'),s=document.getElementById('son'); for(var i=0;i<6;i++) m.click(); return s.textContent==='0'","nom":"много раз − → останавливается на 0"},
+    {"js":"var p=document.getElementById('plus'),s=document.getElementById('son'); for(var i=0;i<10;i++) p.click(); return s.textContent==='10' && s.classList.contains('max')","nom":"при достижении 10 класс «max»"},
+    {"js":"var m=document.getElementById('minus'),s=document.getElementById('son'); m.click(); return s.textContent==='9' && !s.classList.contains('max')","nom":"при спуске до 9 «max» убирается"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -965,10 +965,10 @@ const matn = document.getElementById("matn");
 
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return document.getElementById('qoldi').textContent.trim()==='140'","nom":"Boshida «140»"},
-    {"js":"var m=document.getElementById('matn'); m.value='Salom, ADU!'; m.dispatchEvent(new window.Event('input',{bubbles:true})); return document.getElementById('qoldi').textContent.trim()==='129'","nom":"Здравствуй, ADU! (11 символов) → 129"},
-    {"js":"var m=document.getElementById('matn'),q=document.getElementById('qoldi'); m.value='x'.repeat(150); m.dispatchEvent(new window.Event('input',{bubbles:true})); return q.textContent.trim()==='-10' && q.classList.contains('xato')","nom":"150 знаков → -10 и класс ошибка"},
-    {"js":"var m=document.getElementById('matn'),q=document.getElementById('qoldi'); m.value='ok'; m.dispatchEvent(new window.Event('input',{bubbles:true})); return q.textContent.trim()==='138' && !q.classList.contains('xato')","nom":"при сокращении ошибка удаляется"}
+    {"js":"return document.getElementById('qoldi').textContent.trim()==='140'","nom":"В начале «140»"},
+    {"js":"var m=document.getElementById('matn'); m.value='Salom, ADU!'; m.dispatchEvent(new window.Event('input',{bubbles:true})); return document.getElementById('qoldi').textContent.trim()==='129'","nom":"«Salom, ADU!» (11 симв.) → 129"},
+    {"js":"var m=document.getElementById('matn'),q=document.getElementById('qoldi'); m.value='x'.repeat(150); m.dispatchEvent(new window.Event('input',{bubbles:true})); return q.textContent.trim()==='-10' && q.classList.contains('xato')","nom":"150 симв. → −10 и класс «xato”"},
+    {"js":"var m=document.getElementById('matn'),q=document.getElementById('qoldi'); m.value='ok'; m.dispatchEvent(new window.Event('input',{bubbles:true})); return q.textContent.trim()==='138' && !q.classList.contains('xato')","nom":"после сокращения «xato» убирается"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1007,9 +1007,9 @@ body{font-family:system-ui}
 
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var b=document.querySelectorAll('.rang'); b[1].click(); return window.getComputedStyle(document.getElementById('quti')).backgroundColor==='rgb(22, 163, 74)' && document.getElementById('nom').textContent==='Yashil'","nom":"При нажатии зеленого фон #16A34A, имя Зеленый"},
-    {"js":"var b=document.querySelectorAll('.rang'); b[2].click(); return b[2].classList.contains('tanlangan') && !b[1].classList.contains('tanlangan') && !b[0].classList.contains('tanlangan')","nom":"выделенный только при нажатии кнопки"},
-    {"js":"var p=document.getElementById('palitra'); var n=document.createElement('button'); n.className='rang'; n.dataset.rang='#F59E0B'; n.dataset.nom='Sariq'; n.textContent='🟡'; p.appendChild(n); n.click(); return document.getElementById('nom').textContent==='Sariq'","nom":"с добавленной кнопкой (делегация)"}
+    {"js":"var b=document.querySelectorAll('.rang'); b[1].click(); return window.getComputedStyle(document.getElementById('quti')).backgroundColor==='rgb(22, 163, 74)' && document.getElementById('nom').textContent==='Yashil'","nom":"При нажатии на зелёный — фон #16A34A, название «Yashil»"},
+    {"js":"var b=document.querySelectorAll('.rang'); b[2].click(); return b[2].classList.contains('tanlangan') && !b[1].classList.contains('tanlangan') && !b[0].classList.contains('tanlangan')","nom":"«tanlangan» только у нажатой кнопки"},
+    {"js":"var p=document.getElementById('palitra'); var n=document.createElement('button'); n.className='rang'; n.dataset.rang='#F59E0B'; n.dataset.nom='Sariq'; n.textContent='🟡'; p.appendChild(n); n.click(); return document.getElementById('nom').textContent==='Sariq'","nom":"добавленная позже кнопка тоже работает (делегирование)"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1045,10 +1045,10 @@ const forma = document.getElementById("f");
 
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var f=document.getElementById('f'),i=document.getElementById('yangi'); i.value='  Lab 11 ni topshirish '; var ev=new window.Event('submit',{bubbles:true,cancelable:true}); f.dispatchEvent(ev); var l=document.querySelectorAll('#royxat li'); return l.length===2 && l[1].textContent==='Lab 11 ni topshirish'","nom":"добавляется новый ли (с тримом)"},
-    {"js":"var f=document.getElementById('f'),i=document.getElementById('yangi'); i.value='Test'; var ev=new window.Event('submit',{bubbles:true,cancelable:true}); f.dispatchEvent(ev); return ev.defaultPrevented===true","nom":"preventDefault chaqirilgan"},
-    {"js":"return document.getElementById('yangi').value===''","nom":"очищает поле после добавления"},
-    {"js":"var f=document.getElementById('f'),i=document.getElementById('yangi'); var n=document.querySelectorAll('#royxat li').length; i.value='   '; f.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true})); return document.querySelectorAll('#royxat li').length===n","nom":"пустой текст не может быть добавлен"},
+    {"js":"var f=document.getElementById('f'),i=document.getElementById('yangi'); i.value='  Lab 11 ni topshirish '; var ev=new window.Event('submit',{bubbles:true,cancelable:true}); f.dispatchEvent(ev); var l=document.querySelectorAll('#royxat li'); return l.length===2 && l[1].textContent==='Lab 11 ni topshirish'","nom":"добавляется новый li (с trim)"},
+    {"js":"var f=document.getElementById('f'),i=document.getElementById('yangi'); i.value='Test'; var ev=new window.Event('submit',{bubbles:true,cancelable:true}); f.dispatchEvent(ev); return ev.defaultPrevented===true","nom":"вызван preventDefault"},
+    {"js":"return document.getElementById('yangi').value===''","nom":"после добавления поле очищается"},
+    {"js":"var f=document.getElementById('f'),i=document.getElementById('yangi'); var n=document.querySelectorAll('#royxat li').length; i.value='   '; f.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true})); return document.querySelectorAll('#royxat li').length===n","nom":"пустой текст не добавляется"},
     {"js":"var f=document.getElementById('f'),i=document.getElementById('yangi'); i.value='<b>qalin</b>'; f.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true})); var l=document.querySelectorAll('#royxat li'); return l[l.length-1].textContent==='<b>qalin</b>' && !l[l.length-1].querySelector('b')","nom":"текст не интерпретируется как HTML (textContent)"}
   ]</script>
   <script type="text/plain" class="yechim">
@@ -1090,11 +1090,11 @@ const royxat = document.getElementById("royxat");
 
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var b=document.querySelectorAll('#royxat .ochir'); b[1].click(); var l=document.querySelectorAll('#royxat li'); return l.length===2 && l[1].textContent.indexOf('Choy')>=0","nom":"Выключается при нажатии кнопки 2"},
-    {"js":"return document.getElementById('soni').textContent.trim()==='2'","nom":"#soni yangilanadi (2)"},
-    {"js":"var s=document.querySelector('#royxat li span'); s.click(); return s.closest('li').classList.contains('bajarildi')","nom":"класс выполненный , если нажато текст"},
-    {"js":"var r=document.getElementById('royxat'); var li=document.createElement('li'); li.innerHTML='<span>Yangi</span> <button class=\"ochir\">✕</button>'; r.append(li); li.querySelector('.ochir').click(); return document.querySelectorAll('#royxat li').length===2","nom":"после добавленной ли также отключается (делегация)"},
-    {"js":"var li=document.querySelector('#royxat li'); li.querySelector('span').click(); return li.isConnected && document.getElementById('soni').textContent.trim()===String(document.querySelectorAll('#royxat li').length)","nom":"matn bosilsa li o‘chmaydi; #soni doim li lar soniga teng"}
+    {"js":"var b=document.querySelectorAll('#royxat .ochir'); b[1].click(); var l=document.querySelectorAll('#royxat li'); return l.length===2 && l[1].textContent.indexOf('Choy')>=0","nom":"нажатие ✕ у 2-го li удаляет его"},
+    {"js":"return document.getElementById('soni').textContent.trim()==='2'","nom":"#soni обновляется (2)"},
+    {"js":"var s=document.querySelector('#royxat li span'); s.click(); return s.closest('li').classList.contains('bajarildi')","nom":"нажатие на текст — класс «bajarildi»"},
+    {"js":"var r=document.getElementById('royxat'); var li=document.createElement('li'); li.innerHTML='<span>Yangi</span> <button class=\"ochir\">✕</button>'; r.append(li); li.querySelector('.ochir').click(); return document.querySelectorAll('#royxat li').length===2","nom":"li, добавленный позже, тоже удаляется (делегирование)"},
+    {"js":"var li=document.querySelector('#royxat li'); li.querySelector('span').click(); return li.isConnected && document.getElementById('soni').textContent.trim()===String(document.querySelectorAll('#royxat li').length)","nom":"нажатие на текст не удаляет li; #soni всегда равно числу li"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1136,10 +1136,10 @@ const qidir = document.getElementById("qidir");
 
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var q=document.getElementById('qidir'); q.value='an'; q.dispatchEvent(new window.Event('input',{bubbles:true})); var v=[].filter.call(document.querySelectorAll('#shaharlar li'),function(l){return !l.classList.contains('yashirin');}).map(function(l){return l.textContent;}); return v.join(',')==='Andijon,Namangan'","nom":"an → Андижан, Наманган"},
+    {"js":"var q=document.getElementById('qidir'); q.value='an'; q.dispatchEvent(new window.Event('input',{bubbles:true})); var v=[].filter.call(document.querySelectorAll('#shaharlar li'),function(l){return !l.classList.contains('yashirin');}).map(function(l){return l.textContent;}); return v.join(',')==='Andijon,Namangan'","nom":"«an» → Andijon, Namangan"},
     {"js":"return document.getElementById('topildi').textContent.trim()==='2'","nom":"#topildi = 2"},
-    {"js":"var q=document.getElementById('qidir'); q.value='AS'; q.dispatchEvent(new window.Event('input',{bubbles:true})); var v=[].filter.call(document.querySelectorAll('#shaharlar li'),function(l){return !l.classList.contains('yashirin');}).map(function(l){return l.textContent;}); return v.join(',')==='Asaka'","nom":"AS → Асака (не чувствителен к буквам)"},
-    {"js":"var q=document.getElementById('qidir'); q.value=''; q.dispatchEvent(new window.Event('input',{bubbles:true})); return document.querySelectorAll('#shaharlar li.yashirin').length===0 && document.getElementById('topildi').textContent.trim()==='6'","nom":"пустой поиск → показывает все, 6"}
+    {"js":"var q=document.getElementById('qidir'); q.value='AS'; q.dispatchEvent(new window.Event('input',{bubbles:true})); var v=[].filter.call(document.querySelectorAll('#shaharlar li'),function(l){return !l.classList.contains('yashirin');}).map(function(l){return l.textContent;}); return v.join(',')==='Asaka'","nom":"«AS» → Asaka (без учёта регистра)"},
+    {"js":"var q=document.getElementById('qidir'); q.value=''; q.dispatchEvent(new window.Event('input',{bubbles:true})); return document.querySelectorAll('#shaharlar li.yashirin').length===0 && document.getElementById('topildi').textContent.trim()==='6'","nom":"пустой поиск → видно всё, 6"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1182,9 +1182,9 @@ body{font-family:system-ui}
 
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var s=document.querySelectorAll('.savol'),e=document.querySelectorAll('.element'); s[0].click(); return e[0].classList.contains('ochiq')","nom":"Открывается элемент 1 при нажатии вопроса 1"},
-    {"js":"var s=document.querySelectorAll('.savol'),e=document.querySelectorAll('.element'); s[2].click(); return e[2].classList.contains('ochiq') && !e[0].classList.contains('ochiq') && !e[1].classList.contains('ochiq')","nom":"3 открывается, 1 закрывается (только один открыт)"},
-    {"js":"var s=document.querySelectorAll('.savol'),e=document.querySelectorAll('.element'); s[2].click(); return document.querySelectorAll('.element.ochiq').length===0","nom":"Закроет открытый элемент при повторном нажатии"}
+    {"js":"var s=document.querySelectorAll('.savol'),e=document.querySelectorAll('.element'); s[0].click(); return e[0].classList.contains('ochiq')","nom":"нажатие на 1-й вопрос открывает 1-й элемент"},
+    {"js":"var s=document.querySelectorAll('.savol'),e=document.querySelectorAll('.element'); s[2].click(); return e[2].classList.contains('ochiq') && !e[0].classList.contains('ochiq') && !e[1].classList.contains('ochiq')","nom":"открыли 3-й — 1-й закрылся (открыт только один)"},
+    {"js":"var s=document.querySelectorAll('.savol'),e=document.querySelectorAll('.element'); s[2].click(); return document.querySelectorAll('.element.ochiq').length===0","nom":"повторное нажатие на открытый элемент — закрывает"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1222,7 +1222,7 @@ let x = 0;
   <script type="application/json" class="talablar">[
     {"js":"function k(key){document.dispatchEvent(new window.KeyboardEvent('keydown',{key:key,bubbles:true}));} k('ArrowRight');k('ArrowRight');k('ArrowRight'); return document.getElementById('x').textContent.trim()==='60' && document.getElementById('kub').style.transform==='translateX(60px)'","nom":"3 × ArrowRight → 60, translateX(60px)"},
     {"js":"function k(key){document.dispatchEvent(new window.KeyboardEvent('keydown',{key:key,bubbles:true}));} k('ArrowLeft'); return document.getElementById('x').textContent.trim()==='40'","nom":"ArrowLeft → 40"},
-    {"js":"function k(key){document.dispatchEvent(new window.KeyboardEvent('keydown',{key:key,bubbles:true}));} for(var i=0;i<5;i++) k('ArrowLeft'); return document.getElementById('x').textContent.trim()==='0'","nom":"Не ниже 0"},
+    {"js":"function k(key){document.dispatchEvent(new window.KeyboardEvent('keydown',{key:key,bubbles:true}));} for(var i=0;i<5;i++) k('ArrowLeft'); return document.getElementById('x').textContent.trim()==='0'","nom":"не опускается ниже 0"},
     {"js":"function k(key){document.dispatchEvent(new window.KeyboardEvent('keydown',{key:key,bubbles:true}));} k('ArrowRight');k('ArrowRight');k('Escape'); return document.getElementById('x').textContent.trim()==='0' && document.getElementById('kub').style.transform==='translateX(0px)'","nom":"Escape → 0"}
   ]</script>
   <script type="text/plain" class="yechim">
@@ -1278,8 +1278,8 @@ btn.addEventListener("click", () => {
 });
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var b=document.getElementById('obuna'); b.click(); return b.classList.contains('obuna') && b.textContent==='Obunasiz' && document.getElementById('obunachi').textContent==='1001'","nom":"1 класс: Без обучения, есть классы, 1001"},
-    {"js":"var b=document.getElementById('obuna'); b.click(); return !b.classList.contains('obuna') && b.textContent==='Obuna bo‘lish' && document.getElementById('obunachi').textContent==='1000'","nom":"2-й раздел: Подписка, нет класса, 1000"}
+    {"js":"var b=document.getElementById('obuna'); b.click(); return b.classList.contains('obuna') && b.textContent==='Obunasiz' && document.getElementById('obunachi').textContent==='1001'","nom":"1-е нажатие: «Obunasiz», класс есть, 1001"},
+    {"js":"var b=document.getElementById('obuna'); b.click(); return !b.classList.contains('obuna') && b.textContent==='Obuna bo‘lish' && document.getElementById('obunachi').textContent==='1000'","nom":"2-е нажатие: «Obuna bo‘lish», класса нет, 1000"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- To‘g‘ri JS:
@@ -1341,12 +1341,12 @@ function chiz() {
 chiz();
     </script>
     <script type="application/json" class="talablar">[
-      {"js":"return document.getElementById('bosh').hidden===false","nom":"Показать Пустой ящик в начале"},
-      {"js":"var q=document.querySelectorAll('.qosh'); q[0].click(); q[1].click(); q[0].click(); var l=document.querySelectorAll('#savat li'); return l.length===2 && l[0].textContent.indexOf('Non × 2')===0 && l[1].textContent.indexOf('Sut × 1')===0","nom":"Хлеб, Молоко, Хлеб → Хлеб × 2, Молоко × 1"},
+      {"js":"return document.getElementById('bosh').hidden===false","nom":"Вначале видно «Savat bo‘sh»"},
+      {"js":"var q=document.querySelectorAll('.qosh'); q[0].click(); q[1].click(); q[0].click(); var l=document.querySelectorAll('#savat li'); return l.length===2 && l[0].textContent.indexOf('Non × 2')===0 && l[1].textContent.indexOf('Sut × 1')===0","nom":"Non, Sut, Non → «Non × 2», «Sut × 1»"},
       {"js":"return document.getElementById('jami').textContent.replace(/\\s/g,'')==='20000' && document.getElementById('belgi').textContent.trim()==='3'","nom":"#jami = 20000, #belgi = 3"},
-      {"js":"return document.getElementById('bosh').hidden===true","nom":"корзина не пустая → # спрятать голову"},
-      {"js":"var a=document.querySelectorAll('#savat .ayir'); a[1].click(); var l=document.querySelectorAll('#savat li'); return l.length===1 && document.getElementById('jami').textContent.replace(/\\s/g,'')==='8000'","nom":"Убывает (0) ли, всего 8000"},
-      {"js":"var a=document.querySelector('#savat .ayir'); a.click(); a=document.querySelector('#savat .ayir'); if(a) a.click(); return document.querySelectorAll('#savat li').length===0 && document.getElementById('bosh').hidden===false && document.getElementById('belgi').textContent.trim()==='0'","nom":"пустое, #глава показывается, #знак 0"}
+      {"js":"return document.getElementById('bosh').hidden===true","nom":"корзина не пуста → #bosh скрыт"},
+      {"js":"var a=document.querySelectorAll('#savat .ayir'); a[1].click(); var l=document.querySelectorAll('#savat li'); return l.length===1 && document.getElementById('jami').textContent.replace(/\\s/g,'')==='8000'","nom":"убрали Sut (0) — li удаляется, итого 8000"},
+      {"js":"var a=document.querySelector('#savat .ayir'); a.click(); a=document.querySelector('#savat .ayir'); if(a) a.click(); return document.querySelectorAll('#savat li').length===0 && document.getElementById('bosh').hidden===false && document.getElementById('belgi').textContent.trim()==='0'","nom":"убрали всё — пусто, #bosh виден, #belgi 0"}
     ]</script>
     <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1406,11 +1406,11 @@ chiz();
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какой лучший способ нажать кнопку для любого ли в списке, включая те, которые добавляются позже?","o":["ul ga bitta tinglovchi va e.target.closest(\".ochir\")","Слушатель с циклами на каждую кнопку","Атрибут onclick для каждого","Проверка с помощью setInterval"],"a":0,"e":"Делегация также работает для динамических элементов, основанных на bubbling."},
-   {"q":"На каком этапе addEventListener задерживает событие по умолчанию?","o":["bubbling","capturing","перед таргетом","только в документе"],"a":0,"e":"capture: bubbling, если не true."},
-   {"q":"<code>&lt;button data-narx=\"5000\"&gt;</code> uchun narxni son sifatida olish?","o":["Number(btn.dataset.narx)","btn.dataset.narx","btn.narx","btn.getAttribute(narx)"],"a":0,"e":"значения набора данных строка ."},
-   {"q":"Чтобы закрывать при нажатии на модальный фон, но не закрывать его при нажатии внутри окна?","o":["if (e.target === fon) yop()","fon.addEventListener(\"click\", yop) — boshqa hech narsa","oynaga display:none","e.preventDefault()"],"a":0,"e":"При внутреннем нажатии target является внутренним элементом, а не самим фоном."},
-   {"q":"Удалить элемент из DOM полностью?","o":["el.remove()","el.hidden = true","el.style.display = \"none\"","el.textContent = \"\""],"a":0,"e":"Остальные параметры просто скрывают или освобождают элемент."}]
+  [{"q":"Как лучше всего ловить кнопку ✕ любого li в списке, включая добавленные позже?","o":["Один обработчик на ul и e.target.closest(\".ochir\")","Обработчик на каждую кнопку в цикле","Атрибут onclick у каждого li","Проверка через setInterval"],"a":0,"e":"Делегирование основано на всплытии и работает и для динамических элементов."},
+   {"q":"На какой фазе addEventListener по умолчанию ловит событие?","o":["bubbling","capturing","до target","только на document"],"a":0,"e":"Если не задано capture: true — всплытие (bubbling)."},
+   {"q":"Как получить цену числом для <code>&lt;button data-narx=\"5000\"&gt;</code>?","o":["Number(btn.dataset.narx)","btn.dataset.narx","btn.narx","btn.getAttribute(narx)"],"a":0,"e":"Значения dataset — строки."},
+   {"q":"Как закрывать модальное окно по клику на фон, но не по клику внутри окна?","o":["if (e.target === fon) yop()","fon.addEventListener(\"click\", yop) — и больше ничего","окну display:none","e.preventDefault()"],"a":0,"e":"При клике внутри target — внутренний элемент, а не сам фон."},
+   {"q":"Как полностью удалить элемент из DOM?","o":["el.remove()","el.hidden = true","el.style.display = \"none\"","el.textContent = \"\""],"a":0,"e":"Остальные варианты лишь скрывают или очищают элемент."}]
   </script></div>
 </section>
 
@@ -1437,7 +1437,7 @@ chiz();
     <li>Найдите на основе примеров из официальной документации реализацию того же компонента на React или Vue и сравните объём и читаемость кода (вывод на ½ страницы).</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Звездный рейтинг (15): звезды зажигаются в ховере, выбор сохраняется при нажатии, в тексте 4 / 5.","Галерея изображений: с помощью кнопок на маленькие картинки можно переключить большую картинку, поворачивать ← →.","Поле пароля: кнопка показывать/скрывать и индикатор силы пароля (входный момент).","Выпадающее меню: открывается при нажатии, закрывается при внешнем щелчке или Escape.","Toast bildirishnomalar: tugma bosilsa o‘ng burchakda xabar chiqadi va 3 soniyadan keyin o‘chadi; bir nechtasi ustma-ust.","Канбан (3 столбца): задание переходит к следующему столбцу, нажав →.","Викторина: 5 вопросов, цвет верно/ошибочно при нажатии на опцию, результат в конце и \"Вновь начинать\".","Окно чата: отправка сообщений с помощью Enter, добавление сообщений вниз, автоматическое перемещение вниз.","Сортировка таблицы: при нажатии на заголовок столбца строки будут отсортированы по этому столбцу (вверх / вниз).","Штепперная форма: 3 шага, Вперед/Назад, с проверкой поля на каждом шагу.","Ночной режим + переключатель языка: клавиши body и тексты (data-uz, data-en) не обмениваются кнопками.","Pomodoro taymer: Start/Pauza/Reset, qolgan vaqt MM:SS, tugaganda sahifa sarlavhasi o‘zgaradi."]
+  ["Звёздный рейтинг (1–5): при hover звёзды загораются, при клике выбор сохраняется, в тексте «4 / 5».","Галерея изображений: по клику на миниатюру меняется большое фото, листание кнопками ← →.","Поле пароля: кнопка «показать/скрыть» и индикатор надёжности пароля (событие input).","Выпадающее меню: открывается по клику, закрывается по клику снаружи или по Escape.","Toast-уведомления: по нажатию кнопки в правом углу появляется сообщение и через 3 секунды исчезает; несколько складываются стопкой.","Канбан (3 колонки): задача переходит в следующую колонку кнопкой «→», в каждой колонке счётчик.","Викторина: 5 вопросов, при выборе варианта цвет «верно/неверно», в конце результат и «Заново».","Окно чата: отправка по Enter, сообщения добавляются вниз, автопрокрутка вниз.","Сортировка таблицы: по клику на заголовок столбца строки сортируются по нему (по возрастанию/убыванию).","Пошаговая форма (stepper): 3 шага, «Далее/Назад», проверка полей на каждом шаге.","Ночной режим + переключатель языка: кнопки меняют класс body и тексты (data-uz, data-en).","Pomodoro-таймер: Start/Пауза/Reset, оставшееся время MM:SS, по окончании меняется заголовок страницы."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1657,7 +1657,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1780,7 +1780,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

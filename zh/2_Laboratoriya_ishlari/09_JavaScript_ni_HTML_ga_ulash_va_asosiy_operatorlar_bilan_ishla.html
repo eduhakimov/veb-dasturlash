@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/09_JavaScript_ni_HTML_ga_ulash_va_asosiy_operatorlar_bilan_ishla.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/2_Laboratoriya_ishlari/09_JavaScript_ni_HTML_ga_ulash_va_asosiy_operatorlar_bilan_ishla.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/2_Laboratoriya_ishlari/09_JavaScript_ni_HTML_ga_ulash_va_asosiy_operatorlar_bilan_ishla.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/2_Laboratoriya_ishlari/09_JavaScript_ni_HTML_ga_ulash_va_asosiy_operatorlar_bilan_ishla.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/09_JavaScript_ni_HTML_ga_ulash_va_asosiy_operatorlar_bilan_ishla.html">
 </head>
 <body data-prog="veb">
-<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "laboratoriya", "num": 9, "prog": "veb", "title": "将 JavaScript 嵌入 HTML 并使用基本运算符", "lead": "讲座中你学习了JavaScript的“语法”。今天我们把它正确地<b>接到</b>HTML页面上：脚本应放在哪里，<code>defer</code>和<code>async</code>有什么作用，为什么会出现“Cannot read properties of null”错误。然后用运算符做实际计算：身体质量指数、货币换算器、闰年、计时器格式和出租车费用——每一项都自动检查。", "duration": "2 个学时（80 分钟）", "goals": ["用三种方式（属性、内部script、外部文件）把JavaScript接入HTML，并说明各自的适用场合", "解释脚本位置以及defer和async属性对页面加载的影响，并选择正确方案", "用Number、parseInt、parseFloat把表单中的字符串值转换为数字，并检查NaN", "在实际问题中运用算术、比较、逻辑、三元运算符及其优先级", "借助Math对象（round、floor、ceil、random、max、min）以及toFixed、padStart正确格式化结果", "通过DevTools控制台阅读错误并修正程序"], "plan": ["将 JavaScript 嵌入 HTML 并使用基本运算符"], "file": "09_JavaScript_ni_HTML_ga_ulash_va_asosiy_operatorlar_bilan_ishla.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A09", "kind": "laboratoriya", "num": 9, "prog": "veb", "title": "将 JavaScript 嵌入 HTML 并使用基本运算符", "lead": "讲座中你学习了JavaScript的“语法”。今天我们把它正确地<b>接到</b>HTML页面上：脚本应放在哪里，<code>defer</code>和<code>async</code>有什么作用，为什么会出现“Cannot read properties of null”错误。然后用运算符做实际计算：身体质量指数、货币换算器、闰年、计时器格式和出租车费用——每一项都自动检查。", "duration": "2课时（80分钟）", "goals": ["用三种方式（属性、内部script、外部文件）把JavaScript接入HTML，并说明各自的适用场合", "解释脚本位置以及defer和async属性对页面加载的影响，并选择正确方案", "用Number、parseInt、parseFloat把表单中的字符串值转换为数字，并检查NaN", "在实际问题中运用算术、比较、逻辑、三元运算符及其优先级", "借助Math对象（round、floor、ceil、random、max、min）以及toFixed、padStart正确格式化结果", "通过DevTools控制台阅读错误并修正程序"], "plan": ["将 JavaScript 嵌入 HTML 并使用基本运算符"], "file": "09_JavaScript_ni_HTML_ga_ulash_va_asosiy_operatorlar_bilan_ishla.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo"></></span><span>Web 编程入门</span></a>
@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"&lt;script&gt; tegi","d":"HTML sahifaga JavaScript kodini joylash yoki tashqi faylni ulash uchun teg: <code>&lt;script src=\"js/app.js\"&gt;&lt;/script&gt;</code>."},
-   {"t":"Tashqi skript (external)","d":"Alohida <code>.js</code> faylda yozilgan kod. Bir nechta sahifada qayta ishlatiladi va brauzer uni keshlaydi."},
-   {"t":"HTML tahlili (parsing)","d":"Brauzer HTML matnini o‘qib, DOM daraxtini qurish jarayoni. Oddiy <code>&lt;script&gt;</code> uni to‘xtatib qo‘yadi."},
-   {"t":"defer","d":"Skript fonda yuklanadi, HTML to‘liq tahlil qilingach, sahifadagi tartibda bajariladi. Ko‘pchilik holatlar uchun eng to‘g‘ri tanlov."},
-   {"t":"async","d":"Skript fonda yuklanadi va tayyor bo‘lishi bilan darhol bajariladi — tartib kafolatlanmaydi. Mustaqil skriptlar (statistika) uchun."},
-   {"t":"DOMContentLoaded","d":"HTML to‘liq tahlil qilinib, DOM tayyor bo‘lganda sodir bo‘ladigan hodisa."},
-   {"t":"NaN","d":"Not a Number — songa aylantirib bo‘lmaganda chiqadigan maxsus qiymat: <code>Number(\"abc\")</code>. Tekshirish: <code>Number.isNaN(x)</code>."},
-   {"t":"Operator ustuvorligi","d":"Ifodada amallar bajarilish tartibi: <code>()</code> → <code>**</code> → <code>* / %</code> → <code>+ -</code> → taqqoslash → <code>&amp;&amp;</code> → <code>||</code> → <code>?:</code> → <code>=</code>."}
+   {"t":"&lt;script&gt; 标签","d":"用于在 HTML 页面中嵌入 JavaScript 代码或引入外部文件的标签：<code>&lt;script src=\"js/app.js\"&gt;&lt;/script&gt;</code>。"},
+   {"t":"外部脚本（external）","d":"写在单独 <code>.js</code> 文件中的代码。可在多个页面复用，浏览器会缓存它。"},
+   {"t":"HTML 解析（parsing）","d":"浏览器读取 HTML 文本并构建 DOM 树的过程。普通的 <code>&lt;script&gt;</code> 会使它暂停。"},
+   {"t":"defer","d":"脚本在后台下载，HTML 解析完毕后按页面中的顺序执行。多数情况下的最佳选择。"},
+   {"t":"async","d":"脚本在后台下载，一就绪立即执行——顺序无保证。适用于独立脚本（如统计）。"},
+   {"t":"DOMContentLoaded","d":"HTML 完全解析、DOM 就绪时触发的事件。"},
+   {"t":"NaN","d":"Not a Number——无法转换为数字时得到的特殊值：<code>Number(\"abc\")</code>。检查方法：<code>Number.isNaN(x)</code>。"},
+   {"t":"运算符优先级","d":"表达式中的运算顺序：<code>()</code> → <code>**</code> → <code>* / %</code> → <code>+ -</code> → 比较 → <code>&amp;&amp;</code> → <code>||</code> → <code>?:</code> → <code>=</code>。"}
   ]
   </script></div>
 </section>
@@ -715,7 +715,7 @@ code{color:var(--accent)}
   <div class="table-wrap"><div class="cap">表 9.3 运算符优先级（从上到下递减）</div>
   <table><thead><tr><th>度</th><th>运算符</th><th>示例</th></tr></thead><tbody>
     <tr><td>1</td><td><code>( )</code></td><td><code>(2 + 3) * 4</code> → 20</td></tr>
-    <tr><td>2</td><td><code>! ++ -- typeof</code>（一元）</td><td><code>!true</code> → 错误</td></tr>
+    <tr><td>2</td><td><code>! ++ -- typeof</code>（一元）</td><td><code>!true</code> → false</td></tr>
     <tr><td>3</td><td><code>**</code></td><td><code>2 ** 3 ** 2</code> → 512（从右向左！）</td></tr>
     <tr><td>4</td><td><code>* / %</code></td><td><code>2 + 3 * 4</code> → 14</td></tr>
     <tr><td>5</td><td><code>+ -</code></td><td><code>"1" + 2 + 3</code> → "123"</td></tr>
@@ -726,7 +726,7 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="table-wrap"><div class="cap">表 9.4 处理数字的实用工具</div>
   <table><thead><tr><th>工具</th><th>示例 → 结果</th></tr></thead><tbody>
-    <tr><td><code>Number(s)</code></td><td><code>Number("12.5")</code> → 12.5; <code>Number("")</code> → 0 ⚠; <code>Number("12a")</code> → 没有</td></tr>
+    <tr><td><code>Number(s)</code></td><td><code>Number("12.5")</code> → 12.5; <code>Number("")</code> → 0 ⚠; <code>Number("12a")</code> → NaN</td></tr>
     <tr><td><code>parseInt(s)</code> / <code>parseFloat(s)</code></td><td><code>parseInt("25px")</code> → 25; <code>parseFloat("3.7 kg")</code> → 3.7</td></tr>
     <tr><td><code>Math.round / floor / ceil / trunc</code></td><td>2.5 → 3 / 2 / 3 / 2; −2.5 → −2 / −3 / −2 / −2</td></tr>
     <tr><td><code>Math.max / min</code></td><td><code>Math.max(3, 9, 4)</code> → 9</td></tr>
@@ -782,12 +782,12 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('a09-sim'); if(!w) return;
     var V={
-      head:{t:'<head> da oddiy',s:'<script src="app.js">',pos:2,mode:'sync'},
-      body:{t:'</body> oldida',s:'<script src="app.js">',pos:7,mode:'sync'},
+      head:{t:'<head> 中的普通写法',s:'<script src="app.js">',pos:2,mode:'sync'},
+      body:{t:'在 </body> 之前',s:'<script src="app.js">',pos:7,mode:'sync'},
       defer:{t:'<head> da defer',s:'<script src="app.js" defer>',pos:2,mode:'defer'},
       async:{t:'<head> da async',s:'<script src="app.js" async>',pos:2,mode:'async'}
     }, cur='head', busy=false;
-    var L=['<!doctype html>','<html>','<head>','  <title>Do‘kon</title>','</head>','<body>','  <button id="btn">Savatga</button>','</body>','</html>'];
+    var L=['<!doctype html>','<html>','<head>','  <title>商店</title>','</head>','<body>','  <button id="btn">加入购物车</button>','</body>','</html>'];
     function lines(){ var v=V[cur], out=[], i;
       for(i=0;i<L.length;i++){ if(v.pos===2 && i===3) out.push({s:'  '+v.s+'<\/script>',sc:1}); if(v.pos===7 && i===7) out.push({s:'  '+v.s+'<\/script>',sc:1}); out.push({s:L[i]}); }
       return out; }
@@ -818,10 +818,10 @@ code{color:var(--accent)}
         if(dlStart!=null){ bd.style.left=(90+dlStart*step)+'px'; bd.style.width=((dlDone||t)-dlStart)*step+'px'; }
         if(exAt!=null){ ex.style.display='block'; ex.style.left=(90+exAt*step-7)+'px'; }
         if(parsedTo>=n-1 && executed){ busy=false;
-          var msg='document.getElementById("btn") → '+(found?'<button id="btn"> ✓\nSkript tugmani topdi, addEventListener ishlaydi.':'null ✕\nTypeError: Cannot read properties of null (reading \'addEventListener\')\nSabab: skript bajarilganda tugma hali DOM’da yo‘q edi.');
-          if(v.mode==='sync'&&cur==='head') msg+='\nYana: yuklanish vaqtida HTML tahlili to‘xtab turdi (ko‘k chiziqdagi uzilish).';
-          if(v.mode==='async') msg+='\nasync: natija yuklanish tezligiga bog‘liq — ba’zan topadi, ba’zan yo‘q. Ishonchsiz!';
-          if(v.mode==='defer') msg+='\ndefer: yuklanish parallel, bajarish — HTML tugagach. Eng yaxshi variant.';
+          var msg='document.getElementById("btn") → '+(found?'<button id="btn"> ✓\n脚本找到了按钮，addEventListener 生效。':'null ✕\nTypeError: Cannot read properties of null (reading \'addEventListener\')\n原因：脚本执行时按钮还不在 DOM 中。');
+          if(v.mode==='sync'&&cur==='head') msg+='\n另外：下载期间 HTML 解析暂停了（蓝色线上的间断）。';
+          if(v.mode==='async') msg+='\nasync：结果取决于下载速度——有时找得到，有时找不到。不可靠！';
+          if(v.mode==='defer') msg+='\ndefer：并行下载，HTML 完成后执行。最佳方案。';
           res.className='a09-res '+(found?'ok':'no'); res.textContent=msg; return; }
         setTimeout(tick,330);
       }
@@ -922,10 +922,10 @@ document.getElementById("tanla").addEventListener("click", () => {
 
   <h3>试验题：先预测，再到控制台验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"Bo‘sh maydon","task":"<p>Konsolda: <code>Number(\"\")</code> va <code>parseInt(\"\")</code></p>","predict":{"q":"Natijalar?","o":["0 va 0","NaN va NaN","0 va NaN","NaN va 0"],"a":2},"result":"<code>0</code> va <code>NaN</code>","why":"Number bo‘sh satrni 0 deb hisoblaydi — bo‘sh maydon «0» bo‘lib ketishi mumkin! parseInt esa raqam topmasa NaN beradi.","more":"Bo‘sh maydonni alohida tekshiring: <code>if (input.value.trim() === \"\")</code>."},
-   {"t":"Ustuvorlik","task":"<p>Konsolda: <code>2 + 3 * 4 ** 2 / 8</code></p>","predict":{"q":"Natija?","o":["8","14","10","5"],"a":0},"result":"<code>8</code>","why":"Avval daraja: 4**2 = 16; keyin * va / chapdan: 3*16 = 48, 48/8 = 6; oxirida 2 + 6 = 8.","more":"Shubha bo‘lsa — qavs qo‘ying."},
-   {"t":"toFixed natijasi","task":"<p>Konsolda: <code>(0.1 + 0.2).toFixed(2) + 1</code></p>","predict":{"q":"Natija?","o":["1.3","\"0.301\"","0.31","\"0.31\""],"a":1},"result":"<code>\"0.301\"</code>","why":"toFixed satr qaytaradi: \"0.30\" + 1 → ulash → \"0.301\".","more":"Hisobni davom ettirish kerak bo‘lsa: <code>Number(x.toFixed(2))</code>."},
-   {"t":"Mantiqiy operator natijasi","task":"<p>Konsolda: <code>\"\" || \"Mehmon\"</code> va <code>\"Aziz\" &amp;&amp; \"Salom\"</code></p>","predict":{"q":"Natijalar?","o":["true va true","\"Mehmon\" va \"Salom\"","\"\" va \"Aziz\"","false va true"],"a":1},"result":"<code>\"Mehmon\"</code> va <code>\"Salom\"</code>","why":"|| birinchi truthy qiymatni, &amp;&amp; esa (hammasi truthy bo‘lsa) oxirgi qiymatni qaytaradi.","more":"Bu «standart qiymat» berishning qisqa usuli."}]
+  [{"t":"空字段","task":"<p>在控制台中：<code>Number(\"\")</code> 和 <code>parseInt(\"\")</code></p>","predict":{"q":"结果是什么？","o":["0 和 0","NaN 和 NaN","0 和 NaN","NaN 和 0"],"a":2},"result":"<code>0</code> 和 <code>NaN</code>","why":"Number 把空字符串当作 0——空输入框可能变成“0”！parseInt 找不到数字则返回 NaN。","more":"请单独检查空输入框：<code>if (input.value.trim() === \"\")</code>。"},
+   {"t":"优先级","task":"<p>Konsolda: <code>2 + 3 * 4 ** 2 / 8</code></p>","predict":{"q":"结果是什么？","o":["8","14","10","5"],"a":0},"result":"<code>8</code>","why":"先算乘方：4**2 = 16；再从左到右算 * 和 /：3*16 = 48，48/8 = 6；最后 2 + 6 = 8。","more":"拿不准时就加括号。"},
+   {"t":"toFixed 的结果","task":"<p>Konsolda: <code>(0.1 + 0.2).toFixed(2) + 1</code></p>","predict":{"q":"结果是什么？","o":["1.3","\"0.301\"","0.31","\"0.31\""],"a":1},"result":"<code>\"0.301\"</code>","why":"toFixed 返回字符串：\"0.30\" + 1 → 拼接 → \"0.301\"。","more":"如果还要继续计算：<code>Number(x.toFixed(2))</code>。"},
+   {"t":"逻辑运算符的结果","task":"<p>在控制台中：<code>\"\" || \"Mehmon\"</code> 和 <code>\"Aziz\" &amp;&amp; \"Salom\"</code></p>","predict":{"q":"结果是什么？","o":["true 和 true","\"Mehmon\" 和 \"Salom\"","\"\" 和 \"Aziz\"","false 和 true"],"a":1},"result":"<code>\"Mehmon\"</code> 和 <code>\"Salom\"</code>","why":"|| 返回第一个真值，而 &amp;&amp;（当全部为真值时）返回最后一个值。","more":"这是设置“默认值”的简便写法。"}]
   </script></div>
 </section>
 
@@ -946,8 +946,8 @@ document.getElementById("javob").textContent = juftmi(14);
   <script type="application/json" class="talablar">[
     {"js":"return window.juftmi(14)===true && window.juftmi(0)===true","nom":"juftmi(14) → true, juftmi(0) → true"},
     {"js":"return window.juftmi(7)===false && window.juftmi(-3)===false","nom":"juftmi(7) → false, juftmi(-3) → false"},
-    {"js":"return window.juftmi(-8)===true","nom":"manfiy juft son: juftmi(-8) → true"},
-    {"js":"return document.getElementById('javob').textContent==='true'","nom":"#javob da «true»"}
+    {"js":"return window.juftmi(-8)===true","nom":"负偶数：juftmi(-8) → true"},
+    {"js":"return document.getElementById('javob').textContent==='true'","nom":"#javob 中显示“true”"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -972,9 +972,9 @@ document.getElementById("j").textContent = kabisa(2028) ? "Ha" : "Yo‘q";
   <script type="application/json" class="talablar">[
     {"js":"return window.kabisa(2024)===true && window.kabisa(2028)===true","nom":"2024, 2028 → true"},
     {"js":"return window.kabisa(2026)===false && window.kabisa(2023)===false","nom":"2026, 2023 → false"},
-    {"js":"return window.kabisa(1900)===false && window.kabisa(2100)===false","nom":"1900, 2100 → false (100 ga bo‘linadi)"},
-    {"js":"return window.kabisa(2000)===true && window.kabisa(1600)===true","nom":"2000, 1600 → true (400 ga bo‘linadi)"},
-    {"js":"return document.getElementById('j').textContent==='Ha'","nom":"Sahifada «Ha»"}
+    {"js":"return window.kabisa(1900)===false && window.kabisa(2100)===false","nom":"1900、2100 → false（能被 100 整除）"},
+    {"js":"return window.kabisa(2000)===true && window.kabisa(1600)===true","nom":"2000、1600 → true（能被 400 整除）"},
+    {"js":"return document.getElementById('j').textContent==='Ha'","nom":"页面上显示“是”"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1004,8 +1004,8 @@ input{width:100px;padding:5px}
   <script type="application/json" class="talablar">[
     {"js":"var s=document.getElementById('som'),k=document.getElementById('kurs'); s.value='100000'; k.value='12800'; document.getElementById('btn').click(); return document.getElementById('natija').textContent.trim()==='7.81 $'","nom":"100000 / 12800 → «7.81 $»"},
     {"js":"var s=document.getElementById('som'),k=document.getElementById('kurs'); s.value='1280000'; k.value='12800'; document.getElementById('btn').click(); return document.getElementById('natija').textContent.trim()==='100.00 $'","nom":"1280000 / 12800 → «100.00 $»"},
-    {"js":"var s=document.getElementById('som'),k=document.getElementById('kurs'); s.value=''; k.value='12800'; document.getElementById('btn').click(); return document.getElementById('natija').textContent.trim()==='Xato'","nom":"bo‘sh summa → «Xato»"},
-    {"js":"var s=document.getElementById('som'),k=document.getElementById('kurs'); s.value='5000'; k.value='0'; document.getElementById('btn').click(); return document.getElementById('natija').textContent.trim()==='Xato'","nom":"kurs 0 → «Xato»"}
+    {"js":"var s=document.getElementById('som'),k=document.getElementById('kurs'); s.value=''; k.value='12800'; document.getElementById('btn').click(); return document.getElementById('natija').textContent.trim()==='Xato'","nom":"金额为空 → “Xato”"},
+    {"js":"var s=document.getElementById('som'),k=document.getElementById('kurs'); s.value='5000'; k.value='0'; document.getElementById('btn').click(); return document.getElementById('natija').textContent.trim()==='Xato'","nom":"汇率 0 → “Xato”"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1041,7 +1041,7 @@ document.getElementById("b").textContent = baho(78);
     {"js":"return window.baho(85)===4 && window.baho(71)===4","nom":"85, 71 → 4"},
     {"js":"return window.baho(70)===3 && window.baho(55)===3","nom":"70, 55 → 3"},
     {"js":"return window.baho(54)===2 && window.baho(0)===2","nom":"54, 0 → 2"},
-    {"js":"return window.baho(-1)==='Xato' && window.baho(101)==='Xato'","nom":"−1, 101 → «Xato»"}
+    {"js":"return window.baho(-1)==='Xato' && window.baho(101)==='Xato'","nom":"−1, 101 → “Xato”"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1068,7 +1068,7 @@ document.getElementById("t").textContent = vaqt(1505);
     {"js":"return window.vaqt(75)==='01:15'","nom":"75 → «01:15»"},
     {"js":"return window.vaqt(5)==='00:05' && window.vaqt(0)==='00:00'","nom":"5 → «00:05», 0 → «00:00»"},
     {"js":"return window.vaqt(3599)==='59:59' && window.vaqt(600)==='10:00'","nom":"3599 → «59:59», 600 → «10:00»"},
-    {"js":"return document.getElementById('t').textContent==='25:05'","nom":"Sahifada vaqt(1505) = «25:05»"}
+    {"js":"return document.getElementById('t').textContent==='25:05'","nom":"页面中 vaqt(1505) =“25:05”"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1093,11 +1093,11 @@ function taksi(km, tun) {
 document.getElementById("n").textContent = taksi(7.4, false);
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.taksi(7.4,false)===23500","nom":"7.4 km kunduzi → 23500"},
-    {"js":"return window.taksi(10,true)===36000","nom":"10 km tunda → 36000"},
-    {"js":"return window.taksi(1,false)===10000 && window.taksi(0.5,true)===10000","nom":"qisqa yo‘l → minimal 10000"},
-    {"js":"return window.taksi(3.3,true)===15900","nom":"3.3 km tunda → 15900 (yaxlitlash)"},
-    {"js":"return document.getElementById('n').textContent==='23500'","nom":"Sahifada 23500"}
+    {"js":"return window.taksi(7.4,false)===23500","nom":"白天 7.4 公里 → 23500"},
+    {"js":"return window.taksi(10,true)===36000","nom":"夜间 10 公里 → 36000"},
+    {"js":"return window.taksi(1,false)===10000 && window.taksi(0.5,true)===10000","nom":"短途 → 最低 10000"},
+    {"js":"return window.taksi(3.3,true)===15900","nom":"夜间 3.3 km → 15900（四舍五入）"},
+    {"js":"return document.getElementById('n').textContent==='23500'","nom":"页面上显示 23500"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1129,10 +1129,10 @@ input{width:70px;padding:5px;font-size:1rem}
 
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"function t(a,o,b){document.getElementById('a').value=a;document.getElementById('b').value=b;document.getElementById('amal').value=o;document.getElementById('teng').click();return document.getElementById('natija').textContent.trim();} return t('12','+','4')==='16' && t('12','-','4')==='8'","nom":"12 + 4 = 16, 12 − 4 = 8 (satr ulanmaydi!)"},
+    {"js":"function t(a,o,b){document.getElementById('a').value=a;document.getElementById('b').value=b;document.getElementById('amal').value=o;document.getElementById('teng').click();return document.getElementById('natija').textContent.trim();} return t('12','+','4')==='16' && t('12','-','4')==='8'","nom":"12 + 4 = 16，12 − 4 = 8（不能拼接字符串！）"},
     {"js":"function t(a,o,b){document.getElementById('a').value=a;document.getElementById('b').value=b;document.getElementById('amal').value=o;document.getElementById('teng').click();return document.getElementById('natija').textContent.trim();} return t('2.5','*','4')==='10' && t('7','/','2')==='3.5'","nom":"2.5 × 4 = 10, 7 ÷ 2 = 3.5"},
-    {"js":"function t(a,o,b){document.getElementById('a').value=a;document.getElementById('b').value=b;document.getElementById('amal').value=o;document.getElementById('teng').click();return document.getElementById('natija').textContent.trim();} return t('5','/','0')==='Xato: 0 ga bo‘lish'","nom":"5 ÷ 0 → «Xato: 0 ga bo‘lish»"},
-    {"js":"function t(a,o,b){document.getElementById('a').value=a;document.getElementById('b').value=b;document.getElementById('amal').value=o;document.getElementById('teng').click();return document.getElementById('natija').textContent.trim();} return t('abc','+','1')==='Xato: son kiriting' && t('','+','1')==='Xato: son kiriting'","nom":"«abc» yoki bo‘sh → «Xato: son kiriting»"}
+    {"js":"function t(a,o,b){document.getElementById('a').value=a;document.getElementById('b').value=b;document.getElementById('amal').value=o;document.getElementById('teng').click();return document.getElementById('natija').textContent.trim();} return t('5','/','0')==='Xato: 0 ga bo‘lish'","nom":"5 ÷ 0 → “Xato: 0 ga bo‘lish”"},
+    {"js":"function t(a,o,b){document.getElementById('a').value=a;document.getElementById('b').value=b;document.getElementById('amal').value=o;document.getElementById('teng').click();return document.getElementById('natija').textContent.trim();} return t('abc','+','1')==='Xato: son kiriting' && t('','+','1')==='Xato: son kiriting'","nom":"“abc”或空值 → “Xato: son kiriting”"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1192,7 +1192,7 @@ function hisobla() {
 }
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"document.getElementById('n').textContent=''; document.getElementById('narx').value='200000'; document.getElementById('foiz').value='15'; document.getElementById('btn').click(); return document.getElementById('n').textContent==='Yakuniy narx: 170000 so‘m'","nom":"Tugma bosilganda «Yakuniy narx: 170000 so‘m»"},
+    {"js":"document.getElementById('n').textContent=''; document.getElementById('narx').value='200000'; document.getElementById('foiz').value='15'; document.getElementById('btn').click(); return document.getElementById('n').textContent==='Yakuniy narx: 170000 so‘m'","nom":"点击按钮后显示“Yakuniy narx: 170000 so‘m”"},
     {"js":"document.getElementById('narx').value='50000'; document.getElementById('foiz').value='10'; document.getElementById('btn').click(); return document.getElementById('n').textContent==='Yakuniy narx: 45000 so‘m'","nom":"50000, 10% → 45000"}
   ]</script>
   <script type="text/plain" class="yechim">
@@ -1219,8 +1219,8 @@ function hisobla() {
     <p>阶梯电价（教学示例，并非真实电价）：每月<b>200 kWh 以内</b>为 600 苏姆，<b>201–500</b> 区间内每 kWh 为 900 苏姆，<b>超过 500 的部分</b>为 1200 苏姆。<span class="xp">+60 XP</span></p>
     <ul>
       <li><code>function hisob(kvt)</code>——返回总金额（数值）。例如 <code>hisob(350)</code> = 200·600 + 150·900 = 255000。</li>
-      <li>输入框 <code>#kvt</code> 和按钮 <code>#hisobla</code>：点击后按 <code>«255000 so‘m»</code> 的格式写入 <code>#summa</code>。</li>
-      <li>如果输入框为空、不是数字或为负数，就在 <code>#summa</code> 中写 <code>«Xato»</code>。</li>
+      <li>输入框 <code>#kvt</code> 和按钮 <code>#hisobla</code>：点击后按 <code>“255000 so‘m”</code> 的格式写入 <code>#summa</code>。</li>
+      <li>如果输入框为空、不是数字或为负数，就在 <code>#summa</code> 中写 <code>“Xato”</code>。</li>
     </ul>
     <div class="w-web" data-title="电费计算" data-height="170" data-rows="14">
     <script type="text/plain" class="html">
@@ -1243,8 +1243,8 @@ function hisob(kvt) {
       {"js":"return window.hisob(150)===90000 && window.hisob(200)===120000","nom":"hisob(150) = 90000, hisob(200) = 120000"},
       {"js":"return window.hisob(350)===255000 && window.hisob(500)===390000","nom":"hisob(350) = 255000, hisob(500) = 390000"},
       {"js":"return window.hisob(650)===570000 && window.hisob(0)===0","nom":"hisob(650) = 570000, hisob(0) = 0"},
-      {"js":"document.getElementById('kvt').value='350'; document.getElementById('hisobla').click(); return document.getElementById('summa').textContent.trim()==='255000 so‘m'","nom":"Tugma: 350 → «255000 so‘m»"},
-      {"js":"var k=document.getElementById('kvt'),b=document.getElementById('hisobla'),s=document.getElementById('summa'); k.value=''; b.click(); var a=s.textContent.trim(); k.value='-5'; b.click(); return a==='Xato' && s.textContent.trim()==='Xato'","nom":"Bo‘sh yoki manfiy → «Xato»"}
+      {"js":"document.getElementById('kvt').value='350'; document.getElementById('hisobla').click(); return document.getElementById('summa').textContent.trim()==='255000 so‘m'","nom":"按钮：350 → “255000 so‘m”"},
+      {"js":"var k=document.getElementById('kvt'),b=document.getElementById('hisobla'),s=document.getElementById('summa'); k.value=''; b.click(); var a=s.textContent.trim(); k.value='-5'; b.click(); return a==='Xato' && s.textContent.trim()==='Xato'","nom":"空值或负数 → “Xato”"}
     ]</script>
     <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1274,11 +1274,11 @@ document.getElementById("hisobla").addEventListener("click", () => {
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"Tashqi skriptni ulashning tavsiya etilgan yozuvi?","o":["<code>&lt;script src=\"js/app.js\" defer&gt;&lt;/script&gt;</code>","<code>&lt;script href=\"js/app.js\"&gt;</code>","<code>&lt;link rel=\"script\" href=\"js/app.js\"&gt;</code>","<code>&lt;script src=\"js/app.js\" /&gt;</code>"],"a":0,"e":"src atributi, yopuvchi teg va defer."},
-   {"q":"defer va async farqi nimada?","o":["defer HTML tugagach tartib bilan, async yuklanishi bilan darhol bajariladi","Farqi yo‘q","async HTML tugagach, defer darhol","defer faqat ichki skriptlar uchun"],"a":0,"e":"defer tartibni va DOM tayyorligini kafolatlaydi."},
-   {"q":"<code>Number(\"12px\")</code> va <code>parseInt(\"12px\")</code> natijalari?","o":["NaN va 12","12 va 12","NaN va NaN","12 va NaN"],"a":0,"e":"Number butun satrni talab qiladi; parseInt boshidagi raqamlarni o‘qiydi."},
-   {"q":"<code>10 + 5 &gt; 12 &amp;&amp; \"a\" === \"A\"</code> natijasi?","o":["false","true","15","错误"],"a":0,"e":"15 &gt; 12 → true; \"a\" === \"A\" → false; true &amp;&amp; false → false."},
-   {"q":"1 dan 10 gacha tasodifiy butun son formulasi?","o":["<code>Math.floor(Math.random() * 10) + 1</code>","<code>Math.random(1, 10)</code>","<code>Math.round(Math.random() * 10)</code>","<code>Math.ceil(Math.random()) * 10</code>"],"a":0,"e":"random() * 10 → [0;10), floor → 0..9, +1 → 1..10. round esa 0 va 10 ni teng bo‘lmagan ehtimollik bilan beradi."}]
+  [{"q":"引入外部脚本的推荐写法是什么？","o":["<code>&lt;script src=\"js/app.js\" defer&gt;&lt;/script&gt;</code>","<code>&lt;script href=\"js/app.js\"&gt;</code>","<code>&lt;link rel=\"script\" href=\"js/app.js\"&gt;</code>","<code>&lt;script src=\"js/app.js\" /&gt;</code>"],"a":0,"e":"src 属性、闭合标签和 defer。"},
+   {"q":"defer 和 async 有什么区别？","o":["defer 在 HTML 完成后按序执行，async 下载完立即执行","没有区别","async 等 HTML 解析完，defer 立即执行","defer 只用于内部脚本"],"a":0,"e":"defer 保证执行顺序和 DOM 已就绪。"},
+   {"q":"<code>Number(\"12px\")</code> 和 <code>parseInt(\"12px\")</code> 的结果是什么？","o":["NaN 和 12","12 和 12","NaN 和 NaN","12 和 NaN"],"a":0,"e":"Number 要求整个字符串是数字；parseInt 只读取开头的数字。"},
+   {"q":"<code>10 + 5 &gt; 12 &amp;&amp; \"a\" === \"A\"</code> 的结果是什么？","o":["false","true","15","错误"],"a":0,"e":"15 &gt; 12 → true; \"a\" === \"A\" → false; true &amp;&amp; false → false."},
+   {"q":"生成 1 到 10 随机整数的公式是什么？","o":["<code>Math.floor(Math.random() * 10) + 1</code>","<code>Math.random(1, 10)</code>","<code>Math.round(Math.random() * 10)</code>","<code>Math.ceil(Math.random()) * 10</code>"],"a":0,"e":"random() * 10 → [0;10)，floor → 0..9，+1 → 1..10。而 round 会使 0 和 10 的概率不均等。"}]
   </script></div>
 </section>
 
@@ -1306,7 +1306,7 @@ document.getElementById("hisobla").addEventListener("click", () => {
     <li>选做（+）：用一个 1 秒后给出结果的 Promise（<code>setTimeout</code> + <code>resolve</code>）加上“⏳ 计算中……”效果。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Kredit kalkulyatori: summa, yillik foiz, muddat (oy) → oylik to‘lov (oddiy foiz) va jami ortiqcha to‘lov.","Yoqilg‘i sarfi: masofa (km) va 100 km ga sarf (litr) → kerakli litr va narx (litr narxi — maydon).","Stipendiya: GPA (0–5) → foiz ustama (ternar zanjir), semestr bo‘yicha jami summa.","Ish haqi: soatlik stavka va ishlangan soat; 160 soatdan oshgani 1.5 baravar → jami va soliq (12%).","Kafe hisobi: 3 ta taom narxi va soni, xizmat haqi 10%, choychaqa tanlovi (5/10/15%).","Vaqt kalkulyatori: soniyalarni «S soat M daqiqa» ko‘rinishiga va aksincha aylantirish.","Ballar: 4 ta nazorat balli (JN, ON, YN, MI) yig‘indisi → reyting bahosi va «o‘tdi/o‘tmadi».","Valyuta ayirboshlash: USD, EUR, RUB tanlovi (switch), kurslar konstantalarda, ikki tomonga.","Uy-joy kommunal: gaz (m³), suv (m³), elektr (kVt·soat) bo‘yicha jami to‘lov (namunaviy tariflar).","Yosh kalkulyatori: tug‘ilgan sana (yil, oy, kun) → to‘liq yosh va keyingi tug‘ilgan kungacha kunlar.","Chegirmalar zanjiri: narxga avval aksiya chegirmasi, keyin promo-kod chegirmasi; yakuniy tejamkorlik foizi.","Tasodifiy parol generatori: uzunlik va belgilar turi (raqam, katta harf) — Math.random asosida."]
+  ["贷款计算器：金额、年利率、期限（月）→ 月供（单利）和多付总额。","油耗：距离（km）和百公里油耗（升）→ 所需升数和费用（油价为输入项）。","奖学金：GPA（0–5）→ 百分比加成（三元运算链），按学期计算总额。","工资：时薪和工作小时数；超过 160 小时按 1.5 倍 → 总额和税（12%）。","咖啡馆账单：3 道菜的价格和数量、10% 服务费、小费选项（5/10/15%）。","时间计算器：把秒数换算为“H 小时 M 分钟”以及反向换算。","分数：4 项考核分数（JN、ON、YN、MI）之和 → 评定等级和“通过/未通过”。","货币兑换：选择 USD、EUR、RUB（switch），汇率存为常量，支持双向兑换。","住房公用事业费：按燃气（m³）、水（m³）、电（kWh）计算总费用（示例费率）。","年龄计算器：出生日期（年、月、日）→ 周岁和距下次生日的天数。","折扣链：先减活动折扣，再减优惠码折扣；给出最终节省百分比。","随机密码生成器：长度和字符类型（数字、大写字母），基于 Math.random。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1503,7 +1503,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1517,7 +1517,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1526,7 +1526,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1649,7 +1649,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

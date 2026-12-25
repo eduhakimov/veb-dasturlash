@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Maket (layout)","d":"Схема расположения блоков страницы: где находится заголовок, меню, главная часть, боковая панель, нижняя часть."},
-   {"t":"Контейнер и элемент","d":"<code>display: flex</code> yoki <code>grid</code> yozilgan ota — konteyner; uning bevosita farzandlari — flex/grid elementlari (items)."},
-   {"t":"offsetWidth","d":"Фактическая ширина элемента, измеренная браузером (до границы без полей), также отображается в панели DevTools → Computed."},
-   {"t":"margin: 0 auto","d":"Горизонтальная централизация элемента блока с заданной шириной: левая и правая границы равны пространству."},
-   {"t":"flex-wrap","d":"Переместить флекс- элементы в следующую строку , если не хватает места: <code>flex-wrap: wrap</code>."},
-   {"t":"grid-template-areas","d":"Grid maketini «rasm» qilib chizish: <code>\"header header\" \"aside main\"</code>; elementlar <code>grid-area</code> nomi bilan joylashadi."},
-   {"t":"auto-fit + minmax()","d":"<code>repeat(auto-fit, minmax(160px, 1fr))</code> — kenglikka qarab ustunlar soni o‘zi o‘zgaradi, media so‘rovsiz."},
-   {"t":"DevTools (F12)","d":"Программные инструменты в браузере: Elements, Computed, Flexbox/Grid значки (badge) изображают макет."}
+   {"t":"Макет (layout)","d":"Схема расположения блоков страницы: где находятся header, меню, основная часть, боковая панель и footer."},
+   {"t":"Контейнер и элемент","d":"Родитель с <code>display: flex</code> или <code>grid</code> — контейнер; его прямые потомки — flex/grid-элементы (items)."},
+   {"t":"offsetWidth","d":"Реальная ширина элемента, измеренная браузером (до border включительно, без margin). Видна и в панели DevTools → Computed."},
+   {"t":"margin: 0 auto","d":"Горизонтальное центрирование блочного элемента с заданной шириной: левый и правый margin поровну делят свободное место."},
+   {"t":"flex-wrap","d":"Перенос flex-элементов на следующую строку, когда не хватает места: <code>flex-wrap: wrap</code>."},
+   {"t":"grid-template-areas","d":"Рисование grid-макета «картинкой»: <code>\"header header\" \"aside main\"</code>; элементы размещаются по имени <code>grid-area</code>."},
+   {"t":"auto-fit + minmax()","d":"<code>repeat(auto-fit, minmax(160px, 1fr))</code> — число столбцов само меняется в зависимости от ширины, без медиазапросов."},
+   {"t":"DevTools (F12)","d":"Инструменты разработчика в браузере: Elements, Computed, значки (badge) Flexbox/Grid наглядно рисуют макет."}
   ]
   </script></div>
 </section>
@@ -713,10 +713,10 @@ code{color:var(--accent)}
     <tr><td>Эскиз страницы</td><td><code>grid-template-areas</code> + <code>grid-area</code></td><td>каждое имя должно образовывать прямоугольник</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"<code>justify-content</code> и работает, даже если ребенок записан на элемент.","a":false,"e":"Это свойство контейнера . Один элемент для ребенка в выравнивании <code>align-self</code> либо <code>margin-left: auto</code> Есть."},
-   {"s":"<code>margin: 0 auto</code> не централизует блок с неопределенной шириной","a":true,"e":"Блок занимает всю ширину по тишине без свободного места для централизации."},
-   {"s":"<code>grid-template-areas</code> Название может быть в форме буквы G.","a":false,"e":"Каждое поле должно быть квадратным, иначе все правило отменяется."},
-   {"s":"<code>gap</code> Эта функция работает как в Flexbox, так и в Grid.","a":true,"e":"Большинство современных браузеров поддерживают флекс-речь."}]
+  [{"s":"<code>justify-content</code> работает, даже если записан у дочернего элемента.","a":false,"e":"Это свойство контейнера (родителя). Для выравнивания одного дочернего элемента есть <code>align-self</code> или <code>margin-left: auto</code>."},
+   {"s":"<code>margin: 0 auto</code> не центрирует блок без заданной ширины.","a":true,"e":"По умолчанию блок занимает всю ширину — свободного места для центрирования не остаётся."},
+   {"s":"В <code>grid-template-areas</code> одно имя можно расположить в форме буквы «Г».","a":false,"e":"Каждая область обязана быть прямоугольником, иначе всё правило отбрасывается."},
+   {"s":"Свойство <code>gap</code> работает и во Flexbox, и в Grid.","a":true,"e":"Все современные браузеры поддерживают gap и для flex."}]
   </script></div>
 </section>
 
@@ -875,14 +875,14 @@ footer { grid-area: footer; background: #11142A; color: #ccc; padding: 10px; fon
     var R=4,C=4, rang={header:'#93C5FD',nav:'#FDE68A',main:'#86EFAC',aside:'#F9A8D4',footer:'#C4B5FD',hero:'#FDBA74','.':'transparent'};
     var nomlar=['header','nav','hero','main','aside','footer','.'], joriy='header', k=[], bos=false;
     var P={
-      blog:['header заголовок','acid главный главный','acid главный главный','подставка подставка'],
-      dash:['заголовок типа header header','сорт main main acid','сорт main main acid','сорт подсказка подсказка'],
-      hg:['header заголовок','сорт main main acid','сорт main main acid','подставка подставка'],
-      g:['header заголовок','main главная основная кислота','main acid кислота','подставка подставка'],
+      blog:['header header header header','aside main main main','aside main main main','footer footer footer footer'],
+      dash:['nav header header header','nav main main aside','nav main main aside','nav footer footer footer'],
+      hg:['header header header header','nav main main aside','nav main main aside','footer footer footer footer'],
+      g:['header header header header','main main main aside','main aside aside aside','footer footer footer footer'],
       toza:['. . . .','. . . .','. . . .','. . . .']
     };
     var pal=w.querySelector('.a05-pal'), to=w.querySelector('.a05-to'), kor=w.querySelector('.a05-kor'), msg=w.querySelector('.a05-msg'), css=w.querySelector('.a05-css');
-    nomlar.forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.textContent=n==='.'?'. (bo‘sh)':n; b.style.background=n==='.'?'var(--surface-2)':rang[n]; if(n==='.') b.style.color='var(--text)'; b.addEventListener('click',function(){joriy=n;belgi();}); b.setAttribute('data-n',n); pal.appendChild(b); });
+    nomlar.forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.textContent=n==='.'?'. (пусто)':n; b.style.background=n==='.'?'var(--surface-2)':rang[n]; if(n==='.') b.style.color='var(--text)'; b.addEventListener('click',function(){joriy=n;belgi();}); b.setAttribute('data-n',n); pal.appendChild(b); });
     function belgi(){ pal.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',b.getAttribute('data-n')===joriy); }); }
     for(var i=0;i<R*C;i++){ (function(i){ var d=document.createElement('div'); d.addEventListener('mousedown',function(e){e.preventDefault();bos=true;bo(i);}); d.addEventListener('mouseenter',function(){ if(bos) bo(i); }); d.addEventListener('click',function(){ if(!bos) bo(i); }); to.appendChild(d); })(i); }
     document.addEventListener('mouseup',function(){bos=false;});
@@ -906,9 +906,9 @@ footer { grid-area: footer; background: #11142A; color: #ccc; padding: 10px; fon
       var qabul=kor.style.gridTemplateAreas!=='none' && kor.style.gridTemplateAreas!=='';
       bor.forEach(function(n){ var d=document.createElement('div'); d.textContent=n; d.style.background=rang[n]; if(qabul) d.style.gridArea=n; kor.appendChild(d); });
       var x=tekshir();
-      if(!bor.length){ msg.className='a05-msg no'; msg.textContent='Никаких полей пока не нарисовано.'; }
-      else if(x.length||!qabul){ msg.className='a05-msg no'; msg.textContent='Браузер отклонил grid-template-areas:'+x.join(', ')+'В результате элементы упали в простые последовательные ячейки.'; }
-      else { msg.className='a05-msg ok'; msg.textContent='✓ Maket to‘g‘ri: '+bor.length+' Копируйте CSS и вставьте его в редактор шаблона 3.'; }
+      if(!bor.length){ msg.className='a05-msg no'; msg.textContent='Пока не нарисовано ни одной области.'; }
+      else if(x.length||!qabul){ msg.className='a05-msg no'; msg.textContent='✕ Браузер отклонил grid-template-areas: область «'+x.join(', ')+'» не является прямоугольником. В итоге элементы просто легли в ячейки по порядку.'; }
+      else { msg.className='a05-msg ok'; msg.textContent='✓ Макет верный: '+bor.length+' обл., все прямоугольные. Скопируйте CSS и проверьте в редакторе Примера 3.'; }
     }
     w.querySelectorAll('[data-p]').forEach(function(b){ b.addEventListener('click',function(){ yukla(b.getAttribute('data-p')); }); });
     belgi(); yukla('blog');
@@ -917,11 +917,11 @@ footer { grid-area: footer; background: #11142A; color: #ccc; padding: 10px; fon
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Qancha keng?","task":"<pre class=\"code\">.quti { width: 200px; padding: 20px; border: 5px solid; }</pre><p>box-sizing yozilmagan. Namuna 1 muharririda sinang.</p>","predict":{"q":"Сколько пикселей ширины имеет коробка?","o":["200px","250px","245px","225px"],"a":1},"result":"<code>250px</code>","why":"Sukut — content-box: 200 + 2×20 + 2×5 = 250px.","more":"Если бы я использовал border-box, то это было бы 200 пикселей, а содержимое - 150 пикселей."},
-   {"t":"Marginlar qo‘shiladimi?","task":"<pre class=\"code\">.a { margin-bottom: 20px; }\n.b { margin-top: 30px; }</pre><p>.a va .b — ketma-ket kelgan oddiy bloklar.</p>","predict":{"q":"Расстояние между ними?","o":["50px","30px","20px","10px"],"a":1},"result":"<code>30px</code>","why":"Вертикальные маржи коллапсируют: выбирается большая.","more":"Этого не произойдет в контейнере Flex или Grid там 50px."},
-   {"t":"Ustunda justify-content","task":"<pre class=\"code\">.k { display: flex; flex-direction: column;\n     height: 300px; justify-content: center; }</pre>","predict":{"q":"В каком направлении сосредоточены элементы?","o":["Gorizontal","Vertikal","Ikkala yo‘nalishda","Hech qaysi"],"a":1},"result":"<b>vertikal</b>","why":"Основная ось в column будет вертикальной, а justify-content всегда будет управлять основной оси.","more":"Для горизонтальной централизации <code>align-items: center</code>."},
-   {"t":"Что получает fr?","task":"<pre class=\"code\">.g { display: grid; width: 600px;\n     grid-template-columns: 200px 1fr; }</pre>","predict":{"q":"Ширина второй колонки?","o":["300px","400px","200px","600px"],"a":1},"result":"<code>400px</code>","why":"fr — qat’iy o‘lchamlar ajratilgandan keyin <b>qolgan</b> joy: 600 − 200 = 400px.","more":"<code>1fr 1fr</code> и 300 пикселей."},
-   {"t":"width к элементу в строке","task":"<pre class=\"code\">span { width: 150px; background: gold; }</pre>","predict":{"q":"Что будет шириной пролета?","o":["150px","Matn uzunligicha","0","Butun qator"],"a":1},"result":"<b>matn uzunligicha</b>","why":"width и height не влияют на inline элементы.","more":"<code>display: inline-block</code> или флекс-элемент, то работает."}]
+  [{"t":"Какой ширины?","task":"<pre class=\"code\">.quti { width: 200px; padding: 20px; border: 5px solid; }</pre><p>box-sizing не задан. Попробуйте в редакторе «Пример 1».</p>","predict":{"q":"Сколько пикселей в ширину занимает блок на экране?","o":["200px","250px","245px","225px"],"a":1},"result":"<code>250px</code>","why":"По умолчанию — content-box: 200 + 2×20 + 2×5 = 250px.","more":"С border-box было бы ровно 200px, а содержимое сжалось бы до 150px."},
+   {"t":"Складываются ли margin?","task":"<pre class=\"code\">.a { margin-bottom: 20px; }\n.b { margin-top: 30px; }</pre><p>.a и .b — идущие подряд обычные блоки.</p>","predict":{"q":"Расстояние между ними?","o":["50px","30px","20px","10px"],"a":1},"result":"<code>30px</code>","why":"Вертикальные margin «схлопываются» (margin collapsing): берётся больший.","more":"Внутри flex- или grid-контейнера такого не происходит — там будет 50px."},
+   {"t":"justify-content в колонке","task":"<pre class=\"code\">.k { display: flex; flex-direction: column;\n     height: 300px; justify-content: center; }</pre>","predict":{"q":"В каком направлении элементы центрируются?","o":["Горизонтальная","Вертикально","В обоих направлениях","Ни один"],"a":1},"result":"<b>вертикальная</b>","why":"При column главная ось вертикальна, а justify-content всегда управляет главной осью.","more":"Для горизонтального центрирования в этом случае — <code>align-items: center</code>."},
+   {"t":"Что получает fr?","task":"<pre class=\"code\">.g { display: grid; width: 600px;\n     grid-template-columns: 200px 1fr; }</pre>","predict":{"q":"Ширина второго столбца?","o":["300px","400px","200px","600px"],"a":1},"result":"<code>400px</code>","why":"fr — это <b>оставшееся</b> место после выделения фиксированных размеров: 600 − 200 = 400px.","more":"А при <code>1fr 1fr</code> было бы по 300px."},
+   {"t":"width у inline-элемента","task":"<pre class=\"code\">span { width: 150px; background: gold; }</pre>","predict":{"q":"Какой будет ширина span?","o":["150px","По длине текста","0","Вся строка"],"a":1},"result":"<b>по длине текста</b>","why":"width и height не действуют на inline-элементы.","more":"С <code>display: inline-block</code> или в виде flex-элемента — работает."}]
   </script></div>
 </section>
 
@@ -943,7 +943,7 @@ footer { grid-area: footer; background: #11142A; color: #ccc; padding: 10px; fon
   /* shu yerdan davom ettiring */
 }
   </script>
-  <script type="application/json" class="talablar">[{"js":"return document.querySelector('.karta').offsetWidth===280;","nom":"Ширина карты точно 280px (offsetWidth)"},{"js":"return window.getComputedStyle(document.querySelector('.karta')).paddingLeft==='20px';","nom":"Сохранение внутреннего пространства 20px"},{"js":"return window.getComputedStyle(document.querySelector('.karta')).boxSizing==='border-box';","nom":"box-sizing: используется border-box"},{"js":"return window.getComputedStyle(document.querySelector('.karta')).marginBottom==='16px';","nom":"16px между картами (margin-bottom)"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return document.querySelector('.karta').offsetWidth===280;","nom":"Ширина карточки ровно 280px (offsetWidth)"},{"js":"return window.getComputedStyle(document.querySelector('.karta')).paddingLeft==='20px';","nom":"Внутренний отступ 20px сохранён"},{"js":"return window.getComputedStyle(document.querySelector('.karta')).boxSizing==='border-box';","nom":"Использован box-sizing: border-box"},{"js":"return window.getComputedStyle(document.querySelector('.karta')).marginBottom==='16px';","nom":"16px между карточками (margin-bottom)"}]</script>
   <script type="text/plain" class="yechim">
 <style>
 .karta {
@@ -972,7 +972,7 @@ footer { grid-area: footer; background: #11142A; color: #ccc; padding: 10px; fon
   padding: 16px;
 }
   </script>
-  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.konteyner')).maxWidth==='420px';","nom":"max-width: 420px"},{"js":"var r=document.querySelector('.konteyner').getBoundingClientRect(),o=document.documentElement.clientWidth-r.right;return r.left>14&&Math.abs(r.left-o)<=1;","nom":"Контейнер горизонтально в центре (левое и правое пространство равны)"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.konteyner')).maxWidth==='420px';","nom":"max-width: 420px"},{"js":"var r=document.querySelector('.konteyner').getBoundingClientRect(),o=document.documentElement.clientWidth-r.right;return r.left>14&&Math.abs(r.left-o)<=1;","nom":"Контейнер по центру по горизонтали (отступы слева и справа равны)"}]</script>
   <script type="text/plain" class="yechim">
 <style>
 .konteyner {
@@ -1000,7 +1000,7 @@ header { background: #064E3B; padding: 12px 16px; border-radius: 12px; }
 .logo { color: #fff; font-size: 20px; }
 nav a { color: #A7F3D0; text-decoration: none; }
   </script>
-  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('header')).display==='flex';","nom":"header flex контейнер"},{"js":"return window.getComputedStyle(document.querySelector('header')).justifyContent==='space-between';","nom":"Логотип и меню в промежутке"},{"js":"return window.getComputedStyle(document.querySelector('header')).alignItems==='center';","nom":"Вертикальная центрировка (align-items: center)"},{"js":"var s=window.getComputedStyle(document.querySelector('nav'));return s.display==='flex'&&s.columnGap==='16px';","nom":"сорт flex, разрыв 16px"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('header')).display==='flex';","nom":"header — flex-контейнер"},{"js":"return window.getComputedStyle(document.querySelector('header')).justifyContent==='space-between';","nom":"Логотип и меню по разным краям (space-between)"},{"js":"return window.getComputedStyle(document.querySelector('header')).alignItems==='center';","nom":"Вертикальное центрирование (align-items: center)"},{"js":"var s=window.getComputedStyle(document.querySelector('nav'));return s.display==='flex'&&s.columnGap==='16px';","nom":"nav — flex, gap 16px"}]</script>
   <script type="text/plain" class="yechim">
 <style>
 header { background: #064E3B; padding: 12px 16px; border-radius: 12px;
@@ -1025,7 +1025,7 @@ nav a { color: #A7F3D0; text-decoration: none; }
   <script type="text/plain" class="css">
 .karta { background: #E0E7FF; padding: 18px; border-radius: 10px; text-align: center; }
   </script>
-  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.kartalar')).display==='flex';","nom":".kartalar — flex"},{"js":"return window.getComputedStyle(document.querySelector('.kartalar')).flexWrap==='wrap';","nom":"flex-wrap: wrap"},{"js":"return window.getComputedStyle(document.querySelector('.kartalar')).rowGap==='12px';","nom":"Между картами 12px"},{"js":"var s=window.getComputedStyle(document.querySelector('.karta'));return s.flexGrow==='1'&&s.flexShrink==='1'&&s.flexBasis==='180px';","nom":"Карта: flex: 1 1 180px"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.kartalar')).display==='flex';","nom":".kartalar — flex"},{"js":"return window.getComputedStyle(document.querySelector('.kartalar')).flexWrap==='wrap';","nom":"flex-wrap: wrap"},{"js":"return window.getComputedStyle(document.querySelector('.kartalar')).rowGap==='12px';","nom":"12px между карточками"},{"js":"var s=window.getComputedStyle(document.querySelector('.karta'));return s.flexGrow==='1'&&s.flexShrink==='1'&&s.flexBasis==='180px';","nom":"Карточка: flex: 1 1 180px"}]</script>
   <script type="text/plain" class="yechim">
 <style>
 .kartalar { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -1047,7 +1047,7 @@ nav a { color: #A7F3D0; text-decoration: none; }
 .ekran { height: 200px; background: #11142A; border-radius: 14px; }
 .oyna { background: #fff; padding: 16px 22px; border-radius: 12px; text-align: center; }
   </script>
-  <script type="application/json" class="talablar">[{"js":"var e=document.querySelector('.ekran').getBoundingClientRect(),o=document.querySelector('.oyna').getBoundingClientRect();return Math.abs((e.left+e.right)/2-(o.left+o.right)/2)<=1&&o.width<e.width-40;","nom":"Gorizontal markazda"},{"js":"var e=document.querySelector('.ekran').getBoundingClientRect(),o=document.querySelector('.oyna').getBoundingClientRect();return Math.abs((e.top+e.bottom)/2-(o.top+o.bottom)/2)<=1;","nom":"Vertikal markazda"},{"js":"var s=window.getComputedStyle(document.querySelector('.oyna'));return s.position==='static'&&s.marginTop==='0px'&&s.marginLeft==='0px';","nom":".oyna da margin/position ishlatilmagan"}]</script>
+  <script type="application/json" class="talablar">[{"js":"var e=document.querySelector('.ekran').getBoundingClientRect(),o=document.querySelector('.oyna').getBoundingClientRect();return Math.abs((e.left+e.right)/2-(o.left+o.right)/2)<=1&&o.width<e.width-40;","nom":"По центру по горизонтали"},{"js":"var e=document.querySelector('.ekran').getBoundingClientRect(),o=document.querySelector('.oyna').getBoundingClientRect();return Math.abs((e.top+e.bottom)/2-(o.top+o.bottom)/2)<=1;","nom":"По центру по вертикали"},{"js":"var s=window.getComputedStyle(document.querySelector('.oyna'));return s.position==='static'&&s.marginTop==='0px'&&s.marginLeft==='0px';","nom":"в .oyna не используются margin/position"}]</script>
   <script type="text/plain" class="yechim">
 <style>
 .ekran { height: 200px; background: #11142A; border-radius: 14px;
@@ -1069,7 +1069,7 @@ nav a { color: #A7F3D0; text-decoration: none; }
   <script type="text/plain" class="css">
 .galereya div { background: #FCE7F3; min-height: 60px; display: grid; place-items: center; font-size: 28px; border-radius: 8px; }
   </script>
-  <script type="application/json" class="talablar">[{"js":"var s=window.getComputedStyle(document.querySelector('.galereya'));return s.display==='grid'&&s.gridTemplateColumns.trim().split(/\\s+/).length===4;","nom":".galereya — 4 ustunli grid"},{"js":"var c=window.getComputedStyle(document.querySelector('.galereya')).gridTemplateColumns.trim().split(/\\s+/);return Math.abs(parseFloat(c[0])-parseFloat(c[3]))<1;","nom":"Столбцы равны (1fr)"},{"js":"return window.getComputedStyle(document.querySelector('.galereya')).columnGap==='8px';","nom":"gap: 8px"},{"js":"var d=document.querySelectorAll('.galereya div'),k=d[0].getBoundingClientRect(),o=d[1].getBoundingClientRect();return k.width>o.width*1.8&&k.height>o.height*1.8;","nom":".katta 2×2 katakni egallaydi"}]</script>
+  <script type="application/json" class="talablar">[{"js":"var s=window.getComputedStyle(document.querySelector('.galereya'));return s.display==='grid'&&s.gridTemplateColumns.trim().split(/\\s+/).length===4;","nom":".galereya — grid из 4 колонок"},{"js":"var c=window.getComputedStyle(document.querySelector('.galereya')).gridTemplateColumns.trim().split(/\\s+/);return Math.abs(parseFloat(c[0])-parseFloat(c[3]))<1;","nom":"Столбцы равные (1fr)"},{"js":"return window.getComputedStyle(document.querySelector('.galereya')).columnGap==='8px';","nom":"gap: 8px"},{"js":"var d=document.querySelectorAll('.galereya div'),k=d[0].getBoundingClientRect(),o=d[1].getBoundingClientRect();return k.width>o.width*1.8&&k.height>o.height*1.8;","nom":".katta занимает ячейки 2×2"}]</script>
   <script type="text/plain" class="yechim">
 <style>
 .galereya { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -1097,7 +1097,7 @@ aside { background: #DBEAFE; padding: 12px; }
 main { background: #F8FAFF; padding: 12px; min-height: 100px; }
 footer { background: #11142A; color: #ddd; padding: 10px; }
   </script>
-  <script type="application/json" class="talablar">[{"js":"var s=window.getComputedStyle(document.querySelector('.sahifa'));return s.display==='grid'&&s.gridTemplateAreas!=='none';","nom":".sahifa — grid, grid-template-areas berilgan"},{"js":"var s=document.querySelector('.sahifa').getBoundingClientRect(),h=document.querySelector('header').getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();return Math.abs(h.width-s.width)<2&&h.top<m.top;","nom":"выше заголовка, на всю ширину"},{"js":"var a=document.querySelector('aside').getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();return Math.abs(a.top-m.top)<2&&a.left<m.left&&Math.abs(a.width-180)<2;","nom":"acid слева (180px), рядом с main"},{"js":"var s=document.querySelector('.sahifa').getBoundingClientRect(),f=document.querySelector('footer').getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();return Math.abs(f.width-s.width)<2&&f.top>=m.bottom;","nom":"внизу, по всей ширине"}]</script>
+  <script type="application/json" class="talablar">[{"js":"var s=window.getComputedStyle(document.querySelector('.sahifa'));return s.display==='grid'&&s.gridTemplateAreas!=='none';","nom":".sahifa — grid, задан grid-template-areas"},{"js":"var s=document.querySelector('.sahifa').getBoundingClientRect(),h=document.querySelector('header').getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();return Math.abs(h.width-s.width)<2&&h.top<m.top;","nom":"header вверху, на всю ширину"},{"js":"var a=document.querySelector('aside').getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();return Math.abs(a.top-m.top)<2&&a.left<m.left&&Math.abs(a.width-180)<2;","nom":"aside слева (180px), рядом с main"},{"js":"var s=document.querySelector('.sahifa').getBoundingClientRect(),f=document.querySelector('footer').getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();return Math.abs(f.width-s.width)<2&&f.top>=m.bottom;","nom":"footer внизу, на всю ширину"}]</script>
   <script type="text/plain" class="yechim">
 <style>
 .sahifa {
@@ -1132,7 +1132,7 @@ footer { grid-area: footer; background: #11142A; color: #ddd; padding: 10px; }
   <script type="text/plain" class="css">
 .xizmatlar div { background: #ECFDF5; border: 1px solid #A7F3D0; padding: 16px; border-radius: 10px; text-align: center; }
   </script>
-  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.xizmatlar')).display==='grid';","nom":".xizmatlar — grid"},{"js":"for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){var t=r[j].style&&r[j].style.gridTemplateColumns;if(t&&/auto-(fit|fill)/.test(t)&&/minmax\\(\\s*150px/.test(t))return true;}}return false;","nom":"repeat(auto-fit, minmax(150px, 1fr)) ishlatilgan"},{"js":"return window.getComputedStyle(document.querySelector('.xizmatlar')).columnGap==='10px';","nom":"gap: 10px"},{"js":"for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media)return false;}}return true;","nom":"@media ishlatilmagan"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.xizmatlar')).display==='grid';","nom":".xizmatlar — grid"},{"js":"for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){var t=r[j].style&&r[j].style.gridTemplateColumns;if(t&&/auto-(fit|fill)/.test(t)&&/minmax\\(\\s*150px/.test(t))return true;}}return false;","nom":"Использован repeat(auto-fit, minmax(150px, 1fr))"},{"js":"return window.getComputedStyle(document.querySelector('.xizmatlar')).columnGap==='10px';","nom":"gap: 10px"},{"js":"for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media)return false;}}return true;","nom":"@media не используется"}]</script>
   <script type="text/plain" class="yechim">
 <style>
 .xizmatlar { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
@@ -1169,7 +1169,7 @@ footer { grid-area: footer; background: #11142A; color: #ddd; padding: 10px; }
 .menyu div { background: #FEF3C7; padding: 14px; border-radius: 10px; }
 .btn { background: #B45309; color: #fff; padding: 8px 14px; border-radius: 99px; text-decoration: none }
   </script>
-  <script type="application/json" class="talablar">[{"js":"var s=window.getComputedStyle(document.querySelector('.tepa'));return s.display==='flex'&&s.justifyContent==='space-between';","nom":".tepa — flex, ikki chetga tarqalgan"},{"js":"return window.getComputedStyle(document.querySelector('.menyu')).gridTemplateColumns.trim().split(/\\s+/).length===3;","nom":".menyu — 3 ustun"},{"js":"return window.getComputedStyle(document.querySelector('.menyu')).columnGap==='12px';","nom":"gap: 12px"},{"js":"return window.getComputedStyle(document.querySelector('.btn')).textDecorationLine==='none';","nom":"Нижняя линия на флаге"}]</script>
+  <script type="application/json" class="talablar">[{"js":"var s=window.getComputedStyle(document.querySelector('.tepa'));return s.display==='flex'&&s.justifyContent==='space-between';","nom":".tepa — flex, разнесён по краям"},{"js":"return window.getComputedStyle(document.querySelector('.menyu')).gridTemplateColumns.trim().split(/\\s+/).length===3;","nom":".menyu — 3 колонки"},{"js":"return window.getComputedStyle(document.querySelector('.menyu')).columnGap==='12px';","nom":"gap: 12px"},{"js":"return window.getComputedStyle(document.querySelector('.btn')).textDecorationLine==='none';","nom":"У кнопки нет подчёркивания"}]</script>
   <script type="text/plain" class="yechim">
 <style>
 .tepa { display: flex; justify-content: space-between; align-items: center; }
@@ -1226,7 +1226,7 @@ header a { color: #FDE68A; text-decoration: none; margin-left: 12px; }
 .taom span { color: #B45309; font-weight: bold; }
 footer { text-align: center; color: #777; font-size: 13px; }
     </script>
-    <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.taom')).boxSizing==='border-box'&&window.getComputedStyle(document.querySelector('header')).boxSizing==='border-box';","nom":"box-sizing: border-box (все элементы)"},{"js":"var s=window.getComputedStyle(document.querySelector('.sahifa'));return s.display==='grid'&&s.gridTemplateAreas!=='none'&&s.rowGap==='12px';","nom":".sahifa — grid-template-areas, gap 12px"},{"js":"var s=window.getComputedStyle(document.querySelector('header'));return s.display==='flex'&&s.justifyContent==='space-between'&&s.alignItems==='center';","nom":"header flex, space-between, center (включает в себя)"},{"js":"var h=document.querySelector('.hero').getBoundingClientRect(),t=document.querySelector('.shior').getBoundingClientRect();return h.height>=160&&Math.abs((h.top+h.bottom)/2-(t.top+t.bottom)/2)<=2&&Math.abs((h.left+h.right)/2-(t.left+t.right)/2)<=2;","nom":".hero ≥ 160px, matn qoq markazda"},{"js":"var ok=false;for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media)return false;var t=r[j].style&&r[j].style.gridTemplateColumns;if(t&&/auto-(fit|fill)/.test(t)&&/minmax\\(\\s*140px/.test(t))ok=true;}}return ok&&window.getComputedStyle(document.querySelector('.menyu')).display==='grid';","nom":".menyu — auto-fit + minmax(140px, 1fr), @media’siz"},{"js":"var k=document.querySelector('.taom'),s=window.getComputedStyle(k),sp=k.querySelector('span').getBoundingClientRect(),r=k.getBoundingClientRect();return s.display==='flex'&&s.flexDirection==='column'&&r.bottom-sp.bottom<=parseFloat(s.paddingBottom)+3;","nom":".taom — flex column, narx eng pastda"}]</script>
+    <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.taom')).boxSizing==='border-box'&&window.getComputedStyle(document.querySelector('header')).boxSizing==='border-box';","nom":"box-sizing: border-box (все элементы)"},{"js":"var s=window.getComputedStyle(document.querySelector('.sahifa'));return s.display==='grid'&&s.gridTemplateAreas!=='none'&&s.rowGap==='12px';","nom":".sahifa — grid-template-areas, gap 12px"},{"js":"var s=window.getComputedStyle(document.querySelector('header'));return s.display==='flex'&&s.justifyContent==='space-between'&&s.alignItems==='center';","nom":"header — flex, space-between, center"},{"js":"var h=document.querySelector('.hero').getBoundingClientRect(),t=document.querySelector('.shior').getBoundingClientRect();return h.height>=160&&Math.abs((h.top+h.bottom)/2-(t.top+t.bottom)/2)<=2&&Math.abs((h.left+h.right)/2-(t.left+t.right)/2)<=2;","nom":".hero ≥ 160px, текст ровно по центру"},{"js":"var ok=false;for(var i=0;i<document.styleSheets.length;i++){var r=document.styleSheets[i].cssRules;for(var j=0;j<r.length;j++){if(r[j].media)return false;var t=r[j].style&&r[j].style.gridTemplateColumns;if(t&&/auto-(fit|fill)/.test(t)&&/minmax\\(\\s*140px/.test(t))ok=true;}}return ok&&window.getComputedStyle(document.querySelector('.menyu')).display==='grid';","nom":".menyu — auto-fit + minmax(140px, 1fr), без @media"},{"js":"var k=document.querySelector('.taom'),s=window.getComputedStyle(k),sp=k.querySelector('span').getBoundingClientRect(),r=k.getBoundingClientRect();return s.display==='flex'&&s.flexDirection==='column'&&r.bottom-sp.bottom<=parseFloat(s.paddingBottom)+3;","nom":".taom — flex column, цена в самом низу"}]</script>
     <script type="text/plain" class="yechim">
 <style>
 *, *::before, *::after { box-sizing: border-box; }
@@ -1270,11 +1270,11 @@ footer { grid-area: footer; text-align: center; color: #777; font-size: 13px; }
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Что нужно для блока шириной 100%, который не выходит из контейнера?","o":["box-sizing: border-box","margin: 0 auto","display: inline","overflow: visible"],"a":0,"e":"В border-box входит padding width."},
-   {"q":"Вставьте логотип в заголовок, чтобы он был слева и меню справа...","o":["display: flex; justify-content: space-between;","display: grid; place-items: center;","text-align: justify;","float: left;"],"a":0,"e":"Flex + space-between классическая навигационная панель."},
-   {"q":"<code>grid-template-columns: 250px 1fr 1fr</code>Ширина колонки 2?","o":["300px","425px","283px","250px"],"a":0,"e":"(850 − 250) / 2 = 300px."},
-   {"q":"Какая область шаблона сетки правильная?","o":["<code>\"a a\" \"b c\"</code>","<code>\"a a\" \"b\"</code>","<code>\"a b\" \"b a\"</code>","<code>\"a b a\"</code>"],"a":0,"e":"В каждой строке должно быть одинаковое количество столбцов, и каждое имя должно быть прямоугольным."},
-   {"q":"Количество столбцов без запроса медиа в сетке с автоматическим изменением","o":["<code>repeat(auto-fit, minmax(160px, 1fr))</code>","<code>repeat(4, 1fr)</code>","<code>flex: 1</code>","<code>columns: auto</code>"],"a":0,"e":"авто-фит создаст столько же, сколько колонк 160 пикселей в ширину."}]
+  [{"q":"Что нужно блоку с padding и шириной 100%, чтобы он не выходил за пределы родительского контейнера?","o":["box-sizing: border-box","margin: 0 auto","display: inline","overflow: visible"],"a":0,"e":"При border-box padding входит в width."},
+   {"q":"Чтобы логотип был слева, а меню справа, header задают…","o":["display: flex; justify-content: space-between;","display: grid; place-items: center;","text-align: justify;","float: left;"],"a":0,"e":"Flex + space-between — классическая панель навигации."},
+   {"q":"<code>grid-template-columns: 250px 1fr 1fr</code>, контейнер 850px. Ширина 2-го столбца?","o":["300px","425px","283px","250px"],"a":0,"e":"(850 − 250) / 2 = 300px."},
+   {"q":"Какой grid-template-areas верен?","o":["<code>\"a a\" \"b c\"</code>","<code>\"a a\" \"b\"</code>","<code>\"a b\" \"b a\"</code>","<code>\"a b a\"</code>"],"a":0,"e":"В каждой строке должно быть равное число столбцов, а каждое имя должно образовывать прямоугольник."},
+   {"q":"Сетка, в которой число столбцов меняется само без медиазапросов:","o":["<code>repeat(auto-fit, minmax(160px, 1fr))</code>","<code>repeat(4, 1fr)</code>","<code>flex: 1</code>","<code>columns: auto</code>"],"a":0,"e":"auto-fit создаёт столько столбцов по 160px, сколько помещается по ширине."}]
   </script></div>
 </section>
 
@@ -1296,18 +1296,18 @@ footer { grid-area: footer; text-align: center; color: #777; font-size: 13px; }
   <h2>Самостоятельная работа</h2>
   <p>Тема самостоятельной работы из программы дисциплины: <b>«Сравнение систем CSS Flexbox и Grid и создание практических примеров.»</b> (6 часов). Создайте одностраничный макет по своему варианту: скелет страницы — <b>Grid</b> (<code>grid-template-areas</code>), внутренние компоненты — <b>Flexbox</b>. Сначала нарисуйте макет на бумаге или в «Конструкторе макетов», затем напишите его в VS Code в виде <code>index.html</code> + <code>style.css</code>.</p>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Сайт библиотеки: заголовок, панель поиска книг, сеть книг (auto-fit), Новые книги боковая панель, футер.",
-   "Автосалон: заголовок, баннер (герой), карты автомобилей (рисунок, цена, кнопка Detail в флексе), боковая панель фильтров.",
-   "Фитнес-клуб: 3 карты для тарифов (средняя большая), галерея тренеров (4 колонки), блок связи.",
-   "Страница факультета: блок о декане (рисунок + текст вдоль), круг кафедр, лента новостей на боковой панели.",
-   "Кино-афиша: сеть постеров (один постер premyera 2×2 с испанским языком), кнопки времени сеанса в флекс-раппе.",
-   "Путешествие по Самарканду: герой, галерея достопримечательностей, этапы маршрута (флекс-ряд), футер.",
-   "Музыкальная платформа: левое боковое меню, в центре серия альбомов, снизу полная ширина панели плеера (flex).",
-   "Панель погоды: город и температура в большом блоке, часовой прогноз флекс-линии, 7-дневная прогнозная решетка.",
-   "Футбольный клуб: header, блок результатов последней игры (логотипы двух команд на флексе), турнирная таблица, круг футболистов.",
-   "Сайт рецептов: карточки рецептов (рисунок, название, время приготовления), панель категорий, большой блок \"Рецепты дня\".",
-   "ИТ-учебный центр: карты курсов (авто-фит), блок преподавателей, таблица цен, форма регистрации на боковой панели.",
-   "Цветочный магазин: галерея продуктов (одна карточка с 2 колонками Еженедельное предложение), боковая панель корзины, условия доставки в футере."]
+  ["Сайт библиотеки: header, панель поиска книг, сетка книг (auto-fit), боковая панель «Новые поступления», footer.",
+   "Автосалон: header, баннер (hero), карточки автомобилей (фото, цена, кнопка «Подробнее» во flex), боковая панель фильтров.",
+   "Фитнес-клуб: 3 карточки тарифов (средняя крупнее), галерея тренеров (4 столбца), блок контактов.",
+   "Страница факультета: блок о декане (фото + текст рядом), сетка кафедр, лента новостей в боковой панели.",
+   "Киноафиша: сетка постеров (один «премьерный» постер 2×2 через span), кнопки сеансов во flex-wrap.",
+   "Путешествие по Самарканду: hero, галерея достопримечательностей, этапы маршрута (flex-ряд), footer.",
+   "Музыкальная платформа: боковое меню слева, сетка альбомов в центре, панель плеера на всю ширину внизу (flex).",
+   "Погодный дашборд: город и температура в крупном блоке, почасовой прогноз во flex-ряду, прогноз на 7 дней в grid.",
+   "Футбольный клуб: header, блок результата последнего матча (логотипы двух команд во flex), турнирная таблица, сетка игроков.",
+   "Сайт рецептов: карточки рецептов (фото, название, время приготовления), панель категорий, крупный блок «Рецепт дня».",
+   "IT-учебный центр: карточки курсов (auto-fit), блок преподавателей, таблица цен, форма записи в боковой панели.",
+   "Цветочный магазин: галерея товаров (одна карточка на 2 столбца — «Предложение недели»), боковая панель корзины, условия доставки в footer."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1528,7 +1528,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1651,7 +1651,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/2_Laboratoriya_ishlari/17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/2_Laboratoriya_ishlari/17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/2_Laboratoriya_ishlari/17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html">
 </head>
 <body data-prog="veb">
-<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "laboratoriya", "num": 17, "prog": "veb", "title": "PHP 表单处理与数据验证", "lead": "my.gov.uz上的申请、HEMIS里的个人资料、Uzum上的订单——全都是表单。用户一点“发送”，数据就到达服务器，PHP <b>接收 → 清理 → 校验 → 响应</b>。今天你将完整搭建这条链路：在“服务器响应”模拟器中观察服务器端部分，在实时编辑器中编写客户端部分并通过自动检查。", "duration": "2 个学时（80 分钟）", "goals": ["借助$_POST、$_GET和$_SERVER['REQUEST_METHOD']在PHP中无误地接收表单数据", "解释校验（validation）与净化（sanitization）的区别，并用trim()、filter_var()、preg_match()编写规则", "制作基于错误数组（$xatolar）在字段下方显示提示、并保留已输入值的“粘性”（sticky）表单", "用htmlspecialchars()保护输出，堵住最简单的XSS途径", "使用 Post/Redirect/Get（PRG）模式防止表单重复提交", "用 HTML5 属性和 JavaScript 编写客户端校验，并使其与服务器规则保持一致"], "plan": ["PHP 表单处理与数据验证"], "file": "17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A17", "kind": "laboratoriya", "num": 17, "prog": "veb", "title": "PHP 表单处理与数据验证", "lead": "my.gov.uz上的申请、HEMIS里的个人资料、Uzum上的订单——全都是表单。用户一点“发送”，数据就到达服务器，PHP <b>接收 → 清理 → 校验 → 响应</b>。今天你将完整搭建这条链路：在“服务器响应”模拟器中观察服务器端部分，在实时编辑器中编写客户端部分并通过自动检查。", "duration": "2课时（80分钟）", "goals": ["借助$_POST、$_GET和$_SERVER['REQUEST_METHOD']在PHP中无误地接收表单数据", "解释校验（validation）与净化（sanitization）的区别，并用trim()、filter_var()、preg_match()编写规则", "制作基于错误数组（$xatolar）在字段下方显示提示、并保留已输入值的“粘性”（sticky）表单", "用htmlspecialchars()保护输出，堵住最简单的XSS途径", "使用 Post/Redirect/Get（PRG）模式防止表单重复提交", "用 HTML5 属性和 JavaScript 编写客户端校验，并使其与服务器规则保持一致"], "plan": ["PHP 表单处理与数据验证"], "file": "17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo"></></span><span>Web 编程入门</span></a>
@@ -660,14 +660,14 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"$_POST / $_GET","d":"PHP’ning superglobal massivlari. <code>method=\"post\"</code> formaning maydonlari <code>$_POST</code> ga, URL’dagi <code>?q=…</code> parametrlari <code>$_GET</code> ga tushadi. Kalit — maydonning <code>name</code> atributi."},
-   {"t":"$_SERVER['REQUEST_METHOD']","d":"查询方式： <code>'GET'</code> 或根据 <code>'POST'</code>. 形式首次打开时是 GET，发送时是 POST.重复代码只能在 POST 上工作."},
-   {"t":"Validatsiya (validation)","d":"将数据转换为规则 <b>是否可以</b>？ （电子邮件的格式正确，年龄在1635之间）. 如果不匹配，则会被拒绝并显示错误信息."},
-   {"t":"Sanitizatsiya (sanitization)","d":"查看数据 <b>清理时间</b>： 删除前后空格 （<code>trim</code>），删除手机上的条，对HTML字符进行消毒."},
-   {"t":"filter_var()","d":"准备使用的 PHP 检查器： <code>FILTER_VALIDATE_EMAIL</code>, <code>FILTER_VALIDATE_INT</code> （间隔）， <code>FILTER_VALIDATE_URL</code>没有匹配 <code>false</code> 它们会返回."},
-   {"t":"htmlspecialchars()","d":"<code>&amp; &lt; &gt; \" '</code> belgilarini HTML-entitilarga aylantiradi. Foydalanuvchi matnini sahifaga chiqarishdan oldin <b>har doim</b> ishlatiladi — XSS’dan birinchi himoya."},
-   {"t":"粘性形式","d":"如果有错误，表单会重新输出用户输入的值. 不需要重写所有内容."},
-   {"t":"PRG （转发/获取）","d":"在成功 POST 后的服务器 <code>303</code> 浏览器将打开一个新的页面，并以 GET 来重新定向. 它不会再发送 F5."}
+   {"t":"$_POST / $_GET","d":"PHP 的超全局数组。<code>method=\"post\"</code> 表单的字段进入 <code>$_POST</code>，URL 中的 <code>?q=…</code> 参数进入 <code>$_GET</code>。键是字段的 <code>name</code> 属性。"},
+   {"t":"$_SERVER['REQUEST_METHOD']","d":"请求方法：<code>'GET'</code> 或 <code>'POST'</code>。首次打开表单是 GET，提交时是 POST。处理代码只应在 POST 时运行。"},
+   {"t":"确认（validation）","d":"数据是否<b>符合</b>规则？（邮箱格式是否正确、年龄是否在 16–35 之间）。不符合则拒绝并显示错误提示。"},
+   {"t":"净化处理（sanitization）","d":"<b>清理</b>数据：去掉首尾空格（<code>trim</code>）、删除电话号码中的连字符、让 HTML 字符失效。"},
+   {"t":"filter_var()","d":"PHP 现成的校验器：<code>FILTER_VALIDATE_EMAIL</code>、<code>FILTER_VALIDATE_INT</code>（可带范围）、<code>FILTER_VALIDATE_URL</code>……不符合时返回 <code>false</code>。"},
+   {"t":"htmlspecialchars()","d":"把字符 <code>&amp; &lt; &gt; \" '</code> 转换为 HTML 实体。在把用户文本输出到页面前<b>一定</b>要使用——这是防 XSS 的第一道防线。"},
+   {"t":"保留输入的表单（sticky form）","d":"出错时表单带着用户已填的值重新显示——不必让他全部重填。"},
+   {"t":"PRG（Post/Redirect/Get）","d":"POST 成功后服务器返回 <code>303</code> 重定向，浏览器用 GET 打开新页面。此后按 F5 不会重复提交表单。"}
   ]
   </script></div>
 </section>
@@ -700,7 +700,7 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="理论提示" data-sub="复习">
   <h2>理论提示</h2>
-  <p class="lead-p">表单是用户和服务器之间的“邮政信封”。浏览器把各字段变成<code>name=qiymat</code>键值对发送出去，PHP则把它们放进现成的数组。其余所有工作就靠<b>你的代码</b>了。</p>
+  <p class="lead-p">表单是用户和服务器之间的“邮政信封”。浏览器把各字段变成<code>name=值</code>键值对发送出去，PHP则把它们放进现成的数组。其余所有工作就靠<b>你的代码</b>了。</p>
   <figure class="fig">
     <svg viewBox="0 0 760 230" role="img" aria-label="表单处理链路">
       <defs><marker id="a17ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#60A5FA"/></marker></defs>
@@ -741,10 +741,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">注意</span><p><code>header()</code>只有在页面<b>尚未输出任何内容之前</b>才有效。文件开头的一个空行或<code>&lt;?php</code>前的一个空格也算作“输出”，会导致警告“Cannot modify header information — headers already sent”。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"在浏览器中 <code>required</code> 服务器不需要验证该字段.","a":false,"e":"<code>required</code> 在 DevTools 中删除或查询 <code>curl</code> 服务器总是会自行检查."},
-   {"s":"没有选择的选项将不会被发送到服务器.","a":true,"e":"Shuning uchun <code>isset($_POST['rozilik'])</code> bilan tekshiriladi. Belgilangan bo‘lsa, sukut bo‘yicha qiymati <code>on</code>."},
-   {"s":"<code>filter_var('0', FILTER_VALIDATE_INT)</code> natijasi <code>false</code>.","a":false,"e":"Natija — butun son <code>0</code>. Lekin <code>if (!$yosh)</code> deb tekshirsangiz, 0 ham «xato» bo‘lib qoladi. To‘g‘risi: <code>=== false</code>."},
-   {"s":"在默认的 PRG 中，成功 POST 后服务器会立即返回 HTML 页面.","a":false,"e":"PRG’da server <code>303 See Other</code> va <code>Location</code> sarlavhasini qaytaradi; sahifani brauzer alohida GET so‘rovi bilan oladi."}]
+  [{"s":"只要浏览器端有 <code>required</code> 属性，服务器就不必检查该字段。","a":false,"e":"<code>required</code> 可以在 DevTools 中删掉，也可以用 <code>curl</code> 直接发请求。服务器必须自己检查。"},
+   {"s":"未勾选的复选框根本不会发送到服务器。","a":true,"e":"因此用 <code>isset($_POST['rozilik'])</code> 检查。勾选时默认值为 <code>on</code>。"},
+   {"s":"<code>filter_var('0', FILTER_VALIDATE_INT)</code> 的结果是 <code>false</code>。","a":false,"e":"结果是整数 <code>0</code>。但如果用 <code>if (!$yosh)</code> 判断，0 也会被当作“错误”。正确写法：<code>=== false</code>。"},
+   {"s":"在 PRG 模式中，POST 成功后服务器立即返回 HTML 页面。","a":false,"e":"PRG 中服务器返回 <code>303 See Other</code> 和 <code>Location</code> 头；页面由浏览器另发 GET 请求获取。"}]
   </script></div>
 </section>
 
@@ -787,7 +787,7 @@ code{color:var(--accent)}
     </div>
     <div class="a17-g">
       <div class="a17-win">
-        <div class="a17-bar"><i></i><i></i><i></i><span class="a17-url">https://ttj.adu.uz/ariza.php</span><button class="btn sm a17-f5" type="button" title="刷新页面">F5</button></div>
+        <div class="a17-bar"><i></i><i></i><i></i><span class="a17-url">https://ttj.adu.uz/ariza.php</span><button class="btn sm a17-f5" type="button" title="刷新页面">⟳ F5</button></div>
         <div class="a17-page"></div>
       </div>
       <div class="a17-side">
@@ -802,12 +802,12 @@ code{color:var(--accent)}
     var w=document.getElementById('a17-srv'); if(!w) return;
     var page=w.querySelector('.a17-page'), out=w.querySelector('pre.a17-out'), log=w.querySelector('.a17-log'), url=w.querySelector('.a17-url');
     var prg=w.querySelector('.a17-prg'), nEl=w.querySelector('.a17-n');
-    var FAK=[['','— tanlang —'],['kif','Kompyuter injiniringi'],['mat','Matematika'],['fil','Filologiya'],['tar','Tarix']];
+    var FAK=[['','——请选择——'],['kif','计算机工程'],['mat','数学'],['fil','Filologiya'],['tar','历史数据']];
     var st={vals:{ism:'',email:'',telefon:'',yosh:'',fakultet:'',rozilik:false},xato:{},last:'GET',view:'form',tab:'req',panel:{req:'',post:'',val:'',res:''},n:0,lastBody:null};
     function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c];});}
     function enc(v){return encodeURIComponent(v).replace(/[!'()~]/g,function(c){return '%'+c.charCodeAt(0).toString(16).toUpperCase();}).replace(/%20/g,'+');}
     function addLog(t,c){var d=document.createElement('div'); if(c) d.className=c; d.textContent=t; log.appendChild(d); log.scrollTop=log.scrollHeight;}
-    function show(t){st.tab=t; w.querySelectorAll('.a17-tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);}); out.textContent=st.panel[t]||'(hali bo‘sh)';}
+    function show(t){st.tab=t; w.querySelectorAll('.a17-tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);}); out.textContent=st.panel[t]||'（暂时为空）';}
     w.querySelectorAll('.a17-tabs button').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.t);});});
     function field(lbl,name,ph){
       var v=st.vals[name], e=st.xato[name];
@@ -816,11 +816,11 @@ code{color:var(--accent)}
     function renderForm(){
       st.view='form';
       var opts=FAK.map(function(f){return '<option value="'+f[0]+'"'+(st.vals.fakultet===f[0]?' selected':'')+'>'+f[1]+'</option>';}).join('');
-      page.innerHTML='<b style="font-size:1.05rem">申请入住国际旅游中心</b>'+
-        '<form novalidate>'+field('Ism familiya','ism','Aziza Karimova')+field('Email','email','aziza@mail.uz')+field('Telefon','telefon','+998 90 123 45 67')+field('Yosh','yosh','19')+
+      page.innerHTML='<b style="font-size:1.05rem">🏠 学生宿舍床位申请</b>'+
+        '<form novalidate>'+field('姓名','ism','Aziza Karimova')+field('Email','email','aziza@mail.uz')+field('电话','telefon','+998 90 123 45 67')+field('年龄','yosh','19')+
         '<label>Fakultet</label><select name="fakultet"'+(st.xato.fakultet?' class="a17-bad"':'')+'>'+opts+'</select>'+(st.xato.fakultet?'<span class="a17-err">'+esc(st.xato.fakultet)+'</span>':'')+
-        '<label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" name="rozilik"'+(st.vals.rozilik?' checked':'')+'> TTJ qoidalari bilan tanishdim</label>'+(st.xato.rozilik?'<span class="a17-err">'+esc(st.xato.rozilik)+'</span>':'')+
-        '<div style="margin-top:12px"><button class="btn sm primary" type="submit">Yuborish</button></div></form>';
+        '<label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" name="rozilik"'+(st.vals.rozilik?' checked':'')+'> 我已阅读宿舍规定</label>'+(st.xato.rozilik?'<span class="a17-err">'+esc(st.xato.rozilik)+'</span>':'')+
+        '<div style="margin-top:12px"><button class="btn sm primary" type="submit">发送</button></div></form>';
       page.querySelector('form').addEventListener('submit',function(ev){ev.preventDefault(); read(); send(false);});
     }
     function read(){
@@ -831,41 +831,41 @@ code{color:var(--accent)}
     function rules(v){
       var r=[], ism=v.ism.trim(), em=v.email.trim(), tel=v.telefon.replace(/[\s\-()]/g,''), y=v.yosh.trim();
       var yi=/^[+-]?(0|[1-9]\d*)$/.test(y)?parseInt(y,10):false;
-      r.push(['ism',"mb_strlen(trim($_POST['ism'])) >= 3",Array.from(ism).length>=3,'名称至少3个字母']);
-      r.push(['email',"filter_var($email, FILTER_VALIDATE_EMAIL) !== false",/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(em)&&em.indexOf('..')<0,'电子邮件地址是不正确的']);
-      r.push(['telefon',"preg_match('/^\\+998\\d{9}$/', $telefon) === 1",/^\+998\d{9}$/.test(tel),'设置电话为 + 998XXXXXXX']);
-      r.push(['yosh',"filter_var($yosh, FILTER_VALIDATE_INT, [16..35]) !== false",yi!==false&&yi>=16&&yi<=35,'年龄为16至35整数']);
-      r.push(['fakultet',"in_array($fakultet, ['kif','mat','fil','tar'], true)",['kif','mat','fil','tar'].indexOf(v.fakultet)>=0,'Fakultetni tanlang']);
-      r.push(['rozilik',"isset($_POST['rozilik'])",v.rozilik,'标记您已熟悉这些规则']);
+      r.push(['ism',"mb_strlen(trim($_POST['ism'])) >= 3",Array.from(ism).length>=3,'姓名至少要有 3 个字母']);
+      r.push(['email',"filter_var($email, FILTER_VALIDATE_EMAIL) !== false",/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(em)&&em.indexOf('..')<0,'邮箱地址不正确']);
+      r.push(['telefon',"preg_match('/^\\+998\\d{9}$/', $telefon) === 1",/^\+998\d{9}$/.test(tel),'电话应为 +998XXXXXXXXX 格式']);
+      r.push(['yosh',"filter_var($yosh, FILTER_VALIDATE_INT, [16..35]) !== false",yi!==false&&yi>=16&&yi<=35,'年龄应为 16 到 35 的整数']);
+      r.push(['fakultet',"in_array($fakultet, ['kif','mat','fil','tar'], true)",['kif','mat','fil','tar'].indexOf(v.fakultet)>=0,'请选择院系']);
+      r.push(['rozilik',"isset($_POST['rozilik'])",v.rozilik,'请勾选表示已阅读规定']);
       return r;
     }
     function send(resend){
       var v=st.vals, pairs=[['ism',v.ism],['email',v.email],['telefon',v.telefon],['yosh',v.yosh],['fakultet',v.fakultet]];
       if(v.rozilik) pairs.push(['rozilik','on']);
       var body=pairs.map(function(p){return p[0]+'='+enc(p[1]);}).join('&');
-      st.panel.req='POST /ariza.php HTTP/1.1\nHost: ttj.adu.uz\nContent-Type: application/x-www-form-urlencoded\nContent-Length: '+body.length+'\nCookie: PHPSESSID=7f3a…\n\n'+body+'\n\n// E’tibor bering: bo‘sh joy → «+», o‘zbekcha ‘ belgisi → %E2%80%98\n// Belgilanmagan checkbox so‘rovda umuman yo‘q.';
-      st.panel.post='print_r($_POST);\n\nArray\n(\n'+pairs.map(function(p){return '    ['+p[0]+'] => '+p[1];}).join('\n')+'\n)'+(v.rozilik?'':'\n\n// [rozilik] yo‘q — isset($_POST[\'rozilik\']) === false');
+      st.panel.req='POST /ariza.php HTTP/1.1\nHost: ttj.adu.uz\nContent-Type: application/x-www-form-urlencoded\nContent-Length: '+body.length+'\nCookie: PHPSESSID=7f3a…\n\n'+body+'\n\n// 注意：空格 → “+”，乌兹别克语字符 ‘ → %E2%80%98\n// 未勾选的复选框在请求中根本不存在。';
+      st.panel.post='print_r($_POST);\n\nArray\n(\n'+pairs.map(function(p){return '    ['+p[0]+'] => '+p[1];}).join('\n')+'\n)'+(v.rozilik?'':'\n\n// 没有 [rozilik]——isset($_POST[\'rozilik\']) === false');
       var r=rules(v), x={};
       st.panel.val=r.map(function(q){ if(!q[2]) x[q[0]]=q[3]; return (q[2]?'✓ ':'✕ ')+q[1]+(q[2]?'':'\n    → $xatolar[\''+q[0]+'\'] = \''+q[3]+'\';'); }).join('\n')+'\n\ncount($xatolar) = '+Object.keys(x).length;
       st.xato=x; st.last='POST';
-      addLog((resend?'⟳ QAYTA ':'')+'POST /ariza.php ('+body.length+' bayt)',resend?'w':'');
+      addLog((resend?'⟳ 重复 ':'')+'POST /ariza.php ('+body.length+' 字节）',resend?'w':'');
       if(Object.keys(x).length){
         st.panel.res='HTTP/1.1 200 OK\nContent-Type: text/html; charset=UTF-8\n\n<!-- forma QAYTA chiqarildi: -->\n<!-- • xato xabarlari maydonlar ostida -->\n<!-- • kiritilgan qiymatlar saqlangan (sticky) -->\n<!-- • har bir qiymat htmlspecialchars() dan o‘tgan -->\n<input name="ism" value="'+esc(v.ism)+'">';
-        addLog('← 200 OK: '+Object.keys(x).length+' 这是一个错误，表格重新出现了','b');
+        addLog('← 200 OK: '+Object.keys(x).length+' 个错误，表单重新显示','b');
         renderForm(); url.textContent='https://ttj.adu.uz/ariza.php';
       } else {
         st.n++; nEl.textContent=st.n;
-        if(resend) addLog('⚠ Bazaga '+st.n+'- 添加条目 同样的申请重复！','b'); else addLog('INSERT INTO arizalar … → id = '+st.n,'g');
+        if(resend) addLog('⚠ 向数据库 '+st.n+'号记录已添加——同一份申请重复了！','b'); else addLog('INSERT INTO arizalar … → id = '+st.n,'g');
         if(prg.checked){
-          st.panel.res='HTTP/1.1 303 See Other\nLocation: /rahmat.php\n\n// brauzer o‘zi yangi so‘rov yuboradi:\nGET /rahmat.php HTTP/1.1\nHost: ttj.adu.uz\n\nHTTP/1.1 200 OK\n<h2>Arizangiz qabul qilindi</h2>';
+          st.panel.res='HTTP/1.1 303 See Other\nLocation: /rahmat.php\n\n// 浏览器自动发送新请求：\nGET /rahmat.php HTTP/1.1\nHost: ttj.adu.uz\n\nHTTP/1.1 200 OK\n<h2>您的申请已受理</h2>';
           addLog('← 303 See Other → Location: /rahmat.php','g'); addLog('GET /rahmat.php → 200 OK','g');
           st.last='GET'; url.textContent='https://ttj.adu.uz/rahmat.php';
         } else {
-          st.panel.res='HTTP/1.1 200 OK\n\n<h2>Arizangiz qabul qilindi</h2>\n\n// ⚠ Sahifa POST javobi sifatida ko‘rsatildi.\n// Manzil satrida hali ham /ariza.php, brauzer tarixida — POST.\n// F5 bosilsa, brauzer formani QAYTA yuborishni taklif qiladi.';
-          addLog('← 200 OK （没有PRG）： 页面POST回复','w'); url.textContent='https://ttj.adu.uz/ariza.php';
+          st.panel.res='HTTP/1.1 200 OK\n\n<h2>您的申请已受理</h2>\n\n// ⚠ 页面是作为 POST 响应显示的。\n// 地址栏仍是 /ariza.php，浏览器历史记录里是 POST。\n// 按 F5 时浏览器会提示再次提交表单。';
+          addLog('← 200 OK（未用 PRG）：页面是 POST 响应','w'); url.textContent='https://ttj.adu.uz/ariza.php';
         }
         st.view='ok';
-        page.innerHTML='<div class="a17-ok"><b>✅ 您的申请已获准</b><p style="margin:6px 0 0">谢谢你 '+esc(v.ism.trim())+'结果将通过电报发送给你.</p></div><p style="margin-top:12px"><button class="btn sm a17-new" type="button">新申请</button></p>';
+        page.innerHTML='<div class="a17-ok"><b>✅ 您的申请已受理</b><p style="margin:6px 0 0">谢谢， '+esc(v.ism.trim())+'！结果将通过 Telegram 发送。</p></div><p style="margin-top:12px"><button class="btn sm a17-new" type="button">📝 新申请</button></p>';
         page.querySelector('.a17-new').addEventListener('click',function(){ st.vals={ism:'',email:'',telefon:'',yosh:'',fakultet:'',rozilik:false}; st.xato={}; st.last='GET'; url.textContent='https://ttj.adu.uz/ariza.php'; addLog('GET /ariza.php → 200 OK（空表单）'); renderForm(); });
       }
       show(st.tab);
@@ -874,16 +874,16 @@ code{color:var(--accent)}
       var old=page.querySelector('.a17-dlg'); if(old) return;
       if(st.last==='POST'){
         var d=document.createElement('div'); d.className='a17-dlg';
-        d.innerHTML='<b>确认重新发送表格</b><p style="margin:6px 0">您输入的数据将被转发.此操作 （如付款或申请） 可能会重复.</p><button class="btn sm a17-yes" type="button">继续使用</button> <button class="btn sm a17-no" type="button">取消使用</button>';
+        d.innerHTML='<b>确认重新提交表单</b><p style="margin:6px 0">您输入的信息将再次发送。该操作（如付款或申请）可能会重复执行。</p><button class="btn sm a17-yes" type="button">继续</button> <button class="btn sm a17-no" type="button">取消</button>';
         page.appendChild(d);
         d.querySelector('.a17-yes').addEventListener('click',function(){ d.remove(); send(true); });
-        d.querySelector('.a17-no').addEventListener('click',function(){ d.remove(); addLog('F5 bekor qilindi'); });
+        d.querySelector('.a17-no').addEventListener('click',function(){ d.remove(); addLog('F5 已取消'); });
       } else {
-        addLog('⟳ GET '+url.textContent.replace('https://ttj.adu.uz','')+' → 200 OK （安全更新，没有重复）','g');
+        addLog('⟳ GET '+url.textContent.replace('https://ttj.adu.uz','')+' → 200 OK（安全刷新，没有任何操作重复）','g');
       }
     });
-    w.querySelector('.a17-demo').addEventListener('click',function(){ st.vals={ism:' Al ',email:'aziza@mail',telefon:'90 123 45 67',yosh:'15',fakultet:'',rozilik:false}; st.xato={}; renderForm(); addLog('(namuna to‘ldirildi — endi «Yuborish» ni bosing)'); });
-    w.querySelector('.a17-demo2').addEventListener('click',function(){ st.vals={ism:'Aziza Karimova',email:'aziza.karimova@mail.uz',telefon:'+998 (90) 123-45-67',yosh:'19',fakultet:'kif',rozilik:true}; st.xato={}; renderForm(); addLog('(namuna to‘ldirildi — endi «Yuborish» ni bosing)'); });
+    w.querySelector('.a17-demo').addEventListener('click',function(){ st.vals={ism:' Al ',email:'aziza@mail',telefon:'90 123 45 67',yosh:'15',fakultet:'',rozilik:false}; st.xato={}; renderForm(); addLog('（示例已填好——现在点击“提交”）'); });
+    w.querySelector('.a17-demo2').addEventListener('click',function(){ st.vals={ism:'Aziza Karimova',email:'aziza.karimova@mail.uz',telefon:'+998 (90) 123-45-67',yosh:'19',fakultet:'kif',rozilik:true}; st.xato={}; renderForm(); addLog('（示例已填好——现在点击“提交”）'); });
     renderForm();
   })();
   </script>
@@ -990,34 +990,34 @@ $ism = $email = $telefon = $yosh = <span class="ts">''</span>;
   (function(){
     var w=document.getElementById('a17-flt'); if(!w) return;
     var sel=w.querySelector('.a17-f'), inp=w.querySelector('.a17-v'), code=w.querySelector('.a17-code'), why=w.querySelector('.a17-why'), chips=w.querySelector('.a17-chips');
-    var NAMUNA={int:['12','12abc',' 42 ','012','0','-7','+5','3.0'],intr:['16','35','36','15','20','0'],float:['3.5','3,5','1e3','.5','abc'],email:['aziza@mail.uz','aziza@@mail.uz',' aziza@mail.uz','ali.vali@adu.uz','ali@mail..uz 在'],url:['https://my.gov.uz','my.gov.uz','http://localhost/lab17','javascript:alert(1)'],bool:['yes','on','1','true','no','0','','salom']};
+    var NAMUNA={int:['12','12abc',' 42 ','012','0','-7','+5','3.0'],intr:['16','35','36','15','20','0'],float:['3.5','3,5','1e3','.5','abc'],email:['aziza@mail.uz','aziza@@mail.uz',' aziza@mail.uz','ali.vali@adu.uz','ali@mail..uz'],url:['https://my.gov.uz','my.gov.uz','http://localhost/lab17','javascript:alert(1)'],bool:['yes','on','1','true','no','0','','salom']};
     function tr(s){return s.replace(/^[ \t\n\r\v\f]+|[ \t\n\r\v\f]+$/g,'');}
     function vd(v){ if(v===false) return 'bool(false)'; if(v===true) return 'bool(true)'; if(v&&typeof v==='object') return (v.isInt?'int(':'float(')+v.n+')'; return 'string('+new TextEncoder().encode(v).length+') "'+v+'"'; }
     function run(f,s){
       var t=tr(s);
       if(f==='int'||f==='intr'){
-        if(!/^[+-]?(0|[1-9][0-9]*)$/.test(t)) return [false, t===''?'空行不是一个整数.':(/^[+-]?0[0-9]+$/.test(t)?'首为0的数字 （012） 不能被认为是整数 （需要一个单独的标志来表示8）.':(/^[+-]?[0-9]*[.,eE]/.test(t)?'整数是我们所期待的：点，或等级符号.':'有无数的符号， PHP 不会把 12abc切成 12 而完全拒绝它.'))];
+        if(!/^[+-]?(0|[1-9][0-9]*)$/.test(t)) return [false, t===''?'空字符串不是整数。':(/^[+-]?0[0-9]+$/.test(t)?'以 0 开头的数（012）不被当作整数接受（八进制需要单独的标志）。':(/^[+-]?[0-9]*[.,eE]/.test(t)?'应为整数：其中含有点、逗号或指数符号。':'含有非数字字符——PHP 不会把“12abc”截成 12，而是整个拒绝。'))];
         var n=parseInt(t,10);
-        if(f==='intr'&&(n<16||n>35)) return [false,'Son to‘g‘ri, lekin min_range=16 / max_range=35 oralig‘idan tashqarida.'];
-        return [{n:n,isInt:true}, n===0?'Diqqat: natija int(0). «if (!$y)» deb yozsangiz, bu to‘g‘ri qiymat xato deb topiladi! Har doim «=== false» bilan solishtiring.':(s!==t?'忽略了前后空格.':'Butun son.')];
+        if(f==='intr'&&(n<16||n>35)) return [false,'数字有效，但超出 min_range=16 / max_range=35 的范围。'];
+        return [{n:n,isInt:true}, n===0?'注意：结果是 int(0)。如果写“if (!$y)”，这个合法值会被当成错误！一定要用“=== false”比较。':(s!==t?'忽略了首尾空格。':'整数。')];
       }
       if(f==='float'){
-        if(!/^[+-]?((\d+(\.\d*)?)|(\.\d+))([eE][+-]?\d+)?$/.test(t)) return [false, t.indexOf(',')>=0?'分数等待的是以为代表的 PHP 点 （或 FILTER_FLAG_ALLOW_THOUSAND 和小数选项）.':'这不是一个实数.'];
-        var x=parseFloat(t); return [{n:(Number.isInteger(x)?String(x):String(x)),isInt:false},'Haqiqiy son.'];
+        if(!/^[+-]?((\d+(\.\d*)?)|(\.\d+))([eE][+-]?\d+)?$/.test(t)) return [false, t.indexOf(',')>=0?'小数部分用了逗号——PHP 要求用点（或使用 FILTER_FLAG_ALLOW_THOUSAND 和 decimal 选项）。':'不是实数。'];
+        var x=parseFloat(t); return [{n:(Number.isInteger(x)?String(x):String(x)),isInt:false},'实数。'];
       }
       if(f==='email'){
         var ok=/^[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+(\.[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+)*@[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(s);
-        return ok?[s,'电子邮件的格式是正确的，结果是原始行.']:[false, s!==t?'Email filtri bo‘shliqlarni o‘zi olib tashlamaydi — avval trim() qiling.':'Email formati buzilgan (ikkita @, ketma-ket nuqtalar, domen yo‘q va h.k.).'];
+        return ok?[s,'邮箱格式正确——结果就是原字符串本身。']:[false, s!==t?'邮箱过滤器不会自动去空格——请先 trim()。':'邮箱格式错误（两个 @、连续的点、缺少域名等）。'];
       }
       if(f==='url'){
         var m=/^([a-z][a-z0-9+.-]*):\/\/([^\s\/?#]+)([^\s]*)$/i.exec(s);
-        return m?[s,'URL 结构是正确的 （schema + host）. 注意：过器不会检查它是否为https，如果需要的话可以单独检查.']:[false, /^javascript:/i.test(s)?'javascript：没有主机 被拒绝了. 但在引用任何方案的URL之前，请自己检查该方案！':'没有 （https：//） 模式或主机.'];
+        return m?[s,'URL 结构正确（协议 + 主机）。注意：过滤器不检查是否为“https”——如需要请另行检查。']:[false, /^javascript:/i.test(s)?'“javascript:”没有主机部分——已拒绝。但任何协议的 URL 放入链接前，都要自己检查协议！':'缺少协议（https://）或主机。'];
       }
       if(f==='bool'){
         var l=t.toLowerCase();
-        if(['1','true','on','yes'].indexOf(l)>=0) return [true,'1，true， on， yes → true.'];
-        if(['0','false','off','no',''].indexOf(l)>=0) return [false,'0，false，off，no 和空行 → false.'];
-        return [false,'不是逻辑值 → false. 使用 FILTER_NULL_ON_FAILURE 标志，则返回 NULL，并且可以使用false来区分不正确的值.'];
+        if(['1','true','on','yes'].indexOf(l)>=0) return [true,'“1, true, on, yes” → true。'];
+        if(['0','false','off','no',''].indexOf(l)>=0) return [false,'“0, false, off, no”和空字符串 → false。'];
+        return [false,'不是布尔值 → false。加上 FILTER_NULL_ON_FAILURE 标志则返回 NULL，可以区分“false”和“无效值”。'];
       }
     }
     var NOM={int:'FILTER_VALIDATE_INT',intr:"FILTER_VALIDATE_INT, ['options' => ['min_range' => 16, 'max_range' => 35]]",float:'FILTER_VALIDATE_FLOAT',email:'FILTER_VALIDATE_EMAIL',url:'FILTER_VALIDATE_URL',bool:'FILTER_VALIDATE_BOOLEAN'};
@@ -1031,7 +1031,7 @@ $ism = $email = $telefon = $yosh = <span class="ts">''</span>;
     }
     function chipsUpd(){
       chips.innerHTML='';
-      NAMUNA[sel.value].forEach(function(v){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=v===''?'(bo‘sh)':'"'+v+'"'; b.addEventListener('click',function(){inp.value=v; upd();}); chips.appendChild(b); });
+      NAMUNA[sel.value].forEach(function(v){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=v===''?'（空）':'"'+v+'"'; b.addEventListener('click',function(){inp.value=v; upd();}); chips.appendChild(b); });
     }
     sel.addEventListener('change',function(){chipsUpd(); inp.value=NAMUNA[sel.value][0]; upd();});
     inp.addEventListener('input',upd);
@@ -1041,11 +1041,11 @@ $ism = $email = $telefon = $yosh = <span class="ts">''</span>;
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="PHP 会做什么？"><script type="application/json">
-  [{"t":"Yo‘q kalit","task":"<p>Formada <code>telefon</code> maydoni umuman yo‘q edi. Kod:</p><pre class=\"code\">$tel = $_POST['telefon'];\necho strlen($tel);</pre>","predict":{"q":"在PHP 8中会发生什么？","o":["返回0没有任何消息","Warning: Undefined array key \"telefon\", keyin 0","致命错误，脚本停止","null chiqadi"],"a":1},"result":"<b>Warning: Undefined array key \"telefon\"</b>, so‘ng <code>0</code>","why":"PHP 8 da mavjud bo‘lmagan kalitga murojaat — ogohlantirish (Warning). Qiymat <code>null</code> bo‘ladi, <code>strlen(null)</code> esa 0 (PHP 8.1+ da yana «Deprecated» ham chiqadi).","more":"Har doim <code>$_POST['telefon'] ?? ''</code> yozing."},
-   {"t":"empty() tuzog‘i","task":"<pre class=\"code\">$_POST['bolalar'] = '0';   // «nechta farzandingiz bor?»\nif (empty($_POST['bolalar'])) {\n    echo 'Maydon to‘ldirilmagan!';\n}</pre>","predict":{"q":"屏幕上会显示什么？","o":["Hech narsa","Maydon to‘ldirilmagan!","0","错误"],"a":1},"result":"<code>Maydon to‘ldirilmagan!</code>","why":"<code>empty()</code> uchun <code>'0'</code> satri ham «bo‘sh» hisoblanadi. Foydalanuvchi to‘g‘ri javob (0) bergan bo‘lsa ham, xato chiqadi.","more":"To‘ldirilganlikni <code>trim($x) === ''</code> bilan tekshiring."},
-   {"t":"Chiqishni himoyalash","task":"<pre class=\"code\">$ism = '&lt;b&gt;Ali&lt;/b&gt; \"Vali\"';\necho htmlspecialchars($ism);</pre>","predict":{"q":"页面的源代码显示了什么？","o":["<code>&lt;b&gt;Ali&lt;/b&gt; \"Vali\"</code>","<code>&amp;lt;b&amp;gt;Ali&amp;lt;/b&amp;gt; &amp;quot;Vali&amp;quot;</code>","<code>Ali Vali</code>","Bo‘sh satr"],"a":1},"result":"<code>&amp;lt;b&amp;gt;Ali&amp;lt;/b&amp;gt; &amp;quot;Vali&amp;quot;</code> — brauzerda esa matn sifatida <code>&lt;b&gt;Ali&lt;/b&gt; \"Vali\"</code>","why":"符号变成实体：浏览器将它们显示为文本，而不是标签."},
-   {"t":"Belgilanmagan checkbox","task":"<pre class=\"code\">&lt;input type=\"checkbox\" name=\"obuna\" value=\"ha\"&gt;\n// foydalanuvchi belgilamadi va yubordi\nvar_dump(isset($_POST['obuna']));</pre>","predict":{"q":"Natija?","o":["bool(true)","bool(false)","string(0) \"\"","string(2) \"ha\""],"a":1},"result":"<code>bool(false)</code>","why":"查询中没有任何未选项的 checkbox  关键不存在.","more":"Shuning uchun «roziman» kabi maydonlar <code>isset()</code> bilan tekshiriladi."},
-   {"t":"exit unutilsa","task":"<pre class=\"code\">if (!$xatolar) {\n    header('Location: rahmat.php', true, 303);\n}\necho 'Forma: …';\n// pastda yana 200 qator HTML</pre>","predict":{"q":"Nima bo‘ladi?","o":["Hech narsa — header() skriptni to‘xtatadi","浏览器被重定向，但服务器仍然执行下面的代码","错误：位置不正确","打开页面两次"],"a":1},"result":"脚本执行到底","why":"<code>header()</code> faqat sarlavhani qo‘shadi, skriptni to‘xtatmaydi. Pastda bazaga yozish yoki maxfiy ma’lumot chiqarish bo‘lsa, u ham bajariladi.","more":"<code>header('Location: …'); exit;</code> — doim juft."}]
+  [{"t":"不存在的键","task":"<p>表单中根本没有 <code>telefon</code> 字段。代码：</p><pre class=\"code\">$tel = $_POST['telefon'];\necho strlen($tel);</pre>","predict":{"q":"在 PHP 8 中会发生什么？","o":["输出 0，没有任何提示","Warning: Undefined array key \"telefon\"，然后输出 0","Fatal error，脚本停止","输出 null"],"a":1},"result":"<b>Warning: Undefined array key \"telefon\"</b>，然后是 <code>0</code>","why":"在 PHP 8 中访问不存在的键会产生警告（Warning）。值为 <code>null</code>，<code>strlen(null)</code> 为 0（PHP 8.1+ 还会出现“Deprecated”）。","more":"一定要写 <code>$_POST['telefon'] ?? ''</code>。"},
+   {"t":"empty() 的陷阱","task":"<pre class=\"code\">$_POST['bolalar'] = '0';   // «nechta farzandingiz bor?»\nif (empty($_POST['bolalar'])) {\n    echo 'Maydon to‘ldirilmagan!';\n}</pre>","predict":{"q":"屏幕上会显示什么？","o":["什么都没有","Maydon to‘ldirilmagan!","0","错误"],"a":1},"result":"<code>Maydon to‘ldirilmagan!</code>","why":"对 <code>empty()</code> 来说，字符串 <code>'0'</code> 也算“空”。即使用户给出了正确答案（0），也会报错。","more":"判断是否已填写请用 <code>trim($x) === ''</code>。"},
+   {"t":"输出转义","task":"<pre class=\"code\">$ism = '&lt;b&gt;Ali&lt;/b&gt; \"Vali\"';\necho htmlspecialchars($ism);</pre>","predict":{"q":"查看页面源代码（View Source）会看到什么？","o":["<code>&lt;b&gt;Ali&lt;/b&gt; \"Vali\"</code>","<code>&amp;lt;b&amp;gt;Ali&amp;lt;/b&amp;gt; &amp;quot;Vali&amp;quot;</code>","<code>Ali Vali</code>","空字符串"],"a":1},"result":"<code>&amp;lt;b&amp;gt;Ali&amp;lt;/b&amp;gt; &amp;quot;Vali&amp;quot;</code>——浏览器则把它作为文本显示：<code>&lt;b&gt;Ali&lt;/b&gt; \"Vali\"</code>","why":"字符变成了实体：浏览器把它们当普通文本而非标签显示。加粗和脚本都不会生效。"},
+   {"t":"未勾选的复选框","task":"<pre class=\"code\">&lt;input type=\"checkbox\" name=\"obuna\" value=\"ha\"&gt;\n// 用户没有勾选就提交了\nvar_dump(isset($_POST['obuna']));</pre>","predict":{"q":"结果是什么？","o":["bool(true)","bool(false)","string(0) \"\"","string(2) \"ha\""],"a":1},"result":"<code>bool(false)</code>","why":"未勾选的复选框在请求中根本不存在——没有这个键。","more":"因此“我同意”之类的字段要用 <code>isset()</code> 检查。"},
+   {"t":"如果忘了写 exit","task":"<pre class=\"code\">if (!$xatolar) {\n    header('Location: rahmat.php', true, 303);\n}\necho 'Forma: …';\n// pastda yana 200 qator HTML</pre>","predict":{"q":"会发生什么？","o":["什么也不发生——header() 会终止脚本","浏览器会跳转，但服务器仍会执行下面的代码","错误：Location 不正确","页面打开两次"],"a":1},"result":"脚本会一直执行到结束","why":"<code>header()</code> 只添加响应头，不会终止脚本。如果下面有写数据库或输出机密数据的代码，同样会执行。","more":"<code>header('Location: …'); exit;</code>——始终成对使用。"}]
   </script></div>
 </section>
 
@@ -1078,10 +1078,10 @@ document.addEventListener('submit', function (e) {
   <script type="application/json" class="talablar">[
    {"sel":"form[method=post i]","nom":"method=\"post\""},
    {"sel":"form[action='ariza.php']","nom":"action=\"ariza.php\""},
-   {"js":"return ['ism','email','telefon','yosh'].every(function(n){return !!document.querySelector('form input[name='+n+']');});","nom":"只有四个字段：姓名，电子邮件，电话和年龄"},
-   {"js":"return !!document.querySelector('input[name=email][type=email]') && !!document.querySelector('input[name=telefon][type=tel]') && !!document.querySelector('input[name=yosh][type=number]');","nom":"匹配类型：电子邮件，电话，号码"},
-   {"js":"var ins=document.querySelectorAll('form input'); if(ins.length<4) return false; for(var i=0;i<ins.length;i++){ if(!ins[i].id || !document.querySelector('label[for=\"'+ins[i].id+'\"]')) return false; } return true;","nom":"每个字段都有 id 号和相关的 label for"},
-   {"js":"var b=document.querySelector('form button'); return !!b && b.getAttribute('type')==='submit';","nom":"Tugmada aniq type=\"submit\""}
+   {"js":"return ['ism','email','telefon','yosh'].every(function(n){return !!document.querySelector('form input[name='+n+']');});","nom":"四个字段的 name：ism、email、telefon、yosh"},
+   {"js":"return !!document.querySelector('input[name=email][type=email]') && !!document.querySelector('input[name=telefon][type=tel]') && !!document.querySelector('input[name=yosh][type=number]');","nom":"类型匹配：email、tel、number"},
+   {"js":"var ins=document.querySelectorAll('form input'); if(ins.length<4) return false; for(var i=0;i<ins.length;i++){ if(!ins[i].id || !document.querySelector('label[for=\"'+ins[i].id+'\"]')) return false; } return true;","nom":"每个字段都有 id 和关联的 label for"},
+   {"js":"var b=document.querySelector('form button'); return !!b && b.getAttribute('type')==='submit';","nom":"按钮明确写有 type=\"submit\""}
   ]</script>
   <script type="text/plain" class="yechim">
 <h3>🏠 TTJ’ga ariza</h3>
@@ -1115,12 +1115,12 @@ document.addEventListener('submit', function (e) {
 });
   </script>
   <script type="application/json" class="talablar">[
-   {"sel":"input[name=ism][required][minlength='3']","nom":"ism: required va minlength=\"3\""},
-   {"sel":"input[name=email][type=email][required]","nom":"email: type=email va required"},
-   {"js":"var t=document.querySelector('input[name=telefon]'); if(!t||!t.getAttribute('pattern')) return false; var r=[]; ['901234567','+998901234567','+99890123456','+9989012345678','+998 90 123 45 67'].forEach(function(v){t.value=v; r.push(t.checkValidity());}); t.value=''; return !r[0]&&r[1]&&!r[2]&&!r[3]&&!r[4];","nom":"电话模式：只有+998和9个数字"},
-   {"js":"var t=document.querySelector('input[name=telefon]'); return !!t && (t.getAttribute('placeholder')||'').indexOf('+998')===0 && (t.getAttribute('title')||'').length>5;","nom":"电话：占位符 +998... 和解释 title"},
-   {"js":"var y=document.querySelector('input[name=yosh]'); if(!y) return false; var r=[]; ['15','16','35','36'].forEach(function(v){y.value=v; r.push(y.checkValidity());}); y.value=''; return !r[0]&&r[1]&&r[2]&&!r[3];","nom":"年龄： 16和35接受， 15和36拒绝 （min/max）"},
-   {"js":"var f=document.querySelector('form'); return !!f && !f.noValidate;","nom":"表格没有novalidate （浏览器验证已启用）"}
+   {"sel":"input[name=ism][required][minlength='3']","nom":"ism：required 且 minlength=\"3\""},
+   {"sel":"input[name=email][type=email][required]","nom":"email：type=email 且 required"},
+   {"js":"var t=document.querySelector('input[name=telefon]'); if(!t||!t.getAttribute('pattern')) return false; var r=[]; ['901234567','+998901234567','+99890123456','+9989012345678','+998 90 123 45 67'].forEach(function(v){t.value=v; r.push(t.checkValidity());}); t.value=''; return !r[0]&&r[1]&&!r[2]&&!r[3]&&!r[4];","nom":"telefon 的 pattern：仅 +998 后接恰好 9 位数字"},
+   {"js":"var t=document.querySelector('input[name=telefon]'); return !!t && (t.getAttribute('placeholder')||'').indexOf('+998')===0 && (t.getAttribute('title')||'').length>5;","nom":"telefon：placeholder “+998…” 和说明性 title"},
+   {"js":"var y=document.querySelector('input[name=yosh]'); if(!y) return false; var r=[]; ['15','16','35','36'].forEach(function(v){y.value=v; r.push(y.checkValidity());}); y.value=''; return !r[0]&&r[1]&&r[2]&&!r[3];","nom":"yosh：接受 16 和 35，拒绝 15 和 36（min/max）"},
+   {"js":"var f=document.querySelector('form'); return !!f && !f.noValidate;","nom":"表单没有 novalidate（启用浏览器校验）"}
   ]</script>
   <script type="text/plain" class="yechim">
 <h3>🏠 TTJ’ga ariza</h3>
@@ -1156,13 +1156,13 @@ document.getElementById('kirit').addEventListener('input', yangila);
 yangila();
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"return typeof window.tozala==='function';","nom":"具有清洗功能"},
-   {"js":"return window.tozala('<b>Ali</b>')==='&lt;b&gt;Ali&lt;/b&gt;';","nom":"< va > → &lt; va &gt;"},
+   {"js":"return typeof window.tozala==='function';","nom":"存在 tozala 函数"},
+   {"js":"return window.tozala('<b>Ali</b>')==='&lt;b&gt;Ali&lt;/b&gt;';","nom":"< va > → &lt; 和 &gt;"},
    {"js":"return window.tozala('Tom & Jerry')==='Tom &amp; Jerry';","nom":"& → &amp;"},
-   {"js":"return window.tozala('\"salom\"')==='&quot;salom&quot;' && window.tozala(\"O'Brien\")==='O&#039;Brien';","nom":"Qo‘shtirnoqlar: \" → &quot;, ' → &#039;"},
-   {"js":"return window.tozala('&lt;')==='&amp;lt;';","nom":"& birinchi almashtiriladi (&lt; → &amp;lt;, PHP kabi)"},
-   {"js":"return window.tozala('Oydin ko‘li, 2026-yil')==='Oydin ko‘li, 2026-yil';","nom":"简体文本和中文版不变"},
-   {"js":"var j=document.getElementById('jonli'); return !!j && j.querySelector('b')===null;","nom":"#jonli da <b> teg sifatida ishlamaydi"}
+   {"js":"return window.tozala('\"salom\"')==='&quot;salom&quot;' && window.tozala(\"O'Brien\")==='O&#039;Brien';","nom":"引号：\" → &quot;，' → &#039;"},
+   {"js":"return window.tozala('&lt;')==='&amp;lt;';","nom":"先替换 &（&lt; → &amp;lt;，与 PHP 一样）"},
+   {"js":"return window.tozala('Oydin ko‘li, 2026-yil')==='Oydin ko‘li, 2026-yil';","nom":"普通文本和乌兹别克语字符 ‘ 保持不变"},
+   {"js":"var j=document.getElementById('jonli'); return !!j && j.querySelector('b')===null;","nom":"在 #jonli 中，<b> 不会作为标签生效"}
   ]</script></div>
   <details class="qa"><summary>💡 参考答案（JS）：请先自己试一试</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">tozala</span>(s) {
@@ -1198,11 +1198,11 @@ holat();
   </script>
   <script type="application/json" class="talablar">[
    {"js":"return typeof window.emailTogri==='function' && typeof window.telefonTogri==='function';","nom":"两个函数都存在"},
-   {"js":"return window.emailTogri('aziza@mail.uz')===true && window.emailTogri('  ali.vali@adu.uz ')===true;","nom":"正确的电子邮件 （包括空格） → true"},
-   {"js":"return ['aziza@mail','aziza.mail.uz','a b@mail.uz','a@@mail.uz','@mail.uz','aziza@mail.u'].every(function(x){return window.emailTogri(x)===false;});","nom":"错误的电子邮件 → false （一个，@你，空白，两个 @， ...）"},
-   {"js":"return window.telefonTogri('+998901234567')===true && window.telefonTogri('+998 (90) 123-45-67')===true && window.telefonTogri(' +998 90 123 45 67 ')===true;","nom":"实数 （空格，括号，带条） → true"},
-   {"js":"return ['901234567','+99890123456','+9989012345678','+998 90 123 45 6a','998901234567'].every(function(x){return window.telefonTogri(x)===false;});","nom":"不正确的电话 → false"},
-   {"js":"return window.emailTogri('ALI@MAIL.UZ')===true;","nom":"也可以接受大写电子邮件"}
+   {"js":"return window.emailTogri('aziza@mail.uz')===true && window.emailTogri('  ali.vali@adu.uz ')===true;","nom":"正确的邮箱（即使两端有空格）→ true"},
+   {"js":"return ['aziza@mail','aziza.mail.uz','a b@mail.uz','a@@mail.uz','@mail.uz','aziza@mail.u'].every(function(x){return window.emailTogri(x)===false;});","nom":"错误的邮箱 → false（无后缀、无 @、含空格、两个 @ 等）"},
+   {"js":"return window.telefonTogri('+998901234567')===true && window.telefonTogri('+998 (90) 123-45-67')===true && window.telefonTogri(' +998 90 123 45 67 ')===true;","nom":"正确的电话号码（含空格、括号、连字符）→ true"},
+   {"js":"return ['901234567','+99890123456','+9989012345678','+998 90 123 45 6a','998901234567'].every(function(x){return window.telefonTogri(x)===false;});","nom":"错误的电话号码 → false"},
+   {"js":"return window.emailTogri('ALI@MAIL.UZ')===true;","nom":"大写邮箱也接受"}
   ]</script></div>
   <details class="qa"><summary>💡 参考答案（JS）</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">emailTogri</span>(s) {
@@ -1231,12 +1231,12 @@ document.getElementById('sinov').textContent = JSON.stringify(
   tekshirForma({ ism: ' Al ', email: 'x@y', telefon: '+998901234567', yosh: '15', fakultet: '' }), null, 2);
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var r=window.tekshirForma({ism:'Aziza',email:'aziza@mail.uz',telefon:'+998 90 123 45 67',yosh:'19',fakultet:'kif'}); return !!r && typeof r==='object' && Object.keys(r).length===0;","nom":"正确的数据 → 空对象"},
-   {"js":"var r=window.tekshirForma({}); return Object.keys(r).length===5;","nom":"空对象 （没有钥匙） → 5个错误，不会崩"},
-   {"js":"var r=window.tekshirForma({ism:'  Al  ',email:'aziza@mail.uz',telefon:'+998901234567',yosh:'20',fakultet:'mat'}); return r.ism==='Ism kamida 3 harf' && Object.keys(r).length===1;","nom":"名称： 在trim后检查，消息清晰"},
-   {"js":"var r=window.tekshirForma({ism:'Aziza',email:'aziza@mail',telefon:'90 123',yosh:'20',fakultet:'mat'}); return r.email==='Email noto‘g‘ri' && r.telefon==='Telefon formati: +998XXXXXXXXX';","nom":"电子邮件和电话信息是明确的"},
-   {"js":"var b={ism:'Aziza',email:'a@b.uz',telefon:'+998901234567',fakultet:'mat'}; function y(v){b.yosh=v; return !window.tekshirForma(b).yosh;} return y('16')&&y('35')&&y(' 20 ')&&!y('15')&&!y('36')&&!y('20a')&&!y('')&&!y('2.5');","nom":"yosh: 16 va 35 — to‘g‘ri; 15, 36, 20a, 2.5, bo‘sh — xato"},
-   {"js":"var r=window.tekshirForma({ism:'Aziza',email:'a@b.uz',telefon:'+998901234567',yosh:'20',fakultet:''}); return r.fakultet==='Fakultetni tanlang';","nom":"如果没有选择学院 消息"}
+   {"js":"var r=window.tekshirForma({ism:'Aziza',email:'aziza@mail.uz',telefon:'+998 90 123 45 67',yosh:'19',fakultet:'kif'}); return !!r && typeof r==='object' && Object.keys(r).length===0;","nom":"数据正确 → 空对象"},
+   {"js":"var r=window.tekshirForma({}); return Object.keys(r).length===5;","nom":"空对象（没有键）→ 5 个错误，程序不崩溃"},
+   {"js":"var r=window.tekshirForma({ism:'  Al  ',email:'aziza@mail.uz',telefon:'+998901234567',yosh:'20',fakultet:'mat'}); return r.ism==='Ism kamida 3 harf' && Object.keys(r).length===1;","nom":"ism：trim 之后校验，提示明确"},
+   {"js":"var r=window.tekshirForma({ism:'Aziza',email:'aziza@mail',telefon:'90 123',yosh:'20',fakultet:'mat'}); return r.email==='Email noto‘g‘ri' && r.telefon==='Telefon formati: +998XXXXXXXXX';","nom":"邮箱和电话的提示明确"},
+   {"js":"var b={ism:'Aziza',email:'a@b.uz',telefon:'+998901234567',fakultet:'mat'}; function y(v){b.yosh=v; return !window.tekshirForma(b).yosh;} return y('16')&&y('35')&&y(' 20 ')&&!y('15')&&!y('36')&&!y('20a')&&!y('')&&!y('2.5');","nom":"yosh：16 和 35 正确；15、36、20a、2.5、空值报错"},
+   {"js":"var r=window.tekshirForma({ism:'Aziza',email:'a@b.uz',telefon:'+998901234567',yosh:'20',fakultet:''}); return r.fakultet==='Fakultetni tanlang';","nom":"未选择院系时给出提示"}
   ]</script></div>
   <details class="qa"><summary>💡 参考答案（JS）</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">tekshirForma</span>(d) {
@@ -1293,12 +1293,12 @@ forma.addEventListener('submit', function (e) {
 });
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var f=document.getElementById('ariza'); var ev=new window.Event('submit',{cancelable:true,bubbles:true}); f.dispatchEvent(ev); return ev.defaultPrevented;","nom":"无法重新加载表单页面 （preventDefault）"},
-   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','Al'); s('email','x'); s('telefon','123'); s('yosh','40'); s('fakultet',''); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelector('.xato[data-for=email]').textContent==='Email noto‘g‘ri' && document.querySelector('.xato[data-for=fakultet]').textContent==='Fakultetni tanlang';","nom":"错误消息显示在自己的字段下"},
-   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','Al'); s('email','x'); s('telefon','123'); s('yosh','40'); s('fakultet',''); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return f.elements.ism.classList.contains('notogri') && f.elements.yosh.classList.contains('notogri');","nom":"错误的类别"},
-   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','Al'); s('email','x'); s('telefon','1'); s('yosh','1'); s('fakultet',''); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); s('ism','Aziza'); s('email','aziza@mail.uz'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelector('.xato[data-for=ism]').textContent==='' && !f.elements.ism.classList.contains('notogri') && !f.elements.email.classList.contains('notogri') && f.elements.telefon.classList.contains('notogri') && !f.hidden;","nom":"删除已修复的字段信息和类，但仍可看到模块"},
-   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','<b>Aziza</b>'); s('email','aziza@mail.uz'); s('telefon','+998 90 123 45 67'); s('yosh','19'); s('fakultet','kif'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var m=document.getElementById('muvaffaqiyat'); return m.querySelector('b')===null && m.textContent.indexOf('<b>Aziza</b>')>=0;","nom":"成功通知与 textContent （HTML 已关闭）"},
-   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','  Aziza '); s('email','aziza@mail.uz'); s('telefon','+998901234567'); s('yosh','19'); s('fakultet','kif'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var m=document.getElementById('muvaffaqiyat'); return f.hidden===true && m.hidden===false && m.textContent==='Rahmat, Aziza! Arizangiz qabul qilindi.';","nom":"在正确的信息中，子会隐藏起来，然后出现\"谢谢你！"}
+   {"js":"var f=document.getElementById('ariza'); var ev=new window.Event('submit',{cancelable:true,bubbles:true}); f.dispatchEvent(ev); return ev.defaultPrevented;","nom":"表单不会重新加载页面（preventDefault）"},
+   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','Al'); s('email','x'); s('telefon','123'); s('yosh','40'); s('fakultet',''); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelector('.xato[data-for=email]').textContent==='Email noto‘g‘ri' && document.querySelector('.xato[data-for=fakultet]').textContent==='Fakultetni tanlang';","nom":"错误提示显示在各自字段下方"},
+   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','Al'); s('email','x'); s('telefon','123'); s('yosh','40'); s('fakultet',''); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return f.elements.ism.classList.contains('notogri') && f.elements.yosh.classList.contains('notogri');","nom":"出错字段带 notogri 类"},
+   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','Al'); s('email','x'); s('telefon','1'); s('yosh','1'); s('fakultet',''); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); s('ism','Aziza'); s('email','aziza@mail.uz'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelector('.xato[data-for=ism]').textContent==='' && !f.elements.ism.classList.contains('notogri') && !f.elements.email.classList.contains('notogri') && f.elements.telefon.classList.contains('notogri') && !f.hidden;","nom":"修正后的字段清除提示和类，表单仍显示"},
+   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','<b>Aziza</b>'); s('email','aziza@mail.uz'); s('telefon','+998 90 123 45 67'); s('yosh','19'); s('fakultet','kif'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var m=document.getElementById('muvaffaqiyat'); return m.querySelector('b')===null && m.textContent.indexOf('<b>Aziza</b>')>=0;","nom":"成功提示用 textContent 设置（HTML 不生效）"},
+   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','  Aziza '); s('email','aziza@mail.uz'); s('telefon','+998901234567'); s('yosh','19'); s('fakultet','kif'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var m=document.getElementById('muvaffaqiyat'); return f.hidden===true && m.hidden===false && m.textContent==='Rahmat, Aziza! Arizangiz qabul qilindi.';","nom":"数据正确时：隐藏表单，显示“Rahmat, Aziza! …”"}
   ]</script></div>
   <details class="qa"><summary>💡 参考答案（JS，submit 内部）</summary>
 <pre class="code">forma.addEventListener(<span class="ts">'submit'</span>, <span class="tk">function</span> (e) {
@@ -1344,12 +1344,12 @@ document.getElementById('f').innerHTML = html;
 document.getElementById('kod').textContent = html;
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"return typeof window.maydon==='function';","nom":"已存在的方位函数"},
-   {"js":"return window.maydon('ism','Aziza','')==='<input name=\"ism\" value=\"Aziza\">';","nom":"Oddiy qiymat: <input name=\"ism\" value=\"Aziza\">"},
-   {"js":"return window.maydon('yosh',undefined,'')==='<input name=\"yosh\" value=\"\">' && window.maydon('yosh',null)==='<input name=\"yosh\" value=\"\">';","nom":"undefined/null qiymat → value=\"\""},
-   {"js":"return window.maydon('ism','\"><b>x</b>','')==='<input name=\"ism\" value=\"&quot;&gt;&lt;b&gt;x&lt;/b&gt;\">';","nom":"清除值： 不能从属性中删除"},
-   {"js":"return window.maydon('email','a@b','Email noto‘g‘ri')==='<input name=\"email\" value=\"a@b\"><small class=\"xato\">Email noto‘g‘ri</small>';","nom":"Xato bo‘lsa — small.xato darhol qo‘shiladi"},
-   {"js":"var f=document.getElementById('f'); return !!f.querySelector('input[name=ism]') && f.querySelector('b')===null && f.querySelector('input[name=ism]').value==='Al\"><b>hack</b>';","nom":"页面的攻击文本不是标签，而是值"}
+   {"js":"return typeof window.maydon==='function';","nom":"存在 maydon 函数"},
+   {"js":"return window.maydon('ism','Aziza','')==='<input name=\"ism\" value=\"Aziza\">';","nom":"普通值：<input name=\"ism\" value=\"Aziza\">"},
+   {"js":"return window.maydon('yosh',undefined,'')==='<input name=\"yosh\" value=\"\">' && window.maydon('yosh',null)==='<input name=\"yosh\" value=\"\">';","nom":"undefined/null 值 → value=\"\""},
+   {"js":"return window.maydon('ism','\"><b>x</b>','')==='<input name=\"ism\" value=\"&quot;&gt;&lt;b&gt;x&lt;/b&gt;\">';","nom":"值经过清理：无法从属性中“逃逸”"},
+   {"js":"return window.maydon('email','a@b','Email noto‘g‘ri')==='<input name=\"email\" value=\"a@b\"><small class=\"xato\">Email noto‘g‘ri</small>';","nom":"有错误时立即添加 small.xato"},
+   {"js":"var f=document.getElementById('f'); return !!f.querySelector('input[name=ism]') && f.querySelector('b')===null && f.querySelector('input[name=ism]').value==='Al\"><b>hack</b>';","nom":"攻击文本在页面上只是值，而不是标签"}
   ]</script></div>
   <details class="qa"><summary>💡 参考答案（JS）</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">maydon</span>(nom, qiymat, xato) {
@@ -1377,11 +1377,11 @@ input { padding: 6px 10px; border-radius: 8px; }
   </script>
   <script type="application/json" class="talablar">[
    {"js":"return window.getComputedStyle(document.querySelector('label')).display==='block';","nom":"label — display:block"},
-   {"js":"var s=window.getComputedStyle(document.querySelector('input.notogri')); var m=s.borderTopColor.match(/\\d+/g).map(Number); return parseFloat(s.borderTopWidth)>=1.5 && m[0]>180 && m[1]<100 && m[2]<100 && s.borderTopStyle!=='none';","nom":"input.notogri — ≥2px qizil chegara"},
-   {"js":"var s=window.getComputedStyle(document.querySelector('input.togri')); var m=s.borderTopColor.match(/\\d+/g).map(Number); return m[1]>120 && m[0]<100 && s.borderTopStyle!=='none';","nom":"input.togri — yashil chegara"},
-   {"js":"var s=window.getComputedStyle(document.querySelector('.xato')); var m=s.color.match(/\\d+/g).map(Number); return m[0]>180 && m[1]<100 && m[2]<100;","nom":".xato — qizil matn"},
-   {"js":"var s=window.getComputedStyle(document.querySelector('.xato')); return s.display==='block' && parseFloat(s.fontSize)<14;","nom":".xato — display:block va shrift 14px dan kichik"},
-   {"js":"var s=window.getComputedStyle(document.querySelector('button')); return s.cursor==='pointer' && s.backgroundColor!=='rgba(0, 0, 0, 0)';","nom":"Tugma: fon rangi va cursor:pointer"}
+   {"js":"var s=window.getComputedStyle(document.querySelector('input.notogri')); var m=s.borderTopColor.match(/\\d+/g).map(Number); return parseFloat(s.borderTopWidth)>=1.5 && m[0]>180 && m[1]<100 && m[2]<100 && s.borderTopStyle!=='none';","nom":"input.notogri——≥2px 的红色边框"},
+   {"js":"var s=window.getComputedStyle(document.querySelector('input.togri')); var m=s.borderTopColor.match(/\\d+/g).map(Number); return m[1]>120 && m[0]<100 && s.borderTopStyle!=='none';","nom":"input.togri——绿色边框"},
+   {"js":"var s=window.getComputedStyle(document.querySelector('.xato')); var m=s.color.match(/\\d+/g).map(Number); return m[0]>180 && m[1]<100 && m[2]<100;","nom":".xato——红色文字"},
+   {"js":"var s=window.getComputedStyle(document.querySelector('.xato')); return s.display==='block' && parseFloat(s.fontSize)<14;","nom":".xato——display:block 且字号小于 14px"},
+   {"js":"var s=window.getComputedStyle(document.querySelector('button')); return s.cursor==='pointer' && s.backgroundColor!=='rgba(0, 0, 0, 0)';","nom":"按钮：背景色和 cursor:pointer"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1413,11 +1413,11 @@ button { margin-top: 12px; padding: 8px 16px; border: 0; border-radius: 8px; bac
     <tr><td><code>value="&lt;?= $ism ?&gt;"</code></td><td>如果输入 <code>"&gt;&lt;script&gt;</code>——出现 XSS，页面被破坏</td><td><code>value="&lt;?= htmlspecialchars($ism) ?&gt;"</code></td></tr>
     <tr><td><code>preg_match('/\+998\d{9}/', $t)</code></td><td>缺少 <code>^</code> 和 <code>$</code>——前后带多余文字也能通过</td><td><code>'/^\+998\d{9}$/'</code></td></tr>
     <tr><td><code>header('Location: …')</code> 之后没有 <code>exit</code></td><td>脚本继续运行，下面的代码仍会执行</td><td><code>header(…); exit;</code></td></tr>
-    <tr><td>在 POST 响应中直接显示成功页面</td><td>按 F5 会重新提交表单，记录写入两次</td><td>时间： <code>303</code> + <code>Location</code></td></tr>
+    <tr><td>在 POST 响应中直接显示成功页面</td><td>按 F5 会重新提交表单，记录写入两次</td><td>PRG: <code>303</code> + <code>Location</code></td></tr>
     <tr><td>遇到第一个错误就 <code>return</code>/<code>die</code></td><td>用户只能一个一个地发现错误</td><td>把所有错误收集到 <code>$xatolar</code> 中</td></tr>
   </tbody></table></div>
   <div class="w-match" data-title="规则及其所防止的问题"><script type="application/json">
-  [["<code>?? ''</code>","关于未定义数组密钥的警告"],["<code>trim()</code>","随机空格 ，例如：  爱的"],["<code>htmlspecialchars()</code>","脚本或标签入页面 （SSL）"],["<code>=== false</code>","将 0 计算为错误"],["PRG (303)","在F5中重新发送表格"],["<code>isset($_POST['rozilik'])</code>","检查未选项框"]]
+  [["<code>?? ''</code>","“Undefined array key” 警告"],["<code>trim()</code>","像“  Aziza  ”这样的多余空格"],["<code>htmlspecialchars()</code>","脚本或标签“混入”页面（XSS）"],["<code>=== false</code>","把值 0 当成错误"],["PRG (303)","按 F5 重复提交表单"],["<code>isset($_POST['rozilik'])</code>","判断复选框未勾选"]]
   </script></div>
 </section>
 
@@ -1467,15 +1467,15 @@ forma.addEventListener('submit', function (e) {
 });
     </script>
     <script type="application/json" class="talablar">[
-     {"sel":"form#forma[method=post i][action='ttj.php']","nom":"Forma: method=\"post\", action=\"ttj.php\""},
-     {"js":"var o=document.querySelectorAll('select[name=fakultet] option'); return o.length>=4 && o[0].value==='';","nom":"院系：第一个空选 + 至少3个院系"},
-     {"js":"var f=document.getElementById('forma'); f.reset(); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===5 && document.getElementById('natija').textContent==='';","nom":"空格 → #错误也正好是5个"},
-     {"js":"var f=document.getElementById('forma'); f.reset(); for(var i=0;i<3;i++) f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===5;","nom":"在重发时不会增加列表 （会创建新的）"},
-     {"js":"var f=document.getElementById('forma'); f.reset(); f.elements.ism.value='  Al '; f.elements.telefon.value='+998 (90) 123-45-67'; f.elements.fakultet.selectedIndex=1; f.querySelector('input[name=xona]').checked=true; f.elements.rozilik.checked=true; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===1;","nom":"只有名字是短的 → 有1个错误 （电话格式正确清除）"},
-     {"js":"var f=document.getElementById('forma'); f.reset(); f.elements.ism.value='Oydin'; f.elements.telefon.value='901234567'; f.elements.fakultet.selectedIndex=1; f.querySelector('input[name=xona]').checked=true; f.elements.rozilik.checked=true; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===1 && document.getElementById('natija').textContent==='';","nom":"+998 siz telefon → xato, natija bo‘sh"},
-     {"js":"var f=document.getElementById('forma'); f.reset(); f.elements.ism.value='<i>Oydin</i>'; f.elements.telefon.value='+998901234567'; f.elements.fakultet.selectedIndex=1; f.querySelector('input[name=xona]').checked=true; f.elements.rozilik.checked=true; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var n=document.getElementById('natija'); return document.querySelectorAll('#xatolar li').length===0 && n.querySelector('i')===null && n.textContent==='Ariza qabul qilindi: <i>Oydin</i>';","nom":"正确的申请 → 已收到： ... textContent"},
-     {"js":"var b=document.querySelector('#forma button'); return b.disabled===true;","nom":"按已成功禁用"},
-     {"js":"var s=document.getElementById('sorov').textContent; return s.indexOf('ism=')>=0 && s.indexOf('rozilik=on')>=0 && s.indexOf('xona=')>=0 && s.indexOf('telefon=%2B998')>=0;","nom":"#sorov: urlencoded tana (telefon=%2B998…, rozilik=on)"}
+     {"sel":"form#forma[method=post i][action='ttj.php']","nom":"表单：method=\"post\"，action=\"ttj.php\""},
+     {"js":"var o=document.querySelectorAll('select[name=fakultet] option'); return o.length>=4 && o[0].value==='';","nom":"院系：第一个为空选项 + 至少 3 个院系"},
+     {"js":"var f=document.getElementById('forma'); f.reset(); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===5 && document.getElementById('natija').textContent==='';","nom":"空表单 → #xatolar 中恰好 5 个 li"},
+     {"js":"var f=document.getElementById('forma'); f.reset(); for(var i=0;i<3;i++) f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===5;","nom":"再次提交时列表不累加（重新生成）"},
+     {"js":"var f=document.getElementById('forma'); f.reset(); f.elements.ism.value='  Al '; f.elements.telefon.value='+998 (90) 123-45-67'; f.elements.fakultet.selectedIndex=1; f.querySelector('input[name=xona]').checked=true; f.elements.rozilik.checked=true; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===1;","nom":"只有姓名过短 → 1 个错误（电话格式清理正确）"},
+     {"js":"var f=document.getElementById('forma'); f.reset(); f.elements.ism.value='Oydin'; f.elements.telefon.value='901234567'; f.elements.fakultet.selectedIndex=1; f.querySelector('input[name=xona]').checked=true; f.elements.rozilik.checked=true; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===1 && document.getElementById('natija').textContent==='';","nom":"电话缺少 +998 → 报错，结果为空"},
+     {"js":"var f=document.getElementById('forma'); f.reset(); f.elements.ism.value='<i>Oydin</i>'; f.elements.telefon.value='+998901234567'; f.elements.fakultet.selectedIndex=1; f.querySelector('input[name=xona]').checked=true; f.elements.rozilik.checked=true; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var n=document.getElementById('natija'); return document.querySelectorAll('#xatolar li').length===0 && n.querySelector('i')===null && n.textContent==='Ariza qabul qilindi: <i>Oydin</i>';","nom":"申请正确 → 用 textContent 显示“Ariza qabul qilindi: …”"},
+     {"js":"var b=document.querySelector('#forma button'); return b.disabled===true;","nom":"成功后按钮禁用"},
+     {"js":"var s=document.getElementById('sorov').textContent; return s.indexOf('ism=')>=0 && s.indexOf('rozilik=on')>=0 && s.indexOf('xona=')>=0 && s.indexOf('telefon=%2B998')>=0;","nom":"#sorov：urlencoded 请求体（telefon=%2B998…，rozilik=on）"}
     ]</script></div>
     <details class="qa"><summary>💡 终极关卡答案（JS）——请自己解出后再看</summary>
 <pre class="code"><span class="tk">var</span> forma = document.getElementById(<span class="ts">'forma'</span>);
@@ -1508,11 +1508,11 @@ forma.addEventListener(<span class="ts">'submit'</span>, <span class="tk">functi
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"在什么条件下处理格式数据的代码？","o":["<code>if ($_SERVER['REQUEST_METHOD'] === 'POST')</code>","<code>if (isset($_GET))</code>","<code>if ($_POST == true)</code>","无条件，在文件的开始"],"a":0,"e":"页面首次打开时使用 GET ，不需要检查或错误."},
-   {"q":"<code>filter_var('012', FILTER_VALIDATE_INT)</code> natijasi?","o":["<code>false</code>","<code>12</code>","<code>10</code> (sakkizlik)","<code>'012'</code>"],"a":0,"e":"一行以0为开头的数字不能被视为整数 （需要一个单独的标志符来表示8）."},
-   {"q":"如果是错误，那么输入值的表格会被叫做什么？","o":["粘性形式","PRG","Sanitizatsiya","Sessiya"],"a":0,"e":"<code>value=\"&lt;?= e($ism) ?&gt;\"</code> — foydalanuvchi hammasini qayta yozmaydi."},
-   {"q":"在PRG默认中，在成功POST后服务器返回的是什么？","o":["<code>303 See Other</code> 和第 <code>Location</code> 标题：","<code>200 OK</code> 感谢页面","<code>404 Not Found</code>","<code>500</code> xato"],"a":0,"e":"浏览器将使用GET打开位置页面. F5已安全"},
-   {"q":"为什么我们需要在 PHP 中进行 JS 检查，而不是在 PHP 中再检查？","o":["可以直接删除 JS 或发送请求","让PHP运行更快","JS 无法检查电子邮件","浏览器规则与 PHP 不同"],"a":0,"e":"客户端是用户控制的. 只有服务器可以进行可靠验证."}]
+  [{"q":"表单处理代码应放在什么条件内？","o":["<code>if ($_SERVER['REQUEST_METHOD'] === 'POST')</code>","<code>if (isset($_GET))</code>","<code>if ($_POST == true)</code>","不加任何条件，放在文件开头"],"a":0,"e":"页面首次以 GET 打开——此时不应校验和报错。"},
+   {"q":"<code>filter_var('012', FILTER_VALIDATE_INT)</code> 的结果是什么？","o":["<code>false</code>","<code>12</code>","<code>10</code>（八进制）","<code>'012'</code>"],"a":0,"e":"以零开头的字符串不被当作整数接受（八进制需要单独的标志）。"},
+   {"q":"出错后表单带着已输入值重新显示，这叫什么？","o":["保留输入（sticky）表单","PRG","净化处理","会话"],"a":0,"e":"<code>value=\"&lt;?= e($ism) ?&gt;\"</code>——用户无需全部重新填写。"},
+   {"q":"在 PRG 模式中，POST 成功后服务器返回什么？","o":["<code>303 See Other</code> 和 <code>Location</code> 头","<code>200 OK</code> 和感谢页面","<code>404 Not Found</code>","<code>500</code> 错误"],"a":0,"e":"浏览器用 GET 打开 Location 指定的页面——按 F5 不再有风险。"},
+   {"q":"即使有 JS 校验，为什么 PHP 仍必须再校验？","o":["可以禁用 JS 或直接发送请求","PHP 运行得更快","JS 无法校验邮箱","浏览器规则与 PHP 不同"],"a":0,"e":"客户端由用户控制。只有服务器端校验才可靠。"}]
   </script></div>
 </section>
 
@@ -1555,18 +1555,18 @@ $t-&gt;qoida(<span class="ts">'email'</span>, <span class="tk">new</span> EmailQ
     <li>测试表：每条规则至少一个正确值和一个错误值，并列出预期结果与实际结果。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["葡萄订单表：姓名，电话 （+998），地址 （≥10个字符），产品数量 （120），交付方式 （无线电）.",
-   "Kutubxonaga a’zolik: F.I.Sh., talaba ID (AA1234567 ko‘rinishi), email, guruh (masalan, 721-23), rozilik checkbox.",
-   "体育圈：姓名，年龄 （1430），运动类型 （select），身高 （120230厘米），体重 （30150公斤）.",
-   "Olimpiadaga ro‘yxat: F.I.Sh., fan (select), kurs (1–4), email, telefon, «qoidalarga roziman».",
-   "网络攻击团队：团队名称 （320字符，只有字母/数字/-），总裁的电子邮件，成员数 （25），GitHub URL.",
-   "汽车学校：姓名，出生日期 （18岁以上），类别 （A，B，C），电话，护照系列 （AA1234567）.",
-   "Kafe stol bron qilish: ism, telefon, sana (bugundan oldin emas), vaqt (10:00–22:00), mehmonlar soni (1–12).",
-   "Volontyorlar ro‘yxati: F.I.Sh., yosh (16–60), shahar (select), qiziqishlar (kamida 1 ta checkbox), izoh (≤ 300 belgi).",
-   "Stipendiya arizasi: F.I.Sh., guruh, GPA (0–5, kasr), ijtimoiy holat (select), ma’lumotnoma raqami (6 raqam).",
-   "报名：姓名，电子邮件，课程 （选择），课时 （电台：早上/晚上），促销代码 （空白或8大字母/数字）.",
-   "投诉和建议：姓名 （可选），电子邮件，主题 （选择），文本 （201000字符），匿名 （checkbox）.",
-   "房子公告：标题 （1080字符），价格 （100 000  50 000 000苏姆），房间 （16），区 （select），电话."]
+  ["Uzum 订单表单：姓名、电话（+998）、地址（≥ 10 个字符）、商品数量（1–20）、配送方式（radio）。",
+   "图书馆会员：姓名、学号（形如 AA1234567）、邮箱、班级（如 721-23）、同意复选框。",
+   "体育社团：姓名、年龄（14–30）、运动项目（select）、身高 cm（120–230）、体重 kg（30–150）。",
+   "竞赛报名：姓名、科目（select）、年级（1–4）、邮箱、电话、“同意规则”。",
+   "IT 黑客松队伍：队名（3–20 个字符，仅限字母/数字/-）、队长邮箱、成员人数（2–5）、GitHub URL。",
+   "驾校：姓名、出生日期（年满 18 岁）、准驾类别（A、B、C）、电话、护照号（AA1234567）。",
+   "咖啡馆订座：姓名、电话、日期（不早于今天）、时间（10:00–22:00）、人数（1–12）。",
+   "志愿者登记：姓名、年龄（16–60）、城市（select）、兴趣（至少勾选 1 个复选框）、备注（≤ 300 个字符）。",
+   "奖学金申请：姓名、班级、GPA（0–5，可含小数）、社会身份（select）、证明编号（6 位数字）。",
+   "课程报名：姓名、邮箱、课程（select）、上课时间（radio：上午/晚上）、优惠码（留空或 8 位大写字母/数字）。",
+   "投诉与建议：姓名（选填）、邮箱、主题（select）、正文（20–1000 个字符）、匿名（checkbox）。",
+   "房屋出租信息：标题（10–80 个字符）、价格（100 000 – 50 000 000 苏姆）、房间数（1–6）、区（select）、电话。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1764,7 +1764,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1778,7 +1778,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1787,7 +1787,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1799,7 +1799,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1910,7 +1910,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

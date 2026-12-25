@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/1_Maruza_darslari/09_JavaScript_DOM_va_asinxron_dasturlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/1_Maruza_darslari/09_JavaScript_DOM_va_asinxron_dasturlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/1_Maruza_darslari/09_JavaScript_DOM_va_asinxron_dasturlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/1_Maruza_darslari/09_JavaScript_DOM_va_asinxron_dasturlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/1_Maruza_darslari/09_JavaScript_DOM_va_asinxron_dasturlash.html">
 </head>
 <body data-prog="veb">
-<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "veb", "title": "JavaScript DOM 与异步编程", "lead": "Telegram Web收到新消息时，无需刷新页面就加到列表里；在Uzum点击“加入购物车”，顶部计数立刻增加；汇率网站悄悄地从服务器取回数据。本课中你将学习这套魔法的三个部分：<b>事件</b>（用户做了什么？）、<b>DOM</b>（如何改变页面？）以及<b>异步请求</b>——Promise、Fetch和AJAX（如何从服务器获取数据？）。", "duration": "2 个学时（80 分钟）", "goals": ["解释事件驱动编程的思想，并用 addEventListener 捕获 click、input、submit、keydown 事件", "使用 event 对象（target、key、preventDefault）、事件冒泡（bubbling）和事件委托", "解释DOM树，用querySelector查找元素，并修改其文本、类、样式和属性", "使用 createElement、append、remove 动态添加和删除页面元素", "运用同步与异步代码的区别、Promise 状态（pending、fulfilled、rejected）以及 then/catch、async/await 写法", "使用 fetch 获取 JSON 数据并显示到页面上，解释 AJAX 的概念"], "plan": ["事件驱动编程", "DOM manipulyatsiyasi", "Promises、Fetch 与 AJAX"], "file": "09_JavaScript_DOM_va_asinxron_dasturlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "veb", "title": "JavaScript DOM 与异步编程", "lead": "Telegram Web收到新消息时，无需刷新页面就加到列表里；在Uzum点击“加入购物车”，顶部计数立刻增加；汇率网站悄悄地从服务器取回数据。本课中你将学习这套魔法的三个部分：<b>事件</b>（用户做了什么？）、<b>DOM</b>（如何改变页面？）以及<b>异步请求</b>——Promise、Fetch和AJAX（如何从服务器获取数据？）。", "duration": "2课时（80分钟）", "goals": ["解释事件驱动编程的思想，并用 addEventListener 捕获 click、input、submit、keydown 事件", "使用 event 对象（target、key、preventDefault）、事件冒泡（bubbling）和事件委托", "解释DOM树，用querySelector查找元素，并修改其文本、类、样式和属性", "使用 createElement、append、remove 动态添加和删除页面元素", "运用同步与异步代码的区别、Promise 状态（pending、fulfilled、rejected）以及 then/catch、async/await 写法", "使用 fetch 获取 JSON 数据并显示到页面上，解释 AJAX 的概念"], "plan": ["事件驱动编程", "DOM 操作", "Promises、Fetch 与 AJAX"], "file": "09_JavaScript_DOM_va_asinxron_dasturlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo"></></span><span>Web 编程入门</span></a>
@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">请记住术语，然后点击卡片。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Hodisa (event)","d":"页面上的事件：点击 ，输入 ，提交表单 ，按下载 ，页面加载 ."},
-   {"t":"事件收听器","d":"Hodisa sodir bo‘lganda chaqiriladigan funksiya: <code>btn.addEventListener(\"click\", fn)</code>."},
-   {"t":"Event obyekti","d":"Tinglovchiga beriladigan hodisa haqidagi ma’lumot: <code>e.target</code> (qaysi element), <code>e.key</code> (qaysi tugma), <code>e.preventDefault()</code>."},
-   {"t":"Ko‘tarilish (bubbling)","d":"Hodisa ichki elementdan boshlanib, ota elementlarga qarab «ko‘tariladi»: button → li → ul → body → document."},
-   {"t":"文档对象模型 （DOM）","d":"浏览器从 HTML 中构建的对象树. JS 会通过这个树来读取和修改页面."},
-   {"t":"Tugun (node)","d":"在 DOM 树中的每个节点：元素结 （&lt;p&gt;, &lt;li&gt;），文本节点，注释."},
-   {"t":"querySelector","d":"CSS selektor bo‘yicha birinchi mos elementni qaytaradi: <code>document.querySelector(\".karta h3\")</code>."},
-   {"t":"Asinxron (asynchronous)","d":"继续执行下一个代码，而不等待长时间的工作 （网络请求，定时器） 的结果."},
-   {"t":"Promise (va’da)","d":"是一个对象 ，表示未来的结果 . 状态： pending （待定）， fulfilled （完成）， rejected （拒绝）."},
-   {"t":"AJAX","d":"异步JavaScript和XML是一种与服务器交换数据的方法，而无需重新加载页面.今天主要是通过fetch和JSON进行."}
+   {"t":"事件（event）","d":"页面上发生的事情：点击（click）、输入（input）、表单提交（submit）、按键（keydown）、页面加载完成（load）。"},
+   {"t":"事件监听器（event listener）","d":"事件发生时被调用的函数：<code>btn.addEventListener(\"click\", fn)</code>。"},
+   {"t":"Event 对象","d":"传给监听器的事件信息：<code>e.target</code>（哪个元素）、<code>e.key</code>（哪个键）、<code>e.preventDefault()</code>。"},
+   {"t":"事件冒泡（bubbling）","d":"事件从内层元素开始，向父元素“冒泡”：button → li → ul → body → document。"},
+   {"t":"DOM（Document Object Model，文档对象模型）","d":"浏览器根据 HTML 构建的对象树。JS 通过这棵树读取和修改页面。"},
+   {"t":"节点（node）","d":"DOM 树中的每个节点：元素节点（&lt;p&gt;、&lt;li&gt;）、文本节点、注释。"},
+   {"t":"querySelector","d":"返回第一个匹配 CSS 选择器的元素：<code>document.querySelector(\".karta h3\")</code>。"},
+   {"t":"异步（asynchronous）","d":"不等待耗时任务（网络请求、定时器）的结果，继续执行后面的代码。"},
+   {"t":"Promise（承诺）","d":"表示未来结果的对象。状态：pending（进行中）、fulfilled（已完成）、rejected（已拒绝）。"},
+   {"t":"AJAX","d":"Asynchronous JavaScript and XML 是一种不刷新页面就能与服务器交换数据的方法。如今主要用 fetch 和 JSON 实现。"}
   ]
   </script></div>
 </section>
@@ -748,14 +748,14 @@ code{color:var(--accent)}
     var z=w.querySelector('.m09-zona'), log=w.querySelector('.m09-log'), n=0, mm=w.querySelector('.m09-mm'), last=0;
     function nom(el){ return el.tagName.toLowerCase()+(el.id?'#'+el.id:''); }
     function yoz(e,extra){
-      n++; w.querySelector('.m09-cnt').textContent=n+' ta hodisa';
+      n++; w.querySelector('.m09-cnt').textContent=n+' 个事件';
       var d=document.createElement('div'); d.className='ev-'+e.type;
       d.innerHTML='<b>'+e.type+'</b> target: '+nom(e.target)+(extra?' · '+extra:'');
       log.appendChild(d); while(log.children.length>80) log.removeChild(log.firstChild); log.scrollTop=log.scrollHeight;
     }
     ['click','dblclick'].forEach(function(t){ z.addEventListener(t,function(e){ yoz(e,'x='+Math.round(e.offsetX)+', y='+Math.round(e.offsetY)); }); });
     z.addEventListener('input',function(e){ yoz(e,'value="'+e.target.value.slice(-24)+'"'); });
-    z.addEventListener('keydown',function(e){ yoz(e,'key="'+e.key+'"'+(e.key==='Enter'?' ↵ (yuborish!)':'')); });
+    z.addEventListener('keydown',function(e){ yoz(e,'key="'+e.key+'"'+(e.key==='Enter'?' ↵（提交！）':'')); });
     z.addEventListener('focusin',function(e){ yoz({type:'focus',target:e.target}); });
     z.addEventListener('focusout',function(e){ yoz({type:'blur',target:e.target}); });
     var k=w.querySelector('#m09-kvadrat');
@@ -763,7 +763,7 @@ code{color:var(--accent)}
     k.addEventListener('mouseleave',function(e){ yoz(e); k.style.background=''; });
     k.addEventListener('dblclick',function(){ k.textContent='❤️ Yoqtirildi!'; });
     z.addEventListener('mousemove',function(e){ if(!mm.checked) return; var t=Date.now(); if(t-last<60) return; last=t; yoz(e,'x='+Math.round(e.offsetX)+', y='+Math.round(e.offsetY)); });
-    w.querySelector('.m09-clr').onclick=function(){ log.innerHTML=''; n=0; w.querySelector('.m09-cnt').textContent='0 ta hodisa'; };
+    w.querySelector('.m09-clr').onclick=function(){ log.innerHTML=''; n=0; w.querySelector('.m09-cnt').textContent='0 个事件'; };
   })();
   </script>
 
@@ -814,10 +814,10 @@ ism.addEventListener("input", () => {
   </script></div>
 
   <div class="w-tf" data-title="快速测验：事件"><script type="application/json">
-  [{"s":"<code>addEventListener</code> 您可以将多个点击听众连接到一个按.","a":true,"e":"它们以连接顺序被调用. <code>onclick</code> 只有一个能保存."},
-   {"s":"<code>btn.addEventListener(\"click\", salom())</code> to‘g‘ri yozuv.","a":false,"e":"如果这个函数被封闭，它会立即被调用，并将其结果 （通常是 undefined） 连接起来. <code>salom</code> 没有括号."},
-   {"s":"<code>input</code> 每个字符的写入都会发生一个事件.","a":true,"e":"change 只有在退出字段 （或更改选项） 的情况下 ."},
-   {"s":"<code>e.preventDefault()</code> hodisaning ota elementlarga ko‘tarilishini to‘xtatadi.","a":false,"e":"Bu — stopPropagation(). preventDefault brauzerning standart amalini (forma yuborish, havolaga o‘tish) bekor qiladi."}]
+  [{"s":"用 <code>addEventListener</code> 可以给一个按钮绑定多个 click 监听器。","a":true,"e":"它们按绑定顺序被调用。而 <code>onclick</code> 属性只能保存一个。"},
+   {"s":"<code>btn.addEventListener(\"click\", salom())</code> 是正确写法。","a":false,"e":"加了括号，函数会立即被调用，绑定上去的是它的返回值（通常为 undefined）。正确写法是不带括号的 <code>salom</code>。"},
+   {"s":"每输入一个字符都会触发 <code>input</code> 事件。","a":true,"e":"而 change 只在离开字段（或选项改变）时触发。"},
+   {"s":"<code>e.preventDefault()</code> 会阻止事件向父元素冒泡。","a":false,"e":"那是 stopPropagation()。preventDefault 取消的是浏览器的默认行为（提交表单、跳转链接）。"}]
   </script></div>
 </section>
 
@@ -898,7 +898,7 @@ ism.addEventListener("input", () => {
   (function(){
     var w=document.getElementById('m09-dom'); if(!w) return;
     var pg=w.querySelector('.m09-pg'), tr=w.querySelector('.m09-tree'), cmd=w.querySelector('.m09-cmd');
-    var BOSH='<h1>商店</h1><ul id="royxat"><li>面包</li><li>牛奶 的</li></ul>';
+    var BOSH='<h1>商店</h1><ul id="royxat"><li>面包</li><li>牛奶</li></ul>';
     var yangi=['Olma','Choy','Asal','Guruch','Qatiq'], k=0, ranglar=['#2563EB','#DB2777','#059669','#D97706'], r=0;
     function esc(s){ return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
     var map=[];
@@ -923,10 +923,10 @@ ism.addEventListener("input", () => {
         case 'add': var nm=yangi[k++%yangi.length], li=document.createElement('li'); li.textContent=nm; li.className='m09-new'; ul.append(li); setTimeout(function(){ li.classList.remove('m09-new'); if(!li.className) li.removeAttribute('class'); yangila(); },1000);
           cmd.textContent='const li = document.createElement("li");\nli.textContent = "'+nm+'";\ndocument.querySelector("#royxat").append(li);'; break;
         case 'del': var l=ul.lastElementChild; if(l){ l.remove(); cmd.textContent='document.querySelector("#royxat").lastElementChild.remove();'; } else cmd.textContent='// Ro‘yxat bo‘sh — lastElementChild = null, null.remove() → TypeError!'; break;
-        case 'txt': h1.textContent=h1.textContent==='Do‘kon'?'Mahalla do‘koni 🛒':'Do‘kon'; cmd.textContent='document.querySelector("h1").textContent = "'+h1.textContent+'";'; break;
+        case 'txt': h1.textContent=h1.textContent==='商店'?'社区小店 🛒':'商店'; cmd.textContent='document.querySelector("h1").textContent = "'+h1.textContent+'";'; break;
         case 'cls': var f=ul.firstElementChild; if(f){ f.classList.toggle('aksiya'); if(!f.className) f.removeAttribute('class'); cmd.textContent='document.querySelector("#royxat li").classList.toggle("aksiya");'; } break;
         case 'sty': r=(r+1)%ranglar.length; h1.style.color=ranglar[r]; cmd.textContent='document.querySelector("h1").style.color = "'+ranglar[r]+'";'; break;
-        case 'rst': pg.innerHTML=BOSH; k=0; cmd.textContent='// Sahifa boshlang‘ich holatga qaytdi'; break;
+        case 'rst': pg.innerHTML=BOSH; k=0; cmd.textContent='// 页面已恢复到初始状态'; break;
       }
       yangila();
     });
@@ -1001,9 +1001,9 @@ const btn = document.getElementById("rejim");
 
     </script>
     <script type="application/json" class="talablar">[
-      {"js":"var b=document.getElementById('rejim'); document.body.classList.remove('tun'); b.click(); return document.body.classList.contains('tun')","nom":"第1阶段： body 添加了tun类"},
-      {"js":"var b=document.getElementById('rejim'); return b.textContent.trim()==='☀️ Kunduzgi'","nom":"在夜间模式下键文本 ☀️ 白天"},
-      {"js":"var b=document.getElementById('rejim'); document.body.classList.remove('tun'); b.click(); var on=document.body.classList.contains('tun'); b.click(); return on && !document.body.classList.contains('tun') && b.textContent.trim()==='🌙 Tungi'","nom":"第2节：课程，文本  夜晚"}
+      {"js":"var b=document.getElementById('rejim'); document.body.classList.remove('tun'); b.click(); return document.body.classList.contains('tun')","nom":"第 1 次点击：给 body 添加“tun”类"},
+      {"js":"var b=document.getElementById('rejim'); return b.textContent.trim()==='☀️ Kunduzgi'","nom":"夜间模式下按钮文字为“☀️ Kunduzgi”"},
+      {"js":"var b=document.getElementById('rejim'); document.body.classList.remove('tun'); b.click(); var on=document.body.classList.contains('tun'); b.click(); return on && !document.body.classList.contains('tun') && b.textContent.trim()==='🌙 Tungi'","nom":"第 2 次点击：移除该类，文字变为“🌙 Tungi”"}
     ]</script>
     <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1019,7 +1019,7 @@ btn.addEventListener("click", () => {
   </div>
 
   <div class="w-match" data-title="任务与 DOM 方法"><script type="application/json">
-  [["创建一个新元素","<code>document.createElement(\"li\")</code>"],["添加到标题末尾","<code>ul.append(li)</code>"],["所有 CSS 选择器元素","<code>document.querySelectorAll(\".karta\")</code>"],["添加/删除类","<code>el.classList.toggle(\"faol\")</code>"],["从页面中删除元素","<code>el.remove()</code>"],["查找最近的原始文件","<code>el.closest(\"li\")</code>"]]
+  [["创建新元素","<code>document.createElement(\"li\")</code>"],["把元素添加到父元素末尾","<code>ul.append(li)</code>"],["匹配 CSS 选择器的所有元素","<code>document.querySelectorAll(\".karta\")</code>"],["添加/移除类","<code>el.classList.toggle(\"faol\")</code>"],["从页面中删除元素","<code>el.remove()</code>"],["查找最近的父级 li","<code>el.closest(\"li\")</code>"]]
   </script></div>
 </section>
 
@@ -1087,20 +1087,20 @@ osh.then(x =&gt; <span class="tb">console</span>.log(x)).catch(e =&gt; <span cla
     var A=[{n:'🌤 /api/obhavo',t:1200},{n:'💱 /api/kurslar',t:800},{n:'📰 /api/yangiliklar',t:1500}], MAX=3600, busy=false;
     var rows=w.querySelector('.m09-rows');
     A.forEach(function(a,i){ var r=document.createElement('div'); r.className='m09-r';
-      r.innerHTML='<span>'+a.n+' <label><input type="checkbox" data-i="'+i+'"> xato</label></span><div class="m09-tr"><div class="m09-b"></div></div><span class="m09-s">—</span>'; rows.appendChild(r); a.el=r; });
+      r.innerHTML='<span>'+a.n+' <label><input type="checkbox" data-i="'+i+'"> 个错误</label></span><div class="m09-tr"><div class="m09-b"></div></div><span class="m09-s">—</span>'; rows.appendChild(r); a.el=r; });
     function sorov(i,t0){ var a=A[i], bar=a.el.querySelector('.m09-b'), s=a.el.querySelector('.m09-s'), fail=a.el.querySelector('input').checked;
       var start=performance.now()-t0; bar.className='m09-b'; bar.style.left=(start/MAX*100)+'%'; bar.style.width='0'; s.className='m09-s pending'; s.textContent='pending';
       return new Promise(function(res,rej){ var st=performance.now(), done=false;
         (function anim(){ if(done) return; var el=performance.now()-st; bar.style.width=(Math.min(el,a.t)/MAX*100)+'%'; requestAnimationFrame(anim); })();
         setTimeout(function(){ done=true; bar.style.width=(a.t/MAX*100)+'%';
-          if(fail){ bar.className='m09-b no'; s.className='m09-s no'; s.textContent='rejected'; rej(new Error(a.n+' — 500 Server xatosi')); } else { bar.className='m09-b ok'; s.className='m09-s ok'; s.textContent='fulfilled'; res(a.n); } },a.t); }); }
+          if(fail){ bar.className='m09-b no'; s.className='m09-s no'; s.textContent='rejected'; rej(new Error(a.n+' — 500 服务器错误')); } else { bar.className='m09-b ok'; s.className='m09-s ok'; s.textContent='fulfilled'; res(a.n); } },a.t); }); }
     function fin(t0,txt){ w.querySelector('.m09-res').textContent=txt+'\nUmumiy vaqt: '+((performance.now()-t0)/1000).toFixed(1)+' s'; busy=false; }
     w.querySelector('.m09-seq').onclick=async function(){ if(busy) return; busy=true; var t0=performance.now(); w.querySelector('.m09-res').textContent='await sorov(1); await sorov(2); await sorov(3); …';
-      try{ for(var i=0;i<A.length;i++){ await sorov(i,t0); } fin(t0,'✓他们都来了，但每个人都在等待着另一个.'); }
-      catch(e){ fin(t0,'✕ catch: '+e.message+'\nKeyingi so‘rovlar umuman yuborilmadi!'); } };
+      try{ for(var i=0;i<A.length;i++){ await sorov(i,t0); } fin(t0,'✓ 全部到达——但每个请求都在等前一个。'); }
+      catch(e){ fin(t0,'✕ catch: '+e.message+'\n后续请求根本没有发出！'); } };
     w.querySelector('.m09-par').onclick=async function(){ if(busy) return; busy=true; var t0=performance.now(); w.querySelector('.m09-res').textContent='await Promise.all([sorov(1), sorov(2), sorov(3)]) …';
-      try{ await Promise.all(A.map(function(a,i){ return sorov(i,t0); })); fin(t0,'✓ 一切都平行：总时间≈最慢的请求时间.'); }
-      catch(e){ fin(t0,'✕ catch: '+e.message+'\nPromise.all birinchi xatodayoq rad etiladi (boshqalari baribir ishlayveradi).'); } };
+      try{ await Promise.all(A.map(function(a,i){ return sorov(i,t0); })); fin(t0,'✓ 全部并行发出：总耗时 ≈ 最慢请求的耗时。'); }
+      catch(e){ fin(t0,'✕ catch: '+e.message+'\nPromise.all 在第一个错误时就会拒绝（其他请求仍会继续执行）。'); } };
   })();
   </script>
 
@@ -1189,9 +1189,9 @@ const URL = "data:application/json," + encodeURIComponent(JSON.stringify([
 
     </script>
     <script type="application/json" class="talablar">[
-      {"sel":"#royxat li","min":3,"nom":"#royxat ichida 3 ta li"},
-      {"js":"var l=document.querySelectorAll('#royxat li'); return l.length===3 && l[0].textContent.trim()==='Aziza (87)' && l[2].textContent.trim()==='Sardor (75)'","nom":"格式： 小 （87）  ... 大 （75）"},
-      {"js":"return document.getElementById('holat').textContent.trim()==='Yuklandi: 3 ta'","nom":"#holat: «Yuklandi: 3 ta»"}
+      {"sel":"#royxat li","min":3,"nom":"#royxat 中有 3 个 li"},
+      {"js":"var l=document.querySelectorAll('#royxat li'); return l.length===3 && l[0].textContent.trim()==='Aziza (87)' && l[2].textContent.trim()==='Sardor (75)'","nom":"格式：“Aziza (87)” … “Sardor (75)”"},
+      {"js":"return document.getElementById('holat').textContent.trim()==='Yuklandi: 3 ta'","nom":"#holat：“Yuklandi: 3 ta”"}
     ]</script>
     <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1213,10 +1213,10 @@ yukla();
   </div>
 
   <div class="w-trials" data-title="预测一下：异步执行顺序"><script type="application/json">
-  [{"t":"setTimeout 0","task":"<pre class=\"code\">console.log(\"A\");\nsetTimeout(() =&gt; console.log(\"B\"), 0);\nconsole.log(\"C\");</pre>","predict":{"q":"Chiqish tartibi?","o":["A B C","A C B","B A C","C A B"],"a":1},"result":"<code>A C B</code>","why":"0 ms 定时器也是非同步的：它在当前代码结束后通过事件循环进行回调.","more":"这是一个最短的事件循环演示."},
-   {"t":"促销和同步代码","task":"<pre class=\"code\">console.log(1);\nPromise.resolve().then(() =&gt; console.log(2));\nconsole.log(3);</pre>","predict":{"q":"Tartib?","o":["1 2 3","1 3 2","2 1 3","3 2 1"],"a":1},"result":"<code>1 3 2</code>","why":"then 调用后的代码是当下同步代码结束时执行的，而不是立即 （微任务顺序）.","more":"承诺回调会在setTimeout回调之前执行."},
-   {"t":"fetch va 404","task":"<pre class=\"code\">fetch(\"/yoq-sahifa\")\n  .then(r =&gt; console.log(\"then\", r.status))\n  .catch(() =&gt; console.log(\"catch\"));</pre>","predict":{"q":"如果服务器返回404，会发生什么？","o":["catch","then 404","Hech narsa","then 200"],"a":1},"result":"<code>then 404</code>","why":"fetch 只有在网络错误时才会被拒绝. HTTP 错误代码  成功回复","more":"Shuning uchun doim <code>if (!res.ok) throw …</code> yozing."},
-   {"t":"await’siz async","task":"<pre class=\"code\">async function f() { return 5; }\nconsole.log(f());</pre>","predict":{"q":"Nima chiqadi?","o":["5","Promise {&lt;fulfilled&gt;: 5}","undefined","错误"],"a":1},"result":"<code>Promise {&lt;fulfilled&gt;: 5}</code>","why":"async funksiya har doim Promise qaytaradi. Qiymatni olish uchun <code>await f()</code> yoki <code>f().then(…)</code>.","more":"await 仅在异步函数 （或模块级） 中使用."}]
+  [{"t":"setTimeout 0","task":"<pre class=\"code\">console.log(\"A\");\nsetTimeout(() =&gt; console.log(\"B\"), 0);\nconsole.log(\"C\");</pre>","predict":{"q":"输出顺序是什么？","o":["A B C","A C B","B A C","C A B"],"a":1},"result":"<code>A C B</code>","why":"0 毫秒定时器也是异步的：它的回调在当前代码执行完后，经由队列（事件循环）执行。","more":"这是“事件循环”（event loop）工作方式最简短的演示。"},
+   {"t":"Promise 与同步代码","task":"<pre class=\"code\">console.log(1);\nPromise.resolve().then(() =&gt; console.log(2));\nconsole.log(3);</pre>","predict":{"q":"顺序是什么？","o":["1 2 3","1 3 2","2 1 3","3 2 1"],"a":1},"result":"<code>1 3 2</code>","why":"then 的回调不会立即执行，而是等当前同步代码执行完后（微任务队列）。","more":"Promise 回调先于 setTimeout 回调执行。"},
+   {"t":"fetch 与 404","task":"<pre class=\"code\">fetch(\"/yoq-sahifa\")\n  .then(r =&gt; console.log(\"then\", r.status))\n  .catch(() =&gt; console.log(\"catch\"));</pre>","predict":{"q":"如果服务器返回 404，会输出什么？","o":["catch","then 404","什么都没有","then 200"],"a":1},"result":"<code>then 404</code>","why":"fetch 只在网络错误时拒绝。HTTP 错误码属于成功收到的响应。","more":"因此请始终写上 <code>if (!res.ok) throw …</code>。"},
+   {"t":"没有 await 的 async","task":"<pre class=\"code\">async function f() { return 5; }\nconsole.log(f());</pre>","predict":{"q":"输出什么？","o":["5","Promise {&lt;fulfilled&gt;: 5}","undefined","错误"],"a":1},"result":"<code>Promise {&lt;fulfilled&gt;: 5}</code>","why":"async 函数总是返回 Promise。要取得值，用 <code>await f()</code> 或 <code>f().then(…)</code>。","more":"await 只能在 async 函数内部（或模块顶层）使用。"}]
   </script></div>
 </section>
 
@@ -1251,8 +1251,8 @@ function bos() {
 btn.addEventListener("onclick", bos());
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var b=document.getElementById('layk'); b.click(); b.click(); return document.getElementById('son').textContent==='2'","nom":"Ikki bosishdan keyin #son = 2"},
-    {"js":"return document.getElementById('layk').classList.contains('bosildi')","nom":"标签包含了已删除类"},
+    {"js":"var b=document.getElementById('layk'); b.click(); b.click(); return document.getElementById('son').textContent==='2'","nom":"点击两次后 #son = 2"},
+    {"js":"return document.getElementById('layk').classList.contains('bosildi')","nom":"按钮带有“bosildi”类"},
     {"js":"return ![].some.call(document.querySelectorAll('pre'),function(p){return p.textContent.indexOf('JS xato')===0;})","nom":"没有 JS 错误"}
   ]</script>
   <script type="text/plain" class="yechim">
@@ -1287,27 +1287,27 @@ btn.addEventListener("click", bos);
     <div><span class="e">🌤</span><b>天气小组件</b>页面打开时（DOMContentLoaded）：fetch → JSON → 渲染到 DOM。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"当DOM被更改时，服务器上的HTML文件也会发生变化.","a":false,"e":"浏览器内存中的DOM模型.当页面更新时，所有内容都会恢复到原始状态."},
-   {"s":"<code>querySelector</code> mos keluvchi birinchi elementni qaytaradi.","a":true,"e":"Hammasini olish uchun — querySelectorAll."},
-   {"s":"拒绝状态后的promise可能会被 fulfilled.","a":false,"e":"答应的状态只会发生一次变化，然后保持固定的状态."},
-   {"s":"<code>await</code> 它会把整个浏览器页面起来.","a":false,"e":"Faqat shu async funksiya bajarilishi to‘xtaydi; hodisalar va boshqa kod ishlashda davom etadi."},
-   {"s":"当 fetch 服务器返回 500 错误时 <code>catch</code> 它们会被放到一个区块内.","a":false,"e":"Yo‘q — fetch faqat tarmoq xatosida rad etiladi; res.ok ni tekshirish kerak."}]
+  [{"s":"修改 DOM 时，服务器上的 HTML 文件也会改变。","a":false,"e":"DOM 是浏览器内存中的模型。刷新页面后，一切恢复原状。"},
+   {"s":"<code>querySelector</code> 返回第一个匹配的元素。","a":true,"e":"要获取全部，用 querySelectorAll。"},
+   {"s":"Promise 进入 rejected 状态后还可以再变为 fulfilled。","a":false,"e":"Promise 的状态只改变一次，之后固定不变。"},
+   {"s":"<code>await</code> 会让整个浏览器页面卡住。","a":false,"e":"只有该 async 函数暂停执行；事件和其他代码照常运行。"},
+   {"s":"当服务器返回 500 错误时，fetch 会进入 <code>catch</code> 块。","a":false,"e":"不会——fetch 只在网络错误时拒绝；需要检查 res.ok。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 9 结业测试"><script type="application/json">
-  [{"q":"连接点击听众到按的正确拼写？","o":["<code>btn.addEventListener(\"click\", salom)</code>","<code>btn.addEventListener(\"onclick\", salom)</code>","<code>btn.addEventListener(\"click\", salom())</code>","<code>btn.click = salom</code>"],"a":0,"e":"事件名称没有号，函数没有括号."},
-   {"q":"每个符号被写下来时会发生什么？","o":["input","change","submit","load"],"a":0,"e":"只有当他离开球场时."},
-   {"q":"如何在提交表单时避免页面重载？","o":["e.preventDefault()","e.stopPropagation()","e.target.reset()","return true"],"a":0,"e":"preventDefault 取消了浏览器的默认操作."},
-   {"q":"事件代表是基于什么？","o":["将事件传递到父元素 （bubbling）","CSS selektorlariga","Promise’larga","setTimeout’ga"],"a":0,"e":"父亲元素中的一个听众记录了孩子们的事件."},
-   {"q":"用户输入的文本安全地显示在页面上的属性是什么？","o":["textContent","innerHTML","outerHTML","insertAdjacentHTML"],"a":0,"e":"textContent 不能将文本解读为 HTML"},
-   {"q":"新的 &lt;li&gt; 创建元素的方法？","o":["document.createElement(\"li\")","document.newElement(\"li\")","new Element(\"li\")","document.append(\"li\")"],"a":0,"e":"创建一个 createElement，添加一个附件."},
-   {"q":"答应是从哪里开始的？","o":["pending","fulfilled","rejected","resolved"],"a":0,"e":"等到结果出现."},
-   {"q":"<code>async</code> 这个函数总是返回什么？","o":["Promise","undefined","return qiymatini to‘g‘ridan-to‘g‘ri","JSON"],"a":0,"e":"返回的值将被包裹在 Promise 中."},
-   {"q":"在 fetch 响应中获取 JSON 数据？","o":["<code>await res.json()</code>","<code>res.body.json</code>","<code>JSON(res)</code>","<code>res.data</code>"],"a":0,"e":"res.json() ham Promise qaytaradi, shuning uchun await."},
-   {"q":"什么是AJAX？","o":["与服务器共享异步数据而不需要重新加载页面","新的编程语言","CSS freymvorki","服务器操作系统"],"a":0,"e":"异步 JavaScript 和 XML 的方法名称."}]
+  [{"q":"给按钮绑定 click 监听器的正确写法是？","o":["<code>btn.addEventListener(\"click\", salom)</code>","<code>btn.addEventListener(\"onclick\", salom)</code>","<code>btn.addEventListener(\"click\", salom())</code>","<code>btn.click = salom</code>"],"a":0,"e":"事件名不带“on”，函数不带括号。"},
+   {"q":"每输入一个字符都会触发哪个事件？","o":["input","change","submit","load"],"a":0,"e":"change 只在离开字段时触发。"},
+   {"q":"提交表单时，调用什么可以避免页面刷新？","o":["e.preventDefault()","e.stopPropagation()","e.target.reset()","return true"],"a":0,"e":"preventDefault 取消浏览器的默认行为。"},
+   {"q":"事件委托基于什么原理？","o":["事件向父元素冒泡（bubbling）","CSS selektorlariga","基于 Promise","基于 setTimeout"],"a":0,"e":"父元素上的一个监听器就能捕获子元素的事件。"},
+   {"q":"用哪个属性可以把用户输入的文本安全地输出到页面？","o":["textContent","innerHTML","outerHTML","insertAdjacentHTML"],"a":0,"e":"textContent 不会把文本当作 HTML 解析。"},
+   {"q":"哪个方法创建新的 &lt;li&gt; 元素？","o":["document.createElement(\"li\")","document.newElement(\"li\")","new Element(\"li\")","document.append(\"li\")"],"a":0,"e":"createElement 创建，append 添加。"},
+   {"q":"Promise 的初始状态是什么？","o":["pending","fulfilled","rejected","resolved"],"a":0,"e":"结果到达之前处于 pending。"},
+   {"q":"<code>async</code> 函数总是返回什么？","o":["Promise","undefined","直接返回 return 的值","JSON"],"a":0,"e":"返回值会被包装成 Promise。"},
+   {"q":"如何从 fetch 响应中取得 JSON 数据？","o":["<code>await res.json()</code>","<code>res.body.json</code>","<code>JSON(res)</code>","<code>res.data</code>"],"a":0,"e":"res.json() 也返回 Promise，所以要用 await。"},
+   {"q":"AJAX 指的是什么？","o":["不刷新页面、与服务器异步交换数据","一种新的编程语言","CSS 框架","一种服务器操作系统"],"a":0,"e":"Asynchronous JavaScript and XML 是一种技术方法的名称。"}]
   </script></div>
 </section>
 
@@ -1336,7 +1336,7 @@ btn.addEventListener("click", bos);
     <li>按你的题目制作页面：用 fetch + async/await 获取数据，显示加载状态（“⏳”）和错误状态（try/catch、res.ok），把结果渲染到 DOM，并至少让一个事件（搜索、筛选或按钮）生效。如果网络 API 不可用，可改用 data: URL 或本地 JSON 文件。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["Postlar lentasi: /posts dan ro‘yxat olib, kartalar ko‘rinishida chiqaring; «Yana yuklash» tugmasi keyingi 5 tasini qo‘shsin.","Foydalanuvchilar katalogi: /users ro‘yxati; ism bo‘yicha jonli qidiruv (input hodisasi).","任务 （真实）：已完成/未完成过器，按下勾选框时的PATCH请求样本.","注释： 根据所选的帖子ID上传注释 （选择更改事件）.","专辑和图片：当你选择了一张专辑时，你可以从其中的照片中获取并创建一个小画廊.","汇率：从JSON文件中的汇率，输入时的转换 （输入事件）.","气象标签：获取 JSON 的信息并选择一个城市 （安迪，塔什干，萨马尔坎德）.","书目录： JSON 的书籍，用类别按进行过 （授权）.","新的邮件形式：发送 POST 请求中的 JSON，并将返回 id 显示在页面上.","维克多里娜：问题是从JSON上传的，按一下答案会显示对/错颜色，最后分数.","Parallel yuklash: uch xil resursni Promise.all bilan bir vaqtda olib, umumiy yuklanish vaqtini ko‘rsating.","坚固的页面：错误的URL请求，一个用户可理解的错误信息和重试按."]
+  ["帖子流：从 /posts 获取列表并以卡片显示；“加载更多”按钮再添加 5 条。","用户目录：/users 列表；按姓名实时搜索（input 事件）。","任务（todos）：已完成/未完成筛选，勾选复选框时发送示例 PATCH 请求。","评论：按所选帖子 ID 加载评论（select 的 change 事件）。","相册与图片：选中相册时用 fetch 获取其中图片，做一个小画廊。","汇率：从 JSON 文件读取汇率，输入金额时换算（input 事件）。","天气小组件：选择城市（安集延、塔什干、撒马尔罕）时从 JSON 获取数据并配图标显示。","图书目录：从 JSON 读取图书，用类型按钮筛选（事件委托）。","新消息表单：用 POST 请求发送 JSON，在页面显示响应中的 id。","测验：从 JSON 加载题目，点击答案显示对/错颜色，最后给出分数。","并行加载：用 Promise.all 同时获取三种资源，显示总加载时间。","容错页面：向错误 URL 发请求，给用户清晰的错误提示和“重试”按钮。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1534,7 +1534,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1548,7 +1548,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1557,7 +1557,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1680,7 +1680,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

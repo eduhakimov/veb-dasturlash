@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/1_Maruza_darslari/13_PHP_va_MySQL_integratsiyasi.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/1_Maruza_darslari/13_PHP_va_MySQL_integratsiyasi.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/1_Maruza_darslari/13_PHP_va_MySQL_integratsiyasi.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/1_Maruza_darslari/13_PHP_va_MySQL_integratsiyasi.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/1_Maruza_darslari/13_PHP_va_MySQL_integratsiyasi.html">
 </head>
 <body data-prog="veb">
-<script type="application/json" id="lesson-meta">{"id": "M13", "kind": "maruza", "num": 13, "prog": "veb", "title": "PHP and MySQL integration", "lead": "You search for “laptop” on Uzum, and in under a second 30 products appear with price, photo and availability. This data is not written into an HTML file: it lives <b>in a database</b>, and PHP takes the needed rows from the database on each request and “assembles” the page. In this lesson you get to know MySQL/MariaDB and learn how to connect to the database safely from PHP via PDO and the four basic operations: <b>CRUD</b>.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the origins of MySQL and MariaDB, their client-server structure, main data types and the utf8mb4 encoding", "create databases and tables through phpMyAdmin and the console client", "connect to MySQL from PHP with PDO (DSN, error mode, encoding) and catch errors with try/catch", "add user data to a query safely with prepared statements (prepare/execute)", "fetch SELECT results with fetch()/fetchAll() and output them into an HTML table through htmlspecialchars()", "write CRUD operations (INSERT, SELECT, UPDATE, DELETE) in PHP and use lastInsertId(), rowCount() and transactions"], "plan": ["MySQL/MariaDB", "Connecting to a database and running queries", "CRUD amallari"], "file": "13_PHP_va_MySQL_integratsiyasi.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M13", "kind": "maruza", "num": 13, "prog": "veb", "title": "PHP and MySQL integration", "lead": "You search for “laptop” on Uzum, and in under a second 30 products appear with price, photo and availability. This data is not written into an HTML file: it lives <b>in a database</b>, and PHP takes the needed rows from the database on each request and “assembles” the page. In this lesson you get to know MySQL/MariaDB and learn how to connect to the database safely from PHP via PDO and the four basic operations: <b>CRUD</b>.", "duration": "2 academic hours (80 minutes)", "goals": ["explain the origins of MySQL and MariaDB, their client-server structure, main data types and the utf8mb4 encoding", "create databases and tables through phpMyAdmin and the console client", "connect to MySQL from PHP with PDO (DSN, error mode, encoding) and catch errors with try/catch", "add user data to a query safely with prepared statements (prepare/execute)", "fetch SELECT results with fetch()/fetchAll() and output them into an HTML table through htmlspecialchars()", "write CRUD operations (INSERT, SELECT, UPDATE, DELETE) in PHP and use lastInsertId(), rowCount() and transactions"], "plan": ["MySQL/MariaDB", "Connecting to a database and running queries", "CRUD operations"], "file": "13_PHP_va_MySQL_integratsiyasi.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo"></></span><span>Introduction to Web Programming</span></a>
@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"MBBT (RDBMS)","d":"A relational database management system (RDBMS) that stores data in tables and performs SQL queries, such as MySQL, MariaDB, PostgreSQL, SQLite."},
-   {"t":"MySQL","d":"One of the most popular open-source RDBMSs, released in 1995 and now owned by Oracle."},
-   {"t":"MariaDB","d":"It's an open-source fork started by Michael Videnius, the cofounder of MySQL.It's almost fully compatible with MySQL: same commands, same PHP code."},
-   {"t":"phpMyAdmin","d":"A web application written in PHP for managing MySQL/MariaDB through the browser: creating databases and tables, viewing data, writing SQL. <code>http://localhost/phpmyadmin</code>."},
-   {"t":"PDO","d":"PHP Data Objects The only interface for PHP to work with databases. Using the same code, you can connect to MySQL, PostgreSQL, SQLite and others."},
-   {"t":"DSN","d":"Data Source Name — ulanish satri: <code>mysql:host=localhost;dbname=dokon;charset=utf8mb4</code>. Qaysi drayver, qaysi server, qaysi baza va kodlashni bildiradi."},
-   {"t":"Prepared statement","d":"So‘rov shabloni (<code>WHERE id = ?</code>) va qiymatlar alohida yuboriladi. Qiymat hech qachon SQL kodi sifatida talqin qilinmaydi — SQL in’yeksiyadan asosiy himoya."},
-   {"t":"CRUD","d":"Create, Read, Update, Delete The four basic actions that you can perform on data. In SQL: INSERT, SELECT, UPDATE, DELETE."},
-   {"t":"This is the primary key of AutoIncrement .","d":"Primary key A unique identifier column for each row (usually <code>id</code>AUTO_INCREMENT MySQL itself assigns a number to the new row."},
-   {"t":"utf8mb4","d":"Full UTF-8 encoding in MySQL (up to 4 bytes per character): also supports the English ʻ symbol, Cyrillic and emoji 😀. <code>utf8</code> actually 3 bytes <code>utf8mb3</code> does not support emoji."}
+   {"t":"RDBMS","d":"A relational database management system: it stores data in tables and runs SQL queries. Examples: MySQL, MariaDB, PostgreSQL, SQLite."},
+   {"t":"MySQL","d":"One of the most popular open-source DBMSs. Released in 1995, now owned by Oracle. It is the M in the classic “LAMP” stack of websites."},
+   {"t":"MariaDB","d":"An open-source “twin” (fork) started by MySQL's founder Michael Widenius. Almost fully compatible with MySQL: the same commands, the same PHP code. XAMPP ships with MariaDB."},
+   {"t":"phpMyAdmin","d":"A web application written in PHP for managing MySQL/MariaDB in a browser: creating databases and tables, viewing data, writing SQL. In XAMPP: <code>http://localhost/phpmyadmin</code>."},
+   {"t":"PDO","d":"PHP Data Objects is PHP's single interface for working with databases. The same code can connect to MySQL, PostgreSQL, SQLite and others."},
+   {"t":"DSN","d":"Data Source Name is a connection string: <code>mysql:host=localhost;dbname=dokon;charset=utf8mb4</code>. It states the driver, server, database and encoding."},
+   {"t":"Prepared statement","d":"The query template (<code>WHERE id = ?</code>) and the values are sent separately. A value is never interpreted as SQL code: the main defense against SQL injection."},
+   {"t":"CRUD","d":"Create, Read, Update, Delete are the four basic operations on data. In SQL: INSERT, SELECT, UPDATE, DELETE."},
+   {"t":"PRIMARY KEY / AUTO_INCREMENT","d":"A primary key is a column that uniquely identifies each row (usually <code>id</code>). AUTO_INCREMENT: MySQL itself assigns the number to a new row."},
+   {"t":"utf8mb4","d":"Full UTF-8 encoding in MySQL (up to 4 bytes per character): the Uzbek ‘ sign, Cyrillic and emoji 😀 all fit. The old <code>utf8</code> is really the 3-byte <code>utf8mb3</code>, which cannot hold emoji."}
   ]
   </script></div>
 </section>
@@ -785,13 +785,13 @@ Empty set</pre></div>
   (function(){
     var w=document.getElementById('m13-pma'); if(!w) return;
     var DB={
-      kategoriyalar:{cols:[['id','int(10) unsigned','Yo‘q','PRI','auto_increment'],['nom','varchar(80)','Yo‘q','UNI','']],
+      kategoriyalar:{cols:[['id','int(10) unsigned','No','PRI','auto_increment'],['nom','varchar(80)','No','UNI','']],
         rows:[[1,'Noutbuklar'],[2,'Smartfonlar'],[3,'Quloqchinlar'],[4,'Kitoblar']],
         sql:"CREATE TABLE kategoriyalar (\n  id  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,\n  nom VARCHAR(80) NOT NULL UNIQUE\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"},
-      mahsulotlar:{cols:[['id','int(10) unsigned','Yo‘q','PRI','auto_increment'],['nom','varchar(150)','Yo‘q','',''],['narx','decimal(12,2)','Yo‘q','',''],['soni','int(11)','Yo‘q','','DEFAULT 0'],['kategoriya_id','int(10) unsigned','Ha','MUL','→ kategoriyalar.id']],
-        rows:[[1,'Lenovo IdeaPad 3 noutbuk','6490000.00',12,1],[2,'HP 250 G9 noutbuk','5890000.00',0,1],[3,'Samsung Galaxy A35','4290000.00',25,2],[4,'Redmi Note 13','2790000.00',40,2],[5,'AirPods Pro from Apple','3190000.00',7,3],[6,'JBL Tune 520BT','590000.00',31,3],[7,'Past days (A. Qodiriy)','65000.00',120,4],[8,'Python. Basic course','89000.00',0,4]],
+      mahsulotlar:{cols:[['id','int(10) unsigned','No','PRI','auto_increment'],['nom','varchar(150)','No','',''],['narx','decimal(12,2)','No','',''],['soni','int(11)','No','','DEFAULT 0'],['kategoriya_id','int(10) unsigned','Ha','MUL','→ kategoriyalar.id']],
+        rows:[[1,'Lenovo IdeaPad 3 noutbuk','6490000.00',12,1],[2,'HP 250 G9 laptop','5890000.00',0,1],[3,'Samsung Galaxy A35','4290000.00',25,2],[4,'Redmi Note 13','2790000.00',40,2],[5,'Apple AirPods Pro','3190000.00',7,3],[6,'JBL Tune 520BT','590000.00',31,3],[7,'«O‘tkan kunlar» (A. Qodiriy)','65000.00',120,4],[8,'Python. Boshlang‘ich kurs','89000.00',0,4]],
         sql:"CREATE TABLE mahsulotlar (\n  id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,\n  nom           VARCHAR(150) NOT NULL,\n  narx          DECIMAL(12,2) NOT NULL,\n  soni          INT NOT NULL DEFAULT 0,\n  kategoriya_id INT UNSIGNED,\n  FOREIGN KEY (kategoriya_id) REFERENCES kategoriyalar(id)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"},
-      buyurtmalar:{cols:[['id','int(10) unsigned','Yo‘q','PRI','auto_increment'],['mahsulot_id','int(10) unsigned','Yo‘q','MUL','→ mahsulotlar.id'],['miqdor','int(11)','Yo‘q','',''],['telefon','varchar(13)','Yo‘q','',''],['holat','enum(\'yangi\',\'yo‘lda\',\'yetkazildi\')','Yo‘q','','DEFAULT \'yangi\''],['vaqt','timestamp','Yo‘q','','CURRENT_TIMESTAMP']],
+      buyurtmalar:{cols:[['id','int(10) unsigned','No','PRI','auto_increment'],['mahsulot_id','int(10) unsigned','No','MUL','→ mahsulotlar.id'],['miqdor','int(11)','No','',''],['telefon','varchar(13)','No','',''],['holat','enum(\'yangi\',\'yo‘lda\',\'yetkazildi\')','No','','DEFAULT \'yangi\''],['vaqt','timestamp','No','','CURRENT_TIMESTAMP']],
         rows:[[1,3,1,'+998901234567','yetkazildi','2026-11-20 10:15:02'],[2,6,2,'+998935550011','yo‘lda','2026-11-27 18:40:51'],[3,1,1,'+998977001122','yangi','2026-11-28 09:05:13']],
         sql:"CREATE TABLE buyurtmalar (\n  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,\n  mahsulot_id INT UNSIGNED NOT NULL,\n  miqdor      INT NOT NULL,\n  telefon     VARCHAR(13) NOT NULL,\n  holat       ENUM('yangi','yo‘lda','yetkazildi') NOT NULL DEFAULT 'yangi',\n  vaqt        TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n  FOREIGN KEY (mahsulot_id) REFERENCES mahsulotlar(id)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"}
     };
@@ -808,13 +808,13 @@ Empty set</pre></div>
       if(st.tab==='sql'){ var p=document.createElement('pre'); p.textContent=T.sql; out.appendChild(p); return; }
       var tb=document.createElement('table'), hr=document.createElement('tr');
       if(st.tab==='tuz'){
-        ['#','Nomi','Turi','Null','Kalit','Qo‘shimcha'].forEach(function(h){hr.appendChild(cell('th',h));}); tb.appendChild(hr);
+        ['#','Nomi','Type','Null','Key','Additional'].forEach(function(h){hr.appendChild(cell('th',h));}); tb.appendChild(hr);
         T.cols.forEach(function(c,i){ var r=document.createElement('tr'); r.appendChild(cell('td',i+1)); c.forEach(function(x,j){ var td=cell('td',x); if(j===3&&x==='PRI') td.textContent='🔑 PRI'; r.appendChild(td); }); tb.appendChild(r); });
         out.appendChild(tb); return;
       }
       var rows=T.rows.slice();
       if(st.sort!==null){ rows.sort(function(a,b){var x=a[st.sort],y=b[st.sort]; var nx=parseFloat(x),ny=parseFloat(y); var c=(!isNaN(nx)&&!isNaN(ny))?nx-ny:String(x).localeCompare(String(y)); return st.desc?-c:c;}); }
-      var line=document.createElement('div'); line.className='m13-sqlline'; line.textContent='SELECT * FROM `'+st.t+'`'+(st.sort!==null?' ORDER BY `'+T.cols[st.sort][0]+'`'+(st.desc?' DESC':' ASC'):'')+' LIMIT 0, 25;  ✓ '+rows.length+' ta qator ('+(Math.random()*0.002+0.0003).toFixed(4)+' s)';
+      var line=document.createElement('div'); line.className='m13-sqlline'; line.textContent='SELECT * FROM `'+st.t+'`'+(st.sort!==null?' ORDER BY `'+T.cols[st.sort][0]+'`'+(st.desc?' DESC':' ASC'):'')+' LIMIT 0, 25;  ✓ '+rows.length+' row(s) ('+(Math.random()*0.002+0.0003).toFixed(4)+' s)';
       out.appendChild(line);
       T.cols.forEach(function(c,i){ var th=cell('th',c[0]+(st.sort===i?(st.desc?' ▼':' ▲'):'')); th.title='Sort by this column'; th.addEventListener('click',function(){ if(st.sort===i) st.desc=!st.desc; else {st.sort=i;st.desc=false;} draw(); }); hr.appendChild(th); });
       tb.appendChild(hr);
@@ -848,10 +848,10 @@ CREATE TABLE kitoblar (
   </script></div>
 
   <div class="w-tf" data-title="Quick check: Topic 13.1"><script type="application/json">
-  [{"s":"MariaDB is an open-source system started by the founder of MySQL, and it's almost fully compatible with MySQL.","a":true,"e":"A fork started by M. Videnius in 2009 that uses the same PHP code and SQL commands."},
-   {"s":"The MySQL server and the Apache webserver are one application.","a":false,"e":"They are separate processes: Apache (port 80/443) and mysqld (port 3306). PHP connects to the database as a client."},
-   {"s":"To save the price <code>FLOAT</code> It's the best choice.","a":false,"e":"FLOAT taxminiy son (0.1 + 0.2 muammosi). Pul uchun <code>DECIMAL(12,2)</code> — aniq."},
-   {"s":"Old in MySQL <code>utf8</code> You can't save an emoji in the encoding.","a":true,"e":"It is 3 bytes (utf8mb3). Full UTF-8 <code>utf8mb4</code>."}]
+  [{"s":"MariaDB is an open-source system started by the founder of MySQL, almost fully compatible with MySQL.","a":true,"e":"A fork started by M. Widenius in 2009. PHP code and SQL commands work the same way."},
+   {"s":"The MySQL server and the Apache web server are one program.","a":false,"e":"They are separate processes: Apache (port 80/443) and mysqld (port 3306). PHP connects to the database as a client."},
+   {"s":"<code>FLOAT</code> is the best choice for storing a price.","a":false,"e":"FLOAT is an approximate number (the 0.1 + 0.2 problem). For money, <code>DECIMAL(12,2)</code> is exact."},
+   {"s":"Emoji cannot be stored in MySQL's old <code>utf8</code> encoding.","a":true,"e":"It is 3-byte (utf8mb3). Full UTF-8 is <code>utf8mb4</code>."}]
   </script></div>
 </section>
 
@@ -962,8 +962,8 @@ $natija = $st-&gt;<span class="tb">fetchAll</span>();
   <script>
   (function(){
     var w=document.getElementById('m13-flow'); if(!w) return;
-    var M=[['Lenovo IdeaPad 3 noutbuk',6490000,12],['HP 250 G9 noutbuk',5890000,0],['Samsung Galaxy A35',4290000,25],['Redmi Note 13',2790000,40],['AirPods Pro from Apple',3190000,7],['Listen to the JBL Tune 520BT',590000,31],['Past days book',65000,120],['ASUS VivoBook 15 is a notebook',7350000,5],['Xiaomi Buds 5 headphones',990000,18]];
-    var N=[['🌐','Brauzer'],['🪶','Apache'],['🐘','PHP'],['🔌','PDO'],['🗄','MySQL'],['🧩','HTML'],['🖥','Result']];
+    var M=[['Lenovo IdeaPad 3 noutbuk',6490000,12],['HP 250 G9 laptop',5890000,0],['Samsung Galaxy A35',4290000,25],['Redmi Note 13',2790000,40],['Apple AirPods Pro',3190000,7],['JBL Tune 520BT quloqchin',590000,31],['«O‘tkan kunlar» kitob',65000,120],['ASUS VivoBook 15 noutbuk',7350000,5],['Xiaomi Buds 5 quloqchin',990000,18]];
+    var N=[['🌐','Browser'],['🪶','Apache'],['🐘','PHP'],['🔌','PDO'],['🗄','MySQL'],['🧩','HTML'],['🖥','Result']];
     var box=w.querySelector('.m13-nodes'), pkt=w.querySelector('.m13-pkt'), cap=w.querySelector('.m13-cap'), qi=w.querySelector('.m13-q'), xv=w.querySelector('.m13-xavf');
     N.forEach(function(n){ var d=document.createElement('div'); d.className='m13-n'; d.innerHTML='<b>'+n[0]+'</b>'+n[1]; box.appendChild(d); });
     var steps=[], k=-1, timer=null;
@@ -972,21 +972,21 @@ $natija = $st-&gt;<span class="tb">fetchAll</span>();
     function build(){
       var q=qi.value, bad=xv.checked, inj=/'/.test(q), hit;
       var sqlTxt;
-      if(bad){ sqlTxt="SELECT nom, narx, soni FROM mahsulotlar\nWHERE nom LIKE '%"+q+"% of the ORDER BY price LIMIT 30"; }
+      if(bad){ sqlTxt="SELECT nom, narx, soni FROM mahsulotlar\nWHERE nom LIKE '%"+q+"%' ORDER BY narx LIMIT 30"; }
       else { sqlTxt="SELECT nom, narx, soni FROM mahsulotlar\nWHERE nom LIKE ? ORDER BY narx LIMIT 30"; }
       var allRows = bad && /'\s*or\s*'?1'?\s*=\s*'?1/i.test(q);
       if(allRows) hit=M.slice(); else if(bad&&inj) hit=null; else hit=M.filter(function(m){return m[0].toLowerCase().indexOf(q.toLowerCase())>=0;});
       if(hit) hit.sort(function(a,b){return a[1]-b[1];});
       var enc=encodeURIComponent(q).replace(/%20/g,'+');
       steps=[
-        [0,'1 . Browser is sending a request','GET /qidiruv.php?q='+enc+' HTTP/1.1\nHost: dokon.uz\nAccept: text/html\n\n// Bo‘sh joy «+», maxsus belgilar %XX ko‘rinishida kodlanadi'],
-        [1,'Apache . php is transferred to PHP','Apache: «/qidiruv.php — .php kengaytmali fayl»\n→ PHP interpretatori ishga tushadi\n→ $_GET = [\'q\' => \''+q+'\']'],
-        [2,'3. generate the PHP query','require \'db.php\';            // PDO ulanishi\n$q = trim($_GET[\'q\'] ?? \'\');\n'+(bad?'// ⚠ XAVFLI: qiymat SQL matniga yopishtirildi\n$sql = "SELECT … WHERE nom LIKE \'%$q%\' …";\n$pdo->query($sql);':'$st = $pdo->prepare(\'SELECT … WHERE nom LIKE ? …\');\n$st->execute([\'%\' . $q . \'%\']);')],
-        [3,'4. sends to the PDO server (port 3306)',bad?('SQL matni (bitta satr):\n'+sqlTxt+(inj?'\n\n⚠ Qo‘shtirnoq so‘rov tuzilishini o‘zgartirdi! Kiritilgan matn endi SQL kodining bir qismi.':'')):('1) SQL shablon:\n'+sqlTxt+'\n2) Qiymat alohida: [\'%'+q+'%\']\n\n✓ Qiymat qanday bo‘lmasin, u faqat MA’LUMOT — kod sifatida o‘qilmaydi.')],
-        [4,'5. executes MySQL and returns a result',hit===null?'ERROR 1064 (42000): You have an error in your SQL syntax…\n\n// Qo‘shtirnoq tufayli so‘rov buzildi. Hujumchi shu xatolardan\n// baza tuzilishini «paypaslab» o‘rganadi.':((allRows?'⚠ WHERE sharti har doim TRUE bo‘lib qoldi → BARCHA qatorlar!\n\n':'')+hit.length+' rows in set\n+'+'-'.repeat(30)+'+\n'+hit.map(function(m){return '| '+m[0]+' | '+m[1]+' | '+m[2]+' |';}).join('\n'))],
-        [2,'6. PHP natijani massivga oladi: fetchAll()',hit===null?'PDOException → catch → User An error has occurred':'print_r($natija);\nArray\n(\n'+hit.slice(0,3).map(function(m,i){return '    ['+i+'] => Array ( [nom] => '+m[0]+' [narx] => '+m[1]+' [soni] => '+m[2]+' )';}).join('\n')+(hit.length>3?'\n    … yana '+(hit.length-3)+' ta':'')+'\n)'],
-        [5,'7. foreach + htmlspecialchars → HTML is used',hit===null?'<p>An error occurred. Please try again later.</p>':'<p>«'+esc(q)+'» bo‘yicha '+hit.length+' ta natija</p>\n<table>\n'+hit.slice(0,3).map(function(m){return '  <tr><td>'+esc(m[0])+'</td><td>'+fmt(m[1])+' so‘m</td><td>'+(m[2]>0?'Bor':'Tugagan')+'</td></tr>';}).join('\n')+(hit.length>3?'\n  …':'')+'\n</table>'],
-        [6,'8 Browser drawing a page',hit===null?'😕 Xatolik sahifasi':(hit.length?hit.map(function(m){return (m[2]>0?'🟢 ':'⚪ ')+m[0]+' — '+fmt(m[1])+' so‘m'+(m[2]>0?'':' (tugagan)');}).join('\n'):'Nothing found')+'\n\n⏱ Butun sayohat odatda bir necha o‘n millisekund davom etadi.']
+        [0,'1. The browser sends a request','GET /qidiruv.php?q='+enc+' HTTP/1.1\nHost: dokon.uz\nAccept: text/html\n\n// A space is encoded as “+”, special characters as %XX'],
+        [1,'2. Apache hands the .php file to PHP','Apache: «/qidiruv.php — .php kengaytmali fayl»\n→ PHP interpretatori ishga tushadi\n→ $_GET = [\'q\' => \''+q+'\']'],
+        [2,'3. PHP prepares the query','require \'db.php\';            // PDO ulanishi\n$q = trim($_GET[\'q\'] ?? \'\');\n'+(bad?'// ⚠ XAVFLI: qiymat SQL matniga yopishtirildi\n$sql = "SELECT … WHERE nom LIKE \'%$q%\' …";\n$pdo->query($sql);':'$st = $pdo->prepare(\'SELECT … WHERE nom LIKE ? …\');\n$st->execute([\'%\' . $q . \'%\']);')],
+        [3,'4. PDO sends it to the server (port 3306)',bad?('SQL text (single line):\n'+sqlTxt+(inj?'\n\n⚠ A quote changed the structure of the query! The entered text is now part of the SQL code.':'')):('1) SQL template:\n'+sqlTxt+'\n2) Value separately: [\'%'+q+'%\']\n\n✓ Whatever the value is, it is only DATA: it is never read as code.')],
+        [4,'5. MySQL executes it and returns the result',hit===null?'ERROR 1064 (42000): You have an error in your SQL syntax…\n\n// The quote broke the query. An attacker uses such errors\n// to “feel out” the structure of the database.':((allRows?'⚠ The WHERE condition became always TRUE → ALL rows!\n\n':'')+hit.length+' rows in set\n+'+'-'.repeat(30)+'+\n'+hit.map(function(m){return '| '+m[0]+' | '+m[1]+' | '+m[2]+' |';}).join('\n'))],
+        [2,'6. PHP gets the result into an array: fetchAll()',hit===null?'PDOException → catch → “An error occurred” to the user':'print_r($natija);\nArray\n(\n'+hit.slice(0,3).map(function(m,i){return '    ['+i+'] => Array ( [nom] => '+m[0]+' [narx] => '+m[1]+' [soni] => '+m[2]+' )';}).join('\n')+(hit.length>3?'\n    … plus '+(hit.length-3)+' ta':'')+'\n)'],
+        [5,'7. foreach + htmlspecialchars → HTML',hit===null?'<p>An error occurred. Please try again later.</p>':'<p>«'+esc(q)+'» search: '+hit.length+' result(s)</p>\n<table>\n'+hit.slice(0,3).map(function(m){return '  <tr><td>'+esc(m[0])+'</td><td>'+fmt(m[1])+' soum</td><td>'+(m[2]>0?'Bor':'Tugagan')+'</td></tr>';}).join('\n')+(hit.length>3?'\n  …':'')+'\n</table>'],
+        [6,'8. The browser renders the page',hit===null?'😕 Error page':(hit.length?hit.map(function(m){return (m[2]>0?'🟢 ':'⚪ ')+m[0]+' — '+fmt(m[1])+' soum'+(m[2]>0?'':' (tugagan)');}).join('\n'):'Nothing found 🤷')+'\n\n⏱ The whole journey usually takes a few tens of milliseconds.']
       ];
       k=-1;
     }
@@ -1098,13 +1098,13 @@ function chiz(rows) {
 chiz(natija);
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"return window.narxFormat(6490000)==='6 490 000 so‘m' && window.narxFormat(65000)==='65 000 so‘m';","nom":"The priceFormat: 6 490 000 soums, 65 000 soums"},
-   {"js":"return window.narxFormat(990)==='990 so‘m' && window.narxFormat(1000)==='1 000 so‘m' && window.narxFormat(0)==='0 so‘m';","nom":"priceFormat: small numbers (990, 1 000, 0)"},
-   {"js":"return document.querySelectorAll('#t tr').length===4;","nom":"4 rows in a table"},
-   {"js":"var c=document.querySelectorAll('#t tr')[0].children; return c.length===3 && c[0].textContent==='Lenovo IdeaPad 3 noutbuk' && c[1].textContent==='6 490 000 so‘m' && c[2].textContent==='Bor (12 ta)';","nom":"The first row: name, price, Bor (12 pieces)"},
-   {"js":"var r=document.querySelectorAll('#t tr')[1]; return r.classList.contains('yoq') && r.children[2].textContent==='Tugagan' && !document.querySelectorAll('#t tr')[0].classList.contains('yoq');","nom":"soni = 0 → «Tugagan» va yoq klassi (faqat shu qatorda)"},
-   {"js":"var r=document.querySelectorAll('#t tr')[2]; return r.querySelector('b')===null && r.children[0].textContent.indexOf('<b>')>=0;","nom":"HTML characters output as text (no CSS)"},
-   {"js":"window.chiz([{nom:'X',narx:1,soni:1}]); var n=document.querySelectorAll('#t tr').length; window.chiz(window.natija); return n===1;","nom":"chiz() qayta chaqirilganda jadval tozalanadi"}
+   {"js":"return window.narxFormat(6490000)==='6 490 000 so‘m' && window.narxFormat(65000)==='65 000 so‘m';","nom":"narxFormat: “6 490 000 so‘m”, “65 000 so‘m”"},
+   {"js":"return window.narxFormat(990)==='990 so‘m' && window.narxFormat(1000)==='1 000 so‘m' && window.narxFormat(0)==='0 so‘m';","nom":"narxFormat: small numbers (990, 1 000, 0)"},
+   {"js":"return document.querySelectorAll('#t tr').length===4;","nom":"4 rows in the table"},
+   {"js":"var c=document.querySelectorAll('#t tr')[0].children; return c.length===3 && c[0].textContent==='Lenovo IdeaPad 3 noutbuk' && c[1].textContent==='6 490 000 so‘m' && c[2].textContent==='Bor (12 ta)';","nom":"First row: name, price, “Bor (12 ta)”"},
+   {"js":"var r=document.querySelectorAll('#t tr')[1]; return r.classList.contains('yoq') && r.children[2].textContent==='Tugagan' && !document.querySelectorAll('#t tr')[0].classList.contains('yoq');","nom":"soni = 0 → “Tugagan” and the yoq class (only in this row)"},
+   {"js":"var r=document.querySelectorAll('#t tr')[2]; return r.querySelector('b')===null && r.children[0].textContent.indexOf('<b>')>=0;","nom":"HTML characters are output as text (no XSS)"},
+   {"js":"window.chiz([{nom:'X',narx:1,soni:1}]); var n=document.querySelectorAll('#t tr').length; window.chiz(window.natija); return n===1;","nom":"The table is cleared when chiz() is called again"}
   ]</script></div>
   <details class="qa"><summary>💡 Solution (JS): try it yourself first</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">narxFormat</span>(n) {
@@ -1126,10 +1126,10 @@ chiz(natija);
 }</pre></details>
 
   <div class="w-trials" data-title="Predict: how will PDO respond?"><script type="application/json">
-  [{"t":"Topilmagan yozuv","task":"<pre class=\"code\">$st = $pdo-&gt;prepare('SELECT * FROM mahsulotlar WHERE id = ?');\n$st-&gt;execute([999]);   // bunday id yo‘q\nvar_dump($st-&gt;fetch());</pre>","predict":{"q":"Natija?","o":["NULL","bool(false)","array(0) {}","PDOException"],"a":1},"result":"<code>bool(false)</code>","why":"<code>fetch()</code> qator qolmaganida <code>false</code> qaytaradi. Shuning uchun: <code>$m = $st-&gt;fetch(); if (!$m) { http_response_code(404); … }</code>","more":"<code>fetchAll()</code> esa bunday holatda bo‘sh massiv <code>[]</code> qaytaradi."},
-   {"t":"Noto‘g‘ri parol","task":"<pre class=\"code\">$pdo = new PDO('mysql:host=localhost;dbname=dokon', 'root', 'xato_parol');</pre>","predict":{"q":"What happens (no try/catch)?","o":["$pdo = null bo‘ladi","Fatal error: Uncaught PDOException: SQLSTATE[HY000] [1045] Access was denied...","Alert is displayed, script continues","None Check the connection later"],"a":1},"result":"<b>Fatal error: Uncaught PDOException is not supported</b> … <code>[1045] Access denied for user 'root'@'localhost'</code>","why":"The PDO constructor always throws an exception in connection failure. An uncaught exception stops the script and <code>display_errors</code> If enabled, will display the message.","more":"Therefore connect <code>try/catch</code> It's a general message to the user."},
-   {"t":"Kodlash ko‘rsatilmagan","task":"<p>DSN’da <code>charset=utf8mb4</code> yozilmagan, baza esa utf8mb4. Ba’zi eski sozlamalarda ulanish <code>latin1</code> bo‘lib qoladi.</p>","predict":{"q":"How should past days appear on the page?","o":["To‘g‘ri","The past few days or The past couple of days","Bo‘sh satr","PHP xatosi"],"a":1},"result":"Previous days or question marks","why":"The bytes are interpreted as other encoding krakozyabra (mojibake) appears.","more":"Doim: <code>…;charset=utf8mb4</code> DSN’da + <code>&lt;meta charset=\"utf-8\"&gt;</code> sahifada."},
-   {"t":"fetchColumn()","task":"<pre class=\"code\">$n = $pdo-&gt;query('SELECT COUNT(*) FROM mahsulotlar WHERE soni = 0')-&gt;fetchColumn();\necho \"Tugagan: $n ta\";</pre>","predict":{"q":"What's the result for each of these 10 product tables?","o":["Tugagan: 2 ta","Ended with Array ta","Tugagan: 1 ta","Error"],"a":0},"result":"<code>Tugagan: 2 ta</code>","why":"<code>fetchColumn()</code> birinchi qatorning birinchi ustunini — bu yerda COUNT natijasini — qaytaradi (HP 250 G9 va Python kitobi)."}]
+  [{"t":"Record not found","task":"<pre class=\"code\">$st = $pdo-&gt;prepare('SELECT * FROM mahsulotlar WHERE id = ?');\n$st-&gt;execute([999]);   // there is no such id\nvar_dump($st-&gt;fetch());</pre>","predict":{"q":"Result?","o":["NULL","bool(false)","array(0) {}","PDOException"],"a":1},"result":"<code>bool(false)</code>","why":"<code>fetch()</code> returns <code>false</code> when no rows are left. So: <code>$m = $st-&gt;fetch(); if (!$m) { http_response_code(404); … }</code>","more":"<code>fetchAll()</code>, however, returns an empty array <code>[]</code> in this case."},
+   {"t":"Wrong password","task":"<pre class=\"code\">$pdo = new PDO('mysql:host=localhost;dbname=dokon', 'root', 'xato_parol');</pre>","predict":{"q":"What happens (there is no try/catch)?","o":["$pdo becomes null","Fatal error: Uncaught PDOException: SQLSTATE[HY000] [1045] Access denied…","A warning appears and the script continues","Nothing: the connection is checked later"],"a":1},"result":"<b>Fatal error: Uncaught PDOException</b> … <code>[1045] Access denied for user 'root'@'localhost'</code>","why":"The PDO constructor always throws an exception on a connection error. An uncaught exception stops the script and, if <code>display_errors</code> is on, prints the message on screen.","more":"That is why the connection goes inside <code>try/catch</code>, and the user gets a general message."},
+   {"t":"Encoding not specified","task":"<p><code>charset=utf8mb4</code> is not written in the DSN, but the database is utf8mb4. With some old settings the connection stays <code>latin1</code>.</p>","predict":{"q":"How might “O‘tkan kunlar” look on the page?","o":["Correct","“Oâ€˜tkan kunlar” or “O?tkan kunlar”","An empty string","PHP error"],"a":1},"result":"“Oâ€˜tkan kunlar” or question marks","why":"The bytes are interpreted as another encoding, producing “gibberish” (mojibake).","more":"Always: <code>…;charset=utf8mb4</code> in the DSN + <code>&lt;meta charset=\"utf-8\"&gt;</code> on the page."},
+   {"t":"fetchColumn()","task":"<pre class=\"code\">$n = $pdo-&gt;query('SELECT COUNT(*) FROM mahsulotlar WHERE soni = 0')-&gt;fetchColumn();\necho \"Tugagan: $n ta\";</pre>","predict":{"q":"The result for the table of 10 products above?","o":["Tugagan: 2 ta","Tugagan: Array ta","Tugagan: 1 ta","Error"],"a":0},"result":"<code>Tugagan: 2 ta</code>","why":"<code>fetchColumn()</code> returns the first column of the first row, here the COUNT result (the HP 250 G9 and the Python book)."}]
   </script></div>
 </section>
 
@@ -1225,7 +1225,7 @@ $st-&gt;<span class="tb">execute</span>([$id]);
   (function(){
     var w=document.getElementById('m13-crud'); if(!w) return;
     var $=function(s){return w.querySelector(s);};
-    var BOSH=[[1,'O‘tkan kunlar','Abdulla Qodiriy',1926,4],[2,'Mehrobdan chayon','Abdulla Qodiriy',1929,2],[3,'Riding the Yellow Giant','Xudoyberdi To‘xtaboyev',1968,6],[4,'Ufq','Said Ahmad',1964,3]];
+    var BOSH=[[1,'O‘tkan kunlar','Abdulla Qodiriy',1926,4],[2,'Mehrobdan chayon','Abdulla Qodiriy',1929,2],[3,'Sariq devni minib','Xudoyberdi To‘xtaboyev',1968,6],[4,'Ufq','Said Ahmad',1964,3]];
     var rows, nextId, edit=null, hl={};
     function reset(){ rows=BOSH.map(function(r){return r.slice();}); nextId=5; edit=null; hl={}; $('.m13-save').textContent='➕ Add'; ['nom','mua','yil','son'].forEach(function(k){$('.m13-'+k).value='';}); ['http','php','sql','res'].forEach(function(k){$('.m13-'+k).textContent=k==='http'?'Perform any action…':'';}); draw(); }
     function q(s){return "'"+String(s).replace(/'/g,"''")+"'";}
@@ -1237,13 +1237,13 @@ $st-&gt;<span class="tb">execute</span>([$id]);
         r.forEach(function(x){var td=document.createElement('td'); td.textContent=x; tr.appendChild(td);});
         var td=document.createElement('td'); td.className='a';
         var e=document.createElement('button'); e.type='button'; e.className='btn sm'; e.textContent='✏'; e.title='Tahrirlash';
-        e.addEventListener('click',function(){ edit=r[0]; $('.m13-nom').value=r[1]; $('.m13-mua').value=r[2]; $('.m13-yil').value=r[3]; $('.m13-son').value=r[4]; $('.m13-save').textContent='💾 Saqlash (#'+r[0]+')';
-          show('GET /kutubxona/admin/tahrir.php?id='+r[0]+' HTTP/1.1',"$st = $pdo->prepare('SELECT * FROM kitoblar WHERE id = ?');\n$st->execute(["+r[0]+"]);\n$kitob = $st->fetch();   // forma shu qiymatlar bilan to‘ldiriladi","SELECT * FROM kitoblar WHERE id = "+r[0]+";","1 row → form completed (R read)",false); });
-        var d=document.createElement('button'); d.type='button'; d.className='btn sm'; d.textContent='🗑'; d.title='O‘chirish';
+        e.addEventListener('click',function(){ edit=r[0]; $('.m13-nom').value=r[1]; $('.m13-mua').value=r[2]; $('.m13-yil').value=r[3]; $('.m13-son').value=r[4]; $('.m13-save').textContent='💾 Save (#'+r[0]+')';
+          show('GET /kutubxona/admin/tahrir.php?id='+r[0]+' HTTP/1.1',"$st = $pdo->prepare('SELECT * FROM kitoblar WHERE id = ?');\n$st->execute(["+r[0]+"]);\n$kitob = $st->fetch();   // the form is filled with these values","SELECT * FROM kitoblar WHERE id = "+r[0]+";","1 row → the form was filled (R = read)",false); });
+        var d=document.createElement('button'); d.type='button'; d.className='btn sm'; d.textContent='🗑'; d.title='Delete';
         d.addEventListener('click',function(){ del(r[0]); });
         td.appendChild(e); td.appendChild(d); tr.appendChild(td); tb.appendChild(tr);
       });
-      if(!rows.length){ var tr=document.createElement('tr'); var c=document.createElement('td'); c.colSpan=6; c.textContent='Table is empty 😱 (SELECT * FROM books → 0 rows)'; tr.appendChild(c); tb.appendChild(tr); }
+      if(!rows.length){ var tr=document.createElement('tr'); var c=document.createElement('td'); c.colSpan=6; c.textContent='The table is empty 😱 (SELECT * FROM kitoblar → 0 rows)'; tr.appendChild(c); tb.appendChild(tr); }
       setTimeout(function(){ hl={}; },50);
     }
     function show(h,p,s,r,bad){ $('.m13-http').textContent=h; $('.m13-php').textContent=p; $('.m13-sql').textContent=s; $('.m13-res').textContent=r; $('.m13-sql').classList.toggle('bad',!!bad); $('.m13-res').classList.toggle('bad',!!bad); }
@@ -1253,29 +1253,29 @@ $st-&gt;<span class="tb">execute</span>([$id]);
       if(nw){ n=rows.length; rows=[]; }
       else { n=rows.filter(function(r){return r[0]===id;}).length; rows=rows.filter(function(r){return r[0]!==id;}); }
       show('POST /kutubxona/admin/ochir.php HTTP/1.1\nContent-Type: application/x-www-form-urlencoded\n\n'+body,
-        nw?"$st = $pdo->prepare('DELETE FROM kitoblar');   // 💀 WHERE yo‘q!\n$st->execute();":"$st = $pdo->prepare('DELETE FROM kitoblar WHERE id = ?');\n$st->execute(["+id+"]);",
+        nw?"$st = $pdo->prepare('DELETE FROM kitoblar');   // 💀 no WHERE!\n$st->execute();":"$st = $pdo->prepare('DELETE FROM kitoblar WHERE id = ?');\n$st->execute(["+id+"]);",
         nw?'DELETE FROM kitoblar;':'DELETE FROM kitoblar WHERE id = '+id+';',
-        '$st->rowCount() = '+n+(nw?'\n⚠ BARCHA kitoblar o‘chirildi! Zaxira nusxa (backup) bormi?..':' → 1 book deleted'),nw);
+        '$st->rowCount() = '+n+(nw?'\n⚠ ALL books were deleted! Is there a backup?..':' → 1 book deleted'),nw);
       if(edit===id) reset2(); draw();
     }
     function reset2(){ edit=null; $('.m13-save').textContent='➕ Add'; ['nom','mua','yil','son'].forEach(function(k){$('.m13-'+k).value='';}); }
     $('.m13-save').addEventListener('click',function(){
       var nom=$('.m13-nom').value.trim(), mua=$('.m13-mua').value.trim(), yil=parseInt($('.m13-yil').value,10), son=parseInt($('.m13-son').value,10);
-      if(!nom||!mua||isNaN(yil)||isNaN(son)){ show('(so‘rov yuborilmadi)','// Server tekshiruvi: barcha maydonlar to‘ldirilishi va yil, soni butun son bo‘lishi kerak','—','Validation error: Fill in the fields',true); return; }
+      if(!nom||!mua||isNaN(yil)||isNaN(son)){ show('(no query was sent)','// Server check: all fields must be filled in, and the year and count must be integers','—','✕ Validation error: fill in the fields',true); return; }
       var body='nom='+enc(nom)+'&muallif='+enc(mua)+'&yil='+yil+'&soni='+son;
       if(edit===null){
         var id=nextId++; rows.push([id,nom,mua,yil,son]); hl[id]='flash';
         show('POST /kutubxona/admin/qosh.php HTTP/1.1\nContent-Type: application/x-www-form-urlencoded\n\n'+body,
           "$st = $pdo->prepare('INSERT INTO kitoblar (nom, muallif, yil, soni) VALUES (?, ?, ?, ?)');\n$st->execute([$nom, $muallif, $yil, $soni]);\n$id = $pdo->lastInsertId();\nheader(\"Location: kitoblar.php\", true, 303);",
-          'INSERT INTO kitoblar (nom, muallif, yil, soni)\nVALUES ('+q(nom)+', '+q(mua)+', '+yil+', '+son+');\n-- qiymatlar SQL matniga emas, alohida yuborildi',
+          'INSERT INTO kitoblar (nom, muallif, yil, soni)\nVALUES ('+q(nom)+', '+q(mua)+', '+yil+', '+son+');\n-- the values were sent separately, not inside the SQL text',
           '$st->rowCount() = 1\n$pdo->lastInsertId() = "'+id+'"\n→ 303 → GET kitoblar.php (PRG)',false);
       } else {
         var nw=$('.m13-nowhere').checked, n=0;
         rows.forEach(function(r){ if(nw||r[0]===edit){ r[1]=nom; r[2]=mua; r[3]=yil; r[4]=son; n++; hl[r[0]]=nw?'red':'flash'; } });
         show('POST /kutubxona/admin/tahrir.php HTTP/1.1\nContent-Type: application/x-www-form-urlencoded\n\nid='+edit+'&'+body,
-          nw?"$st = $pdo->prepare('UPDATE kitoblar SET nom = ?, muallif = ?, yil = ?, soni = ?');   // 💀 WHERE yo‘q!\n$st->execute([$nom, $muallif, $yil, $soni]);":"$st = $pdo->prepare('UPDATE kitoblar SET nom = ?, muallif = ?, yil = ?, soni = ? WHERE id = ?');\n$st->execute([$nom, $muallif, $yil, $soni, $id]);",
+          nw?"$st = $pdo->prepare('UPDATE kitoblar SET nom = ?, muallif = ?, yil = ?, soni = ?');   // 💀 no WHERE!\n$st->execute([$nom, $muallif, $yil, $soni]);":"$st = $pdo->prepare('UPDATE kitoblar SET nom = ?, muallif = ?, yil = ?, soni = ? WHERE id = ?');\n$st->execute([$nom, $muallif, $yil, $soni, $id]);",
           'UPDATE kitoblar SET nom = '+q(nom)+', muallif = '+q(mua)+', yil = '+yil+', soni = '+son+(nw?';':'\nWHERE id = '+edit+';'),
-          '$st->rowCount() = '+n+(nw?'\n⚠ '+n+' The whole book was the same!':' → 1 book has been updated'),nw);
+          '$st->rowCount() = '+n+(nw?'\n⚠ '+n+' books: ALL of them became identical!':' → 1 book updated'),nw);
         reset2();
       }
       draw();
@@ -1379,12 +1379,12 @@ document.addEventListener('submit', function (e) {
 });
   </script>
   <script type="application/json" class="talablar">[
-   {"sel":"form[method=post i][action='tahrir.php']","nom":"Tahrirlash formasi: POST → tahrir.php"},
-   {"sel":"form[action='tahrir.php'] input[type=hidden][name=id][value='7']","nom":"Tahrirlashda yashirin id = 7"},
-   {"js":"var f=document.querySelector('form[action=\"tahrir.php\"]'); if(!f) return false; var n=f.querySelector('input[name=nom]'), s=f.querySelector('input[name=soni]'); return !!n && n.required && !!s && s.type==='number' && s.getAttribute('min')==='0';","nom":"nom (required) va soni (number, min=0)"},
-   {"sel":"form[method=post i][action='ochir.php'] input[type=hidden][name=id][value='7']","nom":"O‘chirish — alohida POST forma, yashirin id = 7"},
-   {"js":"var b=document.querySelector('form[action=\"ochir.php\"] button'); return !!b && b.getAttribute('type')==='submit';","nom":"O‘chirish formasida type=\"submit\" tugma"},
-   {"js":"return document.querySelector('a[href*=\"ochir.php\"]')===null;","nom":"ochir.php ga GET havola qolmadi"}
+   {"sel":"form[method=post i][action='tahrir.php']","nom":"Edit form: POST → tahrir.php"},
+   {"sel":"form[action='tahrir.php'] input[type=hidden][name=id][value='7']","nom":"hidden id = 7 when editing"},
+   {"js":"var f=document.querySelector('form[action=\"tahrir.php\"]'); if(!f) return false; var n=f.querySelector('input[name=nom]'), s=f.querySelector('input[name=soni]'); return !!n && n.required && !!s && s.type==='number' && s.getAttribute('min')==='0';","nom":"nom (required) and soni (number, min=0)"},
+   {"sel":"form[method=post i][action='ochir.php'] input[type=hidden][name=id][value='7']","nom":"Deletion is a separate POST form with a hidden id = 7"},
+   {"js":"var b=document.querySelector('form[action=\"ochir.php\"] button'); return !!b && b.getAttribute('type')==='submit';","nom":"A type=\"submit\" button in the delete form"},
+   {"js":"return document.querySelector('a[href*=\"ochir.php\"]')===null;","nom":"No GET link to ochir.php remains"}
   ]</script>
   <script type="text/plain" class="yechim">
 <h3>✏ «O‘tkan kunlar» (id = 7)</h3>
@@ -1402,7 +1402,7 @@ document.addEventListener('submit', function (e) {
   </script></div>
 
   <div class="w-order" data-title="Saving a new order: put the steps in order" data-desc="Put the actions in buyurtma.php into the correct sequence."><script type="application/json">
-  ["<code>require 'db.php';</code> — PDO ulanishi","<code>$_POST</code> qiymatlarini olish va tekshirish","<code>$pdo-&gt;beginTransaction();</code>","<code>INSERT INTO buyurtmalar …</code> (prepare + execute)","<code>UPDATE mahsulotlar SET soni = soni - ? …</code>","<code>$pdo-&gt;commit();</code>","<code>header('Location: rahmat.php', true, 303); exit;</code>"]
+  ["<code>require 'db.php';</code> — PDO connection","Get the <code>$_POST</code> values and validate them","<code>$pdo-&gt;beginTransaction();</code>","<code>INSERT INTO buyurtmalar …</code> (prepare + execute)","<code>UPDATE mahsulotlar SET soni = soni - ? …</code>","<code>$pdo-&gt;commit();</code>","<code>header('Location: rahmat.php', true, 303); exit;</code>"]
   </script></div>
 </section>
 
@@ -1436,23 +1436,23 @@ document.addEventListener('submit', function (e) {
     <div><span class="e">📸</span><b>Instagram</b>Publishing a post is C, the feed is R, editing is U, deleting is D.</div>
   </div>
   <div class="w-match" data-title="Task and PDO method"><script type="application/json">
-  [["Get a single product by id","<code>fetch()</code>"],["List of all products in the category","<code>fetchAll()</code>"],["Getting the number of finished products (COUNT)","<code>fetchColumn()</code>"],["ID assigned to the new workbook","<code>lastInsertId()</code>"],["How many rows were affected by UPDATE","<code>rowCount()</code>"],["Cancel both order and store changes","<code>rollBack()</code>"]]
+  [["Get one product by id","<code>fetch()</code>"],["A list of all products in a category","<code>fetchAll()</code>"],["Get the number of out-of-stock products (COUNT)","<code>fetchColumn()</code>"],["The id given to a new book","<code>lastInsertId()</code>"],["How many rows UPDATE affected","<code>rowCount()</code>"],["Roll back the order and the stock change together","<code>rollBack()</code>"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 13"><script type="application/json">
-  [{"q":"Which port does the MySQL server run on by default?","o":["3306","80","443","8080"],"a":0,"e":"80/443 web server (HTTP/HTTPS), 3306 MySQL/MariaDB. This is the most common type of database."},
-   {"q":"Which of these is true about MariaDB?","o":["An open-source fork launched by the founder of MySQL, almost fully compatible with MySQL","Commercial database from Microsoft","Graphical interfaces for SQLite only","This is a PHP library"],"a":0,"e":"2009-yilda M. Videnius boshlagan; XAMPP’da standart."},
-   {"q":"What's the best way to save money?","o":["DECIMAL(12,2)","FLOAT","VARCHAR(20)","TEXT"],"a":0,"e":"DECIMAL — aniq o‘nli kasr; FLOAT yaxlitlash xatolariga olib keladi."},
-   {"q":"What is the correct PDO DSN?","o":["<code>mysql:host=localhost;dbname=dokon;charset=utf8mb4</code>","<code>mysql://root@localhost/dokon</code>","<code>host=localhost&amp;db=dokon</code>","<code>pdo:mysql:dokon</code>"],"a":0,"e":"The driver prefix, followed by the parameters separated by a semicolon."},
-   {"q":"How do I execute a query with user-entered value?","o":["<code>prepare()</code> + <code>execute([$qiymat])</code>","<code>query(\"… '$qiymat'\")</code>","<code>exec(\"… $qiymat\")</code>","<code>addslashes()</code> bilan satrga qo‘shib"],"a":0,"e":"In a prepared query, the value is sent separately from SQL."},
-   {"q":"<code>$st-&gt;fetch()</code> natija qolmaganida nima qaytaradi?","o":["<code>false</code>","<code>null</code>","<code>[]</code>","<code>0</code>"],"a":0,"e":"Shu sababli <code>if (!$m)</code> bilan 404 qaytariladi."},
-   {"q":"How do you get the AUTO_INCREMENT id of a new entry after INSERT?","o":["<code>$pdo-&gt;lastInsertId()</code>","<code>$st-&gt;rowCount()</code>","<code>SELECT MAX(id)</code> — doim ishonchli","<code>$st-&gt;fetch()</code>"],"a":0,"e":"<code>MAX(id)</code> parallel so‘rovlarda boshqa foydalanuvchining id sini qaytarishi mumkin."},
-   {"q":"<code>DELETE FROM kitoblar;</code> nima qiladi?","o":["Deletes all rows in the table","Delete the table completely (DROP)","Raises an error — WHERE is mandatory","Deletes only the first row"],"a":0,"e":"The table structure will remain, but all data will be deleted. Remember WHERE!"},
-   {"q":"Is the SQL command corresponding to U in CRUD?","o":["UPDATE","UNION","USE","UNIQUE"],"a":0,"e":"Create–INSERT, Read–SELECT, Update–UPDATE, Delete–DELETE."},
-   {"q":"What do you use to write an order and reduce inventory in the all-or-nothing way?","o":["Transaction: beginTransaction / commit / rollBack","Ikkita alohida query()","Sessiya","Indeks"],"a":0,"e":"Xato bo‘lsa rollBack() ikkala o‘zgarishni ham bekor qiladi."}]
+  [{"q":"On which port does the MySQL server run by default?","o":["3306","80","443","8080"],"a":0,"e":"80/443 is the web server (HTTP/HTTPS), 3306 is MySQL/MariaDB."},
+   {"q":"Which statement about MariaDB is true?","o":["An open-source fork started by MySQL's founder, almost fully compatible with MySQL","Microsoft's commercial database","A graphical interface only for SQLite","An internal library of PHP"],"a":0,"e":"Started by M. Widenius in 2009; the default in XAMPP."},
+   {"q":"Which is the right type for storing amounts of money?","o":["DECIMAL(12,2)","FLOAT","VARCHAR(20)","TEXT"],"a":0,"e":"DECIMAL is an exact decimal; FLOAT leads to rounding errors."},
+   {"q":"Which PDO DSN is correct?","o":["<code>mysql:host=localhost;dbname=dokon;charset=utf8mb4</code>","<code>mysql://root@localhost/dokon</code>","<code>host=localhost&amp;db=dokon</code>","<code>pdo:mysql:dokon</code>"],"a":0,"e":"The driver prefix, then parameters separated by semicolons."},
+   {"q":"How is a query with a user-entered value executed?","o":["<code>prepare()</code> + <code>execute([$qiymat])</code>","<code>query(\"… '$qiymat'\")</code>","<code>exec(\"… $qiymat\")</code>","By concatenating it into the string with <code>addslashes()</code>"],"a":0,"e":"In a prepared statement the value is sent separately from the SQL code."},
+   {"q":"What does <code>$st-&gt;fetch()</code> return when no results are left?","o":["<code>false</code>","<code>null</code>","<code>[]</code>","<code>0</code>"],"a":0,"e":"That is why 404 is returned with <code>if (!$m)</code>."},
+   {"q":"How do you get the AUTO_INCREMENT id of the new record after INSERT?","o":["<code>$pdo-&gt;lastInsertId()</code>","<code>$st-&gt;rowCount()</code>","<code>SELECT MAX(id)</code> is always reliable","<code>$st-&gt;fetch()</code>"],"a":0,"e":"With parallel requests, <code>MAX(id)</code> may return another user's id."},
+   {"q":"What does <code>DELETE FROM kitoblar;</code> do?","o":["Deletes all rows in the table","Removes the table entirely (DROP)","Raises an error — WHERE is mandatory","Deletes only the first row"],"a":0,"e":"The table structure remains, but all the data is gone. Don't forget WHERE!"},
+   {"q":"Which SQL command matches the U in CRUD?","o":["UPDATE","UNION","USE","UNIQUE"],"a":0,"e":"Create–INSERT, Read–SELECT, Update–UPDATE, Delete–DELETE."},
+   {"q":"What is used to record an order and reduce the stock on an “all or nothing” basis?","o":["A transaction: beginTransaction / commit / rollBack","Two separate query() calls","Session","Index"],"a":0,"e":"On an error, rollBack() cancels both changes."}]
   </script></div>
 </section>
 
@@ -1482,18 +1482,18 @@ document.addEventListener('submit', function (e) {
     <li>4 pages in PHP (PDO): a list of articles (with author and category via JOIN), a single article with its comments, adding a comment (INSERT, POST), editing an article (UPDATE).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment (blog type and additional requirement)"><script type="application/json">
-  ["Universitet yangiliklari blogi + teglar (maqola_teglar N:M jadvali).",
-   "A separate table (language, code text) for the programming blog + code snippets.",
-   "A travel blog + a table of locations (city, country, coordinates) and ranking.",
-   "A cookery blog + recipe ingredients (quantity, unit of measure)",
-   "A blog of book reviews + a table of books and 15 rating.",
-   "Sports news blog + teams and game scores.",
-   "The student creative blog + moderation status (ENUM: pending, approved, rejected)",
-   "A technology review blog + products and a hot (like) table (a userarticle is a rare pair).",
-   "A photo blog + a table of images (file path, size, link to the article, serial number).",
-   "Ilmiy-ommabop blog + manbalar (adabiyotlar) jadvali va maqola–manba N:M bog‘lanishi.",
-   "Multi-author blog + roles (author, editor, admin) and version history of the article.",
-   "Podcast blog + episodes (audio file path, duration in seconds) and subscriber table."]
+  ["A university news blog + tags (the maqola_teglar N:M table).",
+   "A programming blog + a separate table for code snippets (language, code text).",
+   "A travel blog + a places table (city, country, coordinates) and ratings.",
+   "A cooking blog + recipe ingredients (quantity, unit of measure).",
+   "A book review blog + a books table and rating from 1 to 5.",
+   "A sports news blog + a table of teams and match results.",
+   "A student creative work blog + moderation status (ENUM: pending, approved, rejected).",
+   "A technology review blog + products and a “likes” table (unique user–article pair).",
+   "A photo blog + an images table (file path, size, link to article, order number).",
+   "A popular science blog + a sources (references) table and an N:M article–source link.",
+   "A multi-author blog + roles (author, editor, admin) and article version history.",
+   "A podcast blog + episodes (audio file path, duration in seconds) and a subscribers table."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1714,7 +1714,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1726,7 +1726,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1837,7 +1837,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"The hyperlink","d":"Bosilganda boshqa resursga o‘tkazuvchi element: <code>&lt;a href=\"manzil\"&gt;matn&lt;/a&gt;</code>. «a» — anchor (langar) so‘zidan."},
-   {"t":"href","d":"Hypertext REFerence the link address: another site, file, location on a page (#id), mail (mailto:), telephone (tel:)."},
-   {"t":"Absolyut yo‘l","d":"To‘liq manzil: <code>https://adu.uz/uz/news</code>. Qayerdan bosilsa ham bir joyga olib boradi. Tashqi saytlar uchun."},
-   {"t":"Relative path","d":"Joriy fayl joylashgan papkaga nisbatan yo‘l: <code>kurslar/veb.html</code>, <code>../index.html</code>. Sayt ichidagi havolalar uchun."},
-   {"t":"The anchor (id)","d":"Sahifa ichidagi aniq joyga havola: <code>href=\"#aloqa\"</code> → <code>id=\"aloqa\"</code> bo‘lgan elementga sakraydi."},
-   {"t":"target and rel","d":"<code>target=\"_blank\"</code> — yangi tabda ochish; <code>rel=\"noopener noreferrer\"</code> — yangi sahifa eski sahifaga «qo‘l cho‘za olmasin»."},
-   {"t":"nav","d":"A semantic tag for the main navigation blocks. Screen readers will declare it as navigation."},
-   {"t":"Breadcrumbs","d":"The chain that shows the current page's location on the site: Home › Courses › Web. points backwards like breadcrumbs in a fairy tale."}
+   {"t":"Hyperlink (link)","d":"An element that takes you to another resource when clicked: <code>&lt;a href=\"manzil\"&gt;matn&lt;/a&gt;</code>. “a” comes from the word anchor."},
+   {"t":"href","d":"Hypertext REFerence is the link address: another site, a file, a place on the page (#id), mail (mailto:), a phone (tel:)."},
+   {"t":"Absolute path","d":"A full address: <code>https://adu.uz/uz/news</code>. It leads to the same place wherever it is clicked. For external sites."},
+   {"t":"Relative path","d":"A path relative to the folder holding the current file: <code>kurslar/veb.html</code>, <code>../index.html</code>. For links within a site."},
+   {"t":"Anchor (#id)","d":"A link to an exact place within a page: <code>href=\"#aloqa\"</code> jumps to the element with <code>id=\"aloqa\"</code>."},
+   {"t":"target and rel","d":"<code>target=\"_blank\"</code> opens in a new tab; <code>rel=\"noopener noreferrer\"</code> keeps the new page from “reaching” into the old one."},
+   {"t":"nav","d":"A semantic tag for blocks of main navigation. Screen readers announce it as “navigation”."},
+   {"t":"Breadcrumbs","d":"A chain showing the current page's place in the site: Bosh sahifa › Kurslar › Veb. Like the breadcrumbs in the fairy tale, it shows the way back."}
   ]
   </script></div>
 </section>
@@ -717,10 +717,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout info"><span class="ct">Link states: LVHFA</span><p>In CSS a link has five states, and they are written in this order: <code>:link</code> (unvisited), <code>:visited</code> (visited), <code>:hover</code> (mouse over), <code>:focus</code> (selected with the keyboard), <code>:active</code> (being pressed). To remember: <b>L</b>ove <b>V</b>isits, <b>H</b>ate <b>F</b>ailed <b>A</b>nchors.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"<code>&lt;a href=\"www.kun.uz\"&gt;</code> kun.uz saytiga olib boradi.","a":false,"e":"Protokol yo‘q — brauzer buni nisbiy yo‘l deb tushunadi va joriy papkadagi «www.kun.uz» nomli faylni qidiradi. To‘g‘risi: <code>https://kun.uz</code>."},
-   {"s":"<code>../</code> — bir daraja yuqoridagi papkani bildiradi.","a":true,"e":"<code>../../</code> — ikki daraja yuqori."},
-   {"s":"Havolalarda Windows uslubidagi teskari slesh (<code>kurslar\\veb.html</code>) ham to‘g‘ri ishlaydi.","a":false,"e":"Slide only on URLs <code>/</code>. Some browsers may configure the link on your computer, but test it on the server."},
-   {"s":"It's better for convenience to have the link text as \"click here\".","a":false,"e":"The screen reader lists the links: ten click here says nothing. tells where the text is going to go: Download lesson plan (PDF)"}]
+  [{"s":"<code>&lt;a href=\"www.kun.uz\"&gt;</code> leads to the kun.uz site.","a":false,"e":"There is no protocol: the browser treats it as a relative path and looks for a file named “www.kun.uz” in the current folder. The correct form: <code>https://kun.uz</code>."},
+   {"s":"<code>../</code> means the folder one level up.","a":true,"e":"<code>../../</code> is two levels up."},
+   {"s":"Windows-style backslashes (<code>kurslar\\veb.html</code>) also work correctly in links.","a":false,"e":"URLs use only the forward slash <code>/</code>. Some browsers may “fix” it on your computer, but on a server the link breaks."},
+   {"s":"Link text reading “click here” is good for accessibility.","a":false,"e":"Screen readers read links as a list: ten “click here” entries say nothing. Let the text say where it leads: “Download the class schedule (PDF)”."}]
   </script></div>
 </section>
 
@@ -799,25 +799,25 @@ code{color:var(--accent)}
       d.textContent=new Array(t[1]+1).join('   ')+(t[2]?'📁 ':'📄 ')+nm; if(t[2]) d.className='d'; else { d.setAttribute('data-f',t[0]); d.addEventListener('click',function(){ if(pick===0){ cur=t[0]; tgt=null; pick=1; } else { if(t[0]===cur) return; tgt=t[0]; pick=0; } draw(); }); }
       tree.appendChild(d); });
     function draw(){ [].forEach.call(tree.querySelectorAll('[data-f]'),function(d){ var f=d.getAttribute('data-f'); d.classList.toggle('cur',f===cur); d.classList.toggle('tgt',f===tgt); d.classList.remove('hit'); });
-      q.innerHTML=tgt?'Siz: <b style="color:#DB2777">'+cur+'</b><br>Havola: → <b style="color:#059669">'+tgt+'</b>':'Siz: <b style="color:#DB2777">'+cur+'</b><br>Now click on the target file...'; res.textContent='Enter a path.'; stp.textContent=''; inp.value=''; }
+      q.innerHTML=tgt?'Siz: <b style="color:#DB2777">'+cur+'</b><br>Link: → <b style="color:#059669">'+tgt+'</b>':'Siz: <b style="color:#DB2777">'+cur+'</b><br>Now click the target file…'; res.textContent='Enter a path.'; stp.textContent=''; inp.value=''; }
     function rel(a,b){ var A=a.split('/'), B=b.split('/'); A.pop(); var fn=B.pop(); var i=0; while(i<A.length&&i<B.length&&A[i]===B[i]) i++; var up=A.length-i, s=''; for(var k=0;k<up;k++) s+='../'; return s+B.slice(i).concat(fn).join('/'); }
     function fresh(){ do{ cur=files[Math.floor(Math.random()*files.length)]; } while(/\.(png|jpg|css|pdf)$/.test(cur)); do{ tgt=files[Math.floor(Math.random()*files.length)]; } while(tgt===cur); pick=0; draw(); inp.focus(); }
     function check(){ if(!tgt) return; var v=inp.value.trim(); if(!v){ res.textContent='Enter a path.'; return; }
-      if(/\\/.test(v)){ res.innerHTML='✕ Teskari slesh <code>\\</code> — URL’da faqat <code>/</code>.'; streak=0; return upd(); }
-      if(/^[a-z]+:|^\/\//i.test(v)){ res.innerHTML='This is the absolute address.'; streak=0; return upd(); }
+      if(/\\/.test(v)){ res.innerHTML='✕ A backslash <code>\\</code>: a URL takes only <code>/</code>.'; streak=0; return upd(); }
+      if(/^[a-z]+:|^\/\//i.test(v)){ res.innerHTML='✕ This is an absolute address. This exercise needs a relative path.'; streak=0; return upd(); }
       var base='https://sayt.uz/'+'itklub/'.replace('itklub/','')+cur, u=new URL(v,base), got=u.pathname.replace(/^\//,'');
-      var parts=cur.split('/'); parts.pop(); var log='📍 boshlanish papkasi: /'+parts.join('/')+(parts.length?'/':'')+'\n';
-      v.split('/').forEach(function(s,i,a){ if(s==='..'){ if(parts.length) parts.pop(); log+='  «..» → yuqoriga: /'+parts.join('/')+(parts.length?'/':'')+'\n'; } else if(s==='.'||s===''){ } else if(i<a.length-1){ parts.push(s); log+='  «'+s+'/» → ichiga: /'+parts.join('/')+'/\n'; } else log+='  «'+s+'» → fayl\n'; });
-      stp.textContent=log+'🎯 natija: /'+got;
+      var parts=cur.split('/'); parts.pop(); var log='📍 starting folder: /'+parts.join('/')+(parts.length?'/':'')+'\n';
+      v.split('/').forEach(function(s,i,a){ if(s==='..'){ if(parts.length) parts.pop(); log+='  «..» → up: /'+parts.join('/')+(parts.length?'/':'')+'\n'; } else if(s==='.'||s===''){ } else if(i<a.length-1){ parts.push(s); log+='  «'+s+'/» → into: /'+parts.join('/')+'/\n'; } else log+='  «'+s+'» → fayl\n'; });
+      stp.textContent=log+'🎯 result: /'+got;
       [].forEach.call(tree.querySelectorAll('[data-f]'),function(d){ d.classList.toggle('hit',d.getAttribute('data-f')===got&&got!==tgt); });
-      if(got===tgt){ streak++; best=Math.max(best,streak); res.innerHTML='✅ To‘g‘ri! <code>'+v+'</code> And that\'s exactly what it is.'+(v!==rel(cur,tgt)?' (Qisqaroq varianti: <code>'+rel(cur,tgt)+'</code>)':''); setTimeout(fresh,1600); }
-      else { streak=0; res.innerHTML='✕ Bu yo‘l <code>/'+got+'</code> leads to'+(files.indexOf(got)<0?' No such file → <b>404</b>':'')+'. Yana urinib ko‘ring.'; }
+      if(got===tgt){ streak++; best=Math.max(best,streak); res.innerHTML='✅ Correct! <code>'+v+'</code> leads exactly to the target.'+(v!==rel(cur,tgt)?' (A shorter version: <code>'+rel(cur,tgt)+'</code>)':''); setTimeout(fresh,1600); }
+      else { streak=0; res.innerHTML='✕ This path <code>/'+got+'</code> leads to'+(files.indexOf(got)<0?' — there is no such file → <b>404</b>':'')+'. Try again.'; }
       upd(); }
-    function upd(){ sc.textContent='Ketma-ket to‘g‘ri: '+streak+' · Rekord: '+best+(best>=8?' 🏆':''); }
+    function upd(){ sc.textContent='Correct in a row: '+streak+' · Record: '+best+(best>=8?' 🏆':''); }
     w.querySelector('.a03p-ok').addEventListener('click',check);
     inp.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); check(); } });
     w.querySelector('.a03p-new').addEventListener('click',fresh);
-    w.querySelector('.a03p-show').addEventListener('click',function(){ if(tgt){ inp.value=rel(cur,tgt); streak=0; upd(); res.innerHTML='💡 Javob: <code>'+rel(cur,tgt)+'</code> (seriya qayta boshlandi)'; } });
+    w.querySelector('.a03p-show').addEventListener('click',function(){ if(tgt){ inp.value=rel(cur,tgt); streak=0; upd(); res.innerHTML='💡 Answer: <code>'+rel(cur,tgt)+'</code> (the series has restarted)'; } });
     fresh();
   })();
   </script>
@@ -878,22 +878,22 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('a03-gal'); if(!w) return;
     var G=[
-      {n:'Gorizontal',c:'g-h',d:'Eng keng tarqalgan sayt sarlavhasi menyusi. <code>display:flex</code> bandlarni qatorga tizadi; faol band <code>aria-current="page"</code> bilan belgilanadi.',
+      {n:'Horizontal',c:'g-h',d:'The most common site header menu. <code>display:flex</code> lines up the items in a row; the active item is marked with <code>aria-current="page"</code>.',
        h:'<nav aria-label="Asosiy menyu">\n  <ul>\n    <li><a href="#" aria-current="page">Bosh sahifa</a></li>\n    <li><a href="#">Kurslar</a></li>\n    <li><a href="#">Yangiliklar</a></li>\n    <li><a href="#">Aloqa</a></li>\n  </ul>\n</nav>',
        css:'nav ul { display: flex; gap: 6px; list-style: none; }\na[aria-current="page"] { background: #2563EB; color: #fff; }'},
-      {n:'Vertical (side panel)',c:'g-v',d:'In the personal cabinet and admin panels: if there are many sections, it is placed as a column on the side.',
-       h:'<nav aria-label="Kabinet">\n  <ul>\n    <li><a href="#" aria-current="page">📊 Baholarim</a></li>\n    <li><a href="#">📅 Dars jadvali</a></li>\n    <li><a href="#">📝 Topshiriqlar</a></li>\n    <li><a href="#">⚙️ Sozlamalar</a></li>\n  </ul>\n</nav>\n<p>Tanlangan bo‘lim mazmuni shu yerda.</p>',
+      {n:'Vertical (side panel)',c:'g-v',d:'In personal accounts and admin panels: when there are many sections, they are placed in a column on the side.',
+       h:'<nav aria-label="Kabinet">\n  <ul>\n    <li><a href="#" aria-current="page">📊 Baholarim</a></li>\n    <li><a href="#">📅 Dars jadvali</a></li>\n    <li><a href="#">📝 Topshiriqlar</a></li>\n    <li><a href="#">⚙️ Sozlamalar</a></li>\n  </ul>\n</nav>\n<p>The content of the selected section is here.</p>',
        css:'nav ul { width: 180px; list-style: none; }'},
-      {n:'Ochiluvchi (dropdown)',c:'g-d',d:'Ichki ro‘yxat <code>li</code> ichida; sukut bo‘yicha <code>display:none</code>, <code>li:hover</code> va <code>li:focus-within</code> da ko‘rinadi. <b>focus-within</b> tufayli klaviatura (Tab) bilan ham ochiladi.',
+      {n:'Dropdown',c:'g-d',d:'A nested list inside an <code>li</code>; by default <code>display:none</code>, shown on <code>li:hover</code> and <code>li:focus-within</code>. Thanks to <b>focus-within</b> it opens with the keyboard (Tab) too.',
        h:'<nav aria-label="Asosiy menyu">\n  <ul>\n    <li><a href="#">Bosh sahifa</a></li>\n    <li><a href="#">Fakultetlar ▾</a>\n      <ul>\n        <li><a href="#">Fizika-matematika</a></li>\n        <li><a href="#">Filologiya</a></li>\n        <li><a href="#">Tarix</a></li>\n      </ul>\n    </li>\n    <li><a href="#">Qabul</a></li>\n  </ul>\n</nav>',
        css:'li { position: relative; }\nli ul { display: none; position: absolute; top: 100%; }\nli:hover > ul,\nli:focus-within > ul { display: block; }'},
-      {n:'Non ushoqlari',c:'g-b',d:'Foydalanuvchiga «qayerdaman» degan savolga javob beradi. Tartib muhim — shuning uchun <code>ol</code>. Oxirgi band — havola emas, <code>aria-current="page"</code>. Ajratuvchi «›» CSS’dagi <code>::before</code> bilan qo‘shiladi.',
+      {n:'Breadcrumbs',c:'g-b',d:'It answers the user\'s question “where am I?”. Order matters, hence <code>ol</code>. The last item is not a link but <code>aria-current="page"</code>. The “›” separator is added with <code>::before</code> in CSS.',
        h:'<nav aria-label="Non ushoqlari">\n  <ol>\n    <li><a href="#">Bosh sahifa</a></li>\n    <li><a href="#">Kurslar</a></li>\n    <li><a href="#">Veb dasturlash</a></li>\n    <li aria-current="page">3-laboratoriya</li>\n  </ol>\n</nav>',
        css:'ol { display: flex; list-style: none; }\nli + li::before { content: "›"; margin: 0 8px; }'},
-      {n:'Gamburger (mobil)',c:'g-m',d:'On web screens, the menu button is hidden behind it. The simplest option is without JavaScript <code>details</code>/<code>summary</code> Later, media requests (Lab 6) will be shown only on the phone.',
-       h:'<nav aria-label="Mobil menyu">\n  <details>\n    <summary>☰ Menyu</summary>\n    <ul>\n      <li><a href="#">Bosh sahifa</a></li>\n      <li><a href="#">Kurslar</a></li>\n      <li><a href="#">Aloqa</a></li>\n    </ul>\n  </details>\n</nav>',
+      {n:'Hamburger (mobile)',c:'g-m',d:'On narrow screens the menu is hidden behind a “☰” button. The simplest version needs no JavaScript: the <code>details</code>/<code>summary</code> elements. Later, with media queries (Lab work 6), it is shown only on phones.',
+       h:'<nav aria-label="Mobil menyu">\n  <details>\n    <summary>☰ Menu</summary>\n    <ul>\n      <li><a href="#">Bosh sahifa</a></li>\n      <li><a href="#">Kurslar</a></li>\n      <li><a href="#">Aloqa</a></li>\n    </ul>\n  </details>\n</nav>',
        css:'summary { cursor: pointer; list-style: none; }'},
-      {n:'Sahifalash',c:'g-p',d:'Uzun ro‘yxatlar (yangiliklar, mahsulotlar) sahifalarga bo‘linadi. Joriy sahifa — <code>aria-current="page"</code>, mavjud bo‘lmagan «oldingi» — <code>aria-disabled</code>.',
+      {n:'Pagination',c:'g-p',d:'Long lists (news, products) are split into pages. The current page has <code>aria-current="page"</code>, a non-existent “previous” has <code>aria-disabled</code>.',
        h:'<nav aria-label="Sahifalar">\n  <ul>\n    <li><a aria-disabled="true">«</a></li>\n    <li><a href="#" aria-current="page">1</a></li>\n    <li><a href="#">2</a></li>\n    <li><a href="#">3</a></li>\n    <li><a href="#">»</a></li>\n  </ul>\n</nav>',
        css:'ul { display: flex; gap: 4px; list-style: none; }'}
     ];
@@ -917,10 +917,10 @@ code{color:var(--accent)}
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Where do the links lead?"><script type="application/json">
-  [{"t":"Go to the Top Folder","task":"<p>Fayl: <code>sayt/kurslar/python/asoslar.html</code>. Unda havola: <code>&lt;a href=\"../veb.html\"&gt;</code></p>","predict":{"q":"Which file will the browser open?","o":["sayt/veb.html","sayt/kurslar/veb.html","sayt/kurslar/python/veb.html","sayt/kurslar/python/../veb.html — xato"],"a":1},"result":"<code>sayt/kurslar/veb.html</code>","why":"Start folder <code>kurslar/python/</code>. .. one degree up <code>kurslar/</code> It's going to be like,","more":"Ikki daraja yuqoriga (<code>sayt/</code>) chiqish uchun <code>../../veb.html</code>."},
-   {"t":"External link without protocol","task":"<p><code>sayt/index.html</code> da: <code>&lt;a href=\"kun.uz\"&gt;Yangiliklar&lt;/a&gt;</code></p>","predict":{"q":"What happens when you are stressed?","o":["kun.uz sayti ochiladi","sayt/kun.uz degan fayl qidiriladi → 404","The browser itself adds https://","Hech narsa"],"a":1},"result":"<code>…/sayt/kun.uz</code> → 404","why":"Writing without protocol is a relative path. When writing to the address bar, the browser makes an estimate, and there's no in the reference.","more":"Always go to external sites <code>https://</code> with."},
-   {"t":"Not Available","task":"<p><code>&lt;a href=\"#aloqa\"&gt;Aloqa&lt;/a&gt;</code>, sahifada esa <code>&lt;section id=\"Aloqa\"&gt;</code></p>","predict":{"q":"Will the page jump to a contact section when clicked?","o":["Yes, uppercase and lowercase are irrelevant","None id case sensitive, matching element not found","Reload the page","Xato chiqadi"],"a":1},"result":"Doesn ' t jump anywhere (only # contact is added to the address bar)","why":"id values are character sensitive: <code>aloqa</code> ≠ <code>Aloqa</code>.","more":"id’larni har doim kichik harf va defis bilan yozing: <code>id=\"aloqa-bolimi\"</code>."},
-   {"t":"href’siz havola","task":"<p><code>&lt;a&gt;Kurslar&lt;/a&gt;</code> No href. Navigate through the page with a Tab key.</p>","predict":{"q":"Can we go to this link with tabs?","o":["Ha","No Without a reference, a is not a link, it cannot be focused","Faqat Chrome’da","Double-click only"],"a":1},"result":"Can't focus, and the cursor won't be too","why":"a without href is just an element that occupies space. It's not selected by the keyboard and it doesn't go anywhere when you press it.","more":"If action (joint function) is required <code>&lt;button&gt;</code>, if you need to move elsewhere <code>&lt;a href&gt;</code>."}]
+  [{"t":"Going to the parent folder","task":"<p>File: <code>sayt/kurslar/python/asoslar.html</code>. It contains the link: <code>&lt;a href=\"../veb.html\"&gt;</code></p>","predict":{"q":"Which file will the browser open?","o":["sayt/veb.html","sayt/kurslar/veb.html","sayt/kurslar/python/veb.html","sayt/kurslar/python/../veb.html is an error"],"a":1},"result":"<code>sayt/kurslar/veb.html</code>","why":"The starting folder is <code>kurslar/python/</code>. “..” goes one level up, to <code>kurslar/</code>.","more":"To go two levels up (to <code>sayt/</code>) use <code>../../veb.html</code>."},
+   {"t":"An external link without a protocol","task":"In <p><code>sayt/index.html</code>: <code>&lt;a href=\"kun.uz\"&gt;Yangiliklar&lt;/a&gt;</code></p>","predict":{"q":"What happens when it is clicked?","o":["The kun.uz site opens","A file named sayt/kun.uz is looked for → 404","The browser adds https:// itself","Nothing"],"a":1},"result":"<code>…/sayt/kun.uz</code> → 404","why":"Writing without a protocol counts as a relative path. In the address bar the browser guesses, but in a link it does not.","more":"Always link to external sites with <code>https://</code>."},
+   {"t":"A non-existent anchor","task":"<p><code>&lt;a href=\"#aloqa\"&gt;Aloqa&lt;/a&gt;</code>, while the page has <code>&lt;section id=\"Aloqa\"&gt;</code></p>","predict":{"q":"Will the page jump to the contacts section when clicked?","o":["Yes, letter case does not matter","No: id is case-sensitive, so no matching element is found","The page reloads","An error occurs"],"a":1},"result":"It does not jump anywhere (only #aloqa is added to the address bar)","why":"id values are case-sensitive: <code>aloqa</code> ≠ <code>Aloqa</code>.","more":"Always write id values in lower case with hyphens: <code>id=\"aloqa-bolimi\"</code>."},
+   {"t":"A link without href","task":"<p><code>&lt;a&gt;Kurslar&lt;/a&gt;</code>: there is no href. Move around the page with the Tab key.</p>","predict":{"q":"Can you reach this “link” with Tab?","o":["Ha","No: an a without href is not a link and gets no focus","Only in Chrome","Only on double-click"],"a":1},"result":"It gets no focus, and the cursor does not become a “hand” either","why":"An a without href is just a “placeholder” element. It cannot be selected with the keyboard and goes nowhere when clicked.","more":"If you need an action (a button's job), use <code>&lt;button&gt;</code>; if you need to go elsewhere, <code>&lt;a href&gt;</code>."}]
   </script></div>
 
   <h3>Independent tasks</h3>
@@ -934,9 +934,9 @@ code{color:var(--accent)}
   </script><script type="application/json" class="talablar">
   [{"sel":"ul li a","min":4,"nom":"At least 4 links in the list"},
    {"js":"var a=document.querySelectorAll('ul a'); for(var i=0;i<a.length;i++){ if(!/^https:\\/\\//.test(a[i].getAttribute('href')||'')) return false; } return a.length>0","nom":"All links start with https://"},
-   {"js":"var a=document.querySelectorAll('ul a'); for(var i=0;i<a.length;i++){ if(a[i].target!=='_blank') return false; } return a.length>0","nom":"Barchasi yangi tabda (target=\"_blank\")"},
-   {"js":"var a=document.querySelectorAll('a[target=_blank]'); for(var i=0;i<a.length;i++){ var r=(a[i].rel||'').split(/\\s+/); if(r.indexOf('noopener')<0||r.indexOf('noreferrer')<0) return false; } return a.length>0","nom":"rel=\"noopener noreferrer\" bor"},
-   {"js":"var a=document.querySelectorAll('a'); for(var i=0;i<a.length;i++){ var t=a[i].textContent.trim().toLowerCase(); if(t.length<4 || /bu yerga|shu yerga|bosing|havola|link/.test(t)) return false; } return a.length>0","nom":"Reference texts with content"}]
+   {"js":"var a=document.querySelectorAll('ul a'); for(var i=0;i<a.length;i++){ if(a[i].target!=='_blank') return false; } return a.length>0","nom":"All open in a new tab (target=\"_blank\")"},
+   {"js":"var a=document.querySelectorAll('a[target=_blank]'); for(var i=0;i<a.length;i++){ var r=(a[i].rel||'').split(/\\s+/); if(r.indexOf('noopener')<0||r.indexOf('noreferrer')<0) return false; } return a.length>0","nom":"rel=\"noopener noreferrer\" is present"},
+   {"js":"var a=document.querySelectorAll('a'); for(var i=0;i<a.length;i++){ var t=a[i].textContent.trim().toLowerCase(); if(t.length<4 || /bu yerga|shu yerga|bosing|havola|link/.test(t)) return false; } return a.length>0","nom":"Link texts are meaningful"}]
   </script><script type="text/plain" class="yechim">
 <h2>Foydali saytlar</h2>
 <ul>
@@ -960,10 +960,10 @@ code{color:var(--accent)}
 section { min-height: 160px; border-top: 1px solid #e2e8f0; }
 nav a { margin-right: 10px; }
   </script><script type="application/json" class="talablar">
-  [{"sel":"nav a[href^=\"#\"]","min":3,"nom":"Content with at least 3 backlinks"},
-   {"js":"var a=document.querySelectorAll('a[href^=\"#\"]'); for(var i=0;i<a.length;i++){ var id=a[i].getAttribute('href').slice(1); if(!id || !document.getElementById(id)) return false; } return a.length>=3","nom":"Each # reference has a corresponding id element"},
-   {"js":"var s=document.querySelectorAll('section[id]'); if(s.length<3) return false; for(var i=0;i<s.length;i++){ if(!s[i].querySelector('h2')) return false; } return true","nom":"at least 3 sections, each with h2"},
-   {"js":"var y=document.getElementById('yuqori'); return !!y && document.querySelectorAll('section a[href=\"#yuqori\"]').length>=3","nom":"In each section ↑ Upward → #up"}]
+  [{"sel":"nav a[href^=\"#\"]","min":3,"nom":"At least 3 anchor links in the table of contents"},
+   {"js":"var a=document.querySelectorAll('a[href^=\"#\"]'); for(var i=0;i<a.length;i++){ var id=a[i].getAttribute('href').slice(1); if(!id || !document.getElementById(id)) return false; } return a.length>=3","nom":"Each #link has an element with the matching id"},
+   {"js":"var s=document.querySelectorAll('section[id]'); if(s.length<3) return false; for(var i=0;i<s.length;i++){ if(!s[i].querySelector('h2')) return false; } return true","nom":"At least 3 sections with id, each with an h2"},
+   {"js":"var y=document.getElementById('yuqori'); return !!y && document.querySelectorAll('section a[href=\"#yuqori\"]').length>=3","nom":"“↑ Yuqoriga” → #yuqori in every section"}]
   </script><script type="text/plain" class="yechim">
 <style>
 section { min-height: 160px; border-top: 1px solid #e2e8f0; }
@@ -997,11 +997,11 @@ nav a { margin-right: 10px; }
 <p>Email: kafedra@adu.uz</p>
 <p>Telefon: 74 223 45 67</p>
   </script><script type="application/json" class="talablar">
-  [{"sel":"address","nom":"Contacts in the address tag"},
-   {"js":"var a=document.querySelector('a[href^=\"mailto:\"]'); return !!a && /^mailto:[^@\\s]+@[^@\\s]+\\.[a-z]{2,}/i.test(a.getAttribute('href'))","nom":"mailto: havolasi to‘g‘ri email bilan"},
-   {"js":"var a=document.querySelector('a[href^=\"mailto:\"]'); return !!a && /[?&]subject=/.test(a.getAttribute('href'))","nom":"Xat mavzusi (?subject=…) berilgan"},
-   {"js":"var a=document.querySelector('a[href^=\"tel:\"]'); return !!a && /^tel:\\+998\\d{9}$/.test(a.getAttribute('href').replace(/[\\s-]/g,''))","nom":"tel: + 998 with reference number and 9"},
-   {"js":"var a=document.querySelector('a[download]'); return !!a && !!a.getAttribute('href')","nom":"Download link with download attribute"}]
+  [{"sel":"address","nom":"Contact details inside an address tag"},
+   {"js":"var a=document.querySelector('a[href^=\"mailto:\"]'); return !!a && /^mailto:[^@\\s]+@[^@\\s]+\\.[a-z]{2,}/i.test(a.getAttribute('href'))","nom":"mailto: link with a valid email"},
+   {"js":"var a=document.querySelector('a[href^=\"mailto:\"]'); return !!a && /[?&]subject=/.test(a.getAttribute('href'))","nom":"An email subject (?subject=…) is given"},
+   {"js":"var a=document.querySelector('a[href^=\"tel:\"]'); return !!a && /^tel:\\+998\\d{9}$/.test(a.getAttribute('href').replace(/[\\s-]/g,''))","nom":"A tel: link with +998 and 9 digits"},
+   {"js":"var a=document.querySelector('a[download]'); return !!a && !!a.getAttribute('href')","nom":"A download link with the download attribute"}]
   </script><script type="text/plain" class="yechim">
 <h3>Kafedra bilan aloqa</h3>
 <address>
@@ -1016,10 +1016,10 @@ nav a { margin-right: 10px; }
 <a id="bosh" href="">Bosh sahifa</a>
 <a id="asoslar" href="">Python asoslari</a>
   </script><script type="application/json" class="talablar">
-  [{"js":"var e=document.getElementById('bosh'), h=e&&e.getAttribute('href'); return !!h && !/^(\\/|[a-z]+:)/i.test(h) && new URL(h,'https://s.uz/itklub/kurslar/veb.html').pathname==='/itklub/index.html'","nom":"#bosh → ../index.html (bosh sahifa)"},
+  [{"js":"var e=document.getElementById('bosh'), h=e&&e.getAttribute('href'); return !!h && !/^(\\/|[a-z]+:)/i.test(h) && new URL(h,'https://s.uz/itklub/kurslar/veb.html').pathname==='/itklub/index.html'","nom":"#bosh → ../index.html (home page)"},
    {"js":"var e=document.getElementById('asoslar'), h=e&&e.getAttribute('href'); return !!h && !/^(\\/|[a-z]+:)/i.test(h) && new URL(h,'https://s.uz/itklub/kurslar/veb.html').pathname==='/itklub/kurslar/python/asoslar.html'","nom":"#asoslar → python/asoslar.html"},
    {"js":"var e=document.getElementById('logo'), h=e&&e.getAttribute('src'); return !!h && !/^(\\/|[a-z]+:)/i.test(h) && new URL(h,'https://s.uz/itklub/kurslar/veb.html').pathname==='/itklub/rasmlar/logo.png'","nom":"#logo → ../rasmlar/logo.png"},
-   {"js":"var a=document.querySelectorAll('[href],[src]'); for(var i=0;i<a.length;i++){ var v=a[i].getAttribute('href')||a[i].getAttribute('src')||''; if(v.indexOf('\\\\')>=0 || v.indexOf(' ')>=0) return false; } return true","nom":"No reverse slashes or gaps on the tracks"}]
+   {"js":"var a=document.querySelectorAll('[href],[src]'); for(var i=0;i<a.length;i++){ var v=a[i].getAttribute('href')||a[i].getAttribute('src')||''; if(v.indexOf('\\\\')>=0 || v.indexOf(' ')>=0) return false; } return true","nom":"No backslashes or spaces in paths"}]
   </script><script type="text/plain" class="yechim">
 <img id="logo" src="../rasmlar/logo.png" alt="IT-klub logotipi">
 <a id="bosh" href="../index.html">Bosh sahifa</a>
@@ -1047,12 +1047,12 @@ nav a {
 }
 /* faol band uchun qoidani shu yerga yozing */
   </script><script type="application/json" class="talablar">
-  [{"js":"var n=document.querySelector('nav'); return !!n && (n.getAttribute('aria-label')||'').trim().length>2","nom":"variety with aria-label"},
-   {"sel":"nav ul li a","min":5,"nom":"Kamida 5 ta menyu bandi (li > a)"},
-   {"js":"var u=document.querySelector('nav ul'); return !!u && window.getComputedStyle(u).display==='flex'","nom":"The menu is horizontal: display:"},
-   {"js":"var u=document.querySelector('nav ul'); return !!u && window.getComputedStyle(u).listStyleType==='none'","nom":"Dots removed: list-style: none"},
-   {"js":"var c=document.querySelectorAll('nav a[aria-current=\"page\"]'); return c.length===1 && /kurs/i.test(c[0].textContent)","nom":"Faqat «Kurslar» bandida aria-current=\"page\""},
-   {"js":"var c=document.querySelector('nav a[aria-current=\"page\"]'), o=document.querySelector('nav a:not([aria-current])'); if(!c||!o) return false; return window.getComputedStyle(c).backgroundColor!==window.getComputedStyle(o).backgroundColor","nom":"The active item is highlighted by the background color"}]
+  [{"js":"var n=document.querySelector('nav'); return !!n && (n.getAttribute('aria-label')||'').trim().length>2","nom":"nav with aria-label"},
+   {"sel":"nav ul li a","min":5,"nom":"At least 5 menu items (li > a)"},
+   {"js":"var u=document.querySelector('nav ul'); return !!u && window.getComputedStyle(u).display==='flex'","nom":"The menu is horizontal: display: flex"},
+   {"js":"var u=document.querySelector('nav ul'); return !!u && window.getComputedStyle(u).listStyleType==='none'","nom":"Bullets removed: list-style: none"},
+   {"js":"var c=document.querySelectorAll('nav a[aria-current=\"page\"]'); return c.length===1 && /kurs/i.test(c[0].textContent)","nom":"aria-current=\"page\" only on the “Kurslar” item"},
+   {"js":"var c=document.querySelector('nav a[aria-current=\"page\"]'), o=document.querySelector('nav a:not([aria-current])'); if(!c||!o) return false; return window.getComputedStyle(c).backgroundColor!==window.getComputedStyle(o).backgroundColor","nom":"The active item stands out with a background color"}]
   </script><script type="text/plain" class="yechim">
 <style>
 nav ul {
@@ -1087,11 +1087,11 @@ nav a[aria-current="page"] { background: #2563EB; color: #fff; }
 ol { display: flex; flex-wrap: wrap; list-style: none; padding: 0; }
 a { color: #2563EB; }
   </script><script type="application/json" class="talablar">
-  [{"js":"var n=document.querySelector('nav[aria-label]'); return !!n && /non|breadcrumb/i.test(n.getAttribute('aria-label')) && !!n.querySelector('ol')","nom":"nav aria-label=\"Non ushoqlari\" ichida ol"},
+  [{"js":"var n=document.querySelector('nav[aria-label]'); return !!n && /non|breadcrumb/i.test(n.getAttribute('aria-label')) && !!n.querySelector('ol')","nom":"ol inside nav aria-label=\"Non ushoqlari\""},
    {"sel":"nav ol > li","min":4,"nom":"At least 4 items"},
-   {"js":"var l=document.querySelectorAll('nav ol > li'); if(l.length<2) return false; for(var i=0;i<l.length-1;i++){ if(!l[i].querySelector('a[href]')) return false; } return true","nom":"All but the last item link"},
-   {"js":"var l=document.querySelectorAll('nav ol > li'), z=l[l.length-1]; return !!z && !z.querySelector('a') && (z.getAttribute('aria-current')==='page' || !!z.querySelector('[aria-current=\"page\"]'))","nom":"Oxirgi band havola emas, aria-current=\"page\""},
-   {"js":"var l=document.querySelectorAll('nav ol > li'); if(l.length<2) return false; var c=window.getComputedStyle(l[1],'::before').content; return !!c && c!=='none' && c!=='normal' && c!=='\"\"'","nom":"Ajratuvchi CSS ::before bilan"}]
+   {"js":"var l=document.querySelectorAll('nav ol > li'); if(l.length<2) return false; for(var i=0;i<l.length-1;i++){ if(!l[i].querySelector('a[href]')) return false; } return true","nom":"All items except the last are links"},
+   {"js":"var l=document.querySelectorAll('nav ol > li'), z=l[l.length-1]; return !!z && !z.querySelector('a') && (z.getAttribute('aria-current')==='page' || !!z.querySelector('[aria-current=\"page\"]'))","nom":"The last item is not a link, aria-current=\"page\""},
+   {"js":"var l=document.querySelectorAll('nav ol > li'); if(l.length<2) return false; var c=window.getComputedStyle(l[1],'::before').content; return !!c && c!=='none' && c!=='normal' && c!=='\"\"'","nom":"The separator is done with CSS ::before"}]
   </script><script type="text/plain" class="yechim">
 <style>
 ol { display: flex; flex-wrap: wrap; list-style: none; padding: 0; }
@@ -1122,10 +1122,10 @@ li + li::before { content: "›"; margin: 0 8px; color: #94a3b8; }
 .menyu li { position: relative; }
 /* ichki menyu qoidalarini yozing */
   </script><script type="application/json" class="talablar">
-  [{"js":"var s=document.querySelector('nav li > ul'); return !!s && s.querySelectorAll('li > a').length>=3","nom":"an internal list of at least 3 items within the"},
-   {"js":"var s=document.querySelector('nav li > ul'); return !!s && window.getComputedStyle(s).display==='none'","nom":"Hide the inner menu by silent"},
-   {"js":"var s=document.styleSheets; for(var i=0;i<s.length;i++){ var r; try{ r=s[i].cssRules; }catch(e){ continue; } for(var j=0;j<r.length;j++){ var t=r[j].selectorText||''; if(/li:hover/.test(t) && /ul/.test(t.split('li:hover')[1]||'') && /block|flex|grid/.test(r[j].style.display)) return true; } } return false","nom":"li:hover da ichki ul ko‘rinadi"},
-   {"js":"var s=document.styleSheets; for(var i=0;i<s.length;i++){ var r; try{ r=s[i].cssRules; }catch(e){ continue; } for(var j=0;j<r.length;j++){ var t=r[j].selectorText||''; if(/:focus-within/.test(t) && /block|flex|grid/.test(r[j].style.display)) return true; } } return false","nom":"Klaviatura uchun: li:focus-within da ham ko‘rinadi"}]
+  [{"js":"var s=document.querySelector('nav li > ul'); return !!s && s.querySelectorAll('li > a').length>=3","nom":"A nested list of at least 3 items inside an li"},
+   {"js":"var s=document.querySelector('nav li > ul'); return !!s && window.getComputedStyle(s).display==='none'","nom":"The submenu is hidden by default"},
+   {"js":"var s=document.styleSheets; for(var i=0;i<s.length;i++){ var r; try{ r=s[i].cssRules; }catch(e){ continue; } for(var j=0;j<r.length;j++){ var t=r[j].selectorText||''; if(/li:hover/.test(t) && /ul/.test(t.split('li:hover')[1]||'') && /block|flex|grid/.test(r[j].style.display)) return true; } } return false","nom":"The nested ul appears on li:hover"},
+   {"js":"var s=document.styleSheets; for(var i=0;i<s.length;i++){ var r; try{ r=s[i].cssRules; }catch(e){ continue; } for(var j=0;j<r.length;j++){ var t=r[j].selectorText||''; if(/:focus-within/.test(t) && /block|flex|grid/.test(r[j].style.display)) return true; } } return false","nom":"For the keyboard: also visible on li:focus-within"}]
   </script><script type="text/plain" class="yechim">
 <style>
 .menyu { display: flex; gap: 4px; list-style: none; padding: 6px; margin: 0; background: #0f172a; border-radius: 10px; }
@@ -1167,10 +1167,10 @@ nav a { margin-right: 12px; color: #2563EB; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 8px; top: 8px; background: #111; color: #fff; padding: 8px; }
   </script><script type="application/json" class="talablar">
-  [{"js":"var a=document.querySelector('a[href]'); return !!a && a.getAttribute('href')==='#asosiy'","nom":"First link on the page # main"},
+  [{"js":"var a=document.querySelector('a[href]'); return !!a && a.getAttribute('href')==='#asosiy'","nom":"The first link on the page is #asosiy"},
    {"js":"var m=document.getElementById('asosiy'); return !!m && m.tagName==='MAIN'","nom":"main id=\"asosiy\""},
-   {"js":"var s=document.styleSheets; for(var i=0;i<s.length;i++){ var r; try{ r=s[i].cssRules; }catch(e){ continue; } for(var j=0;j<r.length;j++){ var t=r[j].selectorText||''; if(/a[^,]*:focus(-visible)?/.test(t) && !/skip/.test(t) && /outline/.test(r[j].cssText)) return true; } } return false","nom":"Havolalar uchun :focus-visible/:focus outline qoidasi"},
-   {"sel":"nav a[href]","min":3,"nom":"Minimum 3 links in the menu"}]
+   {"js":"var s=document.styleSheets; for(var i=0;i<s.length;i++){ var r; try{ r=s[i].cssRules; }catch(e){ continue; } for(var j=0;j<r.length;j++){ var t=r[j].selectorText||''; if(/a[^,]*:focus(-visible)?/.test(t) && !/skip/.test(t) && /outline/.test(r[j].cssText)) return true; } } return false","nom":"A :focus-visible/:focus outline rule for links"},
+   {"sel":"nav a[href]","min":3,"nom":"At least 3 links in the menu"}]
   </script><script type="text/plain" class="yechim">
 <style>
 nav a { margin-right: 12px; color: #2563EB; }
@@ -1217,11 +1217,11 @@ a:focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }
   <p>Dushanba: Veb dasturlash, 210-xona.</p>
 </section>
   </script><script type="application/json" class="talablar">
-  [{"js":"var a=document.querySelectorAll('a[href]'); for(var i=0;i<a.length;i++){ if(a[i].getAttribute('href').indexOf('\\\\')>=0) return false; } return a.length>=4","nom":"No reverse slicing"},
-   {"js":"var a=document.querySelectorAll('a[href]'); for(var i=0;i<a.length;i++){ if(/\\s/.test(a[i].getAttribute('href'))) return false; } var l=[].filter.call(a,function(x){return /aloqa/i.test(x.textContent);})[0]; return !!l && l.getAttribute('href')==='aloqa.html'","nom":"Aloqa havolasi: aloqa.html (bo‘sh joysiz)"},
-   {"js":"var l=[].filter.call(document.querySelectorAll('a'),function(x){return /kun\\.uz/.test(x.getAttribute('href')||'');})[0]; return !!l && /^https:\\/\\//.test(l.getAttribute('href'))","nom":"External link with https://"},
-   {"js":"var a=document.querySelectorAll('a[href^=\"#\"]'); for(var i=0;i<a.length;i++){ if(!document.getElementById(a[i].getAttribute('href').slice(1))) return false; } return a.length>=1","nom":"Returns the following id"},
-   {"js":"var a=document.querySelectorAll('a[target=_blank]'); for(var i=0;i<a.length;i++){ if(!/noopener/.test(a[i].rel)) return false; } return a.length>=1","nom":"target=\"_blank\" havolada rel=\"noopener …\""}]
+  [{"js":"var a=document.querySelectorAll('a[href]'); for(var i=0;i<a.length;i++){ if(a[i].getAttribute('href').indexOf('\\\\')>=0) return false; } return a.length>=4","nom":"No backslashes"},
+   {"js":"var a=document.querySelectorAll('a[href]'); for(var i=0;i<a.length;i++){ if(/\\s/.test(a[i].getAttribute('href'))) return false; } var l=[].filter.call(a,function(x){return /aloqa/i.test(x.textContent);})[0]; return !!l && l.getAttribute('href')==='aloqa.html'","nom":"Contact link: aloqa.html (no spaces)"},
+   {"js":"var l=[].filter.call(document.querySelectorAll('a'),function(x){return /kun\\.uz/.test(x.getAttribute('href')||'');})[0]; return !!l && /^https:\\/\\//.test(l.getAttribute('href'))","nom":"The external link has https://"},
+   {"js":"var a=document.querySelectorAll('a[href^=\"#\"]'); for(var i=0;i<a.length;i++){ if(!document.getElementById(a[i].getAttribute('href').slice(1))) return false; } return a.length>=1","nom":"The anchor leads to a matching id"},
+   {"js":"var a=document.querySelectorAll('a[target=_blank]'); for(var i=0;i<a.length;i++){ if(!/noopener/.test(a[i].rel)) return false; } return a.length>=1","nom":"rel=\"noopener …\" on the target=\"_blank\" link"}]
   </script><script type="text/plain" class="yechim">
 <nav aria-label="Asosiy menyu">
   <a href="kurslar/veb.html">Veb kursi</a>
@@ -1262,16 +1262,16 @@ main, footer { padding: 12px; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 8px; top: 8px; background: #fff; padding: 6px; z-index: 9; }
     </script><script type="application/json" class="talablar">
-    [{"js":"var a=document.querySelector('a[href]'); return !!a && a.getAttribute('href')==='#asosiy' && !!document.querySelector('main#asosiy')","nom":"Skip-link has first and main#main"},
-     {"js":"var a=document.querySelector('header a[href] img[alt]'); if(!a) return false; var h=a.closest('a').getAttribute('href'); return new URL(h,'https://s.uz/portal/kurslar/veb.html').pathname==='/portal/index.html' && !/^(\\/|[a-z]+:)/i.test(h)","nom":"Logotip-havola ../index.html, img alt bilan"},
+    [{"js":"var a=document.querySelector('a[href]'); return !!a && a.getAttribute('href')==='#asosiy' && !!document.querySelector('main#asosiy')","nom":"The skip link is first and main#asosiy exists"},
+     {"js":"var a=document.querySelector('header a[href] img[alt]'); if(!a) return false; var h=a.closest('a').getAttribute('href'); return new URL(h,'https://s.uz/portal/kurslar/veb.html').pathname==='/portal/index.html' && !/^(\\/|[a-z]+:)/i.test(h)","nom":"A logo link to ../index.html, img with alt"},
      {"js":"var n=document.querySelector('header nav[aria-label]'); if(!n) return false; var u=n.querySelector('ul'); return !!u && u.children.length>=5 && window.getComputedStyle(u).display==='flex'","nom":"Main menu: at least 5 items, horizontal (flex)"},
-     {"js":"var c=document.querySelectorAll('header nav a[aria-current=\"page\"]'); return c.length===1 && /kurs/i.test(c[0].textContent)","nom":"«Kurslar» — aria-current=\"page\""},
-     {"js":"var s=document.querySelector('header nav li > ul'); if(!s || s.querySelectorAll('a').length<3) return false; if(window.getComputedStyle(s).display!=='none') return false; var ok1=false, ok2=false, ss=document.styleSheets; for(var i=0;i<ss.length;i++){ var r; try{ r=ss[i].cssRules; }catch(e){ continue; } for(var j=0;j<r.length;j++){ var t=r[j].selectorText||''; if(/:hover/.test(t)&&/block|flex|grid/.test(r[j].style.display)) ok1=true; if(/:focus-within/.test(t)&&/block|flex|grid/.test(r[j].style.display)) ok2=true; } } return ok1&&ok2","nom":"Drop-down menu (≥3 items): hidden, hover and appear in focus within"},
-     {"js":"var b=null, n=document.querySelectorAll('nav[aria-label]'); for(var i=0;i<n.length;i++){ if(n[i].querySelector('ol')) b=n[i]; } if(!b) return false; var l=b.querySelectorAll('ol > li'), z=l[l.length-1]; if(l.length<3) return false; var c=window.getComputedStyle(l[1],'::before').content; return !z.querySelector('a') && z.getAttribute('aria-current')==='page' && c && c!=='none' && c!=='normal'","nom":"Non ushoqlari: ol, ≥3 band, oxirgisi aria-current, ::before"},
-     {"js":"var a=document.querySelectorAll('main a[href^=\"#\"]'); if(a.length<2) return false; for(var i=0;i<a.length;i++){ if(!document.getElementById(a[i].getAttribute('href').slice(1))) return false; } return true","nom":"Content in main: ≥2 units, matching containers"},
-     {"js":"var f=document.querySelector('footer'); return !!f && !!f.querySelector('a[href^=\"mailto:\"]') && !!f.querySelector('a[href^=\"tel:+998\"]')","nom":"in the footer mailto: and tel:+998"},
-     {"js":"var a=document.querySelectorAll('footer a[href^=\"https://\"]'), n=0; for(var i=0;i<a.length;i++){ if(a[i].target==='_blank' && /noopener/.test(a[i].rel)) n++; } return n>=2","nom":"≥ 2 social network links in the footer (_blank + noopener)"},
-     {"js":"var a=document.querySelectorAll('[href]'); for(var i=0;i<a.length;i++){ var h=a[i].getAttribute('href'); if(h.indexOf('\\\\')>=0 || /\\s/.test(h) || /^www\\./.test(h)) return false; } return a.length>=12","nom":"Singan yo‘l yo‘q (\\, bo‘sh joy, www. siz protokol), jami ≥12 havola"}]
+     {"js":"var c=document.querySelectorAll('header nav a[aria-current=\"page\"]'); return c.length===1 && /kurs/i.test(c[0].textContent)","nom":"“Kurslar” has aria-current=\"page\""},
+     {"js":"var s=document.querySelector('header nav li > ul'); if(!s || s.querySelectorAll('a').length<3) return false; if(window.getComputedStyle(s).display!=='none') return false; var ok1=false, ok2=false, ss=document.styleSheets; for(var i=0;i<ss.length;i++){ var r; try{ r=ss[i].cssRules; }catch(e){ continue; } for(var j=0;j<r.length;j++){ var t=r[j].selectorText||''; if(/:hover/.test(t)&&/block|flex|grid/.test(r[j].style.display)) ok1=true; if(/:focus-within/.test(t)&&/block|flex|grid/.test(r[j].style.display)) ok2=true; } } return ok1&&ok2","nom":"Drop-down menu (≥3 items): hidden, shown on hover and focus-within"},
+     {"js":"var b=null, n=document.querySelectorAll('nav[aria-label]'); for(var i=0;i<n.length;i++){ if(n[i].querySelector('ol')) b=n[i]; } if(!b) return false; var l=b.querySelectorAll('ol > li'), z=l[l.length-1]; if(l.length<3) return false; var c=window.getComputedStyle(l[1],'::before').content; return !z.querySelector('a') && z.getAttribute('aria-current')==='page' && c && c!=='none' && c!=='normal'","nom":"Breadcrumbs: ol, ≥3 items, the last one aria-current, ::before"},
+     {"js":"var a=document.querySelectorAll('main a[href^=\"#\"]'); if(a.length<2) return false; for(var i=0;i<a.length;i++){ if(!document.getElementById(a[i].getAttribute('href').slice(1))) return false; } return true","nom":"A table of contents in main: ≥2 anchors with matching ids"},
+     {"js":"var f=document.querySelector('footer'); return !!f && !!f.querySelector('a[href^=\"mailto:\"]') && !!f.querySelector('a[href^=\"tel:+998\"]')","nom":"mailto: and tel:+998 in footer"},
+     {"js":"var a=document.querySelectorAll('footer a[href^=\"https://\"]'), n=0; for(var i=0;i<a.length;i++){ if(a[i].target==='_blank' && /noopener/.test(a[i].rel)) n++; } return n>=2","nom":"≥2 social network links in footer (_blank + noopener)"},
+     {"js":"var a=document.querySelectorAll('[href]'); for(var i=0;i<a.length;i++){ var h=a[i].getAttribute('href'); if(h.indexOf('\\\\')>=0 || /\\s/.test(h) || /^www\\./.test(h)) return false; } return a.length>=12","nom":"No broken paths (\\, spaces, www. without a protocol), ≥12 links in total"}]
     </script><script type="text/plain" class="yechim">
 <style>
 body { font-family: system-ui, sans-serif; margin: 0; }
@@ -1338,11 +1338,11 @@ a:focus-visible { outline: 3px solid #F59E0B; }
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Fayl <code>sayt/blog/2026/post.html</code>. <code>sayt/index.html</code> ga to‘g‘ri nisbiy yo‘l qaysi?","o":["<code>../../index.html</code>","<code>../index.html</code>","<code>/index.html</code>","<code>index.html</code>"],"a":0,"e":"2026 → blog → site: two degrees up."},
-   {"q":"What pair do you need to safely open an external site in a new tab?","o":["<code>target=\"_blank\"</code> + <code>rel=\"noopener noreferrer\"</code>","<code>target=\"new\"</code> + <code>rel=\"external\"</code>","<code>download</code> + <code>target</code>","<code>href=\"_blank\"</code>"],"a":0,"e":"rel blocks the new tab from accessing the old page."},
-   {"q":"Is this the correct attribute to indicate the current page in the menu?","o":["<code>aria-current=\"page\"</code>","<code>class=\"bosildi\"</code>","<code>current=\"true\"</code>","<code>selected</code>"],"a":0,"e":"Both for CSS and screen readers."},
-   {"q":"What pseudo-class is required for the dropdown menu to be opened with a keyboard?","o":["<code>:focus-within</code>","<code>:hover</code>","<code>:visited</code>","<code>:checked</code>"],"a":0,"e":"The parent is also active when the inner link is focused."},
-   {"q":"For what breadcrumbs for <code>ol</code> What's the use?","o":["Order of items is important (line in the hierarchy)","For the output of numbers","ul ishlamaydi","For SEO only"],"a":0,"e":"Home → section → page specific order."}]
+  [{"q":"The file is <code>sayt/blog/2026/post.html</code>. Which is the correct relative path to <code>sayt/index.html</code>?","o":["<code>../../index.html</code>","<code>../index.html</code>","<code>/index.html</code>","<code>index.html</code>"],"a":0,"e":"2026 → blog → sayt: two levels up."},
+   {"q":"Which pair is needed to open an external site safely in a new tab?","o":["<code>target=\"_blank\"</code> + <code>rel=\"noopener noreferrer\"</code>","<code>target=\"new\"</code> + <code>rel=\"external\"</code>","<code>download</code> + <code>target</code>","<code>href=\"_blank\"</code>"],"a":0,"e":"rel blocks the new tab from accessing the old page."},
+   {"q":"The correct attribute to mark the current page in a menu?","o":["<code>aria-current=\"page\"</code>","<code>class=\"bosildi\"</code>","<code>current=\"true\"</code>","<code>selected</code>"],"a":0,"e":"Both for CSS and for screen readers."},
+   {"q":"Which pseudo-class is needed so that a drop-down menu also opens with the keyboard?","o":["<code>:focus-within</code>","<code>:hover</code>","<code>:visited</code>","<code>:checked</code>"],"a":0,"e":"When a link inside gets focus, the parent li becomes “active” too."},
+   {"q":"Why is <code>ol</code> used for breadcrumbs?","o":["The order of items matters (a path through the hierarchy)","So that numbers appear","ul does not work","Only for SEO"],"a":0,"e":"Home → section → page: a clear order."}]
   </script></div>
 </section>
 
@@ -1370,7 +1370,7 @@ a:focus-visible { outline: 3px solid #F59E0B; }
     <li>Check the site for broken links using validator.w3.org/checklink or DevTools Network and attach the result.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment (site topic)"><script type="application/json">
-  ["Faculty website: directions and departments","City library: sections and new books","IT courses center: catalog of courses","Sports club: teams, schedule of games, news","Restaurant: menu sections and branches","Tourism Agency: tours by regions","Catalogue of the online store: categories and products","School site: classes, teachers, events","Medical center: departments and doctors","Museum: halls and exhibits","Student magazine: columns and articles","Autosalon: models and services"]
+  ["Faculty website: study programs and departments","City library: departments and new books","IT training centre: course catalogue","Sports club: teams, match schedule, news","Restaurant: menu sections and branches","Travel agency: tours by region","Online shop catalogue: categories and products","School website: classes, teachers, events","Medical centre: departments and doctors","Museum: halls and exhibits","Student magazine: sections and articles","Car dealership: models and services"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1591,7 +1591,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1603,7 +1603,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1714,7 +1714,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

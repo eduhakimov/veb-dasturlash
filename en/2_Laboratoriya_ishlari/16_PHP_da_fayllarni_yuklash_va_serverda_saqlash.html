@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html">
 </head>
 <body data-prog="veb">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "veb", "title": "Uploading files and saving them on the server in PHP", "lead": "A certificate for HEMIS, an attachment to an application on my.gov.uz, a product photo for an Uzum shop, a PDF résumé for a job site: all of these are one mechanism: <b>form → multipart request → $_FILES → checks → move_uploaded_file()</b>. Today you assemble this chain from start to finish: you write the client part in the live editor and pass the automatic check, and follow the server part step by step in the “File upload studio” simulator.", "duration": "2 academic hours (80 minutes)", "goals": ["fayl yuklovchi HTML formani (method=\"post\", enctype=\"multipart/form-data\", input type=\"file\") to‘g‘ri tuza olasiz", "explain the structure of the $_FILES array (name, full_path, type, tmp_name, error, size) and the UPLOAD_ERR_* error codes", "write an upload.php script that checks a file by size, extension and real MIME type and safely saves it to the uploads/ folder with move_uploaded_file()", "predict the effect of the file_uploads, upload_max_filesize, post_max_size and max_file_uploads settings in php.ini", "create preliminary checks, file name sanitising, size formatting, a preview and a drag&drop zone in the browser with JavaScript", "justify why client-side checking is not enough and why the server must always check again"], "plan": ["Uploading files and saving them on the server in PHP"], "file": "16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "veb", "title": "Uploading files and saving them on the server in PHP", "lead": "A certificate for HEMIS, an attachment to an application on my.gov.uz, a product photo for an Uzum shop, a PDF résumé for a job site: all of these are one mechanism: <b>form → multipart request → $_FILES → checks → move_uploaded_file()</b>. Today you assemble this chain from start to finish: you write the client part in the live editor and pass the automatic check, and follow the server part step by step in the “File upload studio” simulator.", "duration": "2 academic hours (80 minutes)", "goals": ["correctly build an HTML form that uploads a file (method=\"post\", enctype=\"multipart/form-data\", input type=\"file\")", "explain the structure of the $_FILES array (name, full_path, type, tmp_name, error, size) and the UPLOAD_ERR_* error codes", "write an upload.php script that checks a file by size, extension and real MIME type and safely saves it to the uploads/ folder with move_uploaded_file()", "predict the effect of the file_uploads, upload_max_filesize, post_max_size and max_file_uploads settings in php.ini", "create preliminary checks, file name sanitising, size formatting, a preview and a drag&drop zone in the browser with JavaScript", "justify why client-side checking is not enough and why the server must always check again"], "plan": ["Uploading files and saving them on the server in PHP"], "file": "16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Contents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo"></></span><span>Introduction to Web Programming</span></a>
@@ -652,7 +652,7 @@ code{color:var(--accent)}
   </div>
   <div class="num">16</div>
 </header>
-<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>correctly build an HTML file upload form (method="post", enctype="multipart/form-data", input type="file")</li><li>explain the structure of the $_FILES array (name, full_path, type, tmp_name, error, size) and the UPLOAD_ERR_* error codes</li><li>write an upload.php script that checks a file by size, extension and real MIME type and safely saves it to the uploads/ folder with move_uploaded_file()</li><li>predict the effect of the file_uploads, upload_max_filesize, post_max_size and max_file_uploads settings in php.ini</li><li>create preliminary checks, file name sanitising, size formatting, a preview and a drag&drop zone in the browser with JavaScript</li><li>justify why client-side checking is not enough and why the server must always check again</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Uploading files and saving them on the server in PHP</li></ol></div></div><div class="pyto"><p>The golden rule of this lab: <b>never trust a file coming from a user</b> — neither its name, nor its extension, nor its <code>type</code> field. Checking in the browser is for convenience, checking on the server is for security. We will write both.</p></div></section>
+<section class="sec" data-toc="Goals and plan" data-no="★"><h2>Lesson goals and plan</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">By the end of the lesson you will be able to…</h4><ul class="clean"><li>You will be able to correctly build an HTML file upload form (method="post", enctype="multipart/form-data", input type="file")</li><li>explain the structure of the $_FILES array (name, full_path, type, tmp_name, error, size) and the UPLOAD_ERR_* error codes</li><li>write an upload.php script that checks a file by size, extension and real MIME type and safely saves it to the uploads/ folder with move_uploaded_file()</li><li>predict the effect of the file_uploads, upload_max_filesize, post_max_size and max_file_uploads settings in php.ini</li><li>create preliminary checks, file name sanitising, size formatting, a preview and a drag&drop zone in the browser with JavaScript</li><li>justify why client-side checking is not enough and why the server must always check again</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">Plan (according to the syllabus)</h4><ol class="plan"><li>Uploading files and saving them on the server in PHP</li></ol></div></div><div class="pyto"><p>The golden rule of this lab: <b>never trust a file coming from a user</b> — neither its name, nor its extension, nor its <code>type</code> field. Checking in the browser is for convenience, checking on the server is for security. We will write both.</p></div></section>
 <div class="hook"><b class="q">Could an avatar upload… let someone take over the whole site?</b><p>Imagine: a student portal has an “Upload profile picture” button. In a hurry, the developer saved the incoming file under its original name in the <code>uploads/</code> folder. A “cheerful” user uploaded, instead of a picture, a file named <code>avatar.php</code> with PHP code inside and opened <code>sayt.uz/uploads/avatar.php</code> in the browser. The server <b>executed it as a program</b>, not as an image… File upload is one of the most dangerous doors in web applications. Today you will learn to build this door correctly and lock it correctly.</p></div>
 
 <section class="sec" data-toc="Key terms" data-sub="Glossary">
@@ -660,14 +660,14 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning, then click the card to check.</p>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"multipart/form-data","d":"The encoding (enctype) that divides the form into chunks . To send a file <b>compulsory</b>: only the file name goes to the server, not its contents."},
-   {"t":"$_FILES","d":"PHP superglobal array: about each uploaded file <code>name</code>, <code>full_path</code>, <code>type</code>, <code>tmp_name</code>, <code>error</code>, <code>size</code> It's a way of storing data."},
-   {"t":"Temporary file name","d":"Server faylni avval vaqtinchalik papkaga (masalan, <code>C:\\xampp\\tmp\\php3F2A.tmp</code>) yozadi. Skript tugashi bilan bu fayl <b>o‘chib ketadi</b> — uni ko‘chirib ulgurish kerak."},
-   {"t":"move_uploaded_file()","d":"Moves a temporary file to a permanent location. Moves only the actual uploaded file via HTTP POST This is an extra layer of protection."},
-   {"t":"MIME type (media type)","d":"Fayl tarkibi turini bildiruvchi yozuv: <code>image/png</code>, <code>application/pdf</code>. <code>$_FILES[…]['type']</code> ni brauzer yuboradi — unga ishonib bo‘lmaydi; haqiqiy turni <code>finfo</code> fayl ichidan aniqlaydi."},
-   {"t":"Magical bytes","d":"Signature at the top of file: PNG <code>89 50 4E 47</code>, JPEG <code>FF D8 FF</code>and PDF <code>25 50 44 46</code> You can change the extension, but not the signature."},
-   {"t":"Uploaded by:","d":"<code>$_FILES[…]['error']</code> qiymati: 0 — OK, 1 — php.ini chegarasidan katta, 2 — MAX_FILE_SIZE dan katta, 3 — qisman, 4 — fayl tanlanmagan, 6 — tmp papka yo‘q, 7 — diskka yozib bo‘lmadi, 8 — kengaytma (extension) to‘xtatdi."},
-   {"t":"Whitelist","d":"The policy of accepting only what's allowed: jpg, png, webp is , nothing else."}
+   {"t":"multipart/form-data","d":"The encoding type (enctype) that sends the form split into “parts”. It is <b>required</b> for sending files: without it only the file name reaches the server, not its contents."},
+   {"t":"$_FILES","d":"A PHP superglobal array: it stores <code>name</code>, <code>full_path</code>, <code>type</code>, <code>tmp_name</code>, <code>error</code> and <code>size</code> for every uploaded file."},
+   {"t":"tmp_name (temporary file)","d":"The server first writes the file into a temporary folder (for example <code>C:\\xampp\\tmp\\php3F2A.tmp</code>). As soon as the script ends, this file <b>is deleted</b>, so you must move it in time."},
+   {"t":"move_uploaded_file()","d":"Moves the temporary file to its permanent place. It moves only a file that was really uploaded via HTTP POST — an extra safeguard."},
+   {"t":"MIME type (media type)","d":"A label stating the kind of file content: <code>image/png</code>, <code>application/pdf</code>. <code>$_FILES[…]['type']</code> is sent by the browser and cannot be trusted; <code>finfo</code> detects the real type from inside the file."},
+   {"t":"Magic bytes","d":"The signature at the start of a file: PNG <code>89 50 4E 47</code>, JPEG <code>FF D8 FF</code>, PDF <code>25 50 44 46</code> (“%PDF”). The extension can be changed, the signature cannot."},
+   {"t":"UPLOAD_ERR_* codes","d":"The value of <code>$_FILES[…]['error']</code>: 0 OK, 1 over the php.ini limit, 2 over MAX_FILE_SIZE, 3 partial, 4 no file chosen, 6 no tmp folder, 7 could not write to disk, 8 stopped by an extension."},
+   {"t":"Whitelist","d":"The principle of accepting only what is allowed: “jpg, png, webp are fine, nothing else”. Far more reliable than a blacklist (“as long as it is not .php”)."}
   ]
   </script></div>
 </section>
@@ -743,10 +743,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Rule</span><p><code>post_max_size</code> must always be <b>larger</b> than <code>upload_max_filesize</code> — otherwise the text fields sent along with a file at the limit will not “fit”. After changing php.ini, <b>restart</b> Apache (XAMPP Control Panel → Stop → Start).</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"<code>enctype</code> ko‘rsatilmagan formada <code>$_FILES</code> fayl tarkibini oladi, faqat sekinroq.","a":false,"e":"Usiz forma <code>application/x-www-form-urlencoded</code> bo‘lib yuboriladi: serverga faqat fayl <b>nomi</b> matn sifatida boradi, <code>$_FILES</code> bo‘sh qoladi."},
-   {"s":"<code>$_FILES['rasm']['type']</code> qiymati brauzerdan keladi va uni soxtalashtirish mumkin.","a":true,"e":"Therefore , the actual type <code>finfo</code> So we can use this to find out what is in the file."},
-   {"s":"The temporary file remains in the tmp folder even after the script is finished.","a":false,"e":"Agar <code>move_uploaded_file()</code> bilan ko‘chirilmasa, PHP so‘rov tugashi bilan uni o‘chirib yuboradi."},
-   {"s":"The file can also be loaded with a GET request.","a":false,"e":"Fayl yuklash faqat <code>method=\"post\"</code> bilan ishlaydi. GET’da ma’lumot URL’da ketadi, u esa fayl uchun mos emas."}]
+  [{"s":"In a form without <code>enctype</code>, <code>$_FILES</code> still receives the file contents, only more slowly.","a":false,"e":"Without it the form is sent as <code>application/x-www-form-urlencoded</code>: only the file <b>name</b> reaches the server as text, and <code>$_FILES</code> stays empty."},
+   {"s":"The value of <code>$_FILES['rasm']['type']</code> comes from the browser and can be faked.","a":true,"e":"So we determine the real type from the file contents with <code>finfo</code>."},
+   {"s":"The temporary file stays in the tmp folder even after the script ends.","a":false,"e":"If it is not moved with <code>move_uploaded_file()</code>, PHP deletes it as soon as the request ends."},
+   {"s":"A file can also be uploaded with a GET request.","a":false,"e":"File upload works only with <code>method=\"post\"</code>. With GET the data goes in the URL, which is unsuitable for a file."}]
   </script></div>
 </section>
 
@@ -914,7 +914,7 @@ $papka = __DIR__ . <span class="ts">'/uploads/'</span>;
     function kb(n){return n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';}
     function rnd(n){var s='';for(var i=0;i<n;i++){s+='0123456789abcdef'[Math.floor(Math.random()*16)];}return s;}
     function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-    function korsat(){ $('a16-ch').innerHTML = joriy ? '<b>'+esc(joriy.name)+'</b><br>'+kb(joriy.size)+' The type that the browser says: '+esc(joriy.type||'(bo‘sh)')+'<br>boshidagi baytlar: '+hex(joriy.bytes) : 'No file selected'; }
+    function korsat(){ $('a16-ch').innerHTML = joriy ? '<b>'+esc(joriy.name)+'</b><br>'+kb(joriy.size)+' · type reported by the browser: '+esc(joriy.type||'(empty)')+'<br>first bytes: '+hex(joriy.bytes) : 'No file selected'; }
     w.querySelectorAll('[data-demo]').forEach(function(b){ b.addEventListener('click',function(){ var d=DEMO[b.dataset.demo]; joriy={name:d.name,type:d.type,size:d.size,bytes:d.bytes.slice()}; $('a16-f').value=''; korsat(); }); });
     $('a16-f').addEventListener('change',function(){
       var f=this.files[0]; if(!f){joriy=null;korsat();return;}
@@ -923,7 +923,7 @@ $papka = __DIR__ . <span class="ts">'/uploads/'</span>;
       r.readAsArrayBuffer(f.slice(0,16));
     });
     function log(cls,html){ var li=document.createElement('li'); li.className=cls; li.innerHTML=html; $('a16-log').appendChild(li); }
-    function daraxt(){ $('a16-tree').textContent='uploads/\n'+(saqlangan.length?saqlangan.map(function(s,i){return (i===saqlangan.length-1?'└── ':'├── ')+s;}).join('\n'):'└── (bo‘sh)'); }
+    function daraxt(){ $('a16-tree').textContent='uploads/\n'+(saqlangan.length?saqlangan.map(function(s,i){return (i===saqlangan.length-1?'└── ':'├── ')+s;}).join('\n'):'└── (empty)'); }
     $('a16-clr').addEventListener('click',function(){saqlangan=[];daraxt();});
     $('a16-run').addEventListener('click',function(){
       if(band) return;
@@ -931,31 +931,31 @@ $papka = __DIR__ . <span class="ts">'/uploads/'</span>;
       if(!joriy){
         $('a16-req').textContent='POST /lab16/upload.php HTTP/1.1\nContent-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxk\n\n------WebKitFormBoundary7MA4YWxk\nContent-Disposition: form-data; name="rasm"; filename=""\nContent-Type: application/octet-stream\n\n\n------WebKitFormBoundary7MA4YWxk--';
         $('a16-dump').textContent='Array\n(\n    [rasm] => Array\n        (\n            [name] => \n            [full_path] => \n            [type] => \n            [tmp_name] => \n            [error] => 4\n            [size] => 0\n        )\n\n)';
-        log('no','❌ <code>error = 4</code> (UPLOAD_ERR_NO_FILE) — fayl tanlanmagan. Skript: «Faylni tanlang».'); return;
+        log('no','❌ <code>error = 4</code> (UPLOAD_ERR_NO_FILE) — no file was selected. Script: “Choose a file”.'); return;
       }
       var f=joriy, lim=+$('a16-lim').value, limTxt=$('a16-lim').selectedOptions[0].textContent;
       var cExt=$('a16-c-ext').checked, cMime=$('a16-c-mime').checked, cRnd=$('a16-c-rnd').checked;
       var bnd='----WebKitFormBoundary'+rnd(16);
-      $('a16-req').textContent='POST /lab16/upload.php HTTP/1.1\nHost: localhost\nContent-Type: multipart/form-data; boundary='+bnd+'\nContent-Length: '+(f.size+212)+'\n\n--'+bnd+'\nContent-Disposition: form-data; name="MAX_FILE_SIZE"\n\n2097152\n--'+bnd+'\nContent-Disposition: form-data; name="rasm"; filename="'+f.name+'"\nContent-Type: '+(f.type||'application/octet-stream')+'\n\n['+hex(f.bytes)+' … jami '+f.size+' bayt]\n--'+bnd+'--';
+      $('a16-req').textContent='POST /lab16/upload.php HTTP/1.1\nHost: localhost\nContent-Type: multipart/form-data; boundary='+bnd+'\nContent-Length: '+(f.size+212)+'\n\n--'+bnd+'\nContent-Disposition: form-data; name="MAX_FILE_SIZE"\n\n2097152\n--'+bnd+'\nContent-Disposition: form-data; name="rasm"; filename="'+f.name+'"\nContent-Type: '+(f.type||'application/octet-stream')+'\n\n['+hex(f.bytes)+' … jami '+f.size+' bytes]\n--'+bnd+'--';
       var xato=f.size>lim?1:0, tmp=xato?'':'C:\\xampp\\tmp\\php'+rnd(4).toUpperCase()+'.tmp';
       $('a16-dump').textContent='Array\n(\n    [rasm] => Array\n        (\n            [name] => '+f.name+'\n            [full_path] => '+f.name+'\n            [type] => '+(xato?'':f.type)+'\n            [tmp_name] => '+tmp+'\n            [error] => '+xato+'\n            [size] => '+(xato?0:f.size)+'\n        )\n\n)';
       var q=[];
-      q.push(['ok','Received request: '+kb(f.size)+', fayl nomi «'+esc(f.name)+'».']);
-      if(xato){ q.push(['no','❌ <code>error = 1</code> (UPLOAD_ERR_INI_SIZE): fayl php.ini dagi <code>upload_max_filesize = '+limTxt+'</code> PHP failed to write the file to tmp folder. script stopped']); return yur(q); }
-      q.push(['ok','✅ <code>error === UPLOAD_ERR_OK</code> (0). Fayl vaqtinchalik saqlandi: <code>'+esc(tmp)+'</code>']);
-      if(f.size>2097152){ q.push(['no','❌ <code>$f[\'size\'] &gt; MAX_HAJM</code>: '+kb(f.size)+' &gt; 2 MB. php.ini ruxsat berdi, lekin <b>ilovaning o‘z chegarasi</b> to‘xtatdi. tmp fayl skript tugashi bilan o‘chadi.']); return yur(q); }
-      q.push(['ok','✅ Hajm: '+kb(f.size)+' ≤ 2 MB']);
+      q.push(['ok','📦 Request received: '+kb(f.size)+', file name “'+esc(f.name)+'».']);
+      if(xato){ q.push(['no','❌ <code>error = 1</code> (UPLOAD_ERR_INI_SIZE): the file exceeds the php.ini value <code>upload_max_filesize = '+limTxt+'</code> is exceeded. PHP did not even write the file to the tmp folder. The script stopped.']); return yur(q); }
+      q.push(['ok','✅ <code>error === UPLOAD_ERR_OK</code> (0). The file is saved temporarily: <code>'+esc(tmp)+'</code>']);
+      if(f.size>2097152){ q.push(['no','❌ <code>$f[\'size\'] &gt; MAX_HAJM</code>: '+kb(f.size)+' &gt; 2 MB. php.ini allowed it, but <b>the application’s own limit</b> stopped it. The tmp file is deleted when the script ends.']); return yur(q); }
+      q.push(['ok','✅ Size: '+kb(f.size)+' ≤ 2 MB']);
       var ext=(f.name.lastIndexOf('.')>0?f.name.slice(f.name.lastIndexOf('.')+1):'').toLowerCase();
-      if(cExt){ if(['jpg','jpeg','png','webp'].indexOf(ext)<0){ q.push(['no','❌ Kengaytma «.'+esc(ext||'—')+'not in the whitelist (jpg, jpeg, png, webp).']); return yur(q);} q.push(['ok','✅ Kengaytma «.'+esc(ext)+'» oq ro‘yxatda.']); }
-      else q.push(['wr','⚠ Kengaytma tekshirilmadi.']);
+      if(cExt){ if(['jpg','jpeg','png','webp'].indexOf(ext)<0){ q.push(['no','❌ The extension “.'+esc(ext||'—')+'” is not in the whitelist (jpg, jpeg, png, webp).']); return yur(q);} q.push(['ok','✅ The extension “.'+esc(ext)+'” is in the whitelist.']); }
+      else q.push(['wr','⚠ The extension was not checked.']);
       var mime=hidla(f.bytes), map={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
-      if(cMime){ if(!map[mime]){ q.push(['no','❌ <code>finfo</code>Signature in the file: <code>'+hex(f.bytes)+'</code> → haqiqiy tur <b>'+mime+'</b>. Brauzer «'+esc(f.type)+'is false or incorrect.'+(mime==='text/x-php'?' 🛡 <b>The attack was halted!</b> This drawing is actually PHP code.':'')]); return yur(q);} q.push(['ok','✅ <code>finfo</code>: the actual type <b>'+mime+'</b> (imzo '+hex(f.bytes).slice(0,11)+').']); }
-      else q.push(['wr','⚠ Haqiqiy tur tekshirilmadi — faqat foydalanuvchi so‘ziga ishonildi (<code>type = '+esc(f.type)+'</code>).']);
+      if(cMime){ if(!map[mime]){ q.push(['no','❌ <code>finfo</code>: the signature inside the file is <code>'+hex(f.bytes)+'</code> → real type <b>'+mime+'</b>. The browser “'+esc(f.type)+'” was claimed — false or wrong. Rejected.'+(mime==='text/x-php'?' 🛡 <b>Attack stopped!</b> This “image” is actually PHP code.':'')]); return yur(q);} q.push(['ok','✅ <code>finfo</code>: the real type is <b>'+mime+'</b> (signature '+hex(f.bytes).slice(0,11)+').']); }
+      else q.push(['wr','⚠ The real type was not checked: only the user’s word was trusted (<code>type = '+esc(f.type)+'</code>).']);
       var yangi=cRnd?rnd(16)+'.'+(map[mime]||ext||'bin'):f.name;
-      if(!cRnd && saqlangan.indexOf(yangi)>=0) q.push(['wr','⚠ <code>uploads/'+esc(yangi)+'</code> already existed old file <b>overwritten</b>Another user\'s picture is missing.']);
-      else if(!cRnd) q.push(['wr','Saving the original name: overlapping files with the same name, in the name <code>../</code> or <code>.php</code> It\'s not safe.']);
+      if(!cRnd && saqlangan.indexOf(yangi)>=0) q.push(['wr','⚠ <code>uploads/'+esc(yangi)+'</code> already existed: the old file was <b>overwritten</b>! Another user’s picture is lost.']);
+      else if(!cRnd) q.push(['wr','⚠ The original name is being kept: files with the same name collide, and <code>../</code> or <code>.php</code> in a name is dangerous.']);
       q.push(['ok','📂 <code>move_uploaded_file(tmp, "uploads/'+esc(yangi)+'")</code> → <b>true</b>']);
-      if(mime==='text/x-php') q.push(['no','💀 <b>The danger!</b> A file with PHP code has been uploaded to the server. <code>.php</code> or the server is configured incorrectly), an attacker can execute their commands on the site. Re-enable MIME verification!']);
+      if(mime==='text/x-php') q.push(['no','💀 <b>Danger!</b> A file with PHP code was placed on the server. If Apache executes it (for example, its name ends in <code>.php</code> or the server is misconfigured), an attacker can run their own commands on the site. Turn MIME checking back on!']);
       if(!cRnd){ var k=saqlangan.indexOf(yangi); if(k>=0) saqlangan.splice(k,1); }
       yur(q, yangi+'  ('+kb(f.size)+')');
     });
@@ -972,16 +972,16 @@ $papka = __DIR__ . <span class="ts">'/uploads/'</span>;
 
   <h3>UPLOAD_ERR codes: match them</h3>
   <div class="w-match" data-title="Error code → cause"><script type="application/json">
-  [["<code>0</code> UPLOAD_ERR_OK","Xatosiz yuklandi"],["<code>1</code> UPLOAD_ERR_INI_SIZE","php.ini dagi upload_max_filesize dan katta"],["<code>2</code> UPLOAD_ERR_FORM_SIZE","Greater than MAX_FILE_SIZE in the format"],["<code>3</code> UPLOAD_ERR_PARTIAL","The file was only partly uploaded (connection lost)"],["<code>4</code> UPLOAD_ERR_NO_FILE","No file selected"],["<code>6</code> UPLOAD_ERR_NO_TMP_DIR","Temporary folder is missing"],["<code>7</code> UPLOAD_ERR_CANT_WRITE","Could not write to disk"]]
+  [["<code>0</code> UPLOAD_ERR_OK","Uploaded without errors"],["<code>1</code> UPLOAD_ERR_INI_SIZE","Larger than upload_max_filesize in php.ini"],["<code>2</code> UPLOAD_ERR_FORM_SIZE","Larger than MAX_FILE_SIZE in the form"],["<code>3</code> UPLOAD_ERR_PARTIAL","The file was only partly uploaded (connection lost)"],["<code>4</code> UPLOAD_ERR_NO_FILE","No file selected"],["<code>6</code> UPLOAD_ERR_NO_TMP_DIR","Temporary folder is missing"],["<code>7</code> UPLOAD_ERR_CANT_WRITE","Could not write to disk"]]
   </script></div>
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="What does the server do?"><script type="application/json">
-  [{"t":"enctype unutildi","task":"<pre class=\"code\">&lt;form action=\"upload.php\" method=\"post\"&gt;\n  &lt;input type=\"file\" name=\"rasm\"&gt;\n&lt;/form&gt;\n\n// upload.php\nvar_dump(isset($_FILES['rasm']));</pre>","predict":{"q":"What happens if the file is selected?","o":["bool(true)","bool(false)","Fatal error","Fayl tarkibi"],"a":1},"result":"<code>bool(false)</code>, ammo <code>$_POST['rasm']</code> da fayl <b>nomi</b> bor","why":"<code>enctype=\"multipart/form-data\"</code> bo‘lmasa, brauzer formani oddiy matn sifatida yuboradi: fayl maydonidan faqat nom ketadi.","more":"You won't see this in the studio, but be sure to try it on XAMPP is the most common error."},
-   {"t":"3 MB fayl, upload_max_filesize = 2M","task":"<p>Foydalanuvchi 3 MB rasm yukladi. php.ini da <code>upload_max_filesize = 2M</code>, <code>post_max_size = 8M</code>.</p><pre class=\"code\">echo $_FILES['rasm']['error'];</pre>","predict":{"q":"Nima chiqadi?","o":["0","1","2","4"],"a":1},"result":"<code>1</code> Uploaded by","why":"Fayl bitta fayl chegarasidan oshdi, lekin butun so‘rov 8M ga sig‘di — shuning uchun $_FILES bor, faqat xato kodi bilan.","more":"Studiyada limitni 2M qilib, 🎬 dars_video.mp4 ni yuboring."},
-   {"t":"post_max_size is exceeded","task":"<p>20 MB video yuklandi. <code>upload_max_filesize = 64M</code>, lekin <code>post_max_size = 8M</code>.</p><pre class=\"code\">var_dump($_FILES, $_POST);</pre>","predict":{"q":"Natija qanday?","o":["$_FILES da error = 1","Ikkala massiv ham bo‘sh: array(0) {}","$_FILES to‘liq, $_POST bo‘sh","Brauzer yubormaydi"],"a":1},"result":"<code>array(0) {}</code> va <code>array(0) {}</code> (+ jurnalda «POST Content-Length exceeds the limit» ogohlantirishi)","why":"The request was not accepted at all PHP leaves both superglobals blank.","more":"Tekshirish: <code>if (empty($_FILES) &amp;&amp; $_SERVER['CONTENT_LENGTH'] &gt; 0)</code> → «so‘rov juda katta»."},
-   {"t":"Papka yo‘q","task":"<pre class=\"code\">move_uploaded_file($f['tmp_name'], 'rasmlar/' . $nom);\n// rasmlar/ papkasi yaratilmagan</pre>","predict":{"q":"Nima bo‘ladi?","o":["Creating a folder automatically","Returns false and Warning","File remains in tmp and moves later","Fatal error"],"a":1},"result":"<code>false</code> + <code>Warning: move_uploaded_file(…): Failed to open stream: No such file or directory</code>","why":"move_uploaded_file papka yaratmaydi. Oldindan <code>is_dir()</code> + <code>mkdir()</code> yoki papkani qo‘lda yarating.","more":"The tmp file will be deleted at the end of the query The file is lost."},
-   {"t":"trust type","task":"<pre class=\"code\">if ($_FILES['rasm']['type'] === 'image/png') {\n    move_uploaded_file($tmp, 'uploads/' . $_FILES['rasm']['name']);\n}</pre><p>Hujumchi Postman orqali <code>shell.php</code> faylini <code>Content-Type: image/png</code> bilan yubordi.</p>","predict":{"q":"Fayl saqlanadimi?","o":["No, PHP will detect this","Ha, uploads/shell.php bo‘lib saqlanadi","Saved but converted to .png","Brauzer to‘xtatadi"],"a":1},"result":"Ha — <code>uploads/shell.php</code> serverda paydo bo‘ladi","why":"<code>type</code> client-compiled text. The extension was also selected by the attacker because it retained its original name. Two mistakes together full site takeover.","more":"Case: finfo + whitelist + the extension we specified + random name + disable PHP execution in uploads/."}]
+  [{"t":"enctype was forgotten","task":"<pre class=\"code\">&lt;form action=\"upload.php\" method=\"post\"&gt;\n  &lt;input type=\"file\" name=\"rasm\"&gt;\n&lt;/form&gt;\n\n// upload.php\nvar_dump(isset($_FILES['rasm']));</pre>","predict":{"q":"What appears if a file is chosen and submitted?","o":["bool(true)","bool(false)","Fatal error","File contents"],"a":1},"result":"<code>bool(false)</code>, but <code>$_POST['rasm']</code> contains the file <b>name</b>","why":"Without <code>enctype=\"multipart/form-data\"</code> the browser sends the form as plain text: only the name goes from the file field.","more":"You will not see this in the studio, but be sure to try it in XAMPP: it is the most common mistake."},
+   {"t":"3 MB file, upload_max_filesize = 2M","task":"<p>A user uploaded a 3 MB image. php.ini has <code>upload_max_filesize = 2M</code> and <code>post_max_size = 8M</code>.</p><pre class=\"code\">echo $_FILES['rasm']['error'];</pre>","predict":{"q":"What will be output?","o":["0","1","2","4"],"a":1},"result":"<code>1</code>: UPLOAD_ERR_INI_SIZE","why":"The file exceeded the single-file limit, but the whole request fitted within 8M, so $_FILES exists, just with an error code.","more":"In the studio set the limit to 2M and send 🎬 dars_video.mp4."},
+   {"t":"post_max_size was exceeded","task":"<p>A 20 MB video was uploaded. <code>upload_max_filesize = 64M</code>, but <code>post_max_size = 8M</code>.</p><pre class=\"code\">var_dump($_FILES, $_POST);</pre>","predict":{"q":"What is the result?","o":["$_FILES da error = 1","Both arrays are empty: array(0) {}","$_FILES is complete, $_POST is empty","The browser does not send it"],"a":1},"result":"<code>array(0) {}</code> and <code>array(0) {}</code> (+ a “POST Content-Length exceeds the limit” warning in the log)","why":"The request was not accepted at all: PHP leaves both superglobals empty. The form’s text fields are lost too!","more":"Check: <code>if (empty($_FILES) &amp;&amp; $_SERVER['CONTENT_LENGTH'] &gt; 0)</code> → “request too large”."},
+   {"t":"No folder","task":"<pre class=\"code\">move_uploaded_file($f['tmp_name'], 'rasmlar/' . $nom);\n// the rasmlar/ folder was not created</pre>","predict":{"q":"What happens?","o":["The folder is created automatically","It returns false and a Warning appears","The file stays in tmp and is moved later","Fatal error"],"a":1},"result":"<code>false</code> + <code>Warning: move_uploaded_file(…): Failed to open stream: No such file or directory</code>","why":"move_uploaded_file does not create folders. Use <code>is_dir()</code> + <code>mkdir()</code> beforehand or create the folder by hand.","more":"The tmp file is deleted at the end of the request, so the file is lost."},
+   {"t":"Trusting type","task":"<pre class=\"code\">if ($_FILES['rasm']['type'] === 'image/png') {\n    move_uploaded_file($tmp, 'uploads/' . $_FILES['rasm']['name']);\n}</pre><p>An attacker sent the file <code>shell.php</code> through Postman with <code>Content-Type: image/png</code>.</p>","predict":{"q":"Is the file saved?","o":["No, PHP detects it","Yes, it is saved as uploads/shell.php","It is saved but renamed to .png","The browser stops it"],"a":1},"result":"Yes: <code>uploads/shell.php</code> appears on the server","why":"<code>type</code> is text written by the client. Since the original name was kept, the extension also stayed as the attacker chose it. Two mistakes together mean the site is fully taken over.","more":"The cure: finfo + whitelist + an extension we assign + a random name + PHP execution disabled in uploads/."}]
   </script></div>
 </section>
 
@@ -1011,9 +1011,9 @@ document.addEventListener('submit', function (e) {
    {"sel":"form[action='upload.php']","nom":"action=\"upload.php\""},
    {"sel":"form[method=post i]","nom":"method=\"post\""},
    {"sel":"form[enctype='multipart/form-data']","nom":"enctype=\"multipart/form-data\""},
-   {"sel":"form input[type=file][name=rasm]","nom":"Fayl maydonida name=\"rasm\""},
-   {"sel":"input[type=file][required]","nom":"File field required"},
-   {"js":"var b=document.querySelector('form button, form input[type=submit]'); return !!b && b.type==='submit' && b.getAttribute('type')==='submit';","nom":"Tugmada aniq type=\"submit\""}
+   {"sel":"form input[type=file][name=rasm]","nom":"name=\"rasm\" on the file field"},
+   {"sel":"input[type=file][required]","nom":"The file field is required"},
+   {"js":"var b=document.querySelector('form button, form input[type=submit]'); return !!b && b.type==='submit' && b.getAttribute('type')==='submit';","nom":"explicit type=\"submit\" on the button"}
   ]</script>
   <script type="text/plain" class="yechim">
 <h3>📄 HEMIS: ma’lumotnoma yuklash</h3>
@@ -1041,11 +1041,11 @@ document.addEventListener('submit', function (e) {
 });
   </script>
   <script type="application/json" class="talablar">[
-   {"sel":"input[type=file][multiple]","nom":"has multiple attribute"},
-   {"sel":"input[type=file][name='rasmlar[]']","nom":"name=\"rasmlar[]\" (kvadrat qavs bilan)"},
-   {"js":"var i=document.querySelector('input[type=file]'); var a=(i.getAttribute('accept')||'').split(' ').join('').split(','); return ['image/png','image/jpeg','image/webp'].every(function(x){return a.indexOf(x)>=0;});","nom":"accept: image/png, image/jpeg, and image/webp"},
-   {"js":"var i=document.querySelector('input[type=file]'); var a=(i.getAttribute('accept')||''); return a.indexOf('*')<0 && a.indexOf('pdf')<0;","nom":"there is no extra type in accept (image/*, pdf)"},
-   {"js":"var p=document.querySelector('p.izoh'); return !!p && p.textContent.indexOf('5')>=0 && p.textContent.indexOf('2 MB')>=0;","nom":"p.izoh: «5 ta rasm» va «2 MB» haqida"}
+   {"sel":"input[type=file][multiple]","nom":"Has the multiple attribute"},
+   {"sel":"input[type=file][name='rasmlar[]']","nom":"name=\"rasmlar[]\" (with square brackets)"},
+   {"js":"var i=document.querySelector('input[type=file]'); var a=(i.getAttribute('accept')||'').split(' ').join('').split(','); return ['image/png','image/jpeg','image/webp'].every(function(x){return a.indexOf(x)>=0;});","nom":"accept: image/png, image/jpeg, image/webp"},
+   {"js":"var i=document.querySelector('input[type=file]'); var a=(i.getAttribute('accept')||''); return a.indexOf('*')<0 && a.indexOf('pdf')<0;","nom":"No extra types in accept (image/*, pdf)"},
+   {"js":"var p=document.querySelector('p.izoh'); return !!p && p.textContent.indexOf('5')>=0 && p.textContent.indexOf('2 MB')>=0;","nom":"p.izoh: about “5 images” and “2 MB”"}
   ]</script>
   <script type="text/plain" class="yechim">
 <h3>🛍 Mahsulot rasmlari</h3>
@@ -1070,12 +1070,12 @@ document.addEventListener('submit', function (e) {
 document.addEventListener('submit', function (e) { e.preventDefault(); alert('Yuborildi (simulyatsiya)'); });
   </script>
   <script type="application/json" class="talablar">[
-   {"sel":"input[type=hidden][name=MAX_FILE_SIZE]","nom":"Hide the MAX_FILE_SIZE field"},
-   {"js":"var h=document.querySelector('input[name=MAX_FILE_SIZE]'); return !!h && h.value==='2097152';","nom":"Qiymati 2097152 (2 MB)"},
-   {"js":"var h=document.querySelector('input[name=MAX_FILE_SIZE]'), f=document.querySelector('input[type=file]'); return !!(h && f && (h.compareDocumentPosition(f) & 4));","nom":"The MAX_FILE_SIZE is placed before the file field"},
-   {"sel":"input[type=file]#ilova","nom":"Fayl maydonida id=\"ilova\""},
-   {"sel":"label[for=ilova]","nom":"label for=\"ilova\" bor"},
-   {"js":"var s=document.querySelector('small#yordam'); return !!s && s.textContent.indexOf('2 MB')>=0;","nom":"small#help text 2 MB"}
+   {"sel":"input[type=hidden][name=MAX_FILE_SIZE]","nom":"A hidden MAX_FILE_SIZE field"},
+   {"js":"var h=document.querySelector('input[name=MAX_FILE_SIZE]'); return !!h && h.value==='2097152';","nom":"Its value is 2097152 (2 MB)"},
+   {"js":"var h=document.querySelector('input[name=MAX_FILE_SIZE]'), f=document.querySelector('input[type=file]'); return !!(h && f && (h.compareDocumentPosition(f) & 4));","nom":"MAX_FILE_SIZE comes before the file field"},
+   {"sel":"input[type=file]#ilova","nom":"id=\"ilova\" on the file field"},
+   {"sel":"label[for=ilova]","nom":"label for=\"ilova\" is present"},
+   {"js":"var s=document.querySelector('small#yordam'); return !!s && s.textContent.indexOf('2 MB')>=0;","nom":"“2 MB” in the small#yordam text"}
   ]</script>
   <script type="text/plain" class="yechim">
 <h3>🏛 Ariza ilovasi</h3>
@@ -1107,13 +1107,13 @@ document.getElementById('f').addEventListener('change', function () {
 });
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"return typeof window.tekshirFayl==='function';","nom":"there is a checkFile function"},
-   {"js":"return window.tekshirFayl({name:'avatar.png',size:150000})==='OK' && window.tekshirFayl({name:'chegara.webp',size:2097152})==='OK';","nom":"Correct files → OK (2 MB is exactly allowed)"},
-   {"js":"return window.tekshirFayl({name:'Pasport.JPG',size:900000})==='OK';","nom":"Large font extension (.JPG) is also accepted"},
-   {"js":"return window.tekshirFayl({name:'katta.png',size:3*1024*1024})==='Fayl juda katta' && window.tekshirFayl({name:'x.jpg',size:2097153})==='Fayl juda katta';","nom":"Larger than 2 MB → The file is too large"},
-   {"js":"return window.tekshirFayl({name:'kino.mp4',size:500})==='Ruxsat etilmagan tur' && window.tekshirFayl({name:'rasm.jpg.php',size:100})==='Ruxsat etilmagan tur';","nom":"mp4 va rasm.jpg.php → «Ruxsat etilmagan tur»"},
-   {"js":"return window.tekshirFayl({name:'README',size:10})==='Ruxsat etilmagan tur';","nom":"File without extension → Unauthorized type"},
-   {"js":"return window.tekshirFayl({name:'bosh.jpg',size:0})==='Fayl bo‘sh' && window.tekshirFayl({name:'bosh.exe',size:0})==='Fayl bo‘sh';","nom":"File is empty → File is empty (first check)"}
+   {"js":"return typeof window.tekshirFayl==='function';","nom":"The tekshirFayl function exists"},
+   {"js":"return window.tekshirFayl({name:'avatar.png',size:150000})==='OK' && window.tekshirFayl({name:'chegara.webp',size:2097152})==='OK';","nom":"Valid files → “OK” (exactly 2 MB is allowed)"},
+   {"js":"return window.tekshirFayl({name:'Pasport.JPG',size:900000})==='OK';","nom":"An upper-case extension (.JPG) is accepted too"},
+   {"js":"return window.tekshirFayl({name:'katta.png',size:3*1024*1024})==='Fayl juda katta' && window.tekshirFayl({name:'x.jpg',size:2097153})==='Fayl juda katta';","nom":"Over 2 MB → “Fayl juda katta”"},
+   {"js":"return window.tekshirFayl({name:'kino.mp4',size:500})==='Ruxsat etilmagan tur' && window.tekshirFayl({name:'rasm.jpg.php',size:100})==='Ruxsat etilmagan tur';","nom":"mp4 and rasm.jpg.php → “Ruxsat etilmagan tur”"},
+   {"js":"return window.tekshirFayl({name:'README',size:10})==='Ruxsat etilmagan tur';","nom":"A file without an extension → “Ruxsat etilmagan tur”"},
+   {"js":"return window.tekshirFayl({name:'bosh.jpg',size:0})==='Fayl bo‘sh' && window.tekshirFayl({name:'bosh.exe',size:0})==='Fayl bo‘sh';","nom":"Empty file → “Fayl bo‘sh” (the first check)"}
   ]</script></div>
   <details class="qa"><summary>💡 Solution (JS): try it yourself first</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">tekshirFayl</span>(f) {
@@ -1141,13 +1141,13 @@ function yangila() { document.getElementById('chiqish').textContent = xavfsizNom
 k.addEventListener('input', yangila); yangila();
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"return window.xavfsizNom('Mening Rasmim (1).PNG')==='mening-rasmim-1.png';","nom":"«Mening Rasmim (1).PNG» → mening-rasmim-1.png"},
-   {"js":"return window.xavfsizNom('../../etc/passwd')==='passwd';","nom":"../../etc/passwd → passwd (the path is removed)"},
-   {"js":"return window.xavfsizNom('C:\\\\Users\\\\Aziz\\\\rezyume.pdf')==='rezyume.pdf';","nom":"Windows yo‘li → rezyume.pdf"},
-   {"js":"return window.xavfsizNom('shell.php.jpg')==='shell-php.jpg';","nom":"«shell.php.jpg» → shell-php.jpg (faqat oxirgi nuqta)"},
-   {"js":"return window.xavfsizNom('O‘quv reja 2026.docx')==='o-quv-reja-2026.docx';","nom":"«O‘quv reja 2026.docx» → o-quv-reja-2026.docx"},
-   {"js":"return window.xavfsizNom('###.png')==='fayl.png';","nom":"«###.png» → fayl.png"},
-   {"js":"return window.xavfsizNom('  Tabassum__!!.JPEG ')==='tabassum.jpeg';","nom":"«  Tabassum__!!.JPEG » → tabassum.jpeg"}
+   {"js":"return window.xavfsizNom('Mening Rasmim (1).PNG')==='mening-rasmim-1.png';","nom":"“Mening Rasmim (1).PNG” → mening-rasmim-1.png"},
+   {"js":"return window.xavfsizNom('../../etc/passwd')==='passwd';","nom":"“../../etc/passwd” → passwd (the path is removed)"},
+   {"js":"return window.xavfsizNom('C:\\\\Users\\\\Aziz\\\\rezyume.pdf')==='rezyume.pdf';","nom":"Windows path → rezyume.pdf"},
+   {"js":"return window.xavfsizNom('shell.php.jpg')==='shell-php.jpg';","nom":"“shell.php.jpg” → shell-php.jpg (only the last dot)"},
+   {"js":"return window.xavfsizNom('O‘quv reja 2026.docx')==='o-quv-reja-2026.docx';","nom":"“O‘quv reja 2026.docx” → o-quv-reja-2026.docx"},
+   {"js":"return window.xavfsizNom('###.png')==='fayl.png';","nom":"“###.png” → fayl.png"},
+   {"js":"return window.xavfsizNom('  Tabassum__!!.JPEG ')==='tabassum.jpeg';","nom":"“  Tabassum__!!.JPEG ” → tabassum.jpeg"}
   ]</script></div>
   <details class="qa"><summary>💡 Solution (JS)</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">xavfsizNom</span>(nom) {
@@ -1179,7 +1179,7 @@ function hajmFormat(bayt) {
   </script>
   <script type="application/json" class="talablar">[
    {"js":"return window.hajmFormat(0)==='0 B' && window.hajmFormat(512)==='512 B' && window.hajmFormat(1023)==='1023 B';","nom":"0, 512, 1023 → «… B»"},
-   {"js":"return window.hajmFormat(1024)==='1.0 KB';","nom":"1024 → «1.0 KB» (chegara)"},
+   {"js":"return window.hajmFormat(1024)==='1.0 KB';","nom":"1024 → “1.0 KB” (boundary)"},
    {"js":"return window.hajmFormat(1536)==='1.5 KB' && window.hajmFormat(184320)==='180.0 KB';","nom":"1536 → «1.5 KB», 184320 → «180.0 KB»"},
    {"js":"return window.hajmFormat(1048576)==='1.00 MB' && window.hajmFormat(2097152)==='2.00 MB';","nom":"1048576 → «1.00 MB», 2097152 → «2.00 MB»"},
    {"js":"return window.hajmFormat(26214400)==='25.00 MB' && window.hajmFormat(3500000)==='3.34 MB';","nom":"26214400 → «25.00 MB», 3500000 → «3.34 MB»"}
@@ -1216,11 +1216,11 @@ var info = document.getElementById('info');
 // shu yerga change hodisasi ishlovchisini yozing
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var i=document.getElementById('fayl'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(1536)],'a.png',{type:'image/png'}));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var t=document.getElementById('info').textContent;return t.indexOf('a.png')>=0;","nom":"in # info when it is selected"},
-   {"js":"var i=document.getElementById('fayl'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(1536)],'a.png',{type:'image/png'}));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var t=document.getElementById('info').textContent;return t.indexOf('1.5 KB')>=0;","nom":"… va hajmi («1.5 KB»)"},
-   {"js":"var i=document.getElementById('fayl'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(3145728)],'katta.png',{type:'image/png'}));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var n=document.getElementById('info');return n.classList.contains('xato') && n.textContent.indexOf('Fayl juda katta')>=0;","nom":"3 MB file → error class and File is too large"},
-   {"js":"var i=document.getElementById('fayl'),n=document.getElementById('info');var d1=new window.DataTransfer();d1.items.add(new window.File(['MZ'],'virus.exe'));i.files=d1.files;i.dispatchEvent(new window.Event('change'));var d2=new window.DataTransfer();d2.items.add(new window.File([new window.Uint8Array(100)],'yaxshi.jpg',{type:'image/jpeg'}));i.files=d2.files;i.dispatchEvent(new window.Event('change'));return !n.classList.contains('xato') && n.textContent.indexOf('yaxshi.jpg')>=0;","nom":"After the error , good file → error class is removed"},
-   {"js":"var i=document.getElementById('fayl');i.files=new window.DataTransfer().files;i.dispatchEvent(new window.Event('change'));return document.getElementById('info').textContent.trim()==='Fayl tanlanmagan';","nom":"If file is deleted → No file selected"}
+   {"js":"var i=document.getElementById('fayl'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(1536)],'a.png',{type:'image/png'}));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var t=document.getElementById('info').textContent;return t.indexOf('a.png')>=0;","nom":"When a file is chosen, its name is in #info"},
+   {"js":"var i=document.getElementById('fayl'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(1536)],'a.png',{type:'image/png'}));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var t=document.getElementById('info').textContent;return t.indexOf('1.5 KB')>=0;","nom":"… and its size (“1.5 KB”)"},
+   {"js":"var i=document.getElementById('fayl'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(3145728)],'katta.png',{type:'image/png'}));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var n=document.getElementById('info');return n.classList.contains('xato') && n.textContent.indexOf('Fayl juda katta')>=0;","nom":"3 MB file → xato class and “Fayl juda katta”"},
+   {"js":"var i=document.getElementById('fayl'),n=document.getElementById('info');var d1=new window.DataTransfer();d1.items.add(new window.File(['MZ'],'virus.exe'));i.files=d1.files;i.dispatchEvent(new window.Event('change'));var d2=new window.DataTransfer();d2.items.add(new window.File([new window.Uint8Array(100)],'yaxshi.jpg',{type:'image/jpeg'}));i.files=d2.files;i.dispatchEvent(new window.Event('change'));return !n.classList.contains('xato') && n.textContent.indexOf('yaxshi.jpg')>=0;","nom":"A good file after an error → the xato class is removed"},
+   {"js":"var i=document.getElementById('fayl');i.files=new window.DataTransfer().files;i.dispatchEvent(new window.Event('change'));return document.getElementById('info').textContent.trim()==='Fayl tanlanmagan';","nom":"File removed → “Fayl tanlanmagan”"}
   ]</script></div>
   <details class="qa"><summary>💡 Solution (JS)</summary>
 <pre class="code">input.addEventListener(<span class="ts">'change'</span>, <span class="tk">function</span> () {
@@ -1246,13 +1246,13 @@ var zona = document.getElementById('zona');
 // dragover, dragleave, drop hodisalarini ulang
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var s=window.getComputedStyle(document.getElementById('zona'));return s.borderTopStyle==='dashed' && parseFloat(s.borderTopWidth)>=2;","nom":"The dashed border (dashed, ≥ 2px)"},
+   {"js":"var s=window.getComputedStyle(document.getElementById('zona'));return s.borderTopStyle==='dashed' && parseFloat(s.borderTopWidth)>=2;","nom":"Dashed border (dashed, ≥ 2px)"},
    {"js":"var s=window.getComputedStyle(document.getElementById('zona'));return parseFloat(s.borderTopLeftRadius)>=12 && parseFloat(s.paddingTop)>=24;","nom":"Radius ≥ 12px and padding ≥ 24px"},
-   {"js":"return window.getComputedStyle(document.getElementById('zona')).textAlign==='center';","nom":"Matn markazda"},
-   {"js":"var z=document.getElementById('zona');z.classList.remove('ustida');var a=window.getComputedStyle(z).backgroundColor;z.classList.add('ustida');var b=window.getComputedStyle(z).backgroundColor;z.classList.remove('ustida');return a!==b;","nom":".zona.ustida da fon rangi boshqacha"},
-   {"js":"var z=document.getElementById('zona'),e=new window.Event('dragover',{cancelable:true});z.dispatchEvent(e);return z.classList.contains('ustida') && e.defaultPrevented;","nom":"class + prevent on dragover → Default"},
-   {"js":"var z=document.getElementById('zona');z.dispatchEvent(new window.Event('dragover',{cancelable:true}));z.dispatchEvent(new window.Event('dragleave'));return !z.classList.contains('ustida');","nom":"is removed on dragleave →"},
-   {"js":"var z=document.getElementById('zona'),dt=new window.DataTransfer();dt.items.add(new window.File(['a'],'a.png'));dt.items.add(new window.File(['b'],'b.jpg'));z.dispatchEvent(new window.Event('dragover',{cancelable:true}));var e=new window.DragEvent('drop',{dataTransfer:dt,cancelable:true});z.dispatchEvent(e);return e.defaultPrevented && !z.classList.contains('ustida') && document.getElementById('natija').textContent.indexOf('2 ta fayl')>=0;","nom":"drop → 2 received files"}
+   {"js":"return window.getComputedStyle(document.getElementById('zona')).textAlign==='center';","nom":"Text is centered"},
+   {"js":"var z=document.getElementById('zona');z.classList.remove('ustida');var a=window.getComputedStyle(z).backgroundColor;z.classList.add('ustida');var b=window.getComputedStyle(z).backgroundColor;z.classList.remove('ustida');return a!==b;","nom":"different background colour on .zona.ustida"},
+   {"js":"var z=document.getElementById('zona'),e=new window.Event('dragover',{cancelable:true});z.dispatchEvent(e);return z.classList.contains('ustida') && e.defaultPrevented;","nom":"dragover → the ustida class + preventDefault"},
+   {"js":"var z=document.getElementById('zona');z.dispatchEvent(new window.Event('dragover',{cancelable:true}));z.dispatchEvent(new window.Event('dragleave'));return !z.classList.contains('ustida');","nom":"dragleave → ustida is removed"},
+   {"js":"var z=document.getElementById('zona'),dt=new window.DataTransfer();dt.items.add(new window.File(['a'],'a.png'));dt.items.add(new window.File(['b'],'b.jpg'));z.dispatchEvent(new window.Event('dragover',{cancelable:true}));var e=new window.DragEvent('drop',{dataTransfer:dt,cancelable:true});z.dispatchEvent(e);return e.defaultPrevented && !z.classList.contains('ustida') && document.getElementById('natija').textContent.indexOf('2 ta fayl')>=0;","nom":"drop → “2 ta fayl qabul qilindi”"}
   ]</script></div>
   <details class="qa"><summary>💡 Solution (CSS + JS)</summary>
 <pre class="code"><span class="code-cap">CSS</span>.zona { border: <span class="tn">3px</span> dashed #2563eb; border-radius: <span class="tn">16px</span>; padding: <span class="tn">32px</span>; text-align: center; background: #f5f8ff; }
@@ -1271,7 +1271,7 @@ zona.addEventListener(<span class="ts">'drop'</span>, <span class="tk">function<
   <h2>Common mistakes</h2>
   <div class="table-wrap"><table><thead><tr><th>Error</th><th>Consequence</th><th>Correct answer</th></tr></thead><tbody>
     <tr><td>The form has no <code>enctype</code></td><td><code>$_FILES</code> is empty, only the file name arrives</td><td><code>enctype="multipart/form-data"</code> + <code>method="post"</code></td></tr>
-    <tr><td><code>input type="file"</code> in the <code>name</code> not available</td><td>The file is not sent at all</td><td><code>name="rasm"</code> → <code>$_FILES['rasm']</code></td></tr>
+    <tr><td><code>input type="file"</code> has no <code>name</code></td><td>The file is not sent at all</td><td><code>name="rasm"</code> → <code>$_FILES['rasm']</code></td></tr>
     <tr><td><code>error</code> is not checked</td><td>Working with an empty <code>tmp_name</code>, confusing Warnings</td><td>First line: <code>if ($f['error'] !== UPLOAD_ERR_OK)</code></td></tr>
     <tr><td>Trusting <code>$_FILES[…]['type']</code></td><td>A PHP file passes as an “image”</td><td><code>finfo(FILEINFO_MIME_TYPE)</code> + white list</td></tr>
     <tr><td>Saving under the original name</td><td>Overwriting, a <code>../</code> attack, a <code>.php</code> file</td><td><code>bin2hex(random_bytes(8))</code> + an extension we choose ourselves</td></tr>
@@ -1315,15 +1315,15 @@ document.addEventListener('submit', function (e) { e.preventDefault(); });
 // shu yerdan davom ettiring
     </script>
     <script type="application/json" class="talablar">[
-     {"sel":"form[method=post i][enctype='multipart/form-data'] input#fayllar","nom":"#fayllar to‘g‘ri forma ichida (post + multipart)"},
-     {"sel":"input#fayllar[multiple][name='rasmlar[]']","nom":"multiple va name=\"rasmlar[]\""},
+     {"sel":"form[method=post i][enctype='multipart/form-data'] input#fayllar","nom":"#fayllar is inside a proper form (post + multipart)"},
+     {"sel":"input#fayllar[multiple][name='rasmlar[]']","nom":"multiple and name=\"rasmlar[]\""},
      {"sel":"progress#progress[max='100']","nom":"progress#progress max=\"100\""},
-     {"js":"var i=document.getElementById('fayllar'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(2000)],'avatar.png',{type:'image/png'}));dt.items.add(new window.File(['MZ'],'virus.exe'));i.files=dt.files;i.dispatchEvent(new window.Event('change'));return document.querySelectorAll('#royxat li').length===2;","nom":"2 files → # project has 2"},
-     {"js":"var i=document.getElementById('fayllar'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(2000)],'avatar.png',{type:'image/png'}));dt.items.add(new window.File(['MZ'],'virus.exe'));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var l=document.querySelectorAll('#royxat li');return l.length===2 && l[0].classList.contains('ok') && l[1].classList.contains('xato') && l[0].textContent.indexOf('1.95 KB')<0 && l[0].textContent.indexOf('2.0 KB')>=0;","nom":"li: ok / xato klasslari, nom va hajm (2.0 KB)"},
-     {"js":"var i=document.getElementById('fayllar'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(2000)],'avatar.png',{type:'image/png'}));dt.items.add(new window.File(['MZ'],'virus.exe'));i.files=dt.files;i.dispatchEvent(new window.Event('change'));return document.getElementById('yubor').disabled===true;","nom":"There is an error file → # sender disabled"},
-     {"js":"var i=document.getElementById('fayllar'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(10)],'virus.exe'));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var d2=new window.DataTransfer();d2.items.add(new window.File([new window.Uint8Array(500)],'a.jpg'));d2.items.add(new window.File([new window.Uint8Array(700)],'b.webp'));i.files=d2.files;i.dispatchEvent(new window.Event('change'));return document.querySelectorAll('#royxat li').length===2 && document.getElementById('yubor').disabled===false && document.getElementById('holat').textContent.indexOf('2 ta fayl tayyor')>=0;","nom":"All good → list updated, button active, 2 files ready to go"},
-     {"js":"var i=document.getElementById('fayllar');i.files=new window.DataTransfer().files;i.dispatchEvent(new window.Event('change'));return document.getElementById('yubor').disabled===true && document.querySelectorAll('#royxat li').length===0;","nom":"No file → list is empty, button disabled"},
-     {"js":"var u=document.getElementById('royxat'),a=document.createElement('li'),b=document.createElement('li');a.className='ok';b.className='xato';u.appendChild(a);u.appendChild(b);var r=window.getComputedStyle(a).color!==window.getComputedStyle(b).color;u.removeChild(a);u.removeChild(b);return r;","nom":"li.ok va li.xato ranglari farqli"}
+     {"js":"var i=document.getElementById('fayllar'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(2000)],'avatar.png',{type:'image/png'}));dt.items.add(new window.File(['MZ'],'virus.exe'));i.files=dt.files;i.dispatchEvent(new window.Event('change'));return document.querySelectorAll('#royxat li').length===2;","nom":"2 files → 2 li in #royxat"},
+     {"js":"var i=document.getElementById('fayllar'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(2000)],'avatar.png',{type:'image/png'}));dt.items.add(new window.File(['MZ'],'virus.exe'));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var l=document.querySelectorAll('#royxat li');return l.length===2 && l[0].classList.contains('ok') && l[1].classList.contains('xato') && l[0].textContent.indexOf('1.95 KB')<0 && l[0].textContent.indexOf('2.0 KB')>=0;","nom":"li: ok / xato classes, name and size (2.0 KB)"},
+     {"js":"var i=document.getElementById('fayllar'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(2000)],'avatar.png',{type:'image/png'}));dt.items.add(new window.File(['MZ'],'virus.exe'));i.files=dt.files;i.dispatchEvent(new window.Event('change'));return document.getElementById('yubor').disabled===true;","nom":"There is a bad file → #yubor disabled"},
+     {"js":"var i=document.getElementById('fayllar'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(10)],'virus.exe'));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var d2=new window.DataTransfer();d2.items.add(new window.File([new window.Uint8Array(500)],'a.jpg'));d2.items.add(new window.File([new window.Uint8Array(700)],'b.webp'));i.files=d2.files;i.dispatchEvent(new window.Event('change'));return document.querySelectorAll('#royxat li').length===2 && document.getElementById('yubor').disabled===false && document.getElementById('holat').textContent.indexOf('2 ta fayl tayyor')>=0;","nom":"Everything is fine → the list updates, the button is active, “2 ta fayl tayyor”"},
+     {"js":"var i=document.getElementById('fayllar');i.files=new window.DataTransfer().files;i.dispatchEvent(new window.Event('change'));return document.getElementById('yubor').disabled===true && document.querySelectorAll('#royxat li').length===0;","nom":"No files → the list is empty, the button disabled"},
+     {"js":"var u=document.getElementById('royxat'),a=document.createElement('li'),b=document.createElement('li');a.className='ok';b.className='xato';u.appendChild(a);u.appendChild(b);var r=window.getComputedStyle(a).color!==window.getComputedStyle(b).color;u.removeChild(a);u.removeChild(b);return r;","nom":"li.ok and li.xato have different colours"}
     ]</script></div>
     <details class="qa"><summary>💡 Solution (HTML + CSS + JS)</summary>
 <pre class="code"><span class="code-cap">HTML</span>&lt;<span class="tk">form</span> <span class="tb">action</span>=<span class="ts">"upload.php"</span> <span class="tb">method</span>=<span class="ts">"post"</span> <span class="tb">enctype</span>=<span class="ts">"multipart/form-data"</span>&gt;
@@ -1363,11 +1363,11 @@ btn.addEventListener(<span class="ts">'click'</span>, <span class="tk">function<
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Which pair is mandatory on a file upload form?","o":["<code>method=\"post\"</code> va <code>enctype=\"multipart/form-data\"</code>","<code>method=\"get\"</code> va <code>enctype=\"text/plain\"</code>","<code>action=\"upload.php\"</code> va <code>multiple</code>","<code>accept</code> and <code>required</code>"],"a":0,"e":"File content is sent only with POST and multipart encoding."},
-   {"q":"<code>$_FILES['rasm']</code> elementlaridan qaysi biriga ishonish <b>mumkin emas</b>?","o":["<code>type</code>","<code>tmp_name</code>","<code>error</code>","<code>size</code>"],"a":0,"e":"<code>type</code> (and <code>name</code>They're easy to fake."},
-   {"q":"<code>$_FILES['rasm']['error']</code> = 4 nimani bildiradi?","o":["No file selected","The file is too large","The file is partially loaded","Could not write to disk"],"a":0,"e":"UPLOAD_ERR_NO_FILE = 4."},
-   {"q":"How do I determine the true file type in PHP?","o":["<code>(new finfo(FILEINFO_MIME_TYPE))-&gt;file($tmp)</code>","<code>$_FILES['rasm']['type']</code>","<code>pathinfo($nom, PATHINFO_EXTENSION)</code>","<code>filesize($tmp)</code>"],"a":0,"e":"finfo fayl ichidagi sehrli baytlarni o‘qiydi; kengaytma va type — foydalanuvchi so‘zi."},
-   {"q":"Nega saqlashda <code>bin2hex(random_bytes(8))</code> kabi tasodifiy nom ishlatiladi?","o":["To prevent overwriting, ../ and .php scams","To reduce the file size","To open the browser faster","PHP won ' t accept another name"],"a":0,"e":"If the name is selected by the server itself, all user-name threats are removed."}]
+  [{"q":"Which pair is required in a file upload form?","o":["<code>method=\"post\"</code> and <code>enctype=\"multipart/form-data\"</code>","<code>method=\"get\"</code> and <code>enctype=\"text/plain\"</code>","<code>action=\"upload.php\"</code> and <code>multiple</code>","<code>accept</code> and <code>required</code>"],"a":0,"e":"File contents are sent only with POST and multipart encoding."},
+   {"q":"Which of the <code>$_FILES['rasm']</code> elements can <b>not</b> be trusted?","o":["<code>type</code>","<code>tmp_name</code>","<code>error</code>","<code>size</code>"],"a":0,"e":"<code>type</code> (and <code>name</code>) are sent by the browser and are easy to fake."},
+   {"q":"What does <code>$_FILES['rasm']['error']</code> = 4 mean?","o":["No file selected","The file is too large","The file was partly uploaded","Could not write to disk"],"a":0,"e":"UPLOAD_ERR_NO_FILE = 4."},
+   {"q":"What is the right way to determine a file’s real type in PHP?","o":["<code>(new finfo(FILEINFO_MIME_TYPE))-&gt;file($tmp)</code>","<code>$_FILES['rasm']['type']</code>","<code>pathinfo($nom, PATHINFO_EXTENSION)</code>","<code>filesize($tmp)</code>"],"a":0,"e":"finfo reads the magic bytes inside the file; the extension and type are just the user’s word."},
+   {"q":"Why is a random name like <code>bin2hex(random_bytes(8))</code> used when saving?","o":["To prevent overwriting and the ../ and .php tricks","To make the file smaller","So that the browser opens it faster","Because PHP does not accept other names"],"a":0,"e":"If the server picks the name, all the risks in the user’s name disappear."}]
   </script></div>
 </section>
 
@@ -1396,18 +1396,18 @@ btn.addEventListener(<span class="ts">'click'</span>, <span class="tk">function<
     <li>In the browser's DevTools → Network section, measure the time difference between loading an image the first and the second time (with cache) and write it in a table.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Grape Market vendor panel: product photos (150 px for the list, 600 px for the card, 1200 px to zoom in)",
-   "Talabalar portali (HEMIS uslubida): profil rasmi — 64 px (menyu), 256 px (profil sahifasi); boshqa talabalar ko‘radigan rasmlar keshlanadi.",
-   "Real estate listing site (OLX style): up to 10 images per ad, with only a thumbnail of image 1 in the list.",
-   "Onlayn kutubxona: kitob muqovalari (200 px va 500 px) va PDF fayllar; PDF’lar uchun keshlash qoidasi alohida.",
-   "Restaurant menu site: food images in WEBP format, with JPEG backup for older browsers.",
-   "University news site: the header image of the article (1200×630, for social networking) and a 400 px copy for tape.",
-   "Fotograf portfoliosi: katta hajmli rasmlar (5–10 MB) — yuklashda siqish, sahifada lazy loading (loading=\"lazy\").",
-   "Avtosalon sayti: avtomobil galereyasi, 360° ko‘rinish uchun 36 ta kadr; birinchi kadr darhol, qolganlari keyin yuklanadi.",
-   "School log: Student homework pictures only seen by the teacher (personal files should not be open on a CDN how do you solve it?).",
-   "Local news Web page for the Telegram bot: images updated frequently Which files have a short and which ones a long cache life?",
-   "Sports club site: photo reportage of the competition (200 pictures), page view and thumbnails.",
-   "Kiyim do‘koni: bitta mahsulotning har xil ranglardagi rasmlari; rang tanlanganda rasm almashadi — oldindan yuklash (preload) kerakmi?"]
+  ["Uzum Market seller panel: product images (150 px for the list, 600 px for the card, 1200 px for zoom).",
+   "Student portal (HEMIS style): profile picture at 64 px (menu) and 256 px (profile page); images seen by other students are cached.",
+   "Property listings site (OLX style): up to 10 photos per ad, only a small copy of the 1st in the list.",
+   "Online library: book covers (200 px and 500 px) and PDF files; a separate caching rule for PDFs.",
+   "Restaurant menu site: dish images in WEBP, with a JPEG fallback for old browsers (picture element).",
+   "University news site: the article’s main image (1200×630 for social sharing) and a 400 px copy for the feed.",
+   "Photographer’s portfolio: large images (5–10 MB), compression on upload, lazy loading on the page (loading=\"lazy\").",
+   "Car dealership site: car gallery, 36 frames for a 360° view; the first frame at once, the rest loaded later.",
+   "School online diary: pupils’ homework photos visible only to the teacher (private files must not be left open on a CDN — how will you solve this?).",
+   "A web page for a local news Telegram bot: images change often — which files get a short cache lifetime and which a long one?",
+   "Sports club site: a competition photo report (200 pictures) with pagination and thumbnails.",
+   "Clothing shop: photos of one product in different colours; the photo changes when a colour is chosen — is preloading needed?"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1628,7 +1628,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1751,7 +1751,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

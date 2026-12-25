@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"CRUD","d":"Create, Read, Update, Delete The four basic actions that can be performed on a data. In SQL: INSERT, SELECT, UPDATE, DELETE."},
-   {"t":"PDO (PHP Data Objects) is used","d":"The same code can be used to connect to MySQL, PostgreSQL, SQLite."},
-   {"t":"DSN (Data Source Name)","d":"Ulanish satri: <code>mysql:host=localhost;dbname=jurnal;charset=utf8mb4</code> — qaysi server, qaysi baza, qaysi kodlash."},
-   {"t":"Prepared statement","d":"SQL shabloni (<code>?</code> yoki <code>:nom</code> o‘rinbosarlar bilan) alohida, qiymatlar alohida yuboriladi. Qiymat hech qachon SQL kodi bo‘lib qolmaydi."},
-   {"t":"SQL injection","d":"Foydalanuvchi kiritgan matn SQL so‘rov ichiga ulanib, so‘rov ma’nosini o‘zgartiradigan hujum. Masalan, <code>0 OR 1=1</code> butun jadvalni o‘chiradi."},
-   {"t":"htmlspecialchars()","d":"<code>&amp; &lt; &gt; \" '</code> belgilarini HTML-entitilarga almashtiradi. Bazadagi matn sahifada kod emas, matn bo‘lib chiqadi (XSS’dan himoya)."},
-   {"t":"PRG (Post/Redirect/Get) is used","d":"POST formani qayta ishlagach, <code>header('Location: …')</code> bilan GET sahifaga yo‘naltirish. F5 bosilganda forma qayta yuborilmaydi."},
-   {"t":"lastInsertId() va rowCount()","d":"lastInsertId() — oxirgi INSERT bergan AUTO_INCREMENT id. rowCount() — UPDATE/DELETE ta’sir qilgan qatorlar soni."}
+   {"t":"CRUD","d":"Create, Read, Update, Delete — the 4 basic operations on data. In SQL: INSERT, SELECT, UPDATE, DELETE."},
+   {"t":"PDO (PHP Data Objects)","d":"PHP’s single interface for working with databases. The same code can connect to MySQL, PostgreSQL and SQLite."},
+   {"t":"DSN (Data Source Name)","d":"Connection string: <code>mysql:host=localhost;dbname=jurnal;charset=utf8mb4</code>: which server, which database, which encoding."},
+   {"t":"Prepared statement","d":"The SQL template (with <code>?</code> or <code>:nom</code> placeholders) is sent separately from the values. A value never becomes SQL code."},
+   {"t":"SQL injection","d":"An attack where user-entered text is glued into an SQL query and changes its meaning. For example, <code>0 OR 1=1</code> deletes the whole table."},
+   {"t":"htmlspecialchars()","d":"Replaces the characters <code>&amp; &lt; &gt; \" '</code> with HTML entities. Text from the database appears on the page as text, not code (XSS protection)."},
+   {"t":"PRG (Post/Redirect/Get)","d":"After processing a POST form, redirect to a GET page with <code>header('Location: …')</code>. On F5 the form is not resubmitted."},
+   {"t":"lastInsertId() and rowCount()","d":"lastInsertId(): the AUTO_INCREMENT id given by the last INSERT. rowCount(): the number of rows affected by UPDATE/DELETE."}
   ]
   </script></div>
 </section>
@@ -720,10 +720,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><p><b>Why is deletion not a GET link?</b> GET requests must be “safe” (they do not change data). A browser, a search robot or a link-prefetching extension may open <code>ochir.php?id=5</code> on its own, and the record disappears “for no reason”. Operations that change data use POST only.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"Code written with PDO can be ported to another DBMS (such as PostgreSQL) with a small change.","a":true,"e":"Asosan DSN o‘zgaradi; SQL dialekt farqlarini alohida tekshirish kerak."},
-   {"s":"<code>$pdo-&gt;query(\"SELECT * FROM talabalar WHERE id = $id\")</code> — xavfsiz, chunki id son.","a":false,"e":"$id foydalanuvchidan kelgan bo‘lsa, unda <code>0 OR 1=1</code> kabi matn bo‘lishi mumkin. Faqat prepare + execute (yoki qat’iy (int) o‘girish)."},
-   {"s":"htmlspecialchars() SQL injection’dan himoya qiladi.","a":false,"e":"It protects HTML output (XSS). Built-in queries for SQL. Each context has its own protection."},
-   {"s":"AUTO_INCREMENT does not normally reuse the id of a deleted record.","a":true,"e":"The counter only goes up: 1, 2, 3 minus 3, and the next entry is still 4."}]
+  [{"s":"Code written with PDO can be moved to another DBMS (for example PostgreSQL) with small changes.","a":true,"e":"Mainly the DSN changes; SQL dialect differences must be checked separately."},
+   {"s":"<code>$pdo-&gt;query(\"SELECT * FROM talabalar WHERE id = $id\")</code> is safe, because id is a number.","a":false,"e":"If $id came from the user, it may contain text such as <code>0 OR 1=1</code>. Use only prepare + execute (or a strict (int) cast)."},
+   {"s":"htmlspecialchars() protects against SQL injection.","a":false,"e":"It protects HTML output (against XSS). For SQL use prepared statements. Each context has its own defence."},
+   {"s":"AUTO_INCREMENT usually does not reuse the id of a deleted record.","a":true,"e":"The counter only grows: if 3 is deleted from 1, 2, 3, the next record still gets 4."}]
   </script></div>
 </section>
 
@@ -933,7 +933,7 @@ $stmt-&gt;<span class="tb">execute</span>([<span class="ts">'ism'</span> =&gt; $
     function S(c,t){return '<span class="'+c+'">'+esc(t)+'</span>';}
     function reset(){db=ASL.map(function(r){return {id:r[0],ism:r[1],guruh:r[2],ball:r[3]};});ai=6;draw({});}
     function draw(mark){
-      q('.a19-tb').innerHTML=db.length?db.map(function(r){return '<tr class="'+(mark[r.id]||'')+'"><td>'+r.id+'</td><td>'+esc(r.ism)+'</td><td>'+esc(r.guruh)+'</td><td>'+r.ball+'</td></tr>';}).join(''):'<tr><td colspan="4">table is empty all entries are gone</td></tr>';
+      q('.a19-tb').innerHTML=db.length?db.map(function(r){return '<tr class="'+(mark[r.id]||'')+'"><td>'+r.id+'</td><td>'+esc(r.ism)+'</td><td>'+esc(r.guruh)+'</td><td>'+r.ball+'</td></tr>';}).join(''):'<tr><td colspan="4">∅ the table is empty: all records are gone</td></tr>';
     }
     function idP(t){t=String(t).trim();if(/^\d+$/.test(t))return {one:+t};if(/^\d+\s+or\s+1\s*=\s*1$/i.test(t))return {all:1};return null;}
     function phpInt(t){var m=String(t).trim().match(/^[+-]?\d+/);return m?parseInt(m[0],10):0;}
@@ -949,81 +949,81 @@ $stmt-&gt;<span class="tb">execute</span>([<span class="ts">'ism'</span> =&gt; $
       var ism=v.ism.trim(), ball=v.ball.trim(), g=v.guruh.trim();
       if(safe&&(op==='C'||op==='U')){
         var xs=[];
-        if(ism.length<3)xs.push('name not less than 3 characters');
-        if(!g)xs.push('guruh bo‘sh');
-        if(!/^\d+$/.test(ball)||+ball>100)xs.push('point 0100 is not an integer');
-        if(xs.length){r.php=S('x','✕ PHP tekshiruvi: '+xs.join('; ')+' → HTTP 422, nothing sent to the database');r.err=1;return r;}
+        if(ism.length<3)xs.push('name: at least 3 characters');
+        if(!g)xs.push('group is empty');
+        if(!/^\d+$/.test(ball)||+ball>100)xs.push('score is not an integer 0–100');
+        if(xs.length){r.php=S('x','✕ PHP validation: '+xs.join('; ')+' → HTTP 422, nothing was sent to the database');r.err=1;return r;}
       }
       if(op==='C'){
-        r.php='$ism = '+S('g',"'"+ism+"'")+', $guruh = '+S('g',"'"+g+"'")+', $ball = '+S('g',ball)+(safe?'  ✓ tekshiruvdan o‘tdi':S('w','  (tekshiruvsiz!)'));
+        r.php='$ism = '+S('g',"'"+ism+"'")+', $guruh = '+S('g',"'"+g+"'")+', $ball = '+S('g',ball)+(safe?'  ✓ passed validation':S('w','  (without validation!)'));
         if(safe){
-          r.sql='prepare('+S('g','"INSERT INTO students (name, group and score) VALUES (?, ?, ?) "')+')\nexecute(['+S('w',"'"+ism+"', '"+g+"', "+ball)+'])';
+          r.sql='prepare('+S('g','"INSERT INTO talabalar (ism, guruh, ball) VALUES (?, ?, ?)"')+')\nexecute(['+S('w',"'"+ism+"', '"+g+"', "+ball)+'])';
           db.push({id:ai,ism:ism,guruh:g,ball:+ball});r.mark[ai]='new';
-          r.res=S('g','✓ 1 qator qo‘shildi · lastInsertId() = '+ai)+'\n'+S('k','HTTP 302')+' → Location: index.php (PRG)';ai++;return r;
+          r.res=S('g','✓ 1 row added · lastInsertId() = '+ai)+'\n'+S('k','HTTP 302')+' → Location: index.php (PRG)';ai++;return r;
         }
         r.sql='query('+S('w','"INSERT INTO talabalar (ism, guruh, ball) VALUES (\''+ism+'\', \''+g+'\', '+ball+')"')+')';
-        if(ism.indexOf("'")>=0||g.indexOf("'")>=0){r.res=sqlErr((ism.indexOf("'")>=0?ism.slice(ism.indexOf("'")+1):g.slice(g.indexOf("'")+1))+"', …")+'\n'+S('w','The apostrof closes the SQL string . In prepare mode, this name is stored without any problems.');r.err=3;return r;}
+        if(ism.indexOf("'")>=0||g.indexOf("'")>=0){r.res=sqlErr((ism.indexOf("'")>=0?ism.slice(ism.indexOf("'")+1):g.slice(g.indexOf("'")+1))+"', …")+'\n'+S('w','The apostrophe “closed” the SQL string. In prepare mode this name is saved without any problem.');r.err=3;return r;}
         if(ball===''){r.res=sqlErr(')');r.err=3;return r;}
-        if(/^[A-Za-z_]\w*$/.test(ball)){r.res=S('x',"SQLSTATE[42S22]: Column not found: 1054 Unknown column '"+ball+"' in field list");r.err=3;return r;}
+        if(/^[A-Za-z_]\w*$/.test(ball)){r.res=S('x',"✕ SQLSTATE[42S22]: Column not found: 1054 Unknown column '"+ball+"' in 'field list'");r.err=3;return r;}
         if(!/^\d+$/.test(ball)){r.res=sqlErr(ball+')');r.err=3;return r;}
-        if(+ball>255){r.res=S('x',"SQLSTATE[22003]: Numeric value out of range: 1264 Out of range value for column 'ball'");r.err=3;return r;}
+        if(+ball>255){r.res=S('x',"✕ SQLSTATE[22003]: Numeric value out of range: 1264 Out of range value for column 'ball'");r.err=3;return r;}
         db.push({id:ai,ism:ism,guruh:g,ball:+ball});r.mark[ai]='new';
-        r.res=S('g','✓ 1 qator qo‘shildi · id = '+ai)+(+ball>100||ism.length<3?'\n'+S('w','No PHP checking Incorrect data is also in the database!'):'')+'\n'+S('k','HTTP 302')+' → Location: index.php';ai++;return r;
+        r.res=S('g','✓ 1 row added · id = '+ai)+(+ball>100||ism.length<3?'\n'+S('w','⚠ No PHP validation: invalid data got into the database too!'):'')+'\n'+S('k','HTTP 302')+' → Location: index.php';ai++;return r;
       }
       if(op==='R'){
         r.php='$guruh = $_GET[\'guruh\'] → '+S('g',"'"+v.guruh+"'");
         var rows;
         if(safe){
-          if(!v.guruh){r.sql='query('+S('g','"SELECT * FROM students ORDER BY id" is not displayed')+')';rows=db;}
+          if(!v.guruh){r.sql='query('+S('g','"SELECT * FROM talabalar ORDER BY id"')+')';rows=db;}
           else{r.sql='prepare('+S('g','"SELECT * FROM talabalar WHERE guruh = ?"')+')\nexecute(['+S('w',"'"+v.guruh+"'")+'])';rows=db.filter(function(x){return x.guruh===v.guruh;});}
           rows.forEach(function(x){r.mark[x.id]='hit';});
-          r.res=S('g','✓ fetchAll() → '+rows.length+' ta qator')+(v.guruh.indexOf("'")>=0?'\n'+S('w','Injection ishlamadi: «'+v.guruh+'is searched as plain text.'):'')+'\n'+S('k','HTTP 200')+' → table exported to HTML';return r;
+          r.res=S('g','✓ fetchAll() → '+rows.length+' row(s)')+(v.guruh.indexOf("'")>=0?'\n'+S('w','The injection did not work: “'+v.guruh+'” was searched for as plain text.'):'')+'\n'+S('k','HTTP 200')+' → the table was output to HTML';return r;
         }
         r.sql='query('+S('w','"SELECT * FROM talabalar WHERE guruh = \''+v.guruh+'\'"')+')';
         if(v.guruh.indexOf("'")<0){rows=db.filter(function(x){return x.guruh===v.guruh;});}
-        else if(/^[^']*'\s*or\s*'1'\s*=\s*'1$/i.test(v.guruh)){rows=db;rows.forEach(function(x){r.mark[x.id]='hit';});r.res=S('x','WHERE condition is always true: ALL '+rows.length+' You\'ve got the writing on your face!')+'\n'+S('k','HTTP 200');return r;}
+        else if(/^[^']*'\s*or\s*'1'\s*=\s*'1$/i.test(v.guruh)){rows=db;rows.forEach(function(x){r.mark[x.id]='hit';});r.res=S('x','💉 The WHERE condition became always true: ALL '+rows.length+' records leaked!')+'\n'+S('k','HTTP 200');return r;}
         else{r.res=sqlErr(v.guruh.slice(v.guruh.indexOf("'")+1)+"'");r.err=3;return r;}
-        rows.forEach(function(x){r.mark[x.id]='hit';});r.res=S('g','✓ '+rows.length+' ta qator')+'\n'+S('k','HTTP 200');return r;
+        rows.forEach(function(x){r.mark[x.id]='hit';});r.res=S('g','✓ '+rows.length+' row(s)')+'\n'+S('k','HTTP 200');return r;
       }
       var p, idx;
       if(safe){
         var n=phpInt(v.id);
         r.php+='';
         if(op==='U'){
-          r.php='$id = (int)$_POST[\'id\'] → '+S('g',String(n))+' · name, group, score ✓ verified';
+          r.php='$id = (int)$_POST[\'id\'] → '+S('g',String(n))+' · ism, guruh, ball ✓ validated';
           r.sql='prepare('+S('g','"UPDATE talabalar SET ism = ?, guruh = ?, ball = ? WHERE id = ?"')+')\nexecute(['+S('w',"'"+ism+"', '"+g+"', "+ball+', '+n)+'])';
           idx=find(n);
-          if(idx<0){r.res=S('w','rowCount() = 0 — id = '+n+' there is no record of')+'\n'+S('k','HTTP 302')+' → index.php';return r;}
+          if(idx<0){r.res=S('w','rowCount() = 0: id = '+n+' — no such record')+'\n'+S('k','HTTP 302')+' → index.php';return r;}
           var o=db[idx];
-          if(o.ism===ism&&o.guruh===g&&o.ball===+ball){r.mark[n]='hit';r.res=S('w','rowCount() = 0 — qiymatlar avvalgidek, MySQL hech narsani o‘zgartirmadi')+'\n'+S('k','HTTP 302')+' → index.php';return r;}
+          if(o.ism===ism&&o.guruh===g&&o.ball===+ball){r.mark[n]='hit';r.res=S('w','rowCount() = 0: the values are unchanged, MySQL modified nothing')+'\n'+S('k','HTTP 302')+' → index.php';return r;}
           o.ism=ism;o.guruh=g;o.ball=+ball;r.mark[n]='upd';
           r.res=S('g','✓ rowCount() = 1')+'\n'+S('k','HTTP 302')+' → Location: index.php';return r;
         }
-        r.php='$id = (int)$_POST[\'id\'] → '+S('g',String(n))+(String(v.id).trim()!==String(n)?S('w','  («'+v.id+'turned to integer)'):'');
+        r.php='$id = (int)$_POST[\'id\'] → '+S('g',String(n))+(String(v.id).trim()!==String(n)?S('w','  («'+v.id+'” was cast to an integer)'):'');
         r.sql='prepare('+S('g','"DELETE FROM talabalar WHERE id = ?"')+')\nexecute(['+S('w',String(n))+'])';
         idx=find(n);
-        if(idx<0){r.res=S('w','rowCount() = 0 — o‘chiriladigan yozuv yo‘q. Jadval butun!')+'\n'+S('k','HTTP 302')+' → index.php';return r;}
-        db.splice(idx,1);r.res=S('g','✓ rowCount() = 1 — faqat id = '+n+' o‘chirildi')+'\n'+S('k','HTTP 302')+' → Location: index.php';return r;
+        if(idx<0){r.res=S('w','rowCount() = 0: there is no record to delete. The table is intact!')+'\n'+S('k','HTTP 302')+' → index.php';return r;}
+        db.splice(idx,1);r.res=S('g','✓ rowCount() = 1: only id = '+n+' switched off')+'\n'+S('k','HTTP 302')+' → Location: index.php';return r;
       }
-      r.php='$id = $_POST[\'id\'] → '+S('w',"'"+v.id+"'")+S('w','  (tekshiruvsiz, o‘girilmasdan!)');
+      r.php='$id = $_POST[\'id\'] → '+S('w',"'"+v.id+"'")+S('w','  (without validation or casting!)');
       p=idP(v.id);
       if(op==='U'){
         r.sql='query('+S('w','"UPDATE talabalar SET ism = \''+ism+'\', guruh = \''+g+'\', ball = '+ball+' WHERE id = '+v.id+'"')+')';
         if(ism.indexOf("'")>=0||g.indexOf("'")>=0||!/^\d+$/.test(ball)||!p){r.res=sqlErr(v.id||ball);r.err=3;return r;}
-        if(p.all){db.forEach(function(x){x.ism=ism;x.guruh=g;x.ball=+ball;r.mark[x.id]='upd';});r.res=S('x','💉 rowCount() = '+db.length+' — BARCHA talabalar «'+ism+'» bo‘lib qoldi!');return r;}
+        if(p.all){db.forEach(function(x){x.ism=ism;x.guruh=g;x.ball=+ball;r.mark[x.id]='upd';});r.res=S('x','💉 rowCount() = '+db.length+' : ALL students became “'+ism+'”!');return r;}
         idx=find(p.one);if(idx<0){r.res=S('w','rowCount() = 0');return r;}
         db[idx].ism=ism;db[idx].guruh=g;db[idx].ball=+ball;r.mark[p.one]='upd';r.res=S('g','✓ rowCount() = 1');return r;
       }
       r.sql='query('+S('w','"DELETE FROM talabalar WHERE id = '+v.id+'"')+')';
       if(!p){r.res=sqlErr(v.id);r.err=3;return r;}
-      if(p.all){var k=db.length;db=[];r.res=S('x','💉 rowCount() = '+k+' — WHERE id = 0 OR 1=1 har bir qator uchun rost. Jadval bo‘shab qoldi!');return r;}
+      if(p.all){var k=db.length;db=[];r.res=S('x','💉 rowCount() = '+k+' : WHERE id = 0 OR 1=1 is true for every row. The table has been emptied!');return r;}
       idx=find(p.one);if(idx<0){r.res=S('w','rowCount() = 0');return r;}
       db.splice(idx,1);r.res=S('g','✓ rowCount() = 1');return r;
     }
     function run(){
       if(busy)return;busy=true;
       var v={ism:q('.a19-ism').value,guruh:q('.a19-guruh').value,ball:q('.a19-ball').value,id:q('.a19-id').value};
-      var r=sim(v), st=w.querySelectorAll('.a19-st'), log=q('.a19-log'), steps=[r.req,r.php,r.sql,r.res], i=0, nom=['1) Brauzer: ','2) PHP: ','3) PDO → MySQL: ','4) MySQL → javob: '];
+      var r=sim(v), st=w.querySelectorAll('.a19-st'), log=q('.a19-log'), steps=[r.req,r.php,r.sql,r.res], i=0, nom=['1) Browser: ','2) PHP: ','3) PDO → MySQL: ','4) MySQL → response: '];
       for(var j=0;j<4;j++)st[j].className='a19-st';
       log.innerHTML='';
       (function next(){
@@ -1042,7 +1042,7 @@ $stmt-&gt;<span class="tb">execute</span>([<span class="ts">'ism'</span> =&gt; $
     q('.a19-p1').addEventListener('click',function(){setOp('C');q('.a19-ism').value="G'ulomov Anvar";q('.a19-guruh').value='KI-21';q('.a19-ball').value='70';});
     q('.a19-p2').addEventListener('click',function(){setOp('R');q('.a19-guruh').value="x' OR '1'='1";});
     q('.a19-p3').addEventListener('click',function(){setOp('D');q('.a19-id').value='0 OR 1=1';});
-    q('.a19-rs').addEventListener('click',function(){reset();q('.a19-log').textContent='Baza asl holiga qaytdi (5 ta yozuv, keyingi AUTO_INCREMENT = 6).';});
+    q('.a19-rs').addEventListener('click',function(){reset();q('.a19-log').textContent='The database is back to its original state (5 records, next AUTO_INCREMENT = 6).';});
     reset();
   })();
   </script>
@@ -1050,11 +1050,11 @@ $stmt-&gt;<span class="tb">execute</span>([<span class="ts">'ism'</span> =&gt; $
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Topilmagan yozuv","task":"<pre class=\"code\">$stmt = $pdo-&gt;prepare('SELECT * FROM talabalar WHERE id = ?');\n$stmt-&gt;execute([999]);   // bunday id yo‘q\n$t = $stmt-&gt;fetch();\nvar_dump($t);</pre>","predict":{"q":"Nima chiqadi?","o":["bool(false)","NULL","array(0) {}","PDOException"],"a":0},"result":"<code>bool(false)</code>","why":"<code>fetch()</code> keyingi qator bo‘lmasa <b>false</b> qaytaradi. Xato emas — shunchaki natija bo‘sh.","more":"Shuning uchun tahrir.php da <code>if (!$t) { 404 }</code> tekshiruvi shart. <code>fetchAll()</code> esa bo‘sh massiv <code>[]</code> qaytaradi."},
-   {"t":"O‘zgarmagan UPDATE","task":"<pre class=\"code\">// id=1: ball hozir 87\n$stmt = $pdo-&gt;prepare('UPDATE talabalar SET ball = ? WHERE id = ?');\n$stmt-&gt;execute([87, 1]);\necho $stmt-&gt;rowCount();</pre>","predict":{"q":"Nima chiqadi?","o":["0","1","true","87"],"a":0},"result":"<code>0</code>","why":"MySQL in standard mode <b>truly changed</b> The value is the same as before, so it doesn't change.","more":"Demak, «rowCount() = 0 → yozuv topilmadi» degan xulosa har doim ham to‘g‘ri emas. Aniq bilish kerak bo‘lsa, avval SELECT qiling."},
-   {"t":"Name with apostrophe and link","task":"<pre class=\"code\">$ism = \"G'ulomov\";\n$pdo-&gt;query(\"INSERT INTO talabalar (ism, guruh, ball)\n             VALUES ('$ism', 'KI-21', 70)\");</pre>","predict":{"q":"What happens if ERRMODE_EXCEPTION is enabled?","o":["PDOException: SQL syntax error was encountered","The name will be stored as G'ulomov","The name is stored as G","Nothing will happen"],"a":0},"result":"<b>PDOException is</b>SQLSTATE[42000] ... 1064 syntax error near 'ulomov', 'KI-21', 70)' is the following:","why":"In SQL <code>'G'</code> the row ends, remainder <code>ulomov'</code> This is the innocent look of injection.","more":"Yechim: <code>prepare('… VALUES (?, ?, ?)')</code> + <code>execute([$ism, 'KI-21', 70])</code>."},
-   {"t":"AUTO_INCREMENT xotirasi","task":"<pre class=\"code\">// jadval bo‘sh, AUTO_INCREMENT = 1\nINSERT … ('A') ;  INSERT … ('B') ;  INSERT … ('C');\nDELETE FROM talabalar WHERE id = 3;\nINSERT … ('D');\necho $pdo-&gt;lastInsertId();</pre>","predict":{"q":"Which id does it come up with?","o":["4","3","1","0"],"a":0},"result":"<code>4</code>","why":"Hisoblagich faqat oldinga yuradi; o‘chirilgan 3 qayta berilmaydi. Shu sababli id’lar orasida «teshik» bo‘lishi normal.","more":"id is not a serial number <b>the identifier</b>. Count the table's serial number in PHP (1, 2, 3...), without changing id."},
-   {"t":"Ekranlangan chiqish","task":"<pre class=\"code\">$ism = '&lt;b&gt;Zo‘r&lt;/b&gt;';\necho htmlspecialchars($ism, ENT_QUOTES, 'UTF-8');</pre>","predict":{"q":"What's displayed in the browser?","o":["&lt;b&gt;It ' s great&lt;and / b&gt; Tags as text","<b>It ' s great</b> bold writing","Awesome simple writing","Bo‘sh joy"],"a":0},"result":"Exactly on the page <code>&lt;b&gt;Zo‘r&lt;/b&gt;</code> displaying text","why":"PHP <code>&amp;lt;b&amp;gt;Zo‘r&amp;lt;/b&amp;gt;</code> chiqardi; brauzer entitilarni belgiga aylantirib, matn sifatida ko‘rsatadi.","more":"In the same way <code>&lt;script&gt;</code> It's not just about getting the job done, it's also about preventing MSD."}]
+  [{"t":"Record not found","task":"<pre class=\"code\">$stmt = $pdo-&gt;prepare('SELECT * FROM talabalar WHERE id = ?');\n$stmt-&gt;execute([999]);   // there is no such id\n$t = $stmt-&gt;fetch();\nvar_dump($t);</pre>","predict":{"q":"What will be output?","o":["bool(false)","NULL","array(0) {}","PDOException"],"a":0},"result":"<code>bool(false)</code>","why":"<code>fetch()</code> returns <b>false</b> if there is no next row. Not an error: the result is simply empty.","more":"So tahrir.php must have the <code>if (!$t) { 404 }</code> check. <code>fetchAll()</code>, on the other hand, returns an empty array <code>[]</code>."},
+   {"t":"An UPDATE that changes nothing","task":"<pre class=\"code\">// id=1: ball is currently 87\n$stmt = $pdo-&gt;prepare('UPDATE talabalar SET ball = ? WHERE id = ?');\n$stmt-&gt;execute([87, 1]);\necho $stmt-&gt;rowCount();</pre>","predict":{"q":"What will be output?","o":["0","1","true","87"],"a":0},"result":"<code>0</code>","why":"By default MySQL counts the rows that <b>actually changed</b>. The value is the same as before, so there is no change.","more":"So the conclusion “rowCount() = 0 → record not found” is not always right. If you need to know for sure, SELECT first."},
+   {"t":"A name with an apostrophe and string concatenation","task":"<pre class=\"code\">$ism = \"G'ulomov\";\n$pdo-&gt;query(\"INSERT INTO talabalar (ism, guruh, ball)\n             VALUES ('$ism', 'KI-21', 70)\");</pre>","predict":{"q":"What happens? (ERRMODE_EXCEPTION is on)","o":["PDOException: SQL syntax error","The name is saved as “G'ulomov”","The name is saved as “G”","Nothing will happen"],"a":0},"result":"<b>PDOException</b>: SQLSTATE[42000] … 1064 syntax error near 'ulomov', 'KI-21', 70)'","why":"Inside the SQL the string <code>'G'</code> ends, and the rest, <code>ulomov'</code>, is meaningless SQL. This is the “innocent” face of injection.","more":"Solution: <code>prepare('… VALUES (?, ?, ?)')</code> + <code>execute([$ism, 'KI-21', 70])</code>."},
+   {"t":"AUTO_INCREMENT memory","task":"<pre class=\"code\">// the table is empty, AUTO_INCREMENT = 1\nINSERT … ('A') ;  INSERT … ('B') ;  INSERT … ('C');\nDELETE FROM talabalar WHERE id = 3;\nINSERT … ('D');\necho $pdo-&gt;lastInsertId();</pre>","predict":{"q":"Which id is printed?","o":["4","3","1","0"],"a":0},"result":"<code>4</code>","why":"The counter only moves forward; the deleted 3 is not issued again. So “gaps” between ids are normal.","more":"An id is not a serial number but an <b>identifier</b>. Count the row number in PHP (1, 2, 3…), do not change the id."},
+   {"t":"Escaped output","task":"<pre class=\"code\">$ism = '&lt;b&gt;Zo‘r&lt;/b&gt;';\necho htmlspecialchars($ism, ENT_QUOTES, 'UTF-8');</pre>","predict":{"q":"What is seen in the browser?","o":["&lt;b&gt;Zo‘r&lt;/b&gt;: tags shown as text","<b>Zo‘r</b> in bold","Zo‘r in normal type","Blank space"],"a":0},"result":"The page shows exactly the text <code>&lt;b&gt;Zo‘r&lt;/b&gt;</code>","why":"PHP output <code>&amp;lt;b&amp;gt;Zo‘r&amp;lt;/b&amp;gt;</code>; the browser turns the entities into characters and shows them as text.","more":"In the same way <code>&lt;script&gt;</code> is not executed either, so XSS is prevented."}]
   </script></div>
 </section>
 
@@ -1154,12 +1154,12 @@ input, select { padding: 7px; border: 1px solid #c7cbe0; border-radius: 8px; }
 button { padding: 9px; border: 0; border-radius: 8px; background: #2563EB; color: #fff; }
   </script>
   <script type="application/json" class="talablar">[
-   {"sel":"form[action=\"saqlash.php\"][method=\"post\" i]","nom":"Forma saqlash.php ga POST usulida yuboriladi"},
-   {"sel":"form input[name=\"ism\"][required]","nom":"Ism maydoni: name=\"ism\" va required"},
-   {"sel":"form input[name=\"ism\"][maxlength=\"100\"]","nom":"Ism uzunligi VARCHAR(100) ga mos: maxlength=\"100\""},
-   {"sel":"form select[name=\"guruh\"][required] option:not([value=\"\"])","min":3,"nom":"Guruh: name=\"guruh\", required va kamida 3 ta guruh (KI-21, KI-22, MT-21)"},
-   {"sel":"form input[name=\"ball\"][type=\"number\"][min=\"0\"][max=\"100\"]","nom":"Ball: type=\"number\", min=\"0\", max=\"100\""},
-   {"sel":"form button[type=\"submit\"], form input[type=\"submit\"]","nom":"Yuborish tugmasi aniq type=\"submit\" bilan"}
+   {"sel":"form[action=\"saqlash.php\"][method=\"post\" i]","nom":"The form is sent to saqlash.php with the POST method"},
+   {"sel":"form input[name=\"ism\"][required]","nom":"Name field: name=\"ism\" and required"},
+   {"sel":"form input[name=\"ism\"][maxlength=\"100\"]","nom":"Name length matches VARCHAR(100): maxlength=\"100\""},
+   {"sel":"form select[name=\"guruh\"][required] option:not([value=\"\"])","min":3,"nom":"Group: name=\"guruh\", required and at least 3 groups (KI-21, KI-22, MT-21)"},
+   {"sel":"form input[name=\"ball\"][type=\"number\"][min=\"0\"][max=\"100\"]","nom":"Score: type=\"number\", min=\"0\", max=\"100\""},
+   {"sel":"form button[type=\"submit\"], form input[type=\"submit\"]","nom":"A submit button with an explicit type=\"submit\""}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1214,11 +1214,11 @@ const tbody = document.querySelector('#jadval');
 // TODO: foreach ($talabalar as $t) — har bir talaba uchun <tr> qo‘shing
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"return document.querySelectorAll('#jadval tr').length===4","nom":"4 rows in the table one for each student"},
-   {"js":"return [...document.querySelectorAll('#jadval tr')].map(r=>r.cells[0]&&r.cells[0].textContent.trim()).join('|')==='Dilnoza Ergasheva|Aziza Karimova|<b>Xaker</b><i>!</i>|Madina Yusupova'","nom":"Names appear in order of magnitude and as text"},
-   {"js":"return document.querySelectorAll('#jadval tr').length>0&&!document.querySelector('#jadval b, #jadval i')","nom":"There is no MSS: <b> and <i> tags not working"},
-   {"js":"return [...document.querySelectorAll('#jadval a')].map(a=>a.getAttribute('href')).join()==='tahrir.php?id=3,tahrir.php?id=1,tahrir.php?id=9,tahrir.php?id=5'","nom":"Har bir qatorda tahrir.php?id=… havolasi (to‘g‘ri id bilan)"},
-   {"js":"return typeof window.e==='function'&&window.e('<a href=\"x\">&\\'')==='&lt;a href=&quot;x&quot;&gt;&amp;&#039;'","nom":"e() 5 ta belgini htmlspecialchars kabi almashtiradi"}
+   {"js":"return document.querySelectorAll('#jadval tr').length===4","nom":"4 rows in the table, one for each student"},
+   {"js":"return [...document.querySelectorAll('#jadval tr')].map(r=>r.cells[0]&&r.cells[0].textContent.trim()).join('|')==='Dilnoza Ergasheva|Aziza Karimova|<b>Xaker</b><i>!</i>|Madina Yusupova'","nom":"Names appear in array order and exactly as text"},
+   {"js":"return document.querySelectorAll('#jadval tr').length>0&&!document.querySelector('#jadval b, #jadval i')","nom":"No XSS: the <b> and <i> tags did not run"},
+   {"js":"return [...document.querySelectorAll('#jadval a')].map(a=>a.getAttribute('href')).join()==='tahrir.php?id=3,tahrir.php?id=1,tahrir.php?id=9,tahrir.php?id=5'","nom":"Each row has a tahrir.php?id=… link (with the right id)"},
+   {"js":"return typeof window.e==='function'&&window.e('<a href=\"x\">&\\'')==='&lt;a href=&quot;x&quot;&gt;&amp;&#039;'","nom":"e() replaces 5 characters like htmlspecialchars"}
   ]</script></div>
   <details class="qa"><summary>💡 B2 solution (try it yourself first)</summary>
   <pre class="code">function e(s) {
@@ -1258,12 +1258,12 @@ label { display: grid; gap: 4px; }
 input, select { padding: 7px; border-radius: 8px; border: 1px solid #c7cbe0; }
   </script>
   <script type="application/json" class="talablar">[
-   {"sel":"form[action=\"yangila.php\"][method=\"post\" i]","nom":"Forma yangila.php ga POST bilan"},
-   {"sel":"form input[type=\"hidden\"][name=\"id\"][value=\"7\"]","nom":"Yashirin maydon: name=\"id\", value=\"7\""},
-   {"js":"var i=document.querySelector('form input[name=ism]');return !!i&&i.value==='Sardor Aliyev'","nom":"Name field filled with Sardor Aliyev"},
-   {"js":"var s=document.querySelector('form select[name=guruh]');return !!s&&s.value==='MT-21'","nom":"MT-21 selected in the group list (selected)"},
-   {"js":"var b=document.querySelector('form input[name=ball]');return !!b&&b.value==='81'","nom":"Ball maydonida 81"},
-   {"sel":"a[href=\"index.php\"]","nom":"«Bekor qilish» havolasi index.php ga"}
+   {"sel":"form[action=\"yangila.php\"][method=\"post\" i]","nom":"The form goes to yangila.php with POST"},
+   {"sel":"form input[type=\"hidden\"][name=\"id\"][value=\"7\"]","nom":"Hidden field: name=\"id\", value=\"7\""},
+   {"js":"var i=document.querySelector('form input[name=ism]');return !!i&&i.value==='Sardor Aliyev'","nom":"The name field is filled with “Sardor Aliyev”"},
+   {"js":"var s=document.querySelector('form select[name=guruh]');return !!s&&s.value==='MT-21'","nom":"MT-21 is selected in the group list (selected)"},
+   {"js":"var b=document.querySelector('form input[name=ball]');return !!b&&b.value==='81'","nom":"81 in the score field"},
+   {"sel":"a[href=\"index.php\"]","nom":"The “Cancel” link goes to index.php"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1302,11 +1302,11 @@ form { margin: 0; }
 button { border: 0; background: #fee2e2; color: #b91c1c; padding: 5px 10px; border-radius: 6px; }
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"return document.querySelectorAll('td').length>=3&&!document.querySelector('a[href*=\"ochir.php\"]')","nom":"ochir.php ga olib boruvchi GET havolalar qolmagan"},
-   {"sel":"form[action=\"ochir.php\"][method=\"post\" i]","min":3,"nom":"Har bir qatorda ochir.php ga POST qiluvchi forma (3 ta)"},
-   {"js":"return [...document.querySelectorAll('form[action=\"ochir.php\"] input[type=hidden][name=id]')].map(i=>i.value).join()==='1,2,3'","nom":"Hidden id in each form (1, 2, 3)"},
-   {"js":"var f=[...document.querySelectorAll('form[action=\"ochir.php\"]')];return f.length>=3&&f.every(x=>/return\\s+confirm\\s*\\(/.test(x.getAttribute('onsubmit')||''))","nom":"Har bir forma onsubmit=\"return confirm(…)\" bilan tasdiq so‘raydi"},
-   {"sel":"form[action=\"ochir.php\"] button[type=\"submit\"]","min":3,"nom":"Formalarda type=\"submit\" tugma"}
+   {"js":"return document.querySelectorAll('td').length>=3&&!document.querySelector('a[href*=\"ochir.php\"]')","nom":"No GET links leading to ochir.php remain"},
+   {"sel":"form[action=\"ochir.php\"][method=\"post\" i]","min":3,"nom":"Each row has a form that POSTs to ochir.php (3 of them)"},
+   {"js":"return [...document.querySelectorAll('form[action=\"ochir.php\"] input[type=hidden][name=id]')].map(i=>i.value).join()==='1,2,3'","nom":"Each form has a hidden id (1, 2, 3)"},
+   {"js":"var f=[...document.querySelectorAll('form[action=\"ochir.php\"]')];return f.length>=3&&f.every(x=>/return\\s+confirm\\s*\\(/.test(x.getAttribute('onsubmit')||''))","nom":"Each form asks for confirmation with onsubmit=\"return confirm(…)\""},
+   {"sel":"form[action=\"ochir.php\"] button[type=\"submit\"]","min":3,"nom":"type=\"submit\" buttons in forms"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1346,12 +1346,12 @@ form { display: flex; gap: 8px; flex-wrap: wrap; }
 input, select, button { padding: 7px 10px; border-radius: 8px; border: 1px solid #c7cbe0; }
   </script>
   <script type="application/json" class="talablar">[
-   {"sel":"form[action=\"index.php\"][method=\"get\" i]","nom":"Forma index.php ga GET usulida (natijani havola qilib ulashish mumkin)"},
-   {"sel":"form input[type=\"search\"][name=\"q\"]","nom":"Qidiruv maydoni: type=\"search\", name=\"q\""},
-   {"sel":"form select[name=\"guruh\"] option[value=\"\"]:first-child","nom":"Guruh filtri: name=\"guruh\", birinchi varianti value=\"\" (Barchasi)"},
-   {"sel":"form select[name=\"guruh\"] option:not([value=\"\"])","min":3,"nom":"Minimum 3 groups in a filter"},
-   {"sel":"a[href*=\"saralash=ball\"][href*=\"tartib=desc\"]","nom":"Link to sort in descending order by score"},
-   {"sel":"a[href*=\"saralash=ism\"][href*=\"tartib=asc\"]","nom":"Link to sort in ascending order by name"}
+   {"sel":"form[action=\"index.php\"][method=\"get\" i]","nom":"The form goes to index.php with GET (the result can be shared as a link)"},
+   {"sel":"form input[type=\"search\"][name=\"q\"]","nom":"Search field: type=\"search\", name=\"q\""},
+   {"sel":"form select[name=\"guruh\"] option[value=\"\"]:first-child","nom":"Group filter: name=\"guruh\", first option value=\"\" (All)"},
+   {"sel":"form select[name=\"guruh\"] option:not([value=\"\"])","min":3,"nom":"At least 3 groups in the filter"},
+   {"sel":"a[href*=\"saralash=ball\"][href*=\"tartib=desc\"]","nom":"A link sorting by score in descending order"},
+   {"sel":"a[href*=\"saralash=ism\"][href*=\"tartib=asc\"]","nom":"A link sorting by name in ascending order"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1407,11 +1407,11 @@ forma.addEventListener('submit', function (ev) {
 });
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var f=document.querySelector('#forma');f.ism.value='Al';f.guruh.value='';f.ball.value='120';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return document.querySelectorAll('#xatolar li').length===3","nom":"All three fields are incorrect → 3 <li>"},
-   {"js":"var f=document.querySelector('#forma');f.ism.value='Aziza';f.guruh.value='KI-21';f.ball.value='7.5';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return document.querySelectorAll('#xatolar li').length===1","nom":"Kasr ball (7.5) — xato, eski xatolar tozalangan"},
-   {"js":"var f=document.querySelector('#forma');f.ism.value='  Al  ';f.guruh.value='KI-21';f.ball.value='50';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return document.querySelectorAll('#xatolar li').length===1","nom":"Name is trimmed: Al 2 characters, error"},
-   {"js":"var f=document.querySelector('#forma');f.ism.value='Aziza Karimova';f.guruh.value='KI-21';f.ball.value='';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return document.querySelectorAll('#xatolar li').length===1","nom":"Blank score wrong"},
-   {"js":"var f=document.querySelector('#forma');f.ism.value='Aziza Karimova';f.guruh.value='KI-21';f.ball.value='87';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return document.querySelectorAll('#xatolar li').length===0&&/Saqlandi/.test(document.querySelector('#flash').textContent)","nom":"Correct data → no errors, #saved in flash"}
+   {"js":"var f=document.querySelector('#forma');f.ism.value='Al';f.guruh.value='';f.ball.value='120';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return document.querySelectorAll('#xatolar li').length===3","nom":"All three fields invalid → 3 <li>"},
+   {"js":"var f=document.querySelector('#forma');f.ism.value='Aziza';f.guruh.value='KI-21';f.ball.value='7.5';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return document.querySelectorAll('#xatolar li').length===1","nom":"A fractional score (7.5) is an error, old errors are cleared"},
+   {"js":"var f=document.querySelector('#forma');f.ism.value='  Al  ';f.guruh.value='KI-21';f.ball.value='50';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return document.querySelectorAll('#xatolar li').length===1","nom":"The name is trimmed: “  Al  ” is 2 characters, an error"},
+   {"js":"var f=document.querySelector('#forma');f.ism.value='Aziza Karimova';f.guruh.value='KI-21';f.ball.value='';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return document.querySelectorAll('#xatolar li').length===1","nom":"An empty score is an error"},
+   {"js":"var f=document.querySelector('#forma');f.ism.value='Aziza Karimova';f.guruh.value='KI-21';f.ball.value='87';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return document.querySelectorAll('#xatolar li').length===0&&/Saqlandi/.test(document.querySelector('#flash').textContent)","nom":"Valid data → no errors, “Saqlandi” in #flash"}
   ]</script></div>
   <details class="qa"><summary>💡 B6 solution</summary>
   <pre class="code">forma.addEventListener('submit', function (ev) {
@@ -1456,10 +1456,10 @@ function chiz() {
 chiz();
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var P=document.querySelector('#oldingi');for(var i=0;i<8;i++)P.click();return document.querySelectorAll('#royxat li').length===5&&/LIMIT 5 OFFSET 0$/.test(document.querySelector('#sql').textContent.trim())","nom":"Page 1: 5 entries, LIMIT 5 OFFSET 0 (not to be less than 1)"},
-   {"js":"var P=document.querySelector('#oldingi'),N=document.querySelector('#keyingi');for(var i=0;i<8;i++)P.click();N.click();N.click();return /OFFSET 10$/.test(document.querySelector('#sql').textContent.trim())&&document.querySelector('#royxat li').textContent.trim()==='Talaba #11'","nom":"Page 3: OFFSET 10, the list starts with Student #11"},
-   {"js":"var N=document.querySelector('#keyingi');for(var i=0;i<8;i++)N.click();return document.querySelectorAll('#royxat li').length===3&&document.querySelector('#sahifa').textContent.trim()==='5 / 5'","nom":"The last page: 3 entries, 5 / 5 (does not decrease)"},
-   {"js":"var P=document.querySelector('#oldingi');P.click();return document.querySelector('#sahifa').textContent.trim()==='4 / 5'&&/OFFSET 15$/.test(document.querySelector('#sql').textContent.trim())","nom":"Orqaga: «4 / 5», OFFSET 15"}
+   {"js":"var P=document.querySelector('#oldingi');for(var i=0;i<8;i++)P.click();return document.querySelectorAll('#royxat li').length===5&&/LIMIT 5 OFFSET 0$/.test(document.querySelector('#sql').textContent.trim())","nom":"Page 1: 5 records, LIMIT 5 OFFSET 0 (never drops below 1)"},
+   {"js":"var P=document.querySelector('#oldingi'),N=document.querySelector('#keyingi');for(var i=0;i<8;i++)P.click();N.click();N.click();return /OFFSET 10$/.test(document.querySelector('#sql').textContent.trim())&&document.querySelector('#royxat li').textContent.trim()==='Talaba #11'","nom":"Page 3: OFFSET 10, the list starts from “Talaba #11”"},
+   {"js":"var N=document.querySelector('#keyingi');for(var i=0;i<8;i++)N.click();return document.querySelectorAll('#royxat li').length===3&&document.querySelector('#sahifa').textContent.trim()==='5 / 5'","nom":"Last page: 3 records, “5 / 5” (does not go over)"},
+   {"js":"var P=document.querySelector('#oldingi');P.click();return document.querySelector('#sahifa').textContent.trim()==='4 / 5'&&/OFFSET 15$/.test(document.querySelector('#sql').textContent.trim())","nom":"Back: “4 / 5”, OFFSET 15"}
   ]</script></div>
   <details class="qa"><summary>💡 B7 solution</summary>
   <pre class="code">function chiz() {
@@ -1504,10 +1504,10 @@ form { display: grid; gap: 8px; max-width: 320px; }
 label { display: grid; gap: 4px; }
   </script>
   <script type="application/json" class="talablar">[
-   {"sel":"form[action=\"yangila.php\"][method=\"post\" i]","nom":"Ma’lumot o‘zgartiriladi → method=\"post\""},
-   {"sel":"form input[type=\"hidden\"][name=\"id\"][value=\"7\"]","nom":"Yashirin maydon nomi aynan «id» ($_POST['id'] katta-kichik harfga sezgir)"},
-   {"js":"var i=document.querySelector('form input[name=ism]');return !!i&&i.value==='Sardor Aliyev'","nom":"In the name field, complete Sardor Aliyev (surname!)"},
-   {"js":"var s=document.querySelector('form select[name=guruh]');return !!s&&s.value==='MT-21'","nom":"Student group (MT-21) selected"}
+   {"sel":"form[action=\"yangila.php\"][method=\"post\" i]","nom":"Data is changed → method=\"post\""},
+   {"sel":"form input[type=\"hidden\"][name=\"id\"][value=\"7\"]","nom":"The hidden field’s name is exactly “id” ($_POST['id'] is case-sensitive)"},
+   {"js":"var i=document.querySelector('form input[name=ism]');return !!i&&i.value==='Sardor Aliyev'","nom":"The name field holds the full “Sardor Aliyev” (quotes!)"},
+   {"js":"var s=document.querySelector('form select[name=guruh]');return !!s&&s.value==='MT-21'","nom":"The student’s group (MT-21) is selected"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1590,14 +1590,14 @@ function chiz() {
 chiz();
     </script>
     <script type="application/json" class="talablar">[
-     {"js":"return document.querySelectorAll('#jadval tr').length===3&&document.querySelector('#soni').textContent.trim()==='3'","nom":"Read: 3 ta boshlang‘ich yozuv, #soni = 3"},
-     {"js":"return document.querySelector('#ortacha').textContent.trim()==='81.0'","nom":"#ortacha = 81.0 (1 xona aniqlikda)"},
-     {"js":"var f=document.querySelector('#forma');document.querySelector('#tid').value='';f.ism.value='Jasur Qodirov';f.guruh.value='MT-21';f.ball.value='70';f.dispatchEvent(new window.Event('submit',{cancelable:true}));var r=document.querySelectorAll('#jadval tr');return r.length===4&&r[3].cells[0].textContent.trim()==='Jasur Qodirov'&&document.querySelector('#soni').textContent.trim()==='4'","nom":"Create: yangi yozuv oxiriga qo‘shiladi, #soni = 4"},
-     {"js":"var f=document.querySelector('#forma');document.querySelector('#tid').value='';f.ism.value='<i>Xaker</i>';f.guruh.value='KI-22';f.ball.value='50';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return document.querySelectorAll('#jadval tr').length===5&&!document.querySelector('#jadval i')","nom":"Name to be displayed: <i> tag does not work (no CSS)"},
-     {"js":"window.confirm=function(){return true};var r=document.querySelectorAll('#jadval tr');r[r.length-1].querySelector('.ochir').click();return document.querySelectorAll('#jadval tr').length===4&&!document.querySelector('#jadval tr[data-id=\"5\"]')","nom":"Delete: The .ochir button deletes the row after confirmation"},
-     {"js":"var tr=document.querySelector('#jadval tr[data-id=\"2\"]');tr.querySelector('.tahrir').click();var f=document.querySelector('#forma');if(document.querySelector('#tid').value!=='2'||f.ism.value!=='Bobur Toshpo‘latov')return false;f.ball.value='99';f.dispatchEvent(new window.Event('submit',{cancelable:true}));var t2=document.querySelector('#jadval tr[data-id=\"2\"]');return document.querySelectorAll('#jadval tr').length===4&&!!t2&&t2.cells[2].textContent.trim()==='99'&&document.querySelector('#tid').value===''","nom":"Update: .tahrir fills out the form, updates the save row, and cleans #tid"},
-     {"js":"var f=document.querySelector('#forma');f.ism.value='Nodira Saidova';f.guruh.value='KI-21';f.ball.value='90';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return !!document.querySelector('#jadval tr[data-id=\"6\"]')","nom":"AUTO_INCREMENT: o‘chirilgan 5 qayta berilmaydi, yangi id = 6"},
-     {"js":"var q=document.querySelector('#qidiruv');q.value='AZIZA';q.dispatchEvent(new window.Event('input'));var n=[...document.querySelectorAll('#jadval tr')].filter(function(r){return window.getComputedStyle(r).display!=='none'}).length;q.value='';q.dispatchEvent(new window.Event('input'));return n===1&&document.querySelectorAll('#jadval tr').length===5","nom":"Qidiruv: «AZIZA» → 1 ta qator; tozalansa — hammasi (5 ta)"}
+     {"js":"return document.querySelectorAll('#jadval tr').length===3&&document.querySelector('#soni').textContent.trim()==='3'","nom":"Read: 3 initial records, #soni = 3"},
+     {"js":"return document.querySelector('#ortacha').textContent.trim()==='81.0'","nom":"#ortacha = 81.0 (to 1 decimal place)"},
+     {"js":"var f=document.querySelector('#forma');document.querySelector('#tid').value='';f.ism.value='Jasur Qodirov';f.guruh.value='MT-21';f.ball.value='70';f.dispatchEvent(new window.Event('submit',{cancelable:true}));var r=document.querySelectorAll('#jadval tr');return r.length===4&&r[3].cells[0].textContent.trim()==='Jasur Qodirov'&&document.querySelector('#soni').textContent.trim()==='4'","nom":"Create: the new record is added at the end, #soni = 4"},
+     {"js":"var f=document.querySelector('#forma');document.querySelector('#tid').value='';f.ism.value='<i>Xaker</i>';f.guruh.value='KI-22';f.ball.value='50';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return document.querySelectorAll('#jadval tr').length===5&&!document.querySelector('#jadval i')","nom":"The name is escaped: the <i> tag does not run (no XSS)"},
+     {"js":"window.confirm=function(){return true};var r=document.querySelectorAll('#jadval tr');r[r.length-1].querySelector('.ochir').click();return document.querySelectorAll('#jadval tr').length===4&&!document.querySelector('#jadval tr[data-id=\"5\"]')","nom":"Delete: the .ochir button removes the row (after confirm)"},
+     {"js":"var tr=document.querySelector('#jadval tr[data-id=\"2\"]');tr.querySelector('.tahrir').click();var f=document.querySelector('#forma');if(document.querySelector('#tid').value!=='2'||f.ism.value!=='Bobur Toshpo‘latov')return false;f.ball.value='99';f.dispatchEvent(new window.Event('submit',{cancelable:true}));var t2=document.querySelector('#jadval tr[data-id=\"2\"]');return document.querySelectorAll('#jadval tr').length===4&&!!t2&&t2.cells[2].textContent.trim()==='99'&&document.querySelector('#tid').value===''","nom":"Update: .tahrir fills the form, saving updates the row, #tid is cleared"},
+     {"js":"var f=document.querySelector('#forma');f.ism.value='Nodira Saidova';f.guruh.value='KI-21';f.ball.value='90';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return !!document.querySelector('#jadval tr[data-id=\"6\"]')","nom":"AUTO_INCREMENT: the deleted 5 is not reissued, the new id = 6"},
+     {"js":"var q=document.querySelector('#qidiruv');q.value='AZIZA';q.dispatchEvent(new window.Event('input'));var n=[...document.querySelectorAll('#jadval tr')].filter(function(r){return window.getComputedStyle(r).display!=='none'}).length;q.value='';q.dispatchEvent(new window.Event('input'));return n===1&&document.querySelectorAll('#jadval tr').length===5","nom":"Search: “AZIZA” → 1 row; if cleared, all (5)"}
     ]</script></div>
     <details class="qa"><summary>💡 Boss solution (only after you have written your own)</summary>
     <pre class="code">function e(s) { return String(s).replace(/[&amp;&lt;&gt;"']/g, c =&gt; ({ '&amp;': '&amp;amp;', '&lt;': '&amp;lt;', '&gt;': '&amp;gt;', '"': '&amp;quot;', "'": '&amp;#039;' }[c])); }
@@ -1656,11 +1656,11 @@ chiz();</pre></details>
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Which code is properly protected against SQL injection?","o":["<code>$s = $pdo-&gt;prepare('DELETE FROM t WHERE id = ?'); $s-&gt;execute([$id]);</code>","<code>$pdo-&gt;query(\"DELETE FROM t WHERE id = $id\");</code>","<code>$pdo-&gt;query('DELETE FROM t WHERE id = ' . htmlspecialchars($id));</code>","<code>$pdo-&gt;exec(\"DELETE FROM t WHERE id = '$id'\");</code>"],"a":0,"e":"Only a custom query sends the value separately from the SQL code. htmlspecialchars is for HTML, not SQL."},
-   {"q":"DSN’dagi <code>charset=utf8mb4</code> nima uchun kerak?","o":["To make sure that the connection passes without corrupting Uzbek characters and emoji","To speed up the connection","To encrypt the password","For SQL injection protection"],"a":0,"e":"When the connection encoding does not match the table encoding, characters such as ʻ ʼ are converted to ? or Ã¢â¬."},
-   {"q":"Forma <code>saqlash.php</code> ga POST qildi, yozuv qo‘shildi. Keyin nima qilish to‘g‘ri?","o":["<code>header('Location: index.php'); exit;</code> — PRG","Display as Saved on this page","Show the form again","<code>sleep(1)</code> va sahifani yangilash"],"a":0,"e":"After redirecting, F5 repeats the GET query, not adding POST but entry twice."},
-   {"q":"<code>UPDATE … WHERE id = ?</code> dan keyin <code>rowCount()</code> = 0. Bu nimani anglatadi?","o":["no id found OR the new values are identical","Definitely not found id","SQL error occurred","Jadval bo‘sh"],"a":0,"e":"By default, MySQL counts only rows that have actually changed."},
-   {"q":"Ro‘yxatni ism bo‘yicha saralash ustunini foydalanuvchi tanlaydi (<code>?saralash=ism</code>). Qanday xavfsiz qilinadi?","o":["Check column name with whitelist and paste it into SQL","<code>ORDER BY ?</code> va execute([$saralash])","Screenshot with htmlspecialchars","addslashes() bilan"],"a":0,"e":"O‘rinbosar faqat <b>qiymat</b> o‘rnida ishlaydi; ustun nomi — SQL tuzilmasi, uni ro‘yxatdan tanlash kerak."}]
+  [{"q":"Which code is properly protected against SQL injection?","o":["<code>$s = $pdo-&gt;prepare('DELETE FROM t WHERE id = ?'); $s-&gt;execute([$id]);</code>","<code>$pdo-&gt;query(\"DELETE FROM t WHERE id = $id\");</code>","<code>$pdo-&gt;query('DELETE FROM t WHERE id = ' . htmlspecialchars($id));</code>","<code>$pdo-&gt;exec(\"DELETE FROM t WHERE id = '$id'\");</code>"],"a":0,"e":"Only in a prepared statement is the value sent separately from the SQL code. htmlspecialchars is for HTML, not for SQL."},
+   {"q":"What is <code>charset=utf8mb4</code> in the DSN for?","o":["So that Uzbek characters and emoji pass through the connection intact","To make the connection faster","To encrypt the password","To protect against SQL injection"],"a":0,"e":"If the connection encoding does not match the table encoding, characters like ‘ ’ turn into “?” or “Ã¢â‚¬”."},
+   {"q":"The form POSTed to <code>saqlash.php</code> and the record was added. What is the right next step?","o":["<code>header('Location: index.php'); exit;</code>: PRG","Print “Saved” on this same page","Show the form again","<code>sleep(1)</code> and refresh the page"],"a":0,"e":"After the redirect, F5 repeats the GET request, not the POST, so the record is not added twice."},
+   {"q":"After <code>UPDATE … WHERE id = ?</code>, <code>rowCount()</code> = 0. What does this mean?","o":["The id was not found OR the new values equal the old ones","The id was definitely not found","There was an SQL error","The table is empty"],"a":0,"e":"By default MySQL counts only the rows that actually changed."},
+   {"q":"The user chooses the column to sort the list by (<code>?saralash=ism</code>). How is this done safely?","o":["Check the column name against a whitelist and put it into the SQL","<code>ORDER BY ?</code> and execute([$saralash])","Escape it with htmlspecialchars","With addslashes()"],"a":0,"e":"A placeholder works only in place of a <b>value</b>; a column name is SQL structure and must be picked from a list."}]
   </script></div>
 </section>
 
@@ -1684,18 +1684,18 @@ chiz();</pre></details>
   <h2>Independent work</h2>
   <p>Independent work topic from the course syllabus: <b>“Developing a database schema for a simple blog system using PHP and MySQL.”</b> (6 hours). According to your variant: 1) design a schema of at least 3 related tables (ER diagram + CREATE TABLE, utf8mb4, keys); 2) enter 5–10 test records into each table; 3) write full CRUD for the main table with PDO (prepare/execute, htmlspecialchars, PRG).</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Blog: authors, articles, comments number of comments on the article page and last 5 comments.",
-   "Blog + teglar: maqolalar, teglar va «ko‘p-ko‘p» bog‘lovchi jadval (maqola_teg); teg bo‘yicha filtr.",
-   "Universitet yangiliklari: bo‘limlar (kafedra), yangiliklar, rasmlar; bo‘lim bo‘yicha sahifalash (LIMIT/OFFSET).",
-   "Retseptlar blogi: retseptlar, ingredientlar, retsept_ingredient (miqdori bilan); ingredient bo‘yicha qidiruv.",
-   "Sayohat blogi: shaharlar (Samarqand, Buxoro, Xiva…), postlar, baholar (1–5 yulduz); shahar reytingi AVG bilan.",
-   "Kitob sharhlari: kitoblar, mualliflar, sharhlar; eng ko‘p sharh olgan 5 ta kitob.",
-   "Texno-blog: kategoriyalar (daraxt — parent_id), maqolalar, ko‘rishlar soni; ko‘rishlar bo‘yicha saralash (whitelist).",
-   "Talabalar klubi blogi: klublar, a’zolar, e’lonlar; e’lon faqat klub a’zosi tomonidan qo‘shilishi (tashqi kalit).",
-   "Futbol yangiliklari: jamoalar (Paxtakor, Nasaf, Navbahor…), o‘yinlar, sharhlar; jamoa sahifasi.",
-   "Podkast blogi: epizodlar, mehmonlar, epizod_mehmon; davomiylik bo‘yicha filtr va qidiruv.",
-   "Kafe menyusi blogi: taomlar, kategoriyalar, sharhlar; narx oralig‘i bo‘yicha filtr (BETWEEN, parametrlar bilan).",
-   "Shaxsiy kundalik: foydalanuvchilar (parol — password_hash), yozuvlar, kayfiyat belgilari; faqat o‘z yozuvlarini ko‘rish."]
+  ["Blog: authors, articles, comments: the article page shows the comment count and the last 5 comments.",
+   "Blog + tags: articles, tags and a many-to-many link table (maqola_teg); filtering by tag.",
+   "University news: divisions (departments), news, images; pagination by division (LIMIT/OFFSET).",
+   "Recipe blog: recipes, ingredients, retsept_ingredient (with quantities); search by ingredient.",
+   "Travel blog: cities (Samarkand, Bukhara, Khiva…), posts, ratings (1–5 stars); city ranking using AVG.",
+   "Book reviews: books, authors, reviews; the 5 books with the most reviews.",
+   "Tech blog: categories (tree — parent_id), articles, view count; sorting by views (whitelist).",
+   "Student club blog: clubs, members, announcements; an announcement can be added only by a club member (foreign key).",
+   "Football news: teams (Paxtakor, Nasaf, Navbahor…), matches, comments; a team page.",
+   "Podcast blog: episodes, guests, epizod_mehmon; filter by duration and search.",
+   "Café menu blog: dishes, categories, reviews; filter by price range (BETWEEN, with parameters).",
+   "Personal diary: users (password via password_hash), entries, mood marks; each sees only their own entries."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1915,7 +1915,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -2038,7 +2038,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

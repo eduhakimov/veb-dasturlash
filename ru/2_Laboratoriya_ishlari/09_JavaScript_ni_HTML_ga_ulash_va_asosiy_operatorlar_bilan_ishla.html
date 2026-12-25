@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"&lt;script&gt; tegi","d":"HTML sahifaga JavaScript kodini joylash yoki tashqi faylni ulash uchun teg: <code>&lt;script src=\"js/app.js\"&gt;&lt;/script&gt;</code>."},
-   {"t":"Tashqi skript (external)","d":"Alohida <code>.js</code> faylda yozilgan kod. Bir nechta sahifada qayta ishlatiladi va brauzer uni keshlaydi."},
-   {"t":"HTML tahlili (parsing)","d":"Brauzer HTML matnini o‘qib, DOM daraxtini qurish jarayoni. Oddiy <code>&lt;script&gt;</code> uni to‘xtatib qo‘yadi."},
-   {"t":"defer","d":"Skript fonda yuklanadi, HTML to‘liq tahlil qilingach, sahifadagi tartibda bajariladi. Ko‘pchilik holatlar uchun eng to‘g‘ri tanlov."},
-   {"t":"async","d":"Skript fonda yuklanadi va tayyor bo‘lishi bilan darhol bajariladi — tartib kafolatlanmaydi. Mustaqil skriptlar (statistika) uchun."},
-   {"t":"DOMContentLoaded","d":"HTML to‘liq tahlil qilinib, DOM tayyor bo‘lganda sodir bo‘ladigan hodisa."},
-   {"t":"NaN","d":"Not a Number — songa aylantirib bo‘lmaganda chiqadigan maxsus qiymat: <code>Number(\"abc\")</code>. Tekshirish: <code>Number.isNaN(x)</code>."},
-   {"t":"Operator ustuvorligi","d":"Ifodada amallar bajarilish tartibi: <code>()</code> → <code>**</code> → <code>* / %</code> → <code>+ -</code> → taqqoslash → <code>&amp;&amp;</code> → <code>||</code> → <code>?:</code> → <code>=</code>."}
+   {"t":"Тег &lt;script&gt;","d":"Тег для размещения JavaScript-кода на HTML-странице или подключения внешнего файла: <code>&lt;script src=\"js/app.js\"&gt;&lt;/script&gt;</code>."},
+   {"t":"Внешний скрипт (external)","d":"Код в отдельном файле <code>.js</code>. Используется на нескольких страницах, браузер его кэширует."},
+   {"t":"Разбор HTML (parsing)","d":"Процесс, при котором браузер читает HTML и строит дерево DOM. Обычный <code>&lt;script&gt;</code> его останавливает."},
+   {"t":"defer","d":"Скрипт загружается в фоне и выполняется после полного разбора HTML в порядке на странице. Лучший выбор в большинстве случаев."},
+   {"t":"async","d":"Скрипт загружается в фоне и выполняется сразу по готовности — порядок не гарантирован. Для независимых скриптов (статистика)."},
+   {"t":"DOMContentLoaded","d":"Событие, возникающее, когда HTML полностью разобран и DOM готов."},
+   {"t":"NaN","d":"Not a Number — особое значение, когда преобразовать в число нельзя: <code>Number(\"abc\")</code>. Проверка: <code>Number.isNaN(x)</code>."},
+   {"t":"Приоритет операторов","d":"Порядок выполнения операций в выражении: <code>()</code> → <code>**</code> → <code>* / %</code> → <code>+ -</code> → сравнение → <code>&amp;&amp;</code> → <code>||</code> → <code>?:</code> → <code>=</code>."}
   ]
   </script></div>
 </section>
@@ -715,7 +715,7 @@ code{color:var(--accent)}
   <div class="table-wrap"><div class="cap">Таблица 9.3. Приоритет операторов (убывает сверху вниз)</div>
   <table><thead><tr><th>Степень</th><th>Операторы</th><th>Пример</th></tr></thead><tbody>
     <tr><td>1</td><td><code>( )</code></td><td><code>(2 + 3) * 4</code> → 20</td></tr>
-    <tr><td>2</td><td><code>! ++ -- typeof</code> (унарные)</td><td><code>!true</code> → ложный</td></tr>
+    <tr><td>2</td><td><code>! ++ -- typeof</code> (унарные)</td><td><code>!true</code> → false</td></tr>
     <tr><td>3</td><td><code>**</code></td><td><code>2 ** 3 ** 2</code> → 512 (справа налево!)</td></tr>
     <tr><td>4</td><td><code>* / %</code></td><td><code>2 + 3 * 4</code> → 14</td></tr>
     <tr><td>5</td><td><code>+ -</code></td><td><code>"1" + 2 + 3</code> → "123"</td></tr>
@@ -782,12 +782,12 @@ code{color:var(--accent)}
   (function(){
     var w=document.getElementById('a09-sim'); if(!w) return;
     var V={
-      head:{t:'<head> da oddiy',s:'<script src="app.js">',pos:2,mode:'sync'},
-      body:{t:'</body> oldida',s:'<script src="app.js">',pos:7,mode:'sync'},
+      head:{t:'Обычный в <head>',s:'<script src="app.js">',pos:2,mode:'sync'},
+      body:{t:'Перед </body>',s:'<script src="app.js">',pos:7,mode:'sync'},
       defer:{t:'<head> da defer',s:'<script src="app.js" defer>',pos:2,mode:'defer'},
       async:{t:'<head> da async',s:'<script src="app.js" async>',pos:2,mode:'async'}
     }, cur='head', busy=false;
-    var L=['<!doctype html>','<html>','<head>','  <title>Do‘kon</title>','</head>','<body>','  <button id="btn">Savatga</button>','</body>','</html>'];
+    var L=['<!doctype html>','<html>','<head>','  <title>Магазин</title>','</head>','<body>','  <button id="btn">В корзину</button>','</body>','</html>'];
     function lines(){ var v=V[cur], out=[], i;
       for(i=0;i<L.length;i++){ if(v.pos===2 && i===3) out.push({s:'  '+v.s+'<\/script>',sc:1}); if(v.pos===7 && i===7) out.push({s:'  '+v.s+'<\/script>',sc:1}); out.push({s:L[i]}); }
       return out; }
@@ -818,10 +818,10 @@ code{color:var(--accent)}
         if(dlStart!=null){ bd.style.left=(90+dlStart*step)+'px'; bd.style.width=((dlDone||t)-dlStart)*step+'px'; }
         if(exAt!=null){ ex.style.display='block'; ex.style.left=(90+exAt*step-7)+'px'; }
         if(parsedTo>=n-1 && executed){ busy=false;
-          var msg='document.getElementById("btn") → '+(found?'<button id="btn"> ✓\nSkript tugmani topdi, addEventListener ishlaydi.':'null ✕\nTypeError: Cannot read properties of null (reading \'addEventListener\')\nSabab: skript bajarilganda tugma hali DOM’da yo‘q edi.');
-          if(v.mode==='sync'&&cur==='head') msg+='\nYana: yuklanish vaqtida HTML tahlili to‘xtab turdi (ko‘k chiziqdagi uzilish).';
-          if(v.mode==='async') msg+='\nasync: natija yuklanish tezligiga bog‘liq — ba’zan topadi, ba’zan yo‘q. Ishonchsiz!';
-          if(v.mode==='defer') msg+='\ndefer: yuklanish parallel, bajarish — HTML tugagach. Eng yaxshi variant.';
+          var msg='document.getElementById("btn") → '+(found?'<button id="btn"> ✓\nСкрипт нашёл кнопку, addEventListener работает.':'null ✕\nTypeError: Cannot read properties of null (reading \'addEventListener\')\nПричина: при выполнении скрипта кнопки ещё не было в DOM.');
+          if(v.mode==='sync'&&cur==='head') msg+='\nЕщё: во время загрузки разбор HTML стоял (разрыв в синей линии).';
+          if(v.mode==='async') msg+='\nasync: результат зависит от скорости загрузки — иногда находит, иногда нет. Ненадёжно!';
+          if(v.mode==='defer') msg+='\ndefer: загрузка параллельно, выполнение — после разбора HTML. Лучший вариант.';
           res.className='a09-res '+(found?'ok':'no'); res.textContent=msg; return; }
         setTimeout(tick,330);
       }
@@ -922,10 +922,10 @@ document.getElementById("tanla").addEventListener("click", () => {
 
   <h3>Пробные задания: сначала прогноз, затем проверка в консоли</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Bo‘sh maydon","task":"<p>Konsolda: <code>Number(\"\")</code> va <code>parseInt(\"\")</code></p>","predict":{"q":"Natijalar?","o":["0 va 0","NaN va NaN","0 va NaN","NaN va 0"],"a":2},"result":"<code>0</code> va <code>NaN</code>","why":"Number bo‘sh satrni 0 deb hisoblaydi — bo‘sh maydon «0» bo‘lib ketishi mumkin! parseInt esa raqam topmasa NaN beradi.","more":"Bo‘sh maydonni alohida tekshiring: <code>if (input.value.trim() === \"\")</code>."},
-   {"t":"Ustuvorlik","task":"<p>Konsolda: <code>2 + 3 * 4 ** 2 / 8</code></p>","predict":{"q":"Natija?","o":["8","14","10","5"],"a":0},"result":"<code>8</code>","why":"Avval daraja: 4**2 = 16; keyin * va / chapdan: 3*16 = 48, 48/8 = 6; oxirida 2 + 6 = 8.","more":"Shubha bo‘lsa — qavs qo‘ying."},
-   {"t":"toFixed natijasi","task":"<p>Konsolda: <code>(0.1 + 0.2).toFixed(2) + 1</code></p>","predict":{"q":"Natija?","o":["1.3","\"0.301\"","0.31","\"0.31\""],"a":1},"result":"<code>\"0.301\"</code>","why":"toFixed satr qaytaradi: \"0.30\" + 1 → ulash → \"0.301\".","more":"Hisobni davom ettirish kerak bo‘lsa: <code>Number(x.toFixed(2))</code>."},
-   {"t":"Mantiqiy operator natijasi","task":"<p>Konsolda: <code>\"\" || \"Mehmon\"</code> va <code>\"Aziz\" &amp;&amp; \"Salom\"</code></p>","predict":{"q":"Natijalar?","o":["true va true","\"Mehmon\" va \"Salom\"","\"\" va \"Aziz\"","false va true"],"a":1},"result":"<code>\"Mehmon\"</code> va <code>\"Salom\"</code>","why":"|| birinchi truthy qiymatni, &amp;&amp; esa (hammasi truthy bo‘lsa) oxirgi qiymatni qaytaradi.","more":"Bu «standart qiymat» berishning qisqa usuli."}]
+  [{"t":"Пустое поле","task":"<p>В консоли: <code>Number(\"\")</code> и <code>parseInt(\"\")</code></p>","predict":{"q":"Результаты?","o":["0 и 0","NaN и NaN","0 и NaN","NaN и 0"],"a":2},"result":"<code>0</code> и <code>NaN</code>","why":"Number считает пустую строку нулём — пустое поле может превратиться в «0»! А parseInt, не найдя цифр, даёт NaN.","more":"Пустое поле проверяйте отдельно: <code>if (input.value.trim() === \"\")</code>."},
+   {"t":"Приоритет","task":"<p>Konsolda: <code>2 + 3 * 4 ** 2 / 8</code></p>","predict":{"q":"Результат?","o":["8","14","10","5"],"a":0},"result":"<code>8</code>","why":"Сначала степень: 4**2 = 16; затем * и / слева направо: 3*16 = 48, 48/8 = 6; в конце 2 + 6 = 8.","more":"Сомневаетесь — поставьте скобки."},
+   {"t":"Результат toFixed","task":"<p>Konsolda: <code>(0.1 + 0.2).toFixed(2) + 1</code></p>","predict":{"q":"Результат?","o":["1.3","\"0.301\"","0.31","\"0.31\""],"a":1},"result":"<code>\"0.301\"</code>","why":"toFixed возвращает строку: \"0.30\" + 1 → склейка → \"0.301\".","more":"Если нужно считать дальше: <code>Number(x.toFixed(2))</code>."},
+   {"t":"Результат логического оператора","task":"<p>В консоли: <code>\"\" || \"Mehmon\"</code> и <code>\"Aziz\" &amp;&amp; \"Salom\"</code></p>","predict":{"q":"Результаты?","o":["true и true","\"Mehmon\" и \"Salom\"","\"\" и \"Aziz\"","false и true"],"a":1},"result":"<code>\"Mehmon\"</code> и <code>\"Salom\"</code>","why":"|| возвращает первое truthy-значение, а &amp;&amp; — последнее (если все truthy).","more":"Это короткий способ задать «значение по умолчанию»."}]
   </script></div>
 </section>
 
@@ -946,8 +946,8 @@ document.getElementById("javob").textContent = juftmi(14);
   <script type="application/json" class="talablar">[
     {"js":"return window.juftmi(14)===true && window.juftmi(0)===true","nom":"juftmi(14) → true, juftmi(0) → true"},
     {"js":"return window.juftmi(7)===false && window.juftmi(-3)===false","nom":"juftmi(7) → false, juftmi(-3) → false"},
-    {"js":"return window.juftmi(-8)===true","nom":"manfiy juft son: juftmi(-8) → true"},
-    {"js":"return document.getElementById('javob').textContent==='true'","nom":"#javob da «true»"}
+    {"js":"return window.juftmi(-8)===true","nom":"отрицательное чётное число: juftmi(-8) → true"},
+    {"js":"return document.getElementById('javob').textContent==='true'","nom":"«true» в #javob"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -972,9 +972,9 @@ document.getElementById("j").textContent = kabisa(2028) ? "Ha" : "Yo‘q";
   <script type="application/json" class="talablar">[
     {"js":"return window.kabisa(2024)===true && window.kabisa(2028)===true","nom":"2024, 2028 → true"},
     {"js":"return window.kabisa(2026)===false && window.kabisa(2023)===false","nom":"2026, 2023 → false"},
-    {"js":"return window.kabisa(1900)===false && window.kabisa(2100)===false","nom":"1900, 2100 → false (100 ga bo‘linadi)"},
-    {"js":"return window.kabisa(2000)===true && window.kabisa(1600)===true","nom":"2000, 1600 → true (400 ga bo‘linadi)"},
-    {"js":"return document.getElementById('j').textContent==='Ha'","nom":"Sahifada «Ha»"}
+    {"js":"return window.kabisa(1900)===false && window.kabisa(2100)===false","nom":"1900, 2100 → false (делятся на 100)"},
+    {"js":"return window.kabisa(2000)===true && window.kabisa(1600)===true","nom":"2000, 1600 → true (делятся на 400)"},
+    {"js":"return document.getElementById('j').textContent==='Ha'","nom":"«Да» на странице"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1004,8 +1004,8 @@ input{width:100px;padding:5px}
   <script type="application/json" class="talablar">[
     {"js":"var s=document.getElementById('som'),k=document.getElementById('kurs'); s.value='100000'; k.value='12800'; document.getElementById('btn').click(); return document.getElementById('natija').textContent.trim()==='7.81 $'","nom":"100000 / 12800 → «7.81 $»"},
     {"js":"var s=document.getElementById('som'),k=document.getElementById('kurs'); s.value='1280000'; k.value='12800'; document.getElementById('btn').click(); return document.getElementById('natija').textContent.trim()==='100.00 $'","nom":"1280000 / 12800 → «100.00 $»"},
-    {"js":"var s=document.getElementById('som'),k=document.getElementById('kurs'); s.value=''; k.value='12800'; document.getElementById('btn').click(); return document.getElementById('natija').textContent.trim()==='Xato'","nom":"bo‘sh summa → «Xato»"},
-    {"js":"var s=document.getElementById('som'),k=document.getElementById('kurs'); s.value='5000'; k.value='0'; document.getElementById('btn').click(); return document.getElementById('natija').textContent.trim()==='Xato'","nom":"kurs 0 → «Xato»"}
+    {"js":"var s=document.getElementById('som'),k=document.getElementById('kurs'); s.value=''; k.value='12800'; document.getElementById('btn').click(); return document.getElementById('natija').textContent.trim()==='Xato'","nom":"пустая сумма → «Xato»"},
+    {"js":"var s=document.getElementById('som'),k=document.getElementById('kurs'); s.value='5000'; k.value='0'; document.getElementById('btn').click(); return document.getElementById('natija').textContent.trim()==='Xato'","nom":"курс 0 → «Xato»"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1068,7 +1068,7 @@ document.getElementById("t").textContent = vaqt(1505);
     {"js":"return window.vaqt(75)==='01:15'","nom":"75 → «01:15»"},
     {"js":"return window.vaqt(5)==='00:05' && window.vaqt(0)==='00:00'","nom":"5 → «00:05», 0 → «00:00»"},
     {"js":"return window.vaqt(3599)==='59:59' && window.vaqt(600)==='10:00'","nom":"3599 → «59:59», 600 → «10:00»"},
-    {"js":"return document.getElementById('t').textContent==='25:05'","nom":"Sahifada vaqt(1505) = «25:05»"}
+    {"js":"return document.getElementById('t').textContent==='25:05'","nom":"на странице vaqt(1505) = «25:05»"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1093,11 +1093,11 @@ function taksi(km, tun) {
 document.getElementById("n").textContent = taksi(7.4, false);
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.taksi(7.4,false)===23500","nom":"7.4 km kunduzi → 23500"},
-    {"js":"return window.taksi(10,true)===36000","nom":"10 km tunda → 36000"},
-    {"js":"return window.taksi(1,false)===10000 && window.taksi(0.5,true)===10000","nom":"qisqa yo‘l → minimal 10000"},
-    {"js":"return window.taksi(3.3,true)===15900","nom":"3.3 km tunda → 15900 (yaxlitlash)"},
-    {"js":"return document.getElementById('n').textContent==='23500'","nom":"Sahifada 23500"}
+    {"js":"return window.taksi(7.4,false)===23500","nom":"7,4 км днём → 23500"},
+    {"js":"return window.taksi(10,true)===36000","nom":"10 км ночью → 36000"},
+    {"js":"return window.taksi(1,false)===10000 && window.taksi(0.5,true)===10000","nom":"короткий путь → минимум 10000"},
+    {"js":"return window.taksi(3.3,true)===15900","nom":"3.3 км ночью → 15900 (округление)"},
+    {"js":"return document.getElementById('n').textContent==='23500'","nom":"23500 на странице"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1129,10 +1129,10 @@ input{width:70px;padding:5px;font-size:1rem}
 
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"function t(a,o,b){document.getElementById('a').value=a;document.getElementById('b').value=b;document.getElementById('amal').value=o;document.getElementById('teng').click();return document.getElementById('natija').textContent.trim();} return t('12','+','4')==='16' && t('12','-','4')==='8'","nom":"12 + 4 = 16, 12 − 4 = 8 (satr ulanmaydi!)"},
+    {"js":"function t(a,o,b){document.getElementById('a').value=a;document.getElementById('b').value=b;document.getElementById('amal').value=o;document.getElementById('teng').click();return document.getElementById('natija').textContent.trim();} return t('12','+','4')==='16' && t('12','-','4')==='8'","nom":"12 + 4 = 16, 12 − 4 = 8 (строки не склеиваются!)"},
     {"js":"function t(a,o,b){document.getElementById('a').value=a;document.getElementById('b').value=b;document.getElementById('amal').value=o;document.getElementById('teng').click();return document.getElementById('natija').textContent.trim();} return t('2.5','*','4')==='10' && t('7','/','2')==='3.5'","nom":"2.5 × 4 = 10, 7 ÷ 2 = 3.5"},
     {"js":"function t(a,o,b){document.getElementById('a').value=a;document.getElementById('b').value=b;document.getElementById('amal').value=o;document.getElementById('teng').click();return document.getElementById('natija').textContent.trim();} return t('5','/','0')==='Xato: 0 ga bo‘lish'","nom":"5 ÷ 0 → «Xato: 0 ga bo‘lish»"},
-    {"js":"function t(a,o,b){document.getElementById('a').value=a;document.getElementById('b').value=b;document.getElementById('amal').value=o;document.getElementById('teng').click();return document.getElementById('natija').textContent.trim();} return t('abc','+','1')==='Xato: son kiriting' && t('','+','1')==='Xato: son kiriting'","nom":"«abc» yoki bo‘sh → «Xato: son kiriting»"}
+    {"js":"function t(a,o,b){document.getElementById('a').value=a;document.getElementById('b').value=b;document.getElementById('amal').value=o;document.getElementById('teng').click();return document.getElementById('natija').textContent.trim();} return t('abc','+','1')==='Xato: son kiriting' && t('','+','1')==='Xato: son kiriting'","nom":"«abc» или пусто → «Xato: son kiriting»"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1192,7 +1192,7 @@ function hisobla() {
 }
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"document.getElementById('n').textContent=''; document.getElementById('narx').value='200000'; document.getElementById('foiz').value='15'; document.getElementById('btn').click(); return document.getElementById('n').textContent==='Yakuniy narx: 170000 so‘m'","nom":"Tugma bosilganda «Yakuniy narx: 170000 so‘m»"},
+    {"js":"document.getElementById('n').textContent=''; document.getElementById('narx').value='200000'; document.getElementById('foiz').value='15'; document.getElementById('btn').click(); return document.getElementById('n').textContent==='Yakuniy narx: 170000 so‘m'","nom":"При нажатии кнопки: «Yakuniy narx: 170000 so‘m»"},
     {"js":"document.getElementById('narx').value='50000'; document.getElementById('foiz').value='10'; document.getElementById('btn').click(); return document.getElementById('n').textContent==='Yakuniy narx: 45000 so‘m'","nom":"50000, 10% → 45000"}
   ]</script>
   <script type="text/plain" class="yechim">
@@ -1243,8 +1243,8 @@ function hisob(kvt) {
       {"js":"return window.hisob(150)===90000 && window.hisob(200)===120000","nom":"hisob(150) = 90000, hisob(200) = 120000"},
       {"js":"return window.hisob(350)===255000 && window.hisob(500)===390000","nom":"hisob(350) = 255000, hisob(500) = 390000"},
       {"js":"return window.hisob(650)===570000 && window.hisob(0)===0","nom":"hisob(650) = 570000, hisob(0) = 0"},
-      {"js":"document.getElementById('kvt').value='350'; document.getElementById('hisobla').click(); return document.getElementById('summa').textContent.trim()==='255000 so‘m'","nom":"Tugma: 350 → «255000 so‘m»"},
-      {"js":"var k=document.getElementById('kvt'),b=document.getElementById('hisobla'),s=document.getElementById('summa'); k.value=''; b.click(); var a=s.textContent.trim(); k.value='-5'; b.click(); return a==='Xato' && s.textContent.trim()==='Xato'","nom":"Bo‘sh yoki manfiy → «Xato»"}
+      {"js":"document.getElementById('kvt').value='350'; document.getElementById('hisobla').click(); return document.getElementById('summa').textContent.trim()==='255000 so‘m'","nom":"Кнопка: 350 → «255000 so‘m»"},
+      {"js":"var k=document.getElementById('kvt'),b=document.getElementById('hisobla'),s=document.getElementById('summa'); k.value=''; b.click(); var a=s.textContent.trim(); k.value='-5'; b.click(); return a==='Xato' && s.textContent.trim()==='Xato'","nom":"Пусто или отрицательное → «Xato»"}
     ]</script>
     <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1274,11 +1274,11 @@ document.getElementById("hisobla").addEventListener("click", () => {
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Tashqi skriptni ulashning tavsiya etilgan yozuvi?","o":["<code>&lt;script src=\"js/app.js\" defer&gt;&lt;/script&gt;</code>","<code>&lt;script href=\"js/app.js\"&gt;</code>","<code>&lt;link rel=\"script\" href=\"js/app.js\"&gt;</code>","<code>&lt;script src=\"js/app.js\" /&gt;</code>"],"a":0,"e":"src atributi, yopuvchi teg va defer."},
-   {"q":"defer va async farqi nimada?","o":["defer HTML tugagach tartib bilan, async yuklanishi bilan darhol bajariladi","Farqi yo‘q","async HTML tugagach, defer darhol","defer faqat ichki skriptlar uchun"],"a":0,"e":"defer tartibni va DOM tayyorligini kafolatlaydi."},
-   {"q":"<code>Number(\"12px\")</code> va <code>parseInt(\"12px\")</code> natijalari?","o":["NaN va 12","12 va 12","NaN va NaN","12 va NaN"],"a":0,"e":"Number butun satrni talab qiladi; parseInt boshidagi raqamlarni o‘qiydi."},
-   {"q":"<code>10 + 5 &gt; 12 &amp;&amp; \"a\" === \"A\"</code> natijasi?","o":["false","true","15","Ошибка"],"a":0,"e":"15 &gt; 12 → true; \"a\" === \"A\" → false; true &amp;&amp; false → false."},
-   {"q":"1 dan 10 gacha tasodifiy butun son formulasi?","o":["<code>Math.floor(Math.random() * 10) + 1</code>","<code>Math.random(1, 10)</code>","<code>Math.round(Math.random() * 10)</code>","<code>Math.ceil(Math.random()) * 10</code>"],"a":0,"e":"random() * 10 → [0;10), floor → 0..9, +1 → 1..10. round esa 0 va 10 ni teng bo‘lmagan ehtimollik bilan beradi."}]
+  [{"q":"Какая запись рекомендуется для подключения внешнего скрипта?","o":["<code>&lt;script src=\"js/app.js\" defer&gt;&lt;/script&gt;</code>","<code>&lt;script href=\"js/app.js\"&gt;</code>","<code>&lt;link rel=\"script\" href=\"js/app.js\"&gt;</code>","<code>&lt;script src=\"js/app.js\" /&gt;</code>"],"a":0,"e":"Атрибут src, закрывающий тег и defer."},
+   {"q":"В чём разница между defer и async?","o":["defer выполняется по порядку после HTML, async — сразу после загрузки","Нет разницы","async после HTML, defer сразу","defer только для внутренних скриптов"],"a":0,"e":"defer гарантирует порядок и готовность DOM."},
+   {"q":"Результаты <code>Number(\"12px\")</code> и <code>parseInt(\"12px\")</code>?","o":["NaN и 12","12 и 12","NaN и NaN","12 и NaN"],"a":0,"e":"Number требует всю строку целиком; parseInt читает цифры в начале."},
+   {"q":"Каков результат <code>10 + 5 &gt; 12 &amp;&amp; \"a\" === \"A\"</code>?","o":["false","true","15","Ошибка"],"a":0,"e":"15 &gt; 12 → true; \"a\" === \"A\" → false; true &amp;&amp; false → false."},
+   {"q":"Формула случайного целого числа от 1 до 10?","o":["<code>Math.floor(Math.random() * 10) + 1</code>","<code>Math.random(1, 10)</code>","<code>Math.round(Math.random() * 10)</code>","<code>Math.ceil(Math.random()) * 10</code>"],"a":0,"e":"random() * 10 → [0;10), floor → 0..9, +1 → 1..10. А round даёт 0 и 10 с неравной вероятностью."}]
   </script></div>
 </section>
 
@@ -1306,7 +1306,7 @@ document.getElementById("hisobla").addEventListener("click", () => {
     <li>По желанию (+): добавьте эффект «⏳ вычисляется…» с помощью Promise (<code>setTimeout</code> + <code>resolve</code>), выдающего результат через 1 секунду.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Kredit kalkulyatori: summa, yillik foiz, muddat (oy) → oylik to‘lov (oddiy foiz) va jami ortiqcha to‘lov.","Yoqilg‘i sarfi: masofa (km) va 100 km ga sarf (litr) → kerakli litr va narx (litr narxi — maydon).","Stipendiya: GPA (0–5) → foiz ustama (ternar zanjir), semestr bo‘yicha jami summa.","Ish haqi: soatlik stavka va ishlangan soat; 160 soatdan oshgani 1.5 baravar → jami va soliq (12%).","Kafe hisobi: 3 ta taom narxi va soni, xizmat haqi 10%, choychaqa tanlovi (5/10/15%).","Vaqt kalkulyatori: soniyalarni «S soat M daqiqa» ko‘rinishiga va aksincha aylantirish.","Ballar: 4 ta nazorat balli (JN, ON, YN, MI) yig‘indisi → reyting bahosi va «o‘tdi/o‘tmadi».","Valyuta ayirboshlash: USD, EUR, RUB tanlovi (switch), kurslar konstantalarda, ikki tomonga.","Uy-joy kommunal: gaz (m³), suv (m³), elektr (kVt·soat) bo‘yicha jami to‘lov (namunaviy tariflar).","Yosh kalkulyatori: tug‘ilgan sana (yil, oy, kun) → to‘liq yosh va keyingi tug‘ilgan kungacha kunlar.","Chegirmalar zanjiri: narxga avval aksiya chegirmasi, keyin promo-kod chegirmasi; yakuniy tejamkorlik foizi.","Tasodifiy parol generatori: uzunlik va belgilar turi (raqam, katta harf) — Math.random asosida."]
+  ["Кредитный калькулятор: сумма, годовой процент, срок (мес.) → ежемесячный платёж (простой процент) и общая переплата.","Расход топлива: расстояние (км) и расход на 100 км (л) → нужные литры и стоимость (цена литра — поле).","Стипендия: GPA (0–5) → надбавка в процентах (цепочка тернарных операторов), итоговая сумма за семестр.","Зарплата: почасовая ставка и отработанные часы; сверх 160 часов в 1,5 раза → итог и налог (12%).","Счёт в кафе: цена и количество 3 блюд, обслуживание 10%, выбор чаевых (5/10/15%).","Калькулятор времени: перевод секунд в вид «Ч часов М минут» и обратно.","Баллы: сумма 4 контрольных баллов (JN, ON, YN, MI) → рейтинговая оценка и «сдал/не сдал».","Обмен валют: выбор USD, EUR, RUB (switch), курсы в константах, в обе стороны.","Коммунальные услуги: общая плата за газ (м³), воду (м³), электричество (кВт·ч) (примерные тарифы).","Калькулятор возраста: дата рождения (год, месяц, день) → полных лет и дней до следующего дня рождения.","Цепочка скидок: сначала акционная скидка, затем скидка по промокоду; итоговый процент экономии.","Генератор случайных паролей: длина и типы символов (цифры, заглавные) на основе Math.random."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1526,7 +1526,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1649,7 +1649,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

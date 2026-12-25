@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/1_Maruza_darslari/13_PHP_va_MySQL_integratsiyasi.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/1_Maruza_darslari/13_PHP_va_MySQL_integratsiyasi.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/1_Maruza_darslari/13_PHP_va_MySQL_integratsiyasi.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/1_Maruza_darslari/13_PHP_va_MySQL_integratsiyasi.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/1_Maruza_darslari/13_PHP_va_MySQL_integratsiyasi.html">
 </head>
 <body data-prog="veb">
-<script type="application/json" id="lesson-meta">{"id": "M13", "kind": "maruza", "num": 13, "prog": "veb", "title": "PHP 与 MySQL 的集成", "lead": "你在Uzum搜索“笔记本电脑”——不到一秒就出现30件商品，带价格、图片和库存状态。这些数据并没有写死在HTML文件里：它们存放<b>在数据库中</b>，PHP在每次请求时从数据库取出所需的行，“拼装”出页面。本课中你将认识MySQL/MariaDB，学习如何通过PDO从PHP安全地连接数据库，以及四种基本操作——<b>CRUD</b>。", "duration": "2 个学时（80 分钟）", "goals": ["解释 MySQL 和 MariaDB 的起源、客户端-服务器结构、主要数据类型和 utf8mb4 编码", "通过 phpMyAdmin 和命令行客户端创建数据库和表", "在 PHP 中用 PDO 连接 MySQL（DSN、错误模式、编码），并用 try/catch 捕获错误", "使用预处理语句（prepare/execute）将用户数据安全地加入查询", "用fetch()/fetchAll()取得SELECT结果，并经htmlspecialchars()输出到HTML表格", "在PHP中编写CRUD操作（INSERT、SELECT、UPDATE、DELETE），并使用lastInsertId()、rowCount()和事务"], "plan": ["MySQL/MariaDB", "连接数据库与查询", "CRUD amallari"], "file": "13_PHP_va_MySQL_integratsiyasi.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M13", "kind": "maruza", "num": 13, "prog": "veb", "title": "PHP 与 MySQL 的集成", "lead": "你在Uzum搜索“笔记本电脑”——不到一秒就出现30件商品，带价格、图片和库存状态。这些数据并没有写死在HTML文件里：它们存放<b>在数据库中</b>，PHP在每次请求时从数据库取出所需的行，“拼装”出页面。本课中你将认识MySQL/MariaDB，学习如何通过PDO从PHP安全地连接数据库，以及四种基本操作——<b>CRUD</b>。", "duration": "2课时（80分钟）", "goals": ["解释 MySQL 和 MariaDB 的起源、客户端-服务器结构、主要数据类型和 utf8mb4 编码", "通过 phpMyAdmin 和命令行客户端创建数据库和表", "在 PHP 中用 PDO 连接 MySQL（DSN、错误模式、编码），并用 try/catch 捕获错误", "使用预处理语句（prepare/execute）将用户数据安全地加入查询", "用fetch()/fetchAll()取得SELECT结果，并经htmlspecialchars()输出到HTML表格", "在PHP中编写CRUD操作（INSERT、SELECT、UPDATE、DELETE），并使用lastInsertId()、rowCount()和事务"], "plan": ["MySQL/MariaDB", "连接数据库与查询", "CRUD 操作"], "file": "13_PHP_va_MySQL_integratsiyasi.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo"></></span><span>Web 编程入门</span></a>
@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"MBBT (RDBMS)","d":"关系数据库管理系统 （RDBMS）：用于将数据存储在表格中并执行SQL查询. 例如：MySQL，MariaDB，PostgreSQL，SQLite."},
-   {"t":"MySQL","d":"最著名的开源MBBT之一. 1995年发布，现在属于甲骨文公司. 网站经典LAMP系列中的M字母."},
-   {"t":"MariaDB","d":"这是一个开源的分叉，由MySQL创始人Michael Videnius发起. 它几乎完全与MySQL兼容：相同的命令，相同的PHP代码. 恰恰是MariaDB在HAMPP上运行."},
-   {"t":"phpMyAdmin","d":"这是一个 PHP 编写的 Web 应用程序，可以通过浏览器管理 MySQL/MariaDB：创建数据库和表格，查看数据，写 SQL. 在 XAMPP 中： <code>http://localhost/phpmyadmin</code>."},
-   {"t":"PDO","d":"PHP 数据对象 （PHP Data Objects） 是一个单一的数据库接口. 通过同样的代码，您可以连接到MySQL，PostgreSQL，SQLite等."},
-   {"t":"DSN","d":"Data Source Name — ulanish satri: <code>mysql:host=localhost;dbname=dokon;charset=utf8mb4</code>. Qaysi drayver, qaysi server, qaysi baza va kodlashni bildiradi."},
-   {"t":"预处理语句（prepared statement）","d":"So‘rov shabloni (<code>WHERE id = ?</code>) va qiymatlar alohida yuboriladi. Qiymat hech qachon SQL kodi sifatida talqin qilinmaydi — SQL in’yeksiyadan asosiy himoya."},
-   {"t":"CRUD","d":"创建，阅读，更新和删除数据的四个基本操作. 在SQL中： INSERT， SELECT， UPDATE， DELETE"},
-   {"t":"主键 / 自动_增长","d":"主键  每行有一个唯一的标识列 （通常为 <code>id</code>AUTO_INCREMENT  将一个新的行数给出."},
-   {"t":"utf8mb4","d":"在MySQL中使用完整的UTF-8编码 （每位符号最少4个字节）：包括英文 ʻ 符号，西里尔文和表情符号 😀 . <code>utf8</code> 实际上是3字节的 <code>utf8mb3</code> 没有表情符号."}
+   {"t":"关系数据库管理系统（RDBMS）","d":"关系数据库管理系统（relational database management system）：以表的形式存储数据并执行 SQL 查询。例如：MySQL、MariaDB、PostgreSQL、SQLite。"},
+   {"t":"MySQL","d":"最流行的开源数据库管理系统之一。1995 年发布，现属 Oracle 公司。它是网站经典“LAMP”组合中的 M。"},
+   {"t":"MariaDB","d":"由 MySQL 创始人 Michael Widenius 发起的开源“孪生”分支（fork）。与 MySQL 几乎完全兼容：同样的命令、同样的 PHP 代码。XAMPP 附带的正是 MariaDB。"},
+   {"t":"phpMyAdmin","d":"用 PHP 编写的 Web 应用，可在浏览器中管理 MySQL/MariaDB：创建数据库和表、查看数据、编写 SQL。在 XAMPP 中地址为 <code>http://localhost/phpmyadmin</code>。"},
+   {"t":"PDO","d":"PHP Data Objects 是 PHP 操作数据库的统一接口。同一套代码可以连接 MySQL、PostgreSQL、SQLite 等。"},
+   {"t":"DSN","d":"Data Source Name 是连接字符串：<code>mysql:host=localhost;dbname=dokon;charset=utf8mb4</code>。它指明驱动、服务器、数据库和编码。"},
+   {"t":"预编译语句（prepared statement）","d":"查询模板（<code>WHERE id = ?</code>）和值分开发送。值永远不会被当作 SQL 代码解释——这是防 SQL 注入的主要手段。"},
+   {"t":"CRUD","d":"Create、Read、Update、Delete 是对数据的四种基本操作。在 SQL 中为 INSERT、SELECT、UPDATE、DELETE。"},
+   {"t":"PRIMARY KEY / AUTO_INCREMENT","d":"主键是唯一标识每一行的列（通常为 <code>id</code>）。AUTO_INCREMENT 表示新行的编号由 MySQL 自动分配。"},
+   {"t":"utf8mb4","d":"MySQL 中完整的 UTF-8 编码（每字符最多 4 字节）：乌兹别克语的 ‘、西里尔字母和表情 😀 都能存下。旧的 <code>utf8</code> 实际是 3 字节的 <code>utf8mb3</code>——存不下表情。"}
   ]
   </script></div>
 </section>
@@ -785,13 +785,13 @@ Empty set</pre></div>
   (function(){
     var w=document.getElementById('m13-pma'); if(!w) return;
     var DB={
-      kategoriyalar:{cols:[['id','int(10) unsigned','Yo‘q','PRI','auto_increment'],['nom','varchar(80)','Yo‘q','UNI','']],
+      kategoriyalar:{cols:[['id','int(10) unsigned','否','PRI','auto_increment'],['nom','varchar(80)','否','UNI','']],
         rows:[[1,'Noutbuklar'],[2,'Smartfonlar'],[3,'Quloqchinlar'],[4,'Kitoblar']],
         sql:"CREATE TABLE kategoriyalar (\n  id  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,\n  nom VARCHAR(80) NOT NULL UNIQUE\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"},
-      mahsulotlar:{cols:[['id','int(10) unsigned','Yo‘q','PRI','auto_increment'],['nom','varchar(150)','Yo‘q','',''],['narx','decimal(12,2)','Yo‘q','',''],['soni','int(11)','Yo‘q','','DEFAULT 0'],['kategoriya_id','int(10) unsigned','Ha','MUL','→ kategoriyalar.id']],
-        rows:[[1,'Lenovo IdeaPad 3 noutbuk','6490000.00',12,1],[2,'HP 250 G9 noutbuk','5890000.00',0,1],[3,'Samsung Galaxy A35','4290000.00',25,2],[4,'Redmi Note 13','2790000.00',40,2],[5,'果的 AirPods Pro','3190000.00',7,3],[6,'JBL Tune 520BT','590000.00',31,3],[7,'过去的日子 （A. Qodiriy）','65000.00',120,4],[8,'Python. 开始课程','89000.00',0,4]],
+      mahsulotlar:{cols:[['id','int(10) unsigned','否','PRI','auto_increment'],['nom','varchar(150)','否','',''],['narx','decimal(12,2)','否','',''],['soni','int(11)','否','','DEFAULT 0'],['kategoriya_id','int(10) unsigned','Ha','MUL','→ kategoriyalar.id']],
+        rows:[[1,'Lenovo IdeaPad 3 noutbuk','6490000.00',12,1],[2,'HP 250 G9 笔记本电脑','5890000.00',0,1],[3,'Samsung Galaxy A35','4290000.00',25,2],[4,'Redmi Note 13','2790000.00',40,2],[5,'Apple AirPods Pro','3190000.00',7,3],[6,'JBL Tune 520BT','590000.00',31,3],[7,'«O‘tkan kunlar» (A. Qodiriy)','65000.00',120,4],[8,'Python. Boshlang‘ich kurs','89000.00',0,4]],
         sql:"CREATE TABLE mahsulotlar (\n  id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,\n  nom           VARCHAR(150) NOT NULL,\n  narx          DECIMAL(12,2) NOT NULL,\n  soni          INT NOT NULL DEFAULT 0,\n  kategoriya_id INT UNSIGNED,\n  FOREIGN KEY (kategoriya_id) REFERENCES kategoriyalar(id)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"},
-      buyurtmalar:{cols:[['id','int(10) unsigned','Yo‘q','PRI','auto_increment'],['mahsulot_id','int(10) unsigned','Yo‘q','MUL','→ mahsulotlar.id'],['miqdor','int(11)','Yo‘q','',''],['telefon','varchar(13)','Yo‘q','',''],['holat','enum(\'yangi\',\'yo‘lda\',\'yetkazildi\')','Yo‘q','','DEFAULT \'yangi\''],['vaqt','timestamp','Yo‘q','','CURRENT_TIMESTAMP']],
+      buyurtmalar:{cols:[['id','int(10) unsigned','否','PRI','auto_increment'],['mahsulot_id','int(10) unsigned','否','MUL','→ mahsulotlar.id'],['miqdor','int(11)','否','',''],['telefon','varchar(13)','否','',''],['holat','enum(\'yangi\',\'yo‘lda\',\'yetkazildi\')','否','','DEFAULT \'yangi\''],['vaqt','timestamp','否','','CURRENT_TIMESTAMP']],
         rows:[[1,3,1,'+998901234567','yetkazildi','2026-11-20 10:15:02'],[2,6,2,'+998935550011','yo‘lda','2026-11-27 18:40:51'],[3,1,1,'+998977001122','yangi','2026-11-28 09:05:13']],
         sql:"CREATE TABLE buyurtmalar (\n  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,\n  mahsulot_id INT UNSIGNED NOT NULL,\n  miqdor      INT NOT NULL,\n  telefon     VARCHAR(13) NOT NULL,\n  holat       ENUM('yangi','yo‘lda','yetkazildi') NOT NULL DEFAULT 'yangi',\n  vaqt        TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n  FOREIGN KEY (mahsulot_id) REFERENCES mahsulotlar(id)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;"}
     };
@@ -808,13 +808,13 @@ Empty set</pre></div>
       if(st.tab==='sql'){ var p=document.createElement('pre'); p.textContent=T.sql; out.appendChild(p); return; }
       var tb=document.createElement('table'), hr=document.createElement('tr');
       if(st.tab==='tuz'){
-        ['#','Nomi','Turi','Null','Kalit','Qo‘shimcha'].forEach(function(h){hr.appendChild(cell('th',h));}); tb.appendChild(hr);
+        ['#','Nomi','类型','Null','键','补充'].forEach(function(h){hr.appendChild(cell('th',h));}); tb.appendChild(hr);
         T.cols.forEach(function(c,i){ var r=document.createElement('tr'); r.appendChild(cell('td',i+1)); c.forEach(function(x,j){ var td=cell('td',x); if(j===3&&x==='PRI') td.textContent='🔑 PRI'; r.appendChild(td); }); tb.appendChild(r); });
         out.appendChild(tb); return;
       }
       var rows=T.rows.slice();
       if(st.sort!==null){ rows.sort(function(a,b){var x=a[st.sort],y=b[st.sort]; var nx=parseFloat(x),ny=parseFloat(y); var c=(!isNaN(nx)&&!isNaN(ny))?nx-ny:String(x).localeCompare(String(y)); return st.desc?-c:c;}); }
-      var line=document.createElement('div'); line.className='m13-sqlline'; line.textContent='SELECT * FROM `'+st.t+'`'+(st.sort!==null?' ORDER BY `'+T.cols[st.sort][0]+'`'+(st.desc?' DESC':' ASC'):'')+' LIMIT 0, 25;  ✓ '+rows.length+' ta qator ('+(Math.random()*0.002+0.0003).toFixed(4)+' s)';
+      var line=document.createElement('div'); line.className='m13-sqlline'; line.textContent='SELECT * FROM `'+st.t+'`'+(st.sort!==null?' ORDER BY `'+T.cols[st.sort][0]+'`'+(st.desc?' DESC':' ASC'):'')+' LIMIT 0, 25;  ✓ '+rows.length+' 行（'+(Math.random()*0.002+0.0003).toFixed(4)+' s)';
       out.appendChild(line);
       T.cols.forEach(function(c,i){ var th=cell('th',c[0]+(st.sort===i?(st.desc?' ▼':' ▲'):'')); th.title='按此列排序'; th.addEventListener('click',function(){ if(st.sort===i) st.desc=!st.desc; else {st.sort=i;st.desc=false;} draw(); }); hr.appendChild(th); });
       tb.appendChild(hr);
@@ -848,10 +848,10 @@ CREATE TABLE kitoblar (
   </script></div>
 
   <div class="w-tf" data-title="快速检测：主题 13.1"><script type="application/json">
-  [{"s":"MariaDB是MySQL创始人发起的，几乎完全与MySQL兼容的开源数据库.","a":true,"e":"这是一个由M. Videnius于2009年发起的分叉， PHP代码和SQL命令是相同的."},
-   {"s":"MySQL 服务器和 Apache Web 服务器是同一个应用程序.","a":false,"e":"它们是独立的进程：Apache （80/443端口） 和mysqld （3306端口）. PHP作为客户端连接到数据库."},
-   {"s":"为了节省价格 <code>FLOAT</code> 我认为这是最好的选择.","a":false,"e":"FLOAT taxminiy son (0.1 + 0.2 muammosi). Pul uchun <code>DECIMAL(12,2)</code> — aniq."},
-   {"s":"在MySQL中使用旧的 <code>utf8</code> 无法保存表情符号.","a":true,"e":"它为3字节 （utf8mb3）. 完全是UTF-8 <code>utf8mb4</code>."}]
+  [{"s":"MariaDB 是 MySQL 创始人发起的开源系统，与 MySQL 几乎完全兼容。","a":true,"e":"M. Widenius 于 2009 年发起的分支。PHP 代码和 SQL 命令的工作方式相同。"},
+   {"s":"MySQL 服务器和 Apache Web 服务器是同一个程序。","a":false,"e":"它们是独立的进程：Apache（80/443 端口）和 mysqld（3306 端口）。PHP 以客户端身份连接数据库。"},
+   {"s":"存储价格的最佳选择是 <code>FLOAT</code>。","a":false,"e":"FLOAT 是近似数（0.1 + 0.2 问题）。金额用 <code>DECIMAL(12,2)</code>——精确。"},
+   {"s":"MySQL 旧的 <code>utf8</code> 编码无法存储表情符号。","a":true,"e":"它是 3 字节的（utf8mb3）。完整的 UTF-8 是 <code>utf8mb4</code>。"}]
   </script></div>
 </section>
 
@@ -962,8 +962,8 @@ $natija = $st-&gt;<span class="tb">fetchAll</span>();
   <script>
   (function(){
     var w=document.getElementById('m13-flow'); if(!w) return;
-    var M=[['Lenovo IdeaPad 3 noutbuk',6490000,12],['HP 250 G9 noutbuk',5890000,0],['Samsung Galaxy A35',4290000,25],['Redmi Note 13',2790000,40],['果的 AirPods Pro',3190000,7],['JBL Tune 520BT 收听',590000,31],['过去的日子书',65000,120],['这是一款ASUS VivoBook 15笔记本电脑',7350000,5],['小米 Buds 5 耳机',990000,18]];
-    var N=[['🌐','Brauzer'],['🪶','Apache'],['🐘','PHP'],['🔌','PDO'],['🗄','MySQL'],['🧩','HTML'],['🖥','结果']];
+    var M=[['Lenovo IdeaPad 3 noutbuk',6490000,12],['HP 250 G9 笔记本电脑',5890000,0],['Samsung Galaxy A35',4290000,25],['Redmi Note 13',2790000,40],['Apple AirPods Pro',3190000,7],['JBL Tune 520BT quloqchin',590000,31],['«O‘tkan kunlar» kitob',65000,120],['ASUS VivoBook 15 noutbuk',7350000,5],['Xiaomi Buds 5 quloqchin',990000,18]];
+    var N=[['🌐','浏览器'],['🪶','Apache'],['🐘','PHP'],['🔌','PDO'],['🗄','MySQL'],['🧩','HTML'],['🖥','结果']];
     var box=w.querySelector('.m13-nodes'), pkt=w.querySelector('.m13-pkt'), cap=w.querySelector('.m13-cap'), qi=w.querySelector('.m13-q'), xv=w.querySelector('.m13-xavf');
     N.forEach(function(n){ var d=document.createElement('div'); d.className='m13-n'; d.innerHTML='<b>'+n[0]+'</b>'+n[1]; box.appendChild(d); });
     var steps=[], k=-1, timer=null;
@@ -972,21 +972,21 @@ $natija = $st-&gt;<span class="tb">fetchAll</span>();
     function build(){
       var q=qi.value, bad=xv.checked, inj=/'/.test(q), hit;
       var sqlTxt;
-      if(bad){ sqlTxt="SELECT nom, narx, soni FROM mahsulotlar\nWHERE nom LIKE '%"+q+"价格%' ORDER BY 30"; }
+      if(bad){ sqlTxt="SELECT nom, narx, soni FROM mahsulotlar\nWHERE nom LIKE '%"+q+"%' ORDER BY narx LIMIT 30"; }
       else { sqlTxt="SELECT nom, narx, soni FROM mahsulotlar\nWHERE nom LIKE ? ORDER BY narx LIMIT 30"; }
       var allRows = bad && /'\s*or\s*'?1'?\s*=\s*'?1/i.test(q);
       if(allRows) hit=M.slice(); else if(bad&&inj) hit=null; else hit=M.filter(function(m){return m[0].toLowerCase().indexOf(q.toLowerCase())>=0;});
       if(hit) hit.sort(function(a,b){return a[1]-b[1];});
       var enc=encodeURIComponent(q).replace(/%20/g,'+');
       steps=[
-        [0,'1. 浏览器发送请求','GET /qidiruv.php?q='+enc+' HTTP/1.1\nHost: dokon.uz\nAccept: text/html\n\n// Bo‘sh joy «+», maxsus belgilar %XX ko‘rinishida kodlanadi'],
-        [1,'2. 将 Apache . php 文件传递给 PHP','Apache: «/qidiruv.php — .php kengaytmali fayl»\n→ PHP interpretatori ishga tushadi\n→ $_GET = [\'q\' => \''+q+'\']'],
-        [2,'3. 创建一个PHP查询','require \'db.php\';            // PDO ulanishi\n$q = trim($_GET[\'q\'] ?? \'\');\n'+(bad?'// ⚠ XAVFLI: qiymat SQL matniga yopishtirildi\n$sql = "SELECT … WHERE nom LIKE \'%$q%\' …";\n$pdo->query($sql);':'$st = $pdo->prepare(\'SELECT … WHERE nom LIKE ? …\');\n$st->execute([\'%\' . $q . \'%\']);')],
-        [3,'4. 将PDO发送到服务器 （3306端口）',bad?('SQL matni (bitta satr):\n'+sqlTxt+(inj?'\n\n⚠ Qo‘shtirnoq so‘rov tuzilishini o‘zgartirdi! Kiritilgan matn endi SQL kodining bir qismi.':'')):('1) SQL shablon:\n'+sqlTxt+'\n2) Qiymat alohida: [\'%'+q+'%\']\n\n✓ Qiymat qanday bo‘lmasin, u faqat MA’LUMOT — kod sifatida o‘qilmaydi.')],
-        [4,'5. 运行MySQL并返回结果',hit===null?'ERROR 1064 (42000): You have an error in your SQL syntax…\n\n// Qo‘shtirnoq tufayli so‘rov buzildi. Hujumchi shu xatolardan\n// baza tuzilishini «paypaslab» o‘rganadi.':((allRows?'⚠ WHERE sharti har doim TRUE bo‘lib qoldi → BARCHA qatorlar!\n\n':'')+hit.length+' rows in set\n+'+'-'.repeat(30)+'+\n'+hit.map(function(m){return '| '+m[0]+' | '+m[1]+' | '+m[2]+' |';}).join('\n'))],
-        [2,'6. PHP natijani massivga oladi: fetchAll()',hit===null?'PDOException → catch → 用户发生错误':'print_r($natija);\nArray\n(\n'+hit.slice(0,3).map(function(m,i){return '    ['+i+'] => Array ( [nom] => '+m[0]+' [narx] => '+m[1]+' [soni] => '+m[2]+' )';}).join('\n')+(hit.length>3?'\n    … yana '+(hit.length-3)+' ta':'')+'\n)'],
-        [5,'7. foreach + htmlspecialchars → HTML 在线查看',hit===null?'<p>发生了错误.请稍后再试一次.</p>':'<p>«'+esc(q)+'» bo‘yicha '+hit.length+' ta natija</p>\n<table>\n'+hit.slice(0,3).map(function(m){return '  <tr><td>'+esc(m[0])+'</td><td>'+fmt(m[1])+' so‘m</td><td>'+(m[2]>0?'Bor':'Tugagan')+'</td></tr>';}).join('\n')+(hit.length>3?'\n  …':'')+'\n</table>'],
-        [6,'8. 浏览器绘制页面',hit===null?'😕 Xatolik sahifasi':(hit.length?hit.map(function(m){return (m[2]>0?'🟢 ':'⚪ ')+m[0]+' — '+fmt(m[1])+' so‘m'+(m[2]>0?'':' (tugagan)');}).join('\n'):'没有发现任何内容')+'\n\n⏱ Butun sayohat odatda bir necha o‘n millisekund davom etadi.']
+        [0,'1. 浏览器发送请求','GET /qidiruv.php?q='+enc+' HTTP/1.1\nHost: dokon.uz\nAccept: text/html\n\n// 空格编码为“+”，特殊字符编码为 %XX'],
+        [1,'2. Apache 把 .php 文件交给 PHP','Apache: «/qidiruv.php — .php kengaytmali fayl»\n→ PHP interpretatori ishga tushadi\n→ $_GET = [\'q\' => \''+q+'\']'],
+        [2,'3. PHP 预处理查询','require \'db.php\';            // PDO ulanishi\n$q = trim($_GET[\'q\'] ?? \'\');\n'+(bad?'// ⚠ XAVFLI: qiymat SQL matniga yopishtirildi\n$sql = "SELECT … WHERE nom LIKE \'%$q%\' …";\n$pdo->query($sql);':'$st = $pdo->prepare(\'SELECT … WHERE nom LIKE ? …\');\n$st->execute([\'%\' . $q . \'%\']);')],
+        [3,'4. PDO 发送给服务器（3306 端口）',bad?('SQL 语句（单行）：\n'+sqlTxt+(inj?'\n\n⚠ 引号改变了查询结构！输入的文本现在成了 SQL 代码的一部分。':'')):('1) SQL 模板：\n'+sqlTxt+'\n2) 值单独传递：[\'%'+q+'%\']\n\n✓ 无论值是什么，它都只是数据——不会被当作代码读取。')],
+        [4,'5. MySQL 执行并返回结果',hit===null?'ERROR 1064 (42000): You have an error in your SQL syntax…\n\n// 引号破坏了查询。攻击者正是借助此类错误\n// 来“摸索”数据库结构。':((allRows?'⚠ WHERE 条件变成恒为 TRUE → 返回所有行！\n\n':'')+hit.length+' rows in set\n+'+'-'.repeat(30)+'+\n'+hit.map(function(m){return '| '+m[0]+' | '+m[1]+' | '+m[2]+' |';}).join('\n'))],
+        [2,'6. PHP 把结果取到数组中：fetchAll()',hit===null?'PDOException → catch → 向用户显示“发生错误”':'print_r($natija);\nArray\n(\n'+hit.slice(0,3).map(function(m,i){return '    ['+i+'] => Array ( [nom] => '+m[0]+' [narx] => '+m[1]+' [soni] => '+m[2]+' )';}).join('\n')+(hit.length>3?'\n    … 还有 '+(hit.length-3)+' ta':'')+'\n)'],
+        [5,'7. foreach + htmlspecialchars → HTML',hit===null?'<p>发生错误，请稍后再试。</p>':'<p>«'+esc(q)+'» 的查询结果： '+hit.length+' 条</p>\n<table>\n'+hit.slice(0,3).map(function(m){return '  <tr><td>'+esc(m[0])+'</td><td>'+fmt(m[1])+' 苏姆</td><td>'+(m[2]>0?'Bor':'Tugagan')+'</td></tr>';}).join('\n')+(hit.length>3?'\n  …':'')+'\n</table>'],
+        [6,'8. 浏览器绘制页面',hit===null?'😕 错误页面':(hit.length?hit.map(function(m){return (m[2]>0?'🟢 ':'⚪ ')+m[0]+' — '+fmt(m[1])+' 苏姆'+(m[2]>0?'':' (tugagan)');}).join('\n'):'没有找到任何内容 🤷')+'\n\n⏱ 整个过程通常只需几十毫秒。']
       ];
       k=-1;
     }
@@ -1098,13 +1098,13 @@ function chiz(rows) {
 chiz(natija);
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"return window.narxFormat(6490000)==='6 490 000 so‘m' && window.narxFormat(65000)==='65 000 so‘m';","nom":"价格格式：6 490 000 苏姆，65 000 苏姆"},
-   {"js":"return window.narxFormat(990)==='990 so‘m' && window.narxFormat(1000)==='1 000 so‘m' && window.narxFormat(0)==='0 so‘m';","nom":"价格格式： 小数 （990， 1 000， 0）"},
-   {"js":"return document.querySelectorAll('#t tr').length===4;","nom":"在表中使用4行"},
-   {"js":"var c=document.querySelectorAll('#t tr')[0].children; return c.length===3 && c[0].textContent==='Lenovo IdeaPad 3 noutbuk' && c[1].textContent==='6 490 000 so‘m' && c[2].textContent==='Bor (12 ta)';","nom":"第一行：名称，价格， 黄金 （12个）"},
-   {"js":"var r=document.querySelectorAll('#t tr')[1]; return r.classList.contains('yoq') && r.children[2].textContent==='Tugagan' && !document.querySelectorAll('#t tr')[0].classList.contains('yoq');","nom":"soni = 0 → «Tugagan» va yoq klassi (faqat shu qatorda)"},
-   {"js":"var r=document.querySelectorAll('#t tr')[2]; return r.querySelector('b')===null && r.children[0].textContent.indexOf('<b>')>=0;","nom":"输出 HTML 符号作为文本 （不包括 CSS）"},
-   {"js":"window.chiz([{nom:'X',narx:1,soni:1}]); var n=document.querySelectorAll('#t tr').length; window.chiz(window.natija); return n===1;","nom":"chiz() qayta chaqirilganda jadval tozalanadi"}
+   {"js":"return window.narxFormat(6490000)==='6 490 000 so‘m' && window.narxFormat(65000)==='65 000 so‘m';","nom":"narxFormat：“6 490 000 so‘m”、“65 000 so‘m”"},
+   {"js":"return window.narxFormat(990)==='990 so‘m' && window.narxFormat(1000)==='1 000 so‘m' && window.narxFormat(0)==='0 so‘m';","nom":"narxFormat：较小的数（990、1 000、0）"},
+   {"js":"return document.querySelectorAll('#t tr').length===4;","nom":"表格中有 4 行"},
+   {"js":"var c=document.querySelectorAll('#t tr')[0].children; return c.length===3 && c[0].textContent==='Lenovo IdeaPad 3 noutbuk' && c[1].textContent==='6 490 000 so‘m' && c[2].textContent==='Bor (12 ta)';","nom":"第一行：名称、价格、“Bor (12 ta)”"},
+   {"js":"var r=document.querySelectorAll('#t tr')[1]; return r.classList.contains('yoq') && r.children[2].textContent==='Tugagan' && !document.querySelectorAll('#t tr')[0].classList.contains('yoq');","nom":"soni = 0 → “Tugagan”及 yoq 类（仅该行）"},
+   {"js":"var r=document.querySelectorAll('#t tr')[2]; return r.querySelector('b')===null && r.children[0].textContent.indexOf('<b>')>=0;","nom":"HTML 字符按文本输出（没有 XSS）"},
+   {"js":"window.chiz([{nom:'X',narx:1,soni:1}]); var n=document.querySelectorAll('#t tr').length; window.chiz(window.natija); return n===1;","nom":"再次调用 chiz() 时表格会被清空"}
   ]</script></div>
   <details class="qa"><summary>💡 参考答案（JS）：请先自己试一试</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">narxFormat</span>(n) {
@@ -1126,10 +1126,10 @@ chiz(natija);
 }</pre></details>
 
   <div class="w-trials" data-title="猜一猜：PDO 会怎样回应？"><script type="application/json">
-  [{"t":"Topilmagan yozuv","task":"<pre class=\"code\">$st = $pdo-&gt;prepare('SELECT * FROM mahsulotlar WHERE id = ?');\n$st-&gt;execute([999]);   // bunday id yo‘q\nvar_dump($st-&gt;fetch());</pre>","predict":{"q":"Natija?","o":["NULL","bool(false)","array(0) {}","PDOException"],"a":1},"result":"<code>bool(false)</code>","why":"<code>fetch()</code> qator qolmaganida <code>false</code> qaytaradi. Shuning uchun: <code>$m = $st-&gt;fetch(); if (!$m) { http_response_code(404); … }</code>","more":"<code>fetchAll()</code> esa bunday holatda bo‘sh massiv <code>[]</code> qaytaradi."},
-   {"t":"Noto‘g‘ri parol","task":"<pre class=\"code\">$pdo = new PDO('mysql:host=localhost;dbname=dokon', 'root', 'xato_parol');</pre>","predict":{"q":"什么是 （没有try/catch）？","o":["$pdo = null bo‘ladi","致命错误：未获取的 PDOException： SQLSTATE[HY000] [1045] 访问被拒绝...","警告显示，脚本继续","没有  稍后检查连接"],"a":1},"result":"<b>致命错误： 未捕获的 PDOException</b> … <code>[1045] Access denied for user 'root'@'localhost'</code>","why":"在连接错误时，PDO 构造者总是会抛出异常. 如果没有发现在该异常中，则将脚本停止运行，并且 <code>display_errors</code> 如果选中，则会显示的消息.","more":"因此连接 <code>try/catch</code> 而对用户来说则是一个整体信息."},
-   {"t":"Kodlash ko‘rsatilmagan","task":"<p>DSN’da <code>charset=utf8mb4</code> yozilmagan, baza esa utf8mb4. Ba’zi eski sozlamalarda ulanish <code>latin1</code> bo‘lib qoladi.</p>","predict":{"q":"页面上的\"过去日期\"应该是什么样子？","o":["To‘g‘ri","过去的几天或过去的几天","Bo‘sh satr","PHP xatosi"],"a":1},"result":"过去的日期或问号","why":"字节被解读为其他编码，出现 （mojibake）.","more":"Doim: <code>…;charset=utf8mb4</code> DSN’da + <code>&lt;meta charset=\"utf-8\"&gt;</code> sahifada."},
-   {"t":"fetchColumn()","task":"<pre class=\"code\">$n = $pdo-&gt;query('SELECT COUNT(*) FROM mahsulotlar WHERE soni = 0')-&gt;fetchColumn();\necho \"Tugagan: $n ta\";</pre>","predict":{"q":"对于这十个产品的表，结果是什么？","o":["Tugagan: 2 ta","结束： 数组","Tugagan: 1 ta","错误"],"a":0},"result":"<code>Tugagan: 2 ta</code>","why":"<code>fetchColumn()</code> birinchi qatorning birinchi ustunini — bu yerda COUNT natijasini — qaytaradi (HP 250 G9 va Python kitobi)."}]
+  [{"t":"未找到记录","task":"<pre class=\"code\">$st = $pdo-&gt;prepare('SELECT * FROM mahsulotlar WHERE id = ?');\n$st-&gt;execute([999]);   // 没有这个 id\nvar_dump($st-&gt;fetch());</pre>","predict":{"q":"结果是什么？","o":["NULL","bool(false)","array(0) {}","PDOException"],"a":1},"result":"<code>bool(false)</code>","why":"没有剩余行时，<code>fetch()</code> 返回 <code>false</code>。因此：<code>$m = $st-&gt;fetch(); if (!$m) { http_response_code(404); … }</code>","more":"而 <code>fetchAll()</code> 在这种情况下返回空数组 <code>[]</code>。"},
+   {"t":"密码错误","task":"<pre class=\"code\">$pdo = new PDO('mysql:host=localhost;dbname=dokon', 'root', 'xato_parol');</pre>","predict":{"q":"会发生什么（没有 try/catch）？","o":["$pdo 变为 null","Fatal error: Uncaught PDOException: SQLSTATE[HY000] [1045] Access denied…","出现警告，脚本继续执行","什么也不发生——连接稍后才检查"],"a":1},"result":"<b>Fatal error: Uncaught PDOException</b> … <code>[1045] Access denied for user 'root'@'localhost'</code>","why":"连接出错时 PDO 构造函数总会抛出异常。未捕获的异常会终止脚本，如果开启了 <code>display_errors</code>，还会把信息显示在屏幕上。","more":"所以连接要放在 <code>try/catch</code> 中，给用户只显示通用提示。"},
+   {"t":"未指定编码","task":"<p>DSN 中没有写 <code>charset=utf8mb4</code>，而数据库是 utf8mb4。在某些旧配置下，连接仍为 <code>latin1</code>。</p>","predict":{"q":"“O‘tkan kunlar”在页面上可能显示成什么样？","o":["正确","“Oâ€˜tkan kunlar”或“O?tkan kunlar”","空字符串","PHP 错误"],"a":1},"result":"“Oâ€˜tkan kunlar”或问号","why":"字节被当作另一种编码解释——于是出现“乱码”（mojibake）。","more":"务必：DSN 中写 <code>…;charset=utf8mb4</code> + 页面中写 <code>&lt;meta charset=\"utf-8\"&gt;</code>。"},
+   {"t":"fetchColumn()","task":"<pre class=\"code\">$n = $pdo-&gt;query('SELECT COUNT(*) FROM mahsulotlar WHERE soni = 0')-&gt;fetchColumn();\necho \"Tugagan: $n ta\";</pre>","predict":{"q":"对上面含 10 件商品的表，结果是什么？","o":["Tugagan: 2 ta","Tugagan: Array ta","Tugagan: 1 ta","错误"],"a":0},"result":"<code>Tugagan: 2 ta</code>","why":"<code>fetchColumn()</code> 返回第一行第一列——这里即 COUNT 的结果（HP 250 G9 和 Python 书）。"}]
   </script></div>
 </section>
 
@@ -1225,7 +1225,7 @@ $st-&gt;<span class="tb">execute</span>([$id]);
   (function(){
     var w=document.getElementById('m13-crud'); if(!w) return;
     var $=function(s){return w.querySelector(s);};
-    var BOSH=[[1,'O‘tkan kunlar','Abdulla Qodiriy',1926,4],[2,'Mehrobdan chayon','Abdulla Qodiriy',1929,2],[3,'骑着黄色的巨人','Xudoyberdi To‘xtaboyev',1968,6],[4,'Ufq','Said Ahmad',1964,3]];
+    var BOSH=[[1,'O‘tkan kunlar','Abdulla Qodiriy',1926,4],[2,'Mehrobdan chayon','Abdulla Qodiriy',1929,2],[3,'Sariq devni minib','Xudoyberdi To‘xtaboyev',1968,6],[4,'Ufq','Said Ahmad',1964,3]];
     var rows, nextId, edit=null, hl={};
     function reset(){ rows=BOSH.map(function(r){return r.slice();}); nextId=5; edit=null; hl={}; $('.m13-save').textContent='➕ 添加'; ['nom','mua','yil','son'].forEach(function(k){$('.m13-'+k).value='';}); ['http','php','sql','res'].forEach(function(k){$('.m13-'+k).textContent=k==='http'?'请执行一个操作……':'';}); draw(); }
     function q(s){return "'"+String(s).replace(/'/g,"''")+"'";}
@@ -1237,13 +1237,13 @@ $st-&gt;<span class="tb">execute</span>([$id]);
         r.forEach(function(x){var td=document.createElement('td'); td.textContent=x; tr.appendChild(td);});
         var td=document.createElement('td'); td.className='a';
         var e=document.createElement('button'); e.type='button'; e.className='btn sm'; e.textContent='✏'; e.title='Tahrirlash';
-        e.addEventListener('click',function(){ edit=r[0]; $('.m13-nom').value=r[1]; $('.m13-mua').value=r[2]; $('.m13-yil').value=r[3]; $('.m13-son').value=r[4]; $('.m13-save').textContent='💾 Saqlash (#'+r[0]+')';
-          show('GET /kutubxona/admin/tahrir.php?id='+r[0]+' HTTP/1.1',"$st = $pdo->prepare('SELECT * FROM kitoblar WHERE id = ?');\n$st->execute(["+r[0]+"]);\n$kitob = $st->fetch();   // forma shu qiymatlar bilan to‘ldiriladi","SELECT * FROM kitoblar WHERE id = "+r[0]+";","1 行 → 已填写的表单 （读取R）",false); });
-        var d=document.createElement('button'); d.type='button'; d.className='btn sm'; d.textContent='🗑'; d.title='O‘chirish';
+        e.addEventListener('click',function(){ edit=r[0]; $('.m13-nom').value=r[1]; $('.m13-mua').value=r[2]; $('.m13-yil').value=r[3]; $('.m13-son').value=r[4]; $('.m13-save').textContent='💾 保存（#'+r[0]+')';
+          show('GET /kutubxona/admin/tahrir.php?id='+r[0]+' HTTP/1.1',"$st = $pdo->prepare('SELECT * FROM kitoblar WHERE id = ?');\n$st->execute(["+r[0]+"]);\n$kitob = $st->fetch();   // 用这些值填充表单","SELECT * FROM kitoblar WHERE id = "+r[0]+";","1 行 → 表单已填充（R——读取）",false); });
+        var d=document.createElement('button'); d.type='button'; d.className='btn sm'; d.textContent='🗑'; d.title='删除';
         d.addEventListener('click',function(){ del(r[0]); });
         td.appendChild(e); td.appendChild(d); tr.appendChild(td); tb.appendChild(tr);
       });
-      if(!rows.length){ var tr=document.createElement('tr'); var c=document.createElement('td'); c.colSpan=6; c.textContent='没有表😱 （SELECT * FROM书籍 → 0 rows）'; tr.appendChild(c); tb.appendChild(tr); }
+      if(!rows.length){ var tr=document.createElement('tr'); var c=document.createElement('td'); c.colSpan=6; c.textContent='表空了 😱（SELECT * FROM kitoblar → 0 rows）'; tr.appendChild(c); tb.appendChild(tr); }
       setTimeout(function(){ hl={}; },50);
     }
     function show(h,p,s,r,bad){ $('.m13-http').textContent=h; $('.m13-php').textContent=p; $('.m13-sql').textContent=s; $('.m13-res').textContent=r; $('.m13-sql').classList.toggle('bad',!!bad); $('.m13-res').classList.toggle('bad',!!bad); }
@@ -1253,29 +1253,29 @@ $st-&gt;<span class="tb">execute</span>([$id]);
       if(nw){ n=rows.length; rows=[]; }
       else { n=rows.filter(function(r){return r[0]===id;}).length; rows=rows.filter(function(r){return r[0]!==id;}); }
       show('POST /kutubxona/admin/ochir.php HTTP/1.1\nContent-Type: application/x-www-form-urlencoded\n\n'+body,
-        nw?"$st = $pdo->prepare('DELETE FROM kitoblar');   // 💀 WHERE yo‘q!\n$st->execute();":"$st = $pdo->prepare('DELETE FROM kitoblar WHERE id = ?');\n$st->execute(["+id+"]);",
+        nw?"$st = $pdo->prepare('DELETE FROM kitoblar');   // 💀 没有 WHERE！\n$st->execute();":"$st = $pdo->prepare('DELETE FROM kitoblar WHERE id = ?');\n$st->execute(["+id+"]);",
         nw?'DELETE FROM kitoblar;':'DELETE FROM kitoblar WHERE id = '+id+';',
-        '$st->rowCount() = '+n+(nw?'\n⚠ BARCHA kitoblar o‘chirildi! Zaxira nusxa (backup) bormi?..':' → 删除了1本书'),nw);
+        '$st->rowCount() = '+n+(nw?'\n⚠ 所有图书都被删除了！有备份（backup）吗？……':' → 删除了 1 本书'),nw);
       if(edit===id) reset2(); draw();
     }
     function reset2(){ edit=null; $('.m13-save').textContent='➕ 添加'; ['nom','mua','yil','son'].forEach(function(k){$('.m13-'+k).value='';}); }
     $('.m13-save').addEventListener('click',function(){
       var nom=$('.m13-nom').value.trim(), mua=$('.m13-mua').value.trim(), yil=parseInt($('.m13-yil').value,10), son=parseInt($('.m13-son').value,10);
-      if(!nom||!mua||isNaN(yil)||isNaN(son)){ show('(so‘rov yuborilmadi)','// Server tekshiruvi: barcha maydonlar to‘ldirilishi va yil, soni butun son bo‘lishi kerak','—','验证错误：请填写空格',true); return; }
+      if(!nom||!mua||isNaN(yil)||isNaN(son)){ show('（未发送查询）','// 服务器端检查：所有字段必填，年份和数量必须是整数','—','✕ 校验错误：请填写字段',true); return; }
       var body='nom='+enc(nom)+'&muallif='+enc(mua)+'&yil='+yil+'&soni='+son;
       if(edit===null){
         var id=nextId++; rows.push([id,nom,mua,yil,son]); hl[id]='flash';
         show('POST /kutubxona/admin/qosh.php HTTP/1.1\nContent-Type: application/x-www-form-urlencoded\n\n'+body,
           "$st = $pdo->prepare('INSERT INTO kitoblar (nom, muallif, yil, soni) VALUES (?, ?, ?, ?)');\n$st->execute([$nom, $muallif, $yil, $soni]);\n$id = $pdo->lastInsertId();\nheader(\"Location: kitoblar.php\", true, 303);",
-          'INSERT INTO kitoblar (nom, muallif, yil, soni)\nVALUES ('+q(nom)+', '+q(mua)+', '+yil+', '+son+');\n-- qiymatlar SQL matniga emas, alohida yuborildi',
+          'INSERT INTO kitoblar (nom, muallif, yil, soni)\nVALUES ('+q(nom)+', '+q(mua)+', '+yil+', '+son+');\n-- 值是单独发送的，并未写进 SQL 文本',
           '$st->rowCount() = 1\n$pdo->lastInsertId() = "'+id+'"\n→ 303 → GET kitoblar.php (PRG)',false);
       } else {
         var nw=$('.m13-nowhere').checked, n=0;
         rows.forEach(function(r){ if(nw||r[0]===edit){ r[1]=nom; r[2]=mua; r[3]=yil; r[4]=son; n++; hl[r[0]]=nw?'red':'flash'; } });
         show('POST /kutubxona/admin/tahrir.php HTTP/1.1\nContent-Type: application/x-www-form-urlencoded\n\nid='+edit+'&'+body,
-          nw?"$st = $pdo->prepare('UPDATE kitoblar SET nom = ?, muallif = ?, yil = ?, soni = ?');   // 💀 WHERE yo‘q!\n$st->execute([$nom, $muallif, $yil, $soni]);":"$st = $pdo->prepare('UPDATE kitoblar SET nom = ?, muallif = ?, yil = ?, soni = ? WHERE id = ?');\n$st->execute([$nom, $muallif, $yil, $soni, $id]);",
+          nw?"$st = $pdo->prepare('UPDATE kitoblar SET nom = ?, muallif = ?, yil = ?, soni = ?');   // 💀 没有 WHERE！\n$st->execute([$nom, $muallif, $yil, $soni]);":"$st = $pdo->prepare('UPDATE kitoblar SET nom = ?, muallif = ?, yil = ?, soni = ? WHERE id = ?');\n$st->execute([$nom, $muallif, $yil, $soni, $id]);",
           'UPDATE kitoblar SET nom = '+q(nom)+', muallif = '+q(mua)+', yil = '+yil+', soni = '+son+(nw?';':'\nWHERE id = '+edit+';'),
-          '$st->rowCount() = '+n+(nw?'\n⚠ '+n+' 这本书的全部内容都是一样的！':' → 更新了1本书'),nw);
+          '$st->rowCount() = '+n+(nw?'\n⚠ '+n+' 本书全部变得一模一样了！':' → 更新了 1 本书'),nw);
         reset2();
       }
       draw();
@@ -1379,12 +1379,12 @@ document.addEventListener('submit', function (e) {
 });
   </script>
   <script type="application/json" class="talablar">[
-   {"sel":"form[method=post i][action='tahrir.php']","nom":"Tahrirlash formasi: POST → tahrir.php"},
-   {"sel":"form[action='tahrir.php'] input[type=hidden][name=id][value='7']","nom":"Tahrirlashda yashirin id = 7"},
-   {"js":"var f=document.querySelector('form[action=\"tahrir.php\"]'); if(!f) return false; var n=f.querySelector('input[name=nom]'), s=f.querySelector('input[name=soni]'); return !!n && n.required && !!s && s.type==='number' && s.getAttribute('min')==='0';","nom":"nom (required) va soni (number, min=0)"},
-   {"sel":"form[method=post i][action='ochir.php'] input[type=hidden][name=id][value='7']","nom":"O‘chirish — alohida POST forma, yashirin id = 7"},
-   {"js":"var b=document.querySelector('form[action=\"ochir.php\"] button'); return !!b && b.getAttribute('type')==='submit';","nom":"O‘chirish formasida type=\"submit\" tugma"},
-   {"js":"return document.querySelector('a[href*=\"ochir.php\"]')===null;","nom":"ochir.php ga GET havola qolmadi"}
+   {"sel":"form[method=post i][action='tahrir.php']","nom":"编辑表单：POST → tahrir.php"},
+   {"sel":"form[action='tahrir.php'] input[type=hidden][name=id][value='7']","nom":"编辑时隐藏的 id = 7"},
+   {"js":"var f=document.querySelector('form[action=\"tahrir.php\"]'); if(!f) return false; var n=f.querySelector('input[name=nom]'), s=f.querySelector('input[name=soni]'); return !!n && n.required && !!s && s.type==='number' && s.getAttribute('min')==='0';","nom":"nom（required）和 soni（number，min=0）"},
+   {"sel":"form[method=post i][action='ochir.php'] input[type=hidden][name=id][value='7']","nom":"删除使用单独的 POST 表单，隐藏字段 id = 7"},
+   {"js":"var b=document.querySelector('form[action=\"ochir.php\"] button'); return !!b && b.getAttribute('type')==='submit';","nom":"删除表单中有 type=\"submit\" 按钮"},
+   {"js":"return document.querySelector('a[href*=\"ochir.php\"]')===null;","nom":"不再有指向 ochir.php 的 GET 链接"}
   ]</script>
   <script type="text/plain" class="yechim">
 <h3>✏ «O‘tkan kunlar» (id = 7)</h3>
@@ -1402,7 +1402,7 @@ document.addEventListener('submit', function (e) {
   </script></div>
 
   <div class="w-order" data-title="保存新订单：给步骤排序" data-desc="把 buyurtma.php 中的操作排成正确的顺序。"><script type="application/json">
-  ["<code>require 'db.php';</code> — PDO ulanishi","<code>$_POST</code> qiymatlarini olish va tekshirish","<code>$pdo-&gt;beginTransaction();</code>","<code>INSERT INTO buyurtmalar …</code> （准备 + 执行）","<code>UPDATE mahsulotlar SET soni = soni - ? …</code>","<code>$pdo-&gt;commit();</code>","<code>header('Location: rahmat.php', true, 303); exit;</code>"]
+  ["<code>require 'db.php';</code>——PDO 连接","获取并校验 <code>$_POST</code> 的值","<code>$pdo-&gt;beginTransaction();</code>","<code>INSERT INTO buyurtmalar …</code>（prepare + execute）","<code>UPDATE mahsulotlar SET soni = soni - ? …</code>","<code>$pdo-&gt;commit();</code>","<code>header('Location: rahmat.php', true, 303); exit;</code>"]
   </script></div>
 </section>
 
@@ -1436,23 +1436,23 @@ document.addEventListener('submit', function (e) {
     <div><span class="e">📸</span><b>Instagram</b>发帖是 C，浏览动态是 R，编辑是 U，删除是 D。</div>
   </div>
   <div class="w-match" data-title="任务与 PDO 方法"><script type="application/json">
-  [["根据id获取一个产品","<code>fetch()</code>"],["列出该类别的所有产品","<code>fetchAll()</code>"],["获取产品数量 （COUNT）","<code>fetchColumn()</code>"],["新账本的 ID","<code>lastInsertId()</code>"],["UPDATE 影响的行数","<code>rowCount()</code>"],["同时取消订单和仓库的更改","<code>rollBack()</code>"]]
+  [["按 id 获取一件商品","<code>fetch()</code>"],["某类别下所有商品的列表","<code>fetchAll()</code>"],["获取缺货商品数量（COUNT）","<code>fetchColumn()</code>"],["分配给新书的 id","<code>lastInsertId()</code>"],["UPDATE 影响了多少行","<code>rowCount()</code>"],["同时撤销订单和库存变动","<code>rollBack()</code>"]]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 13 结业测试"><script type="application/json">
-  [{"q":"什么是MySQL服务器的默认端口？","o":["3306","80","443","8080"],"a":0,"e":"80/443 网络服务器 （HTTP/HTTPS）， 3306  MySQL/MariaDB."},
-   {"q":"关于 MariaDB，哪一个是正确的？","o":["由MySQL创始人发起的，几乎完全与MySQL兼容的开源分叉","微软商用数据库","仅用于 SQLite 的图形界面","内置的 PHP 库"],"a":0,"e":"2009-yilda M. Videnius boshlagan; XAMPP’da standart."},
-   {"q":"什么是最好的存储方式？","o":["DECIMAL(12,2)","FLOAT","VARCHAR(20)","TEXT"],"a":0,"e":"DECIMAL — aniq o‘nli kasr; FLOAT yaxlitlash xatolariga olib keladi."},
-   {"q":"哪个是正确的 PDO DSN？","o":["<code>mysql:host=localhost;dbname=dokon;charset=utf8mb4</code>","<code>mysql://root@localhost/dokon</code>","<code>host=localhost&amp;db=dokon</code>","<code>pdo:mysql:dokon</code>"],"a":0,"e":"驱动程序前，然后是以直角分隔的参数."},
-   {"q":"如何执行用户输入值的查询？","o":["<code>prepare()</code> + <code>execute([$qiymat])</code>","<code>query(\"… '$qiymat'\")</code>","<code>exec(\"… $qiymat\")</code>","<code>addslashes()</code> bilan satrga qo‘shib"],"a":0,"e":"在预备查询中，值将独立于SQL代码."},
-   {"q":"<code>$st-&gt;fetch()</code> natija qolmaganida nima qaytaradi?","o":["<code>false</code>","<code>null</code>","<code>[]</code>","<code>0</code>"],"a":0,"e":"Shu sababli <code>if (!$m)</code> bilan 404 qaytariladi."},
-   {"q":"在INSERT之后，如何获得新条目的AUTO_INCREMENT id？","o":["<code>$pdo-&gt;lastInsertId()</code>","<code>$st-&gt;rowCount()</code>","<code>SELECT MAX(id)</code> — doim ishonchli","<code>$st-&gt;fetch()</code>"],"a":0,"e":"<code>MAX(id)</code> parallel so‘rovlarda boshqa foydalanuvchining id sini qaytarishi mumkin."},
-   {"q":"<code>DELETE FROM kitoblar;</code> nima qiladi?","o":["删除表中的所有行","永久删除 （DROP）","会报错 — WHERE 是必需的","仅删除第一行"],"a":0,"e":"表格结构将保留，但所有数据都会被删除. 请记住 WHERE！"},
-   {"q":"在 CRUD 中的 U 字符对应的 SQL 指令？","o":["UPDATE","UNION","USE","UNIQUE"],"a":0,"e":"创建INSERT，阅读选择，更新UPDATE，删除DELETE"},
-   {"q":"什么可以用来写订单，减少库存数量以\"全部或没有\"？","o":["交易： beginTransaction / commit / rollBack （转载）","Ikkita alohida query()","Sessiya","Indeks"],"a":0,"e":"Xato bo‘lsa rollBack() ikkala o‘zgarishni ham bekor qiladi."}]
+  [{"q":"MySQL 服务器默认运行在哪个端口？","o":["3306","80","443","8080"],"a":0,"e":"80/443 是 Web 服务器（HTTP/HTTPS），3306 是 MySQL/MariaDB。"},
+   {"q":"关于 MariaDB，哪种说法正确？","o":["MySQL 创始人发起的开源分支，与 MySQL 几乎完全兼容","Microsoft 的商业数据库","仅用于 SQLite 的图形界面","PHP 的内部库"],"a":0,"e":"M. Widenius 于 2009 年发起；XAMPP 默认使用。"},
+   {"q":"存储金额最合适的类型是哪个？","o":["DECIMAL(12,2)","FLOAT","VARCHAR(20)","TEXT"],"a":0,"e":"DECIMAL 是精确小数；FLOAT 会导致舍入误差。"},
+   {"q":"哪个 PDO DSN 是正确的？","o":["<code>mysql:host=localhost;dbname=dokon;charset=utf8mb4</code>","<code>mysql://root@localhost/dokon</code>","<code>host=localhost&amp;db=dokon</code>","<code>pdo:mysql:dokon</code>"],"a":0,"e":"先写驱动前缀，再写用分号分隔的参数。"},
+   {"q":"带用户输入值的查询应如何执行？","o":["<code>prepare()</code> + <code>execute([$qiymat])</code>","<code>query(\"… '$qiymat'\")</code>","<code>exec(\"… $qiymat\")</code>","用 <code>addslashes()</code> 处理后拼进字符串"],"a":0,"e":"在预处理语句中，值与 SQL 代码分开发送。"},
+   {"q":"没有剩余结果时，<code>$st-&gt;fetch()</code> 返回什么？","o":["<code>false</code>","<code>null</code>","<code>[]</code>","<code>0</code>"],"a":0,"e":"所以用 <code>if (!$m)</code> 判断并返回 404。"},
+   {"q":"INSERT 之后如何获取新记录的 AUTO_INCREMENT id？","o":["<code>$pdo-&gt;lastInsertId()</code>","<code>$st-&gt;rowCount()</code>","<code>SELECT MAX(id)</code> 总是可靠的","<code>$st-&gt;fetch()</code>"],"a":0,"e":"并发请求时，<code>MAX(id)</code> 可能返回别的用户的 id。"},
+   {"q":"<code>DELETE FROM kitoblar;</code> 会做什么？","o":["删除表中所有行","彻底删除整张表（DROP）","会报错 — WHERE 是必需的","只删除第一行"],"a":0,"e":"表结构保留，但数据全部删除。别忘了 WHERE！"},
+   {"q":"CRUD 中的 U 对应哪个 SQL 命令？","o":["UPDATE","UNION","USE","UNIQUE"],"a":0,"e":"Create–INSERT、Read–SELECT、Update–UPDATE、Delete–DELETE。"},
+   {"q":"要以“要么全部成功，要么全不执行”的方式写订单并扣减库存，用什么？","o":["事务：beginTransaction / commit / rollBack","两次单独的 query()","会话","索引"],"a":0,"e":"出错时 rollBack() 会撤销两项修改。"}]
   </script></div>
 </section>
 
@@ -1482,18 +1482,18 @@ document.addEventListener('submit', function (e) {
     <li>用 PHP（PDO）编写 4 个页面：文章列表（用 JOIN 显示作者和分类）、单篇文章及其评论、添加评论（INSERT，POST）、编辑文章（UPDATE）。</li>
   </ol>
   <div class="w-variant" data-title="个人任务（博客类型与附加要求）"><script type="application/json">
-  ["Universitet yangiliklari blogi + teglar (maqola_teglar N:M jadvali).",
-   "编程博客 + 代码片段的单独表 （语言，代码文本）.",
-   "旅游博客+地点表 （城市，国家，坐标） 和排名.",
-   "一个博客 + 配方成分 （量，单位）.",
-   "这是一本书评价博客，一本书排行榜和15的评分.",
-   "体育新闻博客 + 球队和比赛结果表.",
-   "学生创作博客 + 主持状态 （ENUM：正在等待，已批准，已拒绝）.",
-   "技术评论博客 + 产品和喜欢的表 （用户文章是一对独一无二）.",
-   "照片博客 + 图片表 （文件路径，大小，链接到文章，序号）.",
-   "Ilmiy-ommabop blog + manbalar (adabiyotlar) jadvali va maqola–manba N:M bog‘lanishi.",
-   "多作者博客 + 角色 （作者，编辑，管理员） 和文章版本历史.",
-   "播客博客 + 节目 （音频文件路径，持续时间为秒） 和订阅表."]
+  ["大学新闻博客 + 标签（maqola_teglar 多对多表）。",
+   "编程博客 + 代码片段单独建表（语言、代码内容）。",
+   "旅行博客 + 地点表（城市、国家、坐标）和评分。",
+   "烹饪博客 + 菜谱配料（用量、计量单位）。",
+   "书评博客 + 图书表和 1–5 分评分。",
+   "体育新闻博客 + 球队和比赛结果表。",
+   "学生作品博客 + 审核状态（ENUM：待审核、已通过、已驳回）。",
+   "科技评测博客 + 产品表和“点赞”表（用户–文章组合唯一）。",
+   "图片博客 + 图片表（文件路径、尺寸、所属文章、顺序号）。",
+   "科普博客 + 来源（参考文献）表及文章与来源的多对多关系。",
+   "多作者博客 + 角色（作者、编辑、管理员）和文章版本历史。",
+   "播客博客 + 节目（音频文件路径、时长（秒））和订阅者表。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1691,7 +1691,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1705,7 +1705,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1714,7 +1714,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1726,7 +1726,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','记住快捷键');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>全部快捷键</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>操作</th><th>按键</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' 或 ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1837,7 +1837,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

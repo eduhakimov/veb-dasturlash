@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/1_Maruza_darslari/15_Veb_xavfsizlik_SEO_va_zamonaviy_texnologiyalar.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/1_Maruza_darslari/15_Veb_xavfsizlik_SEO_va_zamonaviy_texnologiyalar.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/1_Maruza_darslari/15_Veb_xavfsizlik_SEO_va_zamonaviy_texnologiyalar.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/1_Maruza_darslari/15_Veb_xavfsizlik_SEO_va_zamonaviy_texnologiyalar.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/1_Maruza_darslari/15_Veb_xavfsizlik_SEO_va_zamonaviy_texnologiyalar.html">
 </head>
 <body data-prog="veb">
-<script type="application/json" id="lesson-meta">{"id": "M15", "kind": "maruza", "num": 15, "prog": "veb", "title": "Web 安全、SEO 与现代技术", "lead": "你写的网站能运行了——现在该<b>保护它</b>并让它<b>能被找到</b>。通过一个评论框“偷走”整个网站、用一个引号无密码变成管理员、从别人的网站转走钱——这些不是童话，而是最常见的攻击。本课中你将在安全的模拟器里“亲手”实施XSS、SQL注入和CSRF攻击，看看HTTPS那把锁的内部，设置Google和Telegram如何“看到”你的网站，并使用Web服务的通用语言——JSON和XML。", "duration": "2 个学时（80 分钟）", "goals": ["解释 XSS、SQL 注入和 CSRF 攻击的原理，并运用相应的防护方法（htmlspecialchars、prepared statement、CSRF token、SameSite）", "用 JavaScript 编写将用户文本安全输出到 HTML 的函数", "阐述 HTTPS 和 TLS 如何保证机密性、完整性和真实性，以及证书与 CA 链的作用", "为页面正确编写 title、meta description、canonical 和 Open Graph 标签", "编写sitemap.xml和robots.txt文件，并解释它们在SEO中的作用", "比较JSON和XML格式，在JavaScript中读取它们（JSON.parse、DOMParser）并显示到页面上"], "plan": ["常见漏洞（XSS、SQL 注入、CSRF）", "HTTPS 与 SSL/TLS", "元标签与站点地图", "XML、JSON、AJAX"], "file": "15_Veb_xavfsizlik_SEO_va_zamonaviy_texnologiyalar.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M15", "kind": "maruza", "num": 15, "prog": "veb", "title": "Web 安全、SEO 与现代技术", "lead": "你写的网站能运行了——现在该<b>保护它</b>并让它<b>能被找到</b>。通过一个评论框“偷走”整个网站、用一个引号无密码变成管理员、从别人的网站转走钱——这些不是童话，而是最常见的攻击。本课中你将在安全的模拟器里“亲手”实施XSS、SQL注入和CSRF攻击，看看HTTPS那把锁的内部，设置Google和Telegram如何“看到”你的网站，并使用Web服务的通用语言——JSON和XML。", "duration": "2课时（80分钟）", "goals": ["解释 XSS、SQL 注入和 CSRF 攻击的原理，并运用相应的防护方法（htmlspecialchars、prepared statement、CSRF token、SameSite）", "用 JavaScript 编写将用户文本安全输出到 HTML 的函数", "阐述 HTTPS 和 TLS 如何保证机密性、完整性和真实性，以及证书与 CA 链的作用", "为页面正确编写 title、meta description、canonical 和 Open Graph 标签", "编写sitemap.xml和robots.txt文件，并解释它们在SEO中的作用", "比较JSON和XML格式，在JavaScript中读取它们（JSON.parse、DOMParser）并显示到页面上"], "plan": ["常见漏洞（XSS、SQL 注入、CSRF）", "HTTPS 与 SSL/TLS", "元标签与站点地图", "XML、JSON、AJAX"], "file": "15_Veb_xavfsizlik_SEO_va_zamonaviy_texnologiyalar.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo"></></span><span>Web 编程入门</span></a>
@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">先自己回想这个术语的含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="10个核心术语"><script type="application/json">
   [
-   {"t":"Zaiflik (vulnerability)","d":"软件中存在一个漏洞或缺陷，攻击者可以使用它来进行非法操作：窃取，修改和删除数据."},
-   {"t":"XSS (Cross-Site Scripting)","d":"攻击者在网站上入了JavaScript代码，并将其运行在其他用户的浏览器中.原因是用户文本没有被加载到HTML中."},
-   {"t":"SQL 注入 （SQL注入）","d":"用户输入的文本是否会被粘贴在SQL查询中，从而改变查询逻辑. 防护：准备声明"},
-   {"t":"CSRF (Cross-Site Request Forgery)","d":"如果一个陌生网站通过用户浏览器，使用他们的cookie发送请求到另一个站点 （比如转账），而他们不知道."},
-   {"t":"Prepared statement","d":"So‘rov shabloni (<code>WHERE login = ?</code>) va ma’lumot alohida yuboriladigan SQL so‘rov. Ma’lumot hech qachon kod sifatida talqin qilinmaydi."},
-   {"t":"HTTPS","d":"HTTP+TLS：浏览器和服务器之间的流量是加密的，完整性得到检查并通过证书验证了服务器的真实性. 标准端口为443."},
-   {"t":"SSL/ TLS 证书","d":"电子文件，链接域名和公钥，经证书授权机构 （CA） 数字签名认证."},
-   {"t":"Meta teglar","d":"<code>&lt;head&gt;</code> 里面的页面信息：编码，视图口，描述，机器人，Open Graph （：*） 等等."},
-   {"t":"Sayt xaritasi (sitemap.xml)","d":"一个 XML 文件，它向搜索引擎提供网站上重要页面的列表 （以及最近修改的日期）."},
-   {"t":"JSON","d":"JavaScript Object Notation 是一种由关键值对和数组组成的轻文本数据交换格式. 是现代API的主要语言."}
+   {"t":"漏洞（vulnerability）","d":"程序中的错误或缺陷，攻击者可利用它执行未授权操作：窃取、篡改、删除数据。"},
+   {"t":"跨站脚本攻击（XSS，Cross-Site Scripting）","d":"攻击者的 JavaScript 代码被“注入”网站，并在其他用户的浏览器中执行。原因是用户文本未经转义就输出到了 HTML。"},
+   {"t":"SQL injection（SQL 注入）","d":"用户输入的文本被拼接进 SQL 查询语句，改变了查询逻辑。防护方法是预处理语句（prepared statements）。"},
+   {"t":"跨站请求伪造（CSRF，Cross-Site Request Forgery）","d":"外部网站借用户的浏览器、带着其 cookie、在其不知情的情况下向另一个网站发送请求（例如转账）。"},
+   {"t":"预处理语句（Prepared statement）","d":"模板（<code>WHERE login = ?</code>）与数据分开发送的 SQL 查询。数据永远不会被当作代码解释。"},
+   {"t":"HTTPS","d":"HTTP + TLS：浏览器与服务器之间的流量经过加密和完整性校验，服务器身份由证书确认。标准端口为 443。"},
+   {"t":"SSL/TLS 证书","d":"把域名与公钥绑定、并由证书颁发机构（CA）数字签名确认的电子文件。"},
+   {"t":"Meta 标签","d":"<code>&lt;head&gt;</code> 中关于页面的信息：编码、viewport、描述（description）、robots、Open Graph（og:*）等。"},
+   {"t":"网站地图（sitemap.xml）","d":"向搜索引擎提供网站重要页面列表（及最后修改日期）的 XML 文件。"},
+   {"t":"JSON","d":"JavaScript Object Notation 是由键值对和数组组成的轻量级文本数据交换格式。现代 API 的主要语言。"}
   ]
   </script></div>
 </section>
@@ -746,29 +746,29 @@ code{color:var(--accent)}
     function hs(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');}
     var XAVF=/<\s*script|\bon[a-z]+\s*=|javascript\s*:|<\s*iframe/i;
     w.querySelectorAll('.m15-p').forEach(function(b){b.addEventListener('click',function(){ta.value=b.getAttribute('data-v');});});
-    w.querySelector('.m15-clr').addEventListener('click',function(){wall.innerHTML='';log.className='m15-log ok';log.textContent='Devor tozalandi.';});
+    w.querySelector('.m15-clr').addEventListener('click',function(){wall.innerHTML='';log.className='m15-log ok';log.textContent='留言墙已清空。';});
     w.querySelector('.m15-post').addEventListener('click',function(){
       var v=ta.value, c=document.createElement('div'); c.className='m15-c';
       var who=document.createElement('b'); who.textContent=(esc.checked?'Mehmon':'Mehmon')+': '; c.appendChild(who);
       var src=document.createElement('div'); src.className='m15-src';
       if(esc.checked){
         var t=document.createElement('span'); t.textContent=v; c.appendChild(t);
-        src.textContent='HTML manbada: <p>'+hs(v)+'</p>';
+        src.textContent='HTML 源码中：<p>'+hs(v)+'</p>';
         log.className='m15-log ok';
-        log.innerHTML=XAVF.test(v)?'✅ <b>Himoya ishladi.</b> Belgilar &amp;lt; &amp;gt; ko‘rinishiga o‘tdi — brauzer ularni <b>matn</b> sifatida ko‘rsatdi, kod bajarilmadi.':'✅ 文本已安全删除. 请注意： &lt;b&gt; 现在，它已经不再变得太厚了.';
+        log.innerHTML=XAVF.test(v)?'✅ <b>防护生效。</b>字符变成了 &amp;lt; &amp;gt;——浏览器把它们当作<b>文本</b>显示，代码没有执行。':'✅ 文本已安全输出。请注意：&lt;b&gt; 现在也不再加粗——它只是普通文本。';
       } else {
-        src.textContent='HTML manbada: <p>'+v+'</p>';
+        src.textContent='HTML 源码中：<p>'+v+'</p>';
         if(XAVF.test(v)){
           var e=document.createElement('span'); e.className='m15-evil'; e.textContent='☠ '+v; c.appendChild(e);
           log.className='m15-log bad';
-          log.innerHTML='☠ <b>这就是SSS！</b> 在真实网站上打开此代码页面 <b>每个客人</b> 在浏览器中执行'+(/cookie/i.test(v)?': uning cookie’si (sessiyasi) <code>evil.example</code> ga jo‘natilardi va hujumchi uning nomidan tizimga kirardi.':'假冒窗口或代表用户执行操作.')+' 启动保护并重新发射.';
+          log.innerHTML='☠ <b>XSS！</b>在真实网站上，这段代码会在打开页面的<b>每一位访客</b>的浏览器中执行'+(/cookie/i.test(v)?'：访客的 cookie（会话）会被发送到 <code>evil.example</code>，攻击者便能冒用其身份登录。':'，例如弹出假窗口或以用户名义执行操作。')+' 请开启防护后重新发布。';
         } else if(/<[a-z]/i.test(v)){
           var h=document.createElement('span'); h.textContent=v.replace(/<[^>]*>/g,''); h.style.fontWeight='700'; c.appendChild(h);
           log.className='m15-log bad';
-          log.innerHTML='标签 <b>作为 HTML</b> 没有人知道你在哪里. &lt;b&gt;，明天 &lt;script&gt; 门是打开的！';
+          log.innerHTML='⚠ 标签被当作 <b>HTML</b> 解释（文本变粗了）。今天是 &lt;b&gt;，明天就是 &lt;script&gt;——大门敞开！';
         } else {
           var p=document.createElement('span'); p.textContent=v; c.appendChild(p);
-          log.className='m15-log ok'; log.textContent='简单的文本没有问题.现在试试其中一个键吧.';
+          log.className='m15-log ok'; log.textContent='普通文本——没有问题。现在试试带 ☠ 的按钮之一。';
         }
       }
       c.appendChild(src); wall.appendChild(c);
@@ -823,9 +823,9 @@ document.getElementById('yubor').addEventListener('click', function () {
   <script type="application/json" class="talablar">[
    {"js":"return window.tozala('<b>')==='&lt;b&gt;'","nom":"tozala('<b>') → &lt;b&gt;"},
    {"js":"return window.tozala('a & b')==='a &amp; b'","nom":"& → &amp;"},
-   {"js":"return window.tozala('\"x\"')==='&quot;x&quot;' && window.tozala(\"it's\")==='it&#039;s'","nom":"qo‘shtirnoqlar: &quot; va &#039;"},
-   {"js":"return window.tozala('<a href=\"x\">')==='&lt;a href=&quot;x&quot;&gt;'","nom":"&amp; amp; 首次更换 （不允许重复）"},
-   {"js":"var i=document.getElementById('izoh');i.value='<img src=x onerror=\"window.xss=1\">';document.getElementById('yubor').click();var d=document.getElementById('devor');return !d.querySelector('img') && d.textContent.indexOf('<img')>=0","nom":"在墙上 <img> 攻击将作为文本下载 （不会创建标签）"}
+   {"js":"return window.tozala('\"x\"')==='&quot;x&quot;' && window.tozala(\"it's\")==='it&#039;s'","nom":"引号：&quot; 和 &#039;"},
+   {"js":"return window.tozala('<a href=\"x\">')==='&lt;a href=&quot;x&quot;&gt;'","nom":"& 最先被替换（没有二次转义）"},
+   {"js":"var i=document.getElementById('izoh');i.value='<img src=x onerror=\"window.xss=1\">';document.getElementById('yubor').click();var d=document.getElementById('devor');return !d.querySelector('img') && d.textContent.indexOf('<img')>=0","nom":"<img> 攻击以文本形式出现在留言墙上（不会生成标签）"}
   ]</script>
   </div>
   <details class="qa"><summary>💡 参考答案（JS）</summary><pre class="code">function tozala(s) {
@@ -886,14 +886,14 @@ $natija = $db-&gt;<span class="tb">query</span>($sql);     <span class="tc">// f
     function e(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
     function show(){
       var l=L.value,p=P.value;
-      if(pr.checked){ qv.innerHTML='SELECT * FROM users WHERE login = <span class="m15-pp">?</span> AND parol = <span class="m15-pp">?</span>\n<span style="color:#7C82A8">-- parametrlar alohida: </span>[<span class="m15-u">'+e(JSON.stringify(l))+'</span>, <span class="m15-u">'+e(JSON.stringify(p))+'</span>]'; }
+      if(pr.checked){ qv.innerHTML='SELECT * FROM users WHERE login = <span class="m15-pp">?</span> AND parol = <span class="m15-pp">?</span>\n<span style="color:#7C82A8">-- 参数单独发送：</span>[<span class="m15-u">'+e(JSON.stringify(l))+'</span>, <span class="m15-u">'+e(JSON.stringify(p))+'</span>]'; }
       else { qv.innerHTML="SELECT * FROM users WHERE login='<span class=\"m15-u\">"+e(l)+"</span>' AND parol='<span class=\"m15-u\">"+e(p)+"</span>'"; }
     }
     // mini SQL baholovchi: faqat WHERE sharti uchun
     function izohKes(s){ var q=false; for(var i=0;i<s.length;i++){ var c=s[i]; if(c==="'"){ if(q&&s[i+1]==="'"){i++;continue;} q=!q; } else if(!q){ if(c==='#') return {s:s.slice(0,i),q:q,cut:true}; if(c==='-'&&s[i+1]==='-') return {s:s.slice(0,i),q:q,cut:true}; } } return {s:s,q:q,cut:false}; }
     function tok(s){ var re=/\s*(?:('(?:[^']|'')*')|(\d+)|([A-Za-z_]+)|(=|<>|!=|\(|\)))/y, t=[], m; re.lastIndex=0; s=s.replace(/\s+$/,''); while(re.lastIndex<s.length){ m=re.exec(s); if(!m) throw 'sintaksis'; if(m[1]!=null) t.push({k:'s',v:m[1].slice(1,-1).replace(/''/g,"'")}); else if(m[2]!=null) t.push({k:'n',v:+m[2]}); else if(m[3]!=null) t.push({k:'w',v:m[3].toLowerCase()}); else t.push({k:'o',v:m[4]}); } return t; }
     function baho(t,u){ var i=0;
-      function prim(){ var x=t[i++]; if(!x) throw 'sintaksis'; if(x.k==='s'||x.k==='n') return x.v; if(x.k==='w'){ if(x.v==='login'||x.v==='parol'||x.v==='rol') return u[x.v]; if(x.v==='id') return u.id; if(x.v==='true') return 1; throw 'nomaʼlum ustun '+x.v; } if(x.v==='('){ var r=or(); if(!t[i]||t[i].v!==')') throw 'sintaksis'; i++; return r; } throw 'sintaksis'; }
+      function prim(){ var x=t[i++]; if(!x) throw 'sintaksis'; if(x.k==='s'||x.k==='n') return x.v; if(x.k==='w'){ if(x.v==='login'||x.v==='parol'||x.v==='rol') return u[x.v]; if(x.v==='id') return u.id; if(x.v==='true') return 1; throw '未知列 '+x.v; } if(x.v==='('){ var r=or(); if(!t[i]||t[i].v!==')') throw 'sintaksis'; i++; return r; } throw 'sintaksis'; }
       function num(v){ return typeof v==='number'?v:(parseFloat(v)||0); }
       function cmp(){ var a=prim(); if(t[i]&&t[i].k==='o'&&t[i].v!=='('&&t[i].v!==')'){ var op=t[i++].v, b=prim(); var eq=(typeof a==='string'&&typeof b==='string')?a.toLowerCase()===b.toLowerCase():num(a)===num(b); return (op==='=')?(eq?1:0):(eq?0:1); } return num(a)?1:0; }
       function and(){ var a=cmp(); while(t[i]&&t[i].k==='w'&&t[i].v==='and'){ i++; var b=cmp(); a=(a&&b)?1:0; } return a; }
@@ -903,18 +903,18 @@ $natija = $db-&gt;<span class="tb">query</span>($sql);     <span class="tc">// f
       show(); var l=L.value,p=P.value;
       if(pr.checked){
         var u=U.filter(function(x){return x.login===l&&x.parol===p;})[0];
-        if(u){ rv.className='m15-r ok'; rv.innerHTML='✅ Xush kelibsiz, <b>'+e(u.login)+'</b> ('+u.rol+'登录和密码是正确的.'; }
-        else { rv.className='m15-r ok'; rv.innerHTML='错误的登录或密码. 在Prepared语句中 <code>'+e(l)+'</code> 只是 <b>这里</b>： 数据库搜索的登录方式是这样，字母并不是代码.'; }
+        if(u){ rv.className='m15-r ok'; rv.innerHTML='✅ 欢迎你，<b>'+e(u.login)+'</b> ('+u.rol+'）。登录名和密码正确。'; }
+        else { rv.className='m15-r ok'; rv.innerHTML='🛡 “登录名或密码错误”。在预处理语句中，<code>'+e(l)+'</code> 只是<b>文本</b>：数据库就按这样的登录名查找，引号不会作为代码起作用。'; }
         return;
       }
       var where="login='"+l+"' AND parol='"+p+"'", k=izohKes(where);
-      if(k.q){ rv.className='m15-r bad'; rv.innerHTML='💥 <b>SQL 语法错误</b> （You have an error in your SQL syntax...）. 连接错误. 正确的用户 （例如，O\'Brien） 不能登录，而攻击者可以从错误文本中了解数据库结构.'; return; }
+      if(k.q){ rv.className='m15-r bad'; rv.innerHTML='💥 <b>SQL 语法错误</b>（You have an error in your SQL syntax…）。引号配对被破坏。正常用户（例如 O‘Brien）无法登录，而攻击者却能从错误信息中了解数据库结构。'; return; }
       try{ var tk=tok(k.s); var res=U.filter(function(u){return baho(tk,u);}); }
-      catch(err){ rv.className='m15-r bad'; rv.innerHTML='💥 <b>SQL 错误</b>查询失败了 （'+e(String(err))+').'; return; }
-      if(!res.length){ rv.className='m15-r inf'; rv.textContent='不正确的登录或密码 （查询返回0行）'; return; }
+      catch(err){ rv.className='m15-r bad'; rv.innerHTML='💥 <b>SQL 错误</b>：查询被破坏（'+e(String(err))+').'; return; }
+      if(!res.length){ rv.className='m15-r inf'; rv.textContent='❌ 登录名或密码错误（查询返回 0 行）。'; return; }
       var u0=res[0], halol=(u0.login===l&&u0.parol===p);
-      if(halol){ rv.className='m15-r ok'; rv.innerHTML='✅ Xush kelibsiz, <b>'+e(u0.login)+'</b> ('+u0.rol+').'; }
-      else { rv.className='m15-r bad'; rv.innerHTML='☠ <b>没有密码登录！</b> 查询时间 '+res.length+' 系统得到了第一个： <b>'+e(u0.login)+'</b> ('+u0.rol+').'+(k.cut?' 原因： <code>--</code> 注释符删除了请求的密码部分.':' Sabab: <code>OR \'1\'=\'1\'</code> sharti har doim rost.')+' 现在启动"准备声明"，然后重复相同的攻击.'; }
+      if(halol){ rv.className='m15-r ok'; rv.innerHTML='✅ 欢迎你，<b>'+e(u0.login)+'</b> ('+u0.rol+').'; }
+      else { rv.className='m15-r bad'; rv.innerHTML='☠ <b>无需密码就登录了！</b>查询 '+res.length+' 行被返回，系统取了第一行：<b>'+e(u0.login)+'</b> ('+u0.rol+').'+(k.cut?' 原因：注释符号 <code>--</code> 把查询中的密码部分“抹掉”了。':' 原因：条件 <code>OR \'1\'=\'1\'</code> 恒为真。')+' 现在开启“Prepared statement”，重复同样的攻击。'; }
     }
     w.querySelectorAll('.m15-s').forEach(function(b){b.addEventListener('click',function(){L.value=b.getAttribute('data-l');P.value=b.getAttribute('data-p');show();});});
     [L,P,pr].forEach(function(x){x.addEventListener('input',show);x.addEventListener('change',show);});
@@ -970,11 +970,11 @@ $user = $st-&gt;<span class="tb">fetch</span>();
     var w=document.getElementById('m15-csrf'); if(!w) return;
     var def=w.querySelector('.m15-def'), msg=w.querySelector('.m15-msg'), dots=w.querySelector('.m15-dots'), i=0;
     var A=[
-      {k:['u','b'],t:'1. Siz <b>bank.uz</b> ga login va parol bilan kirasiz. Server javobida: <code>Set-Cookie: sess=7f3a…</code>. Endi brauzer bank.uz ga har bir so‘rovda shu cookie’ni qo‘shadi.'},
-      {k:['u','x'],t:'2. Telegram’da xabar: «🎉 iPhone yutdingiz! Havolani bosing». Siz (bank tabini yopmasdan) <b>yutuq-sovga.example</b> ni ochasiz.'},
-      {k:['x'],t:'3. Sahifada ko‘rinmas forma bor:<br><code>&lt;form action="https://bank.uz/otkazma" method="POST"&gt; summa=5000000, kimga=8600…hacker &lt;/form&gt;</code> va u JavaScript bilan <b>avtomatik yuboriladi</b>.'},
-      {k:['x','b'],t:'4. Brauzer so‘rovni bank.uz ga jo‘natadi va unga bank.uz cookie’sini <b>o‘zi qo‘shadi</b>: <code>Cookie: sess=7f3a…</code>.',d:'4. Brauzer so‘rovni jo‘natadi, lekin cookie <code>SameSite=Lax</code>: boshqa saytdan kelgan <b>POST</b> so‘rovga u <b>qo‘shilmaydi</b>. Bank uchun bu — mehmon so‘rovi.'},
-      {k:['b'],t:'5.  银行：cookie是正确的，会话已启动 → <b>转移了5000万苏姆</b>你没有点击任何东西！',d:'5. ✅ Bank so‘rovni <b>rad etadi (403)</b>: sessiya cookie’si yo‘q va formada yashirin <code>csrf_token</code> ham yo‘q — hujumchi uni bila olmaydi, chunki token faqat bank.uz sahifalari ichida, sessiyaga bog‘lab beriladi.'}
+      {k:['u','b'],t:'1. 你用登录名和密码登录 <b>bank.uz</b>。服务器响应中带有 <code>Set-Cookie: sess=7f3a…</code>。此后浏览器在发给 bank.uz 的每个请求中都带上这个 cookie。'},
+      {k:['u','x'],t:'2. Telegram 收到消息：“🎉 你中了 iPhone！请点击链接”。你（没有关闭银行标签页）打开了 <b>yutuq-sovga.example</b>。'},
+      {k:['x'],t:'3. 页面上有一个看不见的表单：<br><code>&lt;form action="https://bank.uz/otkazma" method="POST"&gt; summa=5000000, kimga=8600…hacker &lt;/form&gt;</code>，并由 JavaScript <b>自动提交</b>。'},
+      {k:['x','b'],t:'4. 浏览器把请求发给 bank.uz，并<b>自动附上</b> bank.uz 的 cookie：<code>Cookie: sess=7f3a…</code>。',d:'4. 浏览器发送了请求，但 cookie 设置了 <code>SameSite=Lax</code>：来自其他网站的 <b>POST</b> 请求<b>不会带上</b>它。对银行来说这只是访客请求。'},
+      {k:['b'],t:'5. ☠ 对银行来说一切正常：cookie 正确，会话有效 → <b>已转账 5 000 000 苏姆</b>。而你什么都没有点！',d:'5. ✅ 银行<b>拒绝该请求（403）</b>：既没有会话 cookie，表单中也没有隐藏的 <code>csrf_token</code>——攻击者无法得知它，因为令牌只在 bank.uz 的页面内发放，并与会话绑定。'}
     ];
     for(var j=0;j<A.length;j++){ dots.appendChild(document.createElement('i')); }
     function r(){
@@ -1010,9 +1010,9 @@ $user = $st-&gt;<span class="tb">fetch</span>();
 }</pre>
 
   <div class="w-trials" data-title="猜一猜：攻击能得逞吗？"><script type="application/json">
-  [{"t":"Sonli maydon","task":"<pre class=\"code\">$id = $_GET['id'];\n$sql = \"SELECT * FROM news WHERE id = $id\";</pre><p>URL: <code>news.php?id=5 OR 1=1</code></p>","predict":{"q":"Nima bo‘ladi?","o":["只有第5个更新","显示所有新闻","SQL xatosi","Sahifa bo‘sh"],"a":1},"result":"<code>WHERE id = 5 OR 1=1</code> — barcha qatorlar","why":"也不需要句号：数字字段周围没有句号，文本直接变成了SQL.","more":"Himoya: prepared statement yoki kamida <code>$id = (int)$_GET['id'];</code>."},
-   {"t":"htmlspecialchars 和属性","task":"<pre class=\"code\">&lt;input value='&lt;?= htmlspecialchars($ism) ?&gt;'&gt;</pre><p><code>$ism</code> = <code>' onfocus='alert(1)</code></p>","predict":{"q":"PHP 8.1+ da XSS bo‘ladimi?","o":["是的，不能删除一个副本","Yo‘q, ' belgisi &amp;#039; ga aylanadi","PHP 返回一个错误","Input yo‘qoladi"],"a":1},"result":"Xavfsiz: <code>&amp;#039; onfocus=&amp;#039;alert(1)</code>","why":"PHP 8.1 dan boshlab sukut bo‘yicha bayroqlar <code>ENT_QUOTES | ENT_SUBSTITUTE</code> — bitta qo‘shtirnoq ham qochiriladi.","more":"在以前的版本中，默认代码是ENT_COMPAT，所以它很弱. <code>ENT_QUOTES</code> 总是写得很清楚."},
-   {"t":"HttpOnly cookie","task":"<p>Sessiya cookie’si <code>HttpOnly</code> bayrog‘i bilan o‘rnatilgan. Saytda XSS topildi va hujumchi <code>document.cookie</code> ni o‘qimoqchi.</p>","predict":{"q":"攻击者可以获取会话cookie吗？","o":["Ha, document.cookie hammasini beradi","没有， JS 不能看到 HttpOnly Cookie","Faqat Firefox’da","只有当它是 HTTPS"],"a":1},"result":"<code>document.cookie</code> da sessiya cookie’si yo‘q","why":"HttpOnly Cookie仅用于HTTP请求，无法使用JavaScript.","more":"但SSD仍然很危险：脚本可以发送页面的请求. HttpOnly 会减少损害，而不是修复SSD."}]
+  [{"t":"数字字段","task":"<pre class=\"code\">$id = $_GET['id'];\n$sql = \"SELECT * FROM news WHERE id = $id\";</pre><p>URL: <code>news.php?id=5 OR 1=1</code></p>","predict":{"q":"会发生什么？","o":["只显示第 5 条新闻","显示所有新闻","SQL 错误","页面空白"],"a":1},"result":"<code>WHERE id = 5 OR 1=1</code>——返回所有行","why":"连引号都不需要：数值字段周围没有引号，文本直接变成了 SQL。","more":"防护：使用预处理语句，或至少写 <code>$id = (int)$_GET['id'];</code>。"},
+   {"t":"htmlspecialchars 与属性","task":"<pre class=\"code\">&lt;input value='&lt;?= htmlspecialchars($ism) ?&gt;'&gt;</pre><p><code>$ism</code> = <code>' onfocus='alert(1)</code></p>","predict":{"q":"在 PHP 8.1+ 中会有 XSS 吗？","o":["会，单引号不会被转义","不会，' 字符会变成 &amp;#039;","PHP 会报错","输入框会消失"],"a":1},"result":"Xavfsiz: <code>&amp;#039; onfocus=&amp;#039;alert(1)</code>","why":"自 PHP 8.1 起默认标志为 <code>ENT_QUOTES | ENT_SUBSTITUTE</code>——单引号也会被转义。","more":"旧版本默认是 ENT_COMPAT，这段代码会有漏洞。因此请始终明确写出 <code>ENT_QUOTES</code>。"},
+   {"t":"HttpOnly cookie","task":"<p>会话 cookie 设置了 <code>HttpOnly</code> 标志。网站发现了 XSS，攻击者想读取 <code>document.cookie</code>。</p>","predict":{"q":"攻击者能拿到会话 cookie 吗？","o":["能，document.cookie 返回全部","不能，JS 看不到 HttpOnly cookie","仅在 Firefox 中能","仅当使用 HTTPS 时"],"a":1},"result":"<code>document.cookie</code> 中没有会话 cookie","why":"HttpOnly cookie 只随 HTTP 请求发送，JavaScript 无法使用它。","more":"但 XSS 依然危险：脚本能以页面名义发送请求。HttpOnly 只能减轻危害，并不能修复 XSS。"}]
   </script></div>
 </section>
 
@@ -1086,14 +1086,14 @@ $user = $st-&gt;<span class="tb">fetch</span>();
     var pkt=w.querySelector('.m15-pkt'), txt=w.querySelector('.m15-txt'), i=0;
     var d=new Date(), d2=new Date(d.getTime()+90*864e5);
     function f(x){return x.toISOString().slice(0,10);}
-    w.querySelector('.m15-days').textContent=f(d)+' → '+f(d2)+' (90 kun; avtomatik yangilanadi)';
+    w.querySelector('.m15-days').textContent=f(d)+' → '+f(d2)+' （90 天；自动续期）';
     var S=[
-      {to:'s',l:'ClientHello',e:false,t:'1. <b>ClientHello</b>: brauzer qo‘llab-quvvatlaydigan TLS versiyalari va shifrlar ro‘yxatini, tasodifiy sonni va o‘zining <b>kalit ulushini</b> (key share, ECDHE ochiq qismi) yuboradi. SNI maydonida qaysi saytga kirmoqchiligi yoziladi: portal.univer.uz.'},
-      {to:'c',l:'ServerHello',e:false,t:'2. <b>服务器Hello</b>： 服务器选择密码，并发送自己的部分钥匙. 从此时起，双方都使用DiffieHellman <b>使用相同的私钥</b> 钥匙本身永远不会通过网络！'},
-      {to:'c',l:'🔐 Certificate',e:true,t:'3. <b>证书 + 验证</b> （现在已加密）：服务器发送证书及其私钥签名. 浏览器检查CA链，域名和期限.'},
-      {to:'c',l:'🔐 Finished',e:true,t:'4. <b>服务器已结束</b>： 截至目前所有已被更改的邮件的"控制总和". 如果有人在路上修改了某个邮件，则这个总和将不匹配.'},
-      {to:'s',l:'🔐 Finished',e:true,t:'5. <b>客户端完成</b>： 浏览器也会确认. 握手结束了 只有1次来回 （1-RTT）.'},
-      {to:'s',l:'🔐 GET /kirish',e:true,t:'6. Endi oddiy HTTP so‘rovlar (<code>GET</code>, <code>POST</code> login va parol bilan) <b>simmetrik shifr</b> (masalan, AES-GCM) bilan shifrlangan holda yuboriladi. Wi-Fi egasi faqat «portal.univer.uz bilan qandaydir shifrlangan trafik» borligini ko‘radi.'}
+      {to:'s',l:'ClientHello',e:false,t:'1. <b>ClientHello</b>：浏览器发送其支持的 TLS 版本和加密套件列表、一个随机数以及自己的<b>密钥份额</b>（key share，ECDHE 的公开部分）。SNI 字段写明要访问的网站：portal.univer.uz。'},
+      {to:'c',l:'ServerHello',e:false,t:'2. <b>ServerHello</b>：服务器选定加密套件并发送自己的密钥份额。从此刻起双方通过 Diffie–Hellman 计算出<b>同一个密钥</b>——密钥本身从不在网络上传输！'},
+      {to:'c',l:'🔐 Certificate',e:true,t:'3. <b>Certificate + CertificateVerify</b>（此时已加密）：服务器发送证书以及用其私钥所做的签名。浏览器检查 CA 链、域名和有效期。'},
+      {to:'c',l:'🔐 Finished',e:true,t:'4. <b>Server Finished</b>：迄今交换的所有消息的“校验和”。如果有人在途中篡改过消息，校验和就对不上。'},
+      {to:'s',l:'🔐 Finished',e:true,t:'5. <b>Client Finished</b>：浏览器也做出确认。握手结束——总共只需 1 次往返（1-RTT）。'},
+      {to:'s',l:'🔐 GET /kirish',e:true,t:'6. 现在普通的 HTTP 请求（<code>GET</code>、带登录名和密码的 <code>POST</code>）以<b>对称加密</b>（例如 AES-GCM）方式传输。Wi-Fi 所有者只能看到“与 portal.univer.uz 之间有一些加密流量”。'}
     ];
     function r(){
       var s=S[i]; pkt.textContent=s.l; pkt.className='m15-pkt'+(s.e?' enc':'');
@@ -1105,15 +1105,15 @@ $user = $st-&gt;<span class="tb">fetch</span>();
     w.querySelector('.m15-n').addEventListener('click',function(){ i=(i+1)%S.length; r(); });
     w.querySelector('.m15-r').addEventListener('click',function(){ i=0; r(); });
     var cert=w.querySelector('.m15-cert'), lock=w.querySelector('.m15-lock'), url=w.querySelector('.m15-url'), http=w.querySelector('.m15-http');
-    lock.addEventListener('click',function(){ if(http.checked){ cert.classList.add('on'); cert.innerHTML='<p class="m15-warn">不安全：此连接未加密.</p><p>您在此页面上输入的密码和卡数据将被传送到整个网络 <b>在打开文本中</b> 浏览器会在包含密码的HTTP页面上发出特别警告.</p>'; } else { cert.classList.toggle('on'); } });
+    lock.addEventListener('click',function(){ if(http.checked){ cert.classList.add('on'); cert.innerHTML='<p class="m15-warn">⚠ 不安全：此连接未加密。</p><p>在本页面输入的密码和银行卡数据以<b>明文</b>在网络上传输。浏览器对带密码字段的 HTTP 页面会显示专门的警告。</p>'; } else { cert.classList.toggle('on'); } });
     var asl=cert.innerHTML;
-    http.addEventListener('change',function(){ if(http.checked){ lock.textContent='⚠'; url.innerHTML='<span class="m15-warn">Xavfsiz emas</span> | http://portal.univer.uz/kirish'; cert.classList.remove('on'); } else { lock.textContent='🔒'; url.textContent='https://portal.univer.uz/kirish'; cert.innerHTML=asl; w.querySelector('.m15-days').textContent=f(d)+' → '+f(d2)+' (90 kun; avtomatik yangilanadi)'; cert.classList.remove('on'); } });
+    http.addEventListener('change',function(){ if(http.checked){ lock.textContent='⚠'; url.innerHTML='<span class="m15-warn">不安全</span> | http://portal.univer.uz/kirish'; cert.classList.remove('on'); } else { lock.textContent='🔒'; url.textContent='https://portal.univer.uz/kirish'; cert.innerHTML=asl; w.querySelector('.m15-days').textContent=f(d)+' → '+f(d2)+' （90 天；自动续期）'; cert.classList.remove('on'); } });
     r();
   })();
   </script>
 
   <div class="w-order" data-title="TLS 1.3 握手的顺序" data-desc="把这些消息排成正确的顺序。"><script type="application/json">
-  ["ClientHello： 密码列表和浏览器的密钥权限","ServerHello： 选择的密码和服务器钥匙分量","证书和CertificateVerify （已加密）","Server Finished","Client Finished","已加密的 HTTP 请求： GET /输入"]
+  ["ClientHello：加密套件列表和浏览器的密钥份额","ServerHello：选定的加密套件和服务器的密钥份额","Certificate 和 CertificateVerify（已加密）","Server Finished","Client Finished","加密的 HTTP 请求：GET /kirish"]
   </script></div>
 
   <h3>证书从哪里获得？</h3>
@@ -1139,10 +1139,10 @@ $ sudo certbot renew --dry-run        # avtomatik yangilanishni sinash</pre></di
   <div class="callout info"><span class="ct">什么是 HSTS？</span><p><code>Strict-Transport-Security</code> 标头告诉浏览器：“在接下来的 <code>max-age</code> 秒内（这里是 1 年），访问本站<b>只能用 HTTPS</b>”。即使用户在地址栏输入 <code>http://</code>，浏览器也会自己把请求改成 HTTPS，攻击者就无法截获第一个未加密的请求。</p></div>
   <div class="callout warn"><span class="ct">混合内容（mixed content）</span><p>如果页面用的是 HTTPS，而其中的脚本或图片却从 <code>http://</code> 加载，这就是“混合内容”。浏览器会拦截 HTTP 脚本，对图片则通常会尝试自动升级为 HTTPS。解决办法：所有资源都用 <code>https://</code> 或相对路径（<code>/img/logo.png</code>）引用。</p></div>
   <div class="w-tf" data-title="快速检测：主题 15.2"><script type="application/json">
-  [{"s":"如果有HTTPS，网站也可以防止XSS和SQL注入.","a":false,"e":"仅使用HTTPS <b>发送频道</b> 应用程序代码中的漏洞可以通过加密通道来攻击."},
-   {"s":"在TLS中，会话密钥通过网络进行加密.","a":false,"e":"TLS 1.3 da kalit Diffie–Hellman (ECDHE) yordamida ikki tomonda <b>alohida hisoblanadi</b> — u umuman uzatilmaydi."},
-   {"s":"让我们加密的证书有效期为90天.","a":true,"e":"Qisqa muddat xavfsizroq; yangilash certbot bilan avtomatlashtiriladi."},
-   {"s":"标志保证了网站的所有者是诚实的.","a":false,"e":"锁只表示连接是加密的，域名证书是有效的. 鱼网站也可以免费获得证书. 请始终检查域名！"}]
+  [{"s":"有了 HTTPS，网站也就能防范 XSS 和 SQL 注入。","a":false,"e":"HTTPS 只保护<b>传输通道</b>。应用代码中的漏洞通过加密通道照样起作用。"},
+   {"s":"在 TLS 中，会话密钥加密后通过网络发送。","a":false,"e":"TLS 1.3 中双方通过 Diffie–Hellman（ECDHE）<b>各自计算</b>密钥——密钥根本不传输。"},
+   {"s":"Let’s Encrypt 证书有效期为 90 天。","a":true,"e":"有效期短更安全；续期用 certbot 自动完成。"},
+   {"s":"🔒 标志保证网站所有者是诚实的。","a":false,"e":"锁标志只表示连接已加密且域名证书有效。钓鱼网站同样能拿到免费证书——务必核对域名！"}]
   </script></div>
 </section>
 
@@ -1286,7 +1286,7 @@ Sitemap: https://osh-markazi.uz/sitemap.xml</pre>
       var bugun=new Date().toISOString().slice(0,10), d=dom.value.replace(/\/+$/,''), n=0, o=0, s='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n', seen={};
       pg.value.split('\n').forEach(function(l){ l=l.trim(); if(!l) return; if(/#noindex/i.test(l)){o++;return;} var p=l.split(/\s+/)[0]; if(p[0]!=='/') p='/'+p; if(seen[p]){o++;return;} seen[p]=1; n++; s+='  <url>\n    <loc>'+x(d+p)+'</loc>\n    <lastmod>'+bugun+'</lastmod>\n  </url>\n'; });
       s+='</urlset>'; out.textContent=s;
-      st.textContent='✓ '+n+' 每个网址都进入了地图. '+o+' 已删除 （无索引或重复）. 限制： 50，000 URL / 50 MB';
+      st.textContent='✓ '+n+' 个 URL 进入了站点地图， '+o+' 个被剔除（noindex 或重复）。上限：50 000 个 URL / 50 MB。';
     }
     dom.addEventListener('input',r); pg.addEventListener('input',r); r();
   })();
@@ -1309,13 +1309,13 @@ Sitemap: https://osh-markazi.uz/sitemap.xml</pre>
 <img src="https://picsum.photos/seed/osh/300/120" width="300" height="120">
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var t=document.title;return t.length>=10&&t.length<=60","nom":"<title> 长度为1060个字符"},
-   {"js":"var m=document.querySelector('meta[name=description]');if(!m)return false;var c=m.getAttribute('content')||'';return c.length>=50&&c.length<=160","nom":"meta description 50160个字符的时间"},
+   {"js":"var t=document.title;return t.length>=10&&t.length<=60","nom":"有 <title>，长度为 10–60 个字符"},
+   {"js":"var m=document.querySelector('meta[name=description]');if(!m)return false;var c=m.getAttribute('content')||'';return c.length>=50&&c.length<=160","nom":"meta description 为 50–160 个字符"},
    {"js":"var m=document.querySelector('meta[name=viewport]');return !!m&&/width=device-width/.test(m.getAttribute('content')||'')","nom":"meta viewport: width=device-width"},
-   {"js":"var l=document.querySelector('link[rel=canonical]');return !!l&&/^https:\\/\\//.test(l.getAttribute('href')||'')","nom":"包含一个正规链接 https：//"},
-   {"js":"return !!document.querySelector('meta[property=\"og:title\"][content]')&&!!document.querySelector('meta[property=\"og:image\"][content]')","nom":"og:title va og:image bor"},
-   {"js":"return document.querySelectorAll('h1').length===1","nom":"页面上只有一个 <h1>"},
-   {"js":"var i=document.querySelector('img');return !!i&&(i.getAttribute('alt')||'').trim().length>=5","nom":"图片中有意义的字幕 （≥5个符号）"}
+   {"js":"var l=document.querySelector('link[rel=canonical]');return !!l&&/^https:\\/\\//.test(l.getAttribute('href')||'')","nom":"带 https:// 的 canonical 链接"},
+   {"js":"return !!document.querySelector('meta[property=\"og:title\"][content]')&&!!document.querySelector('meta[property=\"og:image\"][content]')","nom":"有 og:title 和 og:image"},
+   {"js":"return document.querySelectorAll('h1').length===1","nom":"页面中恰好有一个 <h1>"},
+   {"js":"var i=document.querySelector('img');return !!i&&(i.getAttribute('alt')||'').trim().length>=5","nom":"图片有有意义的 alt（≥5 个字符）"}
   ]</script>
   <script type="text/plain" class="yechim">
 <title>Andijon kafesi — milliy taomlar, Bobur shoh ko‘chasi</title>
@@ -1465,11 +1465,11 @@ function buyurtma(nom, soni) {
   </script>
   <script type="application/json" class="talablar">[
    {"js":"return document.querySelectorAll('#royxat li').length===4","nom":"#royxat da 4 ta <li>"},
-   {"js":"var l=document.querySelectorAll('#royxat li');return l.length>0&&l[0].textContent.indexOf('Osh')>=0&&l[0].textContent.indexOf('35000')>=0","nom":"第一个行：   35000 苏姆"},
-   {"js":"return document.getElementById('jami').textContent.indexOf('46000')>=0","nom":"#jami = 46000 (faqat bor:true taomlar)"},
-   {"js":"var m=JSON.stringify([{nom:'A',narx:5,bor:true},{nom:'B',narx:50,bor:true},{nom:'C',narx:1,bor:false},{nom:'D',narx:10,bor:true}]);return JSON.stringify(window.arzonlar(m,10))==='[\"A\",\"D\"]'","nom":"arzonlar(): chegara va bor:true hisobga olingan"},
+   {"js":"var l=document.querySelectorAll('#royxat li');return l.length>0&&l[0].textContent.indexOf('Osh')>=0&&l[0].textContent.indexOf('35000')>=0","nom":"第一行：“Osh — 35000 so‘m”"},
+   {"js":"return document.getElementById('jami').textContent.indexOf('46000')>=0","nom":"#jami = 46000（仅 bor:true 的菜品）"},
+   {"js":"var m=JSON.stringify([{nom:'A',narx:5,bor:true},{nom:'B',narx:50,bor:true},{nom:'C',narx:1,bor:false},{nom:'D',narx:10,bor:true}]);return JSON.stringify(window.arzonlar(m,10))==='[\"A\",\"D\"]'","nom":"arzonlar()：已考虑价格上限和 bor:true"},
    {"js":"return window.buyurtma('Osh',2)==='{\"taom\":\"Osh\",\"soni\":2}'","nom":"buyurtma('Osh', 2) → {\"taom\":\"Osh\",\"soni\":2}"},
-   {"js":"var s=window.buyurtma('Choy',1);return JSON.parse(s).soni===1&&typeof JSON.parse(s).soni==='number'","nom":"buyurtma() natijasi to‘g‘ri JSON, soni — son turida"}
+   {"js":"var s=window.buyurtma('Choy',1);return JSON.parse(s).soni===1&&typeof JSON.parse(s).soni==='number'","nom":"buyurtma() 的结果是合法 JSON，soni 为数值类型"}
   ]</script>
   </div>
   <details class="qa"><summary>💡 参考答案（JS）</summary><pre class="code">var taomlar = JSON.parse(javob);
@@ -1512,11 +1512,11 @@ function xmlTogri(matn) {
 // taomlarni #menyu ga chiqaring
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var r=window.xmlOqi(window.xml);return r.length===3&&r[0].nom==='Osh'","nom":"xmlOqi(xml) → 3 ta element, birinchisi Osh"},
-   {"js":"var r=window.xmlOqi('<m><taom narx=\"12\">Non</taom></m>');return r.length===1&&r[0].narx===12","nom":"narx son turida (12, \"12\" emas)"},
-   {"js":"return window.xmlTogri('<a><b>1</b></a>')===true","nom":"xml正确： 正确的XML → true"},
-   {"js":"return window.xmlTogri('<a><b>1</a>')===false","nom":"xml错误： 未关闭的标签 → false"},
-   {"js":"var l=document.querySelectorAll('#menyu li');return l.length===3&&l[1].textContent.indexOf('Somsa')>=0","nom":"#menyu da 3 ta <li>"}
+   {"js":"var r=window.xmlOqi(window.xml);return r.length===3&&r[0].nom==='Osh'","nom":"xmlOqi(xml) → 3 个元素，第一个是 Osh"},
+   {"js":"var r=window.xmlOqi('<m><taom narx=\"12\">Non</taom></m>');return r.length===1&&r[0].narx===12","nom":"narx 为数值类型（12 而不是 \"12\"）"},
+   {"js":"return window.xmlTogri('<a><b>1</b></a>')===true","nom":"xmlTogri：合法 XML → true"},
+   {"js":"return window.xmlTogri('<a><b>1</a>')===false","nom":"xmlTogri：未闭合标签 → false"},
+   {"js":"var l=document.querySelectorAll('#menyu li');return l.length===3&&l[1].textContent.indexOf('Somsa')>=0","nom":"#menyu 中有 3 个 <li>"}
   ]</script>
   </div>
   <details class="qa"><summary>💡 参考答案（JS）</summary><pre class="code">function xmlOqi(matn) {
@@ -1537,7 +1537,7 @@ xmlOqi(xml).forEach(function (t) {
 
   <div class="callout warn"><span class="ct">与安全知识的衔接</span><p>来自服务器的 JSON 同样要视为<b>不可信</b>：写入 <code>textContent</code>，而不是 <code>innerHTML</code>（否则会导致 DOM XSS）。绝不要用 <code>eval()</code> 解析 JSON，只用 <code>JSON.parse()</code>。通过 AJAX 发送的改变状态的请求（POST、DELETE）同样需要 CSRF 令牌。</p></div>
   <div class="w-match" data-title="格式及其典型用途"><script type="application/json">
-  [["sitemap.xml","XML"],["REST API 响应 （网络产品）","JSON"],["package.json — loyiha sozlamalari","JSON"],["RSS 新闻链接","XML"],["SVG 矢量图像","XML"],["JSON.parse()","将 JSON 文本转换为 JS 对象"],["DOMParser","将 XML 文本转换为 DOM 木"]]
+  [["sitemap.xml","XML"],["REST API 响应（Uzum 商品）","JSON"],["package.json——项目配置","JSON"],["RSS 新闻订阅源","XML"],["SVG 矢量图","XML"],["JSON.parse()","把 JSON 文本转换为 JS 对象"],["DOMParser","把 XML 文本转换为 DOM 树"]]
   </script></div>
 </section>
 
@@ -1571,27 +1571,27 @@ xmlOqi(xml).forEach(function (t) {
     <div><span class="e">🛒</span><b>Uzum Market</b>“加入购物车”就是一个 AJAX 请求，响应是 JSON，页面不刷新。</div>
   </div>
   <div class="w-tf" data-title="对还是错？"><script type="application/json">
-  [{"s":"在 Prepared 语句中，用户数据不能被解释为 SQL 代码.","a":true,"e":"Shablon va qiymat alohida yuboriladi; qiymat faqat ma’lumot sifatida joylanadi."},
-   {"s":"<code>htmlspecialchars()</code> SQL injection’dan ham himoya qiladi.","a":false,"e":"它是HTML的语境.  SQL的准备声明. 每个语境都有自己的保护措施."},
-   {"s":"在CSRF攻击中，攻击者会窃取受害者的cookie.","a":false,"e":"Yo‘q — u cookie’ni ko‘rmaydi ham. Brauzerning o‘zi cookie’ni so‘rovga qo‘shib yuboradi; hujumchi shundan foydalanadi."},
-   {"s":"在JSON中，可以将密钥写成一个副本.","a":false,"e":"Faqat qo‘sh qo‘shtirnoq: <code>\"kalit\"</code>."},
-   {"s":"一个网站地图文件不能有超过50，000的URL.","a":true,"e":"如果更多，可以使用多个地图和站点地图索引."}]
+  [{"s":"在预处理语句中，用户数据不会被当作 SQL 代码解释。","a":true,"e":"模板和值分开发送；值只作为数据填入。"},
+   {"s":"<code>htmlspecialchars()</code> 也能防范 SQL 注入。","a":false,"e":"它用于 HTML 上下文。SQL 要用预处理语句。每种上下文都有各自的防护。"},
+   {"s":"在 CSRF 攻击中，攻击者窃取受害者的 cookie。","a":false,"e":"不对——攻击者连 cookie 都看不到。是浏览器自己把 cookie 附到请求上，攻击者利用的正是这一点。"},
+   {"s":"JSON 中的键可以用单引号书写。","a":false,"e":"只能用双引号：<code>\"kalit\"</code>。"},
+   {"s":"一个 sitemap 文件中不得超过 50 000 个 URL。","a":true,"e":"超过时使用多个站点地图和 sitemap index。"}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="总测验" data-sub="考核">
   <h2>总测验</h2>
   <div class="w-quiz" data-title="讲座 15 结业测试"><script type="application/json">
-  [{"q":"博客注释中写道 <code>&lt;script&gt;</code> 现在，我们可以使用这个漏洞来解决一个问题.","o":["存储的SSP","SQL injection","CSRF","反射型 XSS"],"a":0,"e":"恶意代码被存储在数据库中，然后传递给每个观众."},
-   {"q":"在PHP中，哪个函数可以将用户文本安全地输入HTML？","o":["htmlspecialchars()","addslashes()","strip_tags() faqat","json_encode()"],"a":0,"e":"htmlspecialchars() & &lt; &gt; \" ' belgilarini mohiyatlarga aylantiradi."},
-   {"q":"<code>login='admin' -- ' AND parol='…'</code> so‘rovida <code>--</code> nima qiladi?","o":["将其余部分变成注释，删除密码条件","Parolni shifrlaydi","Xato chiqaradi","结合两个条件"],"a":0,"e":"在SQL中，在--之后的任何文字都是注释."},
-   {"q":"什么是针对 SQL 注入的主要保护措施？","o":["准备好的语句 （设定的查询）","HTTPS","robots.txt","在 JavaScript 中删除标签"],"a":0,"e":"查询结构和数据将被分开发送."},
-   {"q":"那么，CSRF攻击是如何起作用的呢？","o":["浏览器自动添加网站请求中的 cookie","由于密码不够安全","没有HTTPS的","使用 JSON 的原因"],"a":0,"e":"即使是来自其他网站的请求，也会包含受害者的会话cookie."},
-   {"q":"TLS 1.3 da sessiya kaliti qanday paydo bo‘ladi?","o":["双方使用 DiffieHellman （ECDHE） 来进行单独计算","服务器将其发送为明文","已写入证书","浏览器请求 CA"],"a":0,"e":"关键的权益不会被交换，而共享密钥则不会被转让."},
-   {"q":"<code>Strict-Transport-Security</code> 标题会做什么？","o":["强制浏览器使用HTTPS访问网站","Sertifikat beradi","将cookie设置为httpOnly","从索引中删除页面"],"a":0,"e":"在HSTS  max-age中，只使用HTTPS."},
-   {"q":"在Telegram中，链接卡中的图片是什么标签？","o":["&lt;meta property=\"og:image\"&gt;","&lt;meta name=\"keywords\"&gt;","&lt;link rel=\"icon\"&gt;","&lt;img alt&gt;"],"a":0,"e":"Open Graph protokolining og:image xususiyati."},
-   {"q":"<code>link rel=\"canonical\"</code> nima uchun kerak?","o":["在多个具有相同内容的URL中显示主 URL","用于页面加速度","连接证书","连接CSS的方法"],"a":0,"e":"Takroriy URL’lar (masalan, ?utm=…) reytingni bo‘lib yubormaydi."},
-   {"q":"哪个是正确的 JSON 文本？","o":["{\"ism\": \"Ali\", \"yosh\": 20}","{'ism': 'Ali'}","{ism: \"Ali\"}","{\"ism\": \"Ali\",}"],"a":0,"e":"关键和行是相邻的，没有最后一个小数点."}]
+  [{"q":"博客评论中写入的 <code>&lt;script&gt;</code> 在所有访客的浏览器中执行。这是哪种漏洞？","o":["存储型（stored）XSS","SQL 注入（SQL injection）","CSRF","反射型 XSS"],"a":0,"e":"恶意代码保存在数据库中并发给每个浏览者——即存储型 XSS。"},
+   {"q":"PHP 中哪个函数能把用户文本安全地输出到 HTML？","o":["htmlspecialchars()","addslashes()","只用 strip_tags()","json_encode()"],"a":0,"e":"htmlspecialchars() 把字符 & &lt; &gt; \" ' 转换为实体。"},
+   {"q":"在查询 <code>login='admin' -- ' AND parol='…'</code> 中，<code>--</code> 起什么作用？","o":["把其余部分变成注释，去掉密码条件","加密密码","会报错","把两个条件合并起来"],"a":0,"e":"在 SQL 中，-- 之后的文本是注释。"},
+   {"q":"防范 SQL 注入的主要手段是什么？","o":["预处理语句（参数化查询）","HTTPS","robots.txt","在 JavaScript 中删除引号"],"a":0,"e":"查询结构与数据分开发送。"},
+   {"q":"CSRF 攻击为什么能得逞？","o":["因为浏览器会自动在请求中附上该网站的 cookie","因为密码太弱","因为没有 HTTPS","因为使用了 JSON"],"a":0,"e":"外部网站发出的请求同样带着受害者的会话 cookie。"},
+   {"q":"TLS 1.3 中的会话密钥是如何产生的？","o":["双方通过 Diffie–Hellman（ECDHE）各自计算","服务器用明文发送它","它写在证书里面","浏览器向 CA 索取"],"a":0,"e":"双方交换密钥份额，而共享密钥并不传输。"},
+   {"q":"<code>Strict-Transport-Security</code> 响应头有什么作用？","o":["强制浏览器只通过 HTTPS 访问网站","颁发证书","把 cookie 设为 HttpOnly","把网站从索引中移除"],"a":0,"e":"HSTS——在 max-age 期间只用 HTTPS。"},
+   {"q":"Telegram 链接卡片中的图片由哪个标签指定？","o":["&lt;meta property=\"og:image\"&gt;","&lt;meta name=\"keywords\"&gt;","&lt;link rel=\"icon\"&gt;","&lt;img alt&gt;"],"a":0,"e":"Open Graph 协议的 og:image 属性。"},
+   {"q":"<code>link rel=\"canonical\"</code> 有什么用途？","o":["在内容相同的多个 URL 中指明首选地址","为了加快页面速度","为了接入证书","为了引入 CSS"],"a":0,"e":"重复的 URL（例如 ?utm=…）不会分散排名权重。"},
+   {"q":"哪段 JSON 文本是正确的？","o":["{\"ism\": \"Ali\", \"yosh\": 20}","{'ism': 'Ali'}","{ism: \"Ali\"}","{\"ism\": \"Ali\",}"],"a":0,"e":"键和字符串用双引号，末尾没有多余逗号。"}]
   </script></div>
 </section>
 
@@ -1620,7 +1620,7 @@ xmlOqi(xml).forEach(function (t) {
     <li><b>XML 与 JSON。</b>用两种格式写出你所在变式的数据（至少 5 条记录），比较大小（字节数），在 JS 中读取两者并以表格形式显示到页面上（参照本课练习 3–4）。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["大学图书馆的网站：书籍目录 （名称，作者，年份，存在）.","在线课程平台：课程 （名称，教师，持续时间，价格）.","安迪的咖啡馆：菜单 （食物，品种，价格和可用性）.","汽车沙龙：汽车 （型号，年份，价格，颜色）.","城市体育俱乐部：训练时间表 （运动类型，教练，日期，时间）.","电影院：演出 （影片，剧场，时间，票价）.","学生住宿：房间 （号码，楼层，座位数和空缺）.","书店：新书 （名字，类型，价格，页面数）.","移动运营商：费率 （名字，互联网GB，分钟，月付）.","旅行社：旅游 （城市，日数，价格，酒店星）.","药房：药物 （名称，制造商，价格，处方）.","农民市场的在线商店：产品 （名称，千克价格，地区，现有数量）."]
+  ["大学图书馆网站：图书目录（书名、作者、年份、是否可借）。","在线课程平台：课程（名称、教师、时长、价格）。","安集延的咖啡馆：菜单（菜品、类别、价格、是否供应）。","汽车展厅：汽车（型号、年份、价格、颜色）。","城市体育俱乐部：训练时间表（运动项目、教练、日期、时间）。","电影院：场次（影片、影厅、时间、票价）。","学生宿舍：房间（房号、楼层、床位数、空床位）。","书店：新书（书名、体裁、价格、页数）。","移动运营商：套餐（名称、流量 GB、通话分钟、月费）。","旅行社：旅游线路（城市、天数、价格、酒店星级）。","药店：药品（名称、生产商、价格、是否处方药）。","农贸市场网店：产品（名称、每公斤价格、产地、现有数量）。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1819,7 +1819,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1833,7 +1833,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1842,7 +1842,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1965,7 +1965,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

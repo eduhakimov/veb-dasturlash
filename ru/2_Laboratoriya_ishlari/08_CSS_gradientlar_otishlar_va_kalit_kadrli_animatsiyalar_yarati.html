@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"Gradient","d":"Ikki yoki undan ortiq rangning silliq o‘tishi. CSS’da u rasm sifatida ishlaydi: <code>background-image: linear-gradient(…)</code>."},
-   {"t":"Стоп цвета (color stop)","d":"Цвет и его положение в градиенте: <code>#2563EB 0%, #DB2777 100%</code>Если место не указано, то равное распределение."},
-   {"t":"transition (o‘tish)","d":"Xossa qiymati o‘zgarganda (masalan, :hover) eski qiymatdan yangisiga ma’lum vaqt davomida silliq o‘tish."},
-   {"t":"Easing (timing function)","d":"Harakat tezligining vaqt bo‘yicha taqsimoti: <code>linear</code>, <code>ease</code>, <code>ease-in</code>, <code>ease-out</code>, <code>cubic-bezier(…)</code>."},
-   {"t":"transform","d":"Elementni maketni buzmasdan surish, kattalashtirish, aylantirish: <code>translate()</code>, <code>scale()</code>, <code>rotate()</code>."},
-   {"t":"@keyframes","d":"Правило , описывающее ключевые кадры анимации (0% ... 100%). <code>animation-name</code> Именно так и делается."},
-   {"t":"animation","d":"Element animatsiyasini boshqaruvchi qisqa xossa: <code>animation: aylan 1s linear infinite;</code>"},
-   {"t":"prefers-reduced-motion","d":"Медиа-запрос, в котором пользователь выражает предпочтение \"снизить нагрузку\" на систему."}
+   {"t":"Градиент (Gradient)","d":"Плавный переход двух и более цветов. В CSS это картинка: <code>background-image: linear-gradient(…)</code>."},
+   {"t":"Точка остановки цвета (color stop)","d":"Цвет в градиенте и его место: <code>#2563EB 0%, #DB2777 100%</code>. Если место не указано, распределяются равномерно."},
+   {"t":"transition (переход)","d":"Плавный переход от старого значения к новому за заданное время, когда меняется значение свойства (например, при :hover)."},
+   {"t":"Функция плавности (Easing, timing function)","d":"Распределение скорости движения во времени: <code>linear</code>, <code>ease</code>, <code>ease-in</code>, <code>ease-out</code>, <code>cubic-bezier(…)</code>."},
+   {"t":"transform","d":"Сдвиг, увеличение, поворот элемента без нарушения макета: <code>translate()</code>, <code>scale()</code>, <code>rotate()</code>."},
+   {"t":"@keyframes","d":"Правило, описывающее ключевые кадры анимации (0% … 100%). Ему дают имя и подключают через <code>animation-name</code>."},
+   {"t":"animation","d":"Краткое свойство, управляющее анимацией элемента: <code>animation: aylan 1s linear infinite;</code>"},
+   {"t":"prefers-reduced-motion","d":"Медиазапрос, показывающий, что пользователь включил в системе «уменьшение движения». Важно для людей с головокружением и проблемами внимания."}
   ]
   </script></div>
 </section>
@@ -724,10 +724,10 @@ code{color:var(--accent)}
 .spinner { animation: aylan <span class="tn">1s</span> linear infinite; }</pre>
   <div class="callout tip"><span class="ct">Правило производительности</span><p>Браузер умеет анимировать <code>transform</code> и <code>opacity</code> с помощью видеокарты, не пересчитывая макет страницы. А анимация <code>width</code>, <code>height</code>, <code>top</code>, <code>left</code>, <code>margin</code> заставляет пересчитывать макет в каждом кадре — на слабом телефоне заметны «подтормаживания». Поэтому для перемещения используйте <code>translate</code>, а для увеличения — <code>scale</code>.</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Градиент <code>background-color</code> В этом случае, мы можем записать его в свою копию.","a":false,"e":"Градиент рисунок, так что <code>background-image</code> (или кратким <code>background</code>) вносится"},
-   {"s":"<code>transition</code> faqat xossa qiymati o‘zgarganda ishlaydi; o‘z-o‘zidan boshlanmaydi.","a":true,"e":"O‘tish uchun «trigger» kerak: :hover, :focus, klass qo‘shilishi. Mustaqil harakat — @keyframes."},
-   {"s":"<code>display</code> можно легко изменить свойство с помощью перехода.","a":false,"e":"нет анимации дисплея (none block sharp). используется opacity + visibility для мягкого изображения."},
-   {"s":"<code>animation-iteration-count: infinite</code> анимация будет повторяться бесконечно.","a":true,"e":"Обычное значение для индикаторов нагрузки."}]
+  [{"s":"Градиент записывают в свойство <code>background-color</code>.","a":false,"e":"Градиент — это картинка, поэтому его пишут в <code>background-image</code> (или в краткое <code>background</code>)."},
+   {"s":"<code>transition</code> срабатывает только при изменении значения свойства; сам по себе не запускается.","a":true,"e":"Переходу нужен «триггер»: :hover, :focus, добавление класса. Самостоятельное движение — @keyframes."},
+   {"s":"Свойство <code>display</code> можно плавно менять с помощью transition.","a":false,"e":"display не анимируется (none ↔ block — резко). Для мягкого эффекта используют opacity + visibility."},
+   {"s":"<code>animation-iteration-count: infinite</code> повторяет анимацию бесконечно.","a":true,"e":"Обычное значение для индикаторов загрузки."}]
   </script></div>
 </section>
 
@@ -770,7 +770,7 @@ code{color:var(--accent)}
     var w=document.getElementById('a08-grad'); if(!w) return;
     function q(c){ return w.querySelector(c); }
     var P=[['#2563eb','#9333ea','#db2777',135],['#f97316','#facc15','#fde68a',90],['#0ea5e9','#22d3ee','#a7f3d0',160],['#111827','#4c1d95','#ec4899',200],['#16a34a','#84cc16','#fef08a',45],['#f43f5e','#fb923c','#fde047',0]];
-    P.forEach(function(p){ var b=document.createElement('button'); b.type='button'; b.title='Tayyor to‘plam'; b.style.background='linear-gradient(135deg,'+p[0]+','+p[2]+')';
+    P.forEach(function(p){ var b=document.createElement('button'); b.type='button'; b.title='Готовый набор'; b.style.background='linear-gradient(135deg,'+p[0]+','+p[2]+')';
       b.onclick=function(){ q('.a08-c1').value=p[0]; q('.a08-c2').value=p[1]; q('.a08-c3').value=p[2]; q('.a08-ang').value=p[3]; upd(); }; q('.a08-pre').appendChild(b); });
     function upd(){
       var t=q('.a08-t').value, a=q('.a08-ang').value, s=[1,2,3].map(function(i){ var c=q('.a08-c'+i).value, p=q('.a08-p'+i).value; q('.a08-p'+i+'v').textContent=p+'%'; return c+' '+p+'%'; }).join(', ');
@@ -779,7 +779,7 @@ code{color:var(--accent)}
       q('.a08-pv').style.backgroundImage=g; q('.a08-code').textContent='background-image: '+g+';';
     }
     w.addEventListener('input',upd); w.addEventListener('change',upd);
-    q('.a08-copy').onclick=function(){ var t=q('.a08-code').textContent, b=this; try{ navigator.clipboard.writeText(t).then(function(){ b.textContent='✓ Nusxalandi'; setTimeout(function(){ b.textContent='📋 Скопировать CSS'; },1500); }); }catch(e){} };
+    q('.a08-copy').onclick=function(){ var t=q('.a08-code').textContent, b=this; try{ navigator.clipboard.writeText(t).then(function(){ b.textContent='✓ Скопировано'; setTimeout(function(){ b.textContent='📋 Скопировать CSS'; },1500); }); }catch(e){} };
     upd();
   })();
   </script>
@@ -904,10 +904,10 @@ body{font-family:system-ui;padding:20px}
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите результат заранее"><script type="application/json">
-  [{"t":"Где написано \"переход\"?","task":"<pre class=\"code\">.k { background: blue; }\n.k:hover { background: red; transition: background 1s; }</pre><p>Namuna 2 muharririda sinang.</p>","predict":{"q":"Что произойдет, если мышь будет похищена?","o":["Синий в 1 секунду","Острый, сразу становится синим","Qizil qoladi","Ничего не изменится"],"a":1},"result":"Keskin qaytadi","why":"Hover tugagach, :hover qoidasi (va undagi transition) amal qilmaydi; asosiy holatda transition yo‘q.","more":"Поэтому переход записывается в основной селектор."},
-   {"t":"fill-mode","task":"<pre class=\"code\">@keyframes chiq { from{opacity:0} to{opacity:1} }\n.x { opacity:0; animation: chiq 1s; }</pre>","predict":{"q":"Появится ли элемент после завершения анимации?","o":["Да, непрозрачность остается на уровне 1.","Нет, снова opacity возвращается к 0.","Miltillab turadi","Umuman ko‘rinmaydi"],"a":1},"result":"Yana yo‘qoladi","why":"Animatsiya tugagach, element o‘z CSS qiymatiga (opacity:0) qaytadi.","more":"<code>animation-fill-mode: forwards</code> сохранит последнюю кадрию."},
-   {"t":"Градиент и background-color","task":"<pre class=\"code\">.b { background-image: linear-gradient(red, blue);\n     background-color: green; }</pre>","predict":{"q":"Какой цвет вы видите?","o":["Yashil","Qizil-ko‘k gradient","Aralash jigarrang","Hech narsa"],"a":1},"result":"Qizil-ko‘k gradient","why":"background-image всегда наносится на background-color. Цвет отображается только в прозрачных местах или при загрузке изображения.","more":"Поэтому это хорошая практика - использовать запасной цвет градиента."},
-   {"t":"alternate yo‘nalish","task":"<pre class=\"code\">animation: sur 1s ease-in-out 2 alternate;</pre>","predict":{"q":"Сколько раз элемент будет двигаться в каком направлении?","o":["2 marta oldinga","Один шаг вперед, один назад","Cheksiz borib-qaytadi","4 marta"],"a":1},"result":"Вперед, затем назад","why":"iteration-count = 2; alternate har juft siklni teskari bajaradi.","more":"За обертывающее движение: <code>infinite alternate</code>."}]
+  [{"t":"Где записан transition?","task":"<pre class=\"code\">.k { background: blue; }\n.k:hover { background: red; transition: background 1s; }</pre><p>Попробуйте в редакторе «Пример 2».</p>","predict":{"q":"Что произойдёт, когда уберут курсор?","o":["За 1 секунду плавно станет синим","Резко, мгновенно станет синим","Останется красным","Ничего не изменится"],"a":1},"result":"Резко вернётся","why":"Когда hover заканчивается, правило :hover (и его transition) не действует; в основном состоянии transition нет.","more":"Поэтому transition пишут в основном селекторе."},
+   {"t":"fill-mode","task":"<pre class=\"code\">@keyframes chiq { from{opacity:0} to{opacity:1} }\n.x { opacity:0; animation: chiq 1s; }</pre>","predict":{"q":"Виден ли элемент после окончания анимации?","o":["Да, opacity остаётся 1","Нет, снова вернётся к opacity 0","Будет мигать","Вообще не видно"],"a":1},"result":"Снова исчезнет","why":"По окончании анимации элемент возвращается к своему CSS-значению (opacity:0).","more":"<code>animation-fill-mode: forwards</code> сохраняет последний кадр."},
+   {"t":"Градиент и background-color","task":"<pre class=\"code\">.b { background-image: linear-gradient(red, blue);\n     background-color: green; }</pre>","predict":{"q":"Какой цвет будет виден?","o":["Зелёный","Красно-синий градиент","Смешанный коричневый","Ничего"],"a":1},"result":"Красно-синий градиент","why":"background-image всегда рисуется поверх background-color. Цвет виден только в прозрачных местах картинки или если она не загрузилась.","more":"Поэтому хорошая привычка — задавать градиенту «запасной» цвет."},
+   {"t":"Направление alternate","task":"<pre class=\"code\">animation: sur 1s ease-in-out 2 alternate;</pre>","predict":{"q":"Сколько раз и в каком направлении пройдёт элемент?","o":["2 раза вперёд","1 раз вперёд, 1 раз назад","Бесконечно туда-обратно","В 4 раза"],"a":1},"result":"Вперёд, потом назад","why":"iteration-count = 2; alternate выполняет каждый чётный цикл в обратную сторону.","more":"Для колебательного движения: <code>infinite alternate</code>."}]
   </script></div>
 </section>
 
@@ -923,8 +923,8 @@ body{font-family:system-ui;padding:20px}
 #hero{padding:24px;font-family:system-ui}
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.getComputedStyle(document.getElementById('hero')).backgroundImage.indexOf('linear-gradient')===0","nom":"Fon — linear-gradient"},
-    {"js":"var g=window.getComputedStyle(document.getElementById('hero')).backgroundImage; return (g.match(/rgba?\\(/g)||[]).length>=3","nom":"Не менее 3 цветов в градиенте"},
+    {"js":"return window.getComputedStyle(document.getElementById('hero')).backgroundImage.indexOf('linear-gradient')===0","nom":"Фон — linear-gradient"},
+    {"js":"var g=window.getComputedStyle(document.getElementById('hero')).backgroundImage; return (g.match(/rgba?\\(/g)||[]).length>=3","nom":"В градиенте минимум 3 цвета"},
     {"js":"return window.getComputedStyle(document.getElementById('hero')).color==='rgb(255, 255, 255)'","nom":"Цвет текста белый"},
     {"js":"return window.getComputedStyle(document.getElementById('hero')).borderTopLeftRadius==='16px'","nom":"border-radius: 16px"}
   ]</script>
@@ -944,9 +944,9 @@ body{font-family:system-ui;padding:20px}
 body{font-family:system-ui}
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var s=window.getComputedStyle(document.querySelector('.avatar')); return s.width==='96px' && s.height==='96px'","nom":"O‘lchami 96×96px"},
-    {"js":"return window.getComputedStyle(document.querySelector('.avatar')).borderTopLeftRadius==='50%'","nom":"border-radius: 50% (doira)"},
-    {"js":"return window.getComputedStyle(document.querySelector('.avatar')).backgroundImage.indexOf('radial-gradient')===0","nom":"Fon — radial-gradient"}
+    {"js":"var s=window.getComputedStyle(document.querySelector('.avatar')); return s.width==='96px' && s.height==='96px'","nom":"Размер 96×96px"},
+    {"js":"return window.getComputedStyle(document.querySelector('.avatar')).borderTopLeftRadius==='50%'","nom":"border-radius: 50% (круг)"},
+    {"js":"return window.getComputedStyle(document.querySelector('.avatar')).backgroundImage.indexOf('radial-gradient')===0","nom":"Фон — radial-gradient"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -967,9 +967,9 @@ body{font-family:system-ui}
 .ich{width:84px;height:84px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;font-size:1.3rem}
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var s=window.getComputedStyle(document.querySelector('.halqa')); return s.width==='120px' && s.height==='120px' && s.borderTopLeftRadius==='50%'","nom":".halqa 120×120px doira"},
-    {"js":"return window.getComputedStyle(document.querySelector('.halqa')).backgroundImage.indexOf('conic-gradient')===0","nom":"Fon — conic-gradient"},
-    {"js":"var g=window.getComputedStyle(document.querySelector('.halqa')).backgroundImage; return g.indexOf('rgb(34, 197, 94)')>0 && g.indexOf('75%')>0","nom":"Зеленый до 75%"}
+    {"js":"var s=window.getComputedStyle(document.querySelector('.halqa')); return s.width==='120px' && s.height==='120px' && s.borderTopLeftRadius==='50%'","nom":".halqa — круг 120×120px"},
+    {"js":"return window.getComputedStyle(document.querySelector('.halqa')).backgroundImage.indexOf('conic-gradient')===0","nom":"Фон — conic-gradient"},
+    {"js":"var g=window.getComputedStyle(document.querySelector('.halqa')).backgroundImage; return g.indexOf('rgb(34, 197, 94)')>0 && g.indexOf('75%')>0","nom":"Зелёный до 75%"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -990,9 +990,9 @@ body{font-family:system-ui}
   </script>
   <script type="application/json" class="talablar">[
     {"js":"return parseFloat(window.getComputedStyle(document.querySelector('.btn')).transitionDuration)>=0.2","nom":".btn da transition-duration ≥ 0.2s"},
-    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.selectorText&&r.selectorText.indexOf('.btn:hover')>=0&&r.style.transform&&r.style.transform!=='none';})","nom":".btn:hover da transform bor"},
-    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.selectorText&&r.selectorText.indexOf('.btn:hover')>=0&&(r.style.backgroundColor||r.style.backgroundImage);})","nom":".btn:hover da fon o‘zgaradi"},
-    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return !R.some(function(r){return r.selectorText&&r.selectorText.indexOf(':hover')>=0&&r.style.transitionDuration;})","nom":"transition :hover da emas, asosiy selektorda"}
+    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.selectorText&&r.selectorText.indexOf('.btn:hover')>=0&&r.style.transform&&r.style.transform!=='none';})","nom":"в .btn:hover есть transform"},
+    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.selectorText&&r.selectorText.indexOf('.btn:hover')>=0&&(r.style.backgroundColor||r.style.backgroundImage);})","nom":"фон меняется на .btn:hover"},
+    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return !R.some(function(r){return r.selectorText&&r.selectorText.indexOf(':hover')>=0&&r.style.transitionDuration;})","nom":"transition в основном селекторе, а не в :hover"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1020,7 +1020,7 @@ h4{margin:10px 0 4px}
   <script type="application/json" class="talablar">[
     {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.selectorText&&/\\.karta:hover\\s*$/.test(r.selectorText.split(',')[0])&&/translateY\\(-6px\\)/.test(r.style.transform);})","nom":".karta:hover — translateY(-6px)"},
     {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.selectorText&&r.selectorText.indexOf('.karta:hover')>=0&&r.style.boxShadow&&r.style.boxShadow!=='none';})","nom":".karta:hover — box-shadow"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('.karta')); return /transform|all/.test(s.transitionProperty) && parseFloat(s.transitionDuration)>0","nom":".karta da transform (yoki all) uchun transition"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.karta')); return /transform|all/.test(s.transitionProperty) && parseFloat(s.transitionDuration)>0","nom":"у .karta transition для transform (или all)"},
     {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.selectorText&&/\\.karta:hover\\s+\\.rasm/.test(r.selectorText)&&/scale\\(1\\.08\\)/.test(r.style.transform);})","nom":".karta:hover .rasm — scale(1.08)"},
     {"js":"return window.getComputedStyle(document.querySelector('.rasm-q')).overflow==='hidden'","nom":".rasm-q — overflow: hidden"}
   ]</script>
@@ -1050,9 +1050,9 @@ h4{margin:10px 0 4px}
   </script>
   <script type="application/json" class="talablar">[
     {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.type===7&&r.name==='aylan'&&/rotate\\(360deg\\)|rotate\\(1turn\\)/.test(r.cssText);})","nom":"@keyframes aylan — rotate(360deg)"},
-    {"js":"return window.getComputedStyle(document.querySelector('.spinner')).animationName==='aylan'","nom":".spinner ga «aylan» ulangan"},
+    {"js":"return window.getComputedStyle(document.querySelector('.spinner')).animationName==='aylan'","nom":"к .spinner подключена анимация «aylan»"},
     {"js":"var s=window.getComputedStyle(document.querySelector('.spinner')); return s.animationDuration==='1s' && s.animationTimingFunction==='linear'","nom":"1s, linear"},
-    {"js":"return window.getComputedStyle(document.querySelector('.spinner')).animationIterationCount==='infinite'","nom":"cheksiz (infinite)"}
+    {"js":"return window.getComputedStyle(document.querySelector('.spinner')).animationIterationCount==='infinite'","nom":"бесконечно (infinite)"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1071,8 +1071,8 @@ h4{margin:10px 0 4px}
 .yurak{font-size:3rem;display:inline-block;margin:20px}
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var k=R.filter(function(r){return r.type===7&&r.name==='urish';})[0]; return !!k && k.cssRules.length>=3","nom":"Удар @ keyframes не менее 3 кадров"},
-    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var k=R.filter(function(r){return r.type===7&&r.name==='urish';})[0]; return !!k && /scale/.test(k.cssText)","nom":"Кадр со шкалой"},
+    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var k=R.filter(function(r){return r.type===7&&r.name==='urish';})[0]; return !!k && k.cssRules.length>=3","nom":"@keyframes urish — минимум 3 кадра"},
+    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var k=R.filter(function(r){return r.type===7&&r.name==='urish';})[0]; return !!k && /scale/.test(k.cssText)","nom":"В кадрах есть scale"},
     {"js":"var s=window.getComputedStyle(document.querySelector('.yurak')); return s.animationName==='urish' && s.animationIterationCount==='infinite'","nom":".yurak — urish, infinite"},
     {"js":"return window.getComputedStyle(document.querySelector('.yurak')).animationDirection==='alternate'","nom":"animation-direction: alternate"}
   ]</script>
@@ -1097,10 +1097,10 @@ h4{margin:10px 0 4px}
 .xabar{font-family:system-ui;padding:14px 18px;border-radius:12px;background:#DCFCE7;color:#166534;font-weight:700;margin:16px}
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var k=R.filter(function(r){return r.type===7&&r.name==='chiq';})[0]; return !!k && /opacity/.test(k.cssText) && /translateY/.test(k.cssText)","nom":"@ keyframes выйти opacity и translateY"},
+    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var k=R.filter(function(r){return r.type===7&&r.name==='chiq';})[0]; return !!k && /opacity/.test(k.cssText) && /translateY/.test(k.cssText)","nom":"@keyframes chiq — opacity и translateY"},
     {"js":"var s=window.getComputedStyle(document.querySelector('.xabar')); return s.animationName==='chiq' && s.animationDuration==='0.6s'","nom":".xabar — chiq, 0.6s"},
     {"js":"var s=window.getComputedStyle(document.querySelector('.xabar')); return s.animationDelay==='0.3s' && s.animationFillMode==='both'","nom":"delay 0.3s, fill-mode both"},
-    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.type===4&&/prefers-reduced-motion/.test(r.media.mediaText)&&/animation/.test(r.cssText);})","nom":"@ media (prefers-reduced-motion: reduce) удаление анимации"}
+    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.type===4&&/prefers-reduced-motion/.test(r.media.mediaText)&&/animation/.test(r.cssText);})","nom":"@media (prefers-reduced-motion: reduce) — анимация отключается"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1144,9 +1144,9 @@ h4{margin:10px 0 4px}
 }
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.getComputedStyle(document.querySelector('.live')).backgroundImage.indexOf('linear-gradient')===0","nom":".live foni — gradient"},
-    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var n=window.getComputedStyle(document.querySelector('.dot')).animationName; return R.some(function(r){return r.type===7&&r.name===n;})","nom":".dot animatsiyasi mavjud @keyframes ga ulangan"},
-    {"js":"return window.getComputedStyle(document.querySelector('.dot')).animationIterationCount==='infinite'","nom":"Miltillash cheksiz"}
+    {"js":"return window.getComputedStyle(document.querySelector('.live')).backgroundImage.indexOf('linear-gradient')===0","nom":"фон .live — gradient"},
+    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var n=window.getComputedStyle(document.querySelector('.dot')).animationName; return R.some(function(r){return r.type===7&&r.name===n;})","nom":"анимация .dot привязана к существующим @keyframes"},
+    {"js":"return window.getComputedStyle(document.querySelector('.dot')).animationIterationCount==='infinite'","nom":"Мигание бесконечное"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1190,12 +1190,12 @@ h4{margin:10px 0 4px}
 /* animatsiyalarni shu yerdan yozing */
     </script>
     <script type="application/json" class="talablar">[
-      {"js":"var g=window.getComputedStyle(document.querySelector('.hero')).backgroundImage; return g.indexOf('linear-gradient')===0 && (g.match(/rgba?\\(/g)||[]).length>=3","nom":".hero — kamida 3 rangli linear-gradient"},
+      {"js":"var g=window.getComputedStyle(document.querySelector('.hero')).backgroundImage; return g.indexOf('linear-gradient')===0 && (g.match(/rgba?\\(/g)||[]).length>=3","nom":".hero — linear-gradient минимум из 3 цветов"},
       {"js":"return window.getComputedStyle(document.querySelector('.hero')).backgroundSize==='200% 200%'","nom":"background-size: 200% 200%"},
-      {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var s=window.getComputedStyle(document.querySelector('.hero')); return s.animationName==='oqim' && s.animationIterationCount==='infinite' && R.some(function(r){return r.type===7&&r.name==='oqim'&&/background-position/.test(r.cssText);})","nom":"потоковый background-position, безграничный"},
-      {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var s=window.getComputedStyle(document.querySelector('.hero h1')); return s.animationName==='kir' && s.animationFillMode==='both' && R.some(function(r){return r.type===7&&r.name==='kir'&&/opacity/.test(r.cssText)&&/translateY/.test(r.cssText);})","nom":"h1 черный (opacity + translateY), fill-mode both"},
+      {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var s=window.getComputedStyle(document.querySelector('.hero')); return s.animationName==='oqim' && s.animationIterationCount==='infinite' && R.some(function(r){return r.type===7&&r.name==='oqim'&&/background-position/.test(r.cssText);})","nom":"«oqim» — background-position, бесконечно"},
+      {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var s=window.getComputedStyle(document.querySelector('.hero h1')); return s.animationName==='kir' && s.animationFillMode==='both' && R.some(function(r){return r.type===7&&r.name==='kir'&&/opacity/.test(r.cssText)&&/translateY/.test(r.cssText);})","nom":"h1 — «kir» (opacity + translateY), fill-mode both"},
       {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return parseFloat(window.getComputedStyle(document.querySelector('.cta')).transitionDuration)>0 && R.some(function(r){return r.selectorText&&r.selectorText.indexOf('.cta:hover')>=0&&r.style.transform&&r.style.transform!=='none';})","nom":".cta — transition va :hover transform"},
-      {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.type===4&&/prefers-reduced-motion/.test(r.media.mediaText)&&/animation/.test(r.cssText);})","nom":"имеет правило prefers-reduced-motion"}
+      {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.type===4&&/prefers-reduced-motion/.test(r.media.mediaText)&&/animation/.test(r.cssText);})","nom":"Есть правило prefers-reduced-motion"}
     ]</script>
     <script type="text/plain" class="yechim">
 <style>
@@ -1230,11 +1230,11 @@ h4{margin:10px 0 4px}
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Какой градиент наиболее удобен для кольца прогресса (например, 60%)?","o":["conic-gradient","linear-gradient","radial-gradient","repeating-linear-gradient"],"a":0,"e":"Градиент конуса вращается вокруг центра идеально подходит для круглого процента."},
-   {"q":"В каком состоянии начинается переход?","o":["Изменение значения свойства (ховер, добавление класса)","Автоматически при загрузке страницы","Только при вызове JavaScript","Только в @ keyframes"],"a":0,"e":"transition — o‘zgarishga javob; mustaqil harakat — animation."},
-   {"q":"Когда анимация закончится, чтобы остаться в последнем кадре?","o":["animation-fill-mode: forwards","animation-direction: reverse","animation-play-state: paused","animation-delay: 0"],"a":0,"e":"forwards (или both) сохраняет стиль последнего кадра."},
-   {"q":"Какие свойства рекомендуется анимировать для повышения производительности?","o":["transform и opacity","width и height","top и left","маржин и подкладки"],"a":0,"e":"Они не пересчитывают макет, а рисуют его на видеокарте."},
-   {"q":"<code>animation: puls 2s ease-in 3 alternate</code> Что означает 3?","o":["Takrorlanishlar soni","Kechikish 3 soniya","Kadrlar soni","Tezlik 3 marta"],"a":0,"e":"Число без единиц после значений времени iteration-count."}]
+  [{"q":"Какой градиент удобнее всего для кольца прогресса (например, 60%)?","o":["conic-gradient","linear-gradient","radial-gradient","repeating-linear-gradient"],"a":0,"e":"Конический градиент вращается вокруг центра — идеален для кругового процента."},
+   {"q":"Когда запускается transition?","o":["Когда меняется значение свойства (hover, добавление класса)","Само по себе при загрузке страницы","Только по вызову из JavaScript","Только внутри @keyframes"],"a":0,"e":"transition — реакция на изменение; самостоятельное движение — animation."},
+   {"q":"Что нужно, чтобы после окончания анимация осталась на последнем кадре?","o":["animation-fill-mode: forwards","animation-direction: reverse","animation-play-state: paused","animation-delay: 0"],"a":0,"e":"forwards (или both) сохраняет стиль последнего кадра."},
+   {"q":"Какие свойства рекомендуется анимировать ради производительности?","o":["transform и opacity","width и height","top и left","margin и padding"],"a":0,"e":"Они не пересчитывают макет и отрисовываются с помощью видеокарты."},
+   {"q":"Что означает «3» в <code>animation: puls 2s ease-in 3 alternate</code>?","o":["Количество повторений","Задержка 3 секунды","Количество кадров","Скорость в 3 раза"],"a":0,"e":"Число без единиц после значений времени — это iteration-count."}]
   </script></div>
 </section>
 
@@ -1261,7 +1261,7 @@ h4{margin:10px 0 4px}
     <li>Добавьте правило <code>prefers-reduced-motion</code> и проверьте через DevTools → Rendering → «Emulate CSS prefers-reduced-motion».</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Кольцо Instagram Stories: коническая градиентная граница + вращающаяся анимация, останавливается на ховере.","Загрузка экрана: 3 точки, перепрыгивающие по очереди (с анимацией-задержкой), фон радиальный градиент.","Карты цен (3 тарифа): подъём в воздухе, градиентная граница на карте Знаменитый и знак пульса.","Анимационное меню: поворачивается в X при нажатии символа гамбургера (хитрость checkbox)","Skeleton Loader: пробегает по серому блоку, пока контент не загрузится.","Уведомление (тост): появляется справа, исчезает через 3 секунды (keyframes + delay).","Бар прогресса: от 0% до 80% заполнения (fill-mode: forwards), повторяющийся градиент с линейной фоновой линией.","Прогноз погоды: солнце вращается, облака колеблются (alternate), фон градиент в зависимости от времени суток.","Флип-карта: карта поворачивается в 3D во время ховера (rotateY, backface-visibility).","Кольцо таймера: конический градиент + CSS переменный (--p) с процентом, уменьшается в анимации.","Неонная надпись: текстовые теневые фразы и градиентный текст.","Галерея изделий: картинки увеличиваются в паяльнике, над ними находится слой градиента и текст выходит снизу."]
+  ["Кольцо историй Instagram: рамка conic-gradient + вращающаяся анимация, которая останавливается при hover.","Экран загрузки: 3 точки подпрыгивают по очереди (через animation-delay), фон — радиальный градиент.","Карточки цен (3 тарифа): подъём при hover, у карточки «Популярный» градиентная рамка и пульсирующий значок.","Анимированное меню: при нажатии на значок-гамбургер (трюк с checkbox) он превращается в X (transform rotate).","Skeleton loader: пока грузится контент, по серым блокам пробегает блестящий градиент.","Уведомление (toast): выезжает справа и исчезает через 3 секунды (keyframes + delay).","Прогресс-бар: заполняется от 0% до 80% (fill-mode: forwards), фон — повторяющийся линейный градиент.","Виджет погоды: солнце вращается, облако покачивается (alternate), фон — градиент по времени суток.","Flip-карта: при hover карточка поворачивается в 3D и показывает обратную сторону (rotateY, backface-visibility).","Кольцо таймера: процент через conic-gradient + CSS-переменную (--p), уменьшается в анимации.","Неоновая надпись: мерцание тени текста (text-shadow keyframes) и градиентный текст.","Галерея товаров: фото увеличиваются при hover, поверх градиентный слой, текст выезжает снизу."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1482,7 +1482,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1605,7 +1605,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Gradient","d":"Ikki yoki undan ortiq rangning silliq o‘tishi. CSS’da u rasm sifatida ishlaydi: <code>background-image: linear-gradient(…)</code>."},
-   {"t":"Color stop","d":"Color and its position in gradient: <code>#2563EB 0%, #DB2777 100%</code>If space is omitted, it's evenly distributed."},
-   {"t":"transition (o‘tish)","d":"Xossa qiymati o‘zgarganda (masalan, :hover) eski qiymatdan yangisiga ma’lum vaqt davomida silliq o‘tish."},
-   {"t":"Easing (timing function)","d":"Harakat tezligining vaqt bo‘yicha taqsimoti: <code>linear</code>, <code>ease</code>, <code>ease-in</code>, <code>ease-out</code>, <code>cubic-bezier(…)</code>."},
-   {"t":"transform","d":"Elementni maketni buzmasdan surish, kattalashtirish, aylantirish: <code>translate()</code>, <code>scale()</code>, <code>rotate()</code>."},
-   {"t":"@keyframes","d":"A rule describing the key frames of an animation (0% ... 100%). It is given a name and <code>animation-name</code> It's called the Internet of Things."},
-   {"t":"animation","d":"Element animatsiyasini boshqaruvchi qisqa xossa: <code>animation: aylan 1s linear infinite;</code>"},
-   {"t":"prefers-reduced-motion","d":"A media query indicating that a user likes to \"reduce the amount of movement\" on the system, which is important for those with attention problems and dizziness."}
+   {"t":"Gradient","d":"A smooth transition between two or more colours. In CSS it behaves as an image: <code>background-image: linear-gradient(…)</code>."},
+   {"t":"Color stop","d":"A colour in a gradient and its position: <code>#2563EB 0%, #DB2777 100%</code>. If no position is given, they are spread evenly."},
+   {"t":"transition","d":"A smooth change from the old value to the new one over a set time when a property value changes (for example on :hover)."},
+   {"t":"Easing (timing function)","d":"How the speed of motion is distributed over time: <code>linear</code>, <code>ease</code>, <code>ease-in</code>, <code>ease-out</code>, <code>cubic-bezier(…)</code>."},
+   {"t":"transform","d":"Moving, scaling and rotating an element without breaking the layout: <code>translate()</code>, <code>scale()</code>, <code>rotate()</code>."},
+   {"t":"@keyframes","d":"A rule describing the keyframes of an animation (0% … 100%). It is given a name and attached through <code>animation-name</code>."},
+   {"t":"animation","d":"The shorthand property that controls an element's animation: <code>animation: aylan 1s linear infinite;</code>"},
+   {"t":"prefers-reduced-motion","d":"A media query showing that the user has turned on “reduce motion” in the system. Important for people with dizziness or attention problems."}
   ]
   </script></div>
 </section>
@@ -724,10 +724,10 @@ code{color:var(--accent)}
 .spinner { animation: aylan <span class="tn">1s</span> linear infinite; }</pre>
   <div class="callout tip"><span class="ct">The performance rule</span><p>The browser can animate <code>transform</code> and <code>opacity</code> using the graphics card, without recalculating the page layout. Animating <code>width</code>, <code>height</code>, <code>top</code>, <code>left</code> or <code>margin</code>, however, forces the layout to be recalculated on every frame — on a weak phone you notice stuttering. So use <code>translate</code> for moving and <code>scale</code> for enlarging.</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"The Gradient <code>background-color</code> It's going to be written on the back of it.","a":false,"e":"The gradient is the image, so <code>background-image</code> (or short <code>background</code>) is written."},
-   {"s":"<code>transition</code> faqat xossa qiymati o‘zgarganda ishlaydi; o‘z-o‘zidan boshlanmaydi.","a":true,"e":"O‘tish uchun «trigger» kerak: :hover, :focus, klass qo‘shilishi. Mustaqil harakat — @keyframes."},
-   {"s":"<code>display</code> property can be changed smoothly with transition.","a":false,"e":"display is not animated (none block sharp). opacity + visibility is used to smooth the look."},
-   {"s":"<code>animation-iteration-count: infinite</code> It's going to repeat the animation indefinitely.","a":true,"e":"Normal value for load indicators."}]
+  [{"s":"A gradient is written in the <code>background-color</code> property.","a":false,"e":"A gradient is an image, so it goes in <code>background-image</code> (or the shorthand <code>background</code>)."},
+   {"s":"<code>transition</code> works only when a property value changes; it does not start by itself.","a":true,"e":"A transition needs a “trigger”: :hover, :focus, adding a class. For independent motion use @keyframes."},
+   {"s":"The <code>display</code> property can be changed smoothly with transition.","a":false,"e":"display is not animated (none ↔ block is abrupt). For a soft effect use opacity + visibility."},
+   {"s":"<code>animation-iteration-count: infinite</code> repeats the animation endlessly.","a":true,"e":"The typical value for loading indicators."}]
   </script></div>
 </section>
 
@@ -770,7 +770,7 @@ code{color:var(--accent)}
     var w=document.getElementById('a08-grad'); if(!w) return;
     function q(c){ return w.querySelector(c); }
     var P=[['#2563eb','#9333ea','#db2777',135],['#f97316','#facc15','#fde68a',90],['#0ea5e9','#22d3ee','#a7f3d0',160],['#111827','#4c1d95','#ec4899',200],['#16a34a','#84cc16','#fef08a',45],['#f43f5e','#fb923c','#fde047',0]];
-    P.forEach(function(p){ var b=document.createElement('button'); b.type='button'; b.title='Tayyor to‘plam'; b.style.background='linear-gradient(135deg,'+p[0]+','+p[2]+')';
+    P.forEach(function(p){ var b=document.createElement('button'); b.type='button'; b.title='Ready-made set'; b.style.background='linear-gradient(135deg,'+p[0]+','+p[2]+')';
       b.onclick=function(){ q('.a08-c1').value=p[0]; q('.a08-c2').value=p[1]; q('.a08-c3').value=p[2]; q('.a08-ang').value=p[3]; upd(); }; q('.a08-pre').appendChild(b); });
     function upd(){
       var t=q('.a08-t').value, a=q('.a08-ang').value, s=[1,2,3].map(function(i){ var c=q('.a08-c'+i).value, p=q('.a08-p'+i).value; q('.a08-p'+i+'v').textContent=p+'%'; return c+' '+p+'%'; }).join(', ');
@@ -779,7 +779,7 @@ code{color:var(--accent)}
       q('.a08-pv').style.backgroundImage=g; q('.a08-code').textContent='background-image: '+g+';';
     }
     w.addEventListener('input',upd); w.addEventListener('change',upd);
-    q('.a08-copy').onclick=function(){ var t=q('.a08-code').textContent, b=this; try{ navigator.clipboard.writeText(t).then(function(){ b.textContent='✓ Nusxalandi'; setTimeout(function(){ b.textContent='📋 Copy CSS'; },1500); }); }catch(e){} };
+    q('.a08-copy').onclick=function(){ var t=q('.a08-code').textContent, b=this; try{ navigator.clipboard.writeText(t).then(function(){ b.textContent='✓ Copied'; setTimeout(function(){ b.textContent='📋 Copy CSS'; },1500); }); }catch(e){} };
     upd();
   })();
   </script>
@@ -904,10 +904,10 @@ body{font-family:system-ui;padding:20px}
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"Where is Transition written?","task":"<pre class=\"code\">.k { background: blue; }\n.k:hover { background: red; transition: background 1s; }</pre><p>Namuna 2 muharririda sinang.</p>","predict":{"q":"What happens when a mouse is taken away?","o":["Turns smooth blue in 1 second","Sharp, instantly blue","Qizil qoladi","Nothing changes"],"a":1},"result":"Keskin qaytadi","why":"Hover tugagach, :hover qoidasi (va undagi transition) amal qilmaydi; asosiy holatda transition yo‘q.","more":"So the transition is written to the main selector."},
-   {"t":"fill-mode","task":"<pre class=\"code\">@keyframes chiq { from{opacity:0} to{opacity:1} }\n.x { opacity:0; animation: chiq 1s; }</pre>","predict":{"q":"Will the element appear when the animation is finished?","o":["Yes, the opacity stays at 1.","No, again the opacity returns to 0","Miltillab turadi","Umuman ko‘rinmaydi"],"a":1},"result":"Yana yo‘qoladi","why":"Animatsiya tugagach, element o‘z CSS qiymatiga (opacity:0) qaytadi.","more":"<code>animation-fill-mode: forwards</code> It's going to keep the last frame."},
-   {"t":"Gradient and background-color","task":"<pre class=\"code\">.b { background-image: linear-gradient(red, blue);\n     background-color: green; }</pre>","predict":{"q":"What color does it look like?","o":["Yashil","Qizil-ko‘k gradient","Aralash jigarrang","Hech narsa"],"a":1},"result":"Qizil-ko‘k gradient","why":"background-image is always drawn on top of background-color. The color will only be visible when the image is transparent or not loaded.","more":"So it's a good practice to give the gradient a \"reserve\" color."},
-   {"t":"alternate yo‘nalish","task":"<pre class=\"code\">animation: sur 1s ease-in-out 2 alternate;</pre>","predict":{"q":"How many times does an element move in which direction?","o":["2 marta oldinga","One step forward, one step back","Cheksiz borib-qaytadi","4 marta"],"a":1},"result":"Forward, then back","why":"iteration-count = 2; alternate har juft siklni teskari bajaradi.","more":"For the rounding action: <code>infinite alternate</code>."}]
+  [{"t":"Where is the transition written?","task":"<pre class=\"code\">.k { background: blue; }\n.k:hover { background: red; transition: background 1s; }</pre><p>Try it in the Sample 2 editor.</p>","predict":{"q":"What happens when the mouse is moved away?","o":["Turns blue smoothly in 1 second","Turns blue abruptly, at once","Stays red","Nothing changes"],"a":1},"result":"Snaps back abruptly","why":"When the hover ends, the :hover rule (with its transition) no longer applies, and the base state has no transition.","more":"That is why transition is written on the base selector."},
+   {"t":"fill-mode","task":"<pre class=\"code\">@keyframes chiq { from{opacity:0} to{opacity:1} }\n.x { opacity:0; animation: chiq 1s; }</pre>","predict":{"q":"Is the element visible after the animation ends?","o":["Yes, opacity stays at 1","No, it returns to opacity 0","It keeps blinking","Not visible at all"],"a":1},"result":"It disappears again","why":"After the animation ends the element returns to its own CSS value (opacity:0).","more":"<code>animation-fill-mode: forwards</code> keeps the last frame."},
+   {"t":"A gradient and background-color","task":"<pre class=\"code\">.b { background-image: linear-gradient(red, blue);\n     background-color: green; }</pre>","predict":{"q":"Which colour is visible?","o":["Green","The red-blue gradient","Mixed brown","Nothing"],"a":1},"result":"The red-blue gradient","why":"background-image is always painted over background-color. The colour shows only through transparent parts or if the image fails to load.","more":"So it is good practice to give a gradient a “fallback” colour."},
+   {"t":"The alternate direction","task":"<pre class=\"code\">animation: sur 1s ease-in-out 2 alternate;</pre>","predict":{"q":"How many times and in which direction does the element move?","o":["Forward twice","Once forwards, once backwards","Back and forth endlessly","4 times"],"a":1},"result":"Forwards, then backwards","why":"iteration-count = 2; alternate plays every even cycle in reverse.","more":"For a swinging motion: <code>infinite alternate</code>."}]
   </script></div>
 </section>
 
@@ -923,9 +923,9 @@ body{font-family:system-ui;padding:20px}
 #hero{padding:24px;font-family:system-ui}
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.getComputedStyle(document.getElementById('hero')).backgroundImage.indexOf('linear-gradient')===0","nom":"Fon — linear-gradient"},
-    {"js":"var g=window.getComputedStyle(document.getElementById('hero')).backgroundImage; return (g.match(/rgba?\\(/g)||[]).length>=3","nom":"At least 3 colors in gradient"},
-    {"js":"return window.getComputedStyle(document.getElementById('hero')).color==='rgb(255, 255, 255)'","nom":"Text color white"},
+    {"js":"return window.getComputedStyle(document.getElementById('hero')).backgroundImage.indexOf('linear-gradient')===0","nom":"Background is a linear-gradient"},
+    {"js":"var g=window.getComputedStyle(document.getElementById('hero')).backgroundImage; return (g.match(/rgba?\\(/g)||[]).length>=3","nom":"At least 3 colours in the gradient"},
+    {"js":"return window.getComputedStyle(document.getElementById('hero')).color==='rgb(255, 255, 255)'","nom":"Text colour is white"},
     {"js":"return window.getComputedStyle(document.getElementById('hero')).borderTopLeftRadius==='16px'","nom":"border-radius: 16px"}
   ]</script>
   <script type="text/plain" class="yechim">
@@ -944,9 +944,9 @@ body{font-family:system-ui;padding:20px}
 body{font-family:system-ui}
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var s=window.getComputedStyle(document.querySelector('.avatar')); return s.width==='96px' && s.height==='96px'","nom":"O‘lchami 96×96px"},
-    {"js":"return window.getComputedStyle(document.querySelector('.avatar')).borderTopLeftRadius==='50%'","nom":"border-radius: 50% (doira)"},
-    {"js":"return window.getComputedStyle(document.querySelector('.avatar')).backgroundImage.indexOf('radial-gradient')===0","nom":"Fon — radial-gradient"}
+    {"js":"var s=window.getComputedStyle(document.querySelector('.avatar')); return s.width==='96px' && s.height==='96px'","nom":"Size 96×96px"},
+    {"js":"return window.getComputedStyle(document.querySelector('.avatar')).borderTopLeftRadius==='50%'","nom":"border-radius: 50% (circle)"},
+    {"js":"return window.getComputedStyle(document.querySelector('.avatar')).backgroundImage.indexOf('radial-gradient')===0","nom":"Background is a radial-gradient"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -967,8 +967,8 @@ body{font-family:system-ui}
 .ich{width:84px;height:84px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:800;font-size:1.3rem}
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var s=window.getComputedStyle(document.querySelector('.halqa')); return s.width==='120px' && s.height==='120px' && s.borderTopLeftRadius==='50%'","nom":".halqa 120×120px doira"},
-    {"js":"return window.getComputedStyle(document.querySelector('.halqa')).backgroundImage.indexOf('conic-gradient')===0","nom":"Fon — conic-gradient"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.halqa')); return s.width==='120px' && s.height==='120px' && s.borderTopLeftRadius==='50%'","nom":".halqa is a 120×120px circle"},
+    {"js":"return window.getComputedStyle(document.querySelector('.halqa')).backgroundImage.indexOf('conic-gradient')===0","nom":"Background is a conic-gradient"},
     {"js":"var g=window.getComputedStyle(document.querySelector('.halqa')).backgroundImage; return g.indexOf('rgb(34, 197, 94)')>0 && g.indexOf('75%')>0","nom":"Green up to 75%"}
   ]</script>
   <script type="text/plain" class="yechim">
@@ -990,9 +990,9 @@ body{font-family:system-ui}
   </script>
   <script type="application/json" class="talablar">[
     {"js":"return parseFloat(window.getComputedStyle(document.querySelector('.btn')).transitionDuration)>=0.2","nom":".btn da transition-duration ≥ 0.2s"},
-    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.selectorText&&r.selectorText.indexOf('.btn:hover')>=0&&r.style.transform&&r.style.transform!=='none';})","nom":".btn:hover da transform bor"},
-    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.selectorText&&r.selectorText.indexOf('.btn:hover')>=0&&(r.style.backgroundColor||r.style.backgroundImage);})","nom":".btn:hover da fon o‘zgaradi"},
-    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return !R.some(function(r){return r.selectorText&&r.selectorText.indexOf(':hover')>=0&&r.style.transitionDuration;})","nom":"transition :hover da emas, asosiy selektorda"}
+    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.selectorText&&r.selectorText.indexOf('.btn:hover')>=0&&r.style.transform&&r.style.transform!=='none';})","nom":".btn:hover has transform"},
+    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.selectorText&&r.selectorText.indexOf('.btn:hover')>=0&&(r.style.backgroundColor||r.style.backgroundImage);})","nom":"background changes on .btn:hover"},
+    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return !R.some(function(r){return r.selectorText&&r.selectorText.indexOf(':hover')>=0&&r.style.transitionDuration;})","nom":"transition is on the base selector, not on :hover"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1020,7 +1020,7 @@ h4{margin:10px 0 4px}
   <script type="application/json" class="talablar">[
     {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.selectorText&&/\\.karta:hover\\s*$/.test(r.selectorText.split(',')[0])&&/translateY\\(-6px\\)/.test(r.style.transform);})","nom":".karta:hover — translateY(-6px)"},
     {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.selectorText&&r.selectorText.indexOf('.karta:hover')>=0&&r.style.boxShadow&&r.style.boxShadow!=='none';})","nom":".karta:hover — box-shadow"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('.karta')); return /transform|all/.test(s.transitionProperty) && parseFloat(s.transitionDuration)>0","nom":".karta da transform (yoki all) uchun transition"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.karta')); return /transform|all/.test(s.transitionProperty) && parseFloat(s.transitionDuration)>0","nom":"transition for transform (or all) on .karta"},
     {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.selectorText&&/\\.karta:hover\\s+\\.rasm/.test(r.selectorText)&&/scale\\(1\\.08\\)/.test(r.style.transform);})","nom":".karta:hover .rasm — scale(1.08)"},
     {"js":"return window.getComputedStyle(document.querySelector('.rasm-q')).overflow==='hidden'","nom":".rasm-q — overflow: hidden"}
   ]</script>
@@ -1050,9 +1050,9 @@ h4{margin:10px 0 4px}
   </script>
   <script type="application/json" class="talablar">[
     {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.type===7&&r.name==='aylan'&&/rotate\\(360deg\\)|rotate\\(1turn\\)/.test(r.cssText);})","nom":"@keyframes aylan — rotate(360deg)"},
-    {"js":"return window.getComputedStyle(document.querySelector('.spinner')).animationName==='aylan'","nom":".spinner ga «aylan» ulangan"},
+    {"js":"return window.getComputedStyle(document.querySelector('.spinner')).animationName==='aylan'","nom":"the “aylan” animation is applied to .spinner"},
     {"js":"var s=window.getComputedStyle(document.querySelector('.spinner')); return s.animationDuration==='1s' && s.animationTimingFunction==='linear'","nom":"1s, linear"},
-    {"js":"return window.getComputedStyle(document.querySelector('.spinner')).animationIterationCount==='infinite'","nom":"cheksiz (infinite)"}
+    {"js":"return window.getComputedStyle(document.querySelector('.spinner')).animationIterationCount==='infinite'","nom":"endless (infinite)"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1071,8 +1071,8 @@ h4{margin:10px 0 4px}
 .yurak{font-size:3rem;display:inline-block;margin:20px}
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var k=R.filter(function(r){return r.type===7&&r.name==='urish';})[0]; return !!k && k.cssRules.length>=3","nom":"Hit @ keyframes at least 3 frames"},
-    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var k=R.filter(function(r){return r.type===7&&r.name==='urish';})[0]; return !!k && /scale/.test(k.cssText)","nom":"Frames have scale"},
+    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var k=R.filter(function(r){return r.type===7&&r.name==='urish';})[0]; return !!k && k.cssRules.length>=3","nom":"@keyframes urish: at least 3 frames"},
+    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var k=R.filter(function(r){return r.type===7&&r.name==='urish';})[0]; return !!k && /scale/.test(k.cssText)","nom":"There is scale in the frames"},
     {"js":"var s=window.getComputedStyle(document.querySelector('.yurak')); return s.animationName==='urish' && s.animationIterationCount==='infinite'","nom":".yurak — urish, infinite"},
     {"js":"return window.getComputedStyle(document.querySelector('.yurak')).animationDirection==='alternate'","nom":"animation-direction: alternate"}
   ]</script>
@@ -1097,10 +1097,10 @@ h4{margin:10px 0 4px}
 .xabar{font-family:system-ui;padding:14px 18px;border-radius:12px;background:#DCFCE7;color:#166534;font-weight:700;margin:16px}
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var k=R.filter(function(r){return r.type===7&&r.name==='chiq';})[0]; return !!k && /opacity/.test(k.cssText) && /translateY/.test(k.cssText)","nom":"@ keyframes output opacity and translateY"},
+    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var k=R.filter(function(r){return r.type===7&&r.name==='chiq';})[0]; return !!k && /opacity/.test(k.cssText) && /translateY/.test(k.cssText)","nom":"@keyframes chiq: opacity and translateY"},
     {"js":"var s=window.getComputedStyle(document.querySelector('.xabar')); return s.animationName==='chiq' && s.animationDuration==='0.6s'","nom":".xabar — chiq, 0.6s"},
     {"js":"var s=window.getComputedStyle(document.querySelector('.xabar')); return s.animationDelay==='0.3s' && s.animationFillMode==='both'","nom":"delay 0.3s, fill-mode both"},
-    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.type===4&&/prefers-reduced-motion/.test(r.media.mediaText)&&/animation/.test(r.cssText);})","nom":"@ media (prefers-reduced-motion: reduce) animation is deleted"}
+    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.type===4&&/prefers-reduced-motion/.test(r.media.mediaText)&&/animation/.test(r.cssText);})","nom":"@media (prefers-reduced-motion: reduce): animation is switched off"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1144,9 +1144,9 @@ h4{margin:10px 0 4px}
 }
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.getComputedStyle(document.querySelector('.live')).backgroundImage.indexOf('linear-gradient')===0","nom":".live foni — gradient"},
-    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var n=window.getComputedStyle(document.querySelector('.dot')).animationName; return R.some(function(r){return r.type===7&&r.name===n;})","nom":".dot animatsiyasi mavjud @keyframes ga ulangan"},
-    {"js":"return window.getComputedStyle(document.querySelector('.dot')).animationIterationCount==='infinite'","nom":"Miltillash cheksiz"}
+    {"js":"return window.getComputedStyle(document.querySelector('.live')).backgroundImage.indexOf('linear-gradient')===0","nom":".live background is a gradient"},
+    {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var n=window.getComputedStyle(document.querySelector('.dot')).animationName; return R.some(function(r){return r.type===7&&r.name===n;})","nom":".dot animation is linked to an existing @keyframes"},
+    {"js":"return window.getComputedStyle(document.querySelector('.dot')).animationIterationCount==='infinite'","nom":"Blinking is endless"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1170,8 +1170,8 @@ h4{margin:10px 0 4px}
     <h3>Boss level: a “Navruz sale” landing banner</h3>
     <p>Make a one-screen advertising banner. Requirements: <span class="xp">+80 XP</span></p>
     <ul>
-      <li><code>.hero</code> — a <b>linear-gradient</b> background of at least 3 colors, <code>background-size: 200% 200%</code>, with <code>background-position</code> constantly changing through @keyframes named <code>«oqim»</code> (infinite);</li>
-      <li><code>.hero h1</code> — slides in from below with an animation named <code>«kir»</code> (translateY + opacity), <code>fill-mode: both</code>;</li>
+      <li><code>.hero</code> — a <b>linear-gradient</b> background of at least 3 colors, <code>background-size: 200% 200%</code>, with <code>background-position</code> constantly changing through @keyframes named <code>“oqim”</code> (infinite);</li>
+      <li><code>.hero h1</code> — slides in from below with an animation named <code>“kir”</code> (translateY + opacity), <code>fill-mode: both</code>;</li>
       <li>the <code>.cta</code> button — with a transition and a transform on <code>:hover</code>;</li>
       <li><code>@media (prefers-reduced-motion: reduce)</code> — all animations are turned off.</li>
     </ul>
@@ -1190,12 +1190,12 @@ h4{margin:10px 0 4px}
 /* animatsiyalarni shu yerdan yozing */
     </script>
     <script type="application/json" class="talablar">[
-      {"js":"var g=window.getComputedStyle(document.querySelector('.hero')).backgroundImage; return g.indexOf('linear-gradient')===0 && (g.match(/rgba?\\(/g)||[]).length>=3","nom":".hero — kamida 3 rangli linear-gradient"},
+      {"js":"var g=window.getComputedStyle(document.querySelector('.hero')).backgroundImage; return g.indexOf('linear-gradient')===0 && (g.match(/rgba?\\(/g)||[]).length>=3","nom":".hero — linear-gradient with at least 3 colours"},
       {"js":"return window.getComputedStyle(document.querySelector('.hero')).backgroundSize==='200% 200%'","nom":"background-size: 200% 200%"},
-      {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var s=window.getComputedStyle(document.querySelector('.hero')); return s.animationName==='oqim' && s.animationIterationCount==='infinite' && R.some(function(r){return r.type===7&&r.name==='oqim'&&/background-position/.test(r.cssText);})","nom":"flow background-position, boundless"},
-      {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var s=window.getComputedStyle(document.querySelector('.hero h1')); return s.animationName==='kir' && s.animationFillMode==='both' && R.some(function(r){return r.type===7&&r.name==='kir'&&/opacity/.test(r.cssText)&&/translateY/.test(r.cssText);})","nom":"h1 dark (opacity + translateY), fill-mode both"},
+      {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var s=window.getComputedStyle(document.querySelector('.hero')); return s.animationName==='oqim' && s.animationIterationCount==='infinite' && R.some(function(r){return r.type===7&&r.name==='oqim'&&/background-position/.test(r.cssText);})","nom":"“oqim”: background-position, endless"},
+      {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); var s=window.getComputedStyle(document.querySelector('.hero h1')); return s.animationName==='kir' && s.animationFillMode==='both' && R.some(function(r){return r.type===7&&r.name==='kir'&&/opacity/.test(r.cssText)&&/translateY/.test(r.cssText);})","nom":"h1: “kir” (opacity + translateY), fill-mode both"},
       {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return parseFloat(window.getComputedStyle(document.querySelector('.cta')).transitionDuration)>0 && R.some(function(r){return r.selectorText&&r.selectorText.indexOf('.cta:hover')>=0&&r.style.transform&&r.style.transform!=='none';})","nom":".cta — transition va :hover transform"},
-      {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.type===4&&/prefers-reduced-motion/.test(r.media.mediaText)&&/animation/.test(r.cssText);})","nom":"has a prefers-reduced-motion rule"}
+      {"js":"var R=[];[].forEach.call(document.styleSheets,function(s){[].forEach.call(s.cssRules,function(r){R.push(r);});}); return R.some(function(r){return r.type===4&&/prefers-reduced-motion/.test(r.media.mediaText)&&/animation/.test(r.cssText);})","nom":"There is a prefers-reduced-motion rule"}
     ]</script>
     <script type="text/plain" class="yechim">
 <style>
@@ -1230,11 +1230,11 @@ h4{margin:10px 0 4px}
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"Which gradient is most favorable for the progress ring (say, 60%)?","o":["conic-gradient","linear-gradient","radial-gradient","repeating-linear-gradient"],"a":0,"e":"The cone gradient rotates around the center ideal for a circular percentage."},
-   {"q":"What is the state of transition?","o":["When the value of a property changes (hover, class addition)","Automatically with page load","Only when JavaScript is called","Only within @ keyframes"],"a":0,"e":"transition — o‘zgarishga javob; mustaqil harakat — animation."},
-   {"q":"So that when the animation is over, it's in the last frame?","o":["animation-fill-mode: forwards","animation-direction: reverse","animation-play-state: paused","animation-delay: 0"],"a":0,"e":"Forwards (or both) retains the style of the last frame."},
-   {"q":"What properties are recommended to animate for productivity?","o":["transform and opacity","width and height","top and left","margin and padding"],"a":0,"e":"They don't re-calculate the model, they draw it on a video card."},
-   {"q":"<code>animation: puls 2s ease-in 3 alternate</code> What does 3 mean?","o":["Takrorlanishlar soni","Kechikish 3 soniya","Kadrlar soni","Tezlik 3 marta"],"a":0,"e":"The number without units after the time values is iteration-count."}]
+  [{"q":"Which gradient is most convenient for a progress ring (for example, 60%)?","o":["conic-gradient","linear-gradient","radial-gradient","repeating-linear-gradient"],"a":0,"e":"A conic gradient rotates around the centre — ideal for a circular percentage."},
+   {"q":"When is transition triggered?","o":["When a property value changes (hover, adding a class)","By itself as soon as the page loads","Only if JavaScript calls it","Only inside @keyframes"],"a":0,"e":"transition responds to a change; independent motion is animation."},
+   {"q":"How do you make an animation stay on the last frame after it ends?","o":["animation-fill-mode: forwards","animation-direction: reverse","animation-play-state: paused","animation-delay: 0"],"a":0,"e":"forwards (or both) keeps the style of the last frame."},
+   {"q":"Which properties are recommended for animating with good performance?","o":["transform and opacity","width and height","top and left","margin and padding"],"a":0,"e":"They do not recalculate the layout and are drawn with the help of the graphics card."},
+   {"q":"What does “3” mean in <code>animation: puls 2s ease-in 3 alternate</code>?","o":["The number of repetitions","A delay of 3 seconds","The number of frames","3 times the speed"],"a":0,"e":"A unitless number after the time values is iteration-count."}]
   </script></div>
 </section>
 
@@ -1261,7 +1261,7 @@ h4{margin:10px 0 4px}
     <li>Add a <code>prefers-reduced-motion</code> rule and test it via DevTools → Rendering → “Emulate CSS prefers-reduced-motion”.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["The Instagram story loop: a conic-gradient boundary + rotating animation, which stops at the hover.","Loading screen: 3 points jump in sequence (with animation-delay), background radial gradient.","Price charts (3 tariffs): hover over the rise, gradient boundary on Famous chart and pulse sign.","Animated menu: transform rotate when the hamburger icon is clicked (checkbox trick).","Skeleton loader: A glowing gradient runs over the grey blocks until content is loaded.","Notification (toast): flashes from the right, disappears after 3 seconds (keyframes + delay).","Progress bar: 0% to 80% fill (fill-mode: forwards), a repeating gradient with a background line.","Weather ticket: the sun is rotating, clouds are oscillating (alternate), background gradient with time of day.","Flip card: In a hover, the card rotates backward in 3D (rotateY, backface-visibility).","Timer loop: percent with conic-gradient + CSS variable (--p), decreasing in the animation.","Neon writing: text-shadow keyframes and gradient text.","Product gallery: the images are enlarged in a hover, with a gradient layer above and text coming from below."]
+  ["Instagram story ring: a conic-gradient border + a rotating animation that stops on hover.","Loading screen: 3 dots jumping in turn (using animation-delay), background is a radial gradient.","Price cards (3 plans): lift on hover; the “Popular” card has a gradient border and a pulsing badge.","Animated menu: clicking the hamburger icon (checkbox trick) turns it into an X (transform rotate).","Skeleton loader: a shiny gradient runs across grey blocks until the content loads.","Notification (toast): slides in from the right and disappears after 3 seconds (keyframes + delay).","Progress bar: fills from 0% to 80% (fill-mode: forwards), background is a repeating linear gradient.","Weather widget: the sun rotates, the cloud sways (alternate), the background is a gradient matching the time of day.","Flip card: on hover the card rotates in 3D and shows its back (rotateY, backface-visibility).","Timer ring: a percentage with conic-gradient + a CSS variable (--p), decreasing in the animation.","Neon sign: flickering text shadow (text-shadow keyframes) and gradient text.","Product gallery: images zoom on hover, with a gradient overlay and text sliding up from below."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1482,7 +1482,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1605,7 +1605,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

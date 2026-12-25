@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">Remember it first, then click to check.</p>
   <div class="w-flip" data-title="10 key terms"><script type="application/json">
   [
-   {"t":"HEX rang","d":"O‘n oltilik yozuv: <code>#RRGGBB</code>. Har juft — qizil, yashil, ko‘k kanal (00–FF, ya’ni 0–255). <code>#2563EB</code> — ko‘k."},
-   {"t":"HSL","d":"Hue (ton, 0–360°), Saturation (to‘yinganlik, %), Lightness (yorug‘lik, %). Odam uchun eng tushunarli model: «tonni olib, ochroq qil»."},
-   {"t":"Alpha (shaffoflik)","d":"Rangning shaffoflik darajasi 0–1: <code>rgb(0 0 0 / 0.5)</code> — yarim shaffof qora. <code>opacity</code> esa butun elementni shaffof qiladi."},
-   {"t":"Kontrast nisbati","d":"Matn va fon yorug‘ligi orasidagi nisbat (1:1 dan 21:1 gacha). WCAG AA: oddiy matn uchun kamida 4.5:1."},
-   {"t":"Shrift zanjiri (font stack)","d":"<code>font-family: Inter, Arial, sans-serif</code> — birinchisi bo‘lmasa, keyingisi. Oxirida doim umumiy oila."},
-   {"t":"rem","d":"Root em — ildiz (<code>html</code>) shrift o‘lchamiga nisbatan birlik. Odatda 1rem = 16px."},
-   {"t":"vw / vh","d":"Viewport (ko‘rinish oynasi) kengligi/balandligining 1%. 100vw — butun ekran kengligi."},
-   {"t":"transform","d":"Elementni joyidan siljitish, burish, kattalashtirish yoki qiyshaytirish. Boshqa elementlar joylashuviga ta’sir qilmaydi."},
-   {"t":"transition","d":"Xossa qiymati o‘zgarganda sakrab emas, berilgan vaqt davomida silliq o‘tishi: <code>transition: transform .3s ease</code>."},
-   {"t":"@keyframes","d":"Animatsiyaning «kadrlar ssenariysi»: 0% dan 100% gacha qaysi paytda qanday ko‘rinish bo‘lishi. <code>animation</code> xossasi uni ishga tushiradi."}
+   {"t":"HEX color","d":"Hexadecimal notation: <code>#RRGGBB</code>. Each pair is the red, green or blue channel (00–FF, that is 0–255). <code>#2563EB</code> is blue."},
+   {"t":"HSL","d":"Hue (0–360°), Saturation (%), Lightness (%). The model easiest for people to grasp: “take the hue and make it lighter”."},
+   {"t":"Alpha (transparency)","d":"The opacity level of a color, 0–1: <code>rgb(0 0 0 / 0.5)</code> is semi-transparent black. <code>opacity</code>, however, makes the whole element transparent."},
+   {"t":"Contrast ratio","d":"The ratio between the lightness of text and background (from 1:1 to 21:1). WCAG AA: at least 4.5:1 for normal text."},
+   {"t":"Font stack","d":"<code>font-family: Inter, Arial, sans-serif</code>: if the first is missing, the next is used. Always end with a generic family."},
+   {"t":"rem","d":"Root em is a unit relative to the root (<code>html</code>) font size. Usually 1rem = 16px."},
+   {"t":"vw / vh","d":"1% of the viewport width/height. 100vw is the full screen width."},
+   {"t":"transform","d":"Moving, rotating, scaling or skewing an element. It does not affect the layout of other elements."},
+   {"t":"transition","d":"When a property value changes, it changes smoothly over a set time instead of jumping: <code>transition: transform .3s ease</code>."},
+   {"t":"@keyframes","d":"The “frame script” of an animation: how things should look at each moment from 0% to 100%. The <code>animation</code> property starts it."}
   ]
   </script></div>
 </section>
@@ -740,9 +740,9 @@ code{color:var(--accent)}
       var css='rgb('+c[0]+' '+c[1]+' '+c[2]+(a<1?' / '+a.toFixed(2):'')+')';
       var pv=w.querySelector('.m06-pv'); pv.style.background=css;
       var rw=ratio(c,[255,255,255]), rb=ratio(c,[0,0,0]), txt=rw>=rb?'#FFFFFF':'#000000'; pv.style.color=txt;
-      w.querySelector('.m06-out').innerHTML='HEX: <b>'+hex+'</b><br>RGB: <b>'+css+'</b><br>HSL: <b>hsl('+h+' '+s+'% '+l+'%'+(a<1?' / '+a.toFixed(2):'')+')</b>'+(a<1?'<br><span style="color:var(--warn)">⚠ Shaffof fonda kontrast orqa fonga bog‘liq — hisob to‘liq shaffof emas deb olingan.</span>':'');
-      function cell(t,r){ var g=r>=7?'AAA ✓':r>=4.5?'AA ✓':r>=3?'faqat katta matn':'✕ yaroqsiz'; return '<div>'+t+'<br><b class="'+(r>=4.5?'ok':'no')+'">'+r.toFixed(2)+':1</b><br>'+g+'</div>'; }
-      w.querySelector('.m06-ct').innerHTML=cell('Oq matn bilan',rw)+cell('Qora matn bilan',rb);
+      w.querySelector('.m06-out').innerHTML='HEX: <b>'+hex+'</b><br>RGB: <b>'+css+'</b><br>HSL: <b>hsl('+h+' '+s+'% '+l+'%'+(a<1?' / '+a.toFixed(2):'')+')</b>'+(a<1?'<br><span style="color:var(--warn)">⚠ On a transparent background, contrast depends on what is behind it: it is calculated as if fully opaque.</span>':'');
+      function cell(t,r){ var g=r>=7?'AAA ✓':r>=4.5?'AA ✓':r>=3?'large text only':'✕ fails'; return '<div>'+t+'<br><b class="'+(r>=4.5?'ok':'no')+'">'+r.toFixed(2)+':1</b><br>'+g+'</div>'; }
+      w.querySelector('.m06-ct').innerHTML=cell('With white text',rw)+cell('With black text',rb);
       var p=''; [95,85,70,53,40,25,12].forEach(function(L){ var q=hsl2rgb(h,s,L); p+='<span style="background:rgb('+q.join(' ')+');color:'+(L>55?'#000':'#fff')+'">'+L+'%</span>'; });
       w.querySelector('.m06-pal').innerHTML=p;
     }
@@ -847,11 +847,11 @@ body { font-family: <span class="ts">"Brend"</span>, Montserrat, Arial, sans-ser
     function upd(){
       var r=v('root'),p=v('par'),vw=v('vw');
       w.querySelector('[data-o="root"]').textContent=r+'px'; w.querySelector('[data-o="par"]').textContent=p+'px'; w.querySelector('[data-o="vw"]').textContent=vw+'px';
-      var rows=[['24px','har doim',24],['1.5em','ota shrift × 1.5',1.5*p],['1.5rem','html shrift × 1.5',1.5*r],['150%','(font-size uchun) ota × 1.5',1.5*p],['4vw','ekran kengligi × 0.04',0.04*vw],['20ch','«0» kengligi × 20 (taxminan 0.5em)',20*0.5*p]];
+      var rows=[['24px','always',24],['1.5em','parent font × 1.5',1.5*p],['1.5rem','html font × 1.5',1.5*r],['150%','(for font-size) parent × 1.5',1.5*p],['4vw','screen width × 0.04',0.04*vw],['20ch','width of “0” × 20 (about 0.5em)',20*0.5*p]];
       var mx=0; rows.forEach(function(x){ if(x[2]>mx) mx=x[2]; });
       w.querySelector('.m06-tb').innerHTML=rows.map(function(x){ return '<tr><td><code>'+x[0]+'</code></td><td style="color:var(--text-2)">'+x[1]+'</td><td style="width:35%"><div class="bar" style="width:'+Math.max(2,x[2]/Math.max(mx,1)*100)+'%"></div></td><td class="px">'+(Math.round(x[2]*10)/10)+'px</td></tr>'; }).join('');
       var mn=1.5*r, mxv=3*r, pref=r+0.04*vw, fs=Math.min(mxv,Math.max(mn,pref));
-      var st=fs===mn?'minimumga yopishdi':fs===mxv?'maksimumga yopishdi':'ekran bilan birga o‘smoqda';
+      var st=fs===mn?'stuck at the minimum':fs===mxv?'stuck at the maximum':'grows along with the screen';
       w.querySelector('.m06-fl').innerHTML='<code>font-size: clamp(1.5rem, 1rem + 4vw, 3rem)</code> → <b>'+Math.round(fs)+'px</b> ('+st+')<div style="font:800 '+fs+'px var(--f-display);line-height:1.15;margin-top:6px;white-space:nowrap">Andijon IT</div>';
     }
     w.querySelectorAll('input').forEach(function(i){ i.addEventListener('input',upd); });
@@ -873,11 +873,11 @@ body { font-family: <span class="ts">"Brend"</span>, Montserrat, Arial, sans-ser
 /* shu yerga yozing */
     </script>
     <script type="application/json" class="talablar">[
-      {"js":"return window.getComputedStyle(document.documentElement).getPropertyValue('--brend').replace(/\\s/g,'')==='hsl(2590%45%)'","nom":":root’da --brend: hsl(25 90% 45%)"},
-      {"js":"var z=document.createElement('i');z.style.color='hsl(25 90% 45%)';document.body.appendChild(z);var c=window.getComputedStyle(z).color;z.remove();return window.getComputedStyle(document.querySelector('h2')).color===c","nom":"h2 rangi var(--brend)"},
-      {"js":"var s=window.getComputedStyle(document.querySelector('h2'));return Math.abs(parseFloat(s.fontSize)-2*parseFloat(window.getComputedStyle(document.documentElement).fontSize))<0.5","nom":"h2 o‘lchami 2rem"},
-      {"js":"var f=window.getComputedStyle(document.body).fontFamily;return /georgia/i.test(f)&&/serif/.test(f)","nom":"body shrifti Georgia, serif"},
-      {"js":"var z=document.createElement('i');z.style.backgroundColor='hsl(25 90% 45% / 0.2)';document.body.appendChild(z);var c=window.getComputedStyle(z).backgroundColor;z.remove();return window.getComputedStyle(document.querySelector('.narx')).backgroundColor===c","nom":".narx foni — 20% shaffof brend rangi"},
+      {"js":"return window.getComputedStyle(document.documentElement).getPropertyValue('--brend').replace(/\\s/g,'')==='hsl(2590%45%)'","nom":"--brend: hsl(25 90% 45%) in :root"},
+      {"js":"var z=document.createElement('i');z.style.color='hsl(25 90% 45%)';document.body.appendChild(z);var c=window.getComputedStyle(z).color;z.remove();return window.getComputedStyle(document.querySelector('h2')).color===c","nom":"h2 colour var(--brend)"},
+      {"js":"var s=window.getComputedStyle(document.querySelector('h2'));return Math.abs(parseFloat(s.fontSize)-2*parseFloat(window.getComputedStyle(document.documentElement).fontSize))<0.5","nom":"h2 size is 2rem"},
+      {"js":"var f=window.getComputedStyle(document.body).fontFamily;return /georgia/i.test(f)&&/serif/.test(f)","nom":"body font is Georgia, serif"},
+      {"js":"var z=document.createElement('i');z.style.backgroundColor='hsl(25 90% 45% / 0.2)';document.body.appendChild(z);var c=window.getComputedStyle(z).backgroundColor;z.remove();return window.getComputedStyle(document.querySelector('.narx')).backgroundColor===c","nom":".narx background — brand colour at 20% opacity"},
       {"js":"var t=document.querySelector('.tavsif'),s=window.getComputedStyle(t);var z=document.createElement('span');z.textContent='0';z.style.fontFamily=s.fontFamily;z.style.fontSize=s.fontSize;document.body.appendChild(z);var ch=z.getBoundingClientRect().width;z.remove();return Math.abs(parseFloat(s.maxWidth)-40*ch)<2","nom":".tavsif max-width: 40ch"}
     ]</script>
     <script type="text/plain" class="yechim">
@@ -895,7 +895,7 @@ h2 { color: var(--brend); font-size: 2rem; }
   </div>
 
   <div class="w-match" data-title="A unit and what it is based on"><script type="application/json">
-  [["<code>rem</code>","html elementining shrift o‘lchami"],["<code>em</code>","ota (yoki o‘z) elementning shrift o‘lchami"],["<code>vw</code>","ko‘rinish oynasi kengligining 1%"],["<code>%</code> (width uchun)","ota element kengligi"],["<code>ch</code>","width of the “0” character"],["<code>px</code>","mutlaq — hech narsaga bog‘liq emas"]]
+  [["<code>rem</code>","the font size of the html element"],["<code>em</code>","the font size of the parent (or own) element"],["<code>vw</code>","1% of the viewport width"],["<code>%</code> (for width)","width of the parent element"],["<code>ch</code>","width of the “0” character"],["<code>px</code>","absolute: depends on nothing"]]
   </script></div>
 </section>
 
@@ -972,13 +972,13 @@ h2 { color: var(--brend); font-size: 2rem; }
       box.style.transformOrigin=o; box.style.transform=t;
       var op=o.split(' '); dot.style.left='calc(50% - 50px + '+parseFloat(op[0])+'px)';
       dot.style.top=(60+parseFloat(op[1]))+'px';
-      code.textContent='.box {\n  transform: '+t+';\n  transform-origin: '+(w.querySelector('[data-t="o"] option:checked').textContent)+';\n}'+(order?'\n/* ⚠ tartib teskari! translate endi burilgan o‘qlar bo‘yicha ishlaydi */':'');
+      code.textContent='.box {\n  transform: '+t+';\n  transform-origin: '+(w.querySelector('[data-t="o"] option:checked').textContent)+';\n}'+(order?'\n/* ⚠ reversed order! translate now works along the rotated axes */':'');
     }
     w.querySelectorAll('input,select').forEach(function(i){ i.addEventListener('input',function(){upd(false);}); i.addEventListener('change',function(){upd(false);}); });
     w.querySelector('[data-b="reset"]').addEventListener('click',function(){ g('tx').value=0;g('ty').value=0;g('r').value=0;g('s').value=100;g('k').value=0;g('o').value='50% 50%';order=false;upd(true); });
     w.querySelector('[data-b="heart"]').addEventListener('click',function(){ g('s').value=140; g('r').value=-12; order=false; upd(true); setTimeout(function(){ g('s').value=100; g('r').value=0; upd(true); },450); });
     w.querySelector('[data-b="order"]').addEventListener('click',function(){ if(!+g('tx').value) g('tx').value=90; if(!+g('r').value) g('r').value=90; order=!order; upd(true); });
-    var tf=[['linear','linear'],['ease','ease (standart)'],['ease-in','ease-in'],['ease-out','ease-out'],['ease-in-out','ease-in-out'],['cubic-bezier(.68,-.55,.27,1.55)','cubic-bezier(.68,-.55,.27,1.55)']];
+    var tf=[['linear','linear'],['ease','ease (default)'],['ease-in','ease-in'],['ease-out','ease-out'],['ease-in-out','ease-in-out'],['cubic-bezier(.68,-.55,.27,1.55)','cubic-bezier(.68,-.55,.27,1.55)']];
     var L=w.querySelector('.m06-lanes');
     L.innerHTML=tf.map(function(x){ return '<div class="m06-lane"><span>'+x[1]+'</span><div class="m06-track"><div class="m06-ball" style="transition:left 1.6s '+x[0]+'"></div></div></div>'; }).join('');
     w.querySelector('[data-b="race"]').addEventListener('click',function(){ L.querySelectorAll('.m06-track').forEach(function(t){ t.classList.toggle('go'); }); });
@@ -1100,12 +1100,12 @@ button { padding: 12px 18px; margin: 6px; border: 0; border-radius: 10px;
 /* davom ettiring */
     </script>
     <script type="application/json" class="talablar">[
-      {"js":"var s=window.getComputedStyle(document.querySelector('.obuna'));return /transform|all/.test(s.transitionProperty)&&s.transitionDuration.split(',').some(function(d){return Math.abs(parseFloat(d)-0.25)<0.001})","nom":".obuna: transform uchun 250ms transition"},
-      {"js":"var s=window.getComputedStyle(document.querySelector('.obuna'));return /ease-out|cubic-bezier\\(0, 0, 0.58, 1\\)/.test(s.transitionTimingFunction)","nom":"Vaqt funksiyasi ease-out"},
+      {"js":"var s=window.getComputedStyle(document.querySelector('.obuna'));return /transform|all/.test(s.transitionProperty)&&s.transitionDuration.split(',').some(function(d){return Math.abs(parseFloat(d)-0.25)<0.001})","nom":".obuna: 250ms transition for transform"},
+      {"js":"var s=window.getComputedStyle(document.querySelector('.obuna'));return /ease-out|cubic-bezier\\(0, 0, 0.58, 1\\)/.test(s.transitionTimingFunction)","nom":"Timing function ease-out"},
       {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/\\.obuna:hover/.test(r.selectorText)){var t=r.style.transform;if(/translateY\\(-3px\\)/.test(t)&&/scale\\(1\\.05\\)/.test(t))ok=true}})});return ok","nom":".obuna:hover — translateY(-3px) scale(1.05)"},
-      {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.type===7&&r.name==='chaqnash')ok=true})});return ok","nom":"@keyframes chaqnash mavjud"},
+      {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.type===7&&r.name==='chaqnash')ok=true})});return ok","nom":"@keyframes chaqnash exists"},
       {"js":"var s=window.getComputedStyle(document.querySelector('.qongiroq'));return s.animationName==='chaqnash'&&s.animationDuration==='1s'&&s.animationIterationCount==='infinite'","nom":".qongiroq: chaqnash 1s infinite"},
-      {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.media&&/prefers-reduced-motion/.test(r.media.mediaText))ok=true})});return ok","nom":"prefers-reduced-motion media so‘rovi bor"}
+      {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.media&&/prefers-reduced-motion/.test(r.media.mediaText))ok=true})});return ok","nom":"There is a prefers-reduced-motion media query"}
     ]</script>
     <script type="text/plain" class="yechim">
 <style>
@@ -1129,10 +1129,10 @@ button { padding: 12px 18px; margin: 6px; border: 0; border-radius: 10px;
   </div>
 
   <div class="w-trials" data-title="Predict, then check"><script type="application/json">
-  [{"t":"transform va qo‘shnilar","task":"<p>Uchta ketma-ket tugma bor. O‘rtadagisiga <code>transform: translateX(100px)</code> berildi.</p>","predict":{"q":"Uchinchi tugma nima bo‘ladi?","o":["O‘ngga suriladi","Joyida qoladi, o‘rtadagisi uning ustiga chiqishi mumkin","Yangi qatorga tushadi","Yo‘qoladi"],"a":1},"result":"Uchinchi tugma <b>joyida qoladi</b>","why":"transform elementning layout’dagi joyini o‘zgartirmaydi — qo‘shnilar uchun u hali ham eski joyda turibdi.","more":"Qo‘shnilarni ham surish kerak bo‘lsa — margin yoki Flexbox ishlatiladi (lekin ular animatsiyada qimmatroq)."},
-   {"t":"display va transition","task":"<pre class=\"code\">.menyu { display: none; transition: opacity .3s; opacity: 0 }\n.menyu.ochiq { display: block; opacity: 1 }</pre>","predict":{"q":"Menyu silliq paydo bo‘ladimi?","o":["Ha, 0.3 s davomida","Yo‘q, birdan paydo bo‘ladi"],"a":1},"result":"Odatda <b>birdan</b> paydo bo‘ladi","why":"<code>display</code> klassik transition bilan animatsiya qilinmaydi: element bir kadrda yo‘qdan bor bo‘ladi va brauzer «boshlang‘ich» opacity’ni ko‘rishga ulgurmaydi.","more":"Odatiy yechim: <code>visibility</code> + <code>opacity</code>, yoki transform bilan ekrandan tashqariga chiqarish."},
-   {"t":"animation-duration yo‘q","task":"<pre class=\"code\">.logo { animation-name: aylan; animation-iteration-count: infinite; }</pre>","predict":{"q":"Logo aylanadimi?","o":["Ha, 1 soniyada bir marta","Yo‘q — davomiylik 0s","Ha, lekin juda tez","Xato chiqadi"],"a":1},"result":"Hech narsa ko‘rinmaydi","why":"<code>animation-duration</code> standarti — <code>0s</code>. Nol soniyalik animatsiya darhol tugaydi.","more":"Qisqa yozuvda davomiylikni unutmang: <code>animation: aylan 2s linear infinite</code>."},
-   {"t":"Shaffof rang va opacity","task":"<p>A: <code>background: rgb(0 0 0 / 0.5)</code>. B: <code>background: black; opacity: 0.5</code>. Ikkala blok ichida oq matn bor.</p>","predict":{"q":"Qaysi blokdagi matn ham xiralashadi?","o":["Faqat A","Faqat B","Ikkalasi ham","Hech biri"],"a":1},"result":"Faqat <b>B</b>","why":"<code>opacity</code> butun elementni (ichidagi matn bilan) shaffof qiladi; alpha esa faqat shu rangga tegishli.","more":"Yarim shaffof fon ustida aniq matn kerak bo‘lsa — alpha’li rang ishlating."}]
+  [{"t":"transform and neighbors","task":"<p>There are three buttons in a row. The middle one got <code>transform: translateX(100px)</code>.</p>","predict":{"q":"What happens to the third button?","o":["It moves to the right","It stays in place, and the middle one may overlap it","It drops to a new line","It disappears"],"a":1},"result":"The third button <b>stays in place</b>","why":"transform does not change the element's place in the layout: for its neighbors it is still in the old place.","more":"If the neighbors must move too, use margin or Flexbox (but they are more expensive to animate)."},
+   {"t":"display and transition","task":"<pre class=\"code\">.menyu { display: none; transition: opacity .3s; opacity: 0 }\n.menyu.ochiq { display: block; opacity: 1 }</pre>","predict":{"q":"Will the menu appear smoothly?","o":["Yes, over 0.3 s","No, it appears instantly"],"a":1},"result":"Usually it appears <b>instantly</b>","why":"<code>display</code> is not animated by a classic transition: the element comes into being in one frame and the browser has no time to see the “starting” opacity.","more":"The usual solution: <code>visibility</code> + <code>opacity</code>, or moving it off screen with transform."},
+   {"t":"no animation-duration","task":"<pre class=\"code\">.logo { animation-name: aylan; animation-iteration-count: infinite; }</pre>","predict":{"q":"Logo aylanadimi?","o":["Yes, once a second","No: the duration is 0s","Yes, but very fast","An error occurs"],"a":1},"result":"Nothing is visible","why":"The default <code>animation-duration</code> is <code>0s</code>. A zero-second animation ends immediately.","more":"In the shorthand, do not forget the duration: <code>animation: aylan 2s linear infinite</code>."},
+   {"t":"Transparent color and opacity","task":"<p>A: <code>background: rgb(0 0 0 / 0.5)</code>. B: <code>background: black; opacity: 0.5</code>. Both blocks contain white text.</p>","predict":{"q":"In which block does the text also fade?","o":["Only A","Only B","Both of them","None of them"],"a":1},"result":"Only <b>B</b>","why":"<code>opacity</code> makes the whole element (with its text) transparent, while alpha applies only to that color.","more":"If you need crisp text on a semi-transparent background, use a color with alpha."}]
   </script></div>
 </section>
 
@@ -1168,11 +1168,11 @@ button { padding: 12px 18px; margin: 6px; border: 0; border-radius: 10px;
 @keyframes tebran { 50% { transform: rotate(-12deg); } }
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.getComputedStyle(document.querySelector('.karta')).color==='rgb(30, 58, 138)'","nom":"Karta matn rangi #1E3A8A (6 belgili HEX)"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('.karta'));return /transform|all/.test(s.transitionProperty)&&parseFloat(s.transitionDuration)>0","nom":"transition asosiy .karta holatida (hover’da emas)"},
-    {"js":"var t='';[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText==='.karta:hover'&&r.style.transform)t=r.style.transform})});return /translateY\\(-6px\\)/.test(t)&&/scale\\(1\\.03\\)/.test(t)","nom":"hover: translateY(-6px) va scale(1.03) bitta transform’da"},
-    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText==='.yangi'&&/rotate\\(12deg\\)/.test(r.style.transform))ok=true})});return ok","nom":".yangi: rotate(12deg) — birlik bilan"},
-    {"js":"return parseFloat(window.getComputedStyle(document.querySelector('.yangi')).animationDuration)>0","nom":".yangi animatsiyasi davomiyligi berilgan"}
+    {"js":"return window.getComputedStyle(document.querySelector('.karta')).color==='rgb(30, 58, 138)'","nom":"Card text color #1E3A8A (6-digit HEX)"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.karta'));return /transform|all/.test(s.transitionProperty)&&parseFloat(s.transitionDuration)>0","nom":"transition is set on the base .karta state (not on hover)"},
+    {"js":"var t='';[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText==='.karta:hover'&&r.style.transform)t=r.style.transform})});return /translateY\\(-6px\\)/.test(t)&&/scale\\(1\\.03\\)/.test(t)","nom":"hover: translateY(-6px) and scale(1.03) in one transform"},
+    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText==='.yangi'&&/rotate\\(12deg\\)/.test(r.style.transform))ok=true})});return ok","nom":".yangi: rotate(12deg) — with the unit"},
+    {"js":"return parseFloat(window.getComputedStyle(document.querySelector('.yangi')).animationDuration)>0","nom":".yangi animation duration is specified"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1210,28 +1210,28 @@ button { padding: 12px 18px; margin: 6px; border: 0; border-radius: 10px;
     <div><span class="e">⏳</span><b>Loading spinner</b><code>rotate(360deg)</code>, <code>linear</code>, <code>infinite</code> — in almost every app.</div>
   </div>
   <div class="w-tf" data-title="True or false?"><script type="application/json">
-  [{"s":"<code>#FFF</code> va <code>#FFFFFF</code> bir xil rang.","a":true,"e":"Qisqa yozuvda har bir raqam ikkilanadi: F → FF."},
-   {"s":"<code>1rem</code> har doim ota elementning shrift o‘lchamiga teng.","a":false,"e":"rem — ildiz (html) elementga nisbatan. Otaga nisbatan — em."},
-   {"s":"<code>transform: translateX(50px)</code> qo‘shni elementlarni suradi.","a":false,"e":"transform faqat vizual; layout’dagi joy o‘zgarmaydi."},
-   {"s":"<code>opacity: 0.5</code> elementning ichidagi matnni ham shaffof qiladi.","a":true,"e":"opacity butun elementga (bolalari bilan) ta’sir qiladi."},
-   {"s":"<code>animation-iteration-count: infinite</code> animatsiyani cheksiz takrorlaydi.","a":true,"e":"Raqam berilsa — shuncha marta."},
-   {"s":"Animatsiya uchun <code>left</code> xossasi <code>transform</code>dan unumliroq.","a":false,"e":"left har kadrda layout’ni qayta hisoblatadi; transform — yo‘q."}]
+  [{"s":"<code>#FFF</code> and <code>#FFFFFF</code> are the same color.","a":true,"e":"In the short notation each digit is doubled: F → FF."},
+   {"s":"<code>1rem</code> always equals the parent element's font size.","a":false,"e":"rem is relative to the root (html) element. Relative to the parent is em."},
+   {"s":"<code>transform: translateX(50px)</code> pushes the neighboring elements.","a":false,"e":"transform is visual only; the place in the layout does not change."},
+   {"s":"<code>opacity: 0.5</code> also makes the text inside the element transparent.","a":true,"e":"opacity affects the whole element (with its children)."},
+   {"s":"<code>animation-iteration-count: infinite</code> repeats the animation endlessly.","a":true,"e":"If a number is given, it repeats that many times."},
+   {"s":"For animation the <code>left</code> property performs better than <code>transform</code>.","a":false,"e":"left forces the layout to be recalculated on every frame; transform does not."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Final test" data-sub="Assessment">
   <h2>Final test</h2>
   <div class="w-quiz" data-title="Final test for Lecture 6"><script type="application/json">
-  [{"q":"<code>#2563EB</code> yozuvida <code>63</code> juftligi nimani bildiradi?","o":["Yashil kanal qiymatini (o‘n oltilikda)","Qizil kanal qiymatini","Shaffoflikni","Ko‘k kanal qiymatini"],"a":0,"e":"#RR GG BB: 25 — qizil, 63 — yashil, EB — ko‘k."},
-   {"q":"Ton (hue) saqlangan holda tugmaning hover rangini to‘q qilish uchun eng qulay model qaysi?","o":["HSL — faqat L (yorug‘lik)ni kamaytirish","HEX — raqamlarni taxminan o‘zgartirish","Rang nomlari","RGB — uchala kanalni teng kamaytirish"],"a":0,"e":"HSL’da ton va to‘yinganlik o‘zgarmaydi, faqat yorug‘lik."},
-   {"q":"WCAG AA bo‘yicha oddiy matn uchun minimal kontrast nisbati qancha?","o":["4.5:1","3:1","7:1","2:1"],"a":0,"e":"Katta matn uchun 3:1, AAA darajasi — 7:1."},
-   {"q":"<code>font-family: Montserrat, Arial, sans-serif</code> da Montserrat ham, Arial ham bo‘lmasa nima bo‘ladi?","o":["Tizimning standart sans-serif shrifti ishlatiladi","Matn ko‘rinmaydi","Times New Roman ishlatiladi","Xato chiqadi"],"a":0,"e":"Zanjir oxiridagi generic oila — kafolatlangan zaxira."},
-   {"q":"html font-size 16px, ota element 20px. <code>1.5em</code> va <code>1.5rem</code> necha piksel?","o":["30px va 24px","24px va 30px","24px va 24px","30px va 30px"],"a":0,"e":"em — otadan (20×1.5), rem — html’dan (16×1.5)."},
-   {"q":"<code>clamp(1rem, 4vw, 2rem)</code> nimani anglatadi?","o":["4vw, lekin kamida 1rem va ko‘pi bilan 2rem","Har doim 4vw","1rem va 2rem ning o‘rtachasi","Faqat mobil ekranda 4vw"],"a":0,"e":"clamp(min, afzal, max)."},
-   {"q":"Qaysi transform elementni ko‘zgudagidek gorizontal aks ettiradi?","o":["scaleX(-1)","rotate(180deg)","skewX(180deg)","translateX(-100%)"],"a":0,"e":"Manfiy masshtab — aks ettirish."},
-   {"q":"Transition hover’dan chiqishda ham silliq bo‘lishi uchun u qayerga yoziladi?","o":["Elementning asosiy (hover’siz) qoidasiga","Faqat :hover qoidasiga","@keyframes ichiga","body’ga"],"a":0,"e":"Asosiy holatdagi transition har ikki yo‘nalishda ishlaydi."},
-   {"q":"Animatsiya tugagach element oxirgi kadrda qolishi uchun qaysi xossa?","o":["animation-fill-mode: forwards","animation-direction: reverse","animation-play-state: paused","animation-delay: 0"],"a":0,"e":"forwards — oxirgi kadr uslubi saqlanadi."},
-   {"q":"Qaysi juftlikni animatsiya qilish eng unumli?","o":["transform va opacity","width va height","top va left","margin va padding"],"a":0,"e":"Ular layout’ni qayta hisoblatmaydi va alohida qatlamda bajariladi."}]
+  [{"q":"What does the pair <code>63</code> mean in <code>#2563EB</code>?","o":["The green channel value (in hexadecimal)","The red channel value","Transparency","The blue channel value"],"a":0,"e":"#RR GG BB: 25 is red, 63 is green, EB is blue."},
+   {"q":"Which model is handiest for darkening a button's hover color while keeping the hue?","o":["HSL: just reduce L (lightness)","HEX: change the digits approximately","Color names","RGB: reduce all three channels equally"],"a":0,"e":"In HSL the hue and saturation stay the same; only the lightness changes."},
+   {"q":"What is the minimum contrast ratio for normal text under WCAG AA?","o":["4.5:1","3:1","7:1","2:1"],"a":0,"e":"3:1 for large text, 7:1 for level AAA."},
+   {"q":"In <code>font-family: Montserrat, Arial, sans-serif</code>, what happens if neither Montserrat nor Arial is available?","o":["The system's default sans-serif font is used","The text is not visible","Times New Roman is used","An error occurs"],"a":0,"e":"The generic family at the end of the stack is a guaranteed fallback."},
+   {"q":"html font-size is 16px, the parent element is 20px. How many pixels are <code>1.5em</code> and <code>1.5rem</code>?","o":["30px and 24px","24px and 30px","24px and 24px","30px and 30px"],"a":0,"e":"em is from the parent (20×1.5), rem is from html (16×1.5)."},
+   {"q":"What does <code>clamp(1rem, 4vw, 2rem)</code> mean?","o":["4vw, but at least 1rem and at most 2rem","Always 4vw","The average of 1rem and 2rem","4vw only on a mobile screen"],"a":0,"e":"clamp(min, afzal, max)."},
+   {"q":"Which transform mirrors an element horizontally?","o":["scaleX(-1)","rotate(180deg)","skewX(180deg)","translateX(-100%)"],"a":0,"e":"A negative scale means reflection."},
+   {"q":"Where should a transition be written so that it is also smooth when hover ends?","o":["In the element's base rule (without hover)","Only in the :hover rule","Into @keyframes","On body"],"a":0,"e":"A transition in the base state works in both directions."},
+   {"q":"Which property keeps an element at the last frame after the animation ends?","o":["animation-fill-mode: forwards","animation-direction: reverse","animation-play-state: paused","animation-delay: 0"],"a":0,"e":"forwards keeps the style of the last frame."},
+   {"q":"Which pair is the most efficient to animate?","o":["transform and opacity","width and height","top and left","margin and padding"],"a":0,"e":"They do not trigger a layout recalculation and run on a separate layer."}]
   </script></div>
 </section>
 
@@ -1261,7 +1261,7 @@ button { padding: 12px 18px; margin: 6px; border: 0; border-radius: 10px;
     <li>Prepare a “Style guide” page with samples of the palette, fonts, button states and animations.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Andijondagi milliy taomlar restorani — iliq (qizg‘ish-jigarrang) palitra, serif sarlavha, «bug‘» animatsiyasi.","IT-kurs markazi — ko‘k-binafsha texnologik palitra, monospace aksentlar, yozuv mashinkasi (steps) effekti.","Sport-fitnes klubi — energik qizil-to‘q sariq palitra, qalin sans-serif, pulsatsiyalanuvchi CTA tugmasi.","Bolalar bog‘chasi sayti — yumshoq pastel palitra, yumaloq shrift, sakrovchi elementlar (alternate).","Ekologik do‘kon — yashil tonlar (HSL bitta ton), tabiiy shrift, barg tebranishi animatsiyasi.","Tibbiyot klinikasi — tinch ko‘k-firuza palitra, yuqori kontrast (AAA), minimal harakat.","Kitob do‘koni — qog‘oz rangidagi fon, Merriweather/serif, kitob ag‘darilishi (3D rotateY).","Musiqa festivali — qorong‘i fon, neon aksentlar, ritmik scale animatsiyasi.","Turistik agentlik — osmon va qum ranglari, katta clamp() sarlavhalar, parallaks-sifat kirish effektlari.","Universitet kafedrasi — rasmiy palitra (brend ko‘k), o‘qilishi qulay sans-serif, nozik hover effektlari.","Qahvaxona — jigarrang-krem palitra, qo‘lyozma aksent shrift (ehtiyotkorlik bilan), «bug‘» va tebranish animatsiyasi.","Kiberxavfsizlik startapi — qora-yashil «terminal» uslubi, monospace, miltillovchi kursor (steps) animatsiyasi."]
+  ["A national cuisine restaurant in Andijan: a warm (reddish-brown) palette, serif headings, a “steam” animation.","An IT course center: a blue-violet tech palette, monospace accents, a typewriter effect (steps).","A sports and fitness club: an energetic red-orange palette, bold sans-serif, a pulsing CTA button.","A kindergarten site: a soft pastel palette, a rounded font, bouncing elements (alternate).","An eco store: green shades (one HSL hue), a natural font, a swaying leaf animation.","A medical clinic: a calm blue-turquoise palette, high contrast (AAA), minimal motion.","A bookstore: a paper-colored background, Merriweather/serif, a book flip (3D rotateY).","A music festival: a dark background, neon accents, a rhythmic scale animation.","A travel agency: sky and sand colors, large clamp() headings, parallax-style entrance effects.","A university department: an official palette (brand blue), a readable sans-serif, subtle hover effects.","A coffee house: a brown-cream palette, a handwritten accent font (used carefully), “steam” and swaying animation.","A cybersecurity startup: a black-and-green “terminal” style, monospace, a blinking cursor animation (steps)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1482,7 +1482,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1605,7 +1605,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

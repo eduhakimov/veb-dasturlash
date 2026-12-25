@@ -660,14 +660,14 @@ code{color:var(--accent)}
   <p class="lead-p">First try to explain the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Responsive web design","d":"A design that automatically adjusts the page layout based on screen width. The term was proposed by Ethan Marcotte in 2010."},
-   {"t":"Viewport (view area)","d":"Brauzer oynasida sahifa chiziladigan qism. Telefonda u <code>&lt;meta name=\"viewport\"&gt;</code> bilan boshqariladi."},
-   {"t":"Mobile first","d":"First write basic CSS for the widescreen, then <code>min-width</code> media requests adds to larger screens."},
-   {"t":"Desktop first","d":"It's written for the big screen first, then <code>max-width</code> is shortened for small screens."},
-   {"t":"The media query","d":"Shart bajarilganda ishlaydigan CSS bloki: <code>@media (min-width: 600px) { … }</code>."},
-   {"t":"Breakpoint of the system","d":"The width at which the layout changes: for example, 600px moves maps from column 1 to column 2."},
-   {"t":"Fluid layout","d":"So instead of a fixed pixel, we're going to use percentages. <code>fr</code>, <code>vw</code>, <code>max-width</code> The model used is stretched along with the window."},
-   {"t":"clamp()","d":"Qiymatni chegaralovchi CSS funksiya: <code>clamp(min, afzal, max)</code>. Masalan, <code>font-size: clamp(1.5rem, 4vw, 3rem)</code>."}
+   {"t":"Responsive Web Design","d":"Design in which the page structure adapts automatically to the screen width. The term was proposed by Ethan Marcotte in 2010."},
+   {"t":"Viewport","d":"The part of the browser window where the page is drawn. On a phone it is controlled with <code>&lt;meta name=\"viewport\"&gt;</code>."},
+   {"t":"Mobile First","d":"First write the base CSS for a narrow screen, then add rules for larger screens with <code>min-width</code> media queries."},
+   {"t":"Desktop First","d":"First write for a large screen, then “cut it down” for small screens with <code>max-width</code> queries."},
+   {"t":"Media query","d":"A CSS block that applies when the condition is met: <code>@media (min-width: 600px) { … }</code>."},
+   {"t":"Breakpoint","d":"The width at which the layout changes: for example, at 600px the cards go from 1 column to 2."},
+   {"t":"Fluid layout","d":"A layout that uses percentages, <code>fr</code>, <code>vw</code> and <code>max-width</code> instead of fixed pixels — it stretches with the window."},
+   {"t":"clamp()","d":"A CSS function that limits a value: <code>clamp(min, afzal, max)</code>. For example, <code>font-size: clamp(1.5rem, 4vw, 3rem)</code>."}
   ]
   </script></div>
 </section>
@@ -728,10 +728,10 @@ code{color:var(--accent)}
     <tr><td>1200 px and wider</td><td>laptop, monitor</td><td>4 columns, the container limited and centered</td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"Without a viewport meta, the phone's browser will typically draw the page to about 980px wide and then shrink it.","a":true,"e":"Shu sababli eski saytlar telefonda mayda ko‘rinadi. <code>width=device-width</code> buni to‘g‘rilaydi."},
-   {"s":"The mobile-first approach focuses on <code>max-width</code> media queries are used.","a":false,"e":"Mobile first <code>min-width</code>: Additional addition starting from this width. <code>max-width</code> desktop is typical of the former."},
-   {"s":"<code>img { max-width: 100%; }</code> kichik rasmni konteyner kengligigacha cho‘zib yuboradi.","a":false,"e":"<code>max-width</code> only restricts: the thumbnail remains its original size. stretchable <code>width: 100%</code>."},
-   {"s":"If multiple media requests are executed simultaneously, the rules in them apply in a simple cascading order (which one wins).","a":true,"e":"The media query doesn't have a specific priority, so mobile-first queries are ordered from smallest to largest."}]
+  [{"s":"Without the viewport meta tag, a phone browser usually draws the page about 980px wide and then shrinks it.","a":true,"e":"That is why old sites look tiny on a phone. <code>width=device-width</code> fixes this."},
+   {"s":"The mobile-first approach mainly uses <code>max-width</code> media queries.","a":false,"e":"Mobile first means <code>min-width</code>: “from this width on, add more”. <code>max-width</code> is typical of desktop first."},
+   {"s":"<code>img { max-width: 100%; }</code> stretches a small image to the width of the container.","a":false,"e":"<code>max-width</code> only sets a limit: a small image keeps its own size. It is <code>width: 100%</code> that stretches."},
+   {"s":"If several media queries match at the same time, their rules apply in the usual cascade order (the later one wins).","a":true,"e":"A media query adds no specificity of its own. That is why in mobile first the queries are ordered from small to large."}]
   </script></div>
 </section>
 
@@ -896,7 +896,7 @@ img {
       ['  .badge::after{content:"🖥 Katta ekran: 4 ustun"}','1200'],
       ['}','1200']];
     var DF=[
-      ['/* asos: katta ekran */',''],
+      ['/* base: large screen */',''],
       ['.nav{flex-direction:row}','b'],
       ['.wrap{max-width:1100px;margin:0 auto}','b'],
       ['.cards{grid-template-columns:repeat(4,1fr)}','b'],
@@ -914,11 +914,11 @@ img {
       ['  .cards{grid-template-columns:1fr}','-600'],
       ['  .badge::after{content:"📱 Telefon: 1 ustun"}','-600'],
       ['}','-600']];
-    var items=['🍉 Tarvuz','📱 Smartfon','🎧 Quloqchin','👟 Krossovka','📚 Kitob','⌚ Soat','🧸 O‘yinchoq','☕ Choynak'];
+    var items=['🍉 Tarvuz','📱 Smartphone','🎧 Headphones','👟 Sneakers','📚 Kitob','⌚ Watch','🧸 Toy','☕ Teapot'];
     function page(){
       var L=mode==='mf'?MF:DF, css=base+L.map(function(x){return x[0];}).join('\n');
-      var c=items.map(function(t){return '<div class="c"><div>'+t.split(' ')[0]+'</div>'+t.split(' ').slice(1).join(' ')+'<br><b>'+(Math.floor(Math.random()*90)+10)+' 000 so‘m</b></div>';}).join('');
-      return '<!doctype html><html><head><meta charset="utf-8"><style>'+css+'</style></head><body><div class="top"><b>grape-demo</b><nav class="nav"><a href="#">The Catalogue</a><a href="#">The basket</a><a href="#">The Profile</a></nav></div><div class="wrap"><span class="badge"></span><div class="cards">'+c+'</div></div></body></html>';
+      var c=items.map(function(t){return '<div class="c"><div>'+t.split(' ')[0]+'</div>'+t.split(' ').slice(1).join(' ')+'<br><b>'+(Math.floor(Math.random()*90)+10)+' 000 soum</b></div>';}).join('');
+      return '<!doctype html><html><head><meta charset="utf-8"><style>'+css+'</style></head><body><div class="top"><b>uzum-demo</b><nav class="nav"><a href="#">Catalogue</a><a href="#">Cart</a><a href="#">Profile</a></nav></div><div class="wrap"><span class="badge"></span><div class="cards">'+c+'</div></div></body></html>';
     }
     function faol(tag,v){ if(tag==='b'||tag==='') return true; var n=parseInt(tag,10); return n>0? v>=n : v<-n; }
     function chiz(){
@@ -931,8 +931,8 @@ img {
       fr.style.width=lw+'px'; fr.style.height=(H/(v/lw))+'px'; fr.style.transform='scale('+sc+')';
       box.style.width=(lw*sc)+'px'; box.style.height=(H*Math.min(1,avail/v))+'px';
       w.querySelector('.a06-w').textContent=v+'px';
-      var z=v<600?'Telefon (0–599)':v<900?'Planshet (600–899)':v<1200?'Noutbuk (900–1199)':'Katta ekran (1200+)';
-      info.textContent='Ekran: '+v+'px → zona: '+z+(noMeta?'  no meta: the page is drawn as 980px, '+Math.round(v/980*100)+'% ga kichraytirildi!':'')+(mode==='mf'?'  · rejim: min-width':'  · rejim: max-width');
+      var z=v<600?'Phone (0–599)':v<900?'Tablet (600–899)':v<1200?'Laptop (900–1199)':'Large screen (1200+)';
+      info.textContent='Screen: '+v+'px → zone: '+z+(noMeta?'  ⚠ no meta: the page is drawn as 980px and '+Math.round(v/980*100)+'% smaller!':'')+(mode==='mf'?'  · mode: min-width':'  · mode: max-width');
       var zs=ruler.querySelectorAll('.a06-zone'); var cuts=[320,600,900,1200,1440];
       for(var i=0;i<zs.length;i++){ zs[i].classList.toggle('on', v>=cuts[i] && (v<cuts[i+1] || (i===3))); }
       ruler.querySelector('.a06-mark').style.left='calc('+((v-MIN)/(MAX-MIN)*100)+'% - 1px)';
@@ -953,10 +953,10 @@ img {
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"No viewport meta","task":"<p>Sahifada <code>@media (max-width: 600px) { body { background: yellow; } }</code> bor, lekin viewport meta <b>yo‘q</b>. Sahifa 390px kenglikdagi telefonda ochildi.</p>","predict":{"q":"Will the background be yellow?","o":["Ha, 390 &lt; 600","No Browser considers page to be about 980px","Only in album mode","Not browser-dependent, error is generated"],"a":1},"result":"Background yellow <b>not available</b>.","why":"Without the meta tag, a mobile browser takes the virtual width (usually 980px) and media requests are checked against this width.","more":"Put a Viewport meta no tag in the simulator and see for yourself."},
-   {"t":"Order of media requests","task":"<pre class=\"code\">@media (min-width: 900px) { .cards { grid-template-columns: repeat(3, 1fr); } }\n@media (min-width: 600px) { .cards { grid-template-columns: repeat(2, 1fr); } }</pre><p>Oyna kengligi 1000px.</p>","predict":{"q":"How many columns are there?","o":["3","2","1","4"],"a":1},"result":"<b>2 ustun</b>","why":"At 1000px, both conditions are true. The priority is the same, so the code that comes later wins. Write min-width requests in ascending order on mobile first.","more":"On the desktop one, max-width queries are written in descending order."},
-   {"t":"width or max-width?","task":"<p>Konteyner kengligi 600px, ichidagi rasm asl o‘lchami 200px. CSS: <code>img { width: 100%; }</code></p>","predict":{"q":"What does the picture look like?","o":["200px Regular size","Extends to 600px and becomes blurry","Ko‘rinmaydi","100px"],"a":1},"result":"The image <b>It is 600px</b> It's going to be a long one.","why":"<code>width: 100%</code> It forces the image to container width. <code>max-width: 100%</code> And that's just the upper limit.","more":"Both of these <code>height: auto</code> It maintains proportions."},
-   {"t":"in em media query","task":"<p><code>html { font-size: 20px; }</code> va <code>@media (min-width: 40em) { … }</code>. Brauzer sozlamalari standart.</p>","predict":{"q":"From what width does the query work?","o":["800px","640px","400px","40px"],"a":1},"result":"<b>640px</b> dan (40 × 16).","why":"Media in the query <code>em</code> on page <code>html</code> is calculated relative to the browser's default font size (usually 16px), not the font.","more":"If the user zooms in on a font in their browser, the pauses in em will also be adjusted to fit it which is a useful feature."}]
+  [{"t":"No viewport meta","task":"<p>The page has <code>@media (max-width: 600px) { body { background: yellow; } }</code>, but the viewport meta is <b>missing</b>. The page was opened on a 390px-wide phone.</p>","predict":{"q":"Will the background be yellow?","o":["Ha, 390 &lt; 600","No: the browser treats the page as about 980px wide","Only in landscape orientation","It does not depend on the browser; an error appears"],"a":1},"result":"The background will <b>not</b> be yellow.","why":"Without the meta tag a mobile browser takes a “virtual” width (usually 980px), and media queries are checked against that width.","more":"Tick “No viewport meta” in the simulator and see it for yourself."},
+   {"t":"Order of media queries","task":"<pre class=\"code\">@media (min-width: 900px) { .cards { grid-template-columns: repeat(3, 1fr); } }\n@media (min-width: 600px) { .cards { grid-template-columns: repeat(2, 1fr); } }</pre><p>The window is 1000px wide.</p>","predict":{"q":"How many columns will there be?","o":["3","2","1","4"],"a":1},"result":"<b>2 columns</b>","why":"At 1000px both conditions are true. Priority is equal, so the one written later in the code wins. In mobile first, write min-width queries in ascending order.","more":"In desktop first, max-width queries are written in descending order."},
+   {"t":"width or max-width?","task":"<p>The container is 600px wide; the image inside has an original size of 200px. CSS: <code>img { width: 100%; }</code></p>","predict":{"q":"How will the image look?","o":["200px, at its own size","Stretched to 600px and blurry","It does not appear","100px"],"a":1},"result":"The image stretches to <b>600px</b>.","why":"<code>width: 100%</code> forces the image to the container width. <code>max-width: 100%</code> only sets an upper limit.","more":"In both cases <code>height: auto</code> keeps the proportions."},
+   {"t":"em in a media query","task":"<p><code>html { font-size: 20px; }</code> and <code>@media (min-width: 40em) { … }</code>. Browser settings are default.</p>","predict":{"q":"From what width does the query apply?","o":["800px","640px","400px","40px"],"a":1},"result":"From <b>640px</b> (40 × 16).","why":"<code>em</code> in a media query is measured against the browser’s initial font size (usually 16px), not against the page’s <code>html</code> font.","more":"If the user enlarges the font in the browser, em breakpoints adapt too — a useful feature."}]
   </script></div>
 </section>
 
@@ -1037,14 +1037,14 @@ body  { background: var(--fon); color: var(--matn); }
   <div class="callout info"><span class="ct">Did you know?</span><p>Modern browsers (since 2023) also understand the short “range” notation of media queries: <code>@media (width &gt;= 600px)</code> or <code>@media (600px &lt;= width &lt; 900px)</code>. In this lab we use the classic <code>min-width</code> / <code>max-width</code> notation — it works everywhere, and it is exactly what the automatic check expects.</p></div>
 
   <div class="w-match" data-title="The query and its job"><script type="application/json">
-  [["<code>(min-width: 1024px)</code>","display the sidebar only on a larger screen"],["<code>(prefers-color-scheme: dark)</code>","adapting to the current theme in the system"],["<code>print</code>","Hide the menu when printing"],["<code>(orientation: landscape)</code>","change the layout when the phone is rotated sideways"],["<code>(hover: hover)</code>","turn on the hover effect only in a mouse-driven device"]]
+  [["<code>(min-width: 1024px)</code>","showing the sidebar only on a large screen"],["<code>(prefers-color-scheme: dark)</code>","adapting to the system dark theme"],["<code>print</code>","hiding the menu when printing"],["<code>(orientation: landscape)</code>","changing the layout when the phone is turned sideways"],["<code>(hover: hover)</code>","enabling the hover effect only on devices with a mouse"]]
   </script></div>
 
   <h3>Trial exercises: media queries</h3>
   <div class="w-trials" data-title="Predict"><script type="application/json">
-  [{"t":"Vergul — «yoki»","task":"<pre class=\"code\">@media (max-width: 500px), print {\n  .reklama { display: none; }\n}</pre><p>Sahifa 1280px monitorda printerga chop etilmoqda.</p>","predict":{"q":"Will the ad appear in print?","o":["Yes, the width is greater than 500","No comma or means print condition is true","Only on a color printer","Error: comma cannot be used"],"a":1},"result":"Reklama <b>chiqmaydi</b>.","why":"Only one of the vertically separated queries is true."},
-   {"t":"Ustuvorlik","task":"<pre class=\"code\">@media (min-width: 600px) { p { color: red; } }\np { color: blue; }</pre><p>Oyna kengligi 800px.</p>","predict":{"q":"What color is the paragraph?","o":["Qizil","Ko‘k","Qora","Binafsha"],"a":1},"result":"<b>Ko‘k</b>","why":"Media so‘rov qoidaning ustuvorligini oshirmaydi: selektorlar bir xil, oxirgi yozilgan <code>p { color: blue }</code> g‘olib.","more":"Therefore , media requests typically deviate from the basic rules . <b>then</b>, at the end of a file."},
-   {"t":"Intermediate with oath","task":"<pre class=\"code\">@media (min-width: 600px) and (max-width: 899.98px) {\n  .tip::after { content: \"Planshet\"; }\n}</pre><p>Oyna kengligi 900px.</p>","predict":{"q":"Does it say \"tablet\"?","o":["Ha","Yo‘q"],"a":1},"result":"<b>Chiqmaydi</b>.","why":"900 &gt; 899.98 — ikkinchi shart yolg‘on, <code>and</code> esa ikkalasi ham rost bo‘lishini talab qiladi."}]
+  [{"t":"A comma means “or”","task":"<pre class=\"code\">@media (max-width: 500px), print {\n  .reklama { display: none; }\n}</pre><p>The page is being printed from a 1280px monitor.</p>","predict":{"q":"Will the advert appear on paper?","o":["Yes, the width is over 500","No: a comma means “or”, and print is true","Only on a colour printer","Error: a comma cannot be used"],"a":1},"result":"The ad is <b>not printed</b>.","why":"It is enough for one of the comma-separated queries to be true."},
+   {"t":"Priority","task":"<pre class=\"code\">@media (min-width: 600px) { p { color: red; } }\np { color: blue; }</pre><p>The window is 800px wide.</p>","predict":{"q":"What colour is the paragraph?","o":["Red","Blue","Black","Purple"],"a":1},"result":"<b>Blue</b>","why":"A media query does not raise a rule’s priority: the selectors are identical, so the last one written, <code>p { color: blue }</code>, wins.","more":"That is why media queries are usually written <b>after</b> the base rules, at the end of the file."},
+   {"t":"A range with and","task":"<pre class=\"code\">@media (min-width: 600px) and (max-width: 899.98px) {\n  .tip::after { content: \"Planshet\"; }\n}</pre><p>The window is 900px wide.</p>","predict":{"q":"Will the word “Planshet” appear?","o":["Ha","No"],"a":1},"result":"<b>Not printed</b>.","why":"900 &gt; 899.98: the second condition is false, and <code>and</code> requires both to be true."}]
   </script></div>
 </section>
 
@@ -1061,7 +1061,7 @@ body  { background: var(--fon); color: var(--matn); }
   <script type="text/plain" class="css">
 /* rasm qoidasini yozing */
   </script>
-  <script type="application/json" class="talablar">[{"js":"var m=document.querySelector('meta[name=viewport]');return !!m && (m.getAttribute('content')||'').replace(/ /g,'').indexOf('width=device-width')>-1","nom":"viewport meta: width=device-width"},{"js":"var m=document.querySelector('meta[name=viewport]');return !!m && (m.getAttribute('content')||'').replace(/ /g,'').indexOf('initial-scale=1')>-1","nom":"viewport meta: initial-scale=1"},{"js":"return window.getComputedStyle(document.querySelector('img')).maxWidth==='100%'","nom":"img: max-width 100%"},{"js":"var i=document.querySelector('img');return i.getBoundingClientRect().width<=document.documentElement.clientWidth","nom":"The image won ' t exit the window"},{"js":"var i=document.querySelector('img');return Math.abs(i.getBoundingClientRect().height/i.getBoundingClientRect().width-0.26)<0.02","nom":"Proportionally stored (height: auto)"}]</script>
+  <script type="application/json" class="talablar">[{"js":"var m=document.querySelector('meta[name=viewport]');return !!m && (m.getAttribute('content')||'').replace(/ /g,'').indexOf('width=device-width')>-1","nom":"viewport meta: width=device-width"},{"js":"var m=document.querySelector('meta[name=viewport]');return !!m && (m.getAttribute('content')||'').replace(/ /g,'').indexOf('initial-scale=1')>-1","nom":"viewport meta: initial-scale=1"},{"js":"return window.getComputedStyle(document.querySelector('img')).maxWidth==='100%'","nom":"img: max-width 100%"},{"js":"var i=document.querySelector('img');return i.getBoundingClientRect().width<=document.documentElement.clientWidth","nom":"The image does not stick out of the window"},{"js":"var i=document.querySelector('img');return Math.abs(i.getBoundingClientRect().height/i.getBoundingClientRect().width-0.26)<0.02","nom":"Proportions preserved (height: auto)"}]</script>
   <script type="text/plain" class="yechim">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <h2>Andijon — Bobur shahri</h2>
@@ -1084,7 +1084,7 @@ img { max-width: 100%; height: auto; }
   background: #EFF6FF;
 }
   </script>
-  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.container')).maxWidth==='960px'","nom":"max-width: 960px"},{"js":"var A=[];for(var s of document.styleSheets){for(var r of s.cssRules)A.push(r)}return A.some(function(r){return r.selectorText==='.container'&&r.style.getPropertyValue('margin-left')==='auto'&&r.style.getPropertyValue('margin-right')==='auto'})","nom":"margin: 0 auto (in the center)"},{"js":"return parseFloat(window.getComputedStyle(document.querySelector('.container')).paddingLeft)>=12","nom":"Left / right inner space ≥ 12px"},{"js":"return window.getComputedStyle(document.querySelector('.container')).boxSizing==='border-box'","nom":"box-sizing: border-box"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.container')).maxWidth==='960px'","nom":"max-width: 960px"},{"js":"var A=[];for(var s of document.styleSheets){for(var r of s.cssRules)A.push(r)}return A.some(function(r){return r.selectorText==='.container'&&r.style.getPropertyValue('margin-left')==='auto'&&r.style.getPropertyValue('margin-right')==='auto'})","nom":"margin: 0 auto (centred)"},{"js":"return parseFloat(window.getComputedStyle(document.querySelector('.container')).paddingLeft)>=12","nom":"Left/right padding ≥ 12px"},{"js":"return window.getComputedStyle(document.querySelector('.container')).boxSizing==='border-box'","nom":"box-sizing: border-box"}]</script>
   <script type="text/plain" class="yechim">
 <div class="container">
   <h2>Stipendiya kalkulyatori</h2>
@@ -1111,7 +1111,7 @@ img { max-width: 100%; height: auto; }
   <script type="text/plain" class="css">
 .card { padding: 16px; border-radius: 12px; background: #FCE7F3; font-size: 18px; }
   </script>
-  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.cards')).display==='grid'","nom":".cards — display: grid"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='.cards'&&r.style.getPropertyValue('grid-template-columns'))return true}}return false","nom":"Grid-template-columns is given in the background (without media query)"},{"js":"var n=0;for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('min-width')>-1){for(var q of r.cssRules){if(q.selectorText&&q.selectorText.indexOf('.cards')>-1&&q.style.getPropertyValue('grid-template-columns'))n++}}}}return n>=2","nom":"Changes .cards columns for at least 2 min-width queries"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('max-width')>-1)return false}}return true","nom":"no max-width request (mobile first)"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('.cards')).display==='grid'","nom":".cards — display: grid"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='.cards'&&r.style.getPropertyValue('grid-template-columns'))return true}}return false","nom":"grid-template-columns is set in the base (without a media query)"},{"js":"var n=0;for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('min-width')>-1){for(var q of r.cssRules){if(q.selectorText&&q.selectorText.indexOf('.cards')>-1&&q.style.getPropertyValue('grid-template-columns'))n++}}}}return n>=2","nom":"The .cards columns change in at least 2 min-width queries"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('max-width')>-1)return false}}return true","nom":"No max-width queries (mobile first)"}]</script>
   <script type="text/plain" class="yechim">
 <div class="cards">
   <div class="card">🎬 Kino</div><div class="card">⚽ Futbol</div><div class="card">🎵 Musiqa</div>
@@ -1143,7 +1143,7 @@ img { max-width: 100%; height: auto; }
   <script type="text/plain" class="css">
 nav a { color: #fff; background: #0F766E; text-decoration: none; }
   </script>
-  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('nav ul')).listStyleType==='none'","nom":"List marks removed"},{"js":"return window.getComputedStyle(document.querySelector('nav ul')).display==='flex'","nom":"type of display: flex"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='nav ul'&&r.style.getPropertyValue('flex-direction')==='column')return true}}return false","nom":"Basically flex-direction: column"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('min-width')>-1){for(var q of r.cssRules){if(q.selectorText==='nav ul'&&q.style.getPropertyValue('flex-direction')==='row')return true}}}}return false","nom":"flex-direction: row in the min-width query"},{"js":"var a=window.getComputedStyle(document.querySelector('nav a'));return a.display==='block'&&parseFloat(a.paddingTop)>=8","nom":"Links: display block, padding is ≥ 8px"}]</script>
+  <script type="application/json" class="talablar">[{"js":"return window.getComputedStyle(document.querySelector('nav ul')).listStyleType==='none'","nom":"List bullets are removed"},{"js":"return window.getComputedStyle(document.querySelector('nav ul')).display==='flex'","nom":"nav ul: display: flex"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='nav ul'&&r.style.getPropertyValue('flex-direction')==='column')return true}}return false","nom":"flex-direction: column in the base"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('min-width')>-1){for(var q of r.cssRules){if(q.selectorText==='nav ul'&&q.style.getPropertyValue('flex-direction')==='row')return true}}}}return false","nom":"flex-direction: row in a min-width query"},{"js":"var a=window.getComputedStyle(document.querySelector('nav a'));return a.display==='block'&&parseFloat(a.paddingTop)>=8","nom":"Links: display block, padding ≥ 8px"}]</script>
   <script type="text/plain" class="yechim">
 <nav>
   <ul>
@@ -1171,7 +1171,7 @@ nav ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction:
 h1 { font-size: 64px; }
 p  { }
   </script>
-  <script type="application/json" class="talablar">[{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='h1'&&r.style.getPropertyValue('font-size').indexOf('clamp(')>-1)return true}}return false","nom":"h1 font-size — clamp() bilan"},{"js":"var f=parseFloat(window.getComputedStyle(document.querySelector('h1')).fontSize);return f>=24&&f<=48","nom":"h1 font with 2448px spacing"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='p'&&/ch$/.test(r.style.getPropertyValue('max-width')))return true}}return false","nom":"p max-width in ch"},{"js":"var c=window.getComputedStyle(document.querySelector('p'));var k=parseFloat(c.lineHeight)/parseFloat(c.fontSize);return k>=1.5&&k<=1.7","nom":"Qator oralig‘i 1.5–1.7"}]</script>
+  <script type="application/json" class="talablar">[{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='h1'&&r.style.getPropertyValue('font-size').indexOf('clamp(')>-1)return true}}return false","nom":"h1 font-size uses clamp()"},{"js":"var f=parseFloat(window.getComputedStyle(document.querySelector('h1')).fontSize);return f>=24&&f<=48","nom":"h1 font between 24 and 48px"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='p'&&/ch$/.test(r.style.getPropertyValue('max-width')))return true}}return false","nom":"p: max-width in ch units"},{"js":"var c=window.getComputedStyle(document.querySelector('p'));var k=parseFloat(c.lineHeight)/parseFloat(c.fontSize);return k>=1.5&&k<=1.7","nom":"Line height 1.5–1.7"}]</script>
   <script type="text/plain" class="yechim">
 <h1>Yoshlar daftari 2026</h1>
 <p>Responsive sahifada sarlavha telefonda ham, katta monitorda ham mutanosib ko‘rinishi kerak. clamp() funksiyasi shriftni ekran kengligiga qarab silliq o‘zgartiradi, lekin uni belgilangan chegaralardan chiqarmaydi. Uzun matn qatori esa 60–75 belgidan oshmasa, o‘qish ancha qulay bo‘ladi.</p>
@@ -1193,7 +1193,7 @@ p  { max-width: 65ch; line-height: 1.6; }
 .content { background: #F1F5F9; padding: 12px; border-radius: 10px; }
 .layout  { display: grid; gap: 12px; }
   </script>
-  <script type="application/json" class="talablar">[{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='.sidebar'&&r.style.getPropertyValue('display')==='none')return true}}return false","nom":"Basically . sidebar display: none"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&/min-width: *1024px/.test(r.media.mediaText)){for(var q of r.cssRules){if(q.selectorText==='.sidebar'&&q.style.getPropertyValue('display')&&q.style.getPropertyValue('display')!=='none')return true}}}}return false","nom":"(min-width: 1024px) da .sidebar ko‘rinadi"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&/min-width: *1024px/.test(r.media.mediaText)){for(var q of r.cssRules){if(q.selectorText==='.layout'&&q.style.getPropertyValue('grid-template-columns').split(' ').length>=2)return true}}}}return false","nom":"(min-width: 1024px) da .layout — 2 ustunli grid"},{"js":"return window.getComputedStyle(document.querySelector('.layout')).display==='grid'","nom":".layout — grid"}]</script>
+  <script type="application/json" class="talablar">[{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='.sidebar'&&r.style.getPropertyValue('display')==='none')return true}}return false","nom":".sidebar is display: none in the base"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&/min-width: *1024px/.test(r.media.mediaText)){for(var q of r.cssRules){if(q.selectorText==='.sidebar'&&q.style.getPropertyValue('display')&&q.style.getPropertyValue('display')!=='none')return true}}}}return false","nom":".sidebar is visible at (min-width: 1024px)"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&/min-width: *1024px/.test(r.media.mediaText)){for(var q of r.cssRules){if(q.selectorText==='.layout'&&q.style.getPropertyValue('grid-template-columns').split(' ').length>=2)return true}}}}return false","nom":"at (min-width: 1024px), .layout is a 2-column grid"},{"js":"return window.getComputedStyle(document.querySelector('.layout')).display==='grid'","nom":".layout — grid"}]</script>
   <script type="text/plain" class="yechim">
 <div class="layout">
   <aside class="sidebar">📂 Kategoriyalar<br>• Telefonlar<br>• Maishiy texnika<br>• Kiyim</aside>
@@ -1222,7 +1222,7 @@ p  { max-width: 65ch; line-height: 1.6; }
 body { background: var(--fon); color: var(--matn); }
 .btn { padding: 10px 16px; border-radius: 8px; border: 0; background: #2563EB; color: #fff; }
   </script>
-  <script type="application/json" class="talablar">[{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('prefers-color-scheme: dark')>-1)return true}}return false","nom":"(prefers-color-scheme: dark) so‘rovi bor"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('prefers-color-scheme: dark')>-1){for(var q of r.cssRules){if(q.style&&q.style.getPropertyValue('--fon'))return true}}}}return false","nom":"Changes --background when in dark mode"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('prefers-color-scheme: dark')>-1){for(var q of r.cssRules){if(q.style&&q.style.getPropertyValue('--matn'))return true}}}}return false","nom":"Changes --text when in dark mode"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('print')>-1){for(var q of r.cssRules){if(q.selectorText&&q.selectorText.indexOf('nav')>-1&&q.selectorText.indexOf('.btn')>-1&&q.style.getPropertyValue('display')==='none')return true}}}}return false","nom":"print: hide the type and .btn"}]</script>
+  <script type="application/json" class="talablar">[{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('prefers-color-scheme: dark')>-1)return true}}return false","nom":"There is a (prefers-color-scheme: dark) query"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('prefers-color-scheme: dark')>-1){for(var q of r.cssRules){if(q.style&&q.style.getPropertyValue('--fon'))return true}}}}return false","nom":"--fon changes in dark mode"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('prefers-color-scheme: dark')>-1){for(var q of r.cssRules){if(q.style&&q.style.getPropertyValue('--matn'))return true}}}}return false","nom":"--matn changes in dark mode"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('print')>-1){for(var q of r.cssRules){if(q.selectorText&&q.selectorText.indexOf('nav')>-1&&q.selectorText.indexOf('.btn')>-1&&q.style.getPropertyValue('display')==='none')return true}}}}return false","nom":"print: nav and .btn hidden"}]</script>
   <script type="text/plain" class="yechim">
 <nav>🏠 Bosh sahifa · 🎫 Chiptalar · 👤 Kabinet</nav>
 <h3>Poyezd chiptasi: Andijon → Toshkent</h3>
@@ -1269,7 +1269,7 @@ img { width: 1200px; }
 @media min-width: 600px {
   .cards { grid-template-columns: repeat(2, 1fr); }
   </script>
-  <script type="application/json" class="talablar">[{"js":"var i=document.querySelector('img');return i.getBoundingClientRect().width<=document.documentElement.clientWidth","nom":"Image won ' t be displayed"},{"js":"var n=[];for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('min-width')>-1)n.push(parseFloat(r.media.mediaText.split(':')[1]))}}return n.length>=2&&n.indexOf(600)>-1&&n.indexOf(900)>-1","nom":"600px and 900px queries are typed correctly"},{"js":"var n=[];for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('min-width')>-1)n.push(parseFloat(r.media.mediaText.split(':')[1]))}}return n.indexOf(600)>-1&&n.indexOf(600)<n.indexOf(900)","nom":"Queries in increasing order (600 → 900)"}]</script>
+  <script type="application/json" class="talablar">[{"js":"var i=document.querySelector('img');return i.getBoundingClientRect().width<=document.documentElement.clientWidth","nom":"The image stays inside the window"},{"js":"var n=[];for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('min-width')>-1)n.push(parseFloat(r.media.mediaText.split(':')[1]))}}return n.length>=2&&n.indexOf(600)>-1&&n.indexOf(900)>-1","nom":"The 600px and 900px queries are written correctly"},{"js":"var n=[];for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('min-width')>-1)n.push(parseFloat(r.media.mediaText.split(':')[1]))}}return n.indexOf(600)>-1&&n.indexOf(600)<n.indexOf(900)","nom":"Queries in ascending order (600 → 900)"}]</script>
   <script type="text/plain" class="yechim">
 <div class="cards"><div>A</div><div>B</div><div>C</div><div>D</div><div>E</div><div>F</div></div>
 <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='120'><rect width='1200' height='120' fill='%23F59E0B'/></svg>" alt="lenta">
@@ -1324,7 +1324,7 @@ img { max-width: 100%; height: auto; }
 .item { padding: 14px; border-radius: 12px; background: #FFF7ED; border: 1px solid #FED7AA; }
 nav a { padding: 10px 14px; background: #B45309; color: #fff; border-radius: 8px; text-decoration: none; }
     </script>
-    <script type="application/json" class="talablar">[{"js":"var m=document.querySelector('meta[name=viewport]');return !!m && (m.getAttribute('content')||'').replace(/ /g,'').indexOf('width=device-width')>-1","nom":"Viewport meta"},{"js":"return window.getComputedStyle(document.querySelector('img')).maxWidth==='100%'","nom":"Liquid image (max-width: 100%)"},{"js":"return window.getComputedStyle(document.querySelector('.menu')).display==='grid'","nom":".menu — grid"},{"js":"var n=0;for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('min-width')>-1){for(var q of r.cssRules){if(q.selectorText&&q.selectorText.indexOf('.menu')>-1&&q.style.getPropertyValue('grid-template-columns'))n++}}}}return n>=2","nom":"The .menu columns change in ≥ 2 min-width breaks"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('max-width')>-1)return false}}return true","nom":"no max-width requests (mobile first)"},{"js":"var b=false,m=false;for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='nav'&&r.style.getPropertyValue('flex-direction')==='column')b=true;if(r.media&&r.media.mediaText.indexOf('min-width')>-1){for(var q of r.cssRules){if(q.selectorText==='nav'&&q.style.getPropertyValue('flex-direction')==='row')m=true}}}}return b&&m&&window.getComputedStyle(document.querySelector('nav')).display==='flex'","nom":"type: flex, column at base, min-width at row"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='h1'&&r.style.getPropertyValue('font-size').indexOf('clamp(')>-1)return true}}return false","nom":"h1 — clamp()"},{"js":"var c=window.getComputedStyle(document.querySelector('.container'));if(c.maxWidth==='none')return false;for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='.container'&&r.style.getPropertyValue('margin-left')==='auto')return true}}return false","nom":".container — max-width va markazda"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('prefers-color-scheme: dark')>-1&&r.cssRules.length>0)return true}}return false","nom":"Request for the dark mode"}]</script>
+    <script type="application/json" class="talablar">[{"js":"var m=document.querySelector('meta[name=viewport]');return !!m && (m.getAttribute('content')||'').replace(/ /g,'').indexOf('width=device-width')>-1","nom":"Viewport meta"},{"js":"return window.getComputedStyle(document.querySelector('img')).maxWidth==='100%'","nom":"Fluid image (max-width: 100%)"},{"js":"return window.getComputedStyle(document.querySelector('.menu')).display==='grid'","nom":".menu — grid"},{"js":"var n=0;for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('min-width')>-1){for(var q of r.cssRules){if(q.selectorText&&q.selectorText.indexOf('.menu')>-1&&q.style.getPropertyValue('grid-template-columns'))n++}}}}return n>=2","nom":".menu columns change at ≥ 2 min-width breakpoints"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('max-width')>-1)return false}}return true","nom":"No max-width queries (mobile first)"},{"js":"var b=false,m=false;for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='nav'&&r.style.getPropertyValue('flex-direction')==='column')b=true;if(r.media&&r.media.mediaText.indexOf('min-width')>-1){for(var q of r.cssRules){if(q.selectorText==='nav'&&q.style.getPropertyValue('flex-direction')==='row')m=true}}}}return b&&m&&window.getComputedStyle(document.querySelector('nav')).display==='flex'","nom":"nav: flex, column in the base, row in min-width"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='h1'&&r.style.getPropertyValue('font-size').indexOf('clamp(')>-1)return true}}return false","nom":"h1: clamp()"},{"js":"var c=window.getComputedStyle(document.querySelector('.container'));if(c.maxWidth==='none')return false;for(var s of document.styleSheets){for(var r of s.cssRules){if(r.selectorText==='.container'&&r.style.getPropertyValue('margin-left')==='auto')return true}}return false","nom":".container — max-width and centred"},{"js":"for(var s of document.styleSheets){for(var r of s.cssRules){if(r.media&&r.media.mediaText.indexOf('prefers-color-scheme: dark')>-1&&r.cssRules.length>0)return true}}return false","nom":"A dark mode query"}]</script>
     <script type="text/plain" class="yechim">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <div class="container">
@@ -1371,11 +1371,11 @@ nav a { padding: 10px 14px; background: #B45309; color: #fff; border-radius: 8px
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"How are media queries typically written in a mobile-first approach?","o":["<code>min-width</code>, in ascending order","<code>max-width</code>, in descending order","<code>min-width</code>, in descending order","only <code>orientation</code> with the"],"a":0,"e":"Asos — telefon; har bir min-width bloki kattaroq ekran uchun qo‘shimcha qo‘shadi."},
-   {"q":"Viewport meta tegidagi <code>width=device-width</code> nima qiladi?","o":["Returns the page width to the actual screen width of the device","Makes the page 980px","Masshtabni taqiqlaydi","Rasmlarni kichraytiradi"],"a":0,"e":"Without it, the browser takes on a virtual widescreen."},
-   {"q":"<code>@media (min-width: 600px) and (max-width: 899.98px)</code> qaysi kenglikda ishlaydi?","o":["750px","599px","900px","1200px"],"a":0,"e":"Ikkala shart ham rost bo‘lishi kerak: 600 ≤ 750 ≤ 899.98."},
-   {"q":"What's the best rule to keep a picture in its container?","o":["<code>img { max-width: 100%; height: auto; }</code>","<code>img { width: 1200px; }</code>","<code>img { width: 100vw; }</code>","<code>img { overflow: hidden; }</code>"],"a":0,"e":"max-width sets only the upper limit, height: maintains auto proportion."},
-   {"q":"Which query will determine if dark theme is enabled?","o":["<code>(prefers-color-scheme: dark)</code>","<code>(theme: dark)</code>","<code>(color: black)</code>","<code>dark-mode</code>"],"a":0,"e":"preferences-color-scheme A media property that indicates a user's preference."}]
+  [{"q":"How are media queries usually written in the mobile-first approach?","o":["<code>min-width</code>, in ascending order","<code>max-width</code>, in descending order","<code>min-width</code>, in descending order","only with <code>orientation</code>"],"a":0,"e":"The base is the phone; each min-width block adds rules for a larger screen."},
+   {"q":"What does <code>width=device-width</code> in the viewport meta tag do?","o":["Makes the page width equal to the device’s real screen width","Makes the page 980px","Disables zooming","Shrinks the images"],"a":0,"e":"Without it the browser takes a wide “virtual” screen."},
+   {"q":"At what width does <code>@media (min-width: 600px) and (max-width: 899.98px)</code> apply?","o":["750px","599px","900px","1200px"],"a":0,"e":"Both conditions must be true: 600 ≤ 750 ≤ 899.98."},
+   {"q":"Which rule is best for keeping an image from sticking out of its container?","o":["<code>img { max-width: 100%; height: auto; }</code>","<code>img { width: 1200px; }</code>","<code>img { width: 100vw; }</code>","<code>img { overflow: hidden; }</code>"],"a":0,"e":"max-width only sets an upper limit, and height: auto keeps the proportions."},
+   {"q":"Which query detects that the system dark theme is on?","o":["<code>(prefers-color-scheme: dark)</code>","<code>(theme: dark)</code>","<code>(color: black)</code>","<code>dark-mode</code>"],"a":0,"e":"prefers-color-scheme is a media feature that reports the user’s preference."}]
   </script></div>
 </section>
 
@@ -1388,7 +1388,7 @@ nav a { padding: 10px 14px; background: #B45309; color: #fff; border-radius: 8px
     <details class="qa"><summary>Why are min-width queries written in ascending order in mobile first?</summary><p>At a large width several queries are true at once; since their specificity is the same, the one written later wins, so the largest breakpoint must come last.</p></details>
     <details class="qa"><summary>How should breakpoints be chosen?</summary><p>By the content, not by device names: widen the window slowly and pick the width where the layout starts to “break” or has too much empty space. Common values are 600, 900 and 1200px.</p></details>
     <details class="qa"><summary>What is the difference between max-width: 100% and width: 100% for an image?</summary><p>max-width only shrinks the image (if it is larger than the container), while width always stretches it to the container width, so a small image becomes blurry.</p></details>
-    <details class="qa"><summary>How does the clamp() function help in responsive typography?</summary><p><code>clamp(min, afzal, max)</code>: the preferred value (for example, one tied to vw) changes with the screen but never goes beyond the min and max limits; this gives smooth scaling without media queries.</p></details>
+    <details class="qa"><summary>How does the clamp() function help in responsive typography?</summary><p><code>clamp(min, preferred, max)</code>: the preferred value (for example, one tied to vw) changes with the screen but never goes beyond the min and max limits; this gives smooth scaling without media queries.</p></details>
     <details class="qa"><summary>How do a comma and <code>and</code> work in a media query?</summary><p><code>and</code> — all conditions must be true; a comma — it is enough for one of the queries to be true (“or”).</p></details>
     <details class="qa"><summary>How do you write a special style for printing?</summary><p>Inside <code>@media print { … }</code>: for example, set menus, buttons and ads to <code>display: none</code> and make the background white.</p></details>
     <details class="qa"><summary>How do you test a responsive page in the browser?</summary><p>With DevTools device mode (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>): different widths, preset devices, rotation; dark mode and print emulation in the Rendering panel; and, if possible, a real phone.</p></details>
@@ -1400,18 +1400,18 @@ nav a { padding: 10px 14px; background: #B45309; color: #fff; border-radius: 8px
   <p>Independent study topic from the course syllabus: <b>“Practical study of responsive design strategies (Mobile First, Desktop First).”</b> (6 hours).</p>
   <p>Write the page of your variant <b>twice</b>: <code>mf.html</code> (mobile first, only <code>min-width</code>) and <code>df.html</code> (desktop first, only <code>max-width</code>). Both pages must look the same at widths of 375, 768 and 1280 px. Then compare the number of lines in the two CSS files and write 5–7 sentences about which approach was more convenient.</p>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Online store catalog: 8 product cards (1 → 2 → 4 columns), the filters panel is only visible at ≥ 1024px.",
-   "Faculty page of the university: 6 faculty cards, menus on top of each other in a row at ≥ 768px.",
-   "Cafe menu: a list of dishes (column 1 → 2 → 3), the price table is converted into cards on the phone.",
-   "Sports club schedule: The training schedule is fully displayed on the phone in a horizontally rotatable block, at ≥ 900px.",
-   "Shaxsiy portfolio: «Men haqimda» (rasm + matn) telefonda ustma-ust, ≥ 768px da yonma-yon; loyihalar 1 → 3 ustun.",
-   "Yangiliklar portali: asosiy yangilik + 6 ta kichik yangilik; ≥ 1200px da o‘ng tomonda «Eng ko‘p o‘qilgan» paneli.",
-   "Avtosalon: avtomobil kartalari (1 → 2 → 3 ustun), har bir kartada rasm suyuq, narx clamp() bilan kattalashadi.",
-   "Library: a gallery of books (2 → 4 → 6 columns), the search box is in full width on the phone.",
-   "Travel agency: 4 tour packages, vertical on the phone, price comparison chart at ≥900px.",
-   "The event page (hackathon): schedule, speakers (1 → 2 → 4 columns), dark mode is supported.",
-   "Ob-havo sahifasi: 7 kunlik prognoz telefonda ro‘yxat, ≥ 768px da 7 ustunli qator; albom holatida alohida maket.",
-   "Profile of the social network: avatar, statistics (3 digits), series of posts (1 → 2 → 3 columns), only profile information in print."]
+  ["Online shop catalogue: 8 product cards (1 → 2 → 4 columns); the filter panel is shown only at ≥ 1024px.",
+   "University faculties page: 6 faculty cards; the menu is stacked on a phone and in one row at ≥ 768px.",
+   "Café menu: list of dishes (1 → 2 → 3 columns); the price table turns into cards on a phone.",
+   "Sports club schedule: the class timetable sits in a horizontally scrollable block on a phone and is fully visible at ≥ 900px.",
+   "Personal portfolio: “About me” (photo + text) stacked on a phone, side by side at ≥ 768px; projects 1 → 3 columns.",
+   "News portal: a lead story + 6 small stories; at ≥ 1200px a “Most read” panel on the right.",
+   "Car dealership: car cards (1 → 2 → 3 columns); each card has a fluid picture and a price that grows with clamp().",
+   "Library: book gallery (2 → 4 → 6 columns); the search field is full width on a phone.",
+   "Travel agency: 4 tour packages, vertical on a phone, a price comparison table at ≥ 900px.",
+   "Event page (hackathon): schedule, speakers (1 → 2 → 4 columns), dark mode supported.",
+   "Weather page: the 7-day forecast is a list on a phone and a 7-column row at ≥ 768px; a separate layout for landscape.",
+   "Social network profile: avatar, statistics (3 numbers), post grid (1 → 2 → 3 columns); the print style shows only profile details."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1632,7 +1632,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1755,7 +1755,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

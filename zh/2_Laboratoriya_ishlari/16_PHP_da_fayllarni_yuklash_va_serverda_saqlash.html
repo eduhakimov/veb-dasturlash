@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html">
 </head>
 <body data-prog="veb">
-<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "veb", "title": "在 PHP 中上传文件并保存到服务器", "lead": "HEMIS的证明文件、my.gov.uz申请的附件、Uzum店铺的商品图片、求职网站的PDF简历——这些都是同一套机制：<b>表单 → multipart请求 → $_FILES → 检查 → move_uploaded_file()</b>。今天你将从头到尾搭建这条链路：在实时编辑器中编写客户端部分并通过自动检查，在“文件上传工作室”模拟器中一步步观察服务器端部分。", "duration": "2 个学时（80 分钟）", "goals": ["fayl yuklovchi HTML formani (method=\"post\", enctype=\"multipart/form-data\", input type=\"file\") to‘g‘ri tuza olasiz", "解释$_FILES数组的结构（name、full_path、type、tmp_name、error、size）和UPLOAD_ERR_*错误代码", "编写upload.php脚本，按大小、扩展名和真实MIME类型检查文件，并用move_uploaded_file()安全保存到uploads/文件夹", "预判php.ini中file_uploads、upload_max_filesize、post_max_size、max_file_uploads设置的影响", "在浏览器端用 JavaScript 实现预校验、文件名清理、大小格式化、预览（preview）和拖放（drag&drop）区域", "论证为什么客户端校验不够，服务器端必须始终重新校验"], "plan": ["在 PHP 中上传文件并保存到服务器"], "file": "16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "veb", "title": "在 PHP 中上传文件并保存到服务器", "lead": "HEMIS的证明文件、my.gov.uz申请的附件、Uzum店铺的商品图片、求职网站的PDF简历——这些都是同一套机制：<b>表单 → multipart请求 → $_FILES → 检查 → move_uploaded_file()</b>。今天你将从头到尾搭建这条链路：在实时编辑器中编写客户端部分并通过自动检查，在“文件上传工作室”模拟器中一步步观察服务器端部分。", "duration": "2课时（80分钟）", "goals": ["正确编写上传文件的 HTML 表单（method=\"post\"、enctype=\"multipart/form-data\"、input type=\"file\"）", "解释$_FILES数组的结构（name、full_path、type、tmp_name、error、size）和UPLOAD_ERR_*错误代码", "编写upload.php脚本，按大小、扩展名和真实MIME类型检查文件，并用move_uploaded_file()安全保存到uploads/文件夹", "预判php.ini中file_uploads、upload_max_filesize、post_max_size、max_file_uploads设置的影响", "在浏览器端用 JavaScript 实现预校验、文件名清理、大小格式化、预览（preview）和拖放（drag&drop）区域", "论证为什么客户端校验不够，服务器端必须始终重新校验"], "plan": ["在 PHP 中上传文件并保存到服务器"], "file": "16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo"></></span><span>Web 编程入门</span></a>
@@ -652,7 +652,7 @@ code{color:var(--accent)}
   </div>
   <div class="num">16</div>
 </header>
-<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>正确编写用于上传文件的HTML表单（method="post"、enctype="multipart/form-data"、input type="file"）</li><li>解释$_FILES数组的结构（name、full_path、type、tmp_name、error、size）和UPLOAD_ERR_*错误代码</li><li>编写upload.php脚本，按大小、扩展名和真实MIME类型检查文件，并用move_uploaded_file()安全保存到uploads/文件夹</li><li>预判php.ini中file_uploads、upload_max_filesize、post_max_size、max_file_uploads设置的影响</li><li>在浏览器端用 JavaScript 实现预校验、文件名清理、大小格式化、预览（preview）和拖放（drag&drop）区域</li><li>论证为什么客户端校验不够，服务器端必须始终重新校验</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>在 PHP 中上传文件并保存到服务器</li></ol></div></div><div class="pyto"><p>本实验课的黄金法则：<b>永远不要相信用户传来的文件</b>——无论是文件名、扩展名还是<code>type</code>字段。浏览器端检查是为了方便，服务器端检查是为了安全。两者我们都要写。</p></div></section>
+<section class="sec" data-toc="目标与计划" data-no="★"><h2>课程目标与计划</h2><div class="grid c2"><div class="card"><h4 style="margin-top:0;color:var(--accent)">学完本课后，你将能够…</h4><ul class="clean"><li>你将能够正确编写用于上传文件的HTML表单（method="post"、enctype="multipart/form-data"、input type="file"）</li><li>解释$_FILES数组的结构（name、full_path、type、tmp_name、error、size）和UPLOAD_ERR_*错误代码</li><li>编写upload.php脚本，按大小、扩展名和真实MIME类型检查文件，并用move_uploaded_file()安全保存到uploads/文件夹</li><li>预判php.ini中file_uploads、upload_max_filesize、post_max_size、max_file_uploads设置的影响</li><li>在浏览器端用 JavaScript 实现预校验、文件名清理、大小格式化、预览（preview）和拖放（drag&drop）区域</li><li>论证为什么客户端校验不够，服务器端必须始终重新校验</li></ul></div><div class="card"><h4 style="margin-top:0;color:var(--accent)">计划（依据课程大纲）</h4><ol class="plan"><li>在 PHP 中上传文件并保存到服务器</li></ol></div></div><div class="pyto"><p>本实验课的黄金法则：<b>永远不要相信用户传来的文件</b>——无论是文件名、扩展名还是<code>type</code>字段。浏览器端检查是为了方便，服务器端检查是为了安全。两者我们都要写。</p></div></section>
 <div class="hook"><b class="q">上传头像的地方……能让人接管整个网站吗？</b><p>想象一下：学生门户上有一个“上传头像”按钮。开发者匆忙之中，把收到的文件按原名存进了<code>uploads/</code>文件夹。一个“爱开玩笑”的用户没有传图片，而是上传了一个名为<code>avatar.php</code>、里面是PHP代码的文件，然后在浏览器中打开<code>sayt.uz/uploads/avatar.php</code>。服务器没有把它当图片，而是<b>把它当程序执行了</b>……文件上传是Web应用中最危险的“门”之一。今天你将学会正确地建这扇门，并正确地上锁。</p></div>
 
 <section class="sec" data-toc="关键术语" data-sub="术语表">
@@ -660,14 +660,14 @@ code{color:var(--accent)}
   <p class="lead-p">先试着回想含义，再点击卡片核对。</p>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"multipart/form-data","d":"将表单分成块的编码 （enctype）. 发送文件 <b>必须</b>无线服务器只会传输文件名，而不是内容."},
-   {"t":"$_FILES","d":"超级全球PHP集群： 每个上传的文件 <code>name</code>, <code>full_path</code>, <code>type</code>, <code>tmp_name</code>, <code>error</code>, <code>size</code> 它们可以存储数据."},
-   {"t":"tmp_name （临时文件）","d":"Server faylni avval vaqtinchalik papkaga (masalan, <code>C:\\xampp\\tmp\\php3F2A.tmp</code>) yozadi. Skript tugashi bilan bu fayl <b>o‘chib ketadi</b> — uni ko‘chirib ulgurish kerak."},
-   {"t":"move_uploaded_file()","d":"将临时文件转移到永久位置. 仅通过HTTP POST传输真正被加载的文件，这是一种额外的保护."},
-   {"t":"MIME 类型","d":"Fayl tarkibi turini bildiruvchi yozuv: <code>image/png</code>, <code>application/pdf</code>. <code>$_FILES[…]['type']</code> ni brauzer yuboradi — unga ishonib bo‘lmaydi; haqiqiy turni <code>finfo</code> fayl ichidan aniqlaydi."},
-   {"t":"魔法字节 （magic bytes）","d":"文件头上的签名： PNG <code>89 50 4E 47</code>, JPEG <code>FF D8 FF</code>, PDF <code>25 50 44 46</code> （%PDF） 可以更改扩展，但不能更改签名."},
-   {"t":"在 UPLOAD_ERR_* 中","d":"<code>$_FILES[…]['error']</code> qiymati: 0 — OK, 1 — php.ini chegarasidan katta, 2 — MAX_FILE_SIZE dan katta, 3 — qisman, 4 — fayl tanlanmagan, 6 — tmp papka yo‘q, 7 — diskka yozib bo‘lmadi, 8 — kengaytma (extension) to‘xtatdi."},
-   {"t":"白名单 （whitelist）","d":"只有被允许的内容才会被接受：jpg，png，webp等.比黑名单更可靠 （不要.php）."}
+   {"t":"multipart/form-data","d":"把表单分成“多个部分”发送的编码类型（enctype）。上传文件<b>必须</b>使用：没有它，服务器只收到文件名，收不到内容。"},
+   {"t":"$_FILES","d":"PHP 的超全局数组：保存每个上传文件的 <code>name</code>、<code>full_path</code>、<code>type</code>、<code>tmp_name</code>、<code>error</code>、<code>size</code> 信息。"},
+   {"t":"tmp_name（临时文件）","d":"服务器先把文件写入临时目录（如 <code>C:\\xampp\\tmp\\php3F2A.tmp</code>）。脚本一结束，该文件就<b>会被删除</b>——必须及时移走。"},
+   {"t":"move_uploaded_file()","d":"把临时文件移到永久位置。它只移动确实通过 HTTP POST 上传的文件——这是额外的保护。"},
+   {"t":"MIME 类型（media type）","d":"表示文件内容类型的标识：<code>image/png</code>、<code>application/pdf</code>。<code>$_FILES[…]['type']</code> 由浏览器发送——不可信；<code>finfo</code> 根据文件内容判断真实类型。"},
+   {"t":"魔数字节（magic bytes）","d":"文件开头的签名：PNG 为 <code>89 50 4E 47</code>，JPEG 为 <code>FF D8 FF</code>，PDF 为 <code>25 50 44 46</code>（“%PDF”）。扩展名可以改，签名改不了。"},
+   {"t":"UPLOAD_ERR_* 错误码","d":"<code>$_FILES[…]['error']</code> 的值：0 成功，1 超过 php.ini 限制，2 超过 MAX_FILE_SIZE，3 只上传了部分，4 未选择文件，6 缺少 tmp 目录，7 无法写入磁盘，8 被扩展（extension）中止。"},
+   {"t":"白名单（whitelist）","d":"只接受允许项的原则：“jpg、png、webp 可以，其余一律不行”。比黑名单（“只要不是 .php”）可靠得多。"}
   ]
   </script></div>
 </section>
@@ -743,10 +743,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">规则</span><p><code>post_max_size</code>必须始终<b>大于</b><code>upload_max_filesize</code>——否则和上限大小的文件一起提交的文本字段就“装不下”了。修改php.ini后要<b>重启</b>Apache（XAMPP Control Panel → Stop → Start）。</p></div>
   <div class="w-tf" data-title="热身：4个要点"><script type="application/json">
-  [{"s":"<code>enctype</code> ko‘rsatilmagan formada <code>$_FILES</code> fayl tarkibini oladi, faqat sekinroq.","a":false,"e":"Usiz forma <code>application/x-www-form-urlencoded</code> bo‘lib yuboriladi: serverga faqat fayl <b>nomi</b> matn sifatida boradi, <code>$_FILES</code> bo‘sh qoladi."},
-   {"s":"<code>$_FILES['rasm']['type']</code> qiymati brauzerdan keladi va uni soxtalashtirish mumkin.","a":true,"e":"因此，我们可以使用 <code>finfo</code> 我们可以从文件内容中找到."},
-   {"s":"脚本结束后，临时文件仍然存在tmp文件中.","a":false,"e":"Agar <code>move_uploaded_file()</code> bilan ko‘chirilmasa, PHP so‘rov tugashi bilan uni o‘chirib yuboradi."},
-   {"s":"文件也可以通过GET请求加载.","a":false,"e":"Fayl yuklash faqat <code>method=\"post\"</code> bilan ishlaydi. GET’da ma’lumot URL’da ketadi, u esa fayl uchun mos emas."}]
+  [{"s":"没有指定 <code>enctype</code> 的表单中，<code>$_FILES</code> 也能拿到文件内容，只是慢一些。","a":false,"e":"没有它，表单以 <code>application/x-www-form-urlencoded</code> 发送：服务器只收到作为文本的文件<b>名</b>，<code>$_FILES</code> 保持为空。"},
+   {"s":"<code>$_FILES['rasm']['type']</code> 的值来自浏览器，可以伪造。","a":true,"e":"因此要用 <code>finfo</code> 从文件内容判断真实类型。"},
+   {"s":"脚本结束后，临时文件仍保留在 tmp 目录中。","a":false,"e":"如果没有用 <code>move_uploaded_file()</code> 移走，请求一结束 PHP 就会删除它。"},
+   {"s":"文件也可以用 GET 请求上传。","a":false,"e":"文件上传只支持 <code>method=\"post\"</code>。GET 的数据放在 URL 里，不适合传文件。"}]
   </script></div>
 </section>
 
@@ -914,7 +914,7 @@ $papka = __DIR__ . <span class="ts">'/uploads/'</span>;
     function kb(n){return n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';}
     function rnd(n){var s='';for(var i=0;i<n;i++){s+='0123456789abcdef'[Math.floor(Math.random()*16)];}return s;}
     function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-    function korsat(){ $('a16-ch').innerHTML = joriy ? '<b>'+esc(joriy.name)+'</b><br>'+kb(joriy.size)+' · 浏览器所说的类型： '+esc(joriy.type||'(bo‘sh)')+'<br>boshidagi baytlar: '+hex(joriy.bytes) : '没有选择文件'; }
+    function korsat(){ $('a16-ch').innerHTML = joriy ? '<b>'+esc(joriy.name)+'</b><br>'+kb(joriy.size)+' · 浏览器声称的类型： '+esc(joriy.type||'（空）')+'<br>开头字节： '+hex(joriy.bytes) : '没有选择文件'; }
     w.querySelectorAll('[data-demo]').forEach(function(b){ b.addEventListener('click',function(){ var d=DEMO[b.dataset.demo]; joriy={name:d.name,type:d.type,size:d.size,bytes:d.bytes.slice()}; $('a16-f').value=''; korsat(); }); });
     $('a16-f').addEventListener('change',function(){
       var f=this.files[0]; if(!f){joriy=null;korsat();return;}
@@ -923,7 +923,7 @@ $papka = __DIR__ . <span class="ts">'/uploads/'</span>;
       r.readAsArrayBuffer(f.slice(0,16));
     });
     function log(cls,html){ var li=document.createElement('li'); li.className=cls; li.innerHTML=html; $('a16-log').appendChild(li); }
-    function daraxt(){ $('a16-tree').textContent='uploads/\n'+(saqlangan.length?saqlangan.map(function(s,i){return (i===saqlangan.length-1?'└── ':'├── ')+s;}).join('\n'):'└── (bo‘sh)'); }
+    function daraxt(){ $('a16-tree').textContent='uploads/\n'+(saqlangan.length?saqlangan.map(function(s,i){return (i===saqlangan.length-1?'└── ':'├── ')+s;}).join('\n'):'└──（空）'); }
     $('a16-clr').addEventListener('click',function(){saqlangan=[];daraxt();});
     $('a16-run').addEventListener('click',function(){
       if(band) return;
@@ -931,31 +931,31 @@ $papka = __DIR__ . <span class="ts">'/uploads/'</span>;
       if(!joriy){
         $('a16-req').textContent='POST /lab16/upload.php HTTP/1.1\nContent-Type: multipart/form-data; boundary=----WebKitFormBoundary7MA4YWxk\n\n------WebKitFormBoundary7MA4YWxk\nContent-Disposition: form-data; name="rasm"; filename=""\nContent-Type: application/octet-stream\n\n\n------WebKitFormBoundary7MA4YWxk--';
         $('a16-dump').textContent='Array\n(\n    [rasm] => Array\n        (\n            [name] => \n            [full_path] => \n            [type] => \n            [tmp_name] => \n            [error] => 4\n            [size] => 0\n        )\n\n)';
-        log('no','❌ <code>error = 4</code> (UPLOAD_ERR_NO_FILE) — fayl tanlanmagan. Skript: «Faylni tanlang».'); return;
+        log('no','❌ <code>error = 4</code>（UPLOAD_ERR_NO_FILE）——未选择文件。脚本：“请选择文件”。'); return;
       }
       var f=joriy, lim=+$('a16-lim').value, limTxt=$('a16-lim').selectedOptions[0].textContent;
       var cExt=$('a16-c-ext').checked, cMime=$('a16-c-mime').checked, cRnd=$('a16-c-rnd').checked;
       var bnd='----WebKitFormBoundary'+rnd(16);
-      $('a16-req').textContent='POST /lab16/upload.php HTTP/1.1\nHost: localhost\nContent-Type: multipart/form-data; boundary='+bnd+'\nContent-Length: '+(f.size+212)+'\n\n--'+bnd+'\nContent-Disposition: form-data; name="MAX_FILE_SIZE"\n\n2097152\n--'+bnd+'\nContent-Disposition: form-data; name="rasm"; filename="'+f.name+'"\nContent-Type: '+(f.type||'application/octet-stream')+'\n\n['+hex(f.bytes)+' … jami '+f.size+' bayt]\n--'+bnd+'--';
+      $('a16-req').textContent='POST /lab16/upload.php HTTP/1.1\nHost: localhost\nContent-Type: multipart/form-data; boundary='+bnd+'\nContent-Length: '+(f.size+212)+'\n\n--'+bnd+'\nContent-Disposition: form-data; name="MAX_FILE_SIZE"\n\n2097152\n--'+bnd+'\nContent-Disposition: form-data; name="rasm"; filename="'+f.name+'"\nContent-Type: '+(f.type||'application/octet-stream')+'\n\n['+hex(f.bytes)+' … jami '+f.size+' 字节]\n--'+bnd+'--';
       var xato=f.size>lim?1:0, tmp=xato?'':'C:\\xampp\\tmp\\php'+rnd(4).toUpperCase()+'.tmp';
       $('a16-dump').textContent='Array\n(\n    [rasm] => Array\n        (\n            [name] => '+f.name+'\n            [full_path] => '+f.name+'\n            [type] => '+(xato?'':f.type)+'\n            [tmp_name] => '+tmp+'\n            [error] => '+xato+'\n            [size] => '+(xato?0:f.size)+'\n        )\n\n)';
       var q=[];
-      q.push(['ok','请求已被接受： '+kb(f.size)+', fayl nomi «'+esc(f.name)+'».']);
-      if(xato){ q.push(['no','❌ <code>error = 1</code> (UPLOAD_ERR_INI_SIZE): fayl php.ini dagi <code>upload_max_filesize = '+limTxt+'</code> 无法将 PHP 文件写入 tmp 文件.脚本停止了.']); return yur(q); }
-      q.push(['ok','✅ <code>error === UPLOAD_ERR_OK</code> (0). Fayl vaqtinchalik saqlandi: <code>'+esc(tmp)+'</code>']);
-      if(f.size>2097152){ q.push(['no','❌ <code>$f[\'size\'] &gt; MAX_HAJM</code>: '+kb(f.size)+' &gt; 2 MB. php.ini ruxsat berdi, lekin <b>ilovaning o‘z chegarasi</b> to‘xtatdi. tmp fayl skript tugashi bilan o‘chadi.']); return yur(q); }
-      q.push(['ok','✅ Hajm: '+kb(f.size)+' ≤ 2 MB']);
+      q.push(['ok','📦 已收到请求： '+kb(f.size)+'，文件名“'+esc(f.name)+'».']);
+      if(xato){ q.push(['no','❌ <code>error = 1</code>（UPLOAD_ERR_INI_SIZE）：文件超过 php.ini 中的 <code>upload_max_filesize = '+limTxt+'</code> 超限。PHP 连 tmp 目录都没有写入该文件。脚本停止。']); return yur(q); }
+      q.push(['ok','✅ <code>error === UPLOAD_ERR_OK</code>（0）。文件已临时保存：<code>'+esc(tmp)+'</code>']);
+      if(f.size>2097152){ q.push(['no','❌ <code>$f[\'size\'] &gt; MAX_HAJM</code>: '+kb(f.size)+' &gt; 2 MB。php.ini 允许了，但被<b>应用自身的限制</b>拦下。tmp 文件在脚本结束时删除。']); return yur(q); }
+      q.push(['ok','✅ 大小： '+kb(f.size)+' ≤ 2 MB']);
       var ext=(f.name.lastIndexOf('.')>0?f.name.slice(f.name.lastIndexOf('.')+1):'').toLowerCase();
-      if(cExt){ if(['jpg','jpeg','png','webp'].indexOf(ext)<0){ q.push(['no','❌ Kengaytma «.'+esc(ext||'—')+'没有在白名单上 （jpg，jpeg，png，webp）.']); return yur(q);} q.push(['ok','✅ Kengaytma «.'+esc(ext)+'» oq ro‘yxatda.']); }
-      else q.push(['wr','⚠ Kengaytma tekshirilmadi.']);
+      if(cExt){ if(['jpg','jpeg','png','webp'].indexOf(ext)<0){ q.push(['no','❌ 扩展名“.'+esc(ext||'—')+'”不在白名单中（jpg、jpeg、png、webp）。']); return yur(q);} q.push(['ok','✅ 扩展名“.'+esc(ext)+'”在白名单中。']); }
+      else q.push(['wr','⚠ 未检查扩展名。']);
       var mime=hidla(f.bytes), map={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'};
-      if(cMime){ if(!map[mime]){ q.push(['no','❌ <code>finfo</code>： 文件中的签名 <code>'+hex(f.bytes)+'</code> → haqiqiy tur <b>'+mime+'</b>. Brauzer «'+esc(f.type)+'错误或不正确. 被拒绝.'+(mime==='text/x-php'?' 🛡 <b>袭击结束了！</b> 这是一个 PHP 代码.':'')]); return yur(q);} q.push(['ok','✅ <code>finfo</code>： 实际类型 <b>'+mime+'</b> (imzo '+hex(f.bytes).slice(0,11)+').']); }
-      else q.push(['wr','⚠ Haqiqiy tur tekshirilmadi — faqat foydalanuvchi so‘ziga ishonildi (<code>type = '+esc(f.type)+'</code>).']);
+      if(cMime){ if(!map[mime]){ q.push(['no','❌ <code>finfo</code>：文件内部签名为 <code>'+hex(f.bytes)+'</code> → 真实类型 <b>'+mime+'</b>。浏览器“'+esc(f.type)+'”——这是虚假或错误的。已拒绝。'+(mime==='text/x-php'?' 🛡 <b>攻击已阻止！</b>这个“图片”实际上是 PHP 代码。':'')]); return yur(q);} q.push(['ok','✅ <code>finfo</code>：真实类型为 <b>'+mime+'</b>（签名 '+hex(f.bytes).slice(0,11)+').']); }
+      else q.push(['wr','⚠ 未检查真实类型——只相信了用户的说法（<code>type = '+esc(f.type)+'</code>).']);
       var yangi=cRnd?rnd(16)+'.'+(map[mime]||ext||'bin'):f.name;
-      if(!cRnd && saqlangan.indexOf(yangi)>=0) q.push(['wr','⚠ <code>uploads/'+esc(yangi)+'</code> 已经存在的文件 <b>已被覆盖</b>另一个用户的图片丢失了.']);
-      else if(!cRnd) q.push(['wr','保留原始名称：相同名字的文件相撞，在名称中 <code>../</code> 或根据 <code>.php</code> 这可能是危险的.']);
+      if(!cRnd && saqlangan.indexOf(yangi)>=0) q.push(['wr','⚠ <code>uploads/'+esc(yangi)+'</code> 原本就存在——旧文件被<b>覆盖</b>了！其他用户的图片丢失。']);
+      else if(!cRnd) q.push(['wr','⚠ 正在保留原文件名：同名文件会冲突，名称中含 <code>../</code> 或 <code>.php</code> 很危险。']);
       q.push(['ok','📂 <code>move_uploaded_file(tmp, "uploads/'+esc(yangi)+'")</code> → <b>true</b>']);
-      if(mime==='text/x-php') q.push(['no','💀 <b>危险的</b> 服务器上有一个包含PHP代码的文件.如果Apache能够执行它 （例如，名字 <code>.php</code> 攻击者可以在网站上执行命令. 请重新启用MIME验证！']);
+      if(mime==='text/x-php') q.push(['no','💀 <b>危险！</b>含 PHP 代码的文件已放到服务器上。如果 Apache 执行它（例如文件名以 <code>.php</code> 结尾或服务器配置错误），攻击者就能在网站上运行自己的命令。请重新开启 MIME 检查！']);
       if(!cRnd){ var k=saqlangan.indexOf(yangi); if(k>=0) saqlangan.splice(k,1); }
       yur(q, yangi+'  ('+kb(f.size)+')');
     });
@@ -972,16 +972,16 @@ $papka = __DIR__ . <span class="ts">'/uploads/'</span>;
 
   <h3>UPLOAD_ERR代码：连线匹配</h3>
   <div class="w-match" data-title="错误码 → 原因"><script type="application/json">
-  [["<code>0</code> UPLOAD_ERR_OK","Xatosiz yuklandi"],["<code>1</code> UPLOAD_ERR_INI_SIZE","php.ini dagi upload_max_filesize dan katta"],["<code>2</code> UPLOAD_ERR_FORM_SIZE","在格式中大于MAX_FILE_SIZE"],["<code>3</code> UPLOAD_ERR_PARTIAL","文件只上传了一部分（连接中断）"],["<code>4</code> UPLOAD_ERR_NO_FILE","没有选择文件"],["<code>6</code> UPLOAD_ERR_NO_TMP_DIR","缺少临时目录"],["<code>7</code> UPLOAD_ERR_CANT_WRITE","写入磁盘失败"]]
+  [["<code>0</code> UPLOAD_ERR_OK","上传成功，无错误"],["<code>1</code> UPLOAD_ERR_INI_SIZE","超过 php.ini 中的 upload_max_filesize"],["<code>2</code> UPLOAD_ERR_FORM_SIZE","超过表单中的 MAX_FILE_SIZE"],["<code>3</code> UPLOAD_ERR_PARTIAL","文件只上传了一部分（连接中断）"],["<code>4</code> UPLOAD_ERR_NO_FILE","没有选择文件"],["<code>6</code> UPLOAD_ERR_NO_TMP_DIR","缺少临时目录"],["<code>7</code> UPLOAD_ERR_CANT_WRITE","写入磁盘失败"]]
   </script></div>
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="服务器会怎么做？"><script type="application/json">
-  [{"t":"enctype unutildi","task":"<pre class=\"code\">&lt;form action=\"upload.php\" method=\"post\"&gt;\n  &lt;input type=\"file\" name=\"rasm\"&gt;\n&lt;/form&gt;\n\n// upload.php\nvar_dump(isset($_FILES['rasm']));</pre>","predict":{"q":"如果文件被删除，会发生什么？","o":["bool(true)","bool(false)","Fatal error","Fayl tarkibi"],"a":1},"result":"<code>bool(false)</code>, ammo <code>$_POST['rasm']</code> da fayl <b>nomi</b> bor","why":"<code>enctype=\"multipart/form-data\"</code> bo‘lmasa, brauzer formani oddiy matn sifatida yuboradi: fayl maydonidan faqat nom ketadi.","more":"你不会在工作室里看到这个，但一定要在HAMPP上尝试."},
-   {"t":"3 MB fayl, upload_max_filesize = 2M","task":"<p>Foydalanuvchi 3 MB rasm yukladi. php.ini da <code>upload_max_filesize = 2M</code>, <code>post_max_size = 8M</code>.</p><pre class=\"code\">echo $_FILES['rasm']['error'];</pre>","predict":{"q":"Nima chiqadi?","o":["0","1","2","4"],"a":1},"result":"<code>1</code> UPLOAD_ERR_INI_SIZE （上传时间）","why":"Fayl bitta fayl chegarasidan oshdi, lekin butun so‘rov 8M ga sig‘di — shuning uchun $_FILES bor, faqat xato kodi bilan.","more":"Studiyada limitni 2M qilib, 🎬 dars_video.mp4 ni yuboring."},
-   {"t":"超过 post_max_size","task":"<p>20 MB video yuklandi. <code>upload_max_filesize = 64M</code>, lekin <code>post_max_size = 8M</code>.</p><pre class=\"code\">var_dump($_FILES, $_POST);</pre>","predict":{"q":"Natija qanday?","o":["$_FILES da error = 1","Ikkala massiv ham bo‘sh: array(0) {}","$_FILES to‘liq, $_POST bo‘sh","Brauzer yubormaydi"],"a":1},"result":"<code>array(0) {}</code> va <code>array(0) {}</code> (+ jurnalda «POST Content-Length exceeds the limit» ogohlantirishi)","why":"请求完全被拒绝  PHP 将会让两个超级总体空白. 格式中的文本字段也将消失！","more":"Tekshirish: <code>if (empty($_FILES) &amp;&amp; $_SERVER['CONTENT_LENGTH'] &gt; 0)</code> → «so‘rov juda katta»."},
-   {"t":"Papka yo‘q","task":"<pre class=\"code\">move_uploaded_file($f['tmp_name'], 'rasmlar/' . $nom);\n// rasmlar/ papkasi yaratilmagan</pre>","predict":{"q":"Nima bo‘ladi?","o":["自动创建文件","返回false并显示Warning","文件将留在tmp并以后移动","Fatal error"],"a":1},"result":"<code>false</code> + <code>Warning: move_uploaded_file(…): Failed to open stream: No such file or directory</code>","why":"move_uploaded_file papka yaratmaydi. Oldindan <code>is_dir()</code> + <code>mkdir()</code> yoki papkani qo‘lda yarating.","more":"tmp 文件在查询结束时会被删除."},
-   {"t":"相信 type","task":"<pre class=\"code\">if ($_FILES['rasm']['type'] === 'image/png') {\n    move_uploaded_file($tmp, 'uploads/' . $_FILES['rasm']['name']);\n}</pre><p>Hujumchi Postman orqali <code>shell.php</code> faylini <code>Content-Type: image/png</code> bilan yubordi.</p>","predict":{"q":"Fayl saqlanadimi?","o":["没有，PHP会检测到","Ha, uploads/shell.php bo‘lib saqlanadi","保存，但会转换为.png","Brauzer to‘xtatadi"],"a":1},"result":"Ha — <code>uploads/shell.php</code> serverda paydo bo‘ladi","why":"<code>type</code> 客户端编写的文本. 因为保留了原来的名称，攻击者也选择了这个扩展名. 两个错误在一起 完全占领网站.","more":"案例：finfo + 白名单 + 自定义的扩展 + 随机名称 + 在 uploads/ 中关闭 PHP 的执行."}]
+  [{"t":"忘了写 enctype","task":"<pre class=\"code\">&lt;form action=\"upload.php\" method=\"post\"&gt;\n  &lt;input type=\"file\" name=\"rasm\"&gt;\n&lt;/form&gt;\n\n// upload.php\nvar_dump(isset($_FILES['rasm']));</pre>","predict":{"q":"选择文件并提交后会输出什么？","o":["bool(true)","bool(false)","Fatal error","文件内容"],"a":1},"result":"<code>bool(false)</code>，但 <code>$_POST['rasm']</code> 中有文件的<b>名称</b>","why":"没有 <code>enctype=\"multipart/form-data\"</code> 时，浏览器把表单作为普通文本发送：文件字段只发送文件名。","more":"在页面的编辑器里看不到这一点，但请务必在 XAMPP 中试一试——这是最常见的错误。"},
+   {"t":"3 MB 文件，upload_max_filesize = 2M","task":"<p>用户上传了 3 MB 的图片。php.ini 中 <code>upload_max_filesize = 2M</code>，<code>post_max_size = 8M</code>。</p><pre class=\"code\">echo $_FILES['rasm']['error'];</pre>","predict":{"q":"输出什么？","o":["0","1","2","4"],"a":1},"result":"<code>1</code>——UPLOAD_ERR_INI_SIZE","why":"文件超过了单个文件限制，但整个请求没超过 8M——所以 $_FILES 存在，只是带有错误码。","more":"在实验环境中把限制设为 2M，然后发送 🎬 dars_video.mp4。"},
+   {"t":"超过了 post_max_size","task":"<p>上传了 20 MB 的视频。<code>upload_max_filesize = 64M</code>，但 <code>post_max_size = 8M</code>。</p><pre class=\"code\">var_dump($_FILES, $_POST);</pre>","predict":{"q":"结果是什么？","o":["$_FILES da error = 1","两个数组都为空：array(0) {}","$_FILES 完整，$_POST 为空","浏览器不会发送"],"a":1},"result":"<code>array(0) {}</code> 和 <code>array(0) {}</code>（日志中还有“POST Content-Length exceeds the limit”警告）","why":"请求根本没有被接收——PHP 把两个超全局数组都留空。表单的文本字段也会丢失！","more":"检查：<code>if (empty($_FILES) &amp;&amp; $_SERVER['CONTENT_LENGTH'] &gt; 0)</code> →“请求过大”。"},
+   {"t":"目录不存在","task":"<pre class=\"code\">move_uploaded_file($f['tmp_name'], 'rasmlar/' . $nom);\n// 没有创建 rasmlar/ 目录</pre>","predict":{"q":"会发生什么？","o":["目录会自动创建","返回 false 并出现 Warning","文件留在 tmp 中，稍后再移动","Fatal error"],"a":1},"result":"<code>false</code> + <code>Warning: move_uploaded_file(…): Failed to open stream: No such file or directory</code>","why":"move_uploaded_file 不会创建目录。请事先用 <code>is_dir()</code> + <code>mkdir()</code>，或手动建目录。","more":"tmp 文件在请求结束时删除——文件就丢了。"},
+   {"t":"轻信 type","task":"<pre class=\"code\">if ($_FILES['rasm']['type'] === 'image/png') {\n    move_uploaded_file($tmp, 'uploads/' . $_FILES['rasm']['name']);\n}</pre><p>攻击者通过 Postman 发送了文件 <code>shell.php</code>，并带 <code>Content-Type: image/png</code>。</p>","predict":{"q":"文件会被保存吗？","o":["不会，PHP 能识别出来","会，保存为 uploads/shell.php","会保存，但改成 .png","浏览器阻止提交"],"a":1},"result":"会——服务器上出现 <code>uploads/shell.php</code>","why":"<code>type</code> 是客户端写的文本。由于保留了原文件名，扩展名也是攻击者选的。两个错误叠加——网站被完全控制。","more":"解决办法：finfo + 白名单 + 由我们指定扩展名 + 随机文件名 + 在 uploads/ 中禁止执行 PHP。"}]
   </script></div>
 </section>
 
@@ -1011,9 +1011,9 @@ document.addEventListener('submit', function (e) {
    {"sel":"form[action='upload.php']","nom":"action=\"upload.php\""},
    {"sel":"form[method=post i]","nom":"method=\"post\""},
    {"sel":"form[enctype='multipart/form-data']","nom":"enctype=\"multipart/form-data\""},
-   {"sel":"form input[type=file][name=rasm]","nom":"Fayl maydonida name=\"rasm\""},
-   {"sel":"input[type=file][required]","nom":"文件字段必须 （required）"},
-   {"js":"var b=document.querySelector('form button, form input[type=submit]'); return !!b && b.type==='submit' && b.getAttribute('type')==='submit';","nom":"Tugmada aniq type=\"submit\""}
+   {"sel":"form input[type=file][name=rasm]","nom":"文件字段带 name=\"rasm\""},
+   {"sel":"input[type=file][required]","nom":"文件字段为必填（required）"},
+   {"js":"var b=document.querySelector('form button, form input[type=submit]'); return !!b && b.type==='submit' && b.getAttribute('type')==='submit';","nom":"按钮明确写有 type=\"submit\""}
   ]</script>
   <script type="text/plain" class="yechim">
 <h3>📄 HEMIS: ma’lumotnoma yuklash</h3>
@@ -1041,11 +1041,11 @@ document.addEventListener('submit', function (e) {
 });
   </script>
   <script type="application/json" class="talablar">[
-   {"sel":"input[type=file][multiple]","nom":"有 multiple 属性"},
-   {"sel":"input[type=file][name='rasmlar[]']","nom":"name=\"rasmlar[]\" (kvadrat qavs bilan)"},
-   {"js":"var i=document.querySelector('input[type=file]'); var a=(i.getAttribute('accept')||'').split(' ').join('').split(','); return ['image/png','image/jpeg','image/webp'].every(function(x){return a.indexOf(x)>=0;});","nom":"接受：图片/png，图片/jpeg，图片/webp"},
-   {"js":"var i=document.querySelector('input[type=file]'); var a=(i.getAttribute('accept')||''); return a.indexOf('*')<0 && a.indexOf('pdf')<0;","nom":"在 accept 中没有多余类型 （image/*， pdf）"},
-   {"js":"var p=document.querySelector('p.izoh'); return !!p && p.textContent.indexOf('5')>=0 && p.textContent.indexOf('2 MB')>=0;","nom":"p.izoh: «5 ta rasm» va «2 MB» haqida"}
+   {"sel":"input[type=file][multiple]","nom":"带有 multiple 属性"},
+   {"sel":"input[type=file][name='rasmlar[]']","nom":"name=\"rasmlar[]\"（带方括号）"},
+   {"js":"var i=document.querySelector('input[type=file]'); var a=(i.getAttribute('accept')||'').split(' ').join('').split(','); return ['image/png','image/jpeg','image/webp'].every(function(x){return a.indexOf(x)>=0;});","nom":"accept：image/png, image/jpeg, image/webp"},
+   {"js":"var i=document.querySelector('input[type=file]'); var a=(i.getAttribute('accept')||''); return a.indexOf('*')<0 && a.indexOf('pdf')<0;","nom":"accept 中没有多余类型（image/*、pdf）"},
+   {"js":"var p=document.querySelector('p.izoh'); return !!p && p.textContent.indexOf('5')>=0 && p.textContent.indexOf('2 MB')>=0;","nom":"p.izoh：说明“5 张图片”和“2 MB”"}
   ]</script>
   <script type="text/plain" class="yechim">
 <h3>🛍 Mahsulot rasmlari</h3>
@@ -1070,12 +1070,12 @@ document.addEventListener('submit', function (e) {
 document.addEventListener('submit', function (e) { e.preventDefault(); alert('Yuborildi (simulyatsiya)'); });
   </script>
   <script type="application/json" class="talablar">[
-   {"sel":"input[type=hidden][name=MAX_FILE_SIZE]","nom":"隐藏一个MAX_FILE_SIZE字段"},
-   {"js":"var h=document.querySelector('input[name=MAX_FILE_SIZE]'); return !!h && h.value==='2097152';","nom":"Qiymati 2097152 (2 MB)"},
-   {"js":"var h=document.querySelector('input[name=MAX_FILE_SIZE]'), f=document.querySelector('input[type=file]'); return !!(h && f && (h.compareDocumentPosition(f) & 4));","nom":"在MAX_FILE_SIZE文件域之前"},
-   {"sel":"input[type=file]#ilova","nom":"Fayl maydonida id=\"ilova\""},
-   {"sel":"label[for=ilova]","nom":"label for=\"ilova\" bor"},
-   {"js":"var s=document.querySelector('small#yordam'); return !!s && s.textContent.indexOf('2 MB')>=0;","nom":"small#帮助文本 2 MB"}
+   {"sel":"input[type=hidden][name=MAX_FILE_SIZE]","nom":"隐藏的 MAX_FILE_SIZE 字段"},
+   {"js":"var h=document.querySelector('input[name=MAX_FILE_SIZE]'); return !!h && h.value==='2097152';","nom":"值为 2097152（2 MB）"},
+   {"js":"var h=document.querySelector('input[name=MAX_FILE_SIZE]'), f=document.querySelector('input[type=file]'); return !!(h && f && (h.compareDocumentPosition(f) & 4));","nom":"MAX_FILE_SIZE 位于文件字段之前"},
+   {"sel":"input[type=file]#ilova","nom":"文件字段带 id=\"ilova\""},
+   {"sel":"label[for=ilova]","nom":"有 label for=\"ilova\""},
+   {"js":"var s=document.querySelector('small#yordam'); return !!s && s.textContent.indexOf('2 MB')>=0;","nom":"small#yordam 文字中含 “2 MB”"}
   ]</script>
   <script type="text/plain" class="yechim">
 <h3>🏛 Ariza ilovasi</h3>
@@ -1107,13 +1107,13 @@ document.getElementById('f').addEventListener('change', function () {
 });
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"return typeof window.tekshirFayl==='function';","nom":"有一个checkFile函数"},
-   {"js":"return window.tekshirFayl({name:'avatar.png',size:150000})==='OK' && window.tekshirFayl({name:'chegara.webp',size:2097152})==='OK';","nom":"正确的文件 → OK （准确允许2 MB）"},
-   {"js":"return window.tekshirFayl({name:'Pasport.JPG',size:900000})==='OK';","nom":"也可以接受大写扩展名 （. JPG）"},
-   {"js":"return window.tekshirFayl({name:'katta.png',size:3*1024*1024})==='Fayl juda katta' && window.tekshirFayl({name:'x.jpg',size:2097153})==='Fayl juda katta';","nom":"大于2MB → 文件太大"},
-   {"js":"return window.tekshirFayl({name:'kino.mp4',size:500})==='Ruxsat etilmagan tur' && window.tekshirFayl({name:'rasm.jpg.php',size:100})==='Ruxsat etilmagan tur';","nom":"mp4 va rasm.jpg.php → «Ruxsat etilmagan tur»"},
-   {"js":"return window.tekshirFayl({name:'README',size:10})==='Ruxsat etilmagan tur';","nom":"文件没有扩展 → 未经授权的类型"},
-   {"js":"return window.tekshirFayl({name:'bosh.jpg',size:0})==='Fayl bo‘sh' && window.tekshirFayl({name:'bosh.exe',size:0})==='Fayl bo‘sh';","nom":"空文件 → 空文件 （第一次检查）"}
+   {"js":"return typeof window.tekshirFayl==='function';","nom":"存在 tekshirFayl 函数"},
+   {"js":"return window.tekshirFayl({name:'avatar.png',size:150000})==='OK' && window.tekshirFayl({name:'chegara.webp',size:2097152})==='OK';","nom":"合格文件 → “OK”（恰好 2 MB 允许）"},
+   {"js":"return window.tekshirFayl({name:'Pasport.JPG',size:900000})==='OK';","nom":"大写扩展名（.JPG）也接受"},
+   {"js":"return window.tekshirFayl({name:'katta.png',size:3*1024*1024})==='Fayl juda katta' && window.tekshirFayl({name:'x.jpg',size:2097153})==='Fayl juda katta';","nom":"超过 2 MB → “Fayl juda katta”"},
+   {"js":"return window.tekshirFayl({name:'kino.mp4',size:500})==='Ruxsat etilmagan tur' && window.tekshirFayl({name:'rasm.jpg.php',size:100})==='Ruxsat etilmagan tur';","nom":"mp4 和 rasm.jpg.php → “Ruxsat etilmagan tur”"},
+   {"js":"return window.tekshirFayl({name:'README',size:10})==='Ruxsat etilmagan tur';","nom":"无扩展名文件 → “Ruxsat etilmagan tur”"},
+   {"js":"return window.tekshirFayl({name:'bosh.jpg',size:0})==='Fayl bo‘sh' && window.tekshirFayl({name:'bosh.exe',size:0})==='Fayl bo‘sh';","nom":"空文件 → “Fayl bo‘sh”（第一项检查）"}
   ]</script></div>
   <details class="qa"><summary>💡 参考答案（JS）：请先自己试一试</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">tekshirFayl</span>(f) {
@@ -1141,13 +1141,13 @@ function yangila() { document.getElementById('chiqish').textContent = xavfsizNom
 k.addEventListener('input', yangila); yangila();
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"return window.xavfsizNom('Mening Rasmim (1).PNG')==='mening-rasmim-1.png';","nom":"«Mening Rasmim (1).PNG» → mening-rasmim-1.png"},
-   {"js":"return window.xavfsizNom('../../etc/passwd')==='passwd';","nom":"../../etc/passwd → passwd （将删除路径）"},
-   {"js":"return window.xavfsizNom('C:\\\\Users\\\\Aziz\\\\rezyume.pdf')==='rezyume.pdf';","nom":"Windows yo‘li → rezyume.pdf"},
-   {"js":"return window.xavfsizNom('shell.php.jpg')==='shell-php.jpg';","nom":"«shell.php.jpg» → shell-php.jpg (faqat oxirgi nuqta)"},
-   {"js":"return window.xavfsizNom('O‘quv reja 2026.docx')==='o-quv-reja-2026.docx';","nom":"«O‘quv reja 2026.docx» → o-quv-reja-2026.docx"},
-   {"js":"return window.xavfsizNom('###.png')==='fayl.png';","nom":"«###.png» → fayl.png"},
-   {"js":"return window.xavfsizNom('  Tabassum__!!.JPEG ')==='tabassum.jpeg';","nom":"«  Tabassum__!!.JPEG » → tabassum.jpeg"}
+   {"js":"return window.xavfsizNom('Mening Rasmim (1).PNG')==='mening-rasmim-1.png';","nom":"“Mening Rasmim (1).PNG” → mening-rasmim-1.png"},
+   {"js":"return window.xavfsizNom('../../etc/passwd')==='passwd';","nom":"“../../etc/passwd” → passwd（去掉路径）"},
+   {"js":"return window.xavfsizNom('C:\\\\Users\\\\Aziz\\\\rezyume.pdf')==='rezyume.pdf';","nom":"Windows 路径 → rezyume.pdf"},
+   {"js":"return window.xavfsizNom('shell.php.jpg')==='shell-php.jpg';","nom":"“shell.php.jpg” → shell-php.jpg（只保留最后一个点）"},
+   {"js":"return window.xavfsizNom('O‘quv reja 2026.docx')==='o-quv-reja-2026.docx';","nom":"“O‘quv reja 2026.docx” → o-quv-reja-2026.docx"},
+   {"js":"return window.xavfsizNom('###.png')==='fayl.png';","nom":"“###.png” → fayl.png"},
+   {"js":"return window.xavfsizNom('  Tabassum__!!.JPEG ')==='tabassum.jpeg';","nom":"“  Tabassum__!!.JPEG ” → tabassum.jpeg"}
   ]</script></div>
   <details class="qa"><summary>💡 参考答案（JS）</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">xavfsizNom</span>(nom) {
@@ -1179,7 +1179,7 @@ function hajmFormat(bayt) {
   </script>
   <script type="application/json" class="talablar">[
    {"js":"return window.hajmFormat(0)==='0 B' && window.hajmFormat(512)==='512 B' && window.hajmFormat(1023)==='1023 B';","nom":"0, 512, 1023 → «… B»"},
-   {"js":"return window.hajmFormat(1024)==='1.0 KB';","nom":"1024 → «1.0 KB» (chegara)"},
+   {"js":"return window.hajmFormat(1024)==='1.0 KB';","nom":"1024 → “1.0 KB”（边界）"},
    {"js":"return window.hajmFormat(1536)==='1.5 KB' && window.hajmFormat(184320)==='180.0 KB';","nom":"1536 → «1.5 KB», 184320 → «180.0 KB»"},
    {"js":"return window.hajmFormat(1048576)==='1.00 MB' && window.hajmFormat(2097152)==='2.00 MB';","nom":"1048576 → «1.00 MB», 2097152 → «2.00 MB»"},
    {"js":"return window.hajmFormat(26214400)==='25.00 MB' && window.hajmFormat(3500000)==='3.34 MB';","nom":"26214400 → «25.00 MB», 3500000 → «3.34 MB»"}
@@ -1216,11 +1216,11 @@ var info = document.getElementById('info');
 // shu yerga change hodisasi ishlovchisini yozing
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var i=document.getElementById('fayl'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(1536)],'a.png',{type:'image/png'}));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var t=document.getElementById('info').textContent;return t.indexOf('a.png')>=0;","nom":"当文件被选中时 ， # info 中的名称"},
-   {"js":"var i=document.getElementById('fayl'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(1536)],'a.png',{type:'image/png'}));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var t=document.getElementById('info').textContent;return t.indexOf('1.5 KB')>=0;","nom":"… va hajmi («1.5 KB»)"},
-   {"js":"var i=document.getElementById('fayl'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(3145728)],'katta.png',{type:'image/png'}));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var n=document.getElementById('info');return n.classList.contains('xato') && n.textContent.indexOf('Fayl juda katta')>=0;","nom":"3 MB 文件 → 错误类别和 文件太大"},
-   {"js":"var i=document.getElementById('fayl'),n=document.getElementById('info');var d1=new window.DataTransfer();d1.items.add(new window.File(['MZ'],'virus.exe'));i.files=d1.files;i.dispatchEvent(new window.Event('change'));var d2=new window.DataTransfer();d2.items.add(new window.File([new window.Uint8Array(100)],'yaxshi.jpg',{type:'image/jpeg'}));i.files=d2.files;i.dispatchEvent(new window.Event('change'));return !n.classList.contains('xato') && n.textContent.indexOf('yaxshi.jpg')>=0;","nom":"在错误之后 ，删除好文件 → 错误类"},
-   {"js":"var i=document.getElementById('fayl');i.files=new window.DataTransfer().files;i.dispatchEvent(new window.Event('change'));return document.getElementById('info').textContent.trim()==='Fayl tanlanmagan';","nom":"如果文件被删除 → 没有选择文件"}
+   {"js":"var i=document.getElementById('fayl'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(1536)],'a.png',{type:'image/png'}));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var t=document.getElementById('info').textContent;return t.indexOf('a.png')>=0;","nom":"选择文件后 #info 中显示文件名"},
+   {"js":"var i=document.getElementById('fayl'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(1536)],'a.png',{type:'image/png'}));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var t=document.getElementById('info').textContent;return t.indexOf('1.5 KB')>=0;","nom":"……以及大小（“1.5 KB”）"},
+   {"js":"var i=document.getElementById('fayl'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(3145728)],'katta.png',{type:'image/png'}));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var n=document.getElementById('info');return n.classList.contains('xato') && n.textContent.indexOf('Fayl juda katta')>=0;","nom":"3 MB 文件 → 添加 xato 类并显示 “Fayl juda katta”"},
+   {"js":"var i=document.getElementById('fayl'),n=document.getElementById('info');var d1=new window.DataTransfer();d1.items.add(new window.File(['MZ'],'virus.exe'));i.files=d1.files;i.dispatchEvent(new window.Event('change'));var d2=new window.DataTransfer();d2.items.add(new window.File([new window.Uint8Array(100)],'yaxshi.jpg',{type:'image/jpeg'}));i.files=d2.files;i.dispatchEvent(new window.Event('change'));return !n.classList.contains('xato') && n.textContent.indexOf('yaxshi.jpg')>=0;","nom":"出错后选择合格文件 → 移除 xato 类"},
+   {"js":"var i=document.getElementById('fayl');i.files=new window.DataTransfer().files;i.dispatchEvent(new window.Event('change'));return document.getElementById('info').textContent.trim()==='Fayl tanlanmagan';","nom":"移除文件 → “Fayl tanlanmagan”"}
   ]</script></div>
   <details class="qa"><summary>💡 参考答案（JS）</summary>
 <pre class="code">input.addEventListener(<span class="ts">'change'</span>, <span class="tk">function</span> () {
@@ -1246,13 +1246,13 @@ var zona = document.getElementById('zona');
 // dragover, dragleave, drop hodisalarini ulang
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var s=window.getComputedStyle(document.getElementById('zona'));return s.borderTopStyle==='dashed' && parseFloat(s.borderTopWidth)>=2;","nom":"斜边 （Dashed，≥2px）"},
-   {"js":"var s=window.getComputedStyle(document.getElementById('zona'));return parseFloat(s.borderTopLeftRadius)>=12 && parseFloat(s.paddingTop)>=24;","nom":"半径≥ 12px 和填充 ≥ 24px"},
-   {"js":"return window.getComputedStyle(document.getElementById('zona')).textAlign==='center';","nom":"Matn markazda"},
-   {"js":"var z=document.getElementById('zona');z.classList.remove('ustida');var a=window.getComputedStyle(z).backgroundColor;z.classList.add('ustida');var b=window.getComputedStyle(z).backgroundColor;z.classList.remove('ustida');return a!==b;","nom":".zona.ustida da fon rangi boshqacha"},
-   {"js":"var z=document.getElementById('zona'),e=new window.Event('dragover',{cancelable:true});z.dispatchEvent(e);return z.classList.contains('ustida') && e.defaultPrevented;","nom":"在 dragover → 上的类 + preventDefault"},
-   {"js":"var z=document.getElementById('zona');z.dispatchEvent(new window.Event('dragover',{cancelable:true}));z.dispatchEvent(new window.Event('dragleave'));return !z.classList.contains('ustida');","nom":"在 dragleave → 上移除"},
-   {"js":"var z=document.getElementById('zona'),dt=new window.DataTransfer();dt.items.add(new window.File(['a'],'a.png'));dt.items.add(new window.File(['b'],'b.jpg'));z.dispatchEvent(new window.Event('dragover',{cancelable:true}));var e=new window.DragEvent('drop',{dataTransfer:dt,cancelable:true});z.dispatchEvent(e);return e.defaultPrevented && !z.classList.contains('ustida') && document.getElementById('natija').textContent.indexOf('2 ta fayl')>=0;","nom":"drop → 接收了2个文件"}
+   {"js":"var s=window.getComputedStyle(document.getElementById('zona'));return s.borderTopStyle==='dashed' && parseFloat(s.borderTopWidth)>=2;","nom":"虚线边框（dashed，≥ 2px）"},
+   {"js":"var s=window.getComputedStyle(document.getElementById('zona'));return parseFloat(s.borderTopLeftRadius)>=12 && parseFloat(s.paddingTop)>=24;","nom":"圆角 ≥ 12px，padding ≥ 24px"},
+   {"js":"return window.getComputedStyle(document.getElementById('zona')).textAlign==='center';","nom":"文本居中"},
+   {"js":"var z=document.getElementById('zona');z.classList.remove('ustida');var a=window.getComputedStyle(z).backgroundColor;z.classList.add('ustida');var b=window.getComputedStyle(z).backgroundColor;z.classList.remove('ustida');return a!==b;","nom":".zona.ustida 时背景色不同"},
+   {"js":"var z=document.getElementById('zona'),e=new window.Event('dragover',{cancelable:true});z.dispatchEvent(e);return z.classList.contains('ustida') && e.defaultPrevented;","nom":"dragover → 添加 ustida 类 + preventDefault"},
+   {"js":"var z=document.getElementById('zona');z.dispatchEvent(new window.Event('dragover',{cancelable:true}));z.dispatchEvent(new window.Event('dragleave'));return !z.classList.contains('ustida');","nom":"dragleave → 移除 ustida"},
+   {"js":"var z=document.getElementById('zona'),dt=new window.DataTransfer();dt.items.add(new window.File(['a'],'a.png'));dt.items.add(new window.File(['b'],'b.jpg'));z.dispatchEvent(new window.Event('dragover',{cancelable:true}));var e=new window.DragEvent('drop',{dataTransfer:dt,cancelable:true});z.dispatchEvent(e);return e.defaultPrevented && !z.classList.contains('ustida') && document.getElementById('natija').textContent.indexOf('2 ta fayl')>=0;","nom":"drop → “2 ta fayl qabul qilindi”"}
   ]</script></div>
   <details class="qa"><summary>💡 参考解答（CSS + JS）</summary>
 <pre class="code"><span class="code-cap">CSS</span>.zona { border: <span class="tn">3px</span> dashed #2563eb; border-radius: <span class="tn">16px</span>; padding: <span class="tn">32px</span>; text-align: center; background: #f5f8ff; }
@@ -1271,7 +1271,7 @@ zona.addEventListener(<span class="ts">'drop'</span>, <span class="tk">function<
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>错误</th><th>后果</th><th>正确答案</th></tr></thead><tbody>
     <tr><td>表单缺少<code>enctype</code></td><td><code>$_FILES</code> 为空，只收到文件名</td><td><code>enctype="multipart/form-data"</code> + <code>method="post"</code></td></tr>
-    <tr><td><code>input type="file"</code> 在 <code>name</code> 没有</td><td>文件根本不会发送</td><td><code>name="rasm"</code> → <code>$_FILES['rasm']</code></td></tr>
+    <tr><td><code>input type="file"</code> 没有 <code>name</code></td><td>文件根本不会发送</td><td><code>name="rasm"</code> → <code>$_FILES['rasm']</code></td></tr>
     <tr><td>不检查<code>error</code></td><td>拿空的<code>tmp_name</code>做处理，出现莫名其妙的Warning</td><td>第一行：<code>if ($f['error'] !== UPLOAD_ERR_OK)</code></td></tr>
     <tr><td>相信<code>$_FILES[…]['type']</code></td><td>PHP文件冒充“图片”通过</td><td><code>finfo(FILEINFO_MIME_TYPE)</code> + 白名单</td></tr>
     <tr><td>按原文件名保存</td><td>文件被覆盖、<code>../</code>攻击、<code>.php</code>文件</td><td><code>bin2hex(random_bytes(8))</code> + 我们自己选定的扩展名</td></tr>
@@ -1315,15 +1315,15 @@ document.addEventListener('submit', function (e) { e.preventDefault(); });
 // shu yerdan davom ettiring
     </script>
     <script type="application/json" class="talablar">[
-     {"sel":"form[method=post i][enctype='multipart/form-data'] input#fayllar","nom":"#fayllar to‘g‘ri forma ichida (post + multipart)"},
-     {"sel":"input#fayllar[multiple][name='rasmlar[]']","nom":"multiple va name=\"rasmlar[]\""},
+     {"sel":"form[method=post i][enctype='multipart/form-data'] input#fayllar","nom":"#fayllar 位于正确的表单内（post + multipart）"},
+     {"sel":"input#fayllar[multiple][name='rasmlar[]']","nom":"multiple 和 name=\"rasmlar[]\""},
      {"sel":"progress#progress[max='100']","nom":"progress#progress max=\"100\""},
-     {"js":"var i=document.getElementById('fayllar'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(2000)],'avatar.png',{type:'image/png'}));dt.items.add(new window.File(['MZ'],'virus.exe'));i.files=dt.files;i.dispatchEvent(new window.Event('change'));return document.querySelectorAll('#royxat li').length===2;","nom":"2 个文件 → # 在设计中有2个"},
-     {"js":"var i=document.getElementById('fayllar'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(2000)],'avatar.png',{type:'image/png'}));dt.items.add(new window.File(['MZ'],'virus.exe'));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var l=document.querySelectorAll('#royxat li');return l.length===2 && l[0].classList.contains('ok') && l[1].classList.contains('xato') && l[0].textContent.indexOf('1.95 KB')<0 && l[0].textContent.indexOf('2.0 KB')>=0;","nom":"li: ok / xato klasslari, nom va hajm (2.0 KB)"},
-     {"js":"var i=document.getElementById('fayllar'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(2000)],'avatar.png',{type:'image/png'}));dt.items.add(new window.File(['MZ'],'virus.exe'));i.files=dt.files;i.dispatchEvent(new window.Event('change'));return document.getElementById('yubor').disabled===true;","nom":"有一个错误的文件 → #寄件人已被禁用"},
-     {"js":"var i=document.getElementById('fayllar'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(10)],'virus.exe'));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var d2=new window.DataTransfer();d2.items.add(new window.File([new window.Uint8Array(500)],'a.jpg'));d2.items.add(new window.File([new window.Uint8Array(700)],'b.webp'));i.files=d2.files;i.dispatchEvent(new window.Event('change'));return document.querySelectorAll('#royxat li').length===2 && document.getElementById('yubor').disabled===false && document.getElementById('holat').textContent.indexOf('2 ta fayl tayyor')>=0;","nom":"好了 → 列表更新，按已启动，有2个文件"},
-     {"js":"var i=document.getElementById('fayllar');i.files=new window.DataTransfer().files;i.dispatchEvent(new window.Event('change'));return document.getElementById('yubor').disabled===true && document.querySelectorAll('#royxat li').length===0;","nom":"没有文件 → 清单空，按禁用"},
-     {"js":"var u=document.getElementById('royxat'),a=document.createElement('li'),b=document.createElement('li');a.className='ok';b.className='xato';u.appendChild(a);u.appendChild(b);var r=window.getComputedStyle(a).color!==window.getComputedStyle(b).color;u.removeChild(a);u.removeChild(b);return r;","nom":"li.ok va li.xato ranglari farqli"}
+     {"js":"var i=document.getElementById('fayllar'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(2000)],'avatar.png',{type:'image/png'}));dt.items.add(new window.File(['MZ'],'virus.exe'));i.files=dt.files;i.dispatchEvent(new window.Event('change'));return document.querySelectorAll('#royxat li').length===2;","nom":"2 个文件 → #royxat 中 2 个 li"},
+     {"js":"var i=document.getElementById('fayllar'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(2000)],'avatar.png',{type:'image/png'}));dt.items.add(new window.File(['MZ'],'virus.exe'));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var l=document.querySelectorAll('#royxat li');return l.length===2 && l[0].classList.contains('ok') && l[1].classList.contains('xato') && l[0].textContent.indexOf('1.95 KB')<0 && l[0].textContent.indexOf('2.0 KB')>=0;","nom":"li：ok / xato 类、名称和大小（2.0 KB）"},
+     {"js":"var i=document.getElementById('fayllar'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(2000)],'avatar.png',{type:'image/png'}));dt.items.add(new window.File(['MZ'],'virus.exe'));i.files=dt.files;i.dispatchEvent(new window.Event('change'));return document.getElementById('yubor').disabled===true;","nom":"存在不合格文件 → #yubor 禁用"},
+     {"js":"var i=document.getElementById('fayllar'),dt=new window.DataTransfer();dt.items.add(new window.File([new window.Uint8Array(10)],'virus.exe'));i.files=dt.files;i.dispatchEvent(new window.Event('change'));var d2=new window.DataTransfer();d2.items.add(new window.File([new window.Uint8Array(500)],'a.jpg'));d2.items.add(new window.File([new window.Uint8Array(700)],'b.webp'));i.files=d2.files;i.dispatchEvent(new window.Event('change'));return document.querySelectorAll('#royxat li').length===2 && document.getElementById('yubor').disabled===false && document.getElementById('holat').textContent.indexOf('2 ta fayl tayyor')>=0;","nom":"全部合格 → 列表更新，按钮可用，“2 ta fayl tayyor”"},
+     {"js":"var i=document.getElementById('fayllar');i.files=new window.DataTransfer().files;i.dispatchEvent(new window.Event('change'));return document.getElementById('yubor').disabled===true && document.querySelectorAll('#royxat li').length===0;","nom":"没有文件 → 列表为空，按钮禁用"},
+     {"js":"var u=document.getElementById('royxat'),a=document.createElement('li'),b=document.createElement('li');a.className='ok';b.className='xato';u.appendChild(a);u.appendChild(b);var r=window.getComputedStyle(a).color!==window.getComputedStyle(b).color;u.removeChild(a);u.removeChild(b);return r;","nom":"li.ok 与 li.xato 颜色不同"}
     ]</script></div>
     <details class="qa"><summary>💡 参考解答（HTML + CSS + JS）</summary>
 <pre class="code"><span class="code-cap">HTML</span>&lt;<span class="tk">form</span> <span class="tb">action</span>=<span class="ts">"upload.php"</span> <span class="tb">method</span>=<span class="ts">"post"</span> <span class="tb">enctype</span>=<span class="ts">"multipart/form-data"</span>&gt;
@@ -1363,11 +1363,11 @@ btn.addEventListener(<span class="ts">'click'</span>, <span class="tk">function<
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"在文件上传形式中，哪个对是强制性的？","o":["<code>method=\"post\"</code> va <code>enctype=\"multipart/form-data\"</code>","<code>method=\"get\"</code> va <code>enctype=\"text/plain\"</code>","<code>action=\"upload.php\"</code> va <code>multiple</code>","<code>accept</code> 和第 <code>required</code>"],"a":0,"e":"文件内容只能使用POST和多方编码发送."},
-   {"q":"<code>$_FILES['rasm']</code> elementlaridan qaysi biriga ishonish <b>mumkin emas</b>?","o":["<code>type</code>","<code>tmp_name</code>","<code>error</code>","<code>size</code>"],"a":0,"e":"<code>type</code> （以及 <code>name</code>它们很容易被伪造."},
-   {"q":"<code>$_FILES['rasm']['error']</code> = 4 nimani bildiradi?","o":["没有选择文件","文件太大了","文件部分加载","写入磁盘失败"],"a":0,"e":"UPLOAD_ERR_NO_FILE = 4."},
-   {"q":"如何在 PHP 中确定文件的真实类型？","o":["<code>(new finfo(FILEINFO_MIME_TYPE))-&gt;file($tmp)</code>","<code>$_FILES['rasm']['type']</code>","<code>pathinfo($nom, PATHINFO_EXTENSION)</code>","<code>filesize($tmp)</code>"],"a":0,"e":"finfo fayl ichidagi sehrli baytlarni o‘qiydi; kengaytma va type — foydalanuvchi so‘zi."},
-   {"q":"Nega saqlashda <code>bin2hex(random_bytes(8))</code> kabi tasodifiy nom ishlatiladi?","o":["防止重写， . / 和. php 欺诈","为了缩小文件大小","为了更快地打开浏览器","因为 PHP 不接受其他名称"],"a":0,"e":"如果服务器自行选择名称，用户名的任何风险都将被消除."}]
+  [{"q":"文件上传表单中哪一组是必需的？","o":["<code>method=\"post\"</code> 和 <code>enctype=\"multipart/form-data\"</code>","<code>method=\"get\"</code> 和 <code>enctype=\"text/plain\"</code>","<code>action=\"upload.php\"</code> 和 <code>multiple</code>","<code>accept</code> 和第 <code>required</code>"],"a":0,"e":"文件内容只能用 POST 加 multipart 编码发送。"},
+   {"q":"<code>$_FILES['rasm']</code> 中哪个元素<b>不能</b>信任？","o":["<code>type</code>","<code>tmp_name</code>","<code>error</code>","<code>size</code>"],"a":0,"e":"<code>type</code>（以及 <code>name</code>）由浏览器发送——很容易伪造。"},
+   {"q":"<code>$_FILES['rasm']['error']</code> = 4 表示什么？","o":["没有选择文件","文件过大","文件只上传了一部分","写入磁盘失败"],"a":0,"e":"UPLOAD_ERR_NO_FILE = 4."},
+   {"q":"在 PHP 中如何正确判断文件的真实类型？","o":["<code>(new finfo(FILEINFO_MIME_TYPE))-&gt;file($tmp)</code>","<code>$_FILES['rasm']['type']</code>","<code>pathinfo($nom, PATHINFO_EXTENSION)</code>","<code>filesize($tmp)</code>"],"a":0,"e":"finfo 读取文件内部的魔数字节；扩展名和 type 只是用户的说法。"},
+   {"q":"保存文件时为什么使用 <code>bin2hex(random_bytes(8))</code> 这样的随机名？","o":["防止覆盖以及 ../ 和 .php 手法","为了缩小文件体积","让浏览器打开得更快","因为 PHP 不接受其他名称"],"a":0,"e":"由服务器决定文件名，用户文件名带来的风险就全部消失。"}]
   </script></div>
 </section>
 
@@ -1396,18 +1396,18 @@ btn.addEventListener(<span class="ts">'click'</span>, <span class="tk">function<
     <li>在浏览器的DevTools → Network中测量图片第一次和第二次（有缓存）加载的时间差，并记入表格。</li>
   </ol>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["葡萄市场的卖家板：产品图片 （150 px清单，600 px卡片，1200 px放大）.",
-   "Talabalar portali (HEMIS uslubida): profil rasmi — 64 px (menyu), 256 px (profil sahifasi); boshqa talabalar ko‘radigan rasmlar keshlanadi.",
-   "房地产广告网站 （OLX风格）：每个广告最多有10张图片，列表中只有第1张照片的小副本.",
-   "Onlayn kutubxona: kitob muqovalari (200 px va 500 px) va PDF fayllar; PDF’lar uchun keshlash qoidasi alohida.",
-   "餐厅菜单网站：食物图片以 WEBP 格式， JPEG 备份为旧浏览器.",
-   "大学新闻网站：文章标题图 （1200×630，可供社交网络分享） 和400 px的磁带复制.",
-   "Fotograf portfoliosi: katta hajmli rasmlar (5–10 MB) — yuklashda siqish, sahifada lazy loading (loading=\"lazy\").",
-   "Avtosalon sayti: avtomobil galereyasi, 360° ko‘rinish uchun 36 ta kadr; birinchi kadr darhol, qolganlari keyin yuklanadi.",
-   "学校日记： 学生的作业图片只能由教师查看 （个人文件不应该在CDN上打开） 你如何解决这个问题？",
-   "本地新闻 电报机器人的网页：图片更新频率高哪些文件的缓存时间短，哪些长？",
-   "体育俱乐部网站：比赛摄影报告 （200张照片），页面展示和小幅.",
-   "Kiyim do‘koni: bitta mahsulotning har xil ranglardagi rasmlari; rang tanlanganda rasm almashadi — oldindan yuklash (preload) kerakmi?"]
+  ["Uzum Market 卖家后台：商品图片（列表 150 px、卡片 600 px、放大 1200 px）。",
+   "学生门户（HEMIS 风格）：头像 64 px（菜单）、256 px（个人页）；其他学生可见的图片做缓存。",
+   "房产信息网站（OLX 风格）：每条信息最多 10 张图，列表中只显示第 1 张的缩略图。",
+   "在线图书馆：图书封面（200 px 和 500 px）和 PDF 文件；PDF 单独设缓存规则。",
+   "餐厅菜单网站：菜品图用 WEBP，为旧浏览器提供 JPEG 备用（picture 元素）。",
+   "大学新闻网站：文章主图（1200×630，用于社交分享）和信息流用的 400 px 副本。",
+   "摄影师作品集：大尺寸图片（5–10 MB）——上传时压缩，页面中懒加载（loading=\"lazy\"）。",
+   "汽车展厅网站：汽车图库、360° 视图用 36 帧；首帧立即加载，其余稍后加载。",
+   "学校电子记事本：学生作业照片只有老师能看（私密文件不能公开放在 CDN 上——你如何解决？）。",
+   "本地新闻 Telegram 机器人的网页：图片经常更新——哪些文件设短缓存，哪些设长缓存？",
+   "体育俱乐部网站：比赛图片报道（200 张），分页显示并使用缩略图。",
+   "服装店：同一商品不同颜色的图片；选颜色时换图——需要预加载（preload）吗？"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1605,7 +1605,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1619,7 +1619,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1628,7 +1628,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1751,7 +1751,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Obyektlar massivi","d":"Har bir elementi obyekt bo‘lgan massiv: <code>[{ism:\"Aziza\", ball:87}, …]</code>. Jadval ma’lumotining JS’dagi ko‘rinishi: massiv — qatorlar, xossalar — ustunlar."},
-   {"t":"Callback","d":"Massiv metodiga beriladigan funksiya: <code>arr.filter(t =&gt; t.ball &gt;= 55)</code> dagi strelkali funksiya."},
-   {"t":"Akkumulyator","d":"<code>reduce</code> dagi to‘planuvchi qiymat: <code>(s, x) =&gt; s + x</code> da <code>s</code>. Boshlang‘ich qiymati ikkinchi argument."},
-   {"t":"Taqqoslash funksiyasi","d":"sort uchun: <code>(a, b) =&gt; a.ball - b.ball</code>. Manfiy — a oldinda, musbat — b oldinda, 0 — o‘zgarmaydi."},
-   {"t":"Destrukturizatsiya","d":"<code>const {ism, ball} = talaba;</code>, <code>const [birinchi, ikkinchi] = top;</code> — xossa va elementlarni o‘zgaruvchilarga ajratish."},
-   {"t":"Spread (...)","d":"Massiv yoki obyektni «yoyish»: <code>[...a, ...b]</code> — birlashtirish, <code>{...t, ball: 90}</code> — nusxa + o‘zgartirish."},
-   {"t":"Object.entries","d":"Obyektni <code>[kalit, qiymat]</code> juftliklari massiviga aylantiradi — obyektni map/forEach bilan aylanib chiqish uchun."},
-   {"t":"Mutatsiya","d":"Changing the original array or object in place (push, sort, splice, write to property) can be a source of unexpected errors."}
+   {"t":"Array of objects","d":"An array in which every element is an object: <code>[{ism:\"Aziza\", ball:87}, …]</code>. This is how table data looks in JS: the array is the rows, the properties are the columns."},
+   {"t":"Callback","d":"A function passed to an array method: the arrow function in <code>arr.filter(t =&gt; t.ball &gt;= 55)</code>."},
+   {"t":"Accumulator","d":"The accumulated value in <code>reduce</code>: the <code>s</code> in <code>(s, x) =&gt; s + x</code>. Its initial value is the second argument."},
+   {"t":"Comparison function","d":"For sort: <code>(a, b) =&gt; a.ball - b.ball</code>. Negative means a comes first, positive means b comes first, 0 means no change."},
+   {"t":"Destructuring","d":"<code>const {ism, ball} = talaba;</code>, <code>const [birinchi, ikkinchi] = top;</code> — unpacking properties and elements into variables."},
+   {"t":"Spread (...)","d":"“Spreading” an array or object: <code>[...a, ...b]</code> merges, <code>{...t, ball: 90}</code> copies and changes."},
+   {"t":"Object.entries","d":"Turns an object into an array of <code>[key, value]</code> pairs, so you can loop over it with map/forEach."},
+   {"t":"Mutation","d":"Changing the original array or object in place (push, sort, splice, writing to a property). It can be a source of unexpected bugs."}
   ]
   </script></div>
 </section>
@@ -763,7 +763,7 @@ Object.entries(t);  <span class="tc">// [["ism","Aziza"], ["guruh","KI-21"], ["b
   <script>
   (function(){
     var w=document.getElementById('a10-sorov'); if(!w) return;
-    var D=[{ism:'Aziza',guruh:'KI-21',viloyat:'Andijon',ball:87},{ism:'Bekzod',guruh:'KI-21',viloyat:'Namangan',ball:92},{ism:'Dilnoza',guruh:'KI-22',viloyat:'Andijon',ball:54},{ism:'Sardor',guruh:'KI-22',viloyat:'Farg‘ona',ball:75},{ism:'Malika',guruh:'KI-21',viloyat:'Andijon',ball:68},{ism:'Jasur',guruh:'KI-23',viloyat:'Namangan',ball:81},{ism:'Nodira',guruh:'KI-23',viloyat:'Farg‘ona',ball:96},{ism:'Otabek',guruh:'KI-22',viloyat:'Andijon',ball:49},{ism:'Shahzoda',guruh:'KI-23',viloyat:'Andijon',ball:73},{ism:'Ulug‘bek',guruh:'KI-21',viloyat:'Farg‘ona',ball:88}];
+    var D=[{ism:'Aziza',guruh:'KI-21',viloyat:'Andijan',ball:87},{ism:'Bekzod',guruh:'KI-21',viloyat:'Namangan',ball:92},{ism:'Dilnoza',guruh:'KI-22',viloyat:'Andijan',ball:54},{ism:'Sardor',guruh:'KI-22',viloyat:'Fergana',ball:75},{ism:'Malika',guruh:'KI-21',viloyat:'Andijan',ball:68},{ism:'Jasur',guruh:'KI-23',viloyat:'Namangan',ball:81},{ism:'Nodira',guruh:'KI-23',viloyat:'Fergana',ball:96},{ism:'Otabek',guruh:'KI-22',viloyat:'Andijan',ball:49},{ism:'Shahzoda',guruh:'KI-23',viloyat:'Andijan',ball:73},{ism:'Ulug‘bek',guruh:'KI-21',viloyat:'Fergana',ball:88}];
     function q(c){ return w.querySelector(c); }
     function esc(s){ return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];}); }
     function run(){
@@ -784,7 +784,7 @@ Object.entries(t);  <span class="tc">// [["ism","Aziza"], ["guruh","KI-21"], ["b
         box.hidden=false; box.textContent='→ '+r; }
       else code+=';';
       q('.a10-code').textContent=code;
-      q('.a10-tb').innerHTML='<tr><th>#</th><th>ism</th><th>guruh</th><th>viloyat</th><th>ball</th></tr>'+(a.length?a.map(function(t,i){ return '<tr><td>'+(i+1)+'</td><td>'+esc(t.ism)+'</td><td>'+t.guruh+'</td><td>'+esc(t.viloyat)+'</td><td><b>'+t.ball+'</b></td></tr>'; }).join(''):'<tr><td colspan="5">Bo‘sh massiv: []</td></tr>');
+      q('.a10-tb').innerHTML='<tr><th>#</th><th>ism</th><th>guruh</th><th>viloyat</th><th>ball</th></tr>'+(a.length?a.map(function(t,i){ return '<tr><td>'+(i+1)+'</td><td>'+esc(t.ism)+'</td><td>'+t.guruh+'</td><td>'+esc(t.viloyat)+'</td><td><b>'+t.ball+'</b></td></tr>'; }).join(''):'<tr><td colspan="5">Empty array: []</td></tr>');
     }
     w.addEventListener('input',run); w.addEventListener('change',run); run();
   })();
@@ -908,10 +908,10 @@ document.getElementById("diagramma").innerHTML = Object.entries(soni)
 
   <h3>Trial exercises: predict first, then check in the console</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"sort mutatsiyasi","task":"<pre class=\"code\">const a = [3, 1, 2];\nconst b = a.sort();\nconsole.log(a, a === b);</pre>","predict":{"q":"Nima chiqadi?","o":["[3, 1, 2] false","[1, 2, 3] true","[1, 2, 3] false","[3, 1, 2] true"],"a":1},"result":"<code>[1, 2, 3] true</code>","why":"sort sorts the original array into place and returns that array itself.","more":"Aslini saqlash uchun: <code>[...a].sort()</code> yoki ES2023 dagi <code>a.toSorted()</code>."},
-   {"t":"find topmasa","task":"<pre class=\"code\">[5, 8, 12].find(x =&gt; x &gt; 20)</pre>","predict":{"q":"Natija?","o":["-1","null","undefined","[]"],"a":2},"result":"<code>undefined</code>","why":"undefined if find is not found, and findIndex returns −1.","more":"Ishlatishdan oldin tekshiring: <code>const t = arr.find(…); if (t) { … }</code>"},
-   {"t":"Is the spread copy deep?","task":"<pre class=\"code\">const a = { ism: \"Aziz\", baho: [5, 4] };\nconst b = { ...a };\nb.baho.push(3);\nconsole.log(a.baho.length);</pre>","predict":{"q":"Nima chiqadi?","o":["2","3","undefined","Error"],"a":1},"result":"<code>3</code>","why":"Spread shallow copy: the internal mass reference is the same for both objects.","more":"Chuqur nusxa: <code>structuredClone(a)</code>."},
-   {"t":"map with index","task":"<pre class=\"code\">[\"a\", \"b\", \"c\"].map((x, i) =&gt; x + i).join(\"\")</pre>","predict":{"q":"Natija?","o":["\"abc\"","\"a0b1c2\"","\"012\"","[\"a0\",\"b1\",\"c2\"]"],"a":1},"result":"<code>\"a0b1c2\"</code>","why":"map callback’ining ikkinchi argumenti — indeks; join satrga yig‘adi.","more":"The third argument is itself."}]
+  [{"t":"sort mutatsiyasi","task":"<pre class=\"code\">const a = [3, 1, 2];\nconst b = a.sort();\nconsole.log(a, a === b);</pre>","predict":{"q":"What will be output?","o":["[3, 1, 2] false","[1, 2, 3] true","[1, 2, 3] false","[3, 1, 2] true"],"a":1},"result":"<code>[1, 2, 3] true</code>","why":"sort sorts the original array in place and returns that same array.","more":"To keep the original: <code>[...a].sort()</code> or <code>a.toSorted()</code> from ES2023."},
+   {"t":"If find finds nothing","task":"<pre class=\"code\">[5, 8, 12].find(x =&gt; x &gt; 20)</pre>","predict":{"q":"Result?","o":["-1","null","undefined","[]"],"a":2},"result":"<code>undefined</code>","why":"If nothing is found, find returns undefined and findIndex returns −1.","more":"Check before using: <code>const t = arr.find(…); if (t) { … }</code>"},
+   {"t":"Is a spread copy deep?","task":"<pre class=\"code\">const a = { ism: \"Aziz\", baho: [5, 4] };\nconst b = { ...a };\nb.baho.push(3);\nconsole.log(a.baho.length);</pre>","predict":{"q":"What will be output?","o":["2","3","undefined","Error"],"a":1},"result":"<code>3</code>","why":"Spread makes a shallow copy: the reference to the inner array is the same in both objects.","more":"Deep copy: <code>structuredClone(a)</code>."},
+   {"t":"map with an index","task":"<pre class=\"code\">[\"a\", \"b\", \"c\"].map((x, i) =&gt; x + i).join(\"\")</pre>","predict":{"q":"Result?","o":["\"abc\"","\"a0b1c2\"","\"012\"","[\"a0\",\"b1\",\"c2\"]"],"a":1},"result":"<code>\"a0b1c2\"</code>","why":"The second argument of the map callback is the index; join assembles a string.","more":"The third argument is the array itself."}]
   </script></div>
 </section>
 
@@ -931,7 +931,7 @@ document.getElementById("n").textContent = JSON.stringify(juftlar([3, 8, 10, 7, 
   </script>
   <script type="application/json" class="talablar">[
     {"js":"return JSON.stringify(window.juftlar([3,8,10,7,4]))==='[8,10,4]'","nom":"[3,8,10,7,4] → [8,10,4]"},
-    {"js":"return JSON.stringify(window.juftlar([1,3,5]))==='[]' && JSON.stringify(window.juftlar([]))==='[]'","nom":"no pair or empty → []"},
+    {"js":"return JSON.stringify(window.juftlar([1,3,5]))==='[]' && JSON.stringify(window.juftlar([]))==='[]'","nom":"no even numbers or empty → []"},
     {"js":"var a=[2,5,6]; window.juftlar(a); return JSON.stringify(a)==='[2,5,6]'","nom":"the original array does not change"}
   ]</script>
   <script type="text/plain" class="yechim">
@@ -955,10 +955,10 @@ function ortacha(baholar) {
 document.getElementById("n").textContent = ortacha([5, 4, 4]);
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.ortacha([5,4,4])===4.3","nom":"[5,4,4] → 4.3 (son)"},
+    {"js":"return window.ortacha([5,4,4])===4.3","nom":"[5,4,4] → 4.3 (number)"},
     {"js":"return window.ortacha([5,5])===5 && window.ortacha([3,4])===3.5","nom":"[5,5] → 5, [3,4] → 3.5"},
     {"js":"return window.ortacha([])===0","nom":"[] → 0"},
-    {"js":"return typeof window.ortacha([2,3,3])==='number'","nom":"type of result number"}
+    {"js":"return typeof window.ortacha([2,3,3])==='number'","nom":"result type is number"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -983,9 +983,9 @@ function tanishtir(t) {
 document.getElementById("n").textContent = tanishtir({ ism: "Aziza", familiya: "Karimova", kurs: 3 });
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.tanishtir({ism:'Aziza',familiya:'Karimova',kurs:3})==='Aziza Karimova, 3-kurs'","nom":"Aziza Karimova, third year"},
-    {"js":"return window.tanishtir({familiya:'Toshev',ism:'Jasur',kurs:2,guruh:'KI-24'})==='Jasur Toshev, 2-kurs'","nom":"does not interfere with the order of properties and additional property"},
-    {"js":"return window.tanishtir({ism:'Malika',familiya:'Olimova'})==='Malika Olimova, 1-kurs'","nom":"no course → 1-course"}
+    {"js":"return window.tanishtir({ism:'Aziza',familiya:'Karimova',kurs:3})==='Aziza Karimova, 3-kurs'","nom":"“Aziza Karimova, 3-kurs”"},
+    {"js":"return window.tanishtir({familiya:'Toshev',ism:'Jasur',kurs:2,guruh:'KI-24'})==='Jasur Toshev, 2-kurs'","nom":"property order and an extra property do not get in the way"},
+    {"js":"return window.tanishtir({ism:'Malika',familiya:'Olimova'})==='Malika Olimova, 1-kurs'","nom":"no kurs → “1-kurs”"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1011,8 +1011,8 @@ document.getElementById("n").textContent = `${r.soni} ta, ${r.summa} so‘m`;
   </script>
   <script type="application/json" class="talablar">[
     {"js":"var r=window.savatJami([{nom:'Non',narx:4000,soni:3},{nom:'Sut',narx:12000,soni:2}]); return r.soni===5 && r.summa===36000","nom":"Non×3 + Sut×2 → {soni: 5, summa: 36000}"},
-    {"js":"var r=window.savatJami([]); return r.soni===0 && r.summa===0","nom":"bo‘sh savat → {soni: 0, summa: 0}"},
-    {"js":"var r=window.savatJami([{nom:'Choy',narx:28000,soni:1}]); return r.soni===1 && r.summa===28000","nom":"bitta mahsulot"}
+    {"js":"var r=window.savatJami([]); return r.soni===0 && r.summa===0","nom":"empty cart → {soni: 0, summa: 0}"},
+    {"js":"var r=window.savatJami([{nom:'Choy',narx:28000,soni:1}]); return r.soni===1 && r.summa===28000","nom":"one product"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1043,9 +1043,9 @@ function qidir(kontaktlar, soz) {
 document.getElementById("n").textContent = (qidir(kontaktlar, "az") || []).join(", ");
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var k=[{ism:'Aziza'},{ism:'Azamat'},{ism:'Bekzod'},{ism:'Nazira'}]; return JSON.stringify(window.qidir(k,'az'))==='[\"Aziza\",\"Azamat\",\"Nazira\"]'","nom":"az → Aziza, Azamat and Nazira"},
-    {"js":"var k=[{ism:'Aziza'},{ism:'Azamat'},{ism:'Bekzod'},{ism:'Nazira'}]; return JSON.stringify(window.qidir(k,'  BEK '))==='[\"Bekzod\"]'","nom":"BEC → Free (not sensitive to letters and spaces)"},
-    {"js":"var k=[{ism:'Aziza'},{ism:'Bekzod'}]; return JSON.stringify(window.qidir(k,'xyz'))==='[]'","nom":"topilmasa → []"}
+    {"js":"var k=[{ism:'Aziza'},{ism:'Azamat'},{ism:'Bekzod'},{ism:'Nazira'}]; return JSON.stringify(window.qidir(k,'az'))==='[\"Aziza\",\"Azamat\",\"Nazira\"]'","nom":"“az” → Aziza, Azamat, Nazira"},
+    {"js":"var k=[{ism:'Aziza'},{ism:'Azamat'},{ism:'Bekzod'},{ism:'Nazira'}]; return JSON.stringify(window.qidir(k,'  BEK '))==='[\"Bekzod\"]'","nom":"“  BEK ” → Bekzod (ignores letter case and spaces)"},
+    {"js":"var k=[{ism:'Aziza'},{ism:'Bekzod'}]; return JSON.stringify(window.qidir(k,'xyz'))==='[]'","nom":"if not found → []"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1078,7 +1078,7 @@ document.getElementById("n").textContent = JSON.stringify(
   </script>
   <script type="application/json" class="talablar">[
     {"js":"var r=window.guruhla([{ism:'A',guruh:'KI-21'},{ism:'B',guruh:'KI-21'},{ism:'C',guruh:'KI-22'}]); return r['KI-21']===2 && r['KI-22']===1 && Object.keys(r).length===2","nom":"{KI-21: 2, KI-22: 1}"},
-    {"js":"var r=window.guruhla([]); return r && typeof r==='object' && Object.keys(r).length===0","nom":"bo‘sh massiv → {}"},
+    {"js":"var r=window.guruhla([]); return r && typeof r==='object' && Object.keys(r).length===0","nom":"empty array → {}"},
     {"js":"var r=window.guruhla([{guruh:'X'},{guruh:'Y'},{guruh:'X'},{guruh:'Z'},{guruh:'X'}]); return r.X===3 && r.Y===1 && r.Z===1","nom":"{X: 3, Y: 1, Z: 1}"}
   ]</script>
   <script type="text/plain" class="yechim">
@@ -1113,9 +1113,9 @@ const mahsulotlar = [
 
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return document.querySelectorAll('#royxat li').length===3","nom":"#royxat da 3 ta li"},
-    {"js":"var l=document.querySelectorAll('#royxat li'); return l.length===3 && l[0].textContent.trim()==='Sichqoncha — 99000 so‘m' && l[1].textContent.trim()==='Powerbank — 185000 so‘m' && l[2].textContent.trim()==='Simsiz quloqchin — 249000 so‘m'","nom":"order and format: Mouse, Powerbank, Wireless headset"},
-    {"js":"var t=document.getElementById('royxat').textContent; return t.indexOf('Smart soat')<0 && t.indexOf('Kolonka')<0","nom":"None worth more than 300000 (Smart clock, Cologne)"}
+    {"js":"return document.querySelectorAll('#royxat li').length===3","nom":"3 li elements in #royxat"},
+    {"js":"var l=document.querySelectorAll('#royxat li'); return l.length===3 && l[0].textContent.trim()==='Sichqoncha — 99000 so‘m' && l[1].textContent.trim()==='Powerbank — 185000 so‘m' && l[2].textContent.trim()==='Simsiz quloqchin — 249000 so‘m'","nom":"order and format: Sichqoncha, Powerbank, Simsiz quloqchin"},
+    {"js":"var t=document.getElementById('royxat').textContent; return t.indexOf('Smart soat')<0 && t.indexOf('Kolonka')<0","nom":"those over 300000 (Smart soat, Kolonka) are absent"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1149,10 +1149,10 @@ document.getElementById("n").textContent = (top3([
 ]) || []).join(", ");
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var a=[{ism:'Aziza',ball:87},{ism:'Bekzod',ball:92},{ism:'Dilnoza',ball:54},{ism:'Nodira',ball:96}]; return JSON.stringify(window.top3(a))==='[\"Nodira\",\"Bekzod\",\"Aziza\"]'","nom":"→ Nodira, Bekzod and Aziza"},
-    {"js":"var a=[{ism:'Aziza',ball:87},{ism:'Bekzod',ball:92},{ism:'Dilnoza',ball:54}]; window.top3(a); return a[0].ism==='Aziza' && a[2].ism==='Dilnoza'","nom":"the original order of the massif is maintained"},
-    {"js":"return JSON.stringify(window.top3([{ism:'Jasur',ball:70}]))==='[\"Jasur\"]' && JSON.stringify(window.top3([]))==='[]'","nom":"1 unit → [Event], empty → []"},
-    {"js":"var a=[{ism:'A',ball:9},{ism:'B',ball:100},{ism:'C',ball:10},{ism:'D',ball:11}]; return JSON.stringify(window.top3(a))==='[\"B\",\"D\",\"C\"]'","nom":"numerical sorting (9, 10, 11, 100 are ordered correctly)"}
+    {"js":"var a=[{ism:'Aziza',ball:87},{ism:'Bekzod',ball:92},{ism:'Dilnoza',ball:54},{ism:'Nodira',ball:96}]; return JSON.stringify(window.top3(a))==='[\"Nodira\",\"Bekzod\",\"Aziza\"]'","nom":"→ Nodira, Bekzod, Aziza"},
+    {"js":"var a=[{ism:'Aziza',ball:87},{ism:'Bekzod',ball:92},{ism:'Dilnoza',ball:54}]; window.top3(a); return a[0].ism==='Aziza' && a[2].ism==='Dilnoza'","nom":"the order of the original array is preserved"},
+    {"js":"return JSON.stringify(window.top3([{ism:'Jasur',ball:70}]))==='[\"Jasur\"]' && JSON.stringify(window.top3([]))==='[]'","nom":"1 item → [Jasur], empty → []"},
+    {"js":"var a=[{ism:'A',ball:9},{ism:'B',ball:100},{ism:'C',ball:10},{ism:'D',ball:11}]; return JSON.stringify(window.top3(a))==='[\"B\",\"D\",\"C\"]'","nom":"numeric sorting (9, 10, 11, 100 ordered correctly)"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1196,7 +1196,7 @@ const eng = postlar.sort((a, b) => a.korish - b.korish)[0];
 document.getElementById("n").textContent = `Jami: ${jami}, eng mashhur: ${eng.sarlavha}`;
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return document.getElementById('n').textContent.trim()==='Jami: 9300, eng mashhur: Imtihon jadvali'","nom":"Total: 9300, most popular: Exam schedule"}
+    {"js":"return document.getElementById('n').textContent.trim()==='Jami: 9300, eng mashhur: Imtihon jadvali'","nom":"“Jami: 9300, eng mashhur: Imtihon jadvali”"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- To‘g‘ri JS:
@@ -1250,11 +1250,11 @@ function statistika(postlar) {
 // sahifaga chiqarish
     </script>
     <script type="application/json" class="talablar">[
-      {"js":"var p=[{sarlavha:'A',korish:100,layk:1},{sarlavha:'B',korish:300,layk:2},{sarlavha:'C',korish:201,layk:3}]; var r=window.statistika(p); return r.jami===601 && r.ortacha===200 && r.eng==='B'","nom":"statistics: total 601, average 200, lowest B"},
-      {"js":"var r=window.statistika([]); return r.jami===0 && r.ortacha===0 && r.eng===null","nom":"bo‘sh massiv → {0, 0, null}"},
-      {"js":"var p=[{sarlavha:'A',korish:5,layk:1},{sarlavha:'B',korish:9,layk:1}]; window.statistika(p); return p[0].sarlavha==='A'","nom":"statistics do not change the original array"},
-      {"js":"return document.getElementById('jami').textContent.replace(/\\s/g,'')==='13900' && document.getElementById('ortacha').textContent.replace(/\\s/g,'')==='2780'","nom":"Total on page is 13900, average 2780"},
-      {"js":"var l=document.querySelectorAll('#top li'); return l.length===3 && l[0].textContent.trim()==='Imtihon jadvali — 5400' && l[1].textContent.trim()==='Stipendiya to‘landi — 3900' && l[2].textContent.trim()==='Dars jadvali o‘zgardi — 2100'","nom":"#top: 3 ta post to‘g‘ri tartib va formatda"},
+      {"js":"var p=[{sarlavha:'A',korish:100,layk:1},{sarlavha:'B',korish:300,layk:2},{sarlavha:'C',korish:201,layk:3}]; var r=window.statistika(p); return r.jami===601 && r.ortacha===200 && r.eng==='B'","nom":"statistika: total 601, average 200, top “B”"},
+      {"js":"var r=window.statistika([]); return r.jami===0 && r.ortacha===0 && r.eng===null","nom":"empty array → {0, 0, null}"},
+      {"js":"var p=[{sarlavha:'A',korish:5,layk:1},{sarlavha:'B',korish:9,layk:1}]; window.statistika(p); return p[0].sarlavha==='A'","nom":"statistika does not change the original array"},
+      {"js":"return document.getElementById('jami').textContent.replace(/\\s/g,'')==='13900' && document.getElementById('ortacha').textContent.replace(/\\s/g,'')==='2780'","nom":"On the page: total 13900, average 2780"},
+      {"js":"var l=document.querySelectorAll('#top li'); return l.length===3 && l[0].textContent.trim()==='Imtihon jadvali — 5400' && l[1].textContent.trim()==='Stipendiya to‘landi — 3900' && l[2].textContent.trim()==='Dars jadvali o‘zgardi — 2100'","nom":"#top: 3 posts in the right order and format"},
       {"js":"return document.getElementById('layk').textContent.trim()==='3'","nom":"#layk = 3"}
     ]</script>
     <script type="text/plain" class="yechim">
@@ -1293,11 +1293,11 @@ document.getElementById("top").innerHTML = [...postlar]
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What is the method for getting a single number (e.g., sum) from an array?","o":["reduce","map","filter","forEach"],"a":0,"e":"reduces the array to a single value."},
-   {"q":"<code>[{n:1},{n:2}].map(x =&gt; x.n * 10)</code> natijasi?","o":["[10, 20]","[{n:10},{n:20}]","30","[1, 2]"],"a":0,"e":"map creates a new value (number) from each object."},
-   {"q":"Sort without disturbing the original array?","o":["<code>[...a].sort(fn)</code>","<code>a.sort(fn)</code>","<code>a.sort(fn).slice()</code>","<code>sort(a)</code>"],"a":0,"e":"Avval nusxa, keyin sort. a.sort().slice() — a baribir saralanib bo‘ladi."},
-   {"q":"A method that massifies the key-value pairs of an object?","o":["Object.entries","Object.keys","Object.values","Object.assign"],"a":0,"e":"entries → [key, value], ...]."},
-   {"q":"<code>const {ism, yosh = 18} = {ism: \"Aziz\"}</code> dan keyin yosh nechaga teng?","o":["18","undefined","null","Error"],"a":0,"e":"The default value in a deconstruction is used when the property does not exist."}]
+  [{"q":"Which method gets a single number (for example a sum) from an array?","o":["reduce","map","filter","forEach"],"a":0,"e":"reduce collects the array into a single value."},
+   {"q":"What is the result of <code>[{n:1},{n:2}].map(x =&gt; x.n * 10)</code>?","o":["[10, 20]","[{n:10},{n:20}]","30","[1, 2]"],"a":0,"e":"map builds a new value (number) from each object."},
+   {"q":"How do you sort without damaging the original array?","o":["<code>[...a].sort(fn)</code>","<code>a.sort(fn)</code>","<code>a.sort(fn).slice()</code>","<code>sort(a)</code>"],"a":0,"e":"Copy first, then sort. With a.sort().slice(), a gets sorted anyway."},
+   {"q":"Which method gives an object’s key-value pairs as an array?","o":["Object.entries","Object.keys","Object.values","Object.assign"],"a":0,"e":"entries → [[key, value], …]."},
+   {"q":"What is yosh after <code>const {ism, yosh = 18} = {ism: \"Aziz\"}</code>?","o":["18","undefined","null","Error"],"a":0,"e":"A default value in destructuring is used when the property is missing."}]
   </script></div>
 </section>
 
@@ -1324,7 +1324,7 @@ document.getElementById("top").innerHTML = [...postlar]
     <li>Optional (+): read an XML string with <code>DOMParser</code>, get the same data with <code>querySelectorAll</code> and compare the two approaches by amount of code.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Kutubxona: kitoblar (nom, muallif, yil, janr, mavjud). So‘rovlar: janr bo‘yicha soni; 2000-yildan keyingilar; eng eski kitob.","Football league: teams (name, game, win, draw, loss). Points (map), table (color), most points.","Onlayn do‘kon: mahsulotlar (nom, kategoriya, narx, reyting). Kategoriya bo‘yicha o‘rtacha narx; reyting ≥ 4.5; eng arzon 3 ta.","Avtobus yo‘nalishlari: (raqam, bekatlar soni, uzunlik km, interval daq). Eng uzun yo‘nalish; jami bekatlar; interval ≤ 10.","Imtihon natijalari: talabalar (ism, fan, ball). Fan bo‘yicha o‘rtacha; 55 dan pastlar; har fanning eng yaxshisi.","Kinoteatr: seanslar (film, zal, vaqt, sotilgan, sig‘im). Bandlik foizi (map); to‘lgan seanslar; film bo‘yicha jami tomoshabin.","Ob-havo arxivi: kunlar (sana, harorat, yog‘in mm). O‘rtacha harorat; yomg‘irli kunlar; eng issiq 3 kun.","Kafe buyurtmalari: (stol, taomlar massivi, summa, vaqt). Stol bo‘yicha jami; eng katta buyurtma; 12:00–14:00 dagilar.","Sport zali: a’zolar (ism, yosh, abonement turi, tashriflar). Tur bo‘yicha soni; faol (≥ 12 tashrif); o‘rtacha yosh.","Telegram kanal: postlar (sarlavha, ko‘rish, layk, sana). Engagement (layk/ko‘rish %) map; top-3; oy bo‘yicha guruhlash.","Talabalar turar joyi: xonalar (raqam, qavat, sig‘im, band). Bo‘sh joylar soni; qavat bo‘yicha bandlik; to‘lgan xonalar.","Mobil ilovalar reytingi: (nom, kategoriya, yuklab olish, baho). Kategoriya bo‘yicha jami yuklab olish; baho ≥ 4.7; eng mashhur."]
+  ["Library: books (title, author, year, genre, available). Queries: count by genre; those after 2000; the oldest book.","Football league: teams (name, games, wins, draws, losses). Points (map), table (sort), most draws.","Online shop: products (name, category, price, rating). Average price by category; rating ≥ 4.5; the 3 cheapest.","Bus routes: (number, number of stops, length in km, interval in min). The longest route; total stops; interval ≤ 10.","Exam results: students (name, subject, score). Average by subject; those below 55; the best in each subject.","Cinema: screenings (film, hall, time, sold, capacity). Occupancy percentage (map); sold-out screenings; total viewers per film.","Weather archive: days (date, temperature, precipitation mm). Average temperature; rainy days; the 3 hottest days.","Café orders: (table, array of dishes, total, time). Total per table; the largest order; those between 12:00 and 14:00.","Gym: members (name, age, membership type, visits). Count by type; active (≥ 12 visits); average age.","Telegram channel: posts (title, views, likes, date). Engagement (likes/views %) with map; top 3; grouping by month.","Student residence: rooms (number, floor, capacity, occupied). Number of free places; occupancy by floor; full rooms.","Mobile app ranking: (name, category, downloads, rating). Total downloads by category; rating ≥ 4.7; the most popular."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1543,7 +1543,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1555,7 +1555,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1666,7 +1666,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"CSS","d":"Cascading Style Sheets Каскадные таблицы стилей. Язык, определяющий внешний вид элементов HTML (цвет, шрифт, расположение)."},
-   {"t":"Qoida (rule)","d":"Selektor + figurali qavsdagi deklaratsiyalar: <code>h1 { color: navy; }</code>."},
-   {"t":"Deklaratsiya","d":"<code>xossa: qiymat;</code> juftligi. Masalan, <code>font-size: 18px;</code>. Oxiridagi nuqtali vergul keyingisidan ajratadi."},
-   {"t":"Inline stil","d":"Tegning <code>style</code> atributidagi CSS: <code>&lt;p style=\"color:red\"&gt;</code>. Faqat shu bitta elementga ta’sir qiladi."},
-   {"t":"Внутренний стиль","d":"Показать текст документа <code>&lt;head&gt;</code> qismidagi <code>&lt;style&gt;…&lt;/style&gt;</code> Это влияет только на эту страницу."},
-   {"t":"Внешний стиль","d":"Alohida <code>.css</code> fayl, sahifaga <code>&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;</code> bilan ulanadi. Ko‘p sahifaga bittadan."},
-   {"t":"Kaskad","d":"Порядок выбора победителя при применении нескольких правил к одному элементу: важность (!important) → уникальность → порядок источника."},
-   {"t":"Специфичность (specificity)","d":"Selektor «og‘irligi»: inline &gt; id &gt; class/:hover &gt; teg. <code>#logo</code> har doim <code>.sarlavha</code>dan kuchli."}
+   {"t":"CSS","d":"Cascading Style Sheets — каскадные таблицы стилей. Язык, задающий внешний вид HTML-элементов (цвет, шрифт, расположение)."},
+   {"t":"Правило (rule)","d":"Селектор + объявления в фигурных скобках: <code>h1 { color: navy; }</code>."},
+   {"t":"Объявление","d":"Пара <code>свойство: значение;</code>. Например, <code>font-size: 18px;</code>. Точка с запятой в конце отделяет её от следующей."},
+   {"t":"Встроенный стиль","d":"CSS в атрибуте <code>style</code> тега: <code>&lt;p style=\"color:red\"&gt;</code>. Действует только на этот один элемент."},
+   {"t":"Internal (внутренний) стиль","d":"Блок <code>&lt;style&gt;…&lt;/style&gt;</code> в части <code>&lt;head&gt;</code> HTML-документа. Действует только на эту страницу."},
+   {"t":"External (внешний) стиль","d":"Отдельный файл <code>.css</code>, который подключается к странице через <code>&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;</code>. Один на много страниц."},
+   {"t":"Каскад","d":"Порядок выбора победителя, когда к элементу подходит несколько правил: важность (!important) → специфичность → порядок в коде."},
+   {"t":"Специфичность (specificity)","d":"«Вес» селектора: inline &gt; id &gt; class/:hover &gt; тег. <code>#logo</code> всегда сильнее, чем <code>.sarlavha</code>."}
   ]
   </script></div>
 </section>
@@ -711,8 +711,8 @@ code{color:var(--accent)}
         <text x="500" y="78" fill="#94A3B8">}</text>
       </g>
       <g font-family="DM Sans, sans-serif" font-size="13">
-        <path d="M52 88 v20" stroke="#DB2777"/><text x="20" y="126" fill="#DB2777">selektor</text>
-        <path d="M140 88 v20" stroke="#2563EB"/><text x="115" y="126" fill="#2563EB">xossa</text>
+        <path d="M52 88 v20" stroke="#DB2777"/><text x="20" y="126" fill="#DB2777">селектор</text>
+        <path d="M140 88 v20" stroke="#2563EB"/><text x="115" y="126" fill="#2563EB">свойство</text>
         <path d="M222 88 v20" stroke="#059669"/><text x="200" y="126" fill="#059669">значение</text>
         <path d="M110 40 h400" stroke="#94A3B8" stroke-dasharray="4 3"/><text x="230" y="30" fill="#64748B">блок объявлений { … }</text>
         <path d="M110 92 h150" stroke="#F59E0B" stroke-width="2"/><text x="290" y="126" fill="#D97706">1 объявление = свойство: значение;</text>
@@ -728,10 +728,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout info"><span class="ct">Каскад — 3 вопроса</span><p>Если на один элемент действуют два правила, браузер задаёт вопросы по очереди: <b>1)</b> Какое из них <code>!important</code>? <b>2)</b> Какой селектор более специфичен (inline &gt; <code>#id</code> &gt; <code>.class</code> &gt; <code>тег</code>)? <b>3)</b> Если всё равно — какое написано <b>позже</b>? Способ подключения (internal или external) сам по себе не даёт преимущества — важно лишь, в каком порядке они идут на странице.</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"Внешний CSS всегда сильнее внутреннего.","a":false,"e":"Если уникальность равна, то выигрывает тот, кто появился на странице позже."},
-   {"s":"Inline stil bilan <code>:hover</code> holatini yozib bo‘lmaydi.","a":true,"e":"атрибут style включает только декларации нет селектора, псевдокласса и медиазапроса."},
-   {"s":"<code>&lt;link&gt;</code> в основном <code>&lt;head&gt;</code> Внутри.","a":true,"e":"Таким образом, браузер загружает стили до того, как вы начнете рисовать страницу и не сможете \"сместить\" без стиля."},
-   {"s":"Всегда можно выбросить точечную колонку после декларирования.","a":false,"e":"Только в последней декларации блока. Если выбросить её где-то еще, то следующая строка тоже будет сломана."}]
+  [{"s":"External CSS всегда сильнее internal CSS.","a":false,"e":"Способ подключения не даёт преимущества. При равной специфичности побеждает то, что идёт на странице позже."},
+   {"s":"Состояние <code>:hover</code> нельзя описать inline-стилем.","a":true,"e":"В атрибуте style пишут только объявления — ни селектора, ни псевдокласса, ни медиазапроса."},
+   {"s":"Тег <code>&lt;link&gt;</code> обычно пишут внутри <code>&lt;head&gt;</code>.","a":true,"e":"Тогда браузер загружает стили до отрисовки страницы и не возникает «мигания без стилей»."},
+   {"s":"Точку с запятой после объявления всегда можно опустить.","a":false,"e":"Она необязательна только после последнего объявления в блоке. Если пропустить её в другом месте, сломается и следующая строка."}]
   </script></div>
 </section>
 
@@ -831,7 +831,7 @@ a:hover { text-decoration: underline; }
         <div class="a04-src"><input type="checkbox" data-s="ext" checked><span><b>style.css</b> (external)<br><code>.sarlavha { color: blue }</code></span><label class="a04-imp"><input type="checkbox" data-i="ext">!important</label></div>
         <div class="a04-src"><input type="checkbox" data-s="int" checked><span><b>&lt;style&gt;</b> (internal)<br><code>h1 { color: green }</code></span><label class="a04-imp"><input type="checkbox" data-i="int">!important</label></div>
         <div class="a04-src"><input type="checkbox" data-s="id"><span><b>&lt;style&gt;</b> (internal)<br><code>#logo { color: orange }</code></span><label class="a04-imp"><input type="checkbox" data-i="id">!important</label></div>
-        <div class="a04-src"><input type="checkbox" data-s="inl"><span><b>style=""</b> (встроенный)<br><code>style="color: red"</code></span><label class="a04-imp"><input type="checkbox" data-i="inl">!important</label></div>
+        <div class="a04-src"><input type="checkbox" data-s="inl"><span><b>style=""</b> (inline)<br><code>style="color: red"</code></span><label class="a04-imp"><input type="checkbox" data-i="inl">!important</label></div>
         <label style="display:flex;gap:8px;align-items:center;font-size:.9rem;margin-top:6px"><input type="checkbox" data-o="swap"> Писать <span>&lt;link&gt; <b>после</b> &lt;style&gt;</span></label>
       </div>
       <div>
@@ -856,18 +856,18 @@ a:hover { text-decoration: underline; }
       ['ext','int','id','inl'].forEach(function(k){ if(on(k)){ var r=R[k]; L.push({k:k,sel:r.sel,sp:r.sp,c:r.c,hex:r.hex,nom:r.nom,imp:imp(k),ord:ordr[k]}); } });
       L.sort(function(a,b){return cmp(b,a);});
       var h=w.querySelector('#a04-h'), dev=w.querySelector('.a04-dev'), why=w.querySelector('.a04-why');
-      var html='<div style="color:#94A3B8">/* Styles — element.style va qoidalar (yuqorida — g‘olib) */</div>';
-      L.forEach(function(r,i){ html+='<div class="'+(i===0?'w':'x')+'"><span class="a04-sw" style="background:'+r.hex+'"></span>'+(r.k==='inl'?'element.style':r.sel)+' { color: '+r.c+(r.imp?' !important':'')+' } <span style="color:#64748B">— '+r.nom+', '+spt(r)+', tartib '+r.ord+'</span></div>'; });
-      html+='<div class="'+(L.length?'x':'w')+'"><span class="a04-sw" style="background:#111"></span>h1 { color: black } <span style="color:#64748B">— brauzer standarti</span></div>';
+      var html='<div style="color:#94A3B8">/* Styles — element.style и правила (выше — победитель) */</div>';
+      L.forEach(function(r,i){ html+='<div class="'+(i===0?'w':'x')+'"><span class="a04-sw" style="background:'+r.hex+'"></span>'+(r.k==='inl'?'element.style':r.sel)+' { color: '+r.c+(r.imp?' !important':'')+' } <span style="color:#64748B">— '+r.nom+', '+spt(r)+', порядок '+r.ord+'</span></div>'; });
+      html+='<div class="'+(L.length?'x':'w')+'"><span class="a04-sw" style="background:#111"></span>h1 { color: black } <span style="color:#64748B">— стандарт браузера</span></div>';
       dev.innerHTML=html;
-      if(!L.length){ h.style.color='#111'; why.innerHTML='Никаких авторских правил Используется стандартный стиль браузера (user-agent): черный.'; return; }
+      if(!L.length){ h.style.color='#111'; why.innerHTML='Авторских правил нет — работает стандартный (user-agent) стиль браузера: чёрный цвет.'; return; }
       var g=L[0]; h.style.color=g.hex;
-      var t='🏆 G‘olib: <b>'+(g.k==='inl'?'inline stil':g.sel)+'</b> → <b style="color:'+g.hex+'">'+g.c+'</b>. ';
-      if(L.length===1){ t+='Нет конкурентов Единое авторское право превосходит стандарт браузера.'; }
+      var t='🏆 Победитель: <b>'+(g.k==='inl'?'inline stil':g.sel)+'</b> → <b style="color:'+g.hex+'">'+g.c+'</b>. ';
+      if(L.length===1){ t+='Соперников нет — единственное авторское правило побеждает стандартный стиль браузера.'; }
       else { var s=L[1];
-        if(g.imp&&!s.imp) t+='Причина: <code>!important</code> Первый вопрос каскада. Он превосходит как специфичность, так и инлинейность (осторожно, его трудно отменить!).';
-        else if(cmp({imp:false,sp:g.sp,ord:0},{imp:false,sp:s.sp,ord:0})!==0) t+='Причина: специфичность '+spt(g)+' &gt; '+spt(s)+'. Manba tartibi bu yerda ahamiyatsiz'+(g.ord<s.ord?' победитель <b>ранее</b> написано!':'.');
-        else t+='Причина: уникальность равна '+spt(g)+', поэтому <b>позднее</b> правила (порядок '+g.ord+' &gt; '+s.ord+').';
+        if(g.imp&&!s.imp) t+='Причина: <code>!important</code> — первый вопрос каскада. Он стоит выше и специфичности, и inline-стиля (осторожно, отменить его трудно!).';
+        else if(cmp({imp:false,sp:g.sp,ord:0},{imp:false,sp:s.sp,ord:0})!==0) t+='Причина: специфичность '+spt(g)+' &gt; '+spt(s)+'. Порядок в коде здесь роли не играет'+(g.ord<s.ord?' — победитель записан даже <b>раньше</b>!':'.');
+        else t+='Причина: специфичность равна '+spt(g)+', поэтому победило правило, <b>записанное позже</b> (порядок '+g.ord+' &gt; '+s.ord+').';
       }
       why.innerHTML=t;
     }
@@ -899,7 +899,7 @@ a:hover { text-decoration: underline; }
   <table><thead><tr><th>Селектор</th><th>Пример</th><th>Кого выбирает</th><th>Специфичность</th></tr></thead><tbody>
     <tr><td>Тег</td><td><code>p</code></td><td>Все абзацы</td><td>(0,0,1)</td></tr>
     <tr><td>Class</td><td><code>.narx</code></td><td>Все элементы с <code>class="narx"</code></td><td>(0,1,0)</td></tr>
-    <tr><td>Ид:</td><td><code>#asosiy</code></td><td>Единственный элемент с <code>id="asosiy"</code></td><td>(1,0,0)</td></tr>
+    <tr><td>Id</td><td><code>#asosiy</code></td><td>Единственный элемент с <code>id="asosiy"</code></td><td>(1,0,0)</td></tr>
     <tr><td>Группа</td><td><code>h2, h3</code></td><td>И h2, и h3 (запятая — «и»)</td><td>каждый отдельно</td></tr>
     <tr><td>Поколение</td><td><code>nav a</code></td><td>Все a внутри nav (пробел — «внутри»)</td><td>(0,0,2)</td></tr>
     <tr><td>Псевдокласс</td><td><code>a:hover</code></td><td>Ссылка под курсором мыши</td><td>(0,1,1)</td></tr>
@@ -940,14 +940,14 @@ a:hover { text-decoration: underline; }
     var w=document.getElementById('a04-kesh'); if(!w) return;
     var mode='ext', cached=false, tot=0, n=0, body=w.querySelector('.a04-body');
     function row(nm,st,sz,tm,c){ body.insertAdjacentHTML('beforeend','<div class="r'+(c?' c':'')+'"><span>'+nm+'</span><span>'+st+'</span><span>'+sz+'</span><span>'+tm+'</span></div>'); body.scrollTop=1e5; }
-    function reset(){ body.innerHTML=''; tot=0; n=0; cached=false; show('Калькуляторы очищены, кешированные.'); }
+    function reset(){ body.innerHTML=''; tot=0; n=0; cached=false; show('Счётчики обнулены. Кэш тоже очищен.'); }
     function show(t){ w.querySelector('.a04-t').textContent=tot+' KB'; w.querySelector('.a04-n').textContent=n; w.querySelector('.a04-why').innerHTML=t; }
     function open(p,hard){
       n++; body.insertAdjacentHTML('beforeend','<div class="sep">— '+(hard?'Ctrl+F5: ':'')+p+' —</div>');
-      if(mode==='int'){ row(p,'200','38 KB',(60+Math.round(Math.random()*30))+' ms'); tot+=38; show('Internal: стили в каждом HTML на каждой странице <b>38 КБ</b> (8 КБ текста + 30 КБ стиля) перезагружается. Невозможно сделать кэширование, потому что стиль содержится в HTML.'); return; }
+      if(mode==='int'){ row(p,'200','38 KB',(60+Math.round(Math.random()*30))+' ms'); tot+=38; show('Internal: стили внутри каждого HTML — на каждой странице заново загружается <b>38 KB</b> (8 KB текста + 30 KB стилей). Кэшировать нельзя, потому что стиль идёт вместе с HTML.'); return; }
       row(p,'200','8 KB',(25+Math.round(Math.random()*15))+' ms'); tot+=8;
-      if(cached&&!hard){ row('style.css','200','(disk cache)','0 ms',true); show('✅ <code>style.css</code> <b>keshdan</b> olindi: 0 KB, 0 ms. Faqat 8 KB HTML yuklandi. Mana external CSS’ning kuchi!'); }
-      else { row('style.css','200','30 KB',(40+Math.round(Math.random()*25))+' ms'); tot+=30; cached=true; show(hard?'Ctrl+F5 обошли кэш и перезагрузили все (это то, что делают программисты при изменении CSS).':'Birinchi ochilish: <code>style.css</code> tarmoqdan yuklandi (30 KB) va keshga saqlandi. Endi boshqa sahifani oching.'); }
+      if(cached&&!hard){ row('style.css','200','(disk cache)','0 ms',true); show('✅ <code>style.css</code> взят <b>из кэша</b>: 0 KB, 0 ms. Загрузилось только 8 KB HTML. Вот в чём сила external CSS!'); }
+      else { row('style.css','200','30 KB',(40+Math.round(Math.random()*25))+' ms'); tot+=30; cached=true; show(hard?'Ctrl+F5 обошёл кэш и загрузил всё заново (так делают разработчики после изменения CSS).':'Первое открытие: <code>style.css</code> загружен по сети (30 KB) и сохранён в кэш. Теперь откройте другую страницу.'); }
     }
     w.querySelectorAll('[data-m]').forEach(function(b){ b.addEventListener('click',function(){ mode=b.getAttribute('data-m'); w.querySelectorAll('[data-m]').forEach(function(x){x.classList.toggle('primary',x===b);}); reset(); }); });
     w.querySelectorAll('[data-p]').forEach(function(b){ b.addEventListener('click',function(){ open(b.getAttribute('data-p'),false); }); });
@@ -959,10 +959,10 @@ a:hover { text-decoration: underline; }
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Предскажите каскад"><script type="application/json">
-  [{"t":"Равная сила решает порядок","task":"<pre class=\"code\">&lt;style&gt; p { color: green } &lt;/style&gt;\n&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;  /* p { color: blue } */\n&lt;p&gt;Salom&lt;/p&gt;</pre>","predict":{"q":"Какого цвета текст?","o":["yashil","ko‘k","qora","aralash"],"a":1},"result":"<b>ko‘k</b>","why":"Оба селектора <code>p</code> равняется уникальности. <code>&lt;link&gt;</code> Но если он придет позже, то его закон будет отменен.","more":"Обычно ссылку пишут перед стилем , так что специфические для страницы исправления будут проходить через общий файл ."},
-   {"t":"Класс и тег","task":"<pre class=\"code\">.izoh { color: gray }\np { color: black }\n&lt;p class=\"izoh\"&gt;Matn&lt;/p&gt;</pre>","predict":{"q":"Rang?","o":["gray","black"],"a":0},"result":"<b>gray</b>","why":"Класс (0,1,0) сильнее тега (0,0,1). Порядок проигрывает, даже если несущественное правило p написано позже."},
-   {"t":"Inline и id","task":"<pre class=\"code\">#banner { background: yellow }\n&lt;div id=\"banner\" style=\"background: pink\"&gt;Aksiya&lt;/div&gt;</pre>","predict":{"q":"Fon rangi?","o":["yellow","pink"],"a":1},"result":"<b>pink</b>","why":"Инлайн стиль сильнее любого селектора (только <code>!important</code> (Зачитай 1 Коринфянам 5: 14 .)","more":"Поэтому инлайн стиль часто становится неизменным избегайте этого."},
-   {"t":"Meros (inheritance)","task":"<pre class=\"code\">body { color: navy; font-family: Georgia }\n&lt;p&gt;Matn &lt;a href=\"#\"&gt;havola&lt;/a&gt;&lt;/p&gt;</pre>","predict":{"q":"Какой цвет текста абзаца?","o":["navy","qora","синий (как ссылка)"],"a":0},"result":"<b>военно-морской</b>, шрифт Georgia","why":"<code>color</code> и <code>font-family</code> Ссылка имеет свой стиль браузера (синий), поэтому она заменяет наследие.","more":"Havolani ham moslash uchun: <code>a { color: inherit }</code>."}]
+  [{"t":"Силы равны — решает порядок","task":"<pre class=\"code\">&lt;style&gt; p { color: green } &lt;/style&gt;\n&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;  /* p { color: blue } */\n&lt;p&gt;Salom&lt;/p&gt;</pre>","predict":{"q":"Какого цвета текст?","o":["зелёный","синий","чёрный","смешанный"],"a":1},"result":"<b>синий</b>","why":"Оба селектора — <code>p</code>, специфичность равна. <code>&lt;link&gt;</code> идёт позже, поэтому побеждает его правило.","more":"Обычно link пишут перед style — тогда правки конкретной страницы «перекрывают» общий файл."},
+   {"t":"Class и тег","task":"<pre class=\"code\">.izoh { color: gray }\np { color: black }\n&lt;p class=\"izoh\"&gt;Matn&lt;/p&gt;</pre>","predict":{"q":"Цвет?","o":["gray","black"],"a":0},"result":"<b>gray</b>","why":"Class (0,1,0) сильнее тега (0,0,1). Порядок здесь не важен — правило p проиграет, даже если записано позже."},
+   {"t":"Inline и id","task":"<pre class=\"code\">#banner { background: yellow }\n&lt;div id=\"banner\" style=\"background: pink\"&gt;Aksiya&lt;/div&gt;</pre>","predict":{"q":"Цвет фона?","o":["yellow","pink"],"a":1},"result":"<b>pink</b>","why":"Inline-стиль сильнее любого селектора (победить его может только <code>!important</code>).","more":"Поэтому inline-стиль часто оказывается «неизменяемым» — избегайте его."},
+   {"t":"Наследование (inheritance)","task":"<pre class=\"code\">body { color: navy; font-family: Georgia }\n&lt;p&gt;Matn &lt;a href=\"#\"&gt;havola&lt;/a&gt;&lt;/p&gt;</pre>","predict":{"q":"Какого цвета текст абзаца?","o":["navy","чёрный","синий (как ссылка)"],"a":0},"result":"<b>navy</b>, шрифт Georgia","why":"<code>color</code> и <code>font-family</code> наследуются: от body к p. А у ссылки есть собственный стиль браузера (синий), поэтому он «перебивает» наследование.","more":"Чтобы подстроить и ссылку: <code>a { color: inherit }</code>."}]
   </script></div>
 </section>
 
@@ -976,10 +976,10 @@ a:hover { text-decoration: underline; }
 <p>Narxi: 249 000 so‘m <span id="aksiya">−30%</span></p>
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return document.getElementById('aksiya').hasAttribute('style')","nom":"Использование атрибута style (inline) для −30%"},
-    {"js":"return window.getComputedStyle(document.getElementById('aksiya')).color==='rgb(220, 38, 38)'","nom":"Цвет текста # DC2626"},
-    {"js":"return +window.getComputedStyle(document.getElementById('aksiya')).fontWeight>=700","nom":"Текст толстый (болд / 700)"},
-    {"js":"return window.getComputedStyle(document.getElementById('aksiya')).backgroundColor==='rgb(254, 242, 242)'","nom":"Цвет фона # FEF2F2"}
+    {"js":"return document.getElementById('aksiya').hasAttribute('style')","nom":"Для «−30%» использован атрибут style (inline)"},
+    {"js":"return window.getComputedStyle(document.getElementById('aksiya')).color==='rgb(220, 38, 38)'","nom":"Цвет текста #DC2626"},
+    {"js":"return +window.getComputedStyle(document.getElementById('aksiya')).fontWeight>=700","nom":"Текст жирный (bold / 700)"},
+    {"js":"return window.getComputedStyle(document.getElementById('aksiya')).backgroundColor==='rgb(254, 242, 242)'","nom":"Цвет фона #FEF2F2"}
   ]</script>
   <script type="text/plain" class="yechim">
 <h2>Simsiz quloqchin</h2>
@@ -994,11 +994,11 @@ a:hover { text-decoration: underline; }
 <p>Kurs ishlarini topshirish muddati — 20-dekabr.</p>
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return !!document.body.querySelector('style')","nom":"Внутри HTML <style> имеет блок"},
-    {"js":"return !document.querySelector('[style]')","nom":"Не используются атрибуты Inline style"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('h1'));return s.textAlign==='center'&&s.color==='rgb(30, 58, 138)'","nom":"h1: в центре и цвет #1E3A8A"},
-    {"js":"var ps=document.querySelectorAll('p');return ps.length>=2&&[].every.call(ps,function(p){return window.getComputedStyle(p).color==='rgb(51, 65, 85)'})","nom":"Barcha p — #334155 rangda"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('p'));return Math.abs(parseFloat(s.lineHeight)/parseFloat(s.fontSize)-1.6)<0.05","nom":"p qator oralig‘i 1.6"}
+    {"js":"return !!document.body.querySelector('style')","nom":"В HTML есть блок <style>"},
+    {"js":"return !document.querySelector('[style]')","nom":"Inline-атрибуты style не используются"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('h1'));return s.textAlign==='center'&&s.color==='rgb(30, 58, 138)'","nom":"h1: по центру, цвет #1E3A8A"},
+    {"js":"var ps=document.querySelectorAll('p');return ps.length>=2&&[].every.call(ps,function(p){return window.getComputedStyle(p).color==='rgb(51, 65, 85)'})","nom":"Все p — цветом #334155"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('p'));return Math.abs(parseFloat(s.lineHeight)/parseFloat(s.fontSize)-1.6)<0.05","nom":"Межстрочный интервал p 1.6"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1022,12 +1022,12 @@ a:hover { text-decoration: underline; }
 /* style.css — shu yerga yozing */
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.getComputedStyle(document.querySelector('.vizitka')).backgroundColor==='rgb(239, 246, 255)'","nom":".vizitka foni #EFF6FF"},
-    {"js":"return window.getComputedStyle(document.querySelector('.vizitka')).paddingTop==='16px'","nom":".vizitka ichki bo‘shlig‘i 16px"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('.vizitka'));return s.borderTopStyle==='solid'&&s.borderTopColor==='rgb(37, 99, 235)'","nom":".vizitka chegarasi solid va #2563EB"},
-    {"js":"return window.getComputedStyle(document.querySelector('.vizitka')).borderTopLeftRadius==='12px'","nom":"Угол 12px круглый"},
-    {"js":"return window.getComputedStyle(document.querySelector('.vizitka h2')).color==='rgb(30, 58, 138)'","nom":"Ism (h2) #1E3A8A rangda"},
-    {"js":"return !document.querySelector('[style]')&&!document.body.querySelector('style')","nom":"Только внешние: inline и <style> ни одного"}
+    {"js":"return window.getComputedStyle(document.querySelector('.vizitka')).backgroundColor==='rgb(239, 246, 255)'","nom":"фон .vizitka — #EFF6FF"},
+    {"js":"return window.getComputedStyle(document.querySelector('.vizitka')).paddingTop==='16px'","nom":"внутренний отступ .vizitka — 16px"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.vizitka'));return s.borderTopStyle==='solid'&&s.borderTopColor==='rgb(37, 99, 235)'","nom":"граница .vizitka — solid и #2563EB"},
+    {"js":"return window.getComputedStyle(document.querySelector('.vizitka')).borderTopLeftRadius==='12px'","nom":"Углы скруглены на 12px"},
+    {"js":"return window.getComputedStyle(document.querySelector('.vizitka h2')).color==='rgb(30, 58, 138)'","nom":"Имя (h2) — цветом #1E3A8A"},
+    {"js":"return !document.querySelector('[style]')&&!document.body.querySelector('style')","nom":"Только external: нет inline и <style>"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1055,10 +1055,10 @@ a:hover { text-decoration: underline; }
 /* selektorlarni yozing */
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var n=document.querySelectorAll('.narx');return n.length===3&&[].every.call(n,function(e){var s=window.getComputedStyle(e);return s.color==='rgb(22, 163, 74)'&&+s.fontWeight>=700})","nom":"Все .Цена #16A34A и толщина"},
-    {"js":"return window.getComputedStyle(document.getElementById('tanlov')).backgroundColor==='rgb(254, 243, 199)'","nom":"#tanlov foni #FEF3C7"},
-    {"js":"return ['h2','h3'].every(function(t){return /georgia/i.test(window.getComputedStyle(document.querySelector(t)).fontFamily)})","nom":"h2 и h3 Шрифт Джорджия"},
-    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/h2\\s*,\\s*h3|h3\\s*,\\s*h2/.test(r.selectorText)&&/serif/.test(r.style.fontFamily))ok=true})});return ok","nom":"h2, h3 в одном селекторе группы, резервный шрифт serif"}
+    {"js":"var n=document.querySelectorAll('.narx');return n.length===3&&[].every.call(n,function(e){var s=window.getComputedStyle(e);return s.color==='rgb(22, 163, 74)'&&+s.fontWeight>=700})","nom":"Все .narx — #16A34A и жирные"},
+    {"js":"return window.getComputedStyle(document.getElementById('tanlov')).backgroundColor==='rgb(254, 243, 199)'","nom":"фон #tanlov — #FEF3C7"},
+    {"js":"return ['h2','h3'].every(function(t){return /georgia/i.test(window.getComputedStyle(document.querySelector(t)).fontFamily)})","nom":"h2 и h3 — шрифт Georgia"},
+    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/h2\\s*,\\s*h3|h3\\s*,\\s*h2/.test(r.selectorText)&&/serif/.test(r.style.fontFamily))ok=true})});return ok","nom":"h2, h3 в одном групповом селекторе, запасной шрифт serif"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1089,10 +1089,10 @@ h2, h3 { font-family: Georgia, serif; }
 /* tipografiya */
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var f=window.getComputedStyle(document.body).fontFamily;return /arial/i.test(f)&&/sans-serif/.test(f)","nom":"body Ариал, резервный санс-сериф"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('.teg'));return s.textTransform==='uppercase'&&s.letterSpacing==='2px'","nom":".teg — uppercase va 2px harf oralig‘i"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('.muallif'));return s.fontStyle==='italic'&&s.color==='rgb(100, 116, 139)'","nom":".muallif — kursiv va #64748B"},
-    {"js":"return window.getComputedStyle(document.querySelector('blockquote')).textAlign==='center'","nom":"blockquote markazda"}
+    {"js":"var f=window.getComputedStyle(document.body).fontFamily;return /arial/i.test(f)&&/sans-serif/.test(f)","nom":"body — Arial, запасной sans-serif"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.teg'));return s.textTransform==='uppercase'&&s.letterSpacing==='2px'","nom":".teg — uppercase и межбуквенный интервал 2px"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.muallif'));return s.fontStyle==='italic'&&s.color==='rgb(100, 116, 139)'","nom":".muallif — курсив и #64748B"},
+    {"js":"return window.getComputedStyle(document.querySelector('blockquote')).textAlign==='center'","nom":"blockquote по центру"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1125,10 +1125,10 @@ nav a { margin-right: 14px; }
 /* davom ettiring */
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.getComputedStyle(document.querySelector('nav')).backgroundColor==='rgb(15, 23, 42)'","nom":"nav foni #0F172A"},
-    {"js":"var a=document.querySelectorAll('nav a');return a.length===4&&[].every.call(a,function(e){var s=window.getComputedStyle(e);return s.color==='rgb(255, 255, 255)'&&+s.fontWeight>=700})","nom":"Ссылки белые и толстые"},
-    {"js":"return [].every.call(document.querySelectorAll('nav a'),function(e){return window.getComputedStyle(e).textDecorationLine==='none'})","nom":"Ссылки без подпунктов"},
-    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/a:hover/.test(r.selectorText)&&r.style.color.replace(/\\s/g,'')==='rgb(251,191,36)')ok=true})});return ok","nom":"a:hover qoidasida rang #FBBF24"}
+    {"js":"return window.getComputedStyle(document.querySelector('nav')).backgroundColor==='rgb(15, 23, 42)'","nom":"фон nav — #0F172A"},
+    {"js":"var a=document.querySelectorAll('nav a');return a.length===4&&[].every.call(a,function(e){var s=window.getComputedStyle(e);return s.color==='rgb(255, 255, 255)'&&+s.fontWeight>=700})","nom":"Ссылки белые и жирные"},
+    {"js":"return [].every.call(document.querySelectorAll('nav a'),function(e){return window.getComputedStyle(e).textDecorationLine==='none'})","nom":"У ссылок нет подчёркивания"},
+    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/a:hover/.test(r.selectorText)&&r.style.color.replace(/\\s/g,'')==='rgb(251,191,36)')ok=true})});return ok","nom":"в правиле a:hover цвет #FBBF24"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1158,10 +1158,10 @@ nav a:hover { color: #FBBF24; }
 /* barcha stillar shu yerda bo‘lishi kerak */
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return !document.querySelector('[style]')","nom":"Ни один элемент не имеет атрибута style"},
-    {"js":"var bad=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.style)for(var i=0;i<r.style.length;i++)if(r.style.getPropertyPriority(r.style[i])==='important')bad=true})});return !bad","nom":"В CSS отсутствует !important"},
-    {"js":"return window.getComputedStyle(document.querySelector('h1')).color==='rgb(124, 58, 237)'","nom":"Цвет h1 сохранен # 7C3AED"},
-    {"js":"var k=document.querySelectorAll('.karta');return k.length===2&&[].every.call(k,function(e){var s=window.getComputedStyle(e);return s.backgroundColor==='rgb(245, 243, 255)'&&s.paddingTop==='10px'})","nom":"Обе .карты: фон # F5F3FF и накладка 10px"},
+    {"js":"return !document.querySelector('[style]')","nom":"Ни у одного элемента не осталось атрибута style"},
+    {"js":"var bad=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.style)for(var i=0;i<r.style.length;i++)if(r.style.getPropertyPriority(r.style[i])==='important')bad=true})});return !bad","nom":"В CSS нет !important"},
+    {"js":"return window.getComputedStyle(document.querySelector('h1')).color==='rgb(124, 58, 237)'","nom":"Цвет h1 #7C3AED сохранён"},
+    {"js":"var k=document.querySelectorAll('.karta');return k.length===2&&[].every.call(k,function(e){var s=window.getComputedStyle(e);return s.backgroundColor==='rgb(245, 243, 255)'&&s.paddingTop==='10px'})","nom":"Оба .karta: фон #F5F3FF и padding 10px"},
     {"js":"var b=document.querySelectorAll('.karta b');return b.length===2&&[].every.call(b,function(e){return window.getComputedStyle(e).color==='rgb(219, 39, 119)'})","nom":".karta b — #DB2777"}
   ]</script>
   <script type="text/plain" class="yechim">
@@ -1213,11 +1213,11 @@ tavsif {
   padding: 8px 14px;
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.getComputedStyle(document.querySelector('h1')).color==='rgb(15, 118, 110)'","nom":"h1 rangi #0F766E"},
-    {"js":"return window.getComputedStyle(document.querySelector('h1')).fontSize==='32px'","nom":"h1 o‘lchami 32px"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('.tavsif'));return s.color==='rgb(71, 85, 105)'&&s.fontSize==='18px'","nom":".tavsif — #475569 va 18px"},
-    {"js":"return window.getComputedStyle(document.querySelector('.tugma')).backgroundColor==='rgb(15, 118, 110)'","nom":".tugma foni #0F766E"},
-    {"js":"return window.getComputedStyle(document.querySelector('.tugma')).color==='rgb(255, 255, 255)'","nom":".tugma matni oq"}
+    {"js":"return window.getComputedStyle(document.querySelector('h1')).color==='rgb(15, 118, 110)'","nom":"цвет h1 — #0F766E"},
+    {"js":"return window.getComputedStyle(document.querySelector('h1')).fontSize==='32px'","nom":"Размер h1 32px"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.tavsif'));return s.color==='rgb(71, 85, 105)'&&s.fontSize==='18px'","nom":".tavsif — #475569 и 18px"},
+    {"js":"return window.getComputedStyle(document.querySelector('.tugma')).backgroundColor==='rgb(15, 118, 110)'","nom":"фон .tugma — #0F766E"},
+    {"js":"return window.getComputedStyle(document.querySelector('.tugma')).color==='rgb(255, 255, 255)'","nom":"текст .tugma белый"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1282,14 +1282,14 @@ h1 {
 /* style.css — rezyume dizayni */
     </script>
     <script type="application/json" class="talablar">[
-      {"js":"var s=window.getComputedStyle(document.body);return /segoe ui/i.test(s.fontFamily)&&/sans-serif/.test(s.fontFamily)&&s.color==='rgb(31, 41, 55)'","nom":"body: ' Segoe UI' ... безсерифический, цвет #1F2937"},
-      {"js":"var s=window.getComputedStyle(document.body);return Math.abs(parseFloat(s.lineHeight)/parseFloat(s.fontSize)-1.5)<0.05","nom":"body qator oralig‘i 1.5"},
-      {"js":"var s=window.getComputedStyle(document.querySelector('header'));return s.backgroundColor==='rgb(30, 58, 138)'&&s.textAlign==='center'&&window.getComputedStyle(document.querySelector('header h1')).color==='rgb(255, 255, 255)'","nom":"header: фон #1E3A8A, текст белый и в центре"},
-      {"js":"var h=document.querySelectorAll('h2');return h.length===3&&[].every.call(h,function(e){var s=window.getComputedStyle(e);return s.color==='rgb(30, 58, 138)'&&s.textTransform==='uppercase'})","nom":"h2: #1E3A8A va uppercase"},
-      {"js":"var k=document.querySelectorAll('.konikma');return k.length===4&&[].every.call(k,function(e){var s=window.getComputedStyle(e);return s.backgroundColor==='rgb(219, 234, 254)'&&s.color==='rgb(30, 64, 175)'&&parseFloat(s.borderTopLeftRadius)>=999})","nom":".konikma: fon #DBEAFE, rang #1E40AF, radius 999px"},
-      {"js":"return [].every.call(document.querySelectorAll('a'),function(e){return window.getComputedStyle(e).textDecorationLine==='none'})","nom":"Havolalar tagchiziqsiz"},
-      {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/:hover/.test(r.selectorText)&&/underline/.test(r.style.textDecoration+r.style.textDecorationLine))ok=true})});return ok","nom":":hover holatida tagchiziq"},
-      {"js":"return !document.querySelector('[style]')&&!document.body.querySelector('style')","nom":"Только внешние: inline и <style> ни одного"}
+      {"js":"var s=window.getComputedStyle(document.body);return /segoe ui/i.test(s.fontFamily)&&/sans-serif/.test(s.fontFamily)&&s.color==='rgb(31, 41, 55)'","nom":"body: 'Segoe UI' … sans-serif, цвет #1F2937"},
+      {"js":"var s=window.getComputedStyle(document.body);return Math.abs(parseFloat(s.lineHeight)/parseFloat(s.fontSize)-1.5)<0.05","nom":"Межстрочный интервал body 1.5"},
+      {"js":"var s=window.getComputedStyle(document.querySelector('header'));return s.backgroundColor==='rgb(30, 58, 138)'&&s.textAlign==='center'&&window.getComputedStyle(document.querySelector('header h1')).color==='rgb(255, 255, 255)'","nom":"header: фон #1E3A8A, текст белый и по центру"},
+      {"js":"var h=document.querySelectorAll('h2');return h.length===3&&[].every.call(h,function(e){var s=window.getComputedStyle(e);return s.color==='rgb(30, 58, 138)'&&s.textTransform==='uppercase'})","nom":"h2: #1E3A8A и uppercase"},
+      {"js":"var k=document.querySelectorAll('.konikma');return k.length===4&&[].every.call(k,function(e){var s=window.getComputedStyle(e);return s.backgroundColor==='rgb(219, 234, 254)'&&s.color==='rgb(30, 64, 175)'&&parseFloat(s.borderTopLeftRadius)>=999})","nom":".konikma: фон #DBEAFE, цвет #1E40AF, radius 999px"},
+      {"js":"return [].every.call(document.querySelectorAll('a'),function(e){return window.getComputedStyle(e).textDecorationLine==='none'})","nom":"Ссылки без подчёркивания"},
+      {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/:hover/.test(r.selectorText)&&/underline/.test(r.style.textDecoration+r.style.textDecorationLine))ok=true})});return ok","nom":"подчёркивание в состоянии :hover"},
+      {"js":"return !document.querySelector('[style]')&&!document.body.querySelector('style')","nom":"Только external: нет inline и <style>"}
     ]</script>
     <script type="text/plain" class="yechim">
 <style>
@@ -1329,11 +1329,11 @@ a:hover { text-decoration: underline; }
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"Каким образом можно соединить общий дизайн для 30 страниц сайта?","o":["External — bitta style.css va har sahifada link","На каждой странице internal &lt;style - стиль&gt;","Встроенный стиль для каждой теги","Объединить страницы в один файл"],"a":0,"e":"Изменение одного файла обновляет весь сайт, а файл сокращается."},
-   {"q":"<code>&lt;link&gt;</code> Какой атрибут является обязательным при подключении через CSS?","o":["rel=\"stylesheet\"","type=\"css\"","src=\"style.css\"","media=\"all\""],"a":0,"e":"rel brauzerga bu fayl stil jadvali ekanini aytadi; manzil esa href’da."},
-   {"q":"<code>.izoh { color: gray }</code> va <code>p { color: black }</code>. <code>&lt;p class=\"izoh\"&gt;</code> qaysi rangda?","o":["gray","black","В зависимости от того , что будет написано позже","Brauzer standarti"],"a":0,"e":"Класс (0,1,0) сильнее тега (0,0,1) порядок не имеет значения."},
-   {"q":"Какая запись синтаксически правильна?","o":["<code>h1 { color: navy; font-size: 24px; }</code>","<code>h1 ( color: navy )</code>","<code>h1 { color = navy }</code>","<code>h1 { color: navy font-size: 24px }</code>"],"a":0,"e":"Фигурная скобка, точка между двумя точками и декларациями."},
-   {"q":"Почему вторая страница загружается быстрее с помощью внешнего CSS?","o":["style.css brauzer keshidan olinadi","Сжатие файла CSS","CSS не работает на второй странице","Сервер вставляет CSS в HTML"],"a":0,"e":"Файл, загруженный при первом открытии, будет сохранен в кэше и не может быть перезагружен."}]
+  [{"q":"Каким способом правильно подключить общий дизайн для 30 страниц сайта?","o":["External — один style.css и link на каждой странице","Internal &lt;style&gt; на каждой странице","Inline-стиль у каждого тега","Объединить все страницы в один файл"],"a":0,"e":"Изменение одного файла обновляет весь сайт, а сам файл кэшируется."},
+   {"q":"Какой атрибут обязателен при подключении CSS через <code>&lt;link&gt;</code>?","o":["rel=\"stylesheet\"","type=\"css\"","src=\"style.css\"","media=\"all\""],"a":0,"e":"rel сообщает браузеру, что этот файл — таблица стилей; а адрес указывается в href."},
+   {"q":"<code>.izoh { color: gray }</code> и <code>p { color: black }</code>. Какого цвета <code>&lt;p class=\"izoh\"&gt;</code>?","o":["gray","black","Зависит от того, что записано позже","Стандарт браузера"],"a":0,"e":"Class (0,1,0) сильнее тега (0,0,1) — порядок не важен."},
+   {"q":"Какая запись синтаксически верна?","o":["<code>h1 { color: navy; font-size: 24px; }</code>","<code>h1 ( color: navy )</code>","<code>h1 { color = navy }</code>","<code>h1 { color: navy font-size: 24px }</code>"],"a":0,"e":"Фигурные скобки, двоеточие и точка с запятой между объявлениями."},
+   {"q":"Почему с external CSS вторая страница открывается быстрее?","o":["style.css берётся из кэша браузера","CSS-файл сжимается","На второй странице CSS не работает","Сервер вставляет CSS внутрь HTML"],"a":0,"e":"Файл, загруженный при первом открытии, хранится в кэше и не загружается повторно."}]
   </script></div>
 </section>
 
@@ -1361,7 +1361,7 @@ a:hover { text-decoration: underline; }
     <li>Отчёт на 1–2 страницы: как работает кэш, что даёт CDN, сколько трафика сэкономлено на вашем сайте (с таблицей).</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Kafedra sayti (Bosh sahifa, O‘qituvchilar, Aloqa); CDN: Google Fonts «Roboto».","Choyxona sayti (Menyu, Biz haqimizda, Band qilish); CDN: Google Fonts «Playfair Display».","IT-kurs markazi (Kurslar, Ustozlar, Ro‘yxat); CDN: Bootstrap CSS (jsDelivr).","Shaxsiy portfolio (Men haqimda, Loyihalar, Aloqa); CDN: Font Awesome ikonkalari.","Kitob do‘koni (Katalog, Yangiliklar, Savat); CDN: normalize.css.","Sport klubi (Mashg‘ulotlar, Trenerlar, Narxlar); CDN: Google Fonts «Montserrat».","Turistik firma (Turlar, Galereya, Aloqa); CDN: Animate.css.","Avtomaktab (Kurslar, Instruktorlar, Imtihon); CDN: Bootstrap Icons.","Shifoxona (Bo‘limlar, Shifokorlar, Qabul); CDN: Google Fonts «Inter».","Talabalar kengashi (E’lonlar, Tadbirlar, A’zolik); CDN: Pico.css.","Onlayn kutubxona (Kitoblar, Mualliflar, Qidiruv); CDN: Google Fonts «Merriweather».","Hakaton sayti (Dastur, Hakamlar, Ro‘yxat); CDN: Tailwind (Play CDN) — faqat tajriba uchun, xulosada nima uchun ishlab chiqarishda tavsiya etilmasligini yozing."]
+  ["Сайт кафедры (Главная, Преподаватели, Контакты); CDN: Google Fonts «Roboto».","Сайт чайханы (Меню, О нас, Бронирование); CDN: Google Fonts «Playfair Display».","Центр IT-курсов (Курсы, Наставники, Запись); CDN: Bootstrap CSS (jsDelivr).","Личное портфолио (Обо мне, Проекты, Контакты); CDN: иконки Font Awesome.","Книжный магазин (Каталог, Новости, Корзина); CDN: normalize.css.","Спортивный клуб (Занятия, Тренеры, Цены); CDN: Google Fonts «Montserrat».","Туристическая фирма (Туры, Галерея, Контакты); CDN: Animate.css.","Автошкола (Курсы, Инструкторы, Экзамен); CDN: Bootstrap Icons.","Больница (Отделения, Врачи, Приём); CDN: Google Fonts «Inter».","Студенческий совет (Объявления, Мероприятия, Членство); CDN: Pico.css.","Онлайн-библиотека (Книги, Авторы, Поиск); CDN: Google Fonts «Merriweather».","Сайт хакатона (Программа, Жюри, Регистрация); CDN: Tailwind (Play CDN) — только для экспериментов; в выводе напишите, почему он не рекомендуется для продакшена."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1581,7 +1581,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1593,7 +1593,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1704,7 +1704,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

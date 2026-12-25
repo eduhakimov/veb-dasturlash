@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Zaiflik (vulnerability)","d":"Это ошибка или уязвимость в программе, которая позволяет злоумышленнику совершать несанкционированные действия: кражу, изменение, удаление данных."},
-   {"t":"XSS (Cross-Site Scripting)","d":"На сайте внедрен JavaScript-код атакующего, который выполняется на браузере другого пользователя. Причина заключается в том, что использует текст без копирования его в HTML."},
-   {"t":"SQL injection (инъекция SQL)","d":"Вставленный пользователем текст может быть вклеен в текст SQL-запроса, что изменяет логику запроса. Защита подготовленные заявки (prepared statements)."},
-   {"t":"CSRF (Cross-Site Request Forgery)","d":"Незнакомый сайт через браузер пользователя, с его файлом cookie, без его ведома отправляет запрос на другой сайт (например, перевод денег)."},
-   {"t":"Prepared statement","d":"So‘rov shabloni (<code>WHERE login = ?</code>) va ma’lumot alohida yuboriladigan SQL so‘rov. Ma’lumot hech qachon kod sifatida talqin qilinmaydi."},
-   {"t":"HTTPS","d":"HTTP + TLS: трафик между браузером и сервером зашифрован, проверен на целостность и подтвержден сертификатом подлинности сервера."},
-   {"t":"Сертификат SSL/TLS","d":"Электронный документ, связывающий доменное имя и открытый ключ, заверенный цифровой подписью центра сертификации (CA)."},
-   {"t":"Meta teglar","d":"<code>&lt;head&gt;</code> информацию о странице внутри: кодирование, видопорт, описание (description), роботы, Open Graph и т.д."},
-   {"t":"Sayt xaritasi (sitemap.xml)","d":"XML-файл, предоставляющий поисковым системам список важных страниц сайта (и дату последнего изменения)."},
-   {"t":"JSON","d":"JavaScript Object Notation формат обмена свежим текстом, состоящий из пары ключей и массивов. Основной язык современных API."}
+   {"t":"Уязвимость (vulnerability)","d":"Ошибка или недостаток программы, используя который злоумышленник может выполнить неразрешённое действие: украсть, изменить, удалить данные."},
+   {"t":"Межсайтовый скриптинг (XSS, Cross-Site Scripting)","d":"JavaScript-код злоумышленника «внедряется» на сайт и выполняется в браузерах других пользователей. Причина — текст пользователя выведен в HTML без экранирования."},
+   {"t":"SQL injection (SQL-инъекция)","d":"Введённый пользователем текст приклеивается к тексту SQL-запроса и меняет его логику. Защита — подготовленные запросы (prepared statements)."},
+   {"t":"Межсайтовая подделка запроса (CSRF, Cross-Site Request Forgery)","d":"Чужой сайт через браузер пользователя, с его cookie и без его ведома отправляет запрос на другой сайт (например, перевод денег)."},
+   {"t":"Подготовленный запрос (Prepared statement)","d":"SQL-запрос, где шаблон (<code>WHERE login = ?</code>) и данные отправляются отдельно. Данные никогда не трактуются как код."},
+   {"t":"HTTPS","d":"HTTP + TLS: трафик между браузером и сервером зашифрован, его целостность проверяется, а подлинность сервера подтверждается сертификатом. Стандартный порт — 443."},
+   {"t":"SSL/TLS-сертификат","d":"Электронный документ, связывающий доменное имя и открытый ключ, заверенный цифровой подписью центра сертификации (CA)."},
+   {"t":"Метатеги","d":"Сведения о странице внутри <code>&lt;head&gt;</code>: кодировка, viewport, описание (description), robots, Open Graph (og:*) и другие."},
+   {"t":"Карта сайта (sitemap.xml)","d":"XML-файл, передающий поисковым системам список важных страниц сайта (и даты последних изменений)."},
+   {"t":"JSON","d":"JavaScript Object Notation — лёгкий текстовый формат обмена данными из пар «ключ-значение» и массивов. Основной язык современных API."}
   ]
   </script></div>
 </section>
@@ -746,29 +746,29 @@ code{color:var(--accent)}
     function hs(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');}
     var XAVF=/<\s*script|\bon[a-z]+\s*=|javascript\s*:|<\s*iframe/i;
     w.querySelectorAll('.m15-p').forEach(function(b){b.addEventListener('click',function(){ta.value=b.getAttribute('data-v');});});
-    w.querySelector('.m15-clr').addEventListener('click',function(){wall.innerHTML='';log.className='m15-log ok';log.textContent='Devor tozalandi.';});
+    w.querySelector('.m15-clr').addEventListener('click',function(){wall.innerHTML='';log.className='m15-log ok';log.textContent='Стена очищена.';});
     w.querySelector('.m15-post').addEventListener('click',function(){
       var v=ta.value, c=document.createElement('div'); c.className='m15-c';
       var who=document.createElement('b'); who.textContent=(esc.checked?'Mehmon':'Mehmon')+': '; c.appendChild(who);
       var src=document.createElement('div'); src.className='m15-src';
       if(esc.checked){
         var t=document.createElement('span'); t.textContent=v; c.appendChild(t);
-        src.textContent='HTML manbada: <p>'+hs(v)+'</p>';
+        src.textContent='В исходном HTML: <p>'+hs(v)+'</p>';
         log.className='m15-log ok';
-        log.innerHTML=XAVF.test(v)?'✅ <b>Himoya ishladi.</b> Belgilar &amp;lt; &amp;gt; ko‘rinishiga o‘tdi — brauzer ularni <b>matn</b> sifatida ko‘rsatdi, kod bajarilmadi.':'✅ Текст безопасно удален. Примечание: &lt;b&gt; Это простой текст.';
+        log.innerHTML=XAVF.test(v)?'✅ <b>Защита сработала.</b> Знаки превратились в &amp;lt; &amp;gt; — браузер показал их как <b>текст</b>, код не выполнился.':'✅ Текст выведен безопасно. Обратите внимание: &lt;b&gt; тоже больше не делает жирным — это обычный текст.';
       } else {
-        src.textContent='HTML manbada: <p>'+v+'</p>';
+        src.textContent='В исходном HTML: <p>'+v+'</p>';
         if(XAVF.test(v)){
           var e=document.createElement('span'); e.className='m15-evil'; e.textContent='☠ '+v; c.appendChild(e);
           log.className='m15-log bad';
-          log.innerHTML='☠ <b>ЧСП!</b> Код , открывший страницу на реальном сайте <b>каждый гость</b> выполняется в браузере'+(/cookie/i.test(v)?': uning cookie’si (sessiyasi) <code>evil.example</code> ga jo‘natilardi va hujumchi uning nomidan tizimga kirardi.':'Например, создавать поддельные окна или выполнять действия от имени пользователя.')+' Включите защиту и отправьте обратно.';
+          log.innerHTML='☠ <b>XSS!</b> На настоящем сайте этот код выполнился бы в браузере <b>каждого посетителя</b> страницы'+(/cookie/i.test(v)?': его cookie (сессия) ушёл бы на <code>evil.example</code>, и злоумышленник вошёл бы под его именем.':', например, показал бы поддельное окно или выполнил бы действие от имени пользователя.')+' Включите защиту и отправьте снова.';
         } else if(/<[a-z]/i.test(v)){
           var h=document.createElement('span'); h.textContent=v.replace(/<[^>]*>/g,''); h.style.fontWeight='700'; c.appendChild(h);
           log.className='m15-log bad';
-          log.innerHTML='Теги <b>Как HTML</b> &amp; # 91; Сноска &amp; # 93; &lt;b&gt;, завтра &lt;script&gt; дверь открыта!';
+          log.innerHTML='⚠ Теги истолкованы <b>как HTML</b> (текст стал жирным). Сегодня &lt;b&gt;, завтра &lt;script&gt; — дверь открыта!';
         } else {
           var p=document.createElement('span'); p.textContent=v; c.appendChild(p);
-          log.className='m15-log ok'; log.textContent='Обычный текст нет проблем. Теперь попробуйте одну из кнопок.';
+          log.className='m15-log ok'; log.textContent='Обычный текст — проблем нет. Теперь попробуйте одну из кнопок ☠.';
         }
       }
       c.appendChild(src); wall.appendChild(c);
@@ -823,9 +823,9 @@ document.getElementById('yubor').addEventListener('click', function () {
   <script type="application/json" class="talablar">[
    {"js":"return window.tozala('<b>')==='&lt;b&gt;'","nom":"tozala('<b>') → &lt;b&gt;"},
    {"js":"return window.tozala('a & b')==='a &amp; b'","nom":"& → &amp;"},
-   {"js":"return window.tozala('\"x\"')==='&quot;x&quot;' && window.tozala(\"it's\")==='it&#039;s'","nom":"qo‘shtirnoqlar: &quot; va &#039;"},
-   {"js":"return window.tozala('<a href=\"x\">')==='&lt;a href=&quot;x&quot;&gt;'","nom":"&amp; amp; первая замена (без двойного удаления)"},
-   {"js":"var i=document.getElementById('izoh');i.value='<img src=x onerror=\"window.xss=1\">';document.getElementById('yubor').click();var d=document.getElementById('devor');return !d.querySelector('img') && d.textContent.indexOf('<img')>=0","nom":"На стену <img> атака выпадает в виде текста (тег не создается)"}
+   {"js":"return window.tozala('\"x\"')==='&quot;x&quot;' && window.tozala(\"it's\")==='it&#039;s'","nom":"кавычки: &quot; и &#039;"},
+   {"js":"return window.tozala('<a href=\"x\">')==='&lt;a href=&quot;x&quot;&gt;'","nom":"& заменён первым (двойного экранирования нет)"},
+   {"js":"var i=document.getElementById('izoh');i.value='<img src=x onerror=\"window.xss=1\">';document.getElementById('yubor').click();var d=document.getElementById('devor');return !d.querySelector('img') && d.textContent.indexOf('<img')>=0","nom":"Атака <img> ложится на стену текстом (тег не создаётся)"}
   ]</script>
   </div>
   <details class="qa"><summary>💡 Решение (JS)</summary><pre class="code">function tozala(s) {
@@ -886,14 +886,14 @@ $natija = $db-&gt;<span class="tb">query</span>($sql);     <span class="tc">// f
     function e(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
     function show(){
       var l=L.value,p=P.value;
-      if(pr.checked){ qv.innerHTML='SELECT * FROM users WHERE login = <span class="m15-pp">?</span> AND parol = <span class="m15-pp">?</span>\n<span style="color:#7C82A8">-- parametrlar alohida: </span>[<span class="m15-u">'+e(JSON.stringify(l))+'</span>, <span class="m15-u">'+e(JSON.stringify(p))+'</span>]'; }
+      if(pr.checked){ qv.innerHTML='SELECT * FROM users WHERE login = <span class="m15-pp">?</span> AND parol = <span class="m15-pp">?</span>\n<span style="color:#7C82A8">-- параметры отдельно: </span>[<span class="m15-u">'+e(JSON.stringify(l))+'</span>, <span class="m15-u">'+e(JSON.stringify(p))+'</span>]'; }
       else { qv.innerHTML="SELECT * FROM users WHERE login='<span class=\"m15-u\">"+e(l)+"</span>' AND parol='<span class=\"m15-u\">"+e(p)+"</span>'"; }
     }
     // mini SQL baholovchi: faqat WHERE sharti uchun
     function izohKes(s){ var q=false; for(var i=0;i<s.length;i++){ var c=s[i]; if(c==="'"){ if(q&&s[i+1]==="'"){i++;continue;} q=!q; } else if(!q){ if(c==='#') return {s:s.slice(0,i),q:q,cut:true}; if(c==='-'&&s[i+1]==='-') return {s:s.slice(0,i),q:q,cut:true}; } } return {s:s,q:q,cut:false}; }
     function tok(s){ var re=/\s*(?:('(?:[^']|'')*')|(\d+)|([A-Za-z_]+)|(=|<>|!=|\(|\)))/y, t=[], m; re.lastIndex=0; s=s.replace(/\s+$/,''); while(re.lastIndex<s.length){ m=re.exec(s); if(!m) throw 'sintaksis'; if(m[1]!=null) t.push({k:'s',v:m[1].slice(1,-1).replace(/''/g,"'")}); else if(m[2]!=null) t.push({k:'n',v:+m[2]}); else if(m[3]!=null) t.push({k:'w',v:m[3].toLowerCase()}); else t.push({k:'o',v:m[4]}); } return t; }
     function baho(t,u){ var i=0;
-      function prim(){ var x=t[i++]; if(!x) throw 'sintaksis'; if(x.k==='s'||x.k==='n') return x.v; if(x.k==='w'){ if(x.v==='login'||x.v==='parol'||x.v==='rol') return u[x.v]; if(x.v==='id') return u.id; if(x.v==='true') return 1; throw 'nomaʼlum ustun '+x.v; } if(x.v==='('){ var r=or(); if(!t[i]||t[i].v!==')') throw 'sintaksis'; i++; return r; } throw 'sintaksis'; }
+      function prim(){ var x=t[i++]; if(!x) throw 'sintaksis'; if(x.k==='s'||x.k==='n') return x.v; if(x.k==='w'){ if(x.v==='login'||x.v==='parol'||x.v==='rol') return u[x.v]; if(x.v==='id') return u.id; if(x.v==='true') return 1; throw 'неизвестный столбец '+x.v; } if(x.v==='('){ var r=or(); if(!t[i]||t[i].v!==')') throw 'sintaksis'; i++; return r; } throw 'sintaksis'; }
       function num(v){ return typeof v==='number'?v:(parseFloat(v)||0); }
       function cmp(){ var a=prim(); if(t[i]&&t[i].k==='o'&&t[i].v!=='('&&t[i].v!==')'){ var op=t[i++].v, b=prim(); var eq=(typeof a==='string'&&typeof b==='string')?a.toLowerCase()===b.toLowerCase():num(a)===num(b); return (op==='=')?(eq?1:0):(eq?0:1); } return num(a)?1:0; }
       function and(){ var a=cmp(); while(t[i]&&t[i].k==='w'&&t[i].v==='and'){ i++; var b=cmp(); a=(a&&b)?1:0; } return a; }
@@ -903,18 +903,18 @@ $natija = $db-&gt;<span class="tb">query</span>($sql);     <span class="tc">// f
       show(); var l=L.value,p=P.value;
       if(pr.checked){
         var u=U.filter(function(x){return x.login===l&&x.parol===p;})[0];
-        if(u){ rv.className='m15-r ok'; rv.innerHTML='✅ Xush kelibsiz, <b>'+e(u.login)+'</b> ('+u.rol+'Верный логин и пароль.'; }
-        else { rv.className='m15-r ok'; rv.innerHTML='Недопустимый логин или пароль. <code>'+e(l)+'</code> просто <b>текст</b>: база будет искать именно такой логин, приставки не являются кодом.'; }
+        if(u){ rv.className='m15-r ok'; rv.innerHTML='✅ Добро пожаловать, <b>'+e(u.login)+'</b> ('+u.rol+'). Логин и пароль верны.'; }
+        else { rv.className='m15-r ok'; rv.innerHTML='🛡 «Неверный логин или пароль». В prepared statement <code>'+e(l)+'</code> — просто <b>текст</b>: база ищет именно такой логин, кавычки не работают как код.'; }
         return;
       }
       var where="login='"+l+"' AND parol='"+p+"'", k=izohKes(where);
-      if(k.q){ rv.className='m15-r bad'; rv.innerHTML='💥 <b>Ошибка синтаксиса SQL</b> (You have an error in your SQL syntax...). Пара параллелей нарушена. Пользователь, имеющий право на доступа (например, О\'Брайен), не может войти в систему, а злоумышленник узнает структуру базы данных из текста ошибки.'; return; }
+      if(k.q){ rv.className='m15-r bad'; rv.innerHTML='💥 <b>Синтаксическая ошибка SQL</b> (You have an error in your SQL syntax…). Нарушена пара кавычек. Честный пользователь (например, O‘Brien) не сможет войти, а злоумышленник узнает устройство базы из текста ошибки.'; return; }
       try{ var tk=tok(k.s); var res=U.filter(function(u){return baho(tk,u);}); }
-      catch(err){ rv.className='m15-r bad'; rv.innerHTML='💥 <b>Ошибка SQL</b>: запрос не выполнен ('+e(String(err))+').'; return; }
-      if(!res.length){ rv.className='m15-r inf'; rv.textContent='Логин или пароль недействительны (запрос вернул 0 строк).'; return; }
+      catch(err){ rv.className='m15-r bad'; rv.innerHTML='💥 <b>Ошибка SQL</b>: запрос сломан ('+e(String(err))+').'; return; }
+      if(!res.length){ rv.className='m15-r inf'; rv.textContent='❌ Неверный логин или пароль (запрос вернул 0 строк).'; return; }
       var u0=res[0], halol=(u0.login===l&&u0.parol===p);
-      if(halol){ rv.className='m15-r ok'; rv.innerHTML='✅ Xush kelibsiz, <b>'+e(u0.login)+'</b> ('+u0.rol+').'; }
-      else { rv.className='m15-r bad'; rv.innerHTML='☠ <b>Вход без пароля!</b> Запрос: '+res.length+' и система получила первую строку: <b>'+e(u0.login)+'</b> ('+u0.rol+').'+(k.cut?' Причина: <code>--</code> комментарий удалил часть запроса с паролем.':' Sabab: <code>OR \'1\'=\'1\'</code> sharti har doim rost.')+' Теперь включите Prepared statement и повторите ту же атаку.'; }
+      if(halol){ rv.className='m15-r ok'; rv.innerHTML='✅ Добро пожаловать, <b>'+e(u0.login)+'</b> ('+u0.rol+').'; }
+      else { rv.className='m15-r bad'; rv.innerHTML='☠ <b>Вход без пароля!</b> Запрос '+res.length+' — столько строк вернул, система взяла первую: <b>'+e(u0.login)+'</b> ('+u0.rol+').'+(k.cut?' Причина: знак комментария <code>--</code> «стёр» часть запроса с паролем.':' Причина: условие <code>OR \'1\'=\'1\'</code> всегда истинно.')+' Теперь включите «Prepared statement» и повторите ту же атаку.'; }
     }
     w.querySelectorAll('.m15-s').forEach(function(b){b.addEventListener('click',function(){L.value=b.getAttribute('data-l');P.value=b.getAttribute('data-p');show();});});
     [L,P,pr].forEach(function(x){x.addEventListener('input',show);x.addEventListener('change',show);});
@@ -970,11 +970,11 @@ $user = $st-&gt;<span class="tb">fetch</span>();
     var w=document.getElementById('m15-csrf'); if(!w) return;
     var def=w.querySelector('.m15-def'), msg=w.querySelector('.m15-msg'), dots=w.querySelector('.m15-dots'), i=0;
     var A=[
-      {k:['u','b'],t:'1. Siz <b>bank.uz</b> ga login va parol bilan kirasiz. Server javobida: <code>Set-Cookie: sess=7f3a…</code>. Endi brauzer bank.uz ga har bir so‘rovda shu cookie’ni qo‘shadi.'},
-      {k:['u','x'],t:'2. Telegram’da xabar: «🎉 iPhone yutdingiz! Havolani bosing». Siz (bank tabini yopmasdan) <b>yutuq-sovga.example</b> ni ochasiz.'},
-      {k:['x'],t:'3. Sahifada ko‘rinmas forma bor:<br><code>&lt;form action="https://bank.uz/otkazma" method="POST"&gt; summa=5000000, kimga=8600…hacker &lt;/form&gt;</code> va u JavaScript bilan <b>avtomatik yuboriladi</b>.'},
-      {k:['x','b'],t:'4. Brauzer so‘rovni bank.uz ga jo‘natadi va unga bank.uz cookie’sini <b>o‘zi qo‘shadi</b>: <code>Cookie: sess=7f3a…</code>.',d:'4. Brauzer so‘rovni jo‘natadi, lekin cookie <code>SameSite=Lax</code>: boshqa saytdan kelgan <b>POST</b> so‘rovga u <b>qo‘shilmaydi</b>. Bank uchun bu — mehmon so‘rovi.'},
-      {k:['b'],t:'5. Для банка все в порядке: печенье корректно, сеанс активен → <b>Переведено 5 000 000 сумов</b>Вы ничего не нажимали!',d:'5. ✅ Bank so‘rovni <b>rad etadi (403)</b>: sessiya cookie’si yo‘q va formada yashirin <code>csrf_token</code> ham yo‘q — hujumchi uni bila olmaydi, chunki token faqat bank.uz sahifalari ichida, sessiyaga bog‘lab beriladi.'}
+      {k:['u','b'],t:'1. Вы входите на <b>bank.uz</b> по логину и паролю. В ответе сервера: <code>Set-Cookie: sess=7f3a…</code>. Теперь браузер добавляет этот cookie к каждому запросу на bank.uz.'},
+      {k:['u','x'],t:'2. Сообщение в Telegram: «🎉 Вы выиграли iPhone! Нажмите на ссылку». Вы (не закрывая вкладку банка) открываете <b>yutuq-sovga.example</b>.'},
+      {k:['x'],t:'3. На странице невидимая форма:<br><code>&lt;form action="https://bank.uz/otkazma" method="POST"&gt; summa=5000000, kimga=8600…hacker &lt;/form&gt;</code>, и она <b>автоматически отправляется</b> через JavaScript.'},
+      {k:['x','b'],t:'4. Браузер отправляет запрос на bank.uz и <b>сам добавляет</b> к нему cookie банка: <code>Cookie: sess=7f3a…</code>.',d:'4. Браузер отправляет запрос, но cookie имеет <code>SameSite=Lax</code>: к <b>POST</b>-запросу с другого сайта он <b>не добавляется</b>. Для банка это запрос гостя.'},
+      {k:['b'],t:'5. ☠ Для банка всё в порядке: cookie верный, сессия активна → <b>переведено 5 000 000 сумов</b>. Вы ничего не нажимали!',d:'5. ✅ Банк <b>отклоняет запрос (403)</b>: нет cookie сессии и нет скрытого <code>csrf_token</code> в форме — злоумышленник не может его узнать, ведь токен выдаётся только внутри страниц bank.uz и привязан к сессии.'}
     ];
     for(var j=0;j<A.length;j++){ dots.appendChild(document.createElement('i')); }
     function r(){
@@ -1010,9 +1010,9 @@ $user = $st-&gt;<span class="tb">fetch</span>();
 }</pre>
 
   <div class="w-trials" data-title="Предскажите: пройдёт ли атака?"><script type="application/json">
-  [{"t":"Sonli maydon","task":"<pre class=\"code\">$id = $_GET['id'];\n$sql = \"SELECT * FROM news WHERE id = $id\";</pre><p>URL: <code>news.php?id=5 OR 1=1</code></p>","predict":{"q":"Nima bo‘ladi?","o":["Выпускается только 5","Вывести все новости","SQL xatosi","Sahifa bo‘sh"],"a":1},"result":"<code>WHERE id = 5 OR 1=1</code> — barcha qatorlar","why":"Без кавычек: никаких кавычек вокруг числового поля, текст стал просто SQL.","more":"Himoya: prepared statement yoki kamida <code>$id = (int)$_GET['id'];</code>."},
-   {"t":"htmlspecialchars и атрибут","task":"<pre class=\"code\">&lt;input value='&lt;?= htmlspecialchars($ism) ?&gt;'&gt;</pre><p><code>$ism</code> = <code>' onfocus='alert(1)</code></p>","predict":{"q":"PHP 8.1+ da XSS bo‘ladimi?","o":["Да, не исключить ни одного скобки","Yo‘q, ' belgisi &amp;#039; ga aylanadi","PHP сообщает об ошибке","Input yo‘qoladi"],"a":1},"result":"Xavfsiz: <code>&amp;#039; onfocus=&amp;#039;alert(1)</code>","why":"PHP 8.1 dan boshlab sukut bo‘yicha bayroqlar <code>ENT_QUOTES | ENT_SUBSTITUTE</code> — bitta qo‘shtirnoq ham qochiriladi.","more":"В предыдущих версиях это было просто ENT_COMPAT, и этот код был бы слабым. <code>ENT_QUOTES</code> всегда записывайте точно."},
-   {"t":"HttpOnly cookie","task":"<p>Sessiya cookie’si <code>HttpOnly</code> bayrog‘i bilan o‘rnatilgan. Saytda XSS topildi va hujumchi <code>document.cookie</code> ni o‘qimoqchi.</p>","predict":{"q":"Получит ли атакующий сеансовый файл cookie?","o":["Ha, document.cookie hammasini beradi","Нет, файл HttpOnly не виден для JavaScript","Faqat Firefox’da","Только с использованием HTTPS"],"a":1},"result":"<code>document.cookie</code> da sessiya cookie’si yo‘q","why":"HttpOnly cookie отправляется только при HTTP-запросах, JavaScript его не может использовать.","more":"Но HTTPS все равно опасен: скрипт может отправлять запросы от имени страницы. HttpOnly уменьшает ущерб, не исправляет HTTPS."}]
+  [{"t":"Числовое поле","task":"<pre class=\"code\">$id = $_GET['id'];\n$sql = \"SELECT * FROM news WHERE id = $id\";</pre><p>URL: <code>news.php?id=5 OR 1=1</code></p>","predict":{"q":"Что произойдёт?","o":["Выведется только 5-я новость","Выведутся все новости","Ошибка SQL","Страница будет пустой"],"a":1},"result":"<code>WHERE id = 5 OR 1=1</code> — все строки","why":"Даже кавычка не нужна: вокруг числового поля кавычек нет, текст прямо превратился в SQL.","more":"Защита: prepared statement или хотя бы <code>$id = (int)$_GET['id'];</code>."},
+   {"t":"htmlspecialchars и атрибут","task":"<pre class=\"code\">&lt;input value='&lt;?= htmlspecialchars($ism) ?&gt;'&gt;</pre><p><code>$ism</code> = <code>' onfocus='alert(1)</code></p>","predict":{"q":"Будет ли XSS в PHP 8.1+?","o":["Да, одинарная кавычка не экранируется","Нет, знак ' превратится в &amp;#039;","PHP выдаст ошибку","Поле ввода исчезнет"],"a":1},"result":"Xavfsiz: <code>&amp;#039; onfocus=&amp;#039;alert(1)</code>","why":"С PHP 8.1 флаги по умолчанию — <code>ENT_QUOTES | ENT_SUBSTITUTE</code>: одинарная кавычка тоже экранируется.","more":"В старых версиях по умолчанию был ENT_COMPAT, и этот код был бы уязвим. Поэтому всегда пишите <code>ENT_QUOTES</code> явно."},
+   {"t":"HttpOnly cookie","task":"<p>Cookie сессии установлен с флагом <code>HttpOnly</code>. На сайте найдена XSS, и злоумышленник хочет прочитать <code>document.cookie</code>.</p>","predict":{"q":"Получит ли злоумышленник cookie сессии?","o":["Да, document.cookie отдаст всё","Нет, HttpOnly cookie не виден из JS","Только в Firefox","Только при HTTPS"],"a":1},"result":"В <code>document.cookie</code> нет cookie сессии","why":"HttpOnly cookie отправляется только в HTTP-запросах, JavaScript им воспользоваться не может.","more":"Но XSS всё равно опасна: скрипт может отправлять запросы от имени страницы. HttpOnly уменьшает вред, но XSS не исправляет."}]
   </script></div>
 </section>
 
@@ -1086,14 +1086,14 @@ $user = $st-&gt;<span class="tb">fetch</span>();
     var pkt=w.querySelector('.m15-pkt'), txt=w.querySelector('.m15-txt'), i=0;
     var d=new Date(), d2=new Date(d.getTime()+90*864e5);
     function f(x){return x.toISOString().slice(0,10);}
-    w.querySelector('.m15-days').textContent=f(d)+' → '+f(d2)+' (90 kun; avtomatik yangilanadi)';
+    w.querySelector('.m15-days').textContent=f(d)+' → '+f(d2)+' (90 дней; обновляется автоматически)';
     var S=[
-      {to:'s',l:'ClientHello',e:false,t:'1. <b>ClientHello</b>: brauzer qo‘llab-quvvatlaydigan TLS versiyalari va shifrlar ro‘yxatini, tasodifiy sonni va o‘zining <b>kalit ulushini</b> (key share, ECDHE ochiq qismi) yuboradi. SNI maydonida qaysi saytga kirmoqchiligi yoziladi: portal.univer.uz.'},
-      {to:'c',l:'ServerHello',e:false,t:'2. <b>СерверПривет</b>: сервер выбирает шифр и отправляет свою долю ключа. <b>одинаковый секретный ключ</b> сам ключ никогда не пересекает сеть!'},
-      {to:'c',l:'🔐 Certificate',e:true,t:'3. <b>Certificate + CertificateVerify (Сертификат)</b> (теперь зашифрованный): сервер отправляет сертификат и его подпись с закрытым ключом. Браузер проверяет CA-цепочку, доменное имя и срок действия.'},
-      {to:'c',l:'🔐 Finished',e:true,t:'4. <b>Сервер завершен</b>: контрольная сумма всех сообщений, которые были изменены до этого момента. Если кто-то изменил сообщение в пути, то сумма не совпадает.'},
-      {to:'s',l:'🔐 Finished',e:true,t:'5. <b>Клиент завершен</b>: подтверждает браузер. рукопожатие завершено всего 1 ход (1-RTT).'},
-      {to:'s',l:'🔐 GET /kirish',e:true,t:'6. Endi oddiy HTTP so‘rovlar (<code>GET</code>, <code>POST</code> login va parol bilan) <b>simmetrik shifr</b> (masalan, AES-GCM) bilan shifrlangan holda yuboriladi. Wi-Fi egasi faqat «portal.univer.uz bilan qandaydir shifrlangan trafik» borligini ko‘radi.'}
+      {to:'s',l:'ClientHello',e:false,t:'1. <b>ClientHello</b>: браузер отправляет список поддерживаемых версий TLS и шифров, случайное число и свою <b>долю ключа</b> (key share, открытая часть ECDHE). В поле SNI указано, на какой сайт он идёт: portal.univer.uz.'},
+      {to:'c',l:'ServerHello',e:false,t:'2. <b>ServerHello</b>: сервер выбирает шифр и отправляет свою долю ключа. С этого момента обе стороны по Диффи–Хеллману вычисляют <b>один и тот же секретный ключ</b> — сам ключ по сети не передаётся никогда!'},
+      {to:'c',l:'🔐 Certificate',e:true,t:'3. <b>Certificate + CertificateVerify</b> (уже зашифровано): сервер отправляет сертификат и подпись, сделанную его закрытым ключом. Браузер проверяет цепочку CA, доменное имя и срок действия.'},
+      {to:'c',l:'🔐 Finished',e:true,t:'4. <b>Server Finished</b>: «контрольная сумма» всех сообщений, которыми обменялись до этого момента. Если кто-то изменил сообщение по пути, сумма не сойдётся.'},
+      {to:'s',l:'🔐 Finished',e:true,t:'5. <b>Client Finished</b>: браузер тоже подтверждает. Рукопожатие окончено — всего 1 обмен туда-обратно (1-RTT).'},
+      {to:'s',l:'🔐 GET /kirish',e:true,t:'6. Теперь обычные HTTP-запросы (<code>GET</code>, <code>POST</code> с логином и паролем) идут зашифрованными <b>симметричным шифром</b> (например, AES-GCM). Владелец Wi-Fi видит лишь «какой-то зашифрованный трафик с portal.univer.uz».'}
     ];
     function r(){
       var s=S[i]; pkt.textContent=s.l; pkt.className='m15-pkt'+(s.e?' enc':'');
@@ -1105,15 +1105,15 @@ $user = $st-&gt;<span class="tb">fetch</span>();
     w.querySelector('.m15-n').addEventListener('click',function(){ i=(i+1)%S.length; r(); });
     w.querySelector('.m15-r').addEventListener('click',function(){ i=0; r(); });
     var cert=w.querySelector('.m15-cert'), lock=w.querySelector('.m15-lock'), url=w.querySelector('.m15-url'), http=w.querySelector('.m15-http');
-    lock.addEventListener('click',function(){ if(http.checked){ cert.classList.add('on'); cert.innerHTML='<p class="m15-warn">Не безопасно: это соединение не зашифровано.</p><p>Пароль и данные карты , введенные на этой странице , будут перемещены по сети <b>в открытом тексте</b> Браузеры выведут специальное предупреждение на HTTP-страницах, содержащих поле пароля.</p>'; } else { cert.classList.toggle('on'); } });
+    lock.addEventListener('click',function(){ if(http.checked){ cert.classList.add('on'); cert.innerHTML='<p class="m15-warn">⚠ Небезопасно: это соединение не зашифровано.</p><p>Пароль и данные карты, введённые на этой странице, передаются по сети <b>открытым текстом</b>. Браузеры показывают особое предупреждение на HTTP-страницах с полем пароля.</p>'; } else { cert.classList.toggle('on'); } });
     var asl=cert.innerHTML;
-    http.addEventListener('change',function(){ if(http.checked){ lock.textContent='⚠'; url.innerHTML='<span class="m15-warn">Xavfsiz emas</span> | http://portal.univer.uz/kirish'; cert.classList.remove('on'); } else { lock.textContent='🔒'; url.textContent='https://portal.univer.uz/kirish'; cert.innerHTML=asl; w.querySelector('.m15-days').textContent=f(d)+' → '+f(d2)+' (90 kun; avtomatik yangilanadi)'; cert.classList.remove('on'); } });
+    http.addEventListener('change',function(){ if(http.checked){ lock.textContent='⚠'; url.innerHTML='<span class="m15-warn">Небезопасно</span> | http://portal.univer.uz/kirish'; cert.classList.remove('on'); } else { lock.textContent='🔒'; url.textContent='https://portal.univer.uz/kirish'; cert.innerHTML=asl; w.querySelector('.m15-days').textContent=f(d)+' → '+f(d2)+' (90 дней; обновляется автоматически)'; cert.classList.remove('on'); } });
     r();
   })();
   </script>
 
   <div class="w-order" data-title="Порядок рукопожатия TLS 1.3" data-desc="Расположите сообщения в правильном порядке."><script type="application/json">
-  ["ClientHello: список шифров и доля ключей браузера","ServerHello: выбранный пароль и доля серверного ключа","Certificate и CertificateVerify (шифрованные)","Server Finished","Client Finished","Зашифрованный HTTP- запрос: GET / entry"]
+  ["ClientHello: список шифров и доля ключа браузера","ServerHello: выбранный шифр и доля ключа сервера","Certificate и CertificateVerify (зашифрованы)","Server Finished","Client Finished","Зашифрованный HTTP-запрос: GET /kirish"]
   </script></div>
 
   <h3>Где берут сертификат?</h3>
@@ -1139,10 +1139,10 @@ $ sudo certbot renew --dry-run        # avtomatik yangilanishni sinash</pre></di
   <div class="callout info"><span class="ct">Что такое HSTS?</span><p>Заголовок <code>Strict-Transport-Security</code> говорит браузеру: «следующие <code>max-age</code> секунд (здесь 1 год) заходи на этот сайт <b>только по HTTPS</b>». Даже если пользователь напишет в адресе <code>http://</code>, браузер сам превратит запрос в HTTPS — злоумышленник не сможет перехватить первый незашифрованный запрос.</p></div>
   <div class="callout warn"><span class="ct">Смешанный контент (mixed content)</span><p>Если страница на HTTPS, а скрипт или картинка в ней загружаются по <code>http://</code>, это «смешанный контент». HTTP-скрипты браузеры блокируют, а картинки чаще всего пытаются автоматически перевести на HTTPS. Решение: подключайте все ресурсы через <code>https://</code> или по относительному пути (<code>/img/logo.png</code>).</p></div>
   <div class="w-tf" data-title="Быстрая проверка: тема 15.2"><script type="application/json">
-  [{"s":"Если у вас есть HTTPS, сайт защищен от XSS и SQL injection.","a":false,"e":"Только HTTPS <b>канал передачи</b> Уязвимости в коде приложения могут проникать через зашифрованный канал."},
-   {"s":"В TLS сетевые ключи передаются в шифровании.","a":false,"e":"TLS 1.3 da kalit Diffie–Hellman (ECDHE) yordamida ikki tomonda <b>alohida hisoblanadi</b> — u umuman uzatilmaydi."},
-   {"s":"Сертификаты Let's Encrypt действуют 90 дней.","a":true,"e":"Qisqa muddat xavfsizroq; yangilash certbot bilan avtomatlashtiriladi."},
-   {"s":"Знак гарантирует, что владелец сайта честный.","a":false,"e":"Замок означает только то, что соединение зашифровано и сертификат домена действителен. Фишинговый сайт также может получить бесплатный сертификат Всегда проверяйте доменное имя!"}]
+  [{"s":"Если есть HTTPS, сайт защищён и от XSS, и от SQL injection.","a":false,"e":"HTTPS защищает только <b>канал передачи</b>. Уязвимости в коде приложения работают и через зашифрованный канал."},
+   {"s":"В TLS сессионный ключ передаётся по сети в зашифрованном виде.","a":false,"e":"В TLS 1.3 ключ <b>вычисляется отдельно</b> обеими сторонами по Диффи–Хеллману (ECDHE) — он вообще не передаётся."},
+   {"s":"Сертификаты Let’s Encrypt действуют 90 дней.","a":true,"e":"Короткий срок безопаснее; продление автоматизируется через certbot."},
+   {"s":"Значок 🔒 гарантирует, что владелец сайта честен.","a":false,"e":"Замок означает лишь, что соединение зашифровано и сертификат домена верен. Фишинговый сайт тоже может получить бесплатный сертификат — всегда проверяйте доменное имя!"}]
   </script></div>
 </section>
 
@@ -1286,7 +1286,7 @@ Sitemap: https://osh-markazi.uz/sitemap.xml</pre>
       var bugun=new Date().toISOString().slice(0,10), d=dom.value.replace(/\/+$/,''), n=0, o=0, s='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n', seen={};
       pg.value.split('\n').forEach(function(l){ l=l.trim(); if(!l) return; if(/#noindex/i.test(l)){o++;return;} var p=l.split(/\s+/)[0]; if(p[0]!=='/') p='/'+p; if(seen[p]){o++;return;} seen[p]=1; n++; s+='  <url>\n    <loc>'+x(d+p)+'</loc>\n    <lastmod>'+bugun+'</lastmod>\n  </url>\n'; });
       s+='</urlset>'; out.textContent=s;
-      st.textContent='✓ '+n+' и каждый URL попал на карту, '+o+' ограничение: 50 000 URL / 50 МБ';
+      st.textContent='✓ '+n+' URL попало в карту, '+o+' исключено (noindex или дубль). Лимит: 50 000 URL / 50 МБ.';
     }
     dom.addEventListener('input',r); pg.addEventListener('input',r); r();
   })();
@@ -1309,13 +1309,13 @@ Sitemap: https://osh-markazi.uz/sitemap.xml</pre>
 <img src="https://picsum.photos/seed/osh/300/120" width="300" height="120">
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var t=document.title;return t.length>=10&&t.length<=60","nom":"<title> имеет длину 1060 символов"},
-   {"js":"var m=document.querySelector('meta[name=description]');if(!m)return false;var c=m.getAttribute('content')||'';return c.length>=50&&c.length<=160","nom":"meta description 50160 символов"},
+   {"js":"var t=document.title;return t.length>=10&&t.length<=60","nom":"<title> есть, длина 10–60 символов"},
+   {"js":"var m=document.querySelector('meta[name=description]');if(!m)return false;var c=m.getAttribute('content')||'';return c.length>=50&&c.length<=160","nom":"meta description 50–160 символов"},
    {"js":"var m=document.querySelector('meta[name=viewport]');return !!m&&/width=device-width/.test(m.getAttribute('content')||'')","nom":"meta viewport: width=device-width"},
-   {"js":"var l=document.querySelector('link[rel=canonical]');return !!l&&/^https:\\/\\//.test(l.getAttribute('href')||'')","nom":"с канонической ссылкой https://"},
-   {"js":"return !!document.querySelector('meta[property=\"og:title\"][content]')&&!!document.querySelector('meta[property=\"og:image\"][content]')","nom":"og:title va og:image bor"},
-   {"js":"return document.querySelectorAll('h1').length===1","nom":"точно один на странице <h1>"},
-   {"js":"var i=document.querySelector('img');return !!i&&(i.getAttribute('alt')||'').trim().length>=5","nom":"значение субтитра (≥ 5 символов) на изображении"}
+   {"js":"var l=document.querySelector('link[rel=canonical]');return !!l&&/^https:\\/\\//.test(l.getAttribute('href')||'')","nom":"ссылка canonical с https://"},
+   {"js":"return !!document.querySelector('meta[property=\"og:title\"][content]')&&!!document.querySelector('meta[property=\"og:image\"][content]')","nom":"есть og:title и og:image"},
+   {"js":"return document.querySelectorAll('h1').length===1","nom":"на странице ровно один <h1>"},
+   {"js":"var i=document.querySelector('img');return !!i&&(i.getAttribute('alt')||'').trim().length>=5","nom":"у картинки осмысленный alt (≥5 символов)"}
   ]</script>
   <script type="text/plain" class="yechim">
 <title>Andijon kafesi — milliy taomlar, Bobur shoh ko‘chasi</title>
@@ -1465,11 +1465,11 @@ function buyurtma(nom, soni) {
   </script>
   <script type="application/json" class="talablar">[
    {"js":"return document.querySelectorAll('#royxat li').length===4","nom":"#royxat da 4 ta <li>"},
-   {"js":"var l=document.querySelectorAll('#royxat li');return l.length>0&&l[0].textContent.indexOf('Osh')>=0&&l[0].textContent.indexOf('35000')>=0","nom":"первая строка: Ош 35000 сум"},
-   {"js":"return document.getElementById('jami').textContent.indexOf('46000')>=0","nom":"#jami = 46000 (faqat bor:true taomlar)"},
-   {"js":"var m=JSON.stringify([{nom:'A',narx:5,bor:true},{nom:'B',narx:50,bor:true},{nom:'C',narx:1,bor:false},{nom:'D',narx:10,bor:true}]);return JSON.stringify(window.arzonlar(m,10))==='[\"A\",\"D\"]'","nom":"arzonlar(): chegara va bor:true hisobga olingan"},
+   {"js":"var l=document.querySelectorAll('#royxat li');return l.length>0&&l[0].textContent.indexOf('Osh')>=0&&l[0].textContent.indexOf('35000')>=0","nom":"первая строка: «Osh — 35000 so‘m»"},
+   {"js":"return document.getElementById('jami').textContent.indexOf('46000')>=0","nom":"#jami = 46000 (только блюда с bor:true)"},
+   {"js":"var m=JSON.stringify([{nom:'A',narx:5,bor:true},{nom:'B',narx:50,bor:true},{nom:'C',narx:1,bor:false},{nom:'D',narx:10,bor:true}]);return JSON.stringify(window.arzonlar(m,10))==='[\"A\",\"D\"]'","nom":"arzonlar(): учтены порог и bor:true"},
    {"js":"return window.buyurtma('Osh',2)==='{\"taom\":\"Osh\",\"soni\":2}'","nom":"buyurtma('Osh', 2) → {\"taom\":\"Osh\",\"soni\":2}"},
-   {"js":"var s=window.buyurtma('Choy',1);return JSON.parse(s).soni===1&&typeof JSON.parse(s).soni==='number'","nom":"buyurtma() natijasi to‘g‘ri JSON, soni — son turida"}
+   {"js":"var s=window.buyurtma('Choy',1);return JSON.parse(s).soni===1&&typeof JSON.parse(s).soni==='number'","nom":"результат buyurtma() — корректный JSON, soni числового типа"}
   ]</script>
   </div>
   <details class="qa"><summary>💡 Решение (JS)</summary><pre class="code">var taomlar = JSON.parse(javob);
@@ -1512,11 +1512,11 @@ function xmlTogri(matn) {
 // taomlarni #menyu ga chiqaring
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var r=window.xmlOqi(window.xml);return r.length===3&&r[0].nom==='Osh'","nom":"xmlOqi(xml) → 3 ta element, birinchisi Osh"},
-   {"js":"var r=window.xmlOqi('<m><taom narx=\"12\">Non</taom></m>');return r.length===1&&r[0].narx===12","nom":"narx son turida (12, \"12\" emas)"},
-   {"js":"return window.xmlTogri('<a><b>1</b></a>')===true","nom":"xmlПравильный: верный XML → true"},
-   {"js":"return window.xmlTogri('<a><b>1</a>')===false","nom":"xmlОшибка: не закрытый тег → false"},
-   {"js":"var l=document.querySelectorAll('#menyu li');return l.length===3&&l[1].textContent.indexOf('Somsa')>=0","nom":"#menyu da 3 ta <li>"}
+   {"js":"var r=window.xmlOqi(window.xml);return r.length===3&&r[0].nom==='Osh'","nom":"xmlOqi(xml) → 3 элемента, первый — Osh"},
+   {"js":"var r=window.xmlOqi('<m><taom narx=\"12\">Non</taom></m>');return r.length===1&&r[0].narx===12","nom":"narx числового типа (12, а не \"12\")"},
+   {"js":"return window.xmlTogri('<a><b>1</b></a>')===true","nom":"xmlTogri: корректный XML → true"},
+   {"js":"return window.xmlTogri('<a><b>1</a>')===false","nom":"xmlTogri: незакрытый тег → false"},
+   {"js":"var l=document.querySelectorAll('#menyu li');return l.length===3&&l[1].textContent.indexOf('Somsa')>=0","nom":"в #menyu 3 <li>"}
   ]</script>
   </div>
   <details class="qa"><summary>💡 Решение (JS)</summary><pre class="code">function xmlOqi(matn) {
@@ -1537,7 +1537,7 @@ xmlOqi(xml).forEach(function (t) {
 
   <div class="callout warn"><span class="ct">Мостик к безопасности</span><p>JSON, пришедший с сервера, тоже считайте <b>недоверенным</b>: записывайте его не в <code>innerHTML</code>, а в <code>textContent</code> (иначе — DOM XSS). Никогда не читайте JSON через <code>eval()</code> — только через <code>JSON.parse()</code>. AJAX-запросы, меняющие состояние (POST, DELETE), тоже требуют CSRF-токен.</p></div>
   <div class="w-match" data-title="Формат и его обычное применение"><script type="application/json">
-  [["sitemap.xml","XML"],["Ответ REST API (продукты системы)","JSON"],["package.json — loyiha sozlamalari","JSON"],["RSS- лента новостей","XML"],["Векторная картинка SVG","XML"],["JSON.parse()","Преобразует текст JSON в объект"],["DOMParser","Преобразует текст XML в дерево DOM"]]
+  [["sitemap.xml","XML"],["Ответ REST API (товары Uzum)","JSON"],["package.json — настройки проекта","JSON"],["Лента новостей RSS","XML"],["Векторная картинка SVG","XML"],["JSON.parse()","Преобразует JSON-текст в JS-объект"],["DOMParser","Преобразует XML-текст в дерево DOM"]]
   </script></div>
 </section>
 
@@ -1571,27 +1571,27 @@ xmlOqi(xml).forEach(function (t) {
     <div><span class="e">🛒</span><b>Uzum Market</b>«Добавить в корзину» — AJAX-запрос, ответ в JSON, страница не обновляется.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"В Prepared statement пользовательские данные не интерпретируются как SQL-код.","a":true,"e":"Shablon va qiymat alohida yuboriladi; qiymat faqat ma’lumot sifatida joylanadi."},
-   {"s":"<code>htmlspecialchars()</code> SQL injection’dan ham himoya qiladi.","a":false,"e":"Это для контекста HTML. prepared statements для SQL. Каждый контекст имеет свою защиту."},
-   {"s":"В атаке CSRF злоумышленник крадет куки у жертвы.","a":false,"e":"Yo‘q — u cookie’ni ko‘rmaydi ham. Brauzerning o‘zi cookie’ni so‘rovga qo‘shib yuboradi; hujumchi shundan foydalanadi."},
-   {"s":"В JSON ключи могут быть записаны в одном скобке.","a":false,"e":"Faqat qo‘sh qo‘shtirnoq: <code>\"kalit\"</code>."},
-   {"s":"Один файл sitemap не должен содержать более 50 000 URL-адресов.","a":true,"e":"Более того, используются несколько карт и индекс карты сайта."}]
+  [{"s":"В prepared statement данные пользователя не трактуются как SQL-код.","a":true,"e":"Шаблон и значение отправляются отдельно; значение подставляется только как данные."},
+   {"s":"<code>htmlspecialchars()</code> защищает и от SQL injection.","a":false,"e":"Она для HTML-контекста. Для SQL — prepared statements. У каждого контекста своя защита."},
+   {"s":"При CSRF-атаке злоумышленник крадёт cookie жертвы.","a":false,"e":"Нет — он cookie даже не видит. Браузер сам добавляет cookie к запросу; этим злоумышленник и пользуется."},
+   {"s":"В JSON ключи можно писать в одинарных кавычках.","a":false,"e":"Только двойные кавычки: <code>\"kalit\"</code>."},
+   {"s":"В одном файле sitemap не должно быть более 50 000 URL.","a":true,"e":"Если их больше, используют несколько карт и sitemap index."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 15"><script type="application/json">
-  [{"q":"В комментариях к блогу <code>&lt;script&gt;</code> Что это за уязвимость?","o":["Хранимые (stored) МКС","SQL injection","CSRF","Отражённый XSS"],"a":0,"e":"Вредоносный код хранится в базе данных и передается каждому зрителю stored XSS."},
-   {"q":"Какая функция в PHP безопасно выводит пользовательский текст на HTML?","o":["htmlspecialchars()","addslashes()","strip_tags() faqat","json_encode()"],"a":0,"e":"htmlspecialchars() & &lt; &gt; \" ' belgilarini mohiyatlarga aylantiradi."},
-   {"q":"<code>login='admin' -- ' AND parol='…'</code> so‘rovida <code>--</code> nima qiladi?","o":["Оставшаяся часть превращается в комментарий и удаляет пароль","Parolni shifrlaydi","Xato chiqaradi","Объединяет два условия"],"a":0,"e":"В SQL всё, что следует за -- является комментарием."},
-   {"q":"Какова основная защита от SQL injection?","o":["Готовые заявления (установленные запросы)","HTTPS","robots.txt","Удалить скобки в JavaScript"],"a":0,"e":"Структура запроса и информация отправляются отдельно."},
-   {"q":"Почему атака CSRF работает?","o":["Если браузер автоматически добавляет файлы cookie к запросу на сайт","Пароль недействителен","За отсутствие HTTPS","Использование JSON"],"a":0,"e":"Запрос, отправленный посторонним сайтом, также сопровождается сеансовым файлом cookie жертвы."},
-   {"q":"TLS 1.3 da sessiya kaliti qanday paydo bo‘ladi?","o":["Обе стороны рассчитывают отдельно с помощью DiffieHellman (ECDHE)","Сервер отправляет его в открытом виде","Зашифрованный сертификат","Браузер запрашивает CA"],"a":0,"e":"Доли ключа не обмениваются, а общий ключ не передается."},
-   {"q":"<code>Strict-Transport-Security</code> что делает заголовок?","o":["Заставляет браузер заходить на сайт только через HTTPS","Sertifikat beradi","Запускает cookie HttpOnly","Удалить страницу из индексации"],"a":0,"e":"Только HTTPS в течение HSTS max-age."},
-   {"q":"Какой тег используется для отображения карты ссылки в Telegram?","o":["&lt;meta property=\"og:image\"&gt;","&lt;meta name=\"keywords\"&gt;","&lt;link rel=\"icon\"&gt;","&lt;img alt&gt;"],"a":0,"e":"Open Graph protokolining og:image xususiyati."},
-   {"q":"<code>link rel=\"canonical\"</code> nima uchun kerak?","o":["Отобразить главный из нескольких URL с одинаковым контентом","Для ускорения страницы","Подключить сертификат","CSS для подключения"],"a":0,"e":"Takroriy URL’lar (masalan, ?utm=…) reytingni bo‘lib yubormaydi."},
-   {"q":"Какой текст JSON является правильным?","o":["{\"ism\": \"Ali\", \"yosh\": 20}","{'ism': 'Ali'}","{ism: \"Ali\"}","{\"ism\": \"Ali\",}"],"a":0,"e":"Ключ и строки совпадают, без последней запятой."}]
+  [{"q":"<code>&lt;script&gt;</code>, написанный в комментарии блога, выполняется в браузерах всех посетителей. Что это за уязвимость?","o":["Сохраняемая (stored) XSS","SQL-инъекция (SQL injection)","CSRF","Отражённый XSS"],"a":0,"e":"Вредоносный код хранится в базе и доставляется каждому зрителю — stored XSS."},
+   {"q":"Какая функция PHP безопасно выводит текст пользователя в HTML?","o":["htmlspecialchars()","addslashes()","только strip_tags()","json_encode()"],"a":0,"e":"htmlspecialchars() превращает знаки & &lt; &gt; \" ' в сущности."},
+   {"q":"Что делает <code>--</code> в запросе <code>login='admin' -- ' AND parol='…'</code>?","o":["Делает остаток комментарием и убирает условие пароля","Шифрует пароль","Выдаст ошибку","Объединяет два условия"],"a":0,"e":"В SQL текст после -- считается комментарием."},
+   {"q":"Какая основная защита от SQL injection?","o":["Prepared statements (параметризованные запросы)","HTTPS","robots.txt","Удаление кавычек в JavaScript"],"a":0,"e":"Структура запроса и данные отправляются отдельно."},
+   {"q":"Почему срабатывает атака CSRF?","o":["Потому что браузер сам добавляет cookie сайта к запросам на него","Потому что пароль слабый","Потому что нет HTTPS","Потому что используется JSON"],"a":0,"e":"Запрос, отправленный чужим сайтом, тоже уходит с cookie сессии жертвы."},
+   {"q":"Как появляется сессионный ключ в TLS 1.3?","o":["Обе стороны вычисляют его по Диффи–Хеллману (ECDHE)","Сервер отправляет его открытым текстом","Он записан внутри сертификата","Браузер запрашивает его у CA"],"a":0,"e":"Стороны обмениваются долями ключа, а общий ключ не передаётся."},
+   {"q":"Что делает заголовок <code>Strict-Transport-Security</code>?","o":["Заставляет браузер заходить на сайт только по HTTPS","Выдаёт сертификат","Делает cookie HttpOnly","Убирает сайт из индексации"],"a":0,"e":"HSTS — только HTTPS в течение max-age."},
+   {"q":"Каким тегом задаётся картинка в карточке ссылки в Telegram?","o":["&lt;meta property=\"og:image\"&gt;","&lt;meta name=\"keywords\"&gt;","&lt;link rel=\"icon\"&gt;","&lt;img alt&gt;"],"a":0,"e":"Свойство og:image протокола Open Graph."},
+   {"q":"Для чего нужен <code>link rel=\"canonical\"</code>?","o":["Чтобы указать главный из нескольких URL с одним содержимым","Чтобы ускорить страницу","Чтобы подключить сертификат","Чтобы подключить CSS"],"a":0,"e":"Дубли URL (например, ?utm=…) не дробят рейтинг."},
+   {"q":"Какой JSON-текст верен?","o":["{\"ism\": \"Ali\", \"yosh\": 20}","{'ism': 'Ali'}","{ism: \"Ali\"}","{\"ism\": \"Ali\",}"],"a":0,"e":"Ключи и строки в двойных кавычках, без запятой в конце."}]
   </script></div>
 </section>
 
@@ -1620,7 +1620,7 @@ xmlOqi(xml).forEach(function (t) {
     <li><b>XML и JSON.</b> Запишите данные своего варианта (не менее 5 записей) в обоих форматах, сравните объём (в байтах), прочитайте оба в JS и выведите на страницу таблицей (по образцу упражнений 3–4 из этого урока).</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Сайт университетской библиотеки: каталог книг (название, автор, год, наличие).","Платформа онлайн-курсов: курсы (название, преподаватель, продолжительность, цена).","Кафе в Андижане: меню (еда, категория, цена, доступность).","Автосалон: автомобили (модель, год, цена, цвет).","Городской спортивный клуб: расписание занятий (вид спорта, тренер, день, время).","Кинотеатр: сеансы (фильм, зал, время, стоимость билета).","Место жительства студентов: номера комнат (номер, этаж, количество мест, свободное место).","Книжный магазин: новые книги (название, жанр, цена, количество страниц).","Мобильный оператор: тарифы (наименование, интернет GB, минуты, ежемесячная плата).","Туристическое агентство: путешествия (город, количество дней, цена, звезда отеля).","Аптека: лекарства (наименование, производитель, цена, рецепт).","Онлайн-магазин фермерского рынка: продукты (наименование, цена в кг, территория, количество)."]
+  ["Сайт университетской библиотеки: каталог книг (название, автор, год, наличие).","Платформа онлайн-курсов: курсы (название, преподаватель, длительность, цена).","Кафе в Андижане: меню (блюдо, категория, цена, наличие).","Автосалон: автомобили (модель, год, цена, цвет).","Городской спортклуб: расписание тренировок (вид спорта, тренер, день, время).","Кинотеатр: сеансы (фильм, зал, время, цена билета).","Студенческое общежитие: комнаты (номер, этаж, число мест, свободные места).","Книжный магазин: новинки (название, жанр, цена, число страниц).","Мобильный оператор: тарифы (название, интернет ГБ, минуты, абонплата).","Турагентство: туры (город, число дней, цена, звёзды отеля).","Аптека: лекарства (название, производитель, цена, нужен ли рецепт).","Интернет-магазин фермерского рынка: продукты (название, цена за кг, регион, наличие)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1842,7 +1842,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1965,7 +1965,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

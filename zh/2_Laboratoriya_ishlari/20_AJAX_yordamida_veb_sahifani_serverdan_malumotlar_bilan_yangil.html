@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/20_AJAX_yordamida_veb_sahifani_serverdan_malumotlar_bilan_yangil.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/2_Laboratoriya_ishlari/20_AJAX_yordamida_veb_sahifani_serverdan_malumotlar_bilan_yangil.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/2_Laboratoriya_ishlari/20_AJAX_yordamida_veb_sahifani_serverdan_malumotlar_bilan_yangil.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/2_Laboratoriya_ishlari/20_AJAX_yordamida_veb_sahifani_serverdan_malumotlar_bilan_yangil.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/20_AJAX_yordamida_veb_sahifani_serverdan_malumotlar_bilan_yangil.html">
 </head>
 <body data-prog="veb">
-<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "veb", "title": "借助 AJAX 用服务器数据更新网页（异步请求）", "lead": "Telegram收到新消息，你在Instagram点“赞”，在Uzum点“显示更多”——页面却一次都没有“变白”重新加载。这就是<b>AJAX</b>：JavaScript在后台只从服务器取所需的数据（JSON），更新页面的一部分。今天你将用<code>fetch</code>、<code>async/await</code>和经典的<code>XMLHttpRequest</code>编写8个实时任务和一个迷你聊天室。", "duration": "2 个学时（80 分钟）", "goals": ["借助网络日志（Network）解释传统页面加载与AJAX请求的区别", "用fetch()和async/await发送GET请求，并把JSON响应输出到DOM", "正确处理加载状态、HTTP错误（r.ok）和网络错误", "在POST请求中发送JSON，并在PHP端通过php://input接收", "用encodeURIComponent编码查询参数，并用AJAX构建搜索和分页", "用XMLHttpRequest编写旧式请求，并与fetch进行比较"], "plan": ["借助 AJAX 用服务器数据更新网页（异步请求）"], "file": "20_AJAX_yordamida_veb_sahifani_serverdan_malumotlar_bilan_yangil.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A20", "kind": "laboratoriya", "num": 20, "prog": "veb", "title": "借助 AJAX 用服务器数据更新网页（异步请求）", "lead": "Telegram收到新消息，你在Instagram点“赞”，在Uzum点“显示更多”——页面却一次都没有“变白”重新加载。这就是<b>AJAX</b>：JavaScript在后台只从服务器取所需的数据（JSON），更新页面的一部分。今天你将用<code>fetch</code>、<code>async/await</code>和经典的<code>XMLHttpRequest</code>编写8个实时任务和一个迷你聊天室。", "duration": "2课时（80分钟）", "goals": ["借助网络日志（Network）解释传统页面加载与AJAX请求的区别", "用fetch()和async/await发送GET请求，并把JSON响应输出到DOM", "正确处理加载状态、HTTP错误（r.ok）和网络错误", "在POST请求中发送JSON，并在PHP端通过php://input接收", "用encodeURIComponent编码查询参数，并用AJAX构建搜索和分页", "用XMLHttpRequest编写旧式请求，并与fetch进行比较"], "plan": ["借助 AJAX 用服务器数据更新网页（异步请求）"], "file": "20_AJAX_yordamida_veb_sahifani_serverdan_malumotlar_bilan_yangil.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo"></></span><span>Web 编程入门</span></a>
@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"AJAX","d":"Asynchronous JavaScript and XML — sahifani qayta yuklamasdan, JS orqali fonda server bilan ma’lumot almashish usuli. Bugun ko‘pincha JSON bilan."},
-   {"t":"Asinxron (asynchronous)","d":"So‘rov yuborilgach, javobni kutib turmasdan kod davom etadi; javob kelganda alohida funksiya (callback, then, await’dan keyingi qism) ishlaydi. Sahifa «muzlamaydi»."},
-   {"t":"fetch()","d":"Zamonaviy so‘rov API’si. Promise qaytaradi: <code>fetch(url, {method, headers, body})</code> → Response."},
-   {"t":"Promise","d":"Kelajakdagi natija «va’dasi»: pending → fulfilled yoki rejected. <code>.then()</code>, <code>.catch()</code> yoki <code>await</code> bilan o‘qiladi."},
-   {"t":"async / await","d":"Promise bilan ishlashning qulay yozuvi: <code>const r = await fetch(url);</code> — kod ketma-ket ko‘rinadi, lekin sahifani to‘xtatmaydi. await faqat async funksiya ichida (yoki modulda)."},
-   {"t":"JSON","d":"JavaScript Object Notation — ma’lumot almashish matn formati. JS: <code>JSON.stringify</code> / <code>r.json()</code>; PHP: <code>json_encode</code> / <code>json_decode</code>."},
-   {"t":"XMLHttpRequest (XHR)","d":"AJAX’ning klassik API’si (2000-yillar). Hodisalarga asoslangan: <code>open → send → onload</code>. Hozir ham ishlaydi, lekin yangi kodda fetch afzal."},
-   {"t":"HTTP status kodi","d":"200 — OK, 201 — yaratildi, 400 — noto‘g‘ri so‘rov, 404 — topilmadi, 500 — server xatosi. fetch 404/500 da ham «muvaffaqiyatli» tugaydi — <code>r.ok</code> ni tekshiring!"}
+   {"t":"AJAX","d":"Asynchronous JavaScript and XML——不重新加载页面、用 JS 在后台与服务器交换数据的方式。如今多用 JSON。"},
+   {"t":"异步（asynchronous）","d":"请求发出后，代码不等响应就继续执行；响应到达时运行单独的函数（callback、then、await 之后的部分）。页面不会“卡住”。"},
+   {"t":"fetch()","d":"现代请求 API。返回 Promise：<code>fetch(url, {method, headers, body})</code> → Response。"},
+   {"t":"Promise","d":"对未来结果的“承诺”：pending → fulfilled 或 rejected。用 <code>.then()</code>、<code>.catch()</code> 或 <code>await</code> 读取。"},
+   {"t":"async / await","d":"使用 Promise 的便捷写法：<code>const r = await fetch(url);</code>——代码看起来是顺序的，却不会阻塞页面。await 只能用在 async 函数（或模块）中。"},
+   {"t":"JSON","d":"JavaScript Object Notation——数据交换的文本格式。JS：<code>JSON.stringify</code> / <code>r.json()</code>；PHP：<code>json_encode</code> / <code>json_decode</code>。"},
+   {"t":"XMLHttpRequest (XHR)","d":"AJAX 的经典 API（2000 年代）。基于事件：<code>open → send → onload</code>。现在仍可用，但新代码首选 fetch。"},
+   {"t":"HTTP 状态码","d":"200——OK，201——已创建，400——请求错误，404——未找到，500——服务器错误。遇到 404/500，fetch 也算“成功”结束——请检查 <code>r.ok</code>！"}
   ]
   </script></div>
 </section>
@@ -823,7 +823,7 @@ $matn = <span class="tb">trim</span>($d[<span class="ts">'matn'</span>] ?? <span
     </style>
     <div class="a20-g">
       <div class="a20-br" data-k="old"><div class="a20-bar"><i></i><i></i><i></i><span class="a20-url">andijon.uz/post.php?id=42</span></div><div class="a20-sp"></div><div class="a20-pg"></div><div class="a20-tag">🐢 传统方式：表单 → 服务器 → <b>整个页面</b>重新加载</div></div>
-      <div class="a20-br" data-k="ajax"><div class="a20-bar"><i></i><i></i><i></i><span class="a20-url">andijon.uz/post.php?id=42</span><span class="a20-clock">⏱ <span>0.0</span>在</span></div><div class="a20-sp"></div><div class="a20-pg"></div><div class="a20-frz">🥶 界面冻结——正在等待响应</div><div class="a20-tag">⚡ AJAX：fetch → 服务器 → <b>仅 JSON</b></div></div>
+      <div class="a20-br" data-k="ajax"><div class="a20-bar"><i></i><i></i><i></i><span class="a20-url">andijon.uz/post.php?id=42</span><span class="a20-clock">⏱ <span>0.0</span>s</span></div><div class="a20-sp"></div><div class="a20-pg"></div><div class="a20-frz">🥶 界面冻结——正在等待响应</div><div class="a20-tag">⚡ AJAX：fetch → 服务器 → <b>仅 JSON</b></div></div>
     </div>
     <div class="row" style="margin-top:10px"><label style="font-size:.85rem"><input type="checkbox" class="a20-sync"> 同步请求（已过时的 <code>xhr.open(…, false)</code>）</label><button type="button" class="btn sm a20-clr">🧹 清空日志</button></div>
     <div class="a20-tot"><div class="a20-t-old"></div><div class="a20-t-ajax"></div></div>
@@ -834,14 +834,14 @@ $matn = <span class="tb">trim</span>($d[<span class="ts">'matn'</span>] ?? <span
   (function(){
     var w=document.getElementById('a20-net'); if(!w) return;
     function q(s){return w.querySelector(s);}
-    var IZ=[['@nodira','Zo‘r loyiha! 🔥'],['@sardor_dev','Kodini GitHub’ga qo‘yasizmi?'],['@madina','Dizayn juda chiroyli 😍'],['@jasur','Men ham shunday qilmoqchiman'],['@aziza_k','Qaysi freymvork ishlatdingiz?'],['@bobur','Omad! 👏']];
+    var IZ=[['@nodira','很棒的项目！🔥'],['@sardor_dev','代码会放到 GitHub 上吗？'],['@madina','设计太漂亮了 😍'],['@jasur','我也想这么做'],['@aziza_k','你用的是哪个框架？'],['@bobur','祝你好运！👏']];
     var S={old:{lk:128,on:false,iz:[['@aziza_k','Tabriklayman!']],n:0},ajax:{lk:128,on:false,iz:[['@aziza_k','Tabriklayman!']],n:0}};
     var LOG=[], tot={old:{r:0,kb:0,ms:0},ajax:{r:0,kb:0,ms:0}}, frozen=false, t0=Date.now(), last=0, izId=17;
     function esc(s){return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
     function page(k,yangi){
       var s=S[k], pg=w.querySelector('[data-k='+k+'] .a20-pg');
-      pg.innerHTML='<div class="a20-post"><b>@andijon_dev</b> · 2 soat<p style="margin:6px 0">Talabalar uchun dars jadvali ilovasini yaratdim 🚀</p>'+
-        '<div class="row"><button type="button" class="btn sm a20-like"><span class="a20-lk'+(s.on?' on':'')+'">'+(s.on?'❤':'🤍')+'</span> '+s.lk+'</button><button type="button" class="btn sm a20-iz">💬 Yangi izohlar</button></div>'+
+      pg.innerHTML='<div class="a20-post"><b>@andijon_dev</b> · 2 小时<p style="margin:6px 0">我做了一个给学生用的课程表应用 🚀</p>'+
+        '<div class="row"><button type="button" class="btn sm a20-like"><span class="a20-lk'+(s.on?' on':'')+'">'+(s.on?'❤':'🤍')+'</span> '+s.lk+'</button><button type="button" class="btn sm a20-iz">💬 新评论</button></div>'+
         '<ul>'+s.iz.map(function(x,i){return '<li'+(yangi&&i===s.iz.length-1?' class="yangi"':'')+'><b>'+esc(x[0])+'</b> '+esc(x[1])+'</li>';}).join('')+'</ul></div>';
     }
     function add(k,m,u,st,tur,kb,ms,det){
@@ -849,10 +849,10 @@ $matn = <span class="tb">trim</span>($d[<span class="ts">'matn'</span>] ?? <span
     }
     function draw(){
       q('.a20-tb').innerHTML=LOG.map(function(x,i){return '<tr data-i="'+i+'"><td>'+(i+1)+'</td><td>'+(x.k==='old'?'🐢':'⚡')+'</td><td>'+x.m+'</td><td>'+esc(x.u)+'</td><td style="color:'+(x.st<300?'var(--ok)':x.st<400?'var(--warn)':'var(--bad)')+'">'+x.st+'</td><td>'+x.tur+'</td><td>'+x.kb.toFixed(1)+' KB</td><td>'+x.ms+' ms</td></tr>';}).join('');
-      ['old','ajax'].forEach(function(k){var t=tot[k];q('.a20-t-'+k).innerHTML=(k==='old'?'🐢 Klassik':'⚡ AJAX')+': <b>'+t.r+'</b> so‘rov · <b>'+t.kb.toFixed(1)+' KB</b> · <b>'+t.ms+' ms</b>';});
+      ['old','ajax'].forEach(function(k){var t=tot[k];q('.a20-t-'+k).innerHTML=(k==='old'?'🐢 经典方式':'⚡ AJAX')+': <b>'+t.r+'</b> 请求 · <b>'+t.kb.toFixed(1)+' KB</b> · <b>'+t.ms+' ms</b>';});
     }
     function rnd(a,b){return a+Math.floor(Math.random()*(b-a));}
-    var HTML='<!doctype html>\n<html lang="uz">\n<head><link rel="stylesheet" href="style.css"> …\n<body> … butun sahifa: menyu, post, rasm, izohlar, futer … (≈ 47 KB)';
+    var HTML='<!doctype html>\n<html lang="uz">\n<head><link rel="stylesheet" href="style.css"> …\n<body> … 整个页面：菜单、帖子、图片、评论、页脚……（≈ 47 KB）';
     function klassik(amal){
       var br=w.querySelector('[data-k=old]'), pg=br.querySelector('.a20-pg'); if(br.classList.contains('busy')) return;
       br.classList.add('busy'); pg.classList.add('reload');
@@ -861,12 +861,12 @@ $matn = <span class="tb">trim</span>($d[<span class="ts">'matn'</span>] ?? <span
       else { add('old','GET','/post.php?id=42&izohlar=yangi',200,'document',46.9,t2,'GET /post.php?id=42&izohlar=yangi\n\n← 200 OK  text/html\n'+HTML); }
       setTimeout(function(){
         if(amal==='like'){ add('old','GET','/post.php?id=42',200,'document',46.8,t2,'GET /post.php?id=42\n\n← 200 OK  text/html\n'+HTML); }
-        add('old','GET','/style.css',304,'stylesheet',0.3,rnd(20,45),'GET /style.css\nIf-None-Match: "5f2a"\n\n← 304 Not Modified (keshdan olindi, lekin baribir so‘raldi)');
+        add('old','GET','/style.css',304,'stylesheet',0.3,rnd(20,45),'GET /style.css\nIf-None-Match: "5f2a"\n\n← 304 Not Modified（取自缓存，但仍然发了请求）');
         add('old','GET','/app.js',304,'script',0.3,rnd(20,45),'GET /app.js\n\n← 304 Not Modified');
         add('old','GET','/foto/42.jpg',304,'image',0.3,rnd(20,45),'GET /foto/42.jpg\n\n← 304 Not Modified');
         if(amal==='like'){s.on=!s.on;s.lk+=s.on?1:-1;} else {s.iz.push(IZ[s.n++%IZ.length]);}
         page('old',amal!=='like'); pg.classList.remove('reload'); br.classList.remove('busy');
-        pg.insertAdjacentHTML('afterbegin','<div style="font-size:.72rem;color:var(--warn)">↑ sahifa qayta chizildi, aylantirish holati boshiga qaytdi</div>');
+        pg.insertAdjacentHTML('afterbegin','<div style="font-size:.72rem;color:var(--warn)">↑ 页面重绘，滚动位置回到了顶部</div>');
       }, t1+t2);
     }
     function ajax(amal){
@@ -885,7 +885,7 @@ $matn = <span class="tb">trim</span>($d[<span class="ts">'matn'</span>] ?? <span
       if(b&&br){ var k=br.dataset.k, amal=b.classList.contains('a20-like')?'like':b.classList.contains('a20-iz')?'iz':null; if(!amal) return; if(k==='old') klassik(amal); else ajax(amal); return; }
       var tr=e.target.closest('tbody tr'); if(tr){ var x=LOG[+tr.dataset.i]; q('.a20-det').textContent=x.det; }
     });
-    q('.a20-clr').addEventListener('click',function(){LOG=[];tot={old:{r:0,kb:0,ms:0},ajax:{r:0,kb:0,ms:0}};draw();q('.a20-det').textContent='Jurnal tozalandi.';});
+    q('.a20-clr').addEventListener('click',function(){LOG=[];tot={old:{r:0,kb:0,ms:0},ajax:{r:0,kb:0,ms:0}};draw();q('.a20-det').textContent='日志已清空。';});
     setInterval(function(){ if(!frozen){ last=(Date.now()-t0)/1000; q('.a20-clock span').textContent=last.toFixed(1);} },100);
     page('old'); page('ajax'); draw();
   })();
@@ -951,11 +951,11 @@ yukla('KI-21');
 
   <h3>测试：先预测，再验证</h3>
   <div class="w-trials" data-title="先说出结果"><script type="application/json">
-  [{"t":"Asinxronlik tartibi","task":"<pre class=\"code\">console.log('A');\nfetch('/api/x.php').then(() =&gt; console.log('B'));\nconsole.log('C');</pre>","predict":{"q":"Konsolda qanday tartibda chiqadi?","o":["A C B","A B C","B A C","A C"],"a":0},"result":"<code>A</code>, <code>C</code>, <code>B</code>","why":"fetch so‘rovni yuboradi va darhol Promise qaytaradi; kod kutmasdan <code>C</code> ni chiqaradi. <code>B</code> — javob kelgandan keyin.","more":"Shu sababli fetch’dan keyingi qatorda javob hali yo‘q — ma’lumot bilan ishlash then/await ichida bo‘lishi kerak."},
-   {"t":"404 va catch","task":"<pre class=\"code\">fetch('/api/yoq.php')          // server 404 qaytaradi\n  .then(r =&gt; console.log('then', r.status, r.ok))\n  .catch(() =&gt; console.log('catch'));</pre>","predict":{"q":"Nima chiqadi?","o":["then 404 false","catch","then 404 true","Hech narsa"],"a":0},"result":"<code>then 404 false</code>","why":"fetch faqat <b>tarmoq</b> xatosida (server ishlamasa, internet uzilsa) rad etiladi. HTTP xato kodi — baribir «javob».","more":"Shuning uchun har doim <code>if (!r.ok) throw new Error(…)</code>."},
-   {"t":"await’siz","task":"<pre class=\"code\">async function f() {\n  const r = fetch('/api/ism.php');\n  document.title = r;\n}</pre>","predict":{"q":"Sarlavhada nima yoziladi?","o":["[object Promise]","Serverdan kelgan ism","undefined","错误"],"a":0},"result":"<code>[object Promise]</code>","why":"await bo‘lmasa, r — javob emas, Promise. Uni satrga aylantirsangiz, «[object Promise]» chiqadi.","more":"To‘g‘risi: <code>const r = await fetch(…); const d = await r.json();</code> — ikkala joyda ham await."},
-   {"t":"Tanani ikki marta o‘qish","task":"<pre class=\"code\">const r = await fetch('/api/x.php');\nconsole.log(await r.text());\nconst d = await r.json();</pre>","predict":{"q":"Uchinchi qatorda nima bo‘ladi?","o":["TypeError: tana allaqachon o‘qilgan","JSON obyekt","Bo‘sh satr","null"],"a":0},"result":"<b>TypeError</b>: body stream already read (Failed to execute 'json'…)","why":"Response tanasi — oqim, uni faqat bir marta o‘qish mumkin.","more":"Kerak bo‘lsa: <code>const t = await r.text(); const d = JSON.parse(t);</code> yoki <code>r.clone()</code>."},
-   {"t":"Promise.all","task":"<pre class=\"code\">const [a, b] = await Promise.all([\n  fetch('/api/talaba.php?id=7').then(r =&gt; r.json()),\n  fetch('/api/baholar.php?id=7').then(r =&gt; r.json())\n]);  // har biri ~300 ms</pre>","predict":{"q":"Taxminan qancha vaqt ketadi?","o":["~300 ms","~600 ms","~150 ms","~900 ms"],"a":0},"result":"≈ 300 ms","why":"Ikkala so‘rov <b>bir vaqtda</b> yuboriladi; Promise.all eng sekinini kutadi. Ketma-ket ikki await esa ~600 ms oladi.","more":"Diqqat: so‘rovlardan biri rad etilsa, Promise.all ham rad etiladi. Har birining natijasi kerak bo‘lsa — Promise.allSettled."}]
+  [{"t":"异步执行顺序","task":"<pre class=\"code\">console.log('A');\nfetch('/api/x.php').then(() =&gt; console.log('B'));\nconsole.log('C');</pre>","predict":{"q":"控制台按什么顺序输出？","o":["A C B","A B C","B A C","A C"],"a":0},"result":"<code>A</code>, <code>C</code>, <code>B</code>","why":"fetch 发出请求并立即返回 Promise；代码不等待就输出 <code>C</code>。<code>B</code> 在响应到达后输出。","more":"因此在 fetch 的下一行还没有响应——处理数据必须放在 then/await 里。"},
+   {"t":"404 与 catch","task":"<pre class=\"code\">fetch('/api/yoq.php')          // 服务器返回 404\n  .then(r =&gt; console.log('then', r.status, r.ok))\n  .catch(() =&gt; console.log('catch'));</pre>","predict":{"q":"输出什么？","o":["then 404 false","catch","then 404 true","什么都没有"],"a":0},"result":"<code>then 404 false</code>","why":"fetch 只在<b>网络</b>错误（服务器没开、断网）时拒绝。HTTP 错误码仍然算“响应”。","more":"因此一定要写 <code>if (!r.ok) throw new Error(…)</code>。"},
+   {"t":"缺少 await","task":"<pre class=\"code\">async function f() {\n  const r = fetch('/api/ism.php');\n  document.title = r;\n}</pre>","predict":{"q":"标题里会写入什么？","o":["[object Promise]","服务器返回的姓名","undefined","错误"],"a":0},"result":"<code>[object Promise]</code>","why":"没有 await，r 不是响应而是 Promise。把它转成字符串就得到“[object Promise]”。","more":"正确写法：<code>const r = await fetch(…); const d = await r.json();</code>——两处都要 await。"},
+   {"t":"读取两次响应体","task":"<pre class=\"code\">const r = await fetch('/api/x.php');\nconsole.log(await r.text());\nconst d = await r.json();</pre>","predict":{"q":"第三行会发生什么？","o":["TypeError：响应体已被读取过","JSON 对象","空字符串","null"],"a":0},"result":"<b>TypeError</b>: body stream already read (Failed to execute 'json'…)","why":"Response 的响应体是一个流，只能读取一次。","more":"如有需要：<code>const t = await r.text(); const d = JSON.parse(t);</code> 或 <code>r.clone()</code>。"},
+   {"t":"Promise.all","task":"<pre class=\"code\">const [a, b] = await Promise.all([\n  fetch('/api/talaba.php?id=7').then(r =&gt; r.json()),\n  fetch('/api/baholar.php?id=7').then(r =&gt; r.json())\n]);  // 每个约 300 ms</pre>","predict":{"q":"大约需要多长时间？","o":["~300 ms","~600 ms","~150 ms","~900 ms"],"a":0},"result":"≈ 300 ms","why":"两个请求<b>同时</b>发出；Promise.all 等待最慢的那个。而连续两个 await 要约 600 ms。","more":"注意：只要有一个请求被拒绝，Promise.all 也会拒绝。如果需要每个请求的结果，用 Promise.allSettled。"}]
   </script></div>
 </section>
 
@@ -990,9 +990,9 @@ window.fetch = (url, o = {}) => {
 const lenta = document.querySelector('#lenta');
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"return window.SERVER.log.some(function(x){return x.m==='GET'&&x.url==='/api/yangiliklar.php'})","nom":"GET /api/yangiliklar.php so‘rovi yuborilgan"},
-   {"js":"return document.querySelectorAll('#lenta li').length===4","nom":"#lenta da 4 ta <li>"},
-   {"js":"var l=document.querySelectorAll('#lenta li');return l.length===4&&/Stipendiya oshirildi/.test(l[0].textContent)&&/12\\.11/.test(l[0].textContent)&&/Futbol/.test(l[3].textContent)","nom":"Sarlavha va sana chiqqan, tartib serverdagidek"}
+   {"js":"return window.SERVER.log.some(function(x){return x.m==='GET'&&x.url==='/api/yangiliklar.php'})","nom":"已发送 GET /api/yangiliklar.php 请求"},
+   {"js":"return document.querySelectorAll('#lenta li').length===4","nom":"#lenta 中有 4 个 <li>"},
+   {"js":"var l=document.querySelectorAll('#lenta li');return l.length===4&&/Stipendiya oshirildi/.test(l[0].textContent)&&/12\\.11/.test(l[0].textContent)&&/Futbol/.test(l[3].textContent)","nom":"显示标题和日期，顺序与服务器一致"}
   ]</script></div>
   <details class="qa"><summary>💡 任务 1 参考答案</summary>
   <pre class="code">fetch('/api/yangiliklar.php')
@@ -1028,10 +1028,10 @@ async function yukla() {
 yukla();
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"return window.SERVER.log.some(function(x){return x.url==='/api/talabalar.php?guruh=KI-21'})","nom":"So‘rov: /api/talabalar.php?guruh=KI-21"},
-   {"js":"var l=document.querySelectorAll('#royxat li');return l.length===3&&/Dilnoza Ergasheva/.test(l[0].textContent)&&/92/.test(l[0].textContent)","nom":"#royxat da 3 ta talaba, «Ism — ball»"},
-   {"js":"var h=document.querySelector('#holat');return document.querySelectorAll('#royxat li').length>0&&(h.hidden||window.getComputedStyle(h).display==='none')","nom":"Javobdan keyin #holat yashirilgan"},
-   {"js":"var s=document.scripts[document.scripts.length-1].textContent;return /async\\s+function/.test(s)&&/await\\s+fetch/.test(s)&&/await\\s+\\w+\\.json\\(\\)/.test(s)","nom":"async funksiya, await fetch va await r.json() ishlatilgan"}
+   {"js":"return window.SERVER.log.some(function(x){return x.url==='/api/talabalar.php?guruh=KI-21'})","nom":"请求：/api/talabalar.php?guruh=KI-21"},
+   {"js":"var l=document.querySelectorAll('#royxat li');return l.length===3&&/Dilnoza Ergasheva/.test(l[0].textContent)&&/92/.test(l[0].textContent)","nom":"#royxat 中有 3 名学生，格式“姓名 — 分数”"},
+   {"js":"var h=document.querySelector('#holat');return document.querySelectorAll('#royxat li').length>0&&(h.hidden||window.getComputedStyle(h).display==='none')","nom":"响应后隐藏 #holat"},
+   {"js":"var s=document.scripts[document.scripts.length-1].textContent;return /async\\s+function/.test(s)&&/await\\s+fetch/.test(s)&&/await\\s+\\w+\\.json\\(\\)/.test(s)","nom":"使用了 async 函数、await fetch 和 await r.json()"}
   ]</script></div>
 
   <div class="w-web" data-title="3. 捕获错误：服务器 500" data-desc="/api/kurs.php（汇率）在第一次请求时返回 500（服务器忙）。检查 r.ok：出错时显示 .xato 元素，在其中写入状态码（例如“⚠ 服务器错误：500”），并显示 #qayta 按钮。点击 #qayta 时重新发送请求；响应成功时向 #kurs 写入 «1 USD = … so‘m»。" data-height="190" data-rows="12">
@@ -1070,11 +1070,11 @@ async function yukla() {
 yukla();
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var x=document.querySelector('.xato');return !x.hidden&&window.getComputedStyle(x).display!=='none'&&/500/.test(x.textContent)","nom":".xato ko‘rinadi va ichida 500 kodi bor"},
-   {"js":"return !/undefined/.test(document.querySelector('#kurs').textContent)","nom":"#kurs ga «undefined» yozilmagan"},
-   {"js":"var b=document.querySelector('#qayta');return !b.hidden&&window.getComputedStyle(b).display!=='none'","nom":"#qayta tugmasi ko‘rsatilgan"},
-   {"js":"var n=window.SERVER.log.length;document.querySelector('#qayta').click();return window.SERVER.log.length===n+1&&window.SERVER.log[n].url==='/api/kurs.php'","nom":"#qayta bosilganda so‘rov qayta yuboriladi"},
-   {"js":"return /\\.ok\\b/.test(document.scripts[document.scripts.length-1].textContent)","nom":"Kodda r.ok tekshiruvi bor"}
+   {"js":"var x=document.querySelector('.xato');return !x.hidden&&window.getComputedStyle(x).display!=='none'&&/500/.test(x.textContent)","nom":".xato 可见且包含状态码 500"},
+   {"js":"return !/undefined/.test(document.querySelector('#kurs').textContent)","nom":"#kurs 中没有写入“undefined”"},
+   {"js":"var b=document.querySelector('#qayta');return !b.hidden&&window.getComputedStyle(b).display!=='none'","nom":"显示 #qayta 按钮"},
+   {"js":"var n=window.SERVER.log.length;document.querySelector('#qayta').click();return window.SERVER.log.length===n+1&&window.SERVER.log[n].url==='/api/kurs.php'","nom":"点击 #qayta 时重新发送请求"},
+   {"js":"return /\\.ok\\b/.test(document.scripts[document.scripts.length-1].textContent)","nom":"代码中有 r.ok 检查"}
   ]</script></div>
   <details class="qa"><summary>💡 任务 3 参考答案</summary>
   <pre class="code">async function yukla() {
@@ -1121,11 +1121,11 @@ window.fetch = (url, o = {}) => {
 const forma = document.querySelector('#forma');
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var f=document.querySelector('#forma');f.matn.value='   ';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return window.SERVER.log.filter(function(x){return x.m==='POST'}).length===0","nom":"Bo‘sh matn — so‘rov yuborilmaydi"},
-   {"js":"var f=document.querySelector('#forma');f.matn.value='Zo‘r post!';var e=new window.Event('submit',{cancelable:true});f.dispatchEvent(e);var x=window.SERVER.log[window.SERVER.log.length-1];return e.defaultPrevented&&!!x&&x.m==='POST'&&x.url==='/api/izohlar.php'","nom":"POST /api/izohlar.php, sahifa qayta yuklanmaydi (preventDefault)"},
-   {"js":"var x=window.SERVER.log[window.SERVER.log.length-1];if(!x||typeof x.body!=='string')return false;var d=JSON.parse(x.body);return d.matn==='Zo‘r post!'&&d.post_id===42","nom":"Tana — JSON: {post_id: 42, matn: …}"},
-   {"js":"var x=window.SERVER.log[window.SERVER.log.length-1];if(!x)return false;var h=x.h,ct=h&&typeof h.get==='function'?h.get('content-type'):(h['Content-Type']||h['content-type']);return /application\\/json/.test(ct||'')","nom":"Sarlavha Content-Type: application/json"},
-   {"js":"return document.querySelector('#forma').matn.value===''","nom":"Yuborilgandan keyin maydon tozalangan"}
+   {"js":"var f=document.querySelector('#forma');f.matn.value='   ';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return window.SERVER.log.filter(function(x){return x.m==='POST'}).length===0","nom":"文本为空时不发请求"},
+   {"js":"var f=document.querySelector('#forma');f.matn.value='Zo‘r post!';var e=new window.Event('submit',{cancelable:true});f.dispatchEvent(e);var x=window.SERVER.log[window.SERVER.log.length-1];return e.defaultPrevented&&!!x&&x.m==='POST'&&x.url==='/api/izohlar.php'","nom":"POST /api/izohlar.php，页面不重新加载（preventDefault）"},
+   {"js":"var x=window.SERVER.log[window.SERVER.log.length-1];if(!x||typeof x.body!=='string')return false;var d=JSON.parse(x.body);return d.matn==='Zo‘r post!'&&d.post_id===42","nom":"请求体为 JSON：{post_id: 42, matn: …}"},
+   {"js":"var x=window.SERVER.log[window.SERVER.log.length-1];if(!x)return false;var h=x.h,ct=h&&typeof h.get==='function'?h.get('content-type'):(h['Content-Type']||h['content-type']);return /application\\/json/.test(ct||'')","nom":"Content-Type: application/json 头部"},
+   {"js":"return document.querySelector('#forma').matn.value===''","nom":"发送后清空输入框"}
   ]</script></div>
   <details class="qa"><summary>💡 任务 4 参考答案</summary>
   <pre class="code">forma.addEventListener('submit', async ev =&gt; {
@@ -1171,10 +1171,10 @@ window.fetch = (url, o = {}) => {
 const q = document.querySelector('#q');
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var q=document.querySelector('#q');q.value='m';q.dispatchEvent(new window.Event('input'));return window.SERVER.log.length===0","nom":"1 belgida so‘rov yuborilmaydi"},
-   {"js":"var q=document.querySelector('#q');q.value='kun';q.dispatchEvent(new window.Event('input'));var x=window.SERVER.log[window.SERVER.log.length-1];return !!x&&x.m==='GET'&&x.url==='/api/kitoblar.php?q=kun'","nom":"«kun» → GET /api/kitoblar.php?q=kun"},
-   {"js":"var q=document.querySelector('#q');q.value='C&C++';q.dispatchEvent(new window.Event('input'));var x=window.SERVER.log[window.SERVER.log.length-1];return !!x&&x.url==='/api/kitoblar.php?q=C%26C%2B%2B'","nom":"Maxsus belgilar kodlangan: q=C%26C%2B%2B"},
-   {"js":"var s=document.scripts[document.scripts.length-1].textContent;return /\\.trim\\(\\)/.test(s)&&/innerHTML|textContent|append/.test(s.split('siz shu yerdan')[1]||'')","nom":"trim() ishlatilgan va natija sahifaga chiqariladi"}
+   {"js":"var q=document.querySelector('#q');q.value='m';q.dispatchEvent(new window.Event('input'));return window.SERVER.log.length===0","nom":"只有 1 个字符时不发请求"},
+   {"js":"var q=document.querySelector('#q');q.value='kun';q.dispatchEvent(new window.Event('input'));var x=window.SERVER.log[window.SERVER.log.length-1];return !!x&&x.m==='GET'&&x.url==='/api/kitoblar.php?q=kun'","nom":"“kun” → GET /api/kitoblar.php?q=kun"},
+   {"js":"var q=document.querySelector('#q');q.value='C&C++';q.dispatchEvent(new window.Event('input'));var x=window.SERVER.log[window.SERVER.log.length-1];return !!x&&x.url==='/api/kitoblar.php?q=C%26C%2B%2B'","nom":"特殊字符已编码：q=C%26C%2B%2B"},
+   {"js":"var s=document.scripts[document.scripts.length-1].textContent;return /\\.trim\\(\\)/.test(s)&&/innerHTML|textContent|append/.test(s.split('siz shu yerdan')[1]||'')","nom":"使用了 trim()，结果显示在页面上"}
   ]</script></div>
   <details class="qa"><summary>💡 任务 5 参考答案与“debounce”（防抖）</summary>
   <pre class="code">q.addEventListener('input', async () =&gt; {
@@ -1215,10 +1215,10 @@ let sahifa = 1;
 const yana = document.querySelector('#yana');
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"return window.SERVER.log.length>0&&window.SERVER.log[0].url==='/api/mahsulotlar.php?sahifa=1'&&document.querySelectorAll('#royxat li').length===4","nom":"Ochilishda 1-sahifa: 4 ta mahsulot"},
-   {"js":"var n=window.SERVER.log.length,b=document.querySelector('#yana');b.click();var x=window.SERVER.log[n];return !!x&&x.url==='/api/mahsulotlar.php?sahifa=2'","nom":"#yana → so‘rov ?sahifa=2"},
-   {"js":"var n=window.SERVER.log.length,b=document.querySelector('#yana');b.click();b.click();return b.disabled===true&&window.SERVER.log.length===n","nom":"Yuklanayotganda tugma disabled — qayta bosish yangi so‘rov yubormaydi"},
-   {"js":"var s=document.scripts[document.scripts.length-1].textContent.split('siz shu yerdan')[1]||'';return /insertAdjacentHTML|append|\\+=/.test(s)","nom":"Yangi mahsulotlar oxiriga qo‘shiladi (eskilari o‘chirilmaydi)"}
+   {"js":"return window.SERVER.log.length>0&&window.SERVER.log[0].url==='/api/mahsulotlar.php?sahifa=1'&&document.querySelectorAll('#royxat li').length===4","nom":"打开时显示第 1 页：4 个商品"},
+   {"js":"var n=window.SERVER.log.length,b=document.querySelector('#yana');b.click();var x=window.SERVER.log[n];return !!x&&x.url==='/api/mahsulotlar.php?sahifa=2'","nom":"#yana → 请求 ?sahifa=2"},
+   {"js":"var n=window.SERVER.log.length,b=document.querySelector('#yana');b.click();b.click();return b.disabled===true&&window.SERVER.log.length===n","nom":"加载时按钮禁用——再次点击不会发新请求"},
+   {"js":"var s=document.scripts[document.scripts.length-1].textContent.split('siz shu yerdan')[1]||'';return /insertAdjacentHTML|append|\\+=/.test(s)","nom":"新商品追加到末尾（旧的不删除）"}
   ]</script></div>
   <details class="qa"><summary>💡 任务 6 参考答案</summary>
   <pre class="code">async function yukla() {
@@ -1267,10 +1267,10 @@ XMLHttpRequest.prototype.send = function (body) {
 const xhr = new XMLHttpRequest();
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"return window.SERVER.log.some(function(x){return x.via==='xhr'&&x.m==='GET'&&x.url==='/api/obhavo.php?shahar=Andijon'})","nom":"XHR orqali GET /api/obhavo.php?shahar=Andijon"},
+   {"js":"return window.SERVER.log.some(function(x){return x.via==='xhr'&&x.m==='GET'&&x.url==='/api/obhavo.php?shahar=Andijon'})","nom":"通过 XHR 发送 GET /api/obhavo.php?shahar=Andijon"},
    {"js":"return document.querySelector('#shahar').textContent.trim()==='Andijon'","nom":"#shahar — Andijon"},
-   {"js":"return document.querySelector('#harorat').textContent.replace(/\\s/g,'')==='+12°C'","nom":"#harorat — «+12°C»"},
-   {"js":"return /Bulutli/.test(document.querySelector('#holat').textContent)","nom":"#holat — serverdan kelgan tavsif"}
+   {"js":"return document.querySelector('#harorat').textContent.replace(/\\s/g,'')==='+12°C'","nom":"#harorat——“+12°C”"},
+   {"js":"return /Bulutli/.test(document.querySelector('#holat').textContent)","nom":"#holat——服务器返回的描述"}
   ]</script></div>
   <details class="qa"><summary>💡 任务 7 参考答案</summary>
   <pre class="code">xhr.open('GET', '/api/obhavo.php?shahar=' + encodeURIComponent('Andijon'));
@@ -1310,10 +1310,10 @@ const btn = document.querySelector('#like');
 const soni = document.querySelector('#soni');
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var b=document.querySelector('#like');b.click();return document.querySelector('#soni').textContent.trim()==='129'&&b.classList.contains('on')","nom":"Bosish → darhol 129 va .on (javob kutilmaydi)"},
-   {"js":"var x=window.SERVER.log[window.SERVER.log.length-1];if(!x||x.m!=='POST'||x.url!=='/api/like.php')return false;var d=JSON.parse(x.body);return d.post_id===42&&d.like===true","nom":"POST /api/like.php, tana {post_id: 42, like: true}"},
-   {"js":"var b=document.querySelector('#like');b.click();var x=window.SERVER.log[window.SERVER.log.length-1];return document.querySelector('#soni').textContent.trim()==='128'&&!b.classList.contains('on')&&!!x&&JSON.parse(x.body).like===false","nom":"Qayta bosish → 128, .on yo‘q, like: false yuborildi"},
-   {"js":"return window.SERVER.log.length===2","nom":"Har bosishga aynan bitta so‘rov"}
+   {"js":"var b=document.querySelector('#like');b.click();return document.querySelector('#soni').textContent.trim()==='129'&&b.classList.contains('on')","nom":"点击 → 立即显示 129 并加 .on（不等响应）"},
+   {"js":"var x=window.SERVER.log[window.SERVER.log.length-1];if(!x||x.m!=='POST'||x.url!=='/api/like.php')return false;var d=JSON.parse(x.body);return d.post_id===42&&d.like===true","nom":"POST /api/like.php，请求体 {post_id: 42, like: true}"},
+   {"js":"var b=document.querySelector('#like');b.click();var x=window.SERVER.log[window.SERVER.log.length-1];return document.querySelector('#soni').textContent.trim()==='128'&&!b.classList.contains('on')&&!!x&&JSON.parse(x.body).like===false","nom":"再次点击 → 128，去掉 .on，发送 like: false"},
+   {"js":"return window.SERVER.log.length===2","nom":"每次点击恰好一个请求"}
   ]</script></div>
   <details class="qa"><summary>💡 任务 8 参考答案</summary>
   <pre class="code">btn.addEventListener('click', async () =&gt; {
@@ -1400,13 +1400,13 @@ const forma = document.querySelector('#forma');
 let oxirgiId = 0;
     </script>
     <script type="application/json" class="talablar">[
-     {"js":"return window.SERVER.log.some(function(x){return x.m==='GET'&&x.url.indexOf('/api/xabarlar.php')===0})&&document.querySelectorAll('#chat .xabar').length===3","nom":"Ochilishda 3 ta xabar yuklanadi (div.xabar)"},
-     {"js":"var x=document.querySelectorAll('#chat .xabar');return x.length===3&&x[1].classList.contains('men')&&!x[0].classList.contains('men')","nom":"«Siz» xabarlari .men klassi bilan"},
-     {"js":"return document.querySelectorAll('#chat .xabar').length===3&&!document.querySelector('#chat .xabar b:not(.kim)')&&/<b>Rahmat!<\\/b>/.test(document.querySelector('#chat').textContent)","nom":"Server matni ekranlangan (<b> matn bo‘lib ko‘rinadi)"},
-     {"js":"var f=document.querySelector('#forma'),n=window.SERVER.log.length;f.matn.value='  ';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return window.SERVER.log.slice(n).every(function(x){return x.m!=='POST'})","nom":"Bo‘sh xabar yuborilmaydi"},
-     {"js":"var f=document.querySelector('#forma');f.matn.value='Salom hammaga!';var e=new window.Event('submit',{cancelable:true});f.dispatchEvent(e);var x=window.SERVER.log[window.SERVER.log.length-1];if(!e.defaultPrevented||!x||x.m!=='POST')return false;var h=x.h,ct=h&&typeof h.get==='function'?h.get('content-type'):(h['Content-Type']||h['content-type']);return JSON.parse(x.body).matn==='Salom hammaga!'&&/application\\/json/.test(ct||'')","nom":"POST JSON {matn} Content-Type bilan, sahifa qayta yuklanmaydi"},
-     {"js":"var x=document.querySelectorAll('#chat .xabar'),l=x[x.length-1];return x.length===4&&l.classList.contains('men')&&/Salom hammaga!/.test(l.textContent)&&document.querySelector('#forma').matn.value===''","nom":"Optimistik: xabar darhol .men bo‘lib qo‘shildi, maydon tozalandi"},
-     {"js":"var s=document.scripts[document.scripts.length-1].textContent.split('siz shu yerdan')[1]||'';return /setInterval\\s*\\(/.test(s)&&/keyin=/.test(s)","nom":"Polling: setInterval va ?keyin= parametri"}
+     {"js":"return window.SERVER.log.some(function(x){return x.m==='GET'&&x.url.indexOf('/api/xabarlar.php')===0})&&document.querySelectorAll('#chat .xabar').length===3","nom":"打开时加载 3 条消息（div.xabar）"},
+     {"js":"var x=document.querySelectorAll('#chat .xabar');return x.length===3&&x[1].classList.contains('men')&&!x[0].classList.contains('men')","nom":"“Siz”的消息带 .men 类"},
+     {"js":"return document.querySelectorAll('#chat .xabar').length===3&&!document.querySelector('#chat .xabar b:not(.kim)')&&/<b>Rahmat!<\\/b>/.test(document.querySelector('#chat').textContent)","nom":"服务器文本已转义（<b> 显示为文本）"},
+     {"js":"var f=document.querySelector('#forma'),n=window.SERVER.log.length;f.matn.value='  ';f.dispatchEvent(new window.Event('submit',{cancelable:true}));return window.SERVER.log.slice(n).every(function(x){return x.m!=='POST'})","nom":"空消息不发送"},
+     {"js":"var f=document.querySelector('#forma');f.matn.value='Salom hammaga!';var e=new window.Event('submit',{cancelable:true});f.dispatchEvent(e);var x=window.SERVER.log[window.SERVER.log.length-1];if(!e.defaultPrevented||!x||x.m!=='POST')return false;var h=x.h,ct=h&&typeof h.get==='function'?h.get('content-type'):(h['Content-Type']||h['content-type']);return JSON.parse(x.body).matn==='Salom hammaga!'&&/application\\/json/.test(ct||'')","nom":"带 Content-Type 的 POST JSON {matn}，页面不重新加载"},
+     {"js":"var x=document.querySelectorAll('#chat .xabar'),l=x[x.length-1];return x.length===4&&l.classList.contains('men')&&/Salom hammaga!/.test(l.textContent)&&document.querySelector('#forma').matn.value===''","nom":"乐观更新：消息立即以 .men 添加，输入框清空"},
+     {"js":"var s=document.scripts[document.scripts.length-1].textContent.split('siz shu yerdan')[1]||'';return /setInterval\\s*\\(/.test(s)&&/keyin=/.test(s)","nom":"轮询：setInterval 和 ?keyin= 参数"}
     ]</script></div>
     <details class="qa"><summary>💡 终极关卡答案（请自己写完后再看）</summary>
     <pre class="code">function qosh(x) {
@@ -1451,11 +1451,11 @@ setInterval(yangilari, 3000);</pre></details>
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"fetch() qachon Promise’ni rad etadi (catch ishlaydi)?","o":["Tarmoq xatosida (server javob bermadi, ulanish uzildi)","Server 404 qaytarganda","Server 500 qaytarganda","JSON bo‘sh bo‘lganda"],"a":0,"e":"HTTP xato kodlari ham «javob» hisoblanadi — ularni <code>r.ok</code> orqali o‘zingiz tekshirasiz."},
-   {"q":"POST bilan JSON yuborishning to‘g‘ri shakli qaysi?","o":["<code>{method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(d)}</code>","<code>{method:'POST', body: d}</code>","<code>{type:'json', data: d}</code>","<code>{method:'GET', body: JSON.stringify(d)}</code>"],"a":0,"e":"Tana satr bo‘lishi kerak; GET so‘rovda tana bo‘lmaydi."},
-   {"q":"PHP JSON tanani qanday o‘qiydi?","o":["<code>json_decode(file_get_contents('php://input'), true)</code>","<code>$_POST['json']</code>","<code>$_GET['body']</code>","<code>$_REQUEST</code>"],"a":0,"e":"$_POST faqat forma formatidagi tanani to‘ldiradi."},
-   {"q":"Foydalanuvchi qidiruvga «C&amp;C++» yozdi. URL qanday tuziladi?","o":["<code>'?q=' + encodeURIComponent(q)</code>","<code>'?q=' + q</code>","<code>'?q=' + escape(q)</code>","<code>'?q=' + q.trim()</code>"],"a":0,"e":"&amp; va + — URL’da maxsus belgilar; encodeURIComponent ularni %26 va %2B ga aylantiradi."},
-   {"q":"Optimistik UI nima?","o":["Natijani serverdan javob kelishini kutmay ko‘rsatish, xato bo‘lsa orqaga qaytarish","Faqat muvaffaqiyatli javobdan keyin ko‘rsatish","Sahifani har safar qayta yuklash","So‘rovlarni keshlash"],"a":0,"e":"Like, chat xabarlari — foydalanuvchi kechikishni sezmaydi."}]
+  [{"q":"fetch() 什么时候拒绝 Promise（执行 catch）？","o":["网络错误时（服务器无响应、连接中断）","当服务器返回 404 时","当服务器返回 500 时","JSON 为空时"],"a":0,"e":"HTTP 错误码也算“响应”——要自己用 <code>r.ok</code> 检查。"},
+   {"q":"用 POST 发送 JSON 的正确写法是哪个？","o":["<code>{method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(d)}</code>","<code>{method:'POST', body: d}</code>","<code>{type:'json', data: d}</code>","<code>{method:'GET', body: JSON.stringify(d)}</code>"],"a":0,"e":"请求体必须是字符串；GET 请求没有请求体。"},
+   {"q":"PHP 如何读取 JSON 请求体？","o":["<code>json_decode(file_get_contents('php://input'), true)</code>","<code>$_POST['json']</code>","<code>$_GET['body']</code>","<code>$_REQUEST</code>"],"a":0,"e":"只有表单格式的请求体才会填充 $_POST。"},
+   {"q":"用户在搜索框输入了“C&amp;C++”。URL 该如何拼接？","o":["<code>'?q=' + encodeURIComponent(q)</code>","<code>'?q=' + q</code>","<code>'?q=' + escape(q)</code>","<code>'?q=' + q.trim()</code>"],"a":0,"e":"&amp; 和 + 是 URL 中的特殊字符；encodeURIComponent 把它们变成 %26 和 %2B。"},
+   {"q":"什么是乐观 UI？","o":["不等服务器响应就先显示结果，出错则回滚","仅在成功响应后才显示","每次都重新加载页面","缓存请求"],"a":0,"e":"点赞、聊天消息——用户感觉不到延迟。"}]
   </script></div>
 </section>
 
@@ -1478,18 +1478,18 @@ setInterval(yangilari, 3000);</pre></details>
   <h2>自主学习</h2>
   <p>课程大纲中的自主学习主题：<b>“REST API 的概念及用 AJAX 调用它的实践作业。”</b>（6 学时）。按照你的题目，用 PHP + MySQL 创建一个小型 REST API（至少包括 GET 列表、GET 单条记录、POST、PUT 或 PATCH、DELETE；返回 JSON 响应并使用正确的状态码：200、201、400、404），再做一个用 AJAX 调用它的页面。</p>
   <div class="w-variant" data-title="个人任务"><script type="application/json">
-  ["/api/vazifalar — talabaning vazifalar ro‘yxati (to-do): bajarildi belgisini PATCH bilan almashtirish.",
-   "/api/kitoblar — kutubxona: muallif bo‘yicha filtr (?muallif=), kitobni berish/qaytarish holati.",
-   "/api/tadbirlar — universitet tadbirlari: sanaga ko‘ra saralash, ro‘yxatdan o‘tish (POST /api/tadbirlar/{id}/qatnashchi).",
-   "/api/mahsulotlar — kichik do‘kon katalogi: narx oralig‘i filtri, sahifalash (?sahifa=, ?limit=).",
-   "/api/izohlar — blog izohlari: post bo‘yicha (?post_id=), 500 belgidan uzun izohga 400 javobi.",
-   "/api/baholar — guruh jurnali: talaba bo‘yicha o‘rtacha ball endpoint’i (GET /api/talabalar/{id}/ortacha).",
-   "/api/xonalar — auditoriyalarni band qilish: vaqt to‘qnashuvida 409 Conflict javobi.",
-   "/api/retseptlar — retseptlar: ingredient bo‘yicha qidiruv, yoqtirishlar soni (PATCH).",
-   "/api/avtobuslar — shahar avtobus yo‘nalishlari va bekatlar: yo‘nalish bo‘yicha bekatlar ro‘yxati.",
-   "/api/sorovnoma — onlayn so‘rovnoma: ovoz berish (POST), natijalar foizlarda (GET), bir IP — bir ovoz.",
-   "/api/kontaktlar — telefon daftari: ism bo‘yicha jonli qidiruv (debounce bilan), raqam formatini tekshirish.",
-   "/api/futbol — Superliga jadvali: o‘yin natijasini qo‘shish (POST) va jadvalni ochkolar bo‘yicha qayta hisoblash."]
+  ["/api/vazifalar——学生的待办清单（to-do）：用 PATCH 切换完成标记。",
+   "/api/kitoblar——图书馆：按作者筛选（?muallif=）、图书借出/归还状态。",
+   "/api/tadbirlar——大学活动：按日期排序、报名（POST /api/tadbirlar/{id}/qatnashchi）。",
+   "/api/mahsulotlar——小商店目录：价格区间筛选、分页（?sahifa=、?limit=）。",
+   "/api/izohlar——博客评论：按文章查询（?post_id=），超过 500 字符的评论返回 400。",
+   "/api/baholar——小组成绩册：按学生查询平均分的接口（GET /api/talabalar/{id}/ortacha）。",
+   "/api/xonalar——教室预订：时间冲突时返回 409 Conflict。",
+   "/api/retseptlar——菜谱：按食材搜索、点赞数（PATCH）。",
+   "/api/avtobuslar——城市公交线路与站点：按线路列出站点。",
+   "/api/sorovnoma——在线投票：投票（POST）、百分比结果（GET），一个 IP 一票。",
+   "/api/kontaktlar——电话簿：按姓名实时搜索（带 debounce）、检查号码格式。",
+   "/api/futbol——超级联赛积分榜：添加比赛结果（POST）并按积分重新计算排名。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准（个人任务）</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1686,7 +1686,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1700,7 +1700,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1709,7 +1709,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1832,7 +1832,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

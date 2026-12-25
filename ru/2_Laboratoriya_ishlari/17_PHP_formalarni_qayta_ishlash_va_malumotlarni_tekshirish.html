@@ -660,14 +660,14 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"$_POST / $_GET","d":"PHP’ning superglobal massivlari. <code>method=\"post\"</code> formaning maydonlari <code>$_POST</code> ga, URL’dagi <code>?q=…</code> parametrlari <code>$_GET</code> ga tushadi. Kalit — maydonning <code>name</code> atributi."},
-   {"t":"$_SERVER['REQUEST_METHOD']","d":"Метод запроса: <code>'GET'</code> либо <code>'POST'</code>. Форма GET при первом открытии, POST при отправке. Код перезагрузки должен работать только в POST."},
-   {"t":"Validatsiya (validation)","d":"Сведения о правиле <b>совпадает</b>? (email в правильном формате, возраст от 16 до 35 лет). будет отвергнута и выйдет сообщение об ошибке."},
-   {"t":"Sanitizatsiya (sanitization)","d":"Показать данные <b>очистка</b>Удалить пробелы в начале / конце: (<code>trim</code>), стереть строки на телефоне, обезвредить символы HTML."},
-   {"t":"filter_var()","d":"Проверка готовности PHP: <code>FILTER_VALIDATE_EMAIL</code>, <code>FILTER_VALIDATE_INT</code> (с промежутком), <code>FILTER_VALIDATE_URL</code>... не совпадает <code>false</code> возвращает."},
-   {"t":"htmlspecialchars()","d":"<code>&amp; &lt; &gt; \" '</code> belgilarini HTML-entitilarga aylantiradi. Foydalanuvchi matnini sahifaga chiqarishdan oldin <b>har doim</b> ishlatiladi — XSS’dan birinchi himoya."},
-   {"t":"Вязкая форма (sticky form)","d":"В случае ошибки, форма будет воспроизводиться с введёнными пользователем значениями не заставляя вас писать все сначала."},
-   {"t":"PRG (Post/Redirect/Get)","d":"Сервер после успешного POST <code>303</code> перенаправление возвращается, браузер открывает новую страницу с GET."}
+   {"t":"$_POST / $_GET","d":"Суперглобальные массивы PHP. Поля формы <code>method=\"post\"</code> попадают в <code>$_POST</code>, параметры <code>?q=…</code> из URL — в <code>$_GET</code>. Ключ — атрибут <code>name</code> поля."},
+   {"t":"$_SERVER['REQUEST_METHOD']","d":"Метод запроса: <code>'GET'</code> или <code>'POST'</code>. При первом открытии формы — GET, при отправке — POST. Код обработки должен работать только при POST."},
+   {"t":"Валидация (validation)","d":"<b>Соответствуют</b> ли данные правилу? (email в правильном формате, возраст 16–35). Если нет — отклоняется и выводится сообщение об ошибке."},
+   {"t":"Санитизация (sanitization)","d":"<b>Очистка</b> данных: убрать пробелы в начале и конце (<code>trim</code>), удалить дефисы в телефоне, обезвредить символы HTML."},
+   {"t":"filter_var()","d":"Готовые проверки PHP: <code>FILTER_VALIDATE_EMAIL</code>, <code>FILTER_VALIDATE_INT</code> (с диапазоном), <code>FILTER_VALIDATE_URL</code>… Если не подходит, возвращают <code>false</code>."},
+   {"t":"htmlspecialchars()","d":"Превращает символы <code>&amp; &lt; &gt; \" '</code> в HTML-сущности. <b>Всегда</b> применяется перед выводом пользовательского текста на страницу — первая защита от XSS."},
+   {"t":"«Липкая» форма (sticky form)","d":"При ошибке форма выводится снова с введёнными значениями — не заставляет набирать всё заново."},
+   {"t":"PRG (Post/Redirect/Get)","d":"После успешного POST сервер возвращает перенаправление <code>303</code>, браузер открывает новую страницу через GET. Теперь F5 не отправит форму повторно."}
   ]
   </script></div>
 </section>
@@ -700,7 +700,7 @@ code{color:var(--accent)}
 
 <section class="sec" data-toc="Теоретическая справка" data-sub="Повторение">
   <h2>Теоретическая справка</h2>
-  <p class="lead-p">Форма — это «почтовый конверт» между пользователем и сервером. Браузер превращает поля в пары <code>name=qiymat</code> и отправляет их, а PHP складывает их в готовый массив. Вся остальная работа — <b>ваш код</b>.</p>
+  <p class="lead-p">Форма — это «почтовый конверт» между пользователем и сервером. Браузер превращает поля в пары <code>name=значение</code> и отправляет их, а PHP складывает их в готовый массив. Вся остальная работа — <b>ваш код</b>.</p>
   <figure class="fig">
     <svg viewBox="0 0 760 230" role="img" aria-label="Цепочка обработки формы">
       <defs><marker id="a17ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#60A5FA"/></marker></defs>
@@ -741,10 +741,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Внимание</span><p><code>header()</code> работает только <b>до того, как на страницу что-либо выведено</b>. Даже одна пустая строка в начале файла или пробел перед <code>&lt;?php</code> считается «выводом» и приводит к предупреждению «Cannot modify header information — headers already sent».</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"В браузере <code>required</code> атрибут, то на сервере вам не нужно проверять это поле.","a":false,"e":"<code>required</code> удаление в DevTools или запрос <code>curl</code> Сервер всегда проверяет это сам."},
-   {"s":"Неопределенное поле не будет отправлено на сервер.","a":true,"e":"Shuning uchun <code>isset($_POST['rozilik'])</code> bilan tekshiriladi. Belgilangan bo‘lsa, sukut bo‘yicha qiymati <code>on</code>."},
-   {"s":"<code>filter_var('0', FILTER_VALIDATE_INT)</code> natijasi <code>false</code>.","a":false,"e":"Natija — butun son <code>0</code>. Lekin <code>if (!$yosh)</code> deb tekshirsangiz, 0 ham «xato» bo‘lib qoladi. To‘g‘risi: <code>=== false</code>."},
-   {"s":"В PRG по умолчанию сервер возвращает HTML-страницу сразу после успешного POST.","a":false,"e":"PRG’da server <code>303 See Other</code> va <code>Location</code> sarlavhasini qaytaradi; sahifani brauzer alohida GET so‘rovi bilan oladi."}]
+  [{"s":"Если в браузере есть атрибут <code>required</code>, на сервере это поле проверять не нужно.","a":false,"e":"<code>required</code> можно убрать в DevTools или отправить запрос напрямую через <code>curl</code>. Сервер всегда проверяет сам."},
+   {"s":"Неотмеченный checkbox вообще не отправляется на сервер.","a":true,"e":"Поэтому его проверяют через <code>isset($_POST['rozilik'])</code>. У отмеченного значение по умолчанию — <code>on</code>."},
+   {"s":"Результат <code>filter_var('0', FILTER_VALIDATE_INT)</code> — <code>false</code>.","a":false,"e":"Результат — целое <code>0</code>. Но при проверке <code>if (!$yosh)</code> ноль тоже станет «ошибкой». Правильно: <code>=== false</code>."},
+   {"s":"В шаблоне PRG после успешного POST сервер сразу возвращает HTML-страницу.","a":false,"e":"В PRG сервер возвращает <code>303 See Other</code> и заголовок <code>Location</code>; страницу браузер получает отдельным GET-запросом."}]
   </script></div>
 </section>
 
@@ -787,7 +787,7 @@ code{color:var(--accent)}
     </div>
     <div class="a17-g">
       <div class="a17-win">
-        <div class="a17-bar"><i></i><i></i><i></i><span class="a17-url">https://ttj.adu.uz/ariza.php</span><button class="btn sm a17-f5" type="button" title="Обновить страницу">F5</button></div>
+        <div class="a17-bar"><i></i><i></i><i></i><span class="a17-url">https://ttj.adu.uz/ariza.php</span><button class="btn sm a17-f5" type="button" title="Обновить страницу">⟳ F5</button></div>
         <div class="a17-page"></div>
       </div>
       <div class="a17-side">
@@ -802,12 +802,12 @@ code{color:var(--accent)}
     var w=document.getElementById('a17-srv'); if(!w) return;
     var page=w.querySelector('.a17-page'), out=w.querySelector('pre.a17-out'), log=w.querySelector('.a17-log'), url=w.querySelector('.a17-url');
     var prg=w.querySelector('.a17-prg'), nEl=w.querySelector('.a17-n');
-    var FAK=[['','— tanlang —'],['kif','Kompyuter injiniringi'],['mat','Matematika'],['fil','Filologiya'],['tar','Tarix']];
+    var FAK=[['','— выберите —'],['kif','Компьютерный инжиниринг'],['mat','Математика'],['fil','Filologiya'],['tar','История']];
     var st={vals:{ism:'',email:'',telefon:'',yosh:'',fakultet:'',rozilik:false},xato:{},last:'GET',view:'form',tab:'req',panel:{req:'',post:'',val:'',res:''},n:0,lastBody:null};
     function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c];});}
     function enc(v){return encodeURIComponent(v).replace(/[!'()~]/g,function(c){return '%'+c.charCodeAt(0).toString(16).toUpperCase();}).replace(/%20/g,'+');}
     function addLog(t,c){var d=document.createElement('div'); if(c) d.className=c; d.textContent=t; log.appendChild(d); log.scrollTop=log.scrollHeight;}
-    function show(t){st.tab=t; w.querySelectorAll('.a17-tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);}); out.textContent=st.panel[t]||'(hali bo‘sh)';}
+    function show(t){st.tab=t; w.querySelectorAll('.a17-tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);}); out.textContent=st.panel[t]||'(пока пусто)';}
     w.querySelectorAll('.a17-tabs button').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.t);});});
     function field(lbl,name,ph){
       var v=st.vals[name], e=st.xato[name];
@@ -816,11 +816,11 @@ code{color:var(--accent)}
     function renderForm(){
       st.view='form';
       var opts=FAK.map(function(f){return '<option value="'+f[0]+'"'+(st.vals.fakultet===f[0]?' selected':'')+'>'+f[1]+'</option>';}).join('');
-      page.innerHTML='<b style="font-size:1.05rem">Заявление на получение места в ООО</b>'+
-        '<form novalidate>'+field('Ism familiya','ism','Aziza Karimova')+field('Email','email','aziza@mail.uz')+field('Telefon','telefon','+998 90 123 45 67')+field('Yosh','yosh','19')+
+      page.innerHTML='<b style="font-size:1.05rem">🏠 Заявка на место в студенческом общежитии</b>'+
+        '<form novalidate>'+field('Имя и фамилия','ism','Aziza Karimova')+field('Email','email','aziza@mail.uz')+field('Телефон','telefon','+998 90 123 45 67')+field('Возраст','yosh','19')+
         '<label>Fakultet</label><select name="fakultet"'+(st.xato.fakultet?' class="a17-bad"':'')+'>'+opts+'</select>'+(st.xato.fakultet?'<span class="a17-err">'+esc(st.xato.fakultet)+'</span>':'')+
-        '<label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" name="rozilik"'+(st.vals.rozilik?' checked':'')+'> TTJ qoidalari bilan tanishdim</label>'+(st.xato.rozilik?'<span class="a17-err">'+esc(st.xato.rozilik)+'</span>':'')+
-        '<div style="margin-top:12px"><button class="btn sm primary" type="submit">Yuborish</button></div></form>';
+        '<label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" name="rozilik"'+(st.vals.rozilik?' checked':'')+'> С правилами общежития ознакомлен</label>'+(st.xato.rozilik?'<span class="a17-err">'+esc(st.xato.rozilik)+'</span>':'')+
+        '<div style="margin-top:12px"><button class="btn sm primary" type="submit">Отправить</button></div></form>';
       page.querySelector('form').addEventListener('submit',function(ev){ev.preventDefault(); read(); send(false);});
     }
     function read(){
@@ -831,41 +831,41 @@ code{color:var(--accent)}
     function rules(v){
       var r=[], ism=v.ism.trim(), em=v.email.trim(), tel=v.telefon.replace(/[\s\-()]/g,''), y=v.yosh.trim();
       var yi=/^[+-]?(0|[1-9]\d*)$/.test(y)?parseInt(y,10):false;
-      r.push(['ism',"mb_strlen(trim($_POST['ism'])) >= 3",Array.from(ism).length>=3,'Имя должно быть не менее 3 букв']);
-      r.push(['email',"filter_var($email, FILTER_VALIDATE_EMAIL) !== false",/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(em)&&em.indexOf('..')<0,'Неверный адрес электронной почты']);
-      r.push(['telefon',"preg_match('/^\\+998\\d{9}$/', $telefon) === 1",/^\+998\d{9}$/.test(tel),'Телефон в режиме + 998XXXXXXX']);
-      r.push(['yosh',"filter_var($yosh, FILTER_VALIDATE_INT, [16..35]) !== false",yi!==false&&yi>=16&&yi<=35,'Возраст от 16 до 35 целых']);
-      r.push(['fakultet',"in_array($fakultet, ['kif','mat','fil','tar'], true)",['kif','mat','fil','tar'].indexOf(v.fakultet)>=0,'Fakultetni tanlang']);
-      r.push(['rozilik',"isset($_POST['rozilik'])",v.rozilik,'Отметьте , что вы ознакомились с правилами']);
+      r.push(['ism',"mb_strlen(trim($_POST['ism'])) >= 3",Array.from(ism).length>=3,'Имя должно содержать минимум 3 буквы']);
+      r.push(['email',"filter_var($email, FILTER_VALIDATE_EMAIL) !== false",/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(em)&&em.indexOf('..')<0,'Неверный email-адрес']);
+      r.push(['telefon',"preg_match('/^\\+998\\d{9}$/', $telefon) === 1",/^\+998\d{9}$/.test(tel),'Телефон должен быть в виде +998XXXXXXXXX']);
+      r.push(['yosh',"filter_var($yosh, FILTER_VALIDATE_INT, [16..35]) !== false",yi!==false&&yi>=16&&yi<=35,'Возраст — целое число от 16 до 35']);
+      r.push(['fakultet',"in_array($fakultet, ['kif','mat','fil','tar'], true)",['kif','mat','fil','tar'].indexOf(v.fakultet)>=0,'Выберите факультет']);
+      r.push(['rozilik',"isset($_POST['rozilik'])",v.rozilik,'Отметьте, что ознакомились с правилами']);
       return r;
     }
     function send(resend){
       var v=st.vals, pairs=[['ism',v.ism],['email',v.email],['telefon',v.telefon],['yosh',v.yosh],['fakultet',v.fakultet]];
       if(v.rozilik) pairs.push(['rozilik','on']);
       var body=pairs.map(function(p){return p[0]+'='+enc(p[1]);}).join('&');
-      st.panel.req='POST /ariza.php HTTP/1.1\nHost: ttj.adu.uz\nContent-Type: application/x-www-form-urlencoded\nContent-Length: '+body.length+'\nCookie: PHPSESSID=7f3a…\n\n'+body+'\n\n// E’tibor bering: bo‘sh joy → «+», o‘zbekcha ‘ belgisi → %E2%80%98\n// Belgilanmagan checkbox so‘rovda umuman yo‘q.';
-      st.panel.post='print_r($_POST);\n\nArray\n(\n'+pairs.map(function(p){return '    ['+p[0]+'] => '+p[1];}).join('\n')+'\n)'+(v.rozilik?'':'\n\n// [rozilik] yo‘q — isset($_POST[\'rozilik\']) === false');
+      st.panel.req='POST /ariza.php HTTP/1.1\nHost: ttj.adu.uz\nContent-Type: application/x-www-form-urlencoded\nContent-Length: '+body.length+'\nCookie: PHPSESSID=7f3a…\n\n'+body+'\n\n// Обратите внимание: пробел → «+», узбекский знак ‘ → %E2%80%98\n// Неотмеченного checkbox в запросе нет вообще.';
+      st.panel.post='print_r($_POST);\n\nArray\n(\n'+pairs.map(function(p){return '    ['+p[0]+'] => '+p[1];}).join('\n')+'\n)'+(v.rozilik?'':'\n\n// [rozilik] нет — isset($_POST[\'rozilik\']) === false');
       var r=rules(v), x={};
       st.panel.val=r.map(function(q){ if(!q[2]) x[q[0]]=q[3]; return (q[2]?'✓ ':'✕ ')+q[1]+(q[2]?'':'\n    → $xatolar[\''+q[0]+'\'] = \''+q[3]+'\';'); }).join('\n')+'\n\ncount($xatolar) = '+Object.keys(x).length;
       st.xato=x; st.last='POST';
-      addLog((resend?'⟳ QAYTA ':'')+'POST /ariza.php ('+body.length+' bayt)',resend?'w':'');
+      addLog((resend?'⟳ ПОВТОРНО ':'')+'POST /ariza.php ('+body.length+' байт)',resend?'w':'');
       if(Object.keys(x).length){
         st.panel.res='HTTP/1.1 200 OK\nContent-Type: text/html; charset=UTF-8\n\n<!-- forma QAYTA chiqarildi: -->\n<!-- • xato xabarlari maydonlar ostida -->\n<!-- • kiritilgan qiymatlar saqlangan (sticky) -->\n<!-- • har bir qiymat htmlspecialchars() dan o‘tgan -->\n<input name="ism" value="'+esc(v.ism)+'">';
-        addLog('← 200 OK: '+Object.keys(x).length+' ошибка, форма была восстановлена','b');
+        addLog('← 200 OK: '+Object.keys(x).length+' ош., форма выведена снова','b');
         renderForm(); url.textContent='https://ttj.adu.uz/ariza.php';
       } else {
         st.n++; nEl.textContent=st.n;
-        if(resend) addLog('⚠ Bazaga '+st.n+'- добавлена запись одно и то же заявление повторилось!','b'); else addLog('INSERT INTO arizalar … → id = '+st.n,'g');
+        if(resend) addLog('⚠ В базу '+st.n+'-я запись добавлена — та же заявка продублирована!','b'); else addLog('INSERT INTO arizalar … → id = '+st.n,'g');
         if(prg.checked){
-          st.panel.res='HTTP/1.1 303 See Other\nLocation: /rahmat.php\n\n// brauzer o‘zi yangi so‘rov yuboradi:\nGET /rahmat.php HTTP/1.1\nHost: ttj.adu.uz\n\nHTTP/1.1 200 OK\n<h2>Arizangiz qabul qilindi</h2>';
+          st.panel.res='HTTP/1.1 303 See Other\nLocation: /rahmat.php\n\n// браузер сам отправляет новый запрос:\nGET /rahmat.php HTTP/1.1\nHost: ttj.adu.uz\n\nHTTP/1.1 200 OK\n<h2>Ваша заявка принята</h2>';
           addLog('← 303 See Other → Location: /rahmat.php','g'); addLog('GET /rahmat.php → 200 OK','g');
           st.last='GET'; url.textContent='https://ttj.adu.uz/rahmat.php';
         } else {
-          st.panel.res='HTTP/1.1 200 OK\n\n<h2>Arizangiz qabul qilindi</h2>\n\n// ⚠ Sahifa POST javobi sifatida ko‘rsatildi.\n// Manzil satrida hali ham /ariza.php, brauzer tarixida — POST.\n// F5 bosilsa, brauzer formani QAYTA yuborishni taklif qiladi.';
-          addLog('← 200 OK (нет PRG): ответ POST страницы','w'); url.textContent='https://ttj.adu.uz/ariza.php';
+          st.panel.res='HTTP/1.1 200 OK\n\n<h2>Ваша заявка принята</h2>\n\n// ⚠ Страница показана как ответ на POST.\n// В адресной строке всё ещё /ariza.php, в истории браузера — POST.\n// При F5 браузер предложит отправить форму ПОВТОРНО.';
+          addLog('← 200 OK (без PRG): страница — ответ на POST','w'); url.textContent='https://ttj.adu.uz/ariza.php';
         }
         st.view='ok';
-        page.innerHTML='<div class="a17-ok"><b>✅ Заявление принято</b><p style="margin:6px 0 0">Спасибо. '+esc(v.ism.trim())+'Результат будет отправлен через Telegram.</p></div><p style="margin-top:12px"><button class="btn sm a17-new" type="button">Новое заявление</button></p>';
+        page.innerHTML='<div class="a17-ok"><b>✅ Ваша заявка принята</b><p style="margin:6px 0 0">Спасибо, '+esc(v.ism.trim())+'! Результат придёт в Telegram.</p></div><p style="margin-top:12px"><button class="btn sm a17-new" type="button">📝 Новая заявка</button></p>';
         page.querySelector('.a17-new').addEventListener('click',function(){ st.vals={ism:'',email:'',telefon:'',yosh:'',fakultet:'',rozilik:false}; st.xato={}; st.last='GET'; url.textContent='https://ttj.adu.uz/ariza.php'; addLog('GET /ariza.php → 200 OK (пустая форма)'); renderForm(); });
       }
       show(st.tab);
@@ -874,16 +874,16 @@ code{color:var(--accent)}
       var old=page.querySelector('.a17-dlg'); if(old) return;
       if(st.last==='POST'){
         var d=document.createElement('div'); d.className='a17-dlg';
-        d.innerHTML='<b>Подтвердить отправку формы</b><p style="margin:6px 0">Введенные вами данные будут перенаправлены. Этот процесс (например, оплата или подача заявления) может повториться.</p><button class="btn sm a17-yes" type="button">Продолжить</button> <button class="btn sm a17-no" type="button">Отменить</button>';
+        d.innerHTML='<b>Подтвердите повторную отправку формы</b><p style="margin:6px 0">Введённые вами данные будут отправлены снова. Это действие (например, платёж или заявка) может повториться.</p><button class="btn sm a17-yes" type="button">Продолжить</button> <button class="btn sm a17-no" type="button">Отмена</button>';
         page.appendChild(d);
         d.querySelector('.a17-yes').addEventListener('click',function(){ d.remove(); send(true); });
-        d.querySelector('.a17-no').addEventListener('click',function(){ d.remove(); addLog('F5 bekor qilindi'); });
+        d.querySelector('.a17-no').addEventListener('click',function(){ d.remove(); addLog('F5 отменено'); });
       } else {
-        addLog('⟳ GET '+url.textContent.replace('https://ttj.adu.uz','')+' → 200 OK (безопасное обновление, ничего не дублировалось)','g');
+        addLog('⟳ GET '+url.textContent.replace('https://ttj.adu.uz','')+' → 200 OK (безопасно обновлено, ничего не повторилось)','g');
       }
     });
-    w.querySelector('.a17-demo').addEventListener('click',function(){ st.vals={ism:' Al ',email:'aziza@mail',telefon:'90 123 45 67',yosh:'15',fakultet:'',rozilik:false}; st.xato={}; renderForm(); addLog('(namuna to‘ldirildi — endi «Yuborish» ni bosing)'); });
-    w.querySelector('.a17-demo2').addEventListener('click',function(){ st.vals={ism:'Aziza Karimova',email:'aziza.karimova@mail.uz',telefon:'+998 (90) 123-45-67',yosh:'19',fakultet:'kif',rozilik:true}; st.xato={}; renderForm(); addLog('(namuna to‘ldirildi — endi «Yuborish» ni bosing)'); });
+    w.querySelector('.a17-demo').addEventListener('click',function(){ st.vals={ism:' Al ',email:'aziza@mail',telefon:'90 123 45 67',yosh:'15',fakultet:'',rozilik:false}; st.xato={}; renderForm(); addLog('(пример заполнен — теперь нажмите «Отправить»)'); });
+    w.querySelector('.a17-demo2').addEventListener('click',function(){ st.vals={ism:'Aziza Karimova',email:'aziza.karimova@mail.uz',telefon:'+998 (90) 123-45-67',yosh:'19',fakultet:'kif',rozilik:true}; st.xato={}; renderForm(); addLog('(пример заполнен — теперь нажмите «Отправить»)'); });
     renderForm();
   })();
   </script>
@@ -996,28 +996,28 @@ $ism = $email = $telefon = $yosh = <span class="ts">''</span>;
     function run(f,s){
       var t=tr(s);
       if(f==='int'||f==='intr'){
-        if(!/^[+-]?(0|[1-9][0-9]*)$/.test(t)) return [false, t===''?'Пустая строка не целое число.':(/^[+-]?0[0-9]+$/.test(t)?'Число , начинающееся с 0 (012) не принимается как целое число (отдельный флаг нужен для восьмерки).':(/^[+-]?[0-9]*[.,eE]/.test(t)?'Ожидаемое целое число: точка, коэффициент или знак степени.':'Есть бесчисленное множество символов PHP не пересекает 12abc на 12, он полностью отклоняется.'))];
+        if(!/^[+-]?(0|[1-9][0-9]*)$/.test(t)) return [false, t===''?'Пустая строка — не целое число.':(/^[+-]?0[0-9]+$/.test(t)?'Число с ведущим 0 (012) не принимается как целое (для восьмеричных нужен отдельный флаг).':(/^[+-]?[0-9]*[.,eE]/.test(t)?'Ожидалось целое число: есть точка, запятая или знак степени.':'Есть нечисловые символы — PHP не обрезает «12abc» до 12, а отклоняет целиком.'))];
         var n=parseInt(t,10);
-        if(f==='intr'&&(n<16||n>35)) return [false,'Son to‘g‘ri, lekin min_range=16 / max_range=35 oralig‘idan tashqarida.'];
-        return [{n:n,isInt:true}, n===0?'Diqqat: natija int(0). «if (!$y)» deb yozsangiz, bu to‘g‘ri qiymat xato deb topiladi! Har doim «=== false» bilan solishtiring.':(s!==t?'Пробелы в начале/конце не учтены.':'Butun son.')];
+        if(f==='intr'&&(n<16||n>35)) return [false,'Число верное, но вне диапазона min_range=16 / max_range=35.'];
+        return [{n:n,isInt:true}, n===0?'Внимание: результат int(0). Если написать «if (!$y)», это верное значение будет принято за ошибку! Всегда сравнивайте с «=== false».':(s!==t?'Пробелы в начале и конце не учитывались.':'Целое число.')];
       }
       if(f==='float'){
-        if(!/^[+-]?((\d+(\.\d*)?)|(\.\d+))([eE][+-]?\d+)?$/.test(t)) return [false, t.indexOf(',')>=0?'Частица ожидает точку PHP , записанную с запятой (или FILTER_FLAG_ALLOW_THOUSAND и десятичный вариант).':'Это нереальное число.'];
-        var x=parseFloat(t); return [{n:(Number.isInteger(x)?String(x):String(x)),isInt:false},'Haqiqiy son.'];
+        if(!/^[+-]?((\d+(\.\d*)?)|(\.\d+))([eE][+-]?\d+)?$/.test(t)) return [false, t.indexOf(',')>=0?'Дробная часть записана через запятую — PHP ждёт точку (или FILTER_FLAG_ALLOW_THOUSAND и опция decimal).':'Не вещественное число.'];
+        var x=parseFloat(t); return [{n:(Number.isInteger(x)?String(x):String(x)),isInt:false},'Вещественное число.'];
       }
       if(f==='email'){
         var ok=/^[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+(\.[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+)*@[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(s);
-        return ok?[s,'Формат электронной почты верен результат является самой строкой.']:[false, s!==t?'Email filtri bo‘shliqlarni o‘zi olib tashlamaydi — avval trim() qiling.':'Email formati buzilgan (ikkita @, ketma-ket nuqtalar, domen yo‘q va h.k.).'];
+        return ok?[s,'Формат email верный — результат равен исходной строке.']:[false, s!==t?'Фильтр email сам не убирает пробелы — сначала сделайте trim().':'Формат email нарушен (две @, точки подряд, нет домена и т. п.).'];
       }
       if(f==='url'){
         var m=/^([a-z][a-z0-9+.-]*):\/\/([^\s\/?#]+)([^\s]*)$/i.exec(s);
-        return m?[s,'URL имеет правильную структуру (схема + хост). Примечание: фильтр не проверяет https , если это необходимо, проверьте его отдельно.']:[false, /^javascript:/i.test(s)?'javascript: нет хоста отказано. Но прежде чем ссылаться на URL, пришедший с любой схемой, проверьте схему самостоятельно!':'Нет схемы (https://) или хоста.'];
+        return m?[s,'Структура URL верна (схема + host). Замечание: фильтр не проверяет, что это «https», — при необходимости проверьте отдельно.']:[false, /^javascript:/i.test(s)?'В «javascript:» нет host — отклонено. Но прежде чем ставить в ссылку URL с любой схемой, проверьте схему сами!':'Нет схемы (https://) или host.'];
       }
       if(f==='bool'){
         var l=t.toLowerCase();
-        if(['1','true','on','yes'].indexOf(l)>=0) return [true,'1, true, on, yes → true.'];
-        if(['0','false','off','no',''].indexOf(l)>=0) return [false,'0, false, off, no и пустая строка → false.'];
-        return [false,'Логическое значение не → false. Флаг FILTER_NULL_ON_FAILURE возвращает NULL, и вы можете отличить false от неправильное значение.'];
+        if(['1','true','on','yes'].indexOf(l)>=0) return [true,'«1, true, on, yes» → true.'];
+        if(['0','false','off','no',''].indexOf(l)>=0) return [false,'«0, false, off, no» и пустая строка → false.'];
+        return [false,'Не логическое значение → false. А с флагом FILTER_NULL_ON_FAILURE вернётся NULL, и можно отличить «false» от «неверного значения».'];
       }
     }
     var NOM={int:'FILTER_VALIDATE_INT',intr:"FILTER_VALIDATE_INT, ['options' => ['min_range' => 16, 'max_range' => 35]]",float:'FILTER_VALIDATE_FLOAT',email:'FILTER_VALIDATE_EMAIL',url:'FILTER_VALIDATE_URL',bool:'FILTER_VALIDATE_BOOLEAN'};
@@ -1031,7 +1031,7 @@ $ism = $email = $telefon = $yosh = <span class="ts">''</span>;
     }
     function chipsUpd(){
       chips.innerHTML='';
-      NAMUNA[sel.value].forEach(function(v){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=v===''?'(bo‘sh)':'"'+v+'"'; b.addEventListener('click',function(){inp.value=v; upd();}); chips.appendChild(b); });
+      NAMUNA[sel.value].forEach(function(v){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=v===''?'(пусто)':'"'+v+'"'; b.addEventListener('click',function(){inp.value=v; upd();}); chips.appendChild(b); });
     }
     sel.addEventListener('change',function(){chipsUpd(); inp.value=NAMUNA[sel.value][0]; upd();});
     inp.addEventListener('input',upd);
@@ -1041,11 +1041,11 @@ $ism = $email = $telefon = $yosh = <span class="ts">''</span>;
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Что делает PHP?"><script type="application/json">
-  [{"t":"Yo‘q kalit","task":"<p>Formada <code>telefon</code> maydoni umuman yo‘q edi. Kod:</p><pre class=\"code\">$tel = $_POST['telefon'];\necho strlen($tel);</pre>","predict":{"q":"Что будет в PHP 8?","o":["Выходит 0, без сообщений","Warning: Undefined array key \"telefon\", keyin 0","Смертельная ошибка, скрипт остановился","null chiqadi"],"a":1},"result":"<b>Warning: Undefined array key \"telefon\"</b>, so‘ng <code>0</code>","why":"PHP 8 da mavjud bo‘lmagan kalitga murojaat — ogohlantirish (Warning). Qiymat <code>null</code> bo‘ladi, <code>strlen(null)</code> esa 0 (PHP 8.1+ da yana «Deprecated» ham chiqadi).","more":"Har doim <code>$_POST['telefon'] ?? ''</code> yozing."},
-   {"t":"empty() tuzog‘i","task":"<pre class=\"code\">$_POST['bolalar'] = '0';   // «nechta farzandingiz bor?»\nif (empty($_POST['bolalar'])) {\n    echo 'Maydon to‘ldirilmagan!';\n}</pre>","predict":{"q":"Что выведется на экран?","o":["Hech narsa","Maydon to‘ldirilmagan!","0","Ошибка"],"a":1},"result":"<code>Maydon to‘ldirilmagan!</code>","why":"<code>empty()</code> uchun <code>'0'</code> satri ham «bo‘sh» hisoblanadi. Foydalanuvchi to‘g‘ri javob (0) bergan bo‘lsa ham, xato chiqadi.","more":"To‘ldirilganlikni <code>trim($x) === ''</code> bilan tekshiring."},
-   {"t":"Chiqishni himoyalash","task":"<pre class=\"code\">$ism = '&lt;b&gt;Ali&lt;/b&gt; \"Vali\"';\necho htmlspecialchars($ism);</pre>","predict":{"q":"Что будет отображаться в коде страницы?","o":["<code>&lt;b&gt;Ali&lt;/b&gt; \"Vali\"</code>","<code>&amp;lt;b&amp;gt;Ali&amp;lt;/b&amp;gt; &amp;quot;Vali&amp;quot;</code>","<code>Ali Vali</code>","Bo‘sh satr"],"a":1},"result":"<code>&amp;lt;b&amp;gt;Ali&amp;lt;/b&amp;gt; &amp;quot;Vali&amp;quot;</code> — brauzerda esa matn sifatida <code>&lt;b&gt;Ali&lt;/b&gt; \"Vali\"</code>","why":"Символы превращаются в объекты: браузер отображает их не как теги, а как обычный текст."},
-   {"t":"Belgilanmagan checkbox","task":"<pre class=\"code\">&lt;input type=\"checkbox\" name=\"obuna\" value=\"ha\"&gt;\n// foydalanuvchi belgilamadi va yubordi\nvar_dump(isset($_POST['obuna']));</pre>","predict":{"q":"Natija?","o":["bool(true)","bool(false)","string(0) \"\"","string(2) \"ha\""],"a":1},"result":"<code>bool(false)</code>","why":"Неопределенное поле в запросе отсутствует ключа нет.","more":"Shuning uchun «roziman» kabi maydonlar <code>isset()</code> bilan tekshiriladi."},
-   {"t":"exit unutilsa","task":"<pre class=\"code\">if (!$xatolar) {\n    header('Location: rahmat.php', true, 303);\n}\necho 'Forma: …';\n// pastda yana 200 qator HTML</pre>","predict":{"q":"Nima bo‘ladi?","o":["Hech narsa — header() skriptni to‘xtatadi","Браузер перенаправлен, но сервер все равно выполняет код ниже","Ошибка: Неверное местоположение","Открыть страницу дважды"],"a":1},"result":"Запустить скрипт до конца","why":"<code>header()</code> faqat sarlavhani qo‘shadi, skriptni to‘xtatmaydi. Pastda bazaga yozish yoki maxfiy ma’lumot chiqarish bo‘lsa, u ham bajariladi.","more":"<code>header('Location: …'); exit;</code> — doim juft."}]
+  [{"t":"Отсутствующий ключ","task":"<p>В форме вообще не было поля <code>telefon</code>. Код:</p><pre class=\"code\">$tel = $_POST['telefon'];\necho strlen($tel);</pre>","predict":{"q":"Что произойдёт в PHP 8?","o":["Выведется 0 без всяких сообщений","Warning: Undefined array key \"telefon\", затем 0","Fatal error, скрипт остановится","Выведется null"],"a":1},"result":"<b>Warning: Undefined array key \"telefon\"</b>, затем <code>0</code>","why":"В PHP 8 обращение к несуществующему ключу даёт предупреждение (Warning). Значение будет <code>null</code>, а <code>strlen(null)</code> — 0 (в PHP 8.1+ ещё и «Deprecated»).","more":"Всегда пишите <code>$_POST['telefon'] ?? ''</code>."},
+   {"t":"Ловушка empty()","task":"<pre class=\"code\">$_POST['bolalar'] = '0';   // «nechta farzandingiz bor?»\nif (empty($_POST['bolalar'])) {\n    echo 'Maydon to‘ldirilmagan!';\n}</pre>","predict":{"q":"Что выведется на экран?","o":["Ничего","Maydon to‘ldirilmagan!","0","Ошибка"],"a":1},"result":"<code>Maydon to‘ldirilmagan!</code>","why":"Для <code>empty()</code> строка <code>'0'</code> тоже «пустая». Даже если пользователь дал верный ответ (0), выйдет ошибка.","more":"Заполненность проверяйте через <code>trim($x) === ''</code>."},
+   {"t":"Экранирование вывода","task":"<pre class=\"code\">$ism = '&lt;b&gt;Ali&lt;/b&gt; \"Vali\"';\necho htmlspecialchars($ism);</pre>","predict":{"q":"Что видно в коде страницы (View Source)?","o":["<code>&lt;b&gt;Ali&lt;/b&gt; \"Vali\"</code>","<code>&amp;lt;b&amp;gt;Ali&amp;lt;/b&amp;gt; &amp;quot;Vali&amp;quot;</code>","<code>Ali Vali</code>","Пустая строка"],"a":1},"result":"<code>&amp;lt;b&amp;gt;Ali&amp;lt;/b&amp;gt; &amp;quot;Vali&amp;quot;</code> — а в браузере это виден как текст <code>&lt;b&gt;Ali&lt;/b&gt; \"Vali\"</code>","why":"Символы превратились в сущности: браузер показывает их как обычный текст, а не теги. Ни жирный шрифт, ни скрипт не сработают."},
+   {"t":"Неотмеченный checkbox","task":"<pre class=\"code\">&lt;input type=\"checkbox\" name=\"obuna\" value=\"ha\"&gt;\n// пользователь не отметил и отправил\nvar_dump(isset($_POST['obuna']));</pre>","predict":{"q":"Результат?","o":["bool(true)","bool(false)","string(0) \"\"","string(2) \"ha\""],"a":1},"result":"<code>bool(false)</code>","why":"Неотмеченного checkbox в запросе нет вовсе — ключ не существует.","more":"Поэтому поля вроде «согласен» проверяют через <code>isset()</code>."},
+   {"t":"Если забыть exit","task":"<pre class=\"code\">if (!$xatolar) {\n    header('Location: rahmat.php', true, 303);\n}\necho 'Forma: …';\n// pastda yana 200 qator HTML</pre>","predict":{"q":"Что произойдёт?","o":["Ничего — header() останавливает скрипт","Браузер перенаправится, но сервер всё равно выполнит код ниже","Ошибка: неверный Location","Страница откроется дважды"],"a":1},"result":"Скрипт выполнится до конца","why":"<code>header()</code> лишь добавляет заголовок и не останавливает скрипт. Если ниже есть запись в базу или вывод секретных данных, они тоже выполнятся.","more":"<code>header('Location: …'); exit;</code> — всегда в паре."}]
   </script></div>
 </section>
 
@@ -1078,10 +1078,10 @@ document.addEventListener('submit', function (e) {
   <script type="application/json" class="talablar">[
    {"sel":"form[method=post i]","nom":"method=\"post\""},
    {"sel":"form[action='ariza.php']","nom":"action=\"ariza.php\""},
-   {"js":"return ['ism','email','telefon','yosh'].every(function(n){return !!document.querySelector('form input[name='+n+']');});","nom":"Name в четырёх полях: имя, email, телефон, возраст"},
-   {"js":"return !!document.querySelector('input[name=email][type=email]') && !!document.querySelector('input[name=telefon][type=tel]') && !!document.querySelector('input[name=yosh][type=number]');","nom":"Типы совпадений: email, tel, number"},
-   {"js":"var ins=document.querySelectorAll('form input'); if(ins.length<4) return false; for(var i=0;i<ins.length;i++){ if(!ins[i].id || !document.querySelector('label[for=\"'+ins[i].id+'\"]')) return false; } return true;","nom":"Каждое поле имеет id и связанный с ним label for"},
-   {"js":"var b=document.querySelector('form button'); return !!b && b.getAttribute('type')==='submit';","nom":"Tugmada aniq type=\"submit\""}
+   {"js":"return ['ism','email','telefon','yosh'].every(function(n){return !!document.querySelector('form input[name='+n+']');});","nom":"name у четырёх полей: ism, email, telefon, yosh"},
+   {"js":"return !!document.querySelector('input[name=email][type=email]') && !!document.querySelector('input[name=telefon][type=tel]') && !!document.querySelector('input[name=yosh][type=number]');","nom":"Подходящие типы: email, tel, number"},
+   {"js":"var ins=document.querySelectorAll('form input'); if(ins.length<4) return false; for(var i=0;i<ins.length;i++){ if(!ins[i].id || !document.querySelector('label[for=\"'+ins[i].id+'\"]')) return false; } return true;","nom":"У каждого поля есть id и связанный label for"},
+   {"js":"var b=document.querySelector('form button'); return !!b && b.getAttribute('type')==='submit';","nom":"у кнопки явно указан type=\"submit\""}
   ]</script>
   <script type="text/plain" class="yechim">
 <h3>🏠 TTJ’ga ariza</h3>
@@ -1115,12 +1115,12 @@ document.addEventListener('submit', function (e) {
 });
   </script>
   <script type="application/json" class="talablar">[
-   {"sel":"input[name=ism][required][minlength='3']","nom":"ism: required va minlength=\"3\""},
-   {"sel":"input[name=email][type=email][required]","nom":"email: type=email va required"},
-   {"js":"var t=document.querySelector('input[name=telefon]'); if(!t||!t.getAttribute('pattern')) return false; var r=[]; ['901234567','+998901234567','+99890123456','+9989012345678','+998 90 123 45 67'].forEach(function(v){t.value=v; r.push(t.checkValidity());}); t.value=''; return !r[0]&&r[1]&&!r[2]&&!r[3]&&!r[4];","nom":"телефон pattern: только +998 и ровно 9 цифр"},
-   {"js":"var t=document.querySelector('input[name=telefon]'); return !!t && (t.getAttribute('placeholder')||'').indexOf('+998')===0 && (t.getAttribute('title')||'').length>5;","nom":"телефон: placeholder +998... и объяснительный title"},
-   {"js":"var y=document.querySelector('input[name=yosh]'); if(!y) return false; var r=[]; ['15','16','35','36'].forEach(function(v){y.value=v; r.push(y.checkValidity());}); y.value=''; return !r[0]&&r[1]&&r[2]&&!r[3];","nom":"возраст: 16 и 35 приема , 15 и 36 отклонений (минус/макс)"},
-   {"js":"var f=document.querySelector('form'); return !!f && !f.noValidate;","nom":"Форма не содержит novalidate (проверка браузера включена)"}
+   {"sel":"input[name=ism][required][minlength='3']","nom":"ism: required и minlength=\"3\""},
+   {"sel":"input[name=email][type=email][required]","nom":"email: type=email и required"},
+   {"js":"var t=document.querySelector('input[name=telefon]'); if(!t||!t.getAttribute('pattern')) return false; var r=[]; ['901234567','+998901234567','+99890123456','+9989012345678','+998 90 123 45 67'].forEach(function(v){t.value=v; r.push(t.checkValidity());}); t.value=''; return !r[0]&&r[1]&&!r[2]&&!r[3]&&!r[4];","nom":"pattern для telefon: только +998 и ровно 9 цифр"},
+   {"js":"var t=document.querySelector('input[name=telefon]'); return !!t && (t.getAttribute('placeholder')||'').indexOf('+998')===0 && (t.getAttribute('title')||'').length>5;","nom":"telefon: placeholder «+998…» и поясняющий title"},
+   {"js":"var y=document.querySelector('input[name=yosh]'); if(!y) return false; var r=[]; ['15','16','35','36'].forEach(function(v){y.value=v; r.push(y.checkValidity());}); y.value=''; return !r[0]&&r[1]&&r[2]&&!r[3];","nom":"yosh: 16 и 35 принимаются, 15 и 36 отклоняются (min/max)"},
+   {"js":"var f=document.querySelector('form'); return !!f && !f.noValidate;","nom":"В форме нет novalidate (проверка браузера включена)"}
   ]</script>
   <script type="text/plain" class="yechim">
 <h3>🏠 TTJ’ga ariza</h3>
@@ -1156,13 +1156,13 @@ document.getElementById('kirit').addEventListener('input', yangila);
 yangila();
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"return typeof window.tozala==='function';","nom":"с функцией очистки"},
-   {"js":"return window.tozala('<b>Ali</b>')==='&lt;b&gt;Ali&lt;/b&gt;';","nom":"< va > → &lt; va &gt;"},
+   {"js":"return typeof window.tozala==='function';","nom":"Функция tozala существует"},
+   {"js":"return window.tozala('<b>Ali</b>')==='&lt;b&gt;Ali&lt;/b&gt;';","nom":"< va > → &lt; и &gt;"},
    {"js":"return window.tozala('Tom & Jerry')==='Tom &amp; Jerry';","nom":"& → &amp;"},
-   {"js":"return window.tozala('\"salom\"')==='&quot;salom&quot;' && window.tozala(\"O'Brien\")==='O&#039;Brien';","nom":"Qo‘shtirnoqlar: \" → &quot;, ' → &#039;"},
-   {"js":"return window.tozala('&lt;')==='&amp;lt;';","nom":"& birinchi almashtiriladi (&lt; → &amp;lt;, PHP kabi)"},
-   {"js":"return window.tozala('Oydin ko‘li, 2026-yil')==='Oydin ko‘li, 2026-yil';","nom":"Обычный текст и &amp; apos; не изменится"},
-   {"js":"var j=document.getElementById('jonli'); return !!j && j.querySelector('b')===null;","nom":"#jonli da <b> teg sifatida ishlamaydi"}
+   {"js":"return window.tozala('\"salom\"')==='&quot;salom&quot;' && window.tozala(\"O'Brien\")==='O&#039;Brien';","nom":"Кавычки: \" → &quot;, ' → &#039;"},
+   {"js":"return window.tozala('&lt;')==='&amp;lt;';","nom":"& заменяется первым (&lt; → &amp;lt;, как в PHP)"},
+   {"js":"return window.tozala('Oydin ko‘li, 2026-yil')==='Oydin ko‘li, 2026-yil';","nom":"Обычный текст и узбекский ‘ не меняются"},
+   {"js":"var j=document.getElementById('jonli'); return !!j && j.querySelector('b')===null;","nom":"В #jonli <b> не работает как тег"}
   ]</script></div>
   <details class="qa"><summary>💡 Решение (JS): сначала попробуйте сами</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">tozala</span>(s) {
@@ -1197,12 +1197,12 @@ document.addEventListener('input', holat);
 holat();
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"return typeof window.emailTogri==='function' && typeof window.telefonTogri==='function';","nom":"Обе функции доступны"},
-   {"js":"return window.emailTogri('aziza@mail.uz')===true && window.emailTogri('  ali.vali@adu.uz ')===true;","nom":"E-mail (включая пробелы) → true"},
-   {"js":"return ['aziza@mail','aziza.mail.uz','a b@mail.uz','a@@mail.uz','@mail.uz','aziza@mail.u'].every(function(x){return window.emailTogri(x)===false;});","nom":"Неверные сообщения → false (один, @ вы, пустое, два @, ...)"},
-   {"js":"return window.telefonTogri('+998901234567')===true && window.telefonTogri('+998 (90) 123-45-67')===true && window.telefonTogri(' +998 90 123 45 67 ')===true;","nom":"Правильные телефоны (пустые, в скобках, с запятой) → true"},
-   {"js":"return ['901234567','+99890123456','+9989012345678','+998 90 123 45 6a','998901234567'].every(function(x){return window.telefonTogri(x)===false;});","nom":"Неверные номера → false"},
-   {"js":"return window.emailTogri('ALI@MAIL.UZ')===true;","nom":"Принимаются и письма с большими буквами"}
+   {"js":"return typeof window.emailTogri==='function' && typeof window.telefonTogri==='function';","nom":"Обе функции существуют"},
+   {"js":"return window.emailTogri('aziza@mail.uz')===true && window.emailTogri('  ali.vali@adu.uz ')===true;","nom":"Правильные email (даже с пробелами по краям) → true"},
+   {"js":"return ['aziza@mail','aziza.mail.uz','a b@mail.uz','a@@mail.uz','@mail.uz','aziza@mail.u'].every(function(x){return window.emailTogri(x)===false;});","nom":"Неверные email → false (без зоны, без @, пробел, две @, ...)"},
+   {"js":"return window.telefonTogri('+998901234567')===true && window.telefonTogri('+998 (90) 123-45-67')===true && window.telefonTogri(' +998 90 123 45 67 ')===true;","nom":"Правильные телефоны (с пробелами, скобками, дефисами) → true"},
+   {"js":"return ['901234567','+99890123456','+9989012345678','+998 90 123 45 6a','998901234567'].every(function(x){return window.telefonTogri(x)===false;});","nom":"Неверные телефоны → false"},
+   {"js":"return window.emailTogri('ALI@MAIL.UZ')===true;","nom":"Email заглавными буквами тоже принимается"}
   ]</script></div>
   <details class="qa"><summary>💡 Решение (JS)</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">emailTogri</span>(s) {
@@ -1231,12 +1231,12 @@ document.getElementById('sinov').textContent = JSON.stringify(
   tekshirForma({ ism: ' Al ', email: 'x@y', telefon: '+998901234567', yosh: '15', fakultet: '' }), null, 2);
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var r=window.tekshirForma({ism:'Aziza',email:'aziza@mail.uz',telefon:'+998 90 123 45 67',yosh:'19',fakultet:'kif'}); return !!r && typeof r==='object' && Object.keys(r).length===0;","nom":"Правильная информация → пустой объект"},
-   {"js":"var r=window.tekshirForma({}); return Object.keys(r).length===5;","nom":"Пустой объект (не имеет ключей) → 5 ошибок, программа не сломается"},
-   {"js":"var r=window.tekshirForma({ism:'  Al  ',email:'aziza@mail.uz',telefon:'+998901234567',yosh:'20',fakultet:'mat'}); return r.ism==='Ism kamida 3 harf' && Object.keys(r).length===1;","nom":"name: проверяется после трима, сообщение четкое"},
-   {"js":"var r=window.tekshirForma({ism:'Aziza',email:'aziza@mail',telefon:'90 123',yosh:'20',fakultet:'mat'}); return r.email==='Email noto‘g‘ri' && r.telefon==='Telefon formati: +998XXXXXXXXX';","nom":"адрес электронной почты и телефонные сообщения"},
-   {"js":"var b={ism:'Aziza',email:'a@b.uz',telefon:'+998901234567',fakultet:'mat'}; function y(v){b.yosh=v; return !window.tekshirForma(b).yosh;} return y('16')&&y('35')&&y(' 20 ')&&!y('15')&&!y('36')&&!y('20a')&&!y('')&&!y('2.5');","nom":"yosh: 16 va 35 — to‘g‘ri; 15, 36, 20a, 2.5, bo‘sh — xato"},
-   {"js":"var r=window.tekshirForma({ism:'Aziza',email:'a@b.uz',telefon:'+998901234567',yosh:'20',fakultet:''}); return r.fakultet==='Fakultetni tanlang';","nom":"Сообщение , если факультет не выбран"}
+   {"js":"var r=window.tekshirForma({ism:'Aziza',email:'aziza@mail.uz',telefon:'+998 90 123 45 67',yosh:'19',fakultet:'kif'}); return !!r && typeof r==='object' && Object.keys(r).length===0;","nom":"Верные данные → пустой объект"},
+   {"js":"var r=window.tekshirForma({}); return Object.keys(r).length===5;","nom":"Пустой объект (без ключей) → 5 ошибок, программа не ломается"},
+   {"js":"var r=window.tekshirForma({ism:'  Al  ',email:'aziza@mail.uz',telefon:'+998901234567',yosh:'20',fakultet:'mat'}); return r.ism==='Ism kamida 3 harf' && Object.keys(r).length===1;","nom":"ism: проверяется после trim, сообщение понятное"},
+   {"js":"var r=window.tekshirForma({ism:'Aziza',email:'aziza@mail',telefon:'90 123',yosh:'20',fakultet:'mat'}); return r.email==='Email noto‘g‘ri' && r.telefon==='Telefon formati: +998XXXXXXXXX';","nom":"сообщения для email и телефона понятные"},
+   {"js":"var b={ism:'Aziza',email:'a@b.uz',telefon:'+998901234567',fakultet:'mat'}; function y(v){b.yosh=v; return !window.tekshirForma(b).yosh;} return y('16')&&y('35')&&y(' 20 ')&&!y('15')&&!y('36')&&!y('20a')&&!y('')&&!y('2.5');","nom":"yosh: 16 и 35 — верно; 15, 36, 20a, 2.5, пусто — ошибка"},
+   {"js":"var r=window.tekshirForma({ism:'Aziza',email:'a@b.uz',telefon:'+998901234567',yosh:'20',fakultet:''}); return r.fakultet==='Fakultetni tanlang';","nom":"Если факультет не выбран — сообщение"}
   ]</script></div>
   <details class="qa"><summary>💡 Решение (JS)</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">tekshirForma</span>(d) {
@@ -1293,12 +1293,12 @@ forma.addEventListener('submit', function (e) {
 });
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var f=document.getElementById('ariza'); var ev=new window.Event('submit',{cancelable:true,bubbles:true}); f.dispatchEvent(ev); return ev.defaultPrevented;","nom":"Не удалось перезагрузить страницу формы (preventDefault)"},
-   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','Al'); s('email','x'); s('telefon','123'); s('yosh','40'); s('fakultet',''); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelector('.xato[data-for=email]').textContent==='Email noto‘g‘ri' && document.querySelector('.xato[data-for=fakultet]').textContent==='Fakultetni tanlang';","nom":"Сообщения об ошибках будут отображаться под собственным полем"},
-   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','Al'); s('email','x'); s('telefon','123'); s('yosh','40'); s('fakultet',''); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return f.elements.ism.classList.contains('notogri') && f.elements.yosh.classList.contains('notogri');","nom":"Класс ненадлежащего на участках"},
-   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','Al'); s('email','x'); s('telefon','1'); s('yosh','1'); s('fakultet',''); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); s('ism','Aziza'); s('email','aziza@mail.uz'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelector('.xato[data-for=ism]').textContent==='' && !f.elements.ism.classList.contains('notogri') && !f.elements.email.classList.contains('notogri') && f.elements.telefon.classList.contains('notogri') && !f.hidden;","nom":"Удаляет сообщение и класс исправленного поля, форма показывается"},
-   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','<b>Aziza</b>'); s('email','aziza@mail.uz'); s('telefon','+998 90 123 45 67'); s('yosh','19'); s('fakultet','kif'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var m=document.getElementById('muvaffaqiyat'); return m.querySelector('b')===null && m.textContent.indexOf('<b>Aziza</b>')>=0;","nom":"Сообщение об успехе с textContent (HTML не поддерживается)"},
-   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','  Aziza '); s('email','aziza@mail.uz'); s('telefon','+998901234567'); s('yosh','19'); s('fakultet','kif'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var m=document.getElementById('muvaffaqiyat'); return f.hidden===true && m.hidden===false && m.textContent==='Rahmat, Aziza! Arizangiz qabul qilindi.';","nom":"Правильная информация: форма скрывается, выходит Спасибо! ..."}
+   {"js":"var f=document.getElementById('ariza'); var ev=new window.Event('submit',{cancelable:true,bubbles:true}); f.dispatchEvent(ev); return ev.defaultPrevented;","nom":"Форма не перезагружает страницу (preventDefault)"},
+   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','Al'); s('email','x'); s('telefon','123'); s('yosh','40'); s('fakultet',''); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelector('.xato[data-for=email]').textContent==='Email noto‘g‘ri' && document.querySelector('.xato[data-for=fakultet]').textContent==='Fakultetni tanlang';","nom":"Сообщения об ошибках выводятся под своим полем"},
+   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','Al'); s('email','x'); s('telefon','123'); s('yosh','40'); s('fakultet',''); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return f.elements.ism.classList.contains('notogri') && f.elements.yosh.classList.contains('notogri');","nom":"У полей с ошибкой класс notogri"},
+   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','Al'); s('email','x'); s('telefon','1'); s('yosh','1'); s('fakultet',''); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); s('ism','Aziza'); s('email','aziza@mail.uz'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelector('.xato[data-for=ism]').textContent==='' && !f.elements.ism.classList.contains('notogri') && !f.elements.email.classList.contains('notogri') && f.elements.telefon.classList.contains('notogri') && !f.hidden;","nom":"У исправленного поля сообщение и класс пропадают, форма ещё видна"},
+   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','<b>Aziza</b>'); s('email','aziza@mail.uz'); s('telefon','+998 90 123 45 67'); s('yosh','19'); s('fakultet','kif'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var m=document.getElementById('muvaffaqiyat'); return m.querySelector('b')===null && m.textContent.indexOf('<b>Aziza</b>')>=0;","nom":"Сообщение об успехе через textContent (HTML не работает)"},
+   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','  Aziza '); s('email','aziza@mail.uz'); s('telefon','+998901234567'); s('yosh','19'); s('fakultet','kif'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var m=document.getElementById('muvaffaqiyat'); return f.hidden===true && m.hidden===false && m.textContent==='Rahmat, Aziza! Arizangiz qabul qilindi.';","nom":"При верных данных: форма скрывается, появляется «Rahmat, Aziza! …»"}
   ]</script></div>
   <details class="qa"><summary>💡 Решение (JS, внутри submit)</summary>
 <pre class="code">forma.addEventListener(<span class="ts">'submit'</span>, <span class="tk">function</span> (e) {
@@ -1344,12 +1344,12 @@ document.getElementById('f').innerHTML = html;
 document.getElementById('kod').textContent = html;
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"return typeof window.maydon==='function';","nom":"существует функция поля"},
-   {"js":"return window.maydon('ism','Aziza','')==='<input name=\"ism\" value=\"Aziza\">';","nom":"Oddiy qiymat: <input name=\"ism\" value=\"Aziza\">"},
-   {"js":"return window.maydon('yosh',undefined,'')==='<input name=\"yosh\" value=\"\">' && window.maydon('yosh',null)==='<input name=\"yosh\" value=\"\">';","nom":"undefined/null qiymat → value=\"\""},
-   {"js":"return window.maydon('ism','\"><b>x</b>','')==='<input name=\"ism\" value=\"&quot;&gt;&lt;b&gt;x&lt;/b&gt;\">';","nom":"Очищает значение: атрибут не может быть удален"},
-   {"js":"return window.maydon('email','a@b','Email noto‘g‘ri')==='<input name=\"email\" value=\"a@b\"><small class=\"xato\">Email noto‘g‘ri</small>';","nom":"Xato bo‘lsa — small.xato darhol qo‘shiladi"},
-   {"js":"var f=document.getElementById('f'); return !!f.querySelector('input[name=ism]') && f.querySelector('b')===null && f.querySelector('input[name=ism]').value==='Al\"><b>hack</b>';","nom":"На странице текст атаки представлен как значение, а не как тег"}
+   {"js":"return typeof window.maydon==='function';","nom":"Функция maydon существует"},
+   {"js":"return window.maydon('ism','Aziza','')==='<input name=\"ism\" value=\"Aziza\">';","nom":"Обычное значение: <input name=\"ism\" value=\"Aziza\">"},
+   {"js":"return window.maydon('yosh',undefined,'')==='<input name=\"yosh\" value=\"\">' && window.maydon('yosh',null)==='<input name=\"yosh\" value=\"\">';","nom":"значение undefined/null → value=\"\""},
+   {"js":"return window.maydon('ism','\"><b>x</b>','')==='<input name=\"ism\" value=\"&quot;&gt;&lt;b&gt;x&lt;/b&gt;\">';","nom":"Значение очищается: из атрибута не «сбежать»"},
+   {"js":"return window.maydon('email','a@b','Email noto‘g‘ri')==='<input name=\"email\" value=\"a@b\"><small class=\"xato\">Email noto‘g‘ri</small>';","nom":"Если есть ошибка, сразу добавляется small.xato"},
+   {"js":"var f=document.getElementById('f'); return !!f.querySelector('input[name=ism]') && f.querySelector('b')===null && f.querySelector('input[name=ism]').value==='Al\"><b>hack</b>';","nom":"Текст атаки на странице остаётся значением, а не тегом"}
   ]</script></div>
   <details class="qa"><summary>💡 Решение (JS)</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">maydon</span>(nom, qiymat, xato) {
@@ -1377,11 +1377,11 @@ input { padding: 6px 10px; border-radius: 8px; }
   </script>
   <script type="application/json" class="talablar">[
    {"js":"return window.getComputedStyle(document.querySelector('label')).display==='block';","nom":"label — display:block"},
-   {"js":"var s=window.getComputedStyle(document.querySelector('input.notogri')); var m=s.borderTopColor.match(/\\d+/g).map(Number); return parseFloat(s.borderTopWidth)>=1.5 && m[0]>180 && m[1]<100 && m[2]<100 && s.borderTopStyle!=='none';","nom":"input.notogri — ≥2px qizil chegara"},
-   {"js":"var s=window.getComputedStyle(document.querySelector('input.togri')); var m=s.borderTopColor.match(/\\d+/g).map(Number); return m[1]>120 && m[0]<100 && s.borderTopStyle!=='none';","nom":"input.togri — yashil chegara"},
-   {"js":"var s=window.getComputedStyle(document.querySelector('.xato')); var m=s.color.match(/\\d+/g).map(Number); return m[0]>180 && m[1]<100 && m[2]<100;","nom":".xato — qizil matn"},
-   {"js":"var s=window.getComputedStyle(document.querySelector('.xato')); return s.display==='block' && parseFloat(s.fontSize)<14;","nom":".xato — display:block va shrift 14px dan kichik"},
-   {"js":"var s=window.getComputedStyle(document.querySelector('button')); return s.cursor==='pointer' && s.backgroundColor!=='rgba(0, 0, 0, 0)';","nom":"Tugma: fon rangi va cursor:pointer"}
+   {"js":"var s=window.getComputedStyle(document.querySelector('input.notogri')); var m=s.borderTopColor.match(/\\d+/g).map(Number); return parseFloat(s.borderTopWidth)>=1.5 && m[0]>180 && m[1]<100 && m[2]<100 && s.borderTopStyle!=='none';","nom":"input.notogri — красная рамка ≥2px"},
+   {"js":"var s=window.getComputedStyle(document.querySelector('input.togri')); var m=s.borderTopColor.match(/\\d+/g).map(Number); return m[1]>120 && m[0]<100 && s.borderTopStyle!=='none';","nom":"input.togri — зелёная рамка"},
+   {"js":"var s=window.getComputedStyle(document.querySelector('.xato')); var m=s.color.match(/\\d+/g).map(Number); return m[0]>180 && m[1]<100 && m[2]<100;","nom":".xato — красный текст"},
+   {"js":"var s=window.getComputedStyle(document.querySelector('.xato')); return s.display==='block' && parseFloat(s.fontSize)<14;","nom":".xato — display:block и шрифт меньше 14px"},
+   {"js":"var s=window.getComputedStyle(document.querySelector('button')); return s.cursor==='pointer' && s.backgroundColor!=='rgba(0, 0, 0, 0)';","nom":"Кнопка: цвет фона и cursor:pointer"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1417,7 +1417,7 @@ button { margin-top: 12px; padding: 8px 16px; border: 0; border-radius: 8px; bac
     <tr><td><code>return</code>/<code>die</code> при первой же ошибке</td><td>Пользователь находит ошибки по одной</td><td>Соберите все ошибки в <code>$xatolar</code></td></tr>
   </tbody></table></div>
   <div class="w-match" data-title="Правило и проблема, которую оно предотвращает"><script type="application/json">
-  [["<code>?? ''</code>","Предупреждение о ключе Undefined array key"],["<code>trim()</code>","Случайные пробелы , такие как Азиза"],["<code>htmlspecialchars()</code>","Включение скрипта или тега в страницу (SSL)"],["<code>=== false</code>","Оценить значение 0 как ошибку"],["PRG (303)","Переслать форму в F5"],["<code>isset($_POST['rozilik'])</code>","Определение неопределенного окна"]]
+  [["<code>?? ''</code>","Предупреждение «Undefined array key»"],["<code>trim()</code>","Случайные пробелы вроде «  Aziza  »"],["<code>htmlspecialchars()</code>","«Проникновение» скрипта или тега на страницу (XSS)"],["<code>=== false</code>","Принимать значение 0 за ошибку"],["PRG (303)","Повторная отправка формы по F5"],["<code>isset($_POST['rozilik'])</code>","Определить неотмеченный checkbox"]]
   </script></div>
 </section>
 
@@ -1467,15 +1467,15 @@ forma.addEventListener('submit', function (e) {
 });
     </script>
     <script type="application/json" class="talablar">[
-     {"sel":"form#forma[method=post i][action='ttj.php']","nom":"Forma: method=\"post\", action=\"ttj.php\""},
-     {"js":"var o=document.querySelectorAll('select[name=fakultet] option'); return o.length>=4 && o[0].value==='';","nom":"Факультет: свободный первый вариант + не менее 3 факультетов"},
-     {"js":"var f=document.getElementById('forma'); f.reset(); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===5 && document.getElementById('natija').textContent==='';","nom":"Пустая форма → # ошибки тоже ровно 5"},
-     {"js":"var f=document.getElementById('forma'); f.reset(); for(var i=0;i<3;i++) f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===5;","nom":"Не увеличивать список при повторной отправке (создать новый)"},
-     {"js":"var f=document.getElementById('forma'); f.reset(); f.elements.ism.value='  Al '; f.elements.telefon.value='+998 (90) 123-45-67'; f.elements.fakultet.selectedIndex=1; f.querySelector('input[name=xona]').checked=true; f.elements.rozilik.checked=true; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===1;","nom":"Только название короткое → 1 ошибка (формат телефона очищается)"},
-     {"js":"var f=document.getElementById('forma'); f.reset(); f.elements.ism.value='Oydin'; f.elements.telefon.value='901234567'; f.elements.fakultet.selectedIndex=1; f.querySelector('input[name=xona]').checked=true; f.elements.rozilik.checked=true; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===1 && document.getElementById('natija').textContent==='';","nom":"+998 siz telefon → xato, natija bo‘sh"},
-     {"js":"var f=document.getElementById('forma'); f.reset(); f.elements.ism.value='<i>Oydin</i>'; f.elements.telefon.value='+998901234567'; f.elements.fakultet.selectedIndex=1; f.querySelector('input[name=xona]').checked=true; f.elements.rozilik.checked=true; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var n=document.getElementById('natija'); return document.querySelectorAll('#xatolar li').length===0 && n.querySelector('i')===null && n.textContent==='Ariza qabul qilindi: <i>Oydin</i>';","nom":"Правильное заявление → Заявление принято: ... с textContent"},
-     {"js":"var b=document.querySelector('#forma button'); return b.disabled===true;","nom":"Кнопка отключена после успешного выполнения"},
-     {"js":"var s=document.getElementById('sorov').textContent; return s.indexOf('ism=')>=0 && s.indexOf('rozilik=on')>=0 && s.indexOf('xona=')>=0 && s.indexOf('telefon=%2B998')>=0;","nom":"#sorov: urlencoded tana (telefon=%2B998…, rozilik=on)"}
+     {"sel":"form#forma[method=post i][action='ttj.php']","nom":"Форма: method=\"post\", action=\"ttj.php\""},
+     {"js":"var o=document.querySelectorAll('select[name=fakultet] option'); return o.length>=4 && o[0].value==='';","nom":"Факультет: пустой первый вариант + минимум 3 факультета"},
+     {"js":"var f=document.getElementById('forma'); f.reset(); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===5 && document.getElementById('natija').textContent==='';","nom":"Пустая форма → в #xatolar ровно 5 li"},
+     {"js":"var f=document.getElementById('forma'); f.reset(); for(var i=0;i<3;i++) f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===5;","nom":"При повторной отправке список не растёт (строится заново)"},
+     {"js":"var f=document.getElementById('forma'); f.reset(); f.elements.ism.value='  Al '; f.elements.telefon.value='+998 (90) 123-45-67'; f.elements.fakultet.selectedIndex=1; f.querySelector('input[name=xona]').checked=true; f.elements.rozilik.checked=true; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===1;","nom":"Только имя короткое → 1 ошибка (формат телефона очищается правильно)"},
+     {"js":"var f=document.getElementById('forma'); f.reset(); f.elements.ism.value='Oydin'; f.elements.telefon.value='901234567'; f.elements.fakultet.selectedIndex=1; f.querySelector('input[name=xona]').checked=true; f.elements.rozilik.checked=true; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===1 && document.getElementById('natija').textContent==='';","nom":"Телефон без +998 → ошибка, результат пуст"},
+     {"js":"var f=document.getElementById('forma'); f.reset(); f.elements.ism.value='<i>Oydin</i>'; f.elements.telefon.value='+998901234567'; f.elements.fakultet.selectedIndex=1; f.querySelector('input[name=xona]').checked=true; f.elements.rozilik.checked=true; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var n=document.getElementById('natija'); return document.querySelectorAll('#xatolar li').length===0 && n.querySelector('i')===null && n.textContent==='Ariza qabul qilindi: <i>Oydin</i>';","nom":"Верная заявка → «Ariza qabul qilindi: …» через textContent"},
+     {"js":"var b=document.querySelector('#forma button'); return b.disabled===true;","nom":"После успеха кнопка disabled"},
+     {"js":"var s=document.getElementById('sorov').textContent; return s.indexOf('ism=')>=0 && s.indexOf('rozilik=on')>=0 && s.indexOf('xona=')>=0 && s.indexOf('telefon=%2B998')>=0;","nom":"#sorov: urlencoded-тело (telefon=%2B998…, rozilik=on)"}
     ]</script></div>
     <details class="qa"><summary>💡 Решение босса (JS) — только после того, как решите сами</summary>
 <pre class="code"><span class="tk">var</span> forma = document.getElementById(<span class="ts">'forma'</span>);
@@ -1508,11 +1508,11 @@ forma.addEventListener(<span class="ts">'submit'</span>, <span class="tk">functi
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"В каких условиях должен быть код обработки данных формы?","o":["<code>if ($_SERVER['REQUEST_METHOD'] === 'POST')</code>","<code>if (isset($_GET))</code>","<code>if ($_POST == true)</code>","Без каких-либо условий, в начале файла"],"a":0,"e":"Страница впервые открывается с GET тогда не нужно проверять и выпускать ошибки."},
-   {"q":"<code>filter_var('012', FILTER_VALIDATE_INT)</code> natijasi?","o":["<code>false</code>","<code>12</code>","<code>10</code> (sakkizlik)","<code>'012'</code>"],"a":0,"e":"Строка с нулем в начале не принимается как целое число (отдельный флаг нужен для восьмерки)."},
-   {"q":"Если это ошибка, как называется выход формы с введенными значениями?","o":["Вязкая форма","PRG","Sanitizatsiya","Sessiya"],"a":0,"e":"<code>value=\"&lt;?= e($ism) ?&gt;\"</code> — foydalanuvchi hammasini qayta yozmaydi."},
-   {"q":"Что возвращает сервер после успешного POST в PRG по умолчанию?","o":["<code>303 See Other</code> и <code>Location</code> заголовок","<code>200 OK</code> и страница благодарности","<code>404 Not Found</code>","<code>500</code> xato"],"a":0,"e":"Браузер открывает страницу в Location с помощью GET F5 теперь безопасно."},
-   {"q":"Почему я должен перепроверять в PHP, даже если это проверка JS?","o":["Удалить JS или отправить запрос напрямую","PHP работает быстрее","JS не может проверить электронную почту","Правила браузера отличаются от правил PHP"],"a":0,"e":"Клиентская сторона находится под контролем пользователя. Доверенная проверка только на сервере."}]
+  [{"q":"Внутри какого условия должен быть код обработки формы?","o":["<code>if ($_SERVER['REQUEST_METHOD'] === 'POST')</code>","<code>if (isset($_GET))</code>","<code>if ($_POST == true)</code>","Без всяких условий, в начале файла"],"a":0,"e":"Впервые страница открывается через GET — в этот момент не нужно проверять и выводить ошибки."},
+   {"q":"Каков результат <code>filter_var('012', FILTER_VALIDATE_INT)</code>?","o":["<code>false</code>","<code>12</code>","<code>10</code> (восьмеричная)","<code>'012'</code>"],"a":0,"e":"Строка с ведущим нулём не принимается как целое число (для восьмеричных нужен отдельный флаг)."},
+   {"q":"Как называется форма, которая при ошибке выводится снова с введёнными значениями?","o":["«Липкая» (sticky) форма","PRG","Санитизация","Сессия"],"a":0,"e":"<code>value=\"&lt;?= e($ism) ?&gt;\"</code> — пользователю не нужно всё вводить заново."},
+   {"q":"Что возвращает сервер после успешного POST в шаблоне PRG?","o":["<code>303 See Other</code> и заголовок <code>Location</code>","<code>200 OK</code> и страницу благодарности","<code>404 Not Found</code>","ошибка <code>500</code>"],"a":0,"e":"Браузер откроет страницу из Location через GET — F5 теперь безопасен."},
+   {"q":"Почему обязательна повторная проверка в PHP, даже если есть проверка в JS?","o":["JS можно отключить или отправить запрос напрямую","PHP работает быстрее","JS не умеет проверять email","Правила браузера отличаются от PHP"],"a":0,"e":"Клиентская сторона под контролем пользователя. Надёжная проверка — только на сервере."}]
   </script></div>
 </section>
 
@@ -1555,18 +1555,18 @@ $t-&gt;qoida(<span class="ts">'email'</span>, <span class="tk">new</span> EmailQ
     <li>Таблица тестов: для каждого правила не менее одного правильного и одного неправильного значения, ожидаемый и полученный результат.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Форма заказа винограда: имя , телефон (+998), адрес (≥ 10 знаков), количество продукции (120), способ доставки (радио).",
-   "Kutubxonaga a’zolik: F.I.Sh., talaba ID (AA1234567 ko‘rinishi), email, guruh (masalan, 721-23), rozilik checkbox.",
-   "Спортивный круг: имя, возраст (1430), вид спорта (select), рост в см (120230), вес в кг (30150).",
-   "Olimpiadaga ro‘yxat: F.I.Sh., fan (select), kurs (1–4), email, telefon, «qoidalarga roziman».",
-   "Команда IT-хакатон: название команды (320 символов, только буквы/цифры/-), адрес электронной почты руководителя, количество участников (25), URL GitHub.",
-   "Автошкола: имя, дата рождения (старше 18 лет), категория (А, В, С), телефон, серия паспорта (AA1234567).",
-   "Kafe stol bron qilish: ism, telefon, sana (bugundan oldin emas), vaqt (10:00–22:00), mehmonlar soni (1–12).",
-   "Volontyorlar ro‘yxati: F.I.Sh., yosh (16–60), shahar (select), qiziqishlar (kamida 1 ta checkbox), izoh (≤ 300 belgi).",
-   "Stipendiya arizasi: F.I.Sh., guruh, GPA (0–5, kasr), ijtimoiy holat (select), ma’lumotnoma raqami (6 raqam).",
-   "Регистрация на курс: имя, email, курс (select), время занятий (радио: утром/вечером), промо-код (пустое или 8 больших букв/цифры).",
-   "Жалоба и предложение: имя (по желанию), email, тема (select), текст (201000 символов), анонимный (checkbox).",
-   "Объявление о доме в аренду: название (1080 знаков), цена (100 000 50 000 000 сумов), номера (16), район (select), телефон."]
+  ["Форма заказа Uzum: имя, телефон (+998), адрес (≥ 10 знаков), количество товара (1–20), способ доставки (radio).",
+   "Запись в библиотеку: Ф.И.О., ID студента (вида AA1234567), email, группа (например, 721-23), checkbox согласия.",
+   "Спортсекция: имя, возраст (14–30), вид спорта (select), рост в см (120–230), вес в кг (30–150).",
+   "Регистрация на олимпиаду: Ф.И.О., предмет (select), курс (1–4), email, телефон, «согласен с правилами».",
+   "Команда IT-хакатона: название (3–20 знаков, только буквы/цифры/-), email капитана, число участников (2–5), GitHub URL.",
+   "Автошкола: имя, дата рождения (старше 18), категория (A, B, C), телефон, серия паспорта (AA1234567).",
+   "Бронь столика в кафе: имя, телефон, дата (не раньше сегодня), время (10:00–22:00), число гостей (1–12).",
+   "Список волонтёров: Ф.И.О., возраст (16–60), город (select), интересы (минимум 1 checkbox), комментарий (≤ 300 знаков).",
+   "Заявка на стипендию: Ф.И.О., группа, GPA (0–5, дробный), соцстатус (select), номер справки (6 цифр).",
+   "Запись на курс: имя, email, курс (select), время занятий (radio: утро/вечер), промокод (пусто или 8 заглавных букв/цифр).",
+   "Жалобы и предложения: имя (необязательно), email, тема (select), текст (20–1000 знаков), анонимно (checkbox).",
+   "Объявление об аренде жилья: заголовок (10–80 знаков), цена (100 000 – 50 000 000 сум), комнаты (1–6), район (select), телефон."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1787,7 +1787,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1799,7 +1799,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Запомните горячие клавиши');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>Все горячие клавиши</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Действие</th><th>Клавиша</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' или ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1910,7 +1910,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

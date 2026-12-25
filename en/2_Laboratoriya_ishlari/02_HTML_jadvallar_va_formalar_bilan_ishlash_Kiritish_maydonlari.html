@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"table, tr, td, th","d":"Jadval; qator (table row); oddiy katak (table data); sarlavha katagi (table header) — qalin va markazda, ma’no jihatidan «bu ustun/qator nomi»."},
-   {"t":"caption, thead, tbody, tfoot","d":"Jadval nomi; sarlavha qatorlari guruhi; asosiy ma’lumotlar; yakuniy qatorlar (jami). Ular jadvalni mantiqiy qismlarga ajratadi."},
-   {"t":"colspan / rowspan","d":"Katakni gorizontal (bir nechta ustun) yoki vertikal (bir nechta qator) bo‘ylab cho‘zish: <code>&lt;td colspan=\"2\"&gt;</code>."},
-   {"t":"form (action, method)","d":"A container that collects data. <code>action</code> where it will be sent, <code>method</code> How: GET (in the URL) or POST (in the query body)."},
-   {"t":"name atributi","d":"The quality of the field on the server. <code>name</code> no field <b>not sent at all</b>!"},
-   {"t":"label","d":"Field name. <code>for</code> attribute of input <code>id</code> When the label is equal to zero, the field will be activated and read by a screen reader."},
-   {"t":"Validatsiya","d":"Check that the data you entered is consistent with a rule: whether it is required , formatted (type, pattern), ranged (min, max)."},
-   {"t":"pattern","d":"Muntazam ifoda (regex) bo‘yicha tekshiruv: <code>pattern=\"[0-9]{14}\"</code> — aynan 14 ta raqam. Butun qiymatga nisbatan tekshiriladi."}
+   {"t":"table, tr, td, th","d":"A table; a row (table row); an ordinary cell (table data); a header cell (table header): bold and centered, meaning “the name of this column/row”."},
+   {"t":"caption, thead, tbody, tfoot","d":"The table title; the group of header rows; the main data; the final rows (totals). They divide the table into logical parts."},
+   {"t":"colspan / rowspan","d":"Stretching a cell horizontally (several columns) or vertically (several rows): <code>&lt;td colspan=\"2\"&gt;</code>."},
+   {"t":"form (action, method)","d":"A container that collects data. <code>action</code> is where it is sent, <code>method</code> is how: GET (in the URL) or POST (in the request body)."},
+   {"t":"name attribute","d":"The field's “key” on the server. A field without <code>name</code> is <b>not sent at all</b>!"},
+   {"t":"label","d":"The field's name. If the <code>for</code> attribute equals the input's <code>id</code>, clicking the label activates the field and a screen reader reads it."},
+   {"t":"Validation","d":"Checking entered data against rules: is it not empty (required), is the format right (type, pattern), is it within range (min, max)."},
+   {"t":"pattern","d":"Checking by a regular expression (regex): <code>pattern=\"[0-9]{14}\"</code> means exactly 14 digits. It is checked against the whole value."}
   ]
   </script></div>
 </section>
@@ -720,10 +720,10 @@ code{color:var(--accent)}
   </div>
   <div class="callout info"><span class="ct">A table is for data, not for layout</span><p>In the 1990s the whole page layout was built with <code>&lt;table&gt;</code>. Today that is considered a mistake: a table is only for <b>tabular data</b> (timetables, prices, results). For page layout there are CSS Flexbox and Grid (Lab work 5).</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"<code>&lt;th&gt;</code> the table header cell, which tells screen readers the column or row name.","a":true,"e":"That's why you write your headlines with th instead of just td + bold."},
-   {"s":"<code>name</code> An input that doesn't have an attribute is also sent to the server, but anonymously.","a":false,"e":"Without name, the field will not be sent at all."},
-   {"s":"Inside the form <code>&lt;button&gt;</code> type by silence <code>submit</code>.","a":true,"e":"Shuning uchun forma ichidagi oddiy tugmaga <code>type=\"button\"</code> yozish kerak, aks holda u formani yuborib yuboradi."},
-   {"s":"The GET method is safe and convenient for a password form.","a":false,"e":"In GET, the values appear in the URL and remain in history and server logs. for password is POST (and HTTPS) only."}]
+  [{"s":"<code>&lt;th&gt;</code> is a table header cell; it tells screen readers the name of a column or row.","a":true,"e":"So write headers with th, not with a plain td plus bold font."},
+   {"s":"An input without a <code>name</code> attribute is also sent to the server, only without a name.","a":false,"e":"Without name the field is not sent at all."},
+   {"s":"The default type of a <code>&lt;button&gt;</code> inside a form is <code>submit</code>.","a":true,"e":"That is why an ordinary button inside a form needs <code>type=\"button\"</code>, otherwise it submits the form."},
+   {"s":"The GET method is safe and convenient for a form where a password is entered.","a":false,"e":"With GET the values are visible in the URL and stay in history and server logs. For a password use only POST (and HTTPS)."}]
   </script></div>
 </section>
 
@@ -776,18 +776,18 @@ code{color:var(--accent)}
     var R,C,M,sel=null, msg=w.querySelector('.a02t-msg');
     function init(){ R=Math.max(2,Math.min(7,+w.querySelector('.a02t-r').value||4)); C=Math.max(2,Math.min(6,+w.querySelector('.a02t-c').value||4)); M=[]; for(var r=0;r<R;r++){ M.push([]); for(var c=0;c<C;c++) M[r].push({rs:1,cs:1,h:false}); } sel=null; draw(); msg.textContent='Click a cell to select it.'; }
     function free(r,c){ return r<R&&c<C&&!M[r][c].h&&M[r][c].rs===1&&M[r][c].cs===1; }
-    function right(){ if(!sel) return say('Select a cell first.'); var r=sel[0],c=sel[1],k=M[r][c],t=c+k.cs; if(t>=C) return say('Left column on the right.');
-      for(var i=r;i<r+k.rs;i++) if(!free(i,t)) return say('The cell on the right is empty or merged First separate it.');
-      for(i=r;i<r+k.rs;i++) M[i][t].h=true; k.cs++; draw(); say('✓ colspan="'+k.cs+'" — katak '+k.cs+' It\'s a column.'); }
-    function down(){ if(!sel) return say('Select a cell first.'); var r=sel[0],c=sel[1],k=M[r][c],t=r+k.rs; if(t>=R) return say('No row left at the bottom.');
-      for(var j=c;j<c+k.cs;j++) if(!free(t,j)) return say('The cell at the bottom of the item First separate it.');
-      for(j=c;j<c+k.cs;j++) M[t][j].h=true; k.rs++; draw(); say('✓ rowspan="'+k.rs+'" — e’tibor bering: '+(t+1)+'-there\'s one more in the row <td> It\'s not very common.'); }
-    function split(){ if(!sel) return say('Select a cell first.'); var r=sel[0],c=sel[1],k=M[r][c]; for(var i=r;i<r+k.rs;i++) for(var j=c;j<c+k.cs;j++) M[i][j]={rs:1,cs:1,h:false}; draw(); say('Katak ajratildi.'); }
+    function right(){ if(!sel) return say('Select a cell first.'); var r=sel[0],c=sel[1],k=M[r][c],t=c+k.cs; if(t>=C) return say('✕ There is no column left on the right.');
+      for(var i=r;i<r+k.rs;i++) if(!free(i,t)) return say('✕ The cell on the right is occupied or merged: split it first.');
+      for(i=r;i<r+k.rs;i++) M[i][t].h=true; k.cs++; draw(); say('✓ colspan="'+k.cs+'" — cell '+k.cs+' columns are now occupied.'); }
+    function down(){ if(!sel) return say('Select a cell first.'); var r=sel[0],c=sel[1],k=M[r][c],t=r+k.rs; if(t>=R) return say('✕ There is no row left below.');
+      for(var j=c;j<c+k.cs;j++) if(!free(t,j)) return say('✕ The cell below is occupied: split it first.');
+      for(j=c;j<c+k.cs;j++) M[t][j].h=true; k.rs++; draw(); say('✓ rowspan="'+k.rs+'": note that row '+(t+1)+'now has one <td> fewer.'); }
+    function split(){ if(!sel) return say('Select a cell first.'); var r=sel[0],c=sel[1],k=M[r][c]; for(var i=r;i<r+k.rs;i++) for(var j=c;j<c+k.cs;j++) M[i][j]={rs:1,cs:1,h:false}; draw(); say('A cell was allocated.'); }
     function say(t){ msg.textContent=t; }
     function draw(){
       var hdr=w.querySelector('.a02t-h').checked, h='<table class="a02t-t">', code='<table>\n';
       for(var r=0;r<R;r++){ h+='<tr>'; code+=(r===0&&hdr?'  <thead>\n':'')+(r===1&&hdr?'  <tbody>\n':'')+(r===0&&!hdr?'  <tbody>\n':''); var row='    <tr>';
-        for(var c=0;c<C;c++){ var k=M[r][c]; if(k.h) continue; var tg=(r===0&&hdr)?'th':'td', at=(k.cs>1?' colspan="'+k.cs+'"':'')+(k.rs>1?' rowspan="'+k.rs+'"':''), tx=(r===0&&hdr)?'Ustun '+(c+1):(r+1)+'.'+(c+1);
+        for(var c=0;c<C;c++){ var k=M[r][c]; if(k.h) continue; var tg=(r===0&&hdr)?'th':'td', at=(k.cs>1?' colspan="'+k.cs+'"':'')+(k.rs>1?' rowspan="'+k.rs+'"':''), tx=(r===0&&hdr)?'Column '+(c+1):(r+1)+'.'+(c+1);
           var s=sel&&sel[0]===r&&sel[1]===c;
           h+='<'+tg+at+' data-r="'+r+'" data-c="'+c+'" class="'+(s?'sel ':'')+(at?'sp':'')+'">'+tx+(at?'<br><small>'+at.trim().replace(/"/g,'')+'</small>':'')+'</'+tg+'>';
           row+='<'+tg+at+'>'+tx+'</'+tg+'>'; }
@@ -795,7 +795,7 @@ code{color:var(--accent)}
       code+='  </tbody>\n</table>'; h+='</table>';
       w.querySelector('.a02t-wrap').innerHTML=h; w.querySelector('.a02t-code').textContent=code;
     }
-    w.querySelector('.a02t-wrap').addEventListener('click',function(e){ var t=e.target.closest('[data-r]'); if(!t) return; sel=[+t.getAttribute('data-r'),+t.getAttribute('data-c')]; draw(); var k=M[sel[0]][sel[1]]; say('Tanlandi: '+(sel[0]+1)+'-qator, '+(sel[1]+1)+'-ustun'+(k.cs>1||k.rs>1?' (colspan='+k.cs+', rowspan='+k.rs+')':'')); });
+    w.querySelector('.a02t-wrap').addEventListener('click',function(e){ var t=e.target.closest('[data-r]'); if(!t) return; sel=[+t.getAttribute('data-r'),+t.getAttribute('data-c')]; draw(); var k=M[sel[0]][sel[1]]; say('Selected: '+(sel[0]+1)+'-row, '+(sel[1]+1)+'-column'+(k.cs>1||k.rs>1?' (colspan='+k.cs+', rowspan='+k.rs+')':'')); });
     w.querySelector('.a02t-right').addEventListener('click',right); w.querySelector('.a02t-down').addEventListener('click',down);
     w.querySelector('.a02t-split').addEventListener('click',split); w.querySelector('.a02t-new').addEventListener('click',init);
     w.querySelector('.a02t-h').addEventListener('change',draw);
@@ -828,8 +828,8 @@ code{color:var(--accent)}
     </style>
     <h4 style="margin-top:0">📨 Form X-ray</h4>
     <form action="https://hakaton.adu.uz/royxat" novalidate>
-      <label class="f">Name of file <code>name="ism"</code><input type="text" name="ism" value="Aziz"></label>
-      <label class="f">Surname <code class="nn">name yo‘q!</code><input type="text" value="Karimov"></label>
+      <label class="f">Name <code>name="ism"</code><input type="text" name="ism" value="Aziz"></label>
+      <label class="f">Surname <code class="nn">no name!</code><input type="text" value="Karimov"></label>
       <label class="f">Group <code>name="guruh"</code><select name="guruh"><option>312</option><option>315</option><option>401</option></select></label>
       <label class="f">Password <code>name="parol"</code><input type="password" name="parol" value="qovun2026"></label>
       <div class="full"><b>Interests</b> <code>name="qiziqish"</code><br>
@@ -850,20 +850,20 @@ code{color:var(--accent)}
       e.preventDefault();
       var fd=new FormData(f); fd.delete('__m'); var m=f.querySelector('input[name=__m]:checked').value;
       var q=new URLSearchParams(fd).toString(), u=new URL(f.action);
-      if(m==='get'){ out.textContent='GET '+u.pathname+'?'+q+' HTTP/1.1\nHost: '+u.host+'\n\n(tana bo‘sh)\n\n🔗 Manzil satrida:\n'+u.href+'?'+q;
-        wr.innerHTML='⚠️ <b>The password is visible in the URL!</b> It\'s stored in your browser history, server logs and the "Referer" header. <code>POST</code> Again: Family not sent then <code>name</code> No, it is not.'; }
+      if(m==='get'){ out.textContent='GET '+u.pathname+'?'+q+' HTTP/1.1\nHost: '+u.host+'\n\n(body is empty)\n\n🔗 In the address bar:\n'+u.href+'?'+q;
+        wr.innerHTML='⚠️ <b>The password is openly visible in the URL!</b> It stays in browser history, server logs and the “Referer” header. In a form with a password always use <code>POST</code>. Also, “Familiya” was not sent: it has no <code>name</code>.'; }
       else { out.textContent='POST '+u.pathname+' HTTP/1.1\nHost: '+u.host+'\nContent-Type: application/x-www-form-urlencoded\nContent-Length: '+q.length+'\n\n'+q;
-        wr.innerHTML='✅ Inquiry for information <b>in the body</b>: does not appear in the address bar. (If it is HTTPS, it will be encrypted on the path.) <code>%E2%80%99</code>, <code>+</code> Note that is encoded as and is not <code>name</code> the server won\'t see it until you join.'; }
+        wr.innerHTML='✅ The data is in the request <b>body</b>: it is not visible in the address bar. (With HTTPS it is encrypted on the way.) Note that Uzbek letters and spaces are encoded as <code>%E2%80%99</code>, <code>+</code> and so on. “Familiya” is still missing: until <code>name</code> is added, the server will not see it.'; }
     });
   })();
   </script>
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Table and form traps"><script type="application/json">
-  [{"t":"rowspan and redundant cell","task":"<pre class=\"code\">&lt;tr&gt;&lt;td rowspan=\"2\"&gt;A&lt;/td&gt;&lt;td&gt;B&lt;/td&gt;&lt;/tr&gt;\n&lt;tr&gt;&lt;td&gt;C&lt;/td&gt;&lt;td&gt;D&lt;/td&gt;&lt;/tr&gt;</pre>","predict":{"q":"How do we draw the second row?","o":["C &amp; apos; s and D ' s are nice .","D leaves table and forms the third column","C ko‘rinmaydi","Jadval chizilmaydi"],"a":1},"result":"The second row has 3 cell locations: A (top), C, D table reads","why":"rowspan stretches the cell from top to bottom, so in the second row <b>one</b> It should have been td.","more":"Qoida: rowspan=\"N\" bo‘lsa, keyingi N−1 qatorda shu ustun uchun td yozilmaydi."},
-   {"t":"label for error","task":"<pre class=\"code\">&lt;label for=\"email\"&gt;Email&lt;/label&gt;\n&lt;input id=\"pochta\" type=\"email\"&gt;</pre>","predict":{"q":"What happens when you click on Email?","o":["Maydon faollashadi","None label points to another id","Forma yuboriladi","Xato chiqadi"],"a":1},"result":"Nothing will happen","why":"<code>for</code> value of input <code>id</code> The screen reader can't even read the field name.","more":"In the DevTools → Elements → Accessibility pane, the property Name of the field is left blank."},
-   {"t":"Simple button inside the form","task":"<pre class=\"code\">&lt;form&gt;\n  &lt;input name=\"q\"&gt;\n  &lt;button onclick=\"hisobla()\"&gt;Hisobla&lt;/button&gt;\n&lt;/form&gt;</pre>","predict":{"q":"What happens when the button is pressed?","o":["Faqat hisobla() ishlaydi","hisobla() ishlaydi va forma yuborilib, sahifa yangilanadi","Hech narsa","Error"],"a":1},"result":"The form is sent, the page reloads","why":"Silent type of button inside the form <code>submit</code>.","more":"Yechim: <code>&lt;button type=\"button\"&gt;</code>."},
-   {"t":"Radio with the same name","task":"<pre class=\"code\">&lt;input type=\"radio\" name=\"shakl\" value=\"kunduzgi\"&gt; Kunduzgi\n&lt;input type=\"radio\" name=\"talim\" value=\"sirtqi\"&gt; Sirtqi</pre>","predict":{"q":"Can we define both?","o":["No, the radio always chooses one.","Yes , because they have different names .","Faqat birinchisini","Hech birini"],"a":1},"result":"Both are defined","why":"Radio buttons <b>same name</b> If the name is different, they're two separate groups.","more":"To‘g‘risi: ikkalasiga ham <code>name=\"shakl\"</code>."}]
+  [{"t":"rowspan and an extra cell","task":"<pre class=\"code\">&lt;tr&gt;&lt;td rowspan=\"2\"&gt;A&lt;/td&gt;&lt;td&gt;B&lt;/td&gt;&lt;/tr&gt;\n&lt;tr&gt;&lt;td&gt;C&lt;/td&gt;&lt;td&gt;D&lt;/td&gt;&lt;/tr&gt;</pre>","predict":{"q":"How will the second row be drawn?","o":["C and D are placed neatly","D “sticks out” of the table, forming a third column","C is not visible","The table is not drawn"],"a":1},"result":"The second row has 3 cell places: A (from above), C, D, and the table goes “askew”","why":"rowspan stretched the cell from above downwards, so only <b>one</b> td should have been written in the second row.","more":"Rule: with rowspan=\"N\", no td is written for that column in the next N−1 rows."},
+   {"t":"label for error","task":"<pre class=\"code\">&lt;label for=\"email\"&gt;Email&lt;/label&gt;\n&lt;input id=\"pochta\" type=\"email\"&gt;</pre>","predict":{"q":"What happens if you click the word “Email”?","o":["The field becomes active","Nothing: the label points to another id","The form is submitted","An error occurs"],"a":1},"result":"Nothing will happen","why":"The value of <code>for</code> must be exactly equal to the input's <code>id</code>. A screen reader cannot read the field name either.","more":"In DevTools → Elements → Accessibility the field's “Name” property stays empty."},
+   {"t":"An ordinary button inside a form","task":"<pre class=\"code\">&lt;form&gt;\n  &lt;input name=\"q\"&gt;\n  &lt;button onclick=\"hisobla()\"&gt;Hisobla&lt;/button&gt;\n&lt;/form&gt;</pre>","predict":{"q":"What happens when the button is pressed?","o":["Only hisobla() runs","hisobla() runs, the form is submitted and the page reloads","Nothing","Error"],"a":1},"result":"The form is submitted, the page reloads","why":"The default type of a button inside a form is <code>submit</code>.","more":"Solution: <code>&lt;button type=\"button\"&gt;</code>."},
+   {"t":"Radios with the same name","task":"<pre class=\"code\">&lt;input type=\"radio\" name=\"shakl\" value=\"kunduzgi\"&gt; Kunduzgi\n&lt;input type=\"radio\" name=\"talim\" value=\"sirtqi\"&gt; Sirtqi</pre>","predict":{"q":"Can both be checked?","o":["No, a radio always selects one","Yes, because their names differ","Only the first one","Neither one"],"a":1},"result":"Both get checked","why":"Radio buttons are grouped by <b>the same name</b>. If the names differ, they are two separate groups.","more":"The correct way: <code>name=\"shakl\"</code> on both."}]
   </script></div>
 
   <h3>Independent tasks (2.1)</h3>
@@ -878,10 +878,10 @@ th, td { border: 1px solid #cbd5e1; padding: 6px 8px; }
 th { background: #DBEAFE; }
 caption { font-weight: bold; margin-bottom: 6px; }
   </script><script type="application/json" class="talablar">
-  [{"js":"var c=document.querySelector('table caption'); return !!c && c.textContent.trim().length>3","nom":"Table name caption"},
-   {"sel":"thead th","min":4,"nom":"not less than 4 units in thead"},
-   {"js":"var t=document.querySelectorAll('thead th'); if(!t.length) return false; for(var i=0;i<t.length;i++){ if(t[i].getAttribute('scope')!=='col') return false; } return true","nom":"Barcha sarlavha kataklarida scope=\"col\""},
-   {"sel":"tbody tr","min":4,"nom":"at least 4 rows in the body"},
+  [{"js":"var c=document.querySelector('table caption'); return !!c && c.textContent.trim().length>3","nom":"The table title is a caption"},
+   {"sel":"thead th","min":4,"nom":"At least 4 th in thead"},
+   {"js":"var t=document.querySelectorAll('thead th'); if(!t.length) return false; for(var i=0;i<t.length;i++){ if(t[i].getAttribute('scope')!=='col') return false; } return true","nom":"scope=\"col\" on all header cells"},
+   {"sel":"tbody tr","min":4,"nom":"At least 4 rows in tbody"},
    {"js":"var r=document.querySelectorAll('tbody tr'), n=document.querySelectorAll('thead th').length; for(var i=0;i<r.length;i++){ if(r[i].children.length!==n) return false; } return r.length>0","nom":"The number of cells in each row equals the number of columns"}]
   </script><script type="text/plain" class="yechim">
 <style>
@@ -917,10 +917,10 @@ th, td { border: 1px solid #94a3b8; padding: 6px 10px; text-align: center; }
 td[rowspan] { background: #FCE7F3; }
 td[colspan] { background: #ECFDF5; font-style: italic; }
   </script><script type="application/json" class="talablar">
-  [{"sel":"td[rowspan=\"2\"]","nom":"rowspan=\"2\" bilan birlashtirilgan sana katagi"},
-   {"sel":"td[colspan=\"3\"]","nom":"colspan=\"3\" li tanaffus qatori"},
-   {"js":"var t=document.querySelector('table'); if(!t) return false; var rows=t.tBodies.length?t.tBodies[0].rows:t.rows, cover=[]; for(var r=0;r<rows.length;r++){ var col=0; cover[r]=cover[r]||[]; for(var k=0;k<rows[r].cells.length;k++){ while(cover[r][col]) col++; var c=rows[r].cells[k], cs=c.colSpan||1, rs=c.rowSpan||1; for(var a=0;a<rs;a++){ cover[r+a]=cover[r+a]||[]; for(var b=0;b<cs;b++){ cover[r+a][col+b]=1; } } col+=cs; } } for(r=0;r<rows.length;r++){ var n=0; for(var x in cover[r]) n++; if(n!==3) return false; } return rows.length>=3","nom":"Each row occupies exactly 3 columns (no extra cells)"},
-   {"sel":"tbody tr","min":3,"nom":"at least 3 rows in the body"}]
+  [{"sel":"td[rowspan=\"2\"]","nom":"A date cell merged with rowspan=\"2\""},
+   {"sel":"td[colspan=\"3\"]","nom":"a break row with colspan=\"3\""},
+   {"js":"var t=document.querySelector('table'); if(!t) return false; var rows=t.tBodies.length?t.tBodies[0].rows:t.rows, cover=[]; for(var r=0;r<rows.length;r++){ var col=0; cover[r]=cover[r]||[]; for(var k=0;k<rows[r].cells.length;k++){ while(cover[r][col]) col++; var c=rows[r].cells[k], cs=c.colSpan||1, rs=c.rowSpan||1; for(var a=0;a<rs;a++){ cover[r+a]=cover[r+a]||[]; for(var b=0;b<cs;b++){ cover[r+a][col+b]=1; } } col+=cs; } } for(r=0;r<rows.length;r++){ var n=0; for(var x in cover[r]) n++; if(n!==3) return false; } return rows.length>=3","nom":"Each row occupies exactly 3 columns (no extra cell)"},
+   {"sel":"tbody tr","min":3,"nom":"At least 3 rows in tbody"}]
   </script><script type="text/plain" class="yechim">
 <style>
 table { border-collapse: collapse; }
@@ -949,10 +949,10 @@ th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: right; }
 th[scope="row"] { text-align: left; }
 tfoot { font-weight: bold; background: #F5F3FF; }
   </script><script type="application/json" class="talablar">
-  [{"sel":"thead th","min":4,"nom":"4 column headings in the title"},
-   {"sel":"tbody th[scope=\"row\"]","min":3,"nom":"tbody’da kamida 3 ta mahsulot, har biri th scope=\"row\" bilan"},
-   {"sel":"tfoot td[colspan], tfoot th[colspan]","nom":"The colspan of the cell Total in tfoot"},
-   {"js":"var f=document.querySelector('tfoot'); return !!f && /jami/i.test(f.textContent) && /\\d/.test(f.textContent)","nom":"Total and sum in tfoot"},
+  [{"sel":"thead th","min":4,"nom":"4 column headers in thead"},
+   {"sel":"tbody th[scope=\"row\"]","min":3,"nom":"At least 3 products in tbody, each with th scope=\"row\""},
+   {"sel":"tfoot td[colspan], tfoot th[colspan]","nom":"A “Jami” cell with colspan in tfoot"},
+   {"js":"var f=document.querySelector('tfoot'); return !!f && /jami/i.test(f.textContent) && /\\d/.test(f.textContent)","nom":"“Jami” and the total in tfoot"},
    {"js":"var t=document.querySelector('table'); if(!t) return false; var a=[].map.call(t.children,function(x){return x.tagName;}).filter(function(n){return n!=='CAPTION' && n!=='COLGROUP';}).join(','); return a==='THEAD,TBODY,TFOOT'","nom":"Order: thead → tbody → tfoot"}]
   </script><script type="text/plain" class="yechim">
 <style>
@@ -998,10 +998,10 @@ document.addEventListener("submit", function (e) {
 });
   </script><script type="application/json" class="talablar">
   [{"js":"var f=document.querySelector('form'); return !!f && f.method==='post'","nom":"form method=\"post\""},
-   {"js":"var i=document.querySelectorAll('form input, form select, form textarea'), n=0; for(var k=0;k<i.length;k++){ var t=i[k].type; if(t==='submit'||t==='button'||t==='hidden') continue; n++; if(!i[k].name) return false; } return n>=5","nom":"All fields have a name (at least 5 fields)"},
-   {"js":"var i=document.querySelectorAll('form input, form select, form textarea'), n=0; for(var k=0;k<i.length;k++){ var t=i[k].type; if(t==='submit'||t==='button'||t==='hidden') continue; n++; if(!i[k].labels || !i[k].labels.length) return false; } return n>=5","nom":"Each field is associated with a label"},
-   {"js":"var s=document.querySelector('form select'); return !!s && s.options.length>=3","nom":"Group with at least 3 options select"},
-   {"sel":"form input[type=password]","nom":"Parol maydoni type=\"password\""},
+   {"js":"var i=document.querySelectorAll('form input, form select, form textarea'), n=0; for(var k=0;k<i.length;k++){ var t=i[k].type; if(t==='submit'||t==='button'||t==='hidden') continue; n++; if(!i[k].name) return false; } return n>=5","nom":"All fields have name (at least 5 fields)"},
+   {"js":"var i=document.querySelectorAll('form input, form select, form textarea'), n=0; for(var k=0;k<i.length;k++){ var t=i[k].type; if(t==='submit'||t==='button'||t==='hidden') continue; n++; if(!i[k].labels || !i[k].labels.length) return false; } return n>=5","nom":"Each field is linked to a label"},
+   {"js":"var s=document.querySelector('form select'); return !!s && s.options.length>=3","nom":"Group: a select with at least 3 options"},
+   {"sel":"form input[type=password]","nom":"Password field type=\"password\""},
    {"js":"var c=document.querySelectorAll('form input[type=checkbox]'); if(c.length<3) return false; for(var i=1;i<c.length;i++){ if(c[i].name!==c[0].name) return false; } return !!c[0].name","nom":"At least 3 checkboxes with the same name"},
    {"sel":"form button[type=submit], form input[type=submit]","nom":"type=\"submit\" tugma"}]
   </script><script type="text/plain" class="yechim">
@@ -1089,8 +1089,8 @@ input, select { padding: 6px; }
         <div class="a02v-at">
           <span>type</span><select data-a="type"><option>text</option><option>email</option><option>tel</option><option>number</option><option>password</option><option>url</option></select>
           <span>pattern</span><input type="text" data-a="pattern">
-          <span>thousand</span><input type="text" data-a="min">
-          <span>max is</span><input type="text" data-a="max">
+          <span>min</span><input type="text" data-a="min">
+          <span>max</span><input type="text" data-a="max">
           <span>minlength</span><input type="text" data-a="minlength">
           <span>required</span><label><input type="checkbox" data-a="required"> ha</label>
         </div>
@@ -1103,15 +1103,15 @@ input, select { padding: 6px; }
   <script>
   (function(){
     var w=document.getElementById('a02-val'); if(!w) return;
-    var P={'📱 Telefon':{type:'tel',pattern:'\\+998[0-9]{9}',required:1,ph:'+998901234567'},
-           '🪪 Pasport':{type:'text',pattern:'[A-Z]{2}[0-9]{7}',required:1,ph:'AB1234567'},
-           '🔢 JShShIR':{type:'text',pattern:'[0-9]{14}',required:1,ph:'14 ta raqam'},
+    var P={'📱 Phone':{type:'tel',pattern:'\\+998[0-9]{9}',required:1,ph:'+998901234567'},
+           '🪪 Passport':{type:'text',pattern:'[A-Z]{2}[0-9]{7}',required:1,ph:'AB1234567'},
+           '🔢 JShShIR':{type:'text',pattern:'[0-9]{14}',required:1,ph:'14 digits'},
            '✉️ Email':{type:'email',required:1,ph:'aziz@adu.uz'},
            '🎂 Yosh':{type:'number',min:'16',max:'35',required:1,ph:'16–35'},
-           '🔑 Parol':{type:'password',minlength:'8',required:1,ph:'kamida 8 belgi'}};
+           '🔑 Password':{type:'password',minlength:'8',required:1,ph:'at least 8 characters'}};
     var inp=w.querySelector('.a02v-in'), tb=w.querySelector('.a02v-tb'), msg=w.querySelector('.a02v-msg'), tag=w.querySelector('.a02v-tag'), pr=w.querySelector('.a02v-pr');
     var F=['valueMissing','typeMismatch','patternMismatch','tooShort','tooLong','rangeUnderflow','rangeOverflow','stepMismatch','badInput'];
-    var UZ={valueMissing:'empty field (required)',typeMismatch:'format is not compatible with type',patternMismatch:'pattern not matched',tooShort:'minlength’dan qisqa',tooLong:'maxlength’dan uzun',rangeUnderflow:'min’dan kichik',rangeOverflow:'max’dan katta',stepMismatch:'not compatible with step',badInput:'browser could not read the value'};
+    var UZ={valueMissing:'the field is empty (required)',typeMismatch:'the format does not match the type',patternMismatch:'does not match the pattern',tooShort:'shorter than minlength',tooLong:'longer than maxlength',rangeUnderflow:'less than min',rangeOverflow:'greater than max',stepMismatch:'does not match step',badInput:'the browser could not read the value'};
     function apply(){
       ['pattern','min','max','minlength'].forEach(function(a){ var v=w.querySelector('[data-a='+a+']').value; if(v) inp.setAttribute(a,v); else inp.removeAttribute(a); });
       inp.type=w.querySelector('[data-a=type]').value; inp.required=w.querySelector('[data-a=required]').checked;
@@ -1124,7 +1124,7 @@ input, select { padding: 6px; }
       h+='<tr><td><b>valid</b></td><td style="color:'+(v.valid?'var(--ok)':'var(--bad)')+';font-weight:800">'+v.valid+'</td></tr>'; tb.innerHTML=h;
       inp.className='a02v-in '+(inp.value===''&&!inp.required?'':(v.valid?'v':'x'));
       var bad=F.filter(function(k){return v[k];});
-      msg.innerHTML=v.valid?'✅ The price can be sent on a form that meets all the rules.':'✕ '+bad.map(function(k){return UZ[k];}).join('; ')+'<br><small>Brauzer xabari: «'+inp.validationMessage+'»</small>';
+      msg.innerHTML=v.valid?'✅ The value meets all rules: the form can be submitted.':'✕ '+bad.map(function(k){return UZ[k];}).join('; ')+'<br><small>Browser message: “'+inp.validationMessage+'»</small>';
     }
     Object.keys(P).forEach(function(k,i){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=k;
       b.addEventListener('click',function(){ var p=P[k]; [].forEach.call(pr.children,function(x){x.classList.toggle('on',x===b);});
@@ -1158,11 +1158,11 @@ document.addEventListener("submit", function (e) {
   p.textContent = "✅ Tekshiruvdan o‘tdi. Yuboriladi: " + (q || "(hech narsa — name yo‘q!)");
 });
   </script><script type="application/json" class="talablar">
-  [{"js":"var e=document.querySelector('input[type=email]'); if(!e||!e.required) return false; e.value='aziz@adu.uz'; var a=e.checkValidity(); e.value='aziz.adu'; var b=e.validity.typeMismatch; e.value=''; return a&&b","nom":"Checks the format of mandatory email fields"},
-   {"js":"var t=document.querySelector('input[type=tel]'); return !!t && t.required && !!t.getAttribute('pattern')","nom":"Mandatory wire field with pattern"},
-   {"js":"var t=document.querySelector('input[type=tel]'); if(!t||!t.getAttribute('pattern')) return false; t.value='+998901234567'; var a=t.checkValidity(); t.value=''; return a","nom":"+998901234567 qabul qilinadi"},
-   {"js":"var t=document.querySelector('input[type=tel]'); if(!t||!t.getAttribute('pattern')) return false; var bad=['901234567','+99890123','+998 90 123','+9989012345678'], ok=true; for(var i=0;i<bad.length;i++){ t.value=bad[i]; if(t.checkValidity()) ok=false; } t.value=''; return ok","nom":"Incorrect numbers (901234567, +99890123 ...) are being rejected"},
-   {"js":"var i=document.querySelectorAll('input[type=email], input[type=tel]'); if(i.length<2) return false; for(var k=0;k<i.length;k++){ if(!i[k].labels.length || !i[k].placeholder || !i[k].name) return false; } return true","nom":"Both label, placeholder and name fields"}]
+  [{"js":"var e=document.querySelector('input[type=email]'); if(!e||!e.required) return false; e.value='aziz@adu.uz'; var a=e.checkValidity(); e.value='aziz.adu'; var b=e.validity.typeMismatch; e.value=''; return a&&b","nom":"A required email field checks the format"},
+   {"js":"var t=document.querySelector('input[type=tel]'); return !!t && t.required && !!t.getAttribute('pattern')","nom":"A required tel field with pattern"},
+   {"js":"var t=document.querySelector('input[type=tel]'); if(!t||!t.getAttribute('pattern')) return false; t.value='+998901234567'; var a=t.checkValidity(); t.value=''; return a","nom":"+998901234567 is accepted"},
+   {"js":"var t=document.querySelector('input[type=tel]'); if(!t||!t.getAttribute('pattern')) return false; var bad=['901234567','+99890123','+998 90 123','+9989012345678'], ok=true; for(var i=0;i<bad.length;i++){ t.value=bad[i]; if(t.checkValidity()) ok=false; } t.value=''; return ok","nom":"Wrong numbers (901234567, +99890123 …) are rejected"},
+   {"js":"var i=document.querySelectorAll('input[type=email], input[type=tel]'); if(i.length<2) return false; for(var k=0;k<i.length;k++){ if(!i[k].labels.length || !i[k].placeholder || !i[k].name) return false; } return true","nom":"Both fields have label, placeholder and name"}]
   </script><script type="text/plain" class="yechim">
 <style>
 form { display: grid; gap: 8px; max-width: 340px; }
@@ -1199,12 +1199,12 @@ document.addEventListener("submit", function (e) {
   p.textContent = "✅ Tekshiruvdan o‘tdi. Yuboriladi: " + (q || "(hech narsa — name yo‘q!)");
 });
   </script><script type="application/json" class="talablar">
-  [{"js":"var f=document.querySelectorAll('fieldset'); if(f.length<2) return false; for(var i=0;i<f.length;i++){ var l=f[i].querySelector('legend'); if(!l||!l.textContent.trim()) return false; } return true","nom":"At least 2 field sets, each with a legend"},
-   {"js":"var r=document.querySelectorAll('input[type=radio]'); if(r.length<2||!r[0].name) return false; var n=0; for(var i=0;i<r.length;i++){ if(r[i].name===r[0].name) n++; } return n>=2","nom":"At least 2 radios of the same name (only one is selected)"},
-   {"js":"var r=document.querySelectorAll('input[type=radio]'); for(var i=0;i<r.length;i++){ if(!r[i].value || r[i].value==='on') return false; } return r.length>=2","nom":"Har bir radio’da value bor (masalan, value=\"kunduzgi\")"},
-   {"js":"var s=document.querySelector('select'); return !!s && s.options.length>=4 && !!s.name","nom":"Course: nameli, with at least 4 options select"},
+  [{"js":"var f=document.querySelectorAll('fieldset'); if(f.length<2) return false; for(var i=0;i<f.length;i++){ var l=f[i].querySelector('legend'); if(!l||!l.textContent.trim()) return false; } return true","nom":"At least 2 fieldsets, each with a legend"},
+   {"js":"var r=document.querySelectorAll('input[type=radio]'); if(r.length<2||!r[0].name) return false; var n=0; for(var i=0;i<r.length;i++){ if(r[i].name===r[0].name) n++; } return n>=2","nom":"At least 2 radios with the same name (only one can be chosen)"},
+   {"js":"var r=document.querySelectorAll('input[type=radio]'); for(var i=0;i<r.length;i++){ if(!r[i].value || r[i].value==='on') return false; } return r.length>=2","nom":"Each radio has a value (for example, value=\"kunduzgi\")"},
+   {"js":"var s=document.querySelector('select'); return !!s && s.options.length>=4 && !!s.name","nom":"Year of study: a select with name and at least 4 options"},
    {"sel":"input[type=checkbox]","min":3,"nom":"At least 3 checkboxes"},
-   {"js":"var t=document.querySelector('textarea'); return !!t && t.maxLength===300 && !!t.name","nom":"textarea maxlength=\"300\" va name bilan"}]
+   {"js":"var t=document.querySelector('textarea'); return !!t && t.maxLength===300 && !!t.name","nom":"textarea with maxlength=\"300\" and name"}]
   </script><script type="text/plain" class="yechim">
 <style>
 fieldset { border: 2px solid #c7d2fe; border-radius: 10px; margin-bottom: 10px; }
@@ -1255,11 +1255,11 @@ document.addEventListener("submit", function (e) {
   p.textContent = "✅ Tekshiruvdan o‘tdi. Yuboriladi: " + (q || "(hech narsa — name yo‘q!)");
 });
   </script><script type="application/json" class="talablar">
-  [{"js":"var n=document.querySelector('input[name=yosh]'); if(!n||n.type!=='number'||!n.required) return false; n.value='15'; var a=n.validity.rangeUnderflow; n.value='36'; var b=n.validity.rangeOverflow; n.value='20'; var c=n.checkValidity(); n.value=''; return a&&b&&c","nom":"Age: compulsory, working between 1635"},
-   {"js":"var d=document.querySelector('input[type=date]'); if(!d||!d.required) return false; d.value='2026-08-15'; var a=d.validity.rangeUnderflow; d.value='2026-09-10'; var b=d.checkValidity(); d.value=''; return a&&b","nom":"Date: compulsory, the previous one is rejected 2026-09-01"},
-   {"js":"var s=document.querySelectorAll('input[type=number]'); for(var i=0;i<s.length;i++){ if(s[i].step==='0.5'){ s[i].value='175.5'; var a=!s[i].validity.stepMismatch; s[i].value='175.3'; var b=s[i].validity.stepMismatch; s[i].value=''; return a&&b; } } return false","nom":"Bo‘y: step=\"0.5\" (175.5 — to‘g‘ri, 175.3 — xato)"},
-   {"js":"var r=document.querySelector('input[type=range]'); return !!r && r.min==='1' && r.max==='10' && !!r.name","nom":"Range: range 110, with name"},
-   {"js":"var i=document.querySelectorAll('form input'); for(var k=0;k<i.length;k++){ if(!i[k].labels.length) return false; } return i.length>=4","nom":"All fields with label"}]
+  [{"js":"var n=document.querySelector('input[name=yosh]'); if(!n||n.type!=='number'||!n.required) return false; n.value='15'; var a=n.validity.rangeUnderflow; n.value='36'; var b=n.validity.rangeOverflow; n.value='20'; var c=n.checkValidity(); n.value=''; return a&&b&&c","nom":"Age: required, the range 16–35 works"},
+   {"js":"var d=document.querySelector('input[type=date]'); if(!d||!d.required) return false; d.value='2026-08-15'; var a=d.validity.rangeUnderflow; d.value='2026-09-10'; var b=d.checkValidity(); d.value=''; return a&&b","nom":"Date: required, anything before 2026-09-01 is rejected"},
+   {"js":"var s=document.querySelectorAll('input[type=number]'); for(var i=0;i<s.length;i++){ if(s[i].step==='0.5'){ s[i].value='175.5'; var a=!s[i].validity.stepMismatch; s[i].value='175.3'; var b=s[i].validity.stepMismatch; s[i].value=''; return a&&b; } } return false","nom":"Height: step=\"0.5\" (175.5 is correct, 175.3 is wrong)"},
+   {"js":"var r=document.querySelector('input[type=range]'); return !!r && r.min==='1' && r.max==='10' && !!r.name","nom":"Level: range 1–10 with name"},
+   {"js":"var i=document.querySelectorAll('form input'); for(var k=0;k<i.length;k++){ if(!i[k].labels.length) return false; } return i.length>=4","nom":"All fields have a label"}]
   </script><script type="text/plain" class="yechim">
 <style>
 form { display: grid; gap: 10px; max-width: 320px; }
@@ -1296,12 +1296,12 @@ document.addEventListener("submit", function (e) {
   p.textContent = "✅ Tekshiruvdan o‘tdi. Yuboriladi: " + (q || "(hech narsa — name yo‘q!)");
 });
   </script><script type="application/json" class="talablar">
-  [{"sel":"input[required]","min":3,"nom":"Minimum of 3 compulsory fields"},
+  [{"sel":"input[required]","min":3,"nom":"At least 3 required fields"},
    {"js":"var l=document.querySelector('#login, input[name=login]'); return !!l && l.minLength===4","nom":"Login: minlength=\"4\""},
-   {"js":"var p=document.querySelector('input[type=password]'); return !!p && p.minLength===8 && p.required","nom":"Parol: majburiy, minlength=\"8\""},
-   {"sel":"input[type=email][required]","nom":"Mandatory email field"},
-   {"js":"var s=document.styleSheets, a=false, b=false; for(var i=0;i<s.length;i++){ var r; try{ r=s[i].cssRules; }catch(e){ continue; } for(var j=0;j<r.length;j++){ var t=r[j].selectorText||''; if(/:(user-)?invalid/.test(t)) a=true; if(/:(user-)?valid/.test(t.replace(/:(user-)?invalid/g,''))) b=true; } } return a&&b","nom":"CSS’da :invalid va :valid qoidalari bor"},
-   {"js":"var p=document.querySelector('input[type=password]'); if(!p) return false; var n=p.nextElementSibling; return !!n && n.tagName==='SMALL' && n.textContent.trim().length>5","nom":"Small comment under password"}]
+   {"js":"var p=document.querySelector('input[type=password]'); return !!p && p.minLength===8 && p.required","nom":"Password: required, minlength=\"8\""},
+   {"sel":"input[type=email][required]","nom":"A required email field"},
+   {"js":"var s=document.styleSheets, a=false, b=false; for(var i=0;i<s.length;i++){ var r; try{ r=s[i].cssRules; }catch(e){ continue; } for(var j=0;j<r.length;j++){ var t=r[j].selectorText||''; if(/:(user-)?invalid/.test(t)) a=true; if(/:(user-)?valid/.test(t.replace(/:(user-)?invalid/g,''))) b=true; } } return a&&b","nom":"CSS has :invalid and :valid rules"},
+   {"js":"var p=document.querySelector('input[type=password]'); if(!p) return false; var n=p.nextElementSibling; return !!n && n.tagName==='SMALL' && n.textContent.trim().length>5","nom":"A small note under the password"}]
   </script><script type="text/plain" class="yechim">
 <style>
 form { display: grid; gap: 6px; max-width: 320px; }
@@ -1358,11 +1358,11 @@ document.addEventListener("submit", function (e) {
   p.textContent = "Yuboriladi: " + q;
 });
   </script><script type="application/json" class="talablar">
-  [{"js":"var i=document.querySelectorAll('form input:not([type=radio])'); for(var k=0;k<i.length;k++){ if(!i[k].labels.length) return false; } return i.length>=2","nom":"Each text field is associated with its own label"},
-   {"js":"var i=document.querySelectorAll('form input'); for(var k=0;k<i.length;k++){ if(!i[k].name) return false; } return i.length>=4","nom":"All fields have a name"},
-   {"js":"var r=document.querySelectorAll('input[type=radio]'); return r.length>=2 && !!r[0].name && r[0].name===r[1].name","nom":"Radios in the same group (same name)"},
-   {"sel":"input[type=email]","nom":"Email maydoni type=\"email\""},
-   {"js":"var b=document.querySelectorAll('form button'); var s=0; for(var i=0;i<b.length;i++){ if(b[i].type==='submit') s++; } return b.length>=2 && s===1","nom":"Only one submit button (does not send Clean)"}]
+  [{"js":"var i=document.querySelectorAll('form input:not([type=radio])'); for(var k=0;k<i.length;k++){ if(!i[k].labels.length) return false; } return i.length>=2","nom":"Each text field is linked to its own label"},
+   {"js":"var i=document.querySelectorAll('form input'); for(var k=0;k<i.length;k++){ if(!i[k].name) return false; } return i.length>=4","nom":"All fields have name"},
+   {"js":"var r=document.querySelectorAll('input[type=radio]'); return r.length>=2 && !!r[0].name && r[0].name===r[1].name","nom":"The radios are in one group (same name)"},
+   {"sel":"input[type=email]","nom":"Email field type=\"email\""},
+   {"js":"var b=document.querySelectorAll('form button'); var s=0; for(var i=0;i<b.length;i++){ if(b[i].type==='submit') s++; } return b.length>=2 && s===1","nom":"Only one submit button (“Tozalash” does not submit)"}]
   </script><script type="text/plain" class="yechim">
 <form method="post">
   <label for="fio">F.I.Sh.</label>
@@ -1407,18 +1407,18 @@ document.addEventListener("submit", function (e) {
   p.textContent = "✅ Ariza tekshiruvdan o‘tdi. Yuboriladi: " + q;
 });
     </script><script type="application/json" class="talablar">
-    [{"js":"var f=document.querySelector('form'); var l=document.querySelectorAll('form fieldset legend'); return !!f && f.method==='post' && l.length>=2","nom":"POST form, 2 field sets with a legend"},
-     {"js":"var i=null, a=document.querySelectorAll('form input[type=text], form input:not([type])'); for(var k=0;k<a.length;k++){ if(a[k].minLength===5) i=a[k]; } return !!i && i.required","nom":"F.I.Sh.: majburiy, minlength=\"5\""},
-     {"js":"var a=document.querySelectorAll('form input[pattern]'), ok=false; for(var k=0;k<a.length;k++){ var t=a[k]; t.value='12345678901234'; var x=t.checkValidity(); t.value='1234567890123'; var y=!t.checkValidity(); t.value='1234567890123A'; var z=!t.checkValidity(); t.value=''; if(x&&y&&z) ok=true; } return ok","nom":"JSHIR: exactly 14 numbers"},
-     {"js":"var a=document.querySelectorAll('form input[pattern]'), ok=false; for(var k=0;k<a.length;k++){ var t=a[k]; t.value='AB1234567'; var x=t.checkValidity(); t.value='ab1234567'; var y=!t.checkValidity(); t.value='AB123456'; var z=!t.checkValidity(); t.value=''; if(x&&y&&z) ok=true; } return ok","nom":"The format of the passport: AB1234567"},
-     {"js":"var t=document.querySelector('form input[type=tel][pattern]'); if(!t) return false; t.value='+998901234567'; var x=t.checkValidity(); t.value='901234567'; var y=!t.checkValidity(); t.value=''; return x&&y","nom":"Telephone: + 998 and 9"},
-     {"sel":"form input[type=email]","nom":"Email maydoni"},
-     {"js":"var s=document.querySelector('form select'); return !!s && s.required && s.options.length>=5 && s.options[0].value===''","nom":"Course: mandatory select, first option null"},
-     {"js":"var g=document.querySelector('form input[type=number][step=\"0.01\"]'); if(!g) return false; g.value='4.75'; var x=g.checkValidity(); g.value='5.5'; var y=g.validity.rangeOverflow; g.value='-1'; var z=g.validity.rangeUnderflow; g.value=''; return x&&y&&z","nom":"GPA: 0–5, qadam 0.01"},
-     {"js":"var f=document.querySelector('form input[type=file]'); return !!f && /\\.pdf/i.test(f.accept)","nom":"Document: only .pdf"},
-     {"sel":"form input[type=checkbox][required]","nom":"Checkbox for compulsory authentication"},
-     {"js":"var i=document.querySelectorAll('form input, form select, form textarea'), n=0; for(var k=0;k<i.length;k++){ var t=i[k].type; if(t==='submit'||t==='button'||t==='hidden'||t==='reset') continue; n++; if(!i[k].labels.length||!i[k].name) return false; } return n>=9","nom":"All fields with label and name (at least 9)"},
-     {"js":"var t=document.querySelector('table'); return !!t && !!t.querySelector('caption') && !!t.querySelector('thead th') && t.querySelectorAll('tbody tr').length>=2","nom":"Table of Case status: caption, thead, 2 rows"}]
+    [{"js":"var f=document.querySelector('form'); var l=document.querySelectorAll('form fieldset legend'); return !!f && f.method==='post' && l.length>=2","nom":"A POST form, 2 fieldsets with legend"},
+     {"js":"var i=null, a=document.querySelectorAll('form input[type=text], form input:not([type])'); for(var k=0;k<a.length;k++){ if(a[k].minLength===5) i=a[k]; } return !!i && i.required","nom":"Full name: required, minlength=\"5\""},
+     {"js":"var a=document.querySelectorAll('form input[pattern]'), ok=false; for(var k=0;k<a.length;k++){ var t=a[k]; t.value='12345678901234'; var x=t.checkValidity(); t.value='1234567890123'; var y=!t.checkValidity(); t.value='1234567890123A'; var z=!t.checkValidity(); t.value=''; if(x&&y&&z) ok=true; } return ok","nom":"JShShIR (personal ID number): exactly 14 digits"},
+     {"js":"var a=document.querySelectorAll('form input[pattern]'), ok=false; for(var k=0;k<a.length;k++){ var t=a[k]; t.value='AB1234567'; var x=t.checkValidity(); t.value='ab1234567'; var y=!t.checkValidity(); t.value='AB123456'; var z=!t.checkValidity(); t.value=''; if(x&&y&&z) ok=true; } return ok","nom":"Passport: in the form AB1234567"},
+     {"js":"var t=document.querySelector('form input[type=tel][pattern]'); if(!t) return false; t.value='+998901234567'; var x=t.checkValidity(); t.value='901234567'; var y=!t.checkValidity(); t.value=''; return x&&y","nom":"Phone: +998 and 9 digits"},
+     {"sel":"form input[type=email]","nom":"Email field"},
+     {"js":"var s=document.querySelector('form select'); return !!s && s.required && s.options.length>=5 && s.options[0].value===''","nom":"Year of study: a required select whose first option has an empty value"},
+     {"js":"var g=document.querySelector('form input[type=number][step=\"0.01\"]'); if(!g) return false; g.value='4.75'; var x=g.checkValidity(); g.value='5.5'; var y=g.validity.rangeOverflow; g.value='-1'; var z=g.validity.rangeUnderflow; g.value=''; return x&&y&&z","nom":"GPA: 0–5, step 0.01"},
+     {"js":"var f=document.querySelector('form input[type=file]'); return !!f && /\\.pdf/i.test(f.accept)","nom":"Document: .pdf only"},
+     {"sel":"form input[type=checkbox][required]","nom":"A required confirmation checkbox"},
+     {"js":"var i=document.querySelectorAll('form input, form select, form textarea'), n=0; for(var k=0;k<i.length;k++){ var t=i[k].type; if(t==='submit'||t==='button'||t==='hidden'||t==='reset') continue; n++; if(!i[k].labels.length||!i[k].name) return false; } return n>=9","nom":"All fields have label and name (at least 9)"},
+     {"js":"var t=document.querySelector('table'); return !!t && !!t.querySelector('caption') && !!t.querySelector('thead th') && t.querySelectorAll('tbody tr').length>=2","nom":"The “Application status” table: caption, thead, 2 rows"}]
     </script><script type="text/plain" class="yechim">
 <style>
 body { max-width: 560px; margin: 0 auto; font-family: system-ui, sans-serif; }
@@ -1474,11 +1474,11 @@ th, td { border: 1px solid #e2e8f0; padding: 6px; }
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"3 ustunli jadvalda birinchi qatorda <code>&lt;td rowspan=\"2\"&gt;</code> bor. Ikkinchi qatorda nechta td yoziladi?","o":["2 ta","3 ta","1 ta","4 ta"],"a":0,"e":"One column is occupied from above."},
-   {"q":"Which field will not be sent to the server?","o":["<code>&lt;input id=\"ism\" value=\"Aziz\"&gt;</code>","<code>&lt;input name=\"ism\" value=\"Aziz\"&gt;</code>","<code>&lt;select name=\"kurs\"&gt;</code>","<code>&lt;textarea name=\"izoh\"&gt;</code>"],"a":0,"e":"because there is no name."},
-   {"q":"<code>pattern=\"[0-9]{14}\"</code> ga qaysi qiymat mos?","o":["12345678901234","1234567890123","123456789012345","AB123456789012"],"a":0,"e":"Aynan 14 ta raqam; pattern butun qiymatga qo‘llanadi."},
-   {"q":"What is the field for options that can only be selected from?","o":["Radio with the same name","Checkbox with different name","textarea","input type=\"range\""],"a":0,"e":"Radio One selection in a group."},
-   {"q":"Why does the server need validation?","o":["Browser checks can be bypassed with DevTools or a direct query","Browser validation only works in Chrome","HTML validation is slow","The server runs faster"],"a":0,"e":"Client trust All incoming data is verified on the server."}]
+  [{"q":"In a 3-column table the first row has <code>&lt;td rowspan=\"2\"&gt;</code>. How many td are written in the second row?","o":["2 ta","3 ta","1 ta","4 ta"],"a":0,"e":"One column is occupied from above."},
+   {"q":"Which field is not sent to the server?","o":["<code>&lt;input id=\"ism\" value=\"Aziz\"&gt;</code>","<code>&lt;input name=\"ism\" value=\"Aziz\"&gt;</code>","<code>&lt;select name=\"kurs\"&gt;</code>","<code>&lt;textarea name=\"izoh\"&gt;</code>"],"a":0,"e":"Because there is no name."},
+   {"q":"Which value matches <code>pattern=\"[0-9]{14}\"</code>?","o":["12345678901234","1234567890123","123456789012345","AB123456789012"],"a":0,"e":"Exactly 14 digits; pattern applies to the whole value."},
+   {"q":"Which field is for options where only one can be chosen?","o":["Radios with the same name","checkbox with different names","textarea","input type=\"range\""],"a":0,"e":"radio: one choice per group."},
+   {"q":"Why is validation needed on the server too?","o":["Browser validation can be bypassed with DevTools or a direct request","Browser validation works only in Chrome","HTML validation is slow","The server runs faster"],"a":0,"e":"Do not trust the client: all incoming data is checked on the server."}]
   </script></div>
 </section>
 
@@ -1505,7 +1505,7 @@ th, td { border: 1px solid #e2e8f0; padding: 6px; }
     <li>Make a “data dictionary” table for the form: field name (name), type, whether required, rule, example value. Later this becomes the schema of a MySQL table.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment (project topic)"><script type="application/json">
-  ["System of requesting a place in the student dormitory","Book a book from the library","Subscribe to sports club","Class schedule and room reservation","Order of an online cafe","Appointment to a doctor in hospital","Autosalon: subscribe to the test drive","Register for IT courses","Real estate announcements","Submission of an article to a student conference","Services of the mahalla: leaving an appeal","Booking of tourist tours"]
+  ["A system for requesting a place in a student dormitory","Reserving a book from the library","Signing up for sports clubs","Class schedule and room booking","Online cafe order","Booking a doctor's appointment at a hospital","Car showroom: test drive booking","Enrolling in IT courses","Real estate listings","Submitting a paper to a student conference","Mahalla services: leaving a request","Booking a tour"]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1726,7 +1726,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1849,7 +1849,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

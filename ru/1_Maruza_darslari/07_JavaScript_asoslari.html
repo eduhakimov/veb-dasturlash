@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала попробуйте сами вспомнить значение термина, а затем нажмите на карточку и проверьте себя.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"JavaScript (JS)","d":"Brauzerda (va Node.js orqali serverda) ishlaydigan dasturlash tili. Veb-sahifani interaktiv qiladi: hodisalarga javob beradi, ma’lumotni o‘zgartiradi, serverga so‘rov yuboradi."},
-   {"t":"ECMAScript (ES)","d":"JavaScript tilining rasmiy standarti (Ecma International). ES6 = ES2015 — let/const, strelkali funksiyalar, shablon satrlar kabi zamonaviy imkoniyatlar shu versiyada qo‘shilgan."},
-   {"t":"O‘zgaruvchi (variable)","d":"quti , названный для сохранения стоимости. в JS <code>let</code>, <code>const</code> или старые <code>var</code> bilan e’lon qilinadi."},
-   {"t":"const","d":"Qayta tayinlab bo‘lmaydigan o‘zgaruvchi: <code>const narx = 12000;</code> Keyin <code>narx = 5</code> yozilsa — TypeError."},
-   {"t":"Primitiv tur","d":"Простой, неделимый тип: string, number, bigint, boolean, undefined, null, symbol. Все остальное - это object."},
-   {"t":"typeof","d":"Qiymat turini satr ko‘rinishida qaytaruvchi operator: <code>typeof 42</code> → <code>\"number\"</code>."},
-   {"t":"Изменение типа (type coercion)","d":"JS’ning qiymatni avtomatik boshqa turga aylantirishi: <code>\"5\" - 2</code> → 3, lekin <code>\"5\" + 2</code> → <code>\"52\"</code>."},
-   {"t":"Qat’iy tenglik (===)","d":"Qiymat <b>va</b> turni tekshiradi, tur o‘zgartirmaydi. <code>5 === \"5\"</code> → false. Zamonaviy kodda doim shu ishlatiladi."},
-   {"t":"Funksiya (function)","d":"Блок кода с именем, который можно использовать повторно. <code>return</code> возвращает результат."},
-   {"t":"Строка шаблона","d":"Teskari qo‘shtirnoqli satr: <code>`Salom, ${ism}!`</code> — ichiga ifoda qo‘yish mumkin. Python’dagi f-satrning «egizagi»."}
+   {"t":"JavaScript (JS)","d":"Язык программирования, работающий в браузере (и на сервере через Node.js). Делает веб-страницу интерактивной: реагирует на события, меняет данные, отправляет запросы на сервер."},
+   {"t":"ECMAScript (ES)","d":"Официальный стандарт языка JavaScript (Ecma International). ES6 = ES2015 — в этой версии добавлены современные возможности: let/const, стрелочные функции, шаблонные строки."},
+   {"t":"Переменная (variable)","d":"Именованная «коробка» для хранения значения. В JS объявляется через <code>let</code>, <code>const</code> или старый <code>var</code>."},
+   {"t":"const","d":"Переменная, которую нельзя переприсвоить: <code>const narx = 12000;</code> Если потом написать <code>narx = 5</code> — TypeError."},
+   {"t":"Примитивный тип","d":"Простой, неделимый тип значения: string, number, bigint, boolean, undefined, null, symbol. Всё остальное — object."},
+   {"t":"typeof","d":"Оператор, возвращающий тип значения в виде строки: <code>typeof 42</code> → <code>\"number\"</code>."},
+   {"t":"Приведение типов (type coercion)","d":"Автоматическое преобразование значения в другой тип в JS: <code>\"5\" - 2</code> → 3, но <code>\"5\" + 2</code> → <code>\"52\"</code>."},
+   {"t":"Строгое равенство (===)","d":"Проверяет значение <b>и</b> тип, не преобразуя типы. <code>5 === \"5\"</code> → false. В современном коде всегда используют именно его."},
+   {"t":"Функция (function)","d":"Именованный, повторно используемый блок кода. Получает параметры, возвращает результат через <code>return</code>."},
+   {"t":"Шаблонная строка (template literal)","d":"Строка в обратных кавычках: <code>`Salom, ${ism}!`</code> — внутрь можно вставить выражение. «Близнец» f-строки из Python."}
   ]
   </script></div>
 </section>
@@ -851,12 +851,12 @@ document.getElementById("stip").textContent = stipendiya;
     function tname(x){ return x===null?'null':Array.isArray(x)?'array (object)':typeof x; }
     function why(i,j,r){
       var a=val(i),b=val(j),A=V[i][0],B=V[j][0];
-      var s='<b>'+A+' '+mode+' '+B+'</b> → <b>'+r+'</b>. Turlar: '+tname(a)+' va '+tname(b)+'. ';
-      if(mode==='===') return s+(tname(a)!==tname(b)?'Виды различны строгое равенство сразу false.':(A==='NaN'?'НАН ни с чем не сравнится, даже с самим собой!':(A==='[]'?'Har bir [] — alohida obyekt; obyektlar havolasi bo‘yicha solishtiriladi.':'Они одинаковые по виду и стоимости.')));
-      if(A==='NaN'||B==='NaN') return s+'НН никогда не равно ничему.';
-      if((a===null||a===undefined)||(b===null||b===undefined)) return s+'Qoida: null va undefined faqat bir-biriga (va o‘ziga) == teng, boshqa hech narsaga emas.';
-      if(tname(a)===tname(b)) return s+'Виды одинаковые простое сравнение.';
-      return s+'Turlar har xil — ikkalasi songa aylantiriladi: Number('+A+') = '+Number(a)+', Number('+B+') = '+Number(b)+'.';
+      var s='<b>'+A+' '+mode+' '+B+'</b> → <b>'+r+'</b>. Типы: '+tname(a)+' va '+tname(b)+'. ';
+      if(mode==='===') return s+(tname(a)!==tname(b)?'Типы разные — строгое равенство сразу false.':(A==='NaN'?'NaN не равен ничему, даже самому себе!':(A==='[]'?'Каждый [] — отдельный объект; объекты сравниваются по ссылке.':'Одинаковы и тип, и значение.')));
+      if(A==='NaN'||B==='NaN') return s+'NaN никогда ничему не равен.';
+      if((a===null||a===undefined)||(b===null||b===undefined)) return s+'Правило: null и undefined равны по == только друг другу (и себе), больше ничему.';
+      if(tname(a)===tname(b)) return s+'Типы одинаковые — обычное сравнение.';
+      return s+'Типы разные — оба преобразуются в число: Number('+A+') = '+Number(a)+', Number('+B+') = '+Number(b)+'.';
     }
     function draw(){
       var h='<tr><th>'+mode+'</th>'+V.map(function(v){return '<th>'+v[0]+'</th>';}).join('')+'</tr>', n=0;
@@ -866,8 +866,8 @@ document.getElementById("stip").textContent = stipendiya;
       tb.innerHTML=h; w.querySelector('.m07-cnt').textContent=n;
     }
     tb.addEventListener('click',function(e){ var td=e.target.closest('td'); if(!td) return; var i=+td.dataset.i,j=+td.dataset.j; info.innerHTML=why(i,j,eq(val(i),val(j))); });
-    w.querySelector('.m07-b2').onclick=function(){ mode='=='; this.classList.add('primary'); w.querySelector('.m07-b3').classList.remove('primary'); draw(); info.textContent='Мягкий режим: найдите странное совпадение , например 0 и "" или false и "0".'; };
-    w.querySelector('.m07-b3').onclick=function(){ mode='==='; this.classList.add('primary'); w.querySelector('.m07-b2').classList.remove('primary'); draw(); info.textContent='Qat’iy rejim: faqat diagonal qoldi (NaN va [] dan tashqari). Shuning uchun doim === yozing!'; };
+    w.querySelector('.m07-b2').onclick=function(){ mode='=='; this.classList.add('primary'); w.querySelector('.m07-b3').classList.remove('primary'); draw(); info.textContent='Нестрогий режим: найдите странные совпадения — например, 0 и "" или false и "0".'; };
+    w.querySelector('.m07-b3').onclick=function(){ mode='==='; this.classList.add('primary'); w.querySelector('.m07-b2').classList.remove('primary'); draw(); info.textContent='Строгий режим: осталась только диагональ (кроме NaN и []). Поэтому всегда пишите ===!'; };
     draw();
   })();
   </script>
@@ -880,18 +880,18 @@ document.getElementById("stip").textContent = stipendiya;
 isLoggedIn &amp;&amp; korsatProfil();                <span class="tc">// chap true bo‘lsagina o‘ng bajariladi</span></pre>
 
   <div class="w-trials" data-title="Предскажите, а потом проверьте в консоли"><script type="application/json">
-  [{"t":"Строка и число: добавление","task":"<p>Yuqoridagi mini konsolda yozing: <code>\"10\" + 5 - 2</code></p>","predict":{"q":"Natija qanday?","o":["13","\"103\"","103","\"1052\""],"a":2},"result":"<code>103</code> (number)","why":"Chapdan o‘ngga: <code>\"10\" + 5</code> → <code>\"105\"</code> (ulash), keyin <code>\"105\" - 2</code> → 103 (ayirish songa aylantiradi).","more":"Bunday ifodalar real kodda xato manbai. Avval <code>Number(\"10\")</code> qiling."},
-   {"t":"typeof NaN","task":"<p>Запись: <code>typeof NaN</code></p>","predict":{"q":"Nima chiqadi?","o":["\"NaN\"","\"undefined\"","\"number\"","\"object\""],"a":2},"result":"<code>\"number\"</code>","why":"NaN — «son emas» degan maxsus <b>son</b> qiymati. Masalan, <code>\"abc\" * 2</code> natijasi.","more":"Tekshirish: <code>Number.isNaN(x)</code>. <code>x === NaN</code> doim false!"},
-   {"t":"|| va ?? farqi","task":"<p>Yozing: <code>0 || 10</code>, keyin <code>0 ?? 10</code></p>","predict":{"q":"Natijalar qanday?","o":["10 va 10","0 va 0","10 va 0","0 va 10"],"a":2},"result":"<code>10</code> va <code>0</code>","why":"<code>||</code> har qanday falsy qiymatda (0 ham) o‘ng tomonni oladi, <code>??</code> esa faqat null/undefined da.","more":"Количество в корзине может быть 0 <code>??</code> Используйте его."},
-   {"t":"const va o‘zgartirish","task":"<p>Konsolda yozing: <code>const k = 5; k = 6</code></p>","predict":{"q":"Nima bo‘ladi?","o":["k = 6 bo‘ladi","TypeError: Assignment to constant variable","Hech narsa","k = 11"],"a":1},"result":"<b>Ошибка типа</b>: Assignment to constant variable (присвоение постоянной переменной)","why":"const bilan e’lon qilingan nomga qayta qiymat berib bo‘lmaydi.","more":"Lekin <code>const</code> massiv ichini o‘zgartirish mumkin: <code>const a = []; a.push(1)</code> — ruxsat (8-ma’ruza)."}]
+  [{"t":"Строка и число: сложение","task":"<p>Введите в мини-консоли выше: <code>\"10\" + 5 - 2</code></p>","predict":{"q":"Каков результат?","o":["13","\"103\"","103","\"1052\""],"a":2},"result":"<code>103</code> (number)","why":"Слева направо: <code>\"10\" + 5</code> → <code>\"105\"</code> (склейка), затем <code>\"105\" - 2</code> → 103 (вычитание преобразует в число).","more":"Такие выражения — источник ошибок в реальном коде. Сначала сделайте <code>Number(\"10\")</code>."},
+   {"t":"typeof NaN","task":"<p>Напишите: <code>typeof NaN</code></p>","predict":{"q":"Что выведет?","o":["\"NaN\"","\"undefined\"","\"number\"","\"object\""],"a":2},"result":"<code>\"number\"</code>","why":"NaN — особое значение типа <b>number</b>, означающее «не число». Например, результат <code>\"abc\" * 2</code>.","more":"Проверка: <code>Number.isNaN(x)</code>. <code>x === NaN</code> всегда false!"},
+   {"t":"Разница между || и ??","task":"<p>Введите: <code>0 || 10</code>, затем <code>0 ?? 10</code></p>","predict":{"q":"Каковы результаты?","o":["10 и 10","0 и 0","10 и 0","0 и 10"],"a":2},"result":"<code>10</code> и <code>0</code>","why":"<code>||</code> берёт правую часть при любом falsy-значении (включая 0), а <code>??</code> — только при null/undefined.","more":"Если количество в корзине может быть 0 — используйте <code>??</code>."},
+   {"t":"const и изменение","task":"<p>Введите в консоли: <code>const k = 5; k = 6</code></p>","predict":{"q":"Что произойдёт?","o":["k станет равно 6","TypeError: Assignment to constant variable","Ничего","k = 11"],"a":1},"result":"<b>TypeError</b>: Assignment to constant variable.","why":"Имени, объявленному через const, нельзя присвоить новое значение.","more":"Но содержимое <code>const</code>-массива изменить можно: <code>const a = []; a.push(1)</code> — разрешено (лекция 8)."}]
   </script></div>
 
   <div class="w-tf" data-title="Быстрая проверка: тема 7.1"><script type="application/json">
-  [{"s":"<code>let</code> и <code>const</code> блок имеет область просмотра.","a":true,"e":"Ular faqat e’lon qilingan <code>{ }</code> bloki ichida ko‘rinadi. <code>var</code> esa funksiya sohasiga ega."},
-   {"s":"В JavaScript есть отдельные типы для целых и дробных чисел (int и float).","a":false,"e":"Оба - один <code>number</code> Тип . Отдельно для очень больших целых чисел <code>bigint</code> Есть."},
-   {"s":"<code>\"7\" * \"3\"</code> natijasi 21 soni.","a":true,"e":"<code>*</code> operatori satrlarni songa aylantiradi. Faqat <code>+</code> satrni ulaydi."},
-   {"s":"<code>\"0\"</code> satri shartda false (falsy) bo‘ladi.","a":false,"e":"Bo‘sh bo‘lmagan har qanday satr — truthy. Faqat <code>\"\"</code> falsy."},
-   {"s":"<code>null == undefined</code> → true, <code>null === undefined</code> → false.","a":true,"e":"Yumshoq tenglikda null va undefined bir-biriga teng; qat’iyda — turlari har xil."}]
+  [{"s":"<code>let</code> и <code>const</code> имеют блочную область видимости.","a":true,"e":"Они видны только внутри блока <code>{ }</code>, где объявлены. А у <code>var</code> область — функция."},
+   {"s":"В JavaScript есть отдельные типы для целых и дробных чисел (int и float).","a":false,"e":"Оба — один тип <code>number</code>. Для очень больших целых есть отдельный <code>bigint</code>."},
+   {"s":"<code>\"7\" * \"3\"</code> даёт число 21.","a":true,"e":"Оператор <code>*</code> преобразует строки в числа. Склеивает строки только <code>+</code>."},
+   {"s":"Строка <code>\"0\"</code> в условии ложна (falsy).","a":false,"e":"Любая непустая строка — truthy. Falsy только <code>\"\"</code>."},
+   {"s":"<code>null == undefined</code> → true, <code>null === undefined</code> → false.","a":true,"e":"При нестрогом равенстве null и undefined равны друг другу; при строгом — у них разные типы."}]
   </script></div>
 </section>
 
@@ -1076,10 +1076,10 @@ layk(); layk();                <span class="tc">// 1, 2</span>
 
     </script>
     <script type="application/json" class="talablar">[
-      {"js":"return typeof window.chegirma === 'function'","nom":"chegirma nomli funksiya e’lon qilingan (function chegirma …)"},
+      {"js":"return typeof window.chegirma === 'function'","nom":"Объявлена функция с именем chegirma (function chegirma …)"},
       {"js":"return window.chegirma(200000, 15) === 170000","nom":"chegirma(200000, 15) → 170000"},
       {"js":"return window.chegirma(99000, 0) === 99000","nom":"chegirma(99000, 0) → 99000 (0% chegirma)"},
-      {"js":"return document.getElementById('yangi').textContent.replace(/\\s/g,'') === '200000'","nom":"#yangi elementida 200000 ko‘rinadi"}
+      {"js":"return document.getElementById('yangi').textContent.replace(/\\s/g,'') === '200000'","nom":"В элементе #yangi выводится 200000"}
     ]</script>
     <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga yoziladigan yechim:
@@ -1100,7 +1100,7 @@ document.getElementById("yangi").textContent = chegirma(250000, 20);
   </script></div>
 
   <div class="w-match" data-title="Конструкция и её назначение"><script type="application/json">
-  [["<code>if…else if…else</code>","выполнение первого из нескольких условий"],["<code>switch</code>","сравнение одного значения с несколькими конкретными вариантами"],["<code>a ? b : c</code>","двухконкурсное краткосрочное условие (тендер)"],["<code>for</code>","цикл с известным количеством повторений"],["<code>while</code>","цикл , повторяющийся при истинном условии"],["<code>return</code>","возврат результата из функции"]]
+  [["<code>if…else if…else</code>","выполнить первое истинное из нескольких условий"],["<code>switch</code>","сравнить одно значение с множеством точных вариантов"],["<code>a ? b : c</code>","короткое условие с двумя вариантами (тернарный)"],["<code>for</code>","цикл с известным числом повторений"],["<code>while</code>","цикл, повторяющийся, пока условие истинно"],["<code>return</code>","возврат результата из функции"]]
   </script></div>
 </section>
 
@@ -1130,8 +1130,8 @@ const jami = summa + xizmat;
 document.getElementByID("jami").textContent = "Jami: " + jami + " so‘m";
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return document.getElementById('jami').textContent.trim() === 'Jami: 66000 so‘m'","nom":"На странице Всего: 66000 сумов"},
-    {"js":"return ![].some.call(document.querySelectorAll('pre'),function(p){return p.textContent.indexOf('JS xato')===0;})","nom":"Нет ошибок JS"}
+    {"js":"return document.getElementById('jami').textContent.trim() === 'Jami: 66000 so‘m'","nom":"На странице выводится «Jami: 66000 so‘m»"},
+    {"js":"return ![].some.call(document.querySelectorAll('pre'),function(p){return p.textContent.indexOf('JS xato')===0;})","nom":"Ошибок JS нет"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- To‘g‘ri JS:
@@ -1165,27 +1165,27 @@ document.getElementById("jami").textContent = "Jami: " + jami + " so‘m";
     <div><span class="e">⚽</span><b>Футбольная таблица</b>Победа — 3 очка, ничья — 1: switch; строки таблицы — цикл for.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"<code>const</code> Вы можете задать новое значение переменной, объявленной с помощью .","a":false,"e":"Переназначение возвращает TypeError."},
-   {"s":"<code>switch</code> qiymatlarni qat’iy tenglik (===) bilan solishtiradi.","a":true,"e":"Shuning uchun <code>case \"5\"</code> son 5 ga mos kelmaydi."},
-   {"s":"Strelkali funksiya <code>x =&gt; x * 2</code> ham qiymat qaytaradi, garchi <code>return</code> yozilmagan bo‘lsa ham.","a":true,"e":"Если тело представляет собой одно выражение, оно будет возвращено автоматически."},
-   {"s":"<code>for…of</code> элементы циклического массива.","a":true,"e":"<code>for (const x of [1,2,3])</code> — x navbat bilan 1, 2, 3."},
-   {"s":"<code>do…while</code> Если циклическое условие ложно, то оно не выполняется ни разу.","a":false,"e":"do...while сначала выполняет тело, затем проверяет условие по крайней мере один раз."}]
+  [{"s":"Переменной, объявленной через <code>const</code>, потом можно присвоить новое значение.","a":false,"e":"Повторное присваивание даёт TypeError."},
+   {"s":"<code>switch</code> сравнивает значения строгим равенством (===).","a":true,"e":"Поэтому <code>case \"5\"</code> не совпадёт с числом 5."},
+   {"s":"Стрелочная функция <code>x =&gt; x * 2</code> тоже возвращает значение, хотя <code>return</code> не написан.","a":true,"e":"Если тело — одно выражение, оно возвращается автоматически."},
+   {"s":"Цикл <code>for…of</code> выдаёт элементы массива по одному.","a":true,"e":"<code>for (const x of [1,2,3])</code> — x по очереди 1, 2, 3."},
+   {"s":"Цикл <code>do…while</code> не выполнится ни разу, если условие ложно.","a":false,"e":"do…while сначала выполняет тело, потом проверяет условие — минимум один раз."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 7"><script type="application/json">
-  [{"q":"Каким ключевым словом объявляется переменная с неизменным значением?","o":["const","let","var","static"],"a":0,"e":"const переменная, которую нельзя переназначить."},
-   {"q":"<code>typeof null</code> В результате?","o":["\"object\"","\"null\"","\"undefined\"","\"number\""],"a":0,"e":"Историческая ошибка языка сохранена в стандарте."},
-   {"q":"<code>\"8\" - 3</code> natijasi?","o":["5","\"83\"","\"5\"","NaN"],"a":0,"e":"Вычитание превращает строку в число."},
-   {"q":"<code>\"8\" + 3</code> natijasi?","o":["\"83\"","11","\"11\"","Ошибка"],"a":0,"e":"+ operatorida bir tomon satr bo‘lsa — ulash."},
-   {"q":"Какое значение не является ложным?","o":["\"0\"","0","\"\"","null"],"a":0,"e":"Bo‘sh bo‘lmagan satr — truthy, hatto \"0\" ham."},
-   {"q":"<code>5 === \"5\"</code> natijasi?","o":["false","true","undefined","TypeError"],"a":0,"e":"Определенное равенство также проверяет типы: number ≠ string."},
-   {"q":"<code>for (let i = 0; i &lt; 3; i++)</code> sikli necha marta bajariladi?","o":["3","2","4","cheksiz"],"a":0,"e":"i = 0, 1, 2 — uch marta."},
-   {"q":"Как правильно записать стрелочную функцию?","o":["<code>const f = (a, b) =&gt; a + b;</code>","<code>const f = (a, b) -&gt; a + b;</code>","<code>function =&gt; f(a, b)</code>","<code>const f = a, b =&gt; a + b;</code>"],"a":0,"e":"Bir nechta parametr qavsga olinadi, o‘q — =&gt;."},
-   {"q":"<code>0 ?? 7</code> natijasi?","o":["0","7","null","false"],"a":0,"e":"Включает правую сторону только в том случае, если ?? - это null или undefined."},
-   {"q":"Функции <code>return</code> Если нет, то что может быть взамен?","o":["undefined","null","0","Xato beradi"],"a":0,"e":"Неопределен по тишине."}]
+  [{"q":"Каким ключевым словом объявляют переменную, значение которой не меняется?","o":["const","let","var","static"],"a":0,"e":"const — переменная, которую нельзя переприсвоить."},
+   {"q":"Результат <code>typeof null</code>?","o":["\"object\"","\"null\"","\"undefined\"","\"number\""],"a":0,"e":"Историческая ошибка языка, сохранённая в стандарте."},
+   {"q":"Результат <code>\"8\" - 3</code>?","o":["5","\"83\"","\"5\"","NaN"],"a":0,"e":"Вычитание преобразует строку в число."},
+   {"q":"Результат <code>\"8\" + 3</code>?","o":["\"83\"","11","\"11\"","Ошибка"],"a":0,"e":"Если у оператора + одна сторона — строка, происходит склейка."},
+   {"q":"Какое значение НЕ является falsy?","o":["\"0\"","0","\"\"","null"],"a":0,"e":"Непустая строка — truthy, даже \"0\"."},
+   {"q":"Каков результат <code>5 === \"5\"</code>?","o":["false","true","undefined","TypeError"],"a":0,"e":"Строгое равенство проверяет и типы: number ≠ string."},
+   {"q":"Сколько раз выполнится цикл <code>for (let i = 0; i &lt; 3; i++)</code>?","o":["3","2","4","бесконечно"],"a":0,"e":"i = 0, 1, 2 — три раза."},
+   {"q":"Какая запись стрелочной функции правильна?","o":["<code>const f = (a, b) =&gt; a + b;</code>","<code>const f = (a, b) -&gt; a + b;</code>","<code>function =&gt; f(a, b)</code>","<code>const f = a, b =&gt; a + b;</code>"],"a":0,"e":"Несколько параметров берутся в скобки, стрелка — =&gt;."},
+   {"q":"Результат <code>0 ?? 7</code>?","o":["0","7","null","false"],"a":0,"e":"?? берёт правую часть, только если значение null или undefined."},
+   {"q":"Что вернёт функция, если в ней нет <code>return</code>?","o":["undefined","null","0","Выдаст ошибку"],"a":0,"e":"По умолчанию undefined."}]
   </script></div>
 </section>
 
@@ -1215,7 +1215,7 @@ document.getElementById("jami").textContent = "Jami: " + jami + " so‘m";
     <li>Подготовьте небольшую страницу (HTML + CSS + JS) по варианту ниже, обязательно используя в ней callback или closure.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Payme komissiyasi: summa kiritiladi, to‘lov turi (karta, hamyon, xalqaro) bo‘yicha komissiya switch bilan hisoblanadi; formatlash — alohida funksiya.","Калькулятор стипендии: функция, которая рассчитывает процент стипендии по среднему баллу (if...else) и сумма за семестр.","Taksi narxi: masofa va tarif (kunduz/tun) — strelkali funksiya; minimal to‘lov — ternar operator bilan.","Ko‘paytirish jadvali generatori: n kiritiladi, for sikli bilan HTML jadval yaratiladi; juft natijalar boshqa rangda.","FizzBuzz studiyasi: 1–100 sonlarni sahifaga chiqaring; 3 ga karrali — «Fizz», 5 ga — «Buzz», ikkalasiga — «FizzBuzz».","Коммунальная плата: поэтапная тарифная функция по потреблению электроэнергии (например, отдельная цена до 200 кВт·ч и выше).","Кредитный калькулятор: функция, рассчитывающая сумму , годовые проценты и месячные платежи по количеству месяцев (простой процент).","Конвертор температуры: Цельсия Фаренгейта Кельвина для каждой отдельной стрелковой функции.","Калькулятор закрытия: кнопка Instagram Like создает отдельный счет для каждого поста.","Сила пароля: в зависимости от длины пароля и типа символов слабая / средняя / сильная if...else if...else.","Yosh toifasi: tug‘ilgan yil kiritiladi; switch(true) yoki if bilan toifani va 2030-yildagi yoshini chiqaring.","Результат экзамена: 5 баллов по предмету набираются в цикле, средний балл и оценка вычитаются с помощью функции."]
+  ["Комиссия Payme: вводится сумма, комиссия по типу платежа (карта, кошелёк, международный) считается через switch; форматирование — отдельной функцией.","Калькулятор стипендии: функция, вычисляющая процент стипендии по среднему баллу (if…else), и общая сумма за семестр.","Стоимость такси: расстояние и тариф (день/ночь) — стрелочная функция; минимальная оплата — тернарным оператором.","Генератор таблицы умножения: вводится n, циклом for строится HTML-таблица; чётные результаты другим цветом.","Студия FizzBuzz: выведите на страницу числа 1–100; кратные 3 — «Fizz», кратные 5 — «Buzz», кратные обоим — «FizzBuzz».","Коммунальный платёж: функция ступенчатого тарифа по расходу электричества (например, до 200 кВт·ч и свыше — разная цена).","Кредитный калькулятор: функция, вычисляющая ежемесячный платёж по сумме, годовой ставке и числу месяцев (простые проценты).","Конвертер температуры: Цельсий ↔ Фаренгейт ↔ Кельвин — для каждого отдельная стрелочная функция.","Счётчик на замыкании: кнопка лайка в Instagram — создайте отдельный счётчик (closure) для каждого поста.","Надёжность пароля: «слабый / средний / сильный» по длине и типам символов — if…else if…else.","Возрастная группа: вводится год рождения; через switch(true) или if выведите группу и возраст в 2030 году.","Результат экзамена: баллы по 5 предметам суммируются в цикле, средний балл и оценка выводятся функцией."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1436,7 +1436,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1559,7 +1559,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

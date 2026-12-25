@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Ключевые понятия</h2>
   <div class="w-flip" data-title="8 терминов"><script type="application/json">
   [
-   {"t":"table, tr, td, th","d":"Jadval; qator (table row); oddiy katak (table data); sarlavha katagi (table header) — qalin va markazda, ma’no jihatidan «bu ustun/qator nomi»."},
-   {"t":"caption, thead, tbody, tfoot (подпись, заголовок, тело)","d":"Jadval nomi; sarlavha qatorlari guruhi; asosiy ma’lumotlar; yakuniy qatorlar (jami). Ular jadvalni mantiqiy qismlarga ajratadi."},
-   {"t":"colspan / rowspan","d":"Katakni gorizontal (bir nechta ustun) yoki vertikal (bir nechta qator) bo‘ylab cho‘zish: <code>&lt;td colspan=\"2\"&gt;</code>."},
-   {"t":"form (action, method)","d":"Контейнер для сбора данных. <code>action</code> куда направляется, <code>method</code> как: GET (в URL) или POST (в теле запроса)."},
-   {"t":"name atributi","d":"Качество поля на сервере. <code>name</code> отсутствующее поле <b>не будет отправлен</b>!"},
-   {"t":"label","d":"Имя поля. <code>for</code> атрибут input <code>id</code> Если вы нажимаете на этикетку, она активируется и читается с помощью экранного чтения."},
-   {"t":"Validatsiya","d":"Проверка входящих данных на соответствие правилам: требуется ли они , правильно ли их форматировать (type, pattern), расстояние (min, max)."},
-   {"t":"pattern","d":"Muntazam ifoda (regex) bo‘yicha tekshiruv: <code>pattern=\"[0-9]{14}\"</code> — aynan 14 ta raqam. Butun qiymatga nisbatan tekshiriladi."}
+   {"t":"table, tr, td, th","d":"Таблица; строка (table row); обычная ячейка (table data); ячейка заголовка (table header) — жирная, по центру, по смыслу «название столбца/строки»."},
+   {"t":"caption, thead, tbody, tfoot","d":"Название таблицы; группа строк заголовка; основные данные; итоговые строки. Они делят таблицу на логические части."},
+   {"t":"colspan / rowspan","d":"Растянуть ячейку по горизонтали (несколько столбцов) или вертикали (несколько строк): <code>&lt;td colspan=\"2\"&gt;</code>."},
+   {"t":"form (action, method)","d":"Контейнер, собирающий данные. <code>action</code> — куда отправлять, <code>method</code> — как: GET (в URL) или POST (в теле запроса)."},
+   {"t":"Атрибут name","d":"«Ключ» поля на сервере. Поле без <code>name</code> <b>вообще не отправляется</b>!"},
+   {"t":"label","d":"Название поля. Если атрибут <code>for</code> равен <code>id</code> у input, то клик по label активирует поле и программа чтения с экрана его озвучивает."},
+   {"t":"Валидация","d":"Проверка введённых данных по правилам: не пусто ли (required), верен ли формат (type, pattern), в диапазоне ли (min, max)."},
+   {"t":"pattern","d":"Проверка по регулярному выражению (regex): <code>pattern=\"[0-9]{14}\"</code> — ровно 14 цифр. Проверяется всё значение целиком."}
   ]
   </script></div>
 </section>
@@ -720,10 +720,10 @@ code{color:var(--accent)}
   </div>
   <div class="callout info"><span class="ct">Таблица — для данных, а не для макета</span><p>В 1990-х весь макет страницы строили с помощью <code>&lt;table&gt;</code>. Сегодня это считается ошибкой: таблица — только для <b>табличных данных</b> (расписание, цены, результаты). Для макета страницы есть CSS Flexbox и Grid (лабораторная работа 5).</p></div>
   <div class="w-tf" data-title="Разминка: 4 мысли"><script type="application/json">
-  [{"s":"<code>&lt;th&gt;</code> поле заголовка таблицы, которое сообщает экранным читателям название столбца или строки.","a":true,"e":"Напишите заголовки, используя th, а не просто td + bold."},
-   {"s":"<code>name</code> Вход без атрибутов также отправляется на сервер, но анонимно.","a":false,"e":"Если нет имени, поле не будет отправлено."},
-   {"s":"Внутри формы <code>&lt;button&gt;</code> Тип по тишине <code>submit</code>.","a":true,"e":"Shuning uchun forma ichidagi oddiy tugmaga <code>type=\"button\"</code> yozish kerak, aks holda u formani yuborib yuboradi."},
-   {"s":"Для формы с вводом пароля метод GET является безопасным и удобным.","a":false,"e":"В GET значения отображаются в URL-адресе, хранятся в истории и журналах сервера. для пароля - только POST (и HTTPS)."}]
+  [{"s":"<code>&lt;th&gt;</code> — ячейка заголовка таблицы, она сообщает программам чтения с экрана название столбца или строки.","a":true,"e":"Поэтому пишите заголовки через th, а не обычным td с жирным шрифтом."},
+   {"s":"input без атрибута <code>name</code> тоже отправляется на сервер, только без имени.","a":false,"e":"Без name поле вообще не отправляется."},
+   {"s":"Тип <code>&lt;button&gt;</code> внутри формы по умолчанию — <code>submit</code>.","a":true,"e":"Поэтому обычной кнопке внутри формы нужно писать <code>type=\"button\"</code>, иначе она отправит форму."},
+   {"s":"Для формы с вводом пароля метод GET безопасен и удобен.","a":false,"e":"При GET значения видны в URL, остаются в истории и журналах сервера. Для пароля — только POST (и HTTPS)."}]
   </script></div>
 </section>
 
@@ -776,18 +776,18 @@ code{color:var(--accent)}
     var R,C,M,sel=null, msg=w.querySelector('.a02t-msg');
     function init(){ R=Math.max(2,Math.min(7,+w.querySelector('.a02t-r').value||4)); C=Math.max(2,Math.min(6,+w.querySelector('.a02t-c').value||4)); M=[]; for(var r=0;r<R;r++){ M.push([]); for(var c=0;c<C;c++) M[r].push({rs:1,cs:1,h:false}); } sel=null; draw(); msg.textContent='Щёлкните ячейку, чтобы выбрать её.'; }
     function free(r,c){ return r<R&&c<C&&!M[r][c].h&&M[r][c].rs===1&&M[r][c].cs===1; }
-    function right(){ if(!sel) return say('Выберите ячейку.'); var r=sel[0],c=sel[1],k=M[r][c],t=c+k.cs; if(t>=C) return say('В правой колонке больше нет.');
-      for(var i=r;i<r+k.rs;i++) if(!free(i,t)) return say('В правой ячейке ничего нет или она объединена сначала выделите ее.');
-      for(i=r;i<r+k.rs;i++) M[i][t].h=true; k.cs++; draw(); say('✓ colspan="'+k.cs+'" — katak '+k.cs+' Он был очень красивым.'); }
-    function down(){ if(!sel) return say('Выберите ячейку.'); var r=sel[0],c=sel[1],k=M[r][c],t=r+k.rs; if(t>=R) return say('Ниже нет строки.');
-      for(var j=c;j<c+k.cs;j++) if(!free(t,j)) return say('Разделение нижней ячейки Сначала выделите её.');
-      for(j=c;j<c+k.cs;j++) M[t][j].h=true; k.rs++; draw(); say('✓ rowspan="'+k.rs+'" — e’tibor bering: '+(t+1)+'-в очереди теперь один <td> редко пишутся.'); }
-    function split(){ if(!sel) return say('Выберите ячейку.'); var r=sel[0],c=sel[1],k=M[r][c]; for(var i=r;i<r+k.rs;i++) for(var j=c;j<c+k.cs;j++) M[i][j]={rs:1,cs:1,h:false}; draw(); say('Katak ajratildi.'); }
+    function right(){ if(!sel) return say('Сначала выберите ячейку.'); var r=sel[0],c=sel[1],k=M[r][c],t=c+k.cs; if(t>=C) return say('✕ Справа не осталось столбцов.');
+      for(var i=r;i<r+k.rs;i++) if(!free(i,t)) return say('✕ Ячейка справа занята или объединена — сначала разъедините её.');
+      for(i=r;i<r+k.rs;i++) M[i][t].h=true; k.cs++; draw(); say('✓ colspan="'+k.cs+'" — ячейка '+k.cs+' столбца занял.'); }
+    function down(){ if(!sel) return say('Сначала выберите ячейку.'); var r=sel[0],c=sel[1],k=M[r][c],t=r+k.rs; if(t>=R) return say('✕ Внизу не осталось строк.');
+      for(var j=c;j<c+k.cs;j++) if(!free(t,j)) return say('✕ Ячейка снизу занята — сначала разъедините её.');
+      for(j=c;j<c+k.cs;j++) M[t][j].h=true; k.rs++; draw(); say('✓ rowspan="'+k.rs+'": обратите внимание — в строке '+(t+1)+'теперь пишется на один <td> меньше.'); }
+    function split(){ if(!sel) return say('Сначала выберите ячейку.'); var r=sel[0],c=sel[1],k=M[r][c]; for(var i=r;i<r+k.rs;i++) for(var j=c;j<c+k.cs;j++) M[i][j]={rs:1,cs:1,h:false}; draw(); say('Ячейка выделена.'); }
     function say(t){ msg.textContent=t; }
     function draw(){
       var hdr=w.querySelector('.a02t-h').checked, h='<table class="a02t-t">', code='<table>\n';
       for(var r=0;r<R;r++){ h+='<tr>'; code+=(r===0&&hdr?'  <thead>\n':'')+(r===1&&hdr?'  <tbody>\n':'')+(r===0&&!hdr?'  <tbody>\n':''); var row='    <tr>';
-        for(var c=0;c<C;c++){ var k=M[r][c]; if(k.h) continue; var tg=(r===0&&hdr)?'th':'td', at=(k.cs>1?' colspan="'+k.cs+'"':'')+(k.rs>1?' rowspan="'+k.rs+'"':''), tx=(r===0&&hdr)?'Ustun '+(c+1):(r+1)+'.'+(c+1);
+        for(var c=0;c<C;c++){ var k=M[r][c]; if(k.h) continue; var tg=(r===0&&hdr)?'th':'td', at=(k.cs>1?' colspan="'+k.cs+'"':'')+(k.rs>1?' rowspan="'+k.rs+'"':''), tx=(r===0&&hdr)?'Столбец '+(c+1):(r+1)+'.'+(c+1);
           var s=sel&&sel[0]===r&&sel[1]===c;
           h+='<'+tg+at+' data-r="'+r+'" data-c="'+c+'" class="'+(s?'sel ':'')+(at?'sp':'')+'">'+tx+(at?'<br><small>'+at.trim().replace(/"/g,'')+'</small>':'')+'</'+tg+'>';
           row+='<'+tg+at+'>'+tx+'</'+tg+'>'; }
@@ -795,7 +795,7 @@ code{color:var(--accent)}
       code+='  </tbody>\n</table>'; h+='</table>';
       w.querySelector('.a02t-wrap').innerHTML=h; w.querySelector('.a02t-code').textContent=code;
     }
-    w.querySelector('.a02t-wrap').addEventListener('click',function(e){ var t=e.target.closest('[data-r]'); if(!t) return; sel=[+t.getAttribute('data-r'),+t.getAttribute('data-c')]; draw(); var k=M[sel[0]][sel[1]]; say('Tanlandi: '+(sel[0]+1)+'-qator, '+(sel[1]+1)+'-ustun'+(k.cs>1||k.rs>1?' (colspan='+k.cs+', rowspan='+k.rs+')':'')); });
+    w.querySelector('.a02t-wrap').addEventListener('click',function(e){ var t=e.target.closest('[data-r]'); if(!t) return; sel=[+t.getAttribute('data-r'),+t.getAttribute('data-c')]; draw(); var k=M[sel[0]][sel[1]]; say('Выбрано: '+(sel[0]+1)+'-я строка, '+(sel[1]+1)+'-й столбец'+(k.cs>1||k.rs>1?' (colspan='+k.cs+', rowspan='+k.rs+')':'')); });
     w.querySelector('.a02t-right').addEventListener('click',right); w.querySelector('.a02t-down').addEventListener('click',down);
     w.querySelector('.a02t-split').addEventListener('click',split); w.querySelector('.a02t-new').addEventListener('click',init);
     w.querySelector('.a02t-h').addEventListener('change',draw);
@@ -828,8 +828,8 @@ code{color:var(--accent)}
     </style>
     <h4 style="margin-top:0">📨 Рентген формы</h4>
     <form action="https://hakaton.adu.uz/royxat" novalidate>
-      <label class="f">Наименование <code>name="ism"</code><input type="text" name="ism" value="Aziz"></label>
-      <label class="f">Фамилия <code class="nn">name yo‘q!</code><input type="text" value="Karimov"></label>
+      <label class="f">Имя <code>name="ism"</code><input type="text" name="ism" value="Aziz"></label>
+      <label class="f">Фамилия <code class="nn">нет name!</code><input type="text" value="Karimov"></label>
       <label class="f">Группа <code>name="guruh"</code><select name="guruh"><option>312</option><option>315</option><option>401</option></select></label>
       <label class="f">Пароль <code>name="parol"</code><input type="password" name="parol" value="qovun2026"></label>
       <div class="full"><b>Интересы</b> <code>name="qiziqish"</code><br>
@@ -850,20 +850,20 @@ code{color:var(--accent)}
       e.preventDefault();
       var fd=new FormData(f); fd.delete('__m'); var m=f.querySelector('input[name=__m]:checked').value;
       var q=new URLSearchParams(fd).toString(), u=new URL(f.action);
-      if(m==='get'){ out.textContent='GET '+u.pathname+'?'+q+' HTTP/1.1\nHost: '+u.host+'\n\n(tana bo‘sh)\n\n🔗 Manzil satrida:\n'+u.href+'?'+q;
-        wr.innerHTML='⚠️ <b>Пароль открыт в URL!</b> Он остается в истории браузера, журналах сервера и заголовке "Referer". <code>POST</code> Опять же: Фамилия не отправлена <code>name</code> нет.'; }
+      if(m==='get'){ out.textContent='GET '+u.pathname+'?'+q+' HTTP/1.1\nHost: '+u.host+'\n\n(тело пустое)\n\n🔗 В адресной строке:\n'+u.href+'?'+q;
+        wr.innerHTML='⚠️ <b>Пароль открыто виден в URL!</b> Он остаётся в истории браузера, журналах сервера и заголовке «Referer». В форме с паролем всегда используйте <code>POST</code>. И ещё: «Familiya» не отправилась — у неё нет <code>name</code>.'; }
       else { out.textContent='POST '+u.pathname+' HTTP/1.1\nHost: '+u.host+'\nContent-Type: application/x-www-form-urlencoded\nContent-Length: '+q.length+'\n\n'+q;
-        wr.innerHTML='✅ Запрос информации <b>в графе</b>: не отображается в адресной строке. (Если HTTPS, то шифруется в пути.) <code>%E2%80%99</code>, <code>+</code> Фамилия не существует <code>name</code> сервер не увидит его, пока вы не присоединитесь.'; }
+        wr.innerHTML='✅ Данные в <b>теле</b> запроса: в адресной строке их не видно. (При HTTPS по пути они зашифрованы.) Обратите внимание, что узбекские буквы и пробелы закодированы как <code>%E2%80%99</code>, <code>+</code>. А «Familiya» всё равно нет: пока не добавлен <code>name</code>, сервер его не увидит.'; }
     });
   })();
   </script>
 
   <h3>Эксперименты: сначала прогноз, затем проверка</h3>
   <div class="w-trials" data-title="Ловушки таблиц и форм"><script type="application/json">
-  [{"t":"rowspan и лишние ячейки","task":"<pre class=\"code\">&lt;tr&gt;&lt;td rowspan=\"2\"&gt;A&lt;/td&gt;&lt;td&gt;B&lt;/td&gt;&lt;/tr&gt;\n&lt;tr&gt;&lt;td&gt;C&lt;/td&gt;&lt;td&gt;D&lt;/td&gt;&lt;/tr&gt;</pre>","predict":{"q":"Как нарисовать второй ряд?","o":["C и D прекрасно сочетаются .","Формирует третью колонку , выходящую из таблицы D","C ko‘rinmaydi","Jadval chizilmaydi"],"a":1},"result":"Второй ряд содержит 3 ячейки: A (сверху), C, D таблица читается","why":"rowspan протягивает ячейку сверху вниз, так что во второй строке только <b>один</b> Это должно было быть td.","more":"Qoida: rowspan=\"N\" bo‘lsa, keyingi N−1 qatorda shu ustun uchun td yozilmaydi."},
-   {"t":"ошибка label for","task":"<pre class=\"code\">&lt;label for=\"email\"&gt;Email&lt;/label&gt;\n&lt;input id=\"pochta\" type=\"email\"&gt;</pre>","predict":{"q":"Что происходит, когда вы нажимаете на сообщение \"Электронная почта\"?","o":["Maydon faollashadi","Ничто label указывает на другой id","Forma yuboriladi","Xato chiqadi"],"a":1},"result":"Ничего не произойдёт","why":"<code>for</code> значение ввода <code>id</code> Читатель экрана не сможет прочитать название поля.","more":"В панели DevTools → Elements → Accessibility свойство Name остается пустым."},
-   {"t":"Обычная кнопка внутри формы","task":"<pre class=\"code\">&lt;form&gt;\n  &lt;input name=\"q\"&gt;\n  &lt;button onclick=\"hisobla()\"&gt;Hisobla&lt;/button&gt;\n&lt;/form&gt;</pre>","predict":{"q":"Что происходит при нажатии кнопки?","o":["Faqat hisobla() ishlaydi","hisobla() ishlaydi va forma yuborilib, sahifa yangilanadi","Hech narsa","Ошибка"],"a":1},"result":"Форма отправлена, страница перезагружена","why":"Тип кнопки формы по тишине <code>submit</code>.","more":"Yechim: <code>&lt;button type=\"button\"&gt;</code>."},
-   {"t":"Радио с тем же именем","task":"<pre class=\"code\">&lt;input type=\"radio\" name=\"shakl\" value=\"kunduzgi\"&gt; Kunduzgi\n&lt;input type=\"radio\" name=\"talim\" value=\"sirtqi\"&gt; Sirtqi</pre>","predict":{"q":"Можно ли обозначить и то и другое?","o":["Нет, радио всегда выбирает одно из них","Да , потому что у них разные названия .","Faqat birinchisini","Hech birini"],"a":1},"result":"Оба определяются","why":"Радио- кнопки <b>одно и то же name</b> Если их имена разные, то это две отдельные группы.","more":"To‘g‘risi: ikkalasiga ham <code>name=\"shakl\"</code>."}]
+  [{"t":"rowspan и лишняя ячейка","task":"<pre class=\"code\">&lt;tr&gt;&lt;td rowspan=\"2\"&gt;A&lt;/td&gt;&lt;td&gt;B&lt;/td&gt;&lt;/tr&gt;\n&lt;tr&gt;&lt;td&gt;C&lt;/td&gt;&lt;td&gt;D&lt;/td&gt;&lt;/tr&gt;</pre>","predict":{"q":"Как отрисуется вторая строка?","o":["C и D расположатся аккуратно","D «вылезает» из таблицы, образуя третий столбец","C не будет видна","Таблица не рисуется"],"a":1},"result":"Во второй строке 3 ячейки: A (сверху), C, D — таблица «перекашивается»","why":"rowspan растянул ячейку сверху вниз, значит во второй строке нужен был только <b>один</b> td.","more":"Правило: если rowspan=\"N\", в следующих N−1 строках td для этого столбца не пишут."},
+   {"t":"Ошибка в label for","task":"<pre class=\"code\">&lt;label for=\"email\"&gt;Email&lt;/label&gt;\n&lt;input id=\"pochta\" type=\"email\"&gt;</pre>","predict":{"q":"Что будет, если нажать на надпись «Email»?","o":["Поле активируется","Ничего — label указывает на другой id","Форма отправляется","Возникнет ошибка"],"a":1},"result":"Ничего не произойдёт","why":"Значение <code>for</code> должно в точности совпадать с <code>id</code> у input. Программа чтения с экрана тоже не сможет прочитать название поля.","more":"В панели DevTools → Elements → Accessibility свойство «Name» у поля остаётся пустым."},
+   {"t":"Обычная кнопка внутри формы","task":"<pre class=\"code\">&lt;form&gt;\n  &lt;input name=\"q\"&gt;\n  &lt;button onclick=\"hisobla()\"&gt;Hisobla&lt;/button&gt;\n&lt;/form&gt;</pre>","predict":{"q":"Что произойдёт при нажатии кнопки?","o":["Сработает только hisobla()","hisobla() сработает, форма отправится и страница обновится","Ничего","Ошибка"],"a":1},"result":"Форма отправляется, страница перезагружается","why":"Тип button внутри формы по умолчанию — <code>submit</code>.","more":"Решение: <code>&lt;button type=\"button\"&gt;</code>."},
+   {"t":"radio с одинаковым name","task":"<pre class=\"code\">&lt;input type=\"radio\" name=\"shakl\" value=\"kunduzgi\"&gt; Kunduzgi\n&lt;input type=\"radio\" name=\"talim\" value=\"sirtqi\"&gt; Sirtqi</pre>","predict":{"q":"Можно ли отметить обе?","o":["Нет, radio всегда выбирает одну","Да — потому что их name различаются","Только первую","Ни то ни другое"],"a":1},"result":"Отметятся обе","why":"Радиокнопки группируются по <b>одинаковому name</b>. Если name разные, это две отдельные группы.","more":"Правильно: обеим <code>name=\"shakl\"</code>."}]
   </script></div>
 
   <h3>Самостоятельные задания (2.1)</h3>
@@ -878,11 +878,11 @@ th, td { border: 1px solid #cbd5e1; padding: 6px 8px; }
 th { background: #DBEAFE; }
 caption { font-weight: bold; margin-bottom: 6px; }
   </script><script type="application/json" class="talablar">
-  [{"js":"var c=document.querySelector('table caption'); return !!c && c.textContent.trim().length>3","nom":"Название таблицы caption"},
-   {"sel":"thead th","min":4,"nom":"не менее 4 штук в пределах"},
-   {"js":"var t=document.querySelectorAll('thead th'); if(!t.length) return false; for(var i=0;i<t.length;i++){ if(t[i].getAttribute('scope')!=='col') return false; } return true","nom":"Barcha sarlavha kataklarida scope=\"col\""},
-   {"sel":"tbody tr","min":4,"nom":"не менее 4 строк в корпусе"},
-   {"js":"var r=document.querySelectorAll('tbody tr'), n=document.querySelectorAll('thead th').length; for(var i=0;i<r.length;i++){ if(r[i].children.length!==n) return false; } return r.length>0","nom":"Количество ячеек в каждой строке равно количеству столбцов"}]
+  [{"js":"var c=document.querySelector('table caption'); return !!c && c.textContent.trim().length>3","nom":"Название таблицы — caption"},
+   {"sel":"thead th","min":4,"nom":"В thead не менее 4 th"},
+   {"js":"var t=document.querySelectorAll('thead th'); if(!t.length) return false; for(var i=0;i<t.length;i++){ if(t[i].getAttribute('scope')!=='col') return false; } return true","nom":"scope=\"col\" во всех ячейках заголовков"},
+   {"sel":"tbody tr","min":4,"nom":"В tbody не менее 4 строк"},
+   {"js":"var r=document.querySelectorAll('tbody tr'), n=document.querySelectorAll('thead th').length; for(var i=0;i<r.length;i++){ if(r[i].children.length!==n) return false; } return r.length>0","nom":"Число ячеек в каждой строке равно числу столбцов"}]
   </script><script type="text/plain" class="yechim">
 <style>
 table { border-collapse: collapse; width: 100%; }
@@ -917,10 +917,10 @@ th, td { border: 1px solid #94a3b8; padding: 6px 10px; text-align: center; }
 td[rowspan] { background: #FCE7F3; }
 td[colspan] { background: #ECFDF5; font-style: italic; }
   </script><script type="application/json" class="talablar">
-  [{"sel":"td[rowspan=\"2\"]","nom":"rowspan=\"2\" bilan birlashtirilgan sana katagi"},
-   {"sel":"td[colspan=\"3\"]","nom":"colspan=\"3\" li tanaffus qatori"},
-   {"js":"var t=document.querySelector('table'); if(!t) return false; var rows=t.tBodies.length?t.tBodies[0].rows:t.rows, cover=[]; for(var r=0;r<rows.length;r++){ var col=0; cover[r]=cover[r]||[]; for(var k=0;k<rows[r].cells.length;k++){ while(cover[r][col]) col++; var c=rows[r].cells[k], cs=c.colSpan||1, rs=c.rowSpan||1; for(var a=0;a<rs;a++){ cover[r+a]=cover[r+a]||[]; for(var b=0;b<cs;b++){ cover[r+a][col+b]=1; } } col+=cs; } } for(r=0;r<rows.length;r++){ var n=0; for(var x in cover[r]) n++; if(n!==3) return false; } return rows.length>=3","nom":"Каждый ряд занимает ровно 3 столбца (без лишних ячеек)"},
-   {"sel":"tbody tr","min":3,"nom":"не менее 3 строк в корпусе"}]
+  [{"sel":"td[rowspan=\"2\"]","nom":"Ячейка даты, объединённая rowspan=\"2\""},
+   {"sel":"td[colspan=\"3\"]","nom":"строка перерыва с colspan=\"3\""},
+   {"js":"var t=document.querySelector('table'); if(!t) return false; var rows=t.tBodies.length?t.tBodies[0].rows:t.rows, cover=[]; for(var r=0;r<rows.length;r++){ var col=0; cover[r]=cover[r]||[]; for(var k=0;k<rows[r].cells.length;k++){ while(cover[r][col]) col++; var c=rows[r].cells[k], cs=c.colSpan||1, rs=c.rowSpan||1; for(var a=0;a<rs;a++){ cover[r+a]=cover[r+a]||[]; for(var b=0;b<cs;b++){ cover[r+a][col+b]=1; } } col+=cs; } } for(r=0;r<rows.length;r++){ var n=0; for(var x in cover[r]) n++; if(n!==3) return false; } return rows.length>=3","nom":"Каждая строка занимает ровно 3 столбца (лишних ячеек нет)"},
+   {"sel":"tbody tr","min":3,"nom":"В tbody не менее 3 строк"}]
   </script><script type="text/plain" class="yechim">
 <style>
 table { border-collapse: collapse; }
@@ -949,10 +949,10 @@ th, td { border: 1px solid #ddd; padding: 6px 8px; text-align: right; }
 th[scope="row"] { text-align: left; }
 tfoot { font-weight: bold; background: #F5F3FF; }
   </script><script type="application/json" class="talablar">
-  [{"sel":"thead th","min":4,"nom":"заголовки 4 граф в заголовке"},
-   {"sel":"tbody th[scope=\"row\"]","min":3,"nom":"tbody’da kamida 3 ta mahsulot, har biri th scope=\"row\" bilan"},
-   {"sel":"tfoot td[colspan], tfoot th[colspan]","nom":"ячейка colspan li Jami на tfoot"},
-   {"js":"var f=document.querySelector('tfoot'); return !!f && /jami/i.test(f.textContent) && /\\d/.test(f.textContent)","nom":"в тфуте Всего и сумма"},
+  [{"sel":"thead th","min":4,"nom":"В thead 4 заголовка столбцов"},
+   {"sel":"tbody th[scope=\"row\"]","min":3,"nom":"В tbody не менее 3 товаров, у каждого th scope=\"row\""},
+   {"sel":"tfoot td[colspan], tfoot th[colspan]","nom":"В tfoot ячейка «Jami» с colspan"},
+   {"js":"var f=document.querySelector('tfoot'); return !!f && /jami/i.test(f.textContent) && /\\d/.test(f.textContent)","nom":"В tfoot «Jami» и сумма"},
    {"js":"var t=document.querySelector('table'); if(!t) return false; var a=[].map.call(t.children,function(x){return x.tagName;}).filter(function(n){return n!=='CAPTION' && n!=='COLGROUP';}).join(','); return a==='THEAD,TBODY,TFOOT'","nom":"Порядок: thead → tbody → tfoot"}]
   </script><script type="text/plain" class="yechim">
 <style>
@@ -998,11 +998,11 @@ document.addEventListener("submit", function (e) {
 });
   </script><script type="application/json" class="talablar">
   [{"js":"var f=document.querySelector('form'); return !!f && f.method==='post'","nom":"form method=\"post\""},
-   {"js":"var i=document.querySelectorAll('form input, form select, form textarea'), n=0; for(var k=0;k<i.length;k++){ var t=i[k].type; if(t==='submit'||t==='button'||t==='hidden') continue; n++; if(!i[k].name) return false; } return n>=5","nom":"Все поля имеют name (не менее 5 полей)"},
-   {"js":"var i=document.querySelectorAll('form input, form select, form textarea'), n=0; for(var k=0;k<i.length;k++){ var t=i[k].type; if(t==='submit'||t==='button'||t==='hidden') continue; n++; if(!i[k].labels || !i[k].labels.length) return false; } return n>=5","nom":"Каждое поле связано с этикеткой"},
-   {"js":"var s=document.querySelector('form select'); return !!s && s.options.length>=3","nom":"Группа с не менее 3 вариантами select"},
-   {"sel":"form input[type=password]","nom":"Parol maydoni type=\"password\""},
-   {"js":"var c=document.querySelectorAll('form input[type=checkbox]'); if(c.length<3) return false; for(var i=1;i<c.length;i++){ if(c[i].name!==c[0].name) return false; } return !!c[0].name","nom":"По крайней мере 3 коробки с одинаковым именем"},
+   {"js":"var i=document.querySelectorAll('form input, form select, form textarea'), n=0; for(var k=0;k<i.length;k++){ var t=i[k].type; if(t==='submit'||t==='button'||t==='hidden') continue; n++; if(!i[k].name) return false; } return n>=5","nom":"У всех полей есть name (не менее 5 полей)"},
+   {"js":"var i=document.querySelectorAll('form input, form select, form textarea'), n=0; for(var k=0;k<i.length;k++){ var t=i[k].type; if(t==='submit'||t==='button'||t==='hidden') continue; n++; if(!i[k].labels || !i[k].labels.length) return false; } return n>=5","nom":"Каждое поле связано с label"},
+   {"js":"var s=document.querySelector('form select'); return !!s && s.options.length>=3","nom":"Группа — select минимум с 3 вариантами"},
+   {"sel":"form input[type=password]","nom":"Поле пароля type=\"password\""},
+   {"js":"var c=document.querySelectorAll('form input[type=checkbox]'); if(c.length<3) return false; for(var i=1;i<c.length;i++){ if(c[i].name!==c[0].name) return false; } return !!c[0].name","nom":"Не менее 3 checkbox с одинаковым name"},
    {"sel":"form button[type=submit], form input[type=submit]","nom":"type=\"submit\" tugma"}]
   </script><script type="text/plain" class="yechim">
 <style>
@@ -1089,8 +1089,8 @@ input, select { padding: 6px; }
         <div class="a02v-at">
           <span>type</span><select data-a="type"><option>text</option><option>email</option><option>tel</option><option>number</option><option>password</option><option>url</option></select>
           <span>pattern</span><input type="text" data-a="pattern">
-          <span>мин .</span><input type="text" data-a="min">
-          <span>максимум</span><input type="text" data-a="max">
+          <span>min</span><input type="text" data-a="min">
+          <span>max</span><input type="text" data-a="max">
           <span>minlength</span><input type="text" data-a="minlength">
           <span>required</span><label><input type="checkbox" data-a="required"> ha</label>
         </div>
@@ -1103,15 +1103,15 @@ input, select { padding: 6px; }
   <script>
   (function(){
     var w=document.getElementById('a02-val'); if(!w) return;
-    var P={'📱 Telefon':{type:'tel',pattern:'\\+998[0-9]{9}',required:1,ph:'+998901234567'},
-           '🪪 Pasport':{type:'text',pattern:'[A-Z]{2}[0-9]{7}',required:1,ph:'AB1234567'},
-           '🔢 JShShIR':{type:'text',pattern:'[0-9]{14}',required:1,ph:'14 ta raqam'},
+    var P={'📱 Телефон':{type:'tel',pattern:'\\+998[0-9]{9}',required:1,ph:'+998901234567'},
+           '🪪 Паспорт':{type:'text',pattern:'[A-Z]{2}[0-9]{7}',required:1,ph:'AB1234567'},
+           '🔢 JShShIR':{type:'text',pattern:'[0-9]{14}',required:1,ph:'14 цифр'},
            '✉️ Email':{type:'email',required:1,ph:'aziz@adu.uz'},
            '🎂 Yosh':{type:'number',min:'16',max:'35',required:1,ph:'16–35'},
-           '🔑 Parol':{type:'password',minlength:'8',required:1,ph:'kamida 8 belgi'}};
+           '🔑 Пароль':{type:'password',minlength:'8',required:1,ph:'не менее 8 символов'}};
     var inp=w.querySelector('.a02v-in'), tb=w.querySelector('.a02v-tb'), msg=w.querySelector('.a02v-msg'), tag=w.querySelector('.a02v-tag'), pr=w.querySelector('.a02v-pr');
     var F=['valueMissing','typeMismatch','patternMismatch','tooShort','tooLong','rangeUnderflow','rangeOverflow','stepMismatch','badInput'];
-    var UZ={valueMissing:'пустое поле (required)',typeMismatch:'format не соответствует type',patternMismatch:'не соответствует шаблону',tooShort:'minlength’dan qisqa',tooLong:'maxlength’dan uzun',rangeUnderflow:'min’dan kichik',rangeOverflow:'max’dan katta',stepMismatch:'Не совпадает с step',badInput:'браузер не смог прочитать значение'};
+    var UZ={valueMissing:'поле пустое (required)',typeMismatch:'формат не соответствует type',patternMismatch:'не соответствует pattern',tooShort:'короче minlength',tooLong:'длиннее maxlength',rangeUnderflow:'меньше min',rangeOverflow:'больше max',stepMismatch:'не соответствует step',badInput:'браузер не смог прочитать значение'};
     function apply(){
       ['pattern','min','max','minlength'].forEach(function(a){ var v=w.querySelector('[data-a='+a+']').value; if(v) inp.setAttribute(a,v); else inp.removeAttribute(a); });
       inp.type=w.querySelector('[data-a=type]').value; inp.required=w.querySelector('[data-a=required]').checked;
@@ -1124,7 +1124,7 @@ input, select { padding: 6px; }
       h+='<tr><td><b>valid</b></td><td style="color:'+(v.valid?'var(--ok)':'var(--bad)')+';font-weight:800">'+v.valid+'</td></tr>'; tb.innerHTML=h;
       inp.className='a02v-in '+(inp.value===''&&!inp.required?'':(v.valid?'v':'x'));
       var bad=F.filter(function(k){return v[k];});
-      msg.innerHTML=v.valid?'✅ Цена может быть отправлена по форме, соответствующей всем правилам.':'✕ '+bad.map(function(k){return UZ[k];}).join('; ')+'<br><small>Brauzer xabari: «'+inp.validationMessage+'»</small>';
+      msg.innerHTML=v.valid?'✅ Значение соответствует всем правилам — форму можно отправить.':'✕ '+bad.map(function(k){return UZ[k];}).join('; ')+'<br><small>Сообщение браузера: «'+inp.validationMessage+'»</small>';
     }
     Object.keys(P).forEach(function(k,i){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=k;
       b.addEventListener('click',function(){ var p=P[k]; [].forEach.call(pr.children,function(x){x.classList.toggle('on',x===b);});
@@ -1158,11 +1158,11 @@ document.addEventListener("submit", function (e) {
   p.textContent = "✅ Tekshiruvdan o‘tdi. Yuboriladi: " + (q || "(hech narsa — name yo‘q!)");
 });
   </script><script type="application/json" class="talablar">
-  [{"js":"var e=document.querySelector('input[type=email]'); if(!e||!e.required) return false; e.value='aziz@adu.uz'; var a=e.checkValidity(); e.value='aziz.adu'; var b=e.validity.typeMismatch; e.value=''; return a&&b","nom":"Проверка формата обязательного поля для почты"},
-   {"js":"var t=document.querySelector('input[type=tel]'); return !!t && t.required && !!t.getAttribute('pattern')","nom":"Обязательное поле проволоки с pattern"},
-   {"js":"var t=document.querySelector('input[type=tel]'); if(!t||!t.getAttribute('pattern')) return false; t.value='+998901234567'; var a=t.checkValidity(); t.value=''; return a","nom":"+998901234567 qabul qilinadi"},
-   {"js":"var t=document.querySelector('input[type=tel]'); if(!t||!t.getAttribute('pattern')) return false; var bad=['901234567','+99890123','+998 90 123','+9989012345678'], ok=true; for(var i=0;i<bad.length;i++){ t.value=bad[i]; if(t.checkValidity()) ok=false; } t.value=''; return ok","nom":"Неверные номера (901234567, +99890123 ...) будут отклонены"},
-   {"js":"var i=document.querySelectorAll('input[type=email], input[type=tel]'); if(i.length<2) return false; for(var k=0;k<i.length;k++){ if(!i[k].labels.length || !i[k].placeholder || !i[k].name) return false; } return true","nom":"Обозначение обоих полей: label, placeholder и name"}]
+  [{"js":"var e=document.querySelector('input[type=email]'); if(!e||!e.required) return false; e.value='aziz@adu.uz'; var a=e.checkValidity(); e.value='aziz.adu'; var b=e.validity.typeMismatch; e.value=''; return a&&b","nom":"Обязательное поле email проверяет формат"},
+   {"js":"var t=document.querySelector('input[type=tel]'); return !!t && t.required && !!t.getAttribute('pattern')","nom":"Обязательное поле tel с pattern"},
+   {"js":"var t=document.querySelector('input[type=tel]'); if(!t||!t.getAttribute('pattern')) return false; t.value='+998901234567'; var a=t.checkValidity(); t.value=''; return a","nom":"+998901234567 принимается"},
+   {"js":"var t=document.querySelector('input[type=tel]'); if(!t||!t.getAttribute('pattern')) return false; var bad=['901234567','+99890123','+998 90 123','+9989012345678'], ok=true; for(var i=0;i<bad.length;i++){ t.value=bad[i]; if(t.checkValidity()) ok=false; } t.value=''; return ok","nom":"Неверные номера (901234567, +99890123 …) отклоняются"},
+   {"js":"var i=document.querySelectorAll('input[type=email], input[type=tel]'); if(i.length<2) return false; for(var k=0;k<i.length;k++){ if(!i[k].labels.length || !i[k].placeholder || !i[k].name) return false; } return true","nom":"У обоих полей есть label, placeholder и name"}]
   </script><script type="text/plain" class="yechim">
 <style>
 form { display: grid; gap: 8px; max-width: 340px; }
@@ -1199,12 +1199,12 @@ document.addEventListener("submit", function (e) {
   p.textContent = "✅ Tekshiruvdan o‘tdi. Yuboriladi: " + (q || "(hech narsa — name yo‘q!)");
 });
   </script><script type="application/json" class="talablar">
-  [{"js":"var f=document.querySelectorAll('fieldset'); if(f.length<2) return false; for(var i=0;i<f.length;i++){ var l=f[i].querySelector('legend'); if(!l||!l.textContent.trim()) return false; } return true","nom":"Не менее 2 полевых наборов, каждый с легендой"},
-   {"js":"var r=document.querySelectorAll('input[type=radio]'); if(r.length<2||!r[0].name) return false; var n=0; for(var i=0;i<r.length;i++){ if(r[i].name===r[0].name) n++; } return n>=2","nom":"Не менее 2 радио с одинаковым номером (выбирается только одно)"},
-   {"js":"var r=document.querySelectorAll('input[type=radio]'); for(var i=0;i<r.length;i++){ if(!r[i].value || r[i].value==='on') return false; } return r.length>=2","nom":"Har bir radio’da value bor (masalan, value=\"kunduzgi\")"},
-   {"js":"var s=document.querySelector('select'); return !!s && s.options.length>=4 && !!s.name","nom":"Курс: с именем, не менее 4 вариантов select"},
-   {"sel":"input[type=checkbox]","min":3,"nom":"По крайней мере 3 чекбокса"},
-   {"js":"var t=document.querySelector('textarea'); return !!t && t.maxLength===300 && !!t.name","nom":"textarea maxlength=\"300\" va name bilan"}]
+  [{"js":"var f=document.querySelectorAll('fieldset'); if(f.length<2) return false; for(var i=0;i<f.length;i++){ var l=f[i].querySelector('legend'); if(!l||!l.textContent.trim()) return false; } return true","nom":"Не менее 2 fieldset, в каждом legend"},
+   {"js":"var r=document.querySelectorAll('input[type=radio]'); if(r.length<2||!r[0].name) return false; var n=0; for(var i=0;i<r.length;i++){ if(r[i].name===r[0].name) n++; } return n>=2","nom":"Не менее 2 radio с одинаковым name (выбирается только один)"},
+   {"js":"var r=document.querySelectorAll('input[type=radio]'); for(var i=0;i<r.length;i++){ if(!r[i].value || r[i].value==='on') return false; } return r.length>=2","nom":"У каждого radio есть value (например, value=\"kunduzgi\")"},
+   {"js":"var s=document.querySelector('select'); return !!s && s.options.length>=4 && !!s.name","nom":"Курс: select с name и минимум 4 вариантами"},
+   {"sel":"input[type=checkbox]","min":3,"nom":"Не менее 3 checkbox"},
+   {"js":"var t=document.querySelector('textarea'); return !!t && t.maxLength===300 && !!t.name","nom":"textarea с maxlength=\"300\" и name"}]
   </script><script type="text/plain" class="yechim">
 <style>
 fieldset { border: 2px solid #c7d2fe; border-radius: 10px; margin-bottom: 10px; }
@@ -1255,11 +1255,11 @@ document.addEventListener("submit", function (e) {
   p.textContent = "✅ Tekshiruvdan o‘tdi. Yuboriladi: " + (q || "(hech narsa — name yo‘q!)");
 });
   </script><script type="application/json" class="talablar">
-  [{"js":"var n=document.querySelector('input[name=yosh]'); if(!n||n.type!=='number'||!n.required) return false; n.value='15'; var a=n.validity.rangeUnderflow; n.value='36'; var b=n.validity.rangeOverflow; n.value='20'; var c=n.checkValidity(); n.value=''; return a&&b&&c","nom":"Возраст: обязательный, работает в диапазоне 1635"},
-   {"js":"var d=document.querySelector('input[type=date]'); if(!d||!d.required) return false; d.value='2026-08-15'; var a=d.validity.rangeUnderflow; d.value='2026-09-10'; var b=d.checkValidity(); d.value=''; return a&&b","nom":"Дата: обязательная, ранее 1 сентября 2026 года - отклоняется"},
-   {"js":"var s=document.querySelectorAll('input[type=number]'); for(var i=0;i<s.length;i++){ if(s[i].step==='0.5'){ s[i].value='175.5'; var a=!s[i].validity.stepMismatch; s[i].value='175.3'; var b=s[i].validity.stepMismatch; s[i].value=''; return a&&b; } } return false","nom":"Bo‘y: step=\"0.5\" (175.5 — to‘g‘ri, 175.3 — xato)"},
-   {"js":"var r=document.querySelector('input[type=range]'); return !!r && r.min==='1' && r.max==='10' && !!r.name","nom":"Ранг: range 110, с name"},
-   {"js":"var i=document.querySelectorAll('form input'); for(var k=0;k<i.length;k++){ if(!i[k].labels.length) return false; } return i.length>=4","nom":"Все поля с этикетками"}]
+  [{"js":"var n=document.querySelector('input[name=yosh]'); if(!n||n.type!=='number'||!n.required) return false; n.value='15'; var a=n.validity.rangeUnderflow; n.value='36'; var b=n.validity.rangeOverflow; n.value='20'; var c=n.checkValidity(); n.value=''; return a&&b&&c","nom":"Возраст: обязателен, диапазон 16–35 работает"},
+   {"js":"var d=document.querySelector('input[type=date]'); if(!d||!d.required) return false; d.value='2026-08-15'; var a=d.validity.rangeUnderflow; d.value='2026-09-10'; var b=d.checkValidity(); d.value=''; return a&&b","nom":"Дата: обязательна, до 2026-09-01 отклоняется"},
+   {"js":"var s=document.querySelectorAll('input[type=number]'); for(var i=0;i<s.length;i++){ if(s[i].step==='0.5'){ s[i].value='175.5'; var a=!s[i].validity.stepMismatch; s[i].value='175.3'; var b=s[i].validity.stepMismatch; s[i].value=''; return a&&b; } } return false","nom":"Рост: step=\"0.5\" (175.5 — верно, 175.3 — ошибка)"},
+   {"js":"var r=document.querySelector('input[type=range]'); return !!r && r.min==='1' && r.max==='10' && !!r.name","nom":"Уровень: range 1–10 с name"},
+   {"js":"var i=document.querySelectorAll('form input'); for(var k=0;k<i.length;k++){ if(!i[k].labels.length) return false; } return i.length>=4","nom":"Все поля с label"}]
   </script><script type="text/plain" class="yechim">
 <style>
 form { display: grid; gap: 10px; max-width: 320px; }
@@ -1296,12 +1296,12 @@ document.addEventListener("submit", function (e) {
   p.textContent = "✅ Tekshiruvdan o‘tdi. Yuboriladi: " + (q || "(hech narsa — name yo‘q!)");
 });
   </script><script type="application/json" class="talablar">
-  [{"sel":"input[required]","min":3,"nom":"Не менее 3 обязательных площадей"},
+  [{"sel":"input[required]","min":3,"nom":"Не менее 3 обязательных полей"},
    {"js":"var l=document.querySelector('#login, input[name=login]'); return !!l && l.minLength===4","nom":"Login: minlength=\"4\""},
-   {"js":"var p=document.querySelector('input[type=password]'); return !!p && p.minLength===8 && p.required","nom":"Parol: majburiy, minlength=\"8\""},
-   {"sel":"input[type=email][required]","nom":"Обязательное поле для почты"},
-   {"js":"var s=document.styleSheets, a=false, b=false; for(var i=0;i<s.length;i++){ var r; try{ r=s[i].cssRules; }catch(e){ continue; } for(var j=0;j<r.length;j++){ var t=r[j].selectorText||''; if(/:(user-)?invalid/.test(t)) a=true; if(/:(user-)?valid/.test(t.replace(/:(user-)?invalid/g,''))) b=true; } } return a&&b","nom":"CSS’da :invalid va :valid qoidalari bor"},
-   {"js":"var p=document.querySelector('input[type=password]'); if(!p) return false; var n=p.nextElementSibling; return !!n && n.tagName==='SMALL' && n.textContent.trim().length>5","nom":"Комментарий под паролем"}]
+   {"js":"var p=document.querySelector('input[type=password]'); return !!p && p.minLength===8 && p.required","nom":"Пароль: обязательный, minlength=\"8\""},
+   {"sel":"input[type=email][required]","nom":"Обязательное поле email"},
+   {"js":"var s=document.styleSheets, a=false, b=false; for(var i=0;i<s.length;i++){ var r; try{ r=s[i].cssRules; }catch(e){ continue; } for(var j=0;j<r.length;j++){ var t=r[j].selectorText||''; if(/:(user-)?invalid/.test(t)) a=true; if(/:(user-)?valid/.test(t.replace(/:(user-)?invalid/g,''))) b=true; } } return a&&b","nom":"В CSS есть правила :invalid и :valid"},
+   {"js":"var p=document.querySelector('input[type=password]'); if(!p) return false; var n=p.nextElementSibling; return !!n && n.tagName==='SMALL' && n.textContent.trim().length>5","nom":"Под паролем пояснение в small"}]
   </script><script type="text/plain" class="yechim">
 <style>
 form { display: grid; gap: 6px; max-width: 320px; }
@@ -1358,11 +1358,11 @@ document.addEventListener("submit", function (e) {
   p.textContent = "Yuboriladi: " + q;
 });
   </script><script type="application/json" class="talablar">
-  [{"js":"var i=document.querySelectorAll('form input:not([type=radio])'); for(var k=0;k<i.length;k++){ if(!i[k].labels.length) return false; } return i.length>=2","nom":"Каждое текстовое поле содержит собственный ярлык"},
-   {"js":"var i=document.querySelectorAll('form input'); for(var k=0;k<i.length;k++){ if(!i[k].name) return false; } return i.length>=4","nom":"Все поля содержат name"},
-   {"js":"var r=document.querySelectorAll('input[type=radio]'); return r.length>=2 && !!r[0].name && r[0].name===r[1].name","nom":"Радиостанции в одной группе (одинаковое имя)"},
-   {"sel":"input[type=email]","nom":"Email maydoni type=\"email\""},
-   {"js":"var b=document.querySelectorAll('form button'); var s=0; for(var i=0;i<b.length;i++){ if(b[i].type==='submit') s++; } return b.length>=2 && s===1","nom":"Только одна кнопка submit (не отправляет Чистка)"}]
+  [{"js":"var i=document.querySelectorAll('form input:not([type=radio])'); for(var k=0;k<i.length;k++){ if(!i[k].labels.length) return false; } return i.length>=2","nom":"Каждое текстовое поле связано со своим label"},
+   {"js":"var i=document.querySelectorAll('form input'); for(var k=0;k<i.length;k++){ if(!i[k].name) return false; } return i.length>=4","nom":"У всех полей есть name"},
+   {"js":"var r=document.querySelectorAll('input[type=radio]'); return r.length>=2 && !!r[0].name && r[0].name===r[1].name","nom":"radio в одной группе (одинаковый name)"},
+   {"sel":"input[type=email]","nom":"Поле email type=\"email\""},
+   {"js":"var b=document.querySelectorAll('form button'); var s=0; for(var i=0;i<b.length;i++){ if(b[i].type==='submit') s++; } return b.length>=2 && s===1","nom":"Только одна кнопка submit («Tozalash» не отправляет)"}]
   </script><script type="text/plain" class="yechim">
 <form method="post">
   <label for="fio">F.I.Sh.</label>
@@ -1407,18 +1407,18 @@ document.addEventListener("submit", function (e) {
   p.textContent = "✅ Ariza tekshiruvdan o‘tdi. Yuboriladi: " + q;
 });
     </script><script type="application/json" class="talablar">
-    [{"js":"var f=document.querySelector('form'); var l=document.querySelectorAll('form fieldset legend'); return !!f && f.method==='post' && l.length>=2","nom":"Форма POST, 2 набора полей с легендой"},
-     {"js":"var i=null, a=document.querySelectorAll('form input[type=text], form input:not([type])'); for(var k=0;k<a.length;k++){ if(a[k].minLength===5) i=a[k]; } return !!i && i.required","nom":"F.I.Sh.: majburiy, minlength=\"5\""},
-     {"js":"var a=document.querySelectorAll('form input[pattern]'), ok=false; for(var k=0;k<a.length;k++){ var t=a[k]; t.value='12345678901234'; var x=t.checkValidity(); t.value='1234567890123'; var y=!t.checkValidity(); t.value='1234567890123A'; var z=!t.checkValidity(); t.value=''; if(x&&y&&z) ok=true; } return ok","nom":"ИНП: точно 14 цифр"},
-     {"js":"var a=document.querySelectorAll('form input[pattern]'), ok=false; for(var k=0;k<a.length;k++){ var t=a[k]; t.value='AB1234567'; var x=t.checkValidity(); t.value='ab1234567'; var y=!t.checkValidity(); t.value='AB123456'; var z=!t.checkValidity(); t.value=''; if(x&&y&&z) ok=true; } return ok","nom":"Формат паспорта: AB1234567"},
-     {"js":"var t=document.querySelector('form input[type=tel][pattern]'); if(!t) return false; t.value='+998901234567'; var x=t.checkValidity(); t.value='901234567'; var y=!t.checkValidity(); t.value=''; return x&&y","nom":"Телефон: + 998 и 9"},
-     {"sel":"form input[type=email]","nom":"Email maydoni"},
-     {"js":"var s=document.querySelector('form select'); return !!s && s.required && s.options.length>=5 && s.options[0].value===''","nom":"Курс: обязательный выбор, первый вариант пустой"},
-     {"js":"var g=document.querySelector('form input[type=number][step=\"0.01\"]'); if(!g) return false; g.value='4.75'; var x=g.checkValidity(); g.value='5.5'; var y=g.validity.rangeOverflow; g.value='-1'; var z=g.validity.rangeUnderflow; g.value=''; return x&&y&&z","nom":"GPA: 0–5, qadam 0.01"},
+    [{"js":"var f=document.querySelector('form'); var l=document.querySelectorAll('form fieldset legend'); return !!f && f.method==='post' && l.length>=2","nom":"POST-форма, 2 fieldset с legend"},
+     {"js":"var i=null, a=document.querySelectorAll('form input[type=text], form input:not([type])'); for(var k=0;k<a.length;k++){ if(a[k].minLength===5) i=a[k]; } return !!i && i.required","nom":"Ф. И. О.: обязательное, minlength=\"5\""},
+     {"js":"var a=document.querySelectorAll('form input[pattern]'), ok=false; for(var k=0;k<a.length;k++){ var t=a[k]; t.value='12345678901234'; var x=t.checkValidity(); t.value='1234567890123'; var y=!t.checkValidity(); t.value='1234567890123A'; var z=!t.checkValidity(); t.value=''; if(x&&y&&z) ok=true; } return ok","nom":"ПИНФЛ (JShShIR): ровно 14 цифр"},
+     {"js":"var a=document.querySelectorAll('form input[pattern]'), ok=false; for(var k=0;k<a.length;k++){ var t=a[k]; t.value='AB1234567'; var x=t.checkValidity(); t.value='ab1234567'; var y=!t.checkValidity(); t.value='AB123456'; var z=!t.checkValidity(); t.value=''; if(x&&y&&z) ok=true; } return ok","nom":"Паспорт: вид AB1234567"},
+     {"js":"var t=document.querySelector('form input[type=tel][pattern]'); if(!t) return false; t.value='+998901234567'; var x=t.checkValidity(); t.value='901234567'; var y=!t.checkValidity(); t.value=''; return x&&y","nom":"Телефон: +998 и 9 цифр"},
+     {"sel":"form input[type=email]","nom":"Поле email"},
+     {"js":"var s=document.querySelector('form select'); return !!s && s.required && s.options.length>=5 && s.options[0].value===''","nom":"Курс: обязательный select, у первого варианта пустое значение"},
+     {"js":"var g=document.querySelector('form input[type=number][step=\"0.01\"]'); if(!g) return false; g.value='4.75'; var x=g.checkValidity(); g.value='5.5'; var y=g.validity.rangeOverflow; g.value='-1'; var z=g.validity.rangeUnderflow; g.value=''; return x&&y&&z","nom":"GPA: 0–5, шаг 0.01"},
      {"js":"var f=document.querySelector('form input[type=file]'); return !!f && /\\.pdf/i.test(f.accept)","nom":"Документ: только .pdf"},
-     {"sel":"form input[type=checkbox][required]","nom":"Показать вкладку \" Обязательное подтверждение \""},
-     {"js":"var i=document.querySelectorAll('form input, form select, form textarea'), n=0; for(var k=0;k<i.length;k++){ var t=i[k].type; if(t==='submit'||t==='button'||t==='hidden'||t==='reset') continue; n++; if(!i[k].labels.length||!i[k].name) return false; } return n>=9","nom":"Все поля с labels и name (не менее 9)"},
-     {"js":"var t=document.querySelector('table'); return !!t && !!t.querySelector('caption') && !!t.querySelector('thead th') && t.querySelectorAll('tbody tr').length>=2","nom":"Таблица Состояние заявки: caption, thead, 2 строки"}]
+     {"sel":"form input[type=checkbox][required]","nom":"Обязательный checkbox подтверждения"},
+     {"js":"var i=document.querySelectorAll('form input, form select, form textarea'), n=0; for(var k=0;k<i.length;k++){ var t=i[k].type; if(t==='submit'||t==='button'||t==='hidden'||t==='reset') continue; n++; if(!i[k].labels.length||!i[k].name) return false; } return n>=9","nom":"У всех полей label и name (не менее 9)"},
+     {"js":"var t=document.querySelector('table'); return !!t && !!t.querySelector('caption') && !!t.querySelector('thead th') && t.querySelectorAll('tbody tr').length>=2","nom":"Таблица «Статус заявки»: caption, thead, 2 строки"}]
     </script><script type="text/plain" class="yechim">
 <style>
 body { max-width: 560px; margin: 0 auto; font-family: system-ui, sans-serif; }
@@ -1474,11 +1474,11 @@ th, td { border: 1px solid #e2e8f0; padding: 6px; }
 <section class="sec" data-toc="Закрепление" data-sub="Упражнения">
   <h2>Закрепление</h2>
   <div class="w-quiz" data-title="5 вопросов"><script type="application/json">
-  [{"q":"3 ustunli jadvalda birinchi qatorda <code>&lt;td rowspan=\"2\"&gt;</code> bor. Ikkinchi qatorda nechta td yoziladi?","o":["2 ta","3 ta","1 ta","4 ta"],"a":0,"e":"Одна колонна занята сверху."},
-   {"q":"Какие поля не будут отправлены на сервер?","o":["<code>&lt;input id=\"ism\" value=\"Aziz\"&gt;</code>","<code>&lt;input name=\"ism\" value=\"Aziz\"&gt;</code>","<code>&lt;select name=\"kurs\"&gt;</code>","<code>&lt;textarea name=\"izoh\"&gt;</code>"],"a":0,"e":"Это из-за отсутствия name."},
-   {"q":"<code>pattern=\"[0-9]{14}\"</code> ga qaysi qiymat mos?","o":["12345678901234","1234567890123","123456789012345","AB123456789012"],"a":0,"e":"Aynan 14 ta raqam; pattern butun qiymatga qo‘llanadi."},
-   {"q":"Какова площадь для вариантов, из которых можно выбрать только один?","o":["Радио с тем же именем","Checkbox с другим именем","textarea","input type=\"range\""],"a":0,"e":"Радио Один выбор в группе."},
-   {"q":"Зачем нужна валидация на сервере?","o":["Можно обойти проверку браузера с помощью DevTools или прямого запроса","Проверка браузера работает только в Chrome","Медленная проверка HTML","Сервер работает быстрее"],"a":0,"e":"Доверие к клиенту Все входящие данные проверяются на сервере."}]
+  [{"q":"В таблице из 3 столбцов в первой строке есть <code>&lt;td rowspan=\"2\"&gt;</code>. Сколько td пишут во второй строке?","o":["2 ta","3 ta","1 ta","4 ta"],"a":0,"e":"Один столбец занят сверху."},
+   {"q":"Какое поле не отправляется на сервер?","o":["<code>&lt;input id=\"ism\" value=\"Aziz\"&gt;</code>","<code>&lt;input name=\"ism\" value=\"Aziz\"&gt;</code>","<code>&lt;select name=\"kurs\"&gt;</code>","<code>&lt;textarea name=\"izoh\"&gt;</code>"],"a":0,"e":"Потому что нет name."},
+   {"q":"Какое значение подходит под <code>pattern=\"[0-9]{14}\"</code>?","o":["12345678901234","1234567890123","123456789012345","AB123456789012"],"a":0,"e":"Ровно 14 цифр; pattern применяется ко всему значению."},
+   {"q":"Какое поле нужно для вариантов, из которых можно выбрать только один?","o":["radio с одинаковым name","checkbox с разными name","textarea","input type=\"range\""],"a":0,"e":"Radio — один выбор в группе."},
+   {"q":"Почему валидация нужна и на сервере?","o":["Проверку браузера можно обойти через DevTools или прямым запросом","Проверка браузера работает только в Chrome","HTML-валидация медленная","Сервер работает быстрее"],"a":0,"e":"Не доверяй клиенту — все входящие данные проверяются на сервере."}]
   </script></div>
 </section>
 
@@ -1505,7 +1505,7 @@ th, td { border: 1px solid #e2e8f0; padding: 6px; }
     <li>Составьте для формы таблицу «словарь данных»: имя поля (name), тип, обязательность, правило, пример значения. Позже это превратится в схему таблицы MySQL.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание (тема проекта)"><script type="application/json">
-  ["Система размещения в студенческих общежитиях","Заказать книгу из библиотеки","Запись в спортивные кружки","Расписание занятий и бронирование кабинетов","Заказ онлайн кафе","Запись на прием к врачу в больнице","Автосалон: подписка на тестовый диск","Регистрация на IT-курсы","Объявления о недвижимости","Представление статьи на конференцию студентов","Услуги махалли: оставление обращений","Туристическая экскурсия"]
+  ["Система заявок на место в студенческом общежитии","Бронирование книги в библиотеке","Запись в спортивные секции","Расписание занятий и бронирование аудиторий","Онлайн-заказ в кафе","Запись на приём к врачу в больнице","Автосалон: запись на тест-драйв","Регистрация на IT-курсы","Объявления о недвижимости","Подача статьи на студенческую конференцию","Услуги махалли: оставить обращение","Бронирование туристического тура"]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1726,7 +1726,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1849,7 +1849,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

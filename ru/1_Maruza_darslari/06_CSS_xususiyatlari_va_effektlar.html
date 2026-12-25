@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">Сначала вспомните сами, затем нажмите на карточку и проверьте.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"HEX rang","d":"O‘n oltilik yozuv: <code>#RRGGBB</code>. Har juft — qizil, yashil, ko‘k kanal (00–FF, ya’ni 0–255). <code>#2563EB</code> — ko‘k."},
-   {"t":"HSL","d":"Hue (ton, 0–360°), Saturation (to‘yinganlik, %), Lightness (yorug‘lik, %). Odam uchun eng tushunarli model: «tonni olib, ochroq qil»."},
-   {"t":"Alpha (shaffoflik)","d":"Rangning shaffoflik darajasi 0–1: <code>rgb(0 0 0 / 0.5)</code> — yarim shaffof qora. <code>opacity</code> esa butun elementni shaffof qiladi."},
-   {"t":"Kontrast nisbati","d":"Matn va fon yorug‘ligi orasidagi nisbat (1:1 dan 21:1 gacha). WCAG AA: oddiy matn uchun kamida 4.5:1."},
-   {"t":"Shrift zanjiri (font stack)","d":"<code>font-family: Inter, Arial, sans-serif</code> — birinchisi bo‘lmasa, keyingisi. Oxirida doim umumiy oila."},
-   {"t":"rem","d":"Root em — ildiz (<code>html</code>) shrift o‘lchamiga nisbatan birlik. Odatda 1rem = 16px."},
-   {"t":"vw / vh","d":"Viewport (ko‘rinish oynasi) kengligi/balandligining 1%. 100vw — butun ekran kengligi."},
-   {"t":"transform","d":"Elementni joyidan siljitish, burish, kattalashtirish yoki qiyshaytirish. Boshqa elementlar joylashuviga ta’sir qilmaydi."},
-   {"t":"transition","d":"Xossa qiymati o‘zgarganda sakrab emas, berilgan vaqt davomida silliq o‘tishi: <code>transition: transform .3s ease</code>."},
-   {"t":"@keyframes","d":"Animatsiyaning «kadrlar ssenariysi»: 0% dan 100% gacha qaysi paytda qanday ko‘rinish bo‘lishi. <code>animation</code> xossasi uni ishga tushiradi."}
+   {"t":"HEX-цвет","d":"Шестнадцатеричная запись: <code>#RRGGBB</code>. Каждая пара — красный, зелёный, синий канал (00–FF, то есть 0–255). <code>#2563EB</code> — синий."},
+   {"t":"HSL","d":"Hue (тон, 0–360°), Saturation (насыщенность, %), Lightness (светлота, %). Самая понятная человеку модель: «взять тон и сделать светлее»."},
+   {"t":"Alpha (прозрачность)","d":"Степень прозрачности цвета 0–1: <code>rgb(0 0 0 / 0.5)</code> — полупрозрачный чёрный. А <code>opacity</code> делает прозрачным весь элемент."},
+   {"t":"Коэффициент контрастности","d":"Отношение яркостей текста и фона (от 1:1 до 21:1). WCAG AA: для обычного текста не менее 4.5:1."},
+   {"t":"Цепочка шрифтов (font stack)","d":"<code>font-family: Inter, Arial, sans-serif</code> — нет первого, берётся следующий. В конце всегда общее семейство."},
+   {"t":"rem","d":"Root em — единица относительно размера шрифта корня (<code>html</code>). Обычно 1rem = 16px."},
+   {"t":"vw / vh","d":"1% ширины/высоты viewport (окна просмотра). 100vw — вся ширина экрана."},
+   {"t":"transform","d":"Сдвиг, поворот, увеличение или наклон элемента. На расположение других элементов не влияет."},
+   {"t":"transition","d":"Изменение значения свойства не скачком, а плавно за заданное время: <code>transition: transform .3s ease</code>."},
+   {"t":"@keyframes","d":"«Сценарий кадров» анимации: как всё должно выглядеть в каждый момент от 0% до 100%. Запускает его свойство <code>animation</code>."}
   ]
   </script></div>
 </section>
@@ -740,9 +740,9 @@ code{color:var(--accent)}
       var css='rgb('+c[0]+' '+c[1]+' '+c[2]+(a<1?' / '+a.toFixed(2):'')+')';
       var pv=w.querySelector('.m06-pv'); pv.style.background=css;
       var rw=ratio(c,[255,255,255]), rb=ratio(c,[0,0,0]), txt=rw>=rb?'#FFFFFF':'#000000'; pv.style.color=txt;
-      w.querySelector('.m06-out').innerHTML='HEX: <b>'+hex+'</b><br>RGB: <b>'+css+'</b><br>HSL: <b>hsl('+h+' '+s+'% '+l+'%'+(a<1?' / '+a.toFixed(2):'')+')</b>'+(a<1?'<br><span style="color:var(--warn)">⚠ Shaffof fonda kontrast orqa fonga bog‘liq — hisob to‘liq shaffof emas deb olingan.</span>':'');
-      function cell(t,r){ var g=r>=7?'AAA ✓':r>=4.5?'AA ✓':r>=3?'faqat katta matn':'✕ yaroqsiz'; return '<div>'+t+'<br><b class="'+(r>=4.5?'ok':'no')+'">'+r.toFixed(2)+':1</b><br>'+g+'</div>'; }
-      w.querySelector('.m06-ct').innerHTML=cell('Oq matn bilan',rw)+cell('Qora matn bilan',rb);
+      w.querySelector('.m06-out').innerHTML='HEX: <b>'+hex+'</b><br>RGB: <b>'+css+'</b><br>HSL: <b>hsl('+h+' '+s+'% '+l+'%'+(a<1?' / '+a.toFixed(2):'')+')</b>'+(a<1?'<br><span style="color:var(--warn)">⚠ На прозрачном фоне контраст зависит от того, что под ним: расчёт сделан как для полностью непрозрачного.</span>':'');
+      function cell(t,r){ var g=r>=7?'AAA ✓':r>=4.5?'AA ✓':r>=3?'только крупный текст':'✕ не годится'; return '<div>'+t+'<br><b class="'+(r>=4.5?'ok':'no')+'">'+r.toFixed(2)+':1</b><br>'+g+'</div>'; }
+      w.querySelector('.m06-ct').innerHTML=cell('С белым текстом',rw)+cell('С чёрным текстом',rb);
       var p=''; [95,85,70,53,40,25,12].forEach(function(L){ var q=hsl2rgb(h,s,L); p+='<span style="background:rgb('+q.join(' ')+');color:'+(L>55?'#000':'#fff')+'">'+L+'%</span>'; });
       w.querySelector('.m06-pal').innerHTML=p;
     }
@@ -847,11 +847,11 @@ body { font-family: <span class="ts">"Brend"</span>, Montserrat, Arial, sans-ser
     function upd(){
       var r=v('root'),p=v('par'),vw=v('vw');
       w.querySelector('[data-o="root"]').textContent=r+'px'; w.querySelector('[data-o="par"]').textContent=p+'px'; w.querySelector('[data-o="vw"]').textContent=vw+'px';
-      var rows=[['24px','har doim',24],['1.5em','ota shrift × 1.5',1.5*p],['1.5rem','html shrift × 1.5',1.5*r],['150%','(font-size uchun) ota × 1.5',1.5*p],['4vw','ekran kengligi × 0.04',0.04*vw],['20ch','«0» kengligi × 20 (taxminan 0.5em)',20*0.5*p]];
+      var rows=[['24px','всегда',24],['1.5em','шрифт родителя × 1.5',1.5*p],['1.5rem','шрифт html × 1.5',1.5*r],['150%','(для font-size) родитель × 1.5',1.5*p],['4vw','ширина экрана × 0.04',0.04*vw],['20ch','ширина «0» × 20 (примерно 0.5em)',20*0.5*p]];
       var mx=0; rows.forEach(function(x){ if(x[2]>mx) mx=x[2]; });
       w.querySelector('.m06-tb').innerHTML=rows.map(function(x){ return '<tr><td><code>'+x[0]+'</code></td><td style="color:var(--text-2)">'+x[1]+'</td><td style="width:35%"><div class="bar" style="width:'+Math.max(2,x[2]/Math.max(mx,1)*100)+'%"></div></td><td class="px">'+(Math.round(x[2]*10)/10)+'px</td></tr>'; }).join('');
       var mn=1.5*r, mxv=3*r, pref=r+0.04*vw, fs=Math.min(mxv,Math.max(mn,pref));
-      var st=fs===mn?'minimumga yopishdi':fs===mxv?'maksimumga yopishdi':'ekran bilan birga o‘smoqda';
+      var st=fs===mn?'упёрлось в минимум':fs===mxv?'упёрлось в максимум':'растёт вместе с экраном';
       w.querySelector('.m06-fl').innerHTML='<code>font-size: clamp(1.5rem, 1rem + 4vw, 3rem)</code> → <b>'+Math.round(fs)+'px</b> ('+st+')<div style="font:800 '+fs+'px var(--f-display);line-height:1.15;margin-top:6px;white-space:nowrap">Andijon IT</div>';
     }
     w.querySelectorAll('input').forEach(function(i){ i.addEventListener('input',upd); });
@@ -873,11 +873,11 @@ body { font-family: <span class="ts">"Brend"</span>, Montserrat, Arial, sans-ser
 /* shu yerga yozing */
     </script>
     <script type="application/json" class="talablar">[
-      {"js":"return window.getComputedStyle(document.documentElement).getPropertyValue('--brend').replace(/\\s/g,'')==='hsl(2590%45%)'","nom":":root’da --brend: hsl(25 90% 45%)"},
-      {"js":"var z=document.createElement('i');z.style.color='hsl(25 90% 45%)';document.body.appendChild(z);var c=window.getComputedStyle(z).color;z.remove();return window.getComputedStyle(document.querySelector('h2')).color===c","nom":"h2 rangi var(--brend)"},
-      {"js":"var s=window.getComputedStyle(document.querySelector('h2'));return Math.abs(parseFloat(s.fontSize)-2*parseFloat(window.getComputedStyle(document.documentElement).fontSize))<0.5","nom":"h2 o‘lchami 2rem"},
-      {"js":"var f=window.getComputedStyle(document.body).fontFamily;return /georgia/i.test(f)&&/serif/.test(f)","nom":"body shrifti Georgia, serif"},
-      {"js":"var z=document.createElement('i');z.style.backgroundColor='hsl(25 90% 45% / 0.2)';document.body.appendChild(z);var c=window.getComputedStyle(z).backgroundColor;z.remove();return window.getComputedStyle(document.querySelector('.narx')).backgroundColor===c","nom":".narx foni — 20% shaffof brend rangi"},
+      {"js":"return window.getComputedStyle(document.documentElement).getPropertyValue('--brend').replace(/\\s/g,'')==='hsl(2590%45%)'","nom":"В :root задано --brend: hsl(25 90% 45%)"},
+      {"js":"var z=document.createElement('i');z.style.color='hsl(25 90% 45%)';document.body.appendChild(z);var c=window.getComputedStyle(z).color;z.remove();return window.getComputedStyle(document.querySelector('h2')).color===c","nom":"цвет h2 — var(--brend)"},
+      {"js":"var s=window.getComputedStyle(document.querySelector('h2'));return Math.abs(parseFloat(s.fontSize)-2*parseFloat(window.getComputedStyle(document.documentElement).fontSize))<0.5","nom":"Размер h2 — 2rem"},
+      {"js":"var f=window.getComputedStyle(document.body).fontFamily;return /georgia/i.test(f)&&/serif/.test(f)","nom":"шрифт body — Georgia, serif"},
+      {"js":"var z=document.createElement('i');z.style.backgroundColor='hsl(25 90% 45% / 0.2)';document.body.appendChild(z);var c=window.getComputedStyle(z).backgroundColor;z.remove();return window.getComputedStyle(document.querySelector('.narx')).backgroundColor===c","nom":"фон .narx — фирменный цвет с прозрачностью 20%"},
       {"js":"var t=document.querySelector('.tavsif'),s=window.getComputedStyle(t);var z=document.createElement('span');z.textContent='0';z.style.fontFamily=s.fontFamily;z.style.fontSize=s.fontSize;document.body.appendChild(z);var ch=z.getBoundingClientRect().width;z.remove();return Math.abs(parseFloat(s.maxWidth)-40*ch)<2","nom":".tavsif max-width: 40ch"}
     ]</script>
     <script type="text/plain" class="yechim">
@@ -895,7 +895,7 @@ h2 { color: var(--brend); font-size: 2rem; }
   </div>
 
   <div class="w-match" data-title="Единица и её «точка опоры»"><script type="application/json">
-  [["<code>rem</code>","html elementining shrift o‘lchami"],["<code>em</code>","ota (yoki o‘z) elementning shrift o‘lchami"],["<code>vw</code>","ko‘rinish oynasi kengligining 1%"],["<code>%</code> (width uchun)","ota element kengligi"],["<code>ch</code>","ширина символа «0»"],["<code>px</code>","mutlaq — hech narsaga bog‘liq emas"]]
+  [["<code>rem</code>","размер шрифта элемента html"],["<code>em</code>","размер шрифта родительского (или своего) элемента"],["<code>vw</code>","1% ширины окна просмотра"],["<code>%</code> (для width)","ширина родительского элемента"],["<code>ch</code>","ширина символа «0»"],["<code>px</code>","абсолютная — ни от чего не зависит"]]
   </script></div>
 </section>
 
@@ -972,13 +972,13 @@ h2 { color: var(--brend); font-size: 2rem; }
       box.style.transformOrigin=o; box.style.transform=t;
       var op=o.split(' '); dot.style.left='calc(50% - 50px + '+parseFloat(op[0])+'px)';
       dot.style.top=(60+parseFloat(op[1]))+'px';
-      code.textContent='.box {\n  transform: '+t+';\n  transform-origin: '+(w.querySelector('[data-t="o"] option:checked').textContent)+';\n}'+(order?'\n/* ⚠ tartib teskari! translate endi burilgan o‘qlar bo‘yicha ishlaydi */':'');
+      code.textContent='.box {\n  transform: '+t+';\n  transform-origin: '+(w.querySelector('[data-t="o"] option:checked').textContent)+';\n}'+(order?'\n/* ⚠ обратный порядок! теперь translate действует по повёрнутым осям */':'');
     }
     w.querySelectorAll('input,select').forEach(function(i){ i.addEventListener('input',function(){upd(false);}); i.addEventListener('change',function(){upd(false);}); });
     w.querySelector('[data-b="reset"]').addEventListener('click',function(){ g('tx').value=0;g('ty').value=0;g('r').value=0;g('s').value=100;g('k').value=0;g('o').value='50% 50%';order=false;upd(true); });
     w.querySelector('[data-b="heart"]').addEventListener('click',function(){ g('s').value=140; g('r').value=-12; order=false; upd(true); setTimeout(function(){ g('s').value=100; g('r').value=0; upd(true); },450); });
     w.querySelector('[data-b="order"]').addEventListener('click',function(){ if(!+g('tx').value) g('tx').value=90; if(!+g('r').value) g('r').value=90; order=!order; upd(true); });
-    var tf=[['linear','linear'],['ease','ease (standart)'],['ease-in','ease-in'],['ease-out','ease-out'],['ease-in-out','ease-in-out'],['cubic-bezier(.68,-.55,.27,1.55)','cubic-bezier(.68,-.55,.27,1.55)']];
+    var tf=[['linear','linear'],['ease','ease (по умолчанию)'],['ease-in','ease-in'],['ease-out','ease-out'],['ease-in-out','ease-in-out'],['cubic-bezier(.68,-.55,.27,1.55)','cubic-bezier(.68,-.55,.27,1.55)']];
     var L=w.querySelector('.m06-lanes');
     L.innerHTML=tf.map(function(x){ return '<div class="m06-lane"><span>'+x[1]+'</span><div class="m06-track"><div class="m06-ball" style="transition:left 1.6s '+x[0]+'"></div></div></div>'; }).join('');
     w.querySelector('[data-b="race"]').addEventListener('click',function(){ L.querySelectorAll('.m06-track').forEach(function(t){ t.classList.toggle('go'); }); });
@@ -1100,12 +1100,12 @@ button { padding: 12px 18px; margin: 6px; border: 0; border-radius: 10px;
 /* davom ettiring */
     </script>
     <script type="application/json" class="talablar">[
-      {"js":"var s=window.getComputedStyle(document.querySelector('.obuna'));return /transform|all/.test(s.transitionProperty)&&s.transitionDuration.split(',').some(function(d){return Math.abs(parseFloat(d)-0.25)<0.001})","nom":".obuna: transform uchun 250ms transition"},
-      {"js":"var s=window.getComputedStyle(document.querySelector('.obuna'));return /ease-out|cubic-bezier\\(0, 0, 0.58, 1\\)/.test(s.transitionTimingFunction)","nom":"Vaqt funksiyasi ease-out"},
+      {"js":"var s=window.getComputedStyle(document.querySelector('.obuna'));return /transform|all/.test(s.transitionProperty)&&s.transitionDuration.split(',').some(function(d){return Math.abs(parseFloat(d)-0.25)<0.001})","nom":".obuna: transition 250ms для transform"},
+      {"js":"var s=window.getComputedStyle(document.querySelector('.obuna'));return /ease-out|cubic-bezier\\(0, 0, 0.58, 1\\)/.test(s.transitionTimingFunction)","nom":"Функция времени ease-out"},
       {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText&&/\\.obuna:hover/.test(r.selectorText)){var t=r.style.transform;if(/translateY\\(-3px\\)/.test(t)&&/scale\\(1\\.05\\)/.test(t))ok=true}})});return ok","nom":".obuna:hover — translateY(-3px) scale(1.05)"},
-      {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.type===7&&r.name==='chaqnash')ok=true})});return ok","nom":"@keyframes chaqnash mavjud"},
+      {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.type===7&&r.name==='chaqnash')ok=true})});return ok","nom":"@keyframes chaqnash есть"},
       {"js":"var s=window.getComputedStyle(document.querySelector('.qongiroq'));return s.animationName==='chaqnash'&&s.animationDuration==='1s'&&s.animationIterationCount==='infinite'","nom":".qongiroq: chaqnash 1s infinite"},
-      {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.media&&/prefers-reduced-motion/.test(r.media.mediaText))ok=true})});return ok","nom":"prefers-reduced-motion media so‘rovi bor"}
+      {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.media&&/prefers-reduced-motion/.test(r.media.mediaText))ok=true})});return ok","nom":"Есть медиазапрос prefers-reduced-motion"}
     ]</script>
     <script type="text/plain" class="yechim">
 <style>
@@ -1129,10 +1129,10 @@ button { padding: 12px 18px; margin: 6px; border: 0; border-radius: 10px;
   </div>
 
   <div class="w-trials" data-title="Сделайте прогноз, затем проверьте"><script type="application/json">
-  [{"t":"transform va qo‘shnilar","task":"<p>Uchta ketma-ket tugma bor. O‘rtadagisiga <code>transform: translateX(100px)</code> berildi.</p>","predict":{"q":"Uchinchi tugma nima bo‘ladi?","o":["O‘ngga suriladi","Joyida qoladi, o‘rtadagisi uning ustiga chiqishi mumkin","Yangi qatorga tushadi","Yo‘qoladi"],"a":1},"result":"Uchinchi tugma <b>joyida qoladi</b>","why":"transform elementning layout’dagi joyini o‘zgartirmaydi — qo‘shnilar uchun u hali ham eski joyda turibdi.","more":"Qo‘shnilarni ham surish kerak bo‘lsa — margin yoki Flexbox ishlatiladi (lekin ular animatsiyada qimmatroq)."},
-   {"t":"display va transition","task":"<pre class=\"code\">.menyu { display: none; transition: opacity .3s; opacity: 0 }\n.menyu.ochiq { display: block; opacity: 1 }</pre>","predict":{"q":"Menyu silliq paydo bo‘ladimi?","o":["Ha, 0.3 s davomida","Yo‘q, birdan paydo bo‘ladi"],"a":1},"result":"Odatda <b>birdan</b> paydo bo‘ladi","why":"<code>display</code> klassik transition bilan animatsiya qilinmaydi: element bir kadrda yo‘qdan bor bo‘ladi va brauzer «boshlang‘ich» opacity’ni ko‘rishga ulgurmaydi.","more":"Odatiy yechim: <code>visibility</code> + <code>opacity</code>, yoki transform bilan ekrandan tashqariga chiqarish."},
-   {"t":"animation-duration yo‘q","task":"<pre class=\"code\">.logo { animation-name: aylan; animation-iteration-count: infinite; }</pre>","predict":{"q":"Logo aylanadimi?","o":["Ha, 1 soniyada bir marta","Yo‘q — davomiylik 0s","Ha, lekin juda tez","Xato chiqadi"],"a":1},"result":"Hech narsa ko‘rinmaydi","why":"<code>animation-duration</code> standarti — <code>0s</code>. Nol soniyalik animatsiya darhol tugaydi.","more":"Qisqa yozuvda davomiylikni unutmang: <code>animation: aylan 2s linear infinite</code>."},
-   {"t":"Shaffof rang va opacity","task":"<p>A: <code>background: rgb(0 0 0 / 0.5)</code>. B: <code>background: black; opacity: 0.5</code>. Ikkala blok ichida oq matn bor.</p>","predict":{"q":"Qaysi blokdagi matn ham xiralashadi?","o":["Faqat A","Faqat B","Ikkalasi ham","Hech biri"],"a":1},"result":"Faqat <b>B</b>","why":"<code>opacity</code> butun elementni (ichidagi matn bilan) shaffof qiladi; alpha esa faqat shu rangga tegishli.","more":"Yarim shaffof fon ustida aniq matn kerak bo‘lsa — alpha’li rang ishlating."}]
+  [{"t":"transform и соседи","task":"<p>Есть три кнопки подряд. Средней задали <code>transform: translateX(100px)</code>.</p>","predict":{"q":"Что будет с третьей кнопкой?","o":["Сдвинется вправо","Останется на месте, средняя может наехать на неё","Перейдёт на новую строку","Исчезнет"],"a":1},"result":"Третья кнопка <b>остаётся на месте</b>","why":"transform не меняет места элемента в layout — для соседей он по-прежнему стоит на старом месте.","more":"Если нужно сдвинуть и соседей — используют margin или Flexbox (но они дороже в анимации)."},
+   {"t":"display и transition","task":"<pre class=\"code\">.menyu { display: none; transition: opacity .3s; opacity: 0 }\n.menyu.ochiq { display: block; opacity: 1 }</pre>","predict":{"q":"Появится ли меню плавно?","o":["Да, в течение 0.3 s","Нет, появится сразу"],"a":1},"result":"Обычно появляется <b>сразу</b>","why":"<code>display</code> не анимируется классическим transition: элемент возникает за один кадр, и браузер не успевает увидеть «начальную» opacity.","more":"Обычное решение: <code>visibility</code> + <code>opacity</code> или вынести за экран с помощью transform."},
+   {"t":"animation-duration не задан","task":"<pre class=\"code\">.logo { animation-name: aylan; animation-iteration-count: infinite; }</pre>","predict":{"q":"Logo aylanadimi?","o":["Да, раз в секунду","Нет — длительность 0s","Да, но очень быстро","Возникнет ошибка"],"a":1},"result":"Ничего не видно","why":"Значение <code>animation-duration</code> по умолчанию — <code>0s</code>. Анимация длиной ноль секунд заканчивается мгновенно.","more":"В сокращённой записи не забывайте длительность: <code>animation: aylan 2s linear infinite</code>."},
+   {"t":"Прозрачный цвет и opacity","task":"<p>A: <code>background: rgb(0 0 0 / 0.5)</code>. B: <code>background: black; opacity: 0.5</code>. Внутри обоих блоков белый текст.</p>","predict":{"q":"В каком блоке побледнеет и текст?","o":["Только A","Только B","Оба","Ни один из них"],"a":1},"result":"Только <b>B</b>","why":"<code>opacity</code> делает прозрачным весь элемент (вместе с текстом), а alpha действует только на этот цвет.","more":"Если нужен чёткий текст на полупрозрачном фоне — используйте цвет с alpha."}]
   </script></div>
 </section>
 
@@ -1168,11 +1168,11 @@ button { padding: 12px 18px; margin: 6px; border: 0; border-radius: 10px;
 @keyframes tebran { 50% { transform: rotate(-12deg); } }
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return window.getComputedStyle(document.querySelector('.karta')).color==='rgb(30, 58, 138)'","nom":"Karta matn rangi #1E3A8A (6 belgili HEX)"},
-    {"js":"var s=window.getComputedStyle(document.querySelector('.karta'));return /transform|all/.test(s.transitionProperty)&&parseFloat(s.transitionDuration)>0","nom":"transition asosiy .karta holatida (hover’da emas)"},
-    {"js":"var t='';[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText==='.karta:hover'&&r.style.transform)t=r.style.transform})});return /translateY\\(-6px\\)/.test(t)&&/scale\\(1\\.03\\)/.test(t)","nom":"hover: translateY(-6px) va scale(1.03) bitta transform’da"},
-    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText==='.yangi'&&/rotate\\(12deg\\)/.test(r.style.transform))ok=true})});return ok","nom":".yangi: rotate(12deg) — birlik bilan"},
-    {"js":"return parseFloat(window.getComputedStyle(document.querySelector('.yangi')).animationDuration)>0","nom":".yangi animatsiyasi davomiyligi berilgan"}
+    {"js":"return window.getComputedStyle(document.querySelector('.karta')).color==='rgb(30, 58, 138)'","nom":"Цвет текста карточки #1E3A8A (HEX из 6 знаков)"},
+    {"js":"var s=window.getComputedStyle(document.querySelector('.karta'));return /transform|all/.test(s.transitionProperty)&&parseFloat(s.transitionDuration)>0","nom":"transition задан в основном состоянии .karta (не в hover)"},
+    {"js":"var t='';[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText==='.karta:hover'&&r.style.transform)t=r.style.transform})});return /translateY\\(-6px\\)/.test(t)&&/scale\\(1\\.03\\)/.test(t)","nom":"hover: translateY(-6px) и scale(1.03) в одном transform"},
+    {"js":"var ok=false;[].forEach.call(document.styleSheets,function(ss){[].forEach.call(ss.cssRules,function(r){if(r.selectorText==='.yangi'&&/rotate\\(12deg\\)/.test(r.style.transform))ok=true})});return ok","nom":".yangi: rotate(12deg) — с единицей измерения"},
+    {"js":"return parseFloat(window.getComputedStyle(document.querySelector('.yangi')).animationDuration)>0","nom":"задана длительность анимации .yangi"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1210,28 +1210,28 @@ button { padding: 12px 18px; margin: 6px; border: 0; border-radius: 10px;
     <div><span class="e">⏳</span><b>Кольцо загрузки</b><code>rotate(360deg)</code>, <code>linear</code>, <code>infinite</code> — почти в каждом приложении.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"<code>#FFF</code> va <code>#FFFFFF</code> bir xil rang.","a":true,"e":"Qisqa yozuvda har bir raqam ikkilanadi: F → FF."},
-   {"s":"<code>1rem</code> har doim ota elementning shrift o‘lchamiga teng.","a":false,"e":"rem — ildiz (html) elementga nisbatan. Otaga nisbatan — em."},
-   {"s":"<code>transform: translateX(50px)</code> qo‘shni elementlarni suradi.","a":false,"e":"transform faqat vizual; layout’dagi joy o‘zgarmaydi."},
-   {"s":"<code>opacity: 0.5</code> elementning ichidagi matnni ham shaffof qiladi.","a":true,"e":"opacity butun elementga (bolalari bilan) ta’sir qiladi."},
-   {"s":"<code>animation-iteration-count: infinite</code> animatsiyani cheksiz takrorlaydi.","a":true,"e":"Raqam berilsa — shuncha marta."},
-   {"s":"Animatsiya uchun <code>left</code> xossasi <code>transform</code>dan unumliroq.","a":false,"e":"left har kadrda layout’ni qayta hisoblatadi; transform — yo‘q."}]
+  [{"s":"<code>#FFF</code> и <code>#FFFFFF</code> — один и тот же цвет.","a":true,"e":"В краткой записи каждая цифра удваивается: F → FF."},
+   {"s":"<code>1rem</code> всегда равен размеру шрифта родительского элемента.","a":false,"e":"rem — относительно корневого элемента (html). Относительно родителя — em."},
+   {"s":"<code>transform: translateX(50px)</code> сдвигает соседние элементы.","a":false,"e":"transform — только визуально; место в layout не меняется."},
+   {"s":"<code>opacity: 0.5</code> делает прозрачным и текст внутри элемента.","a":true,"e":"opacity действует на весь элемент (вместе с дочерними)."},
+   {"s":"<code>animation-iteration-count: infinite</code> повторяет анимацию бесконечно.","a":true,"e":"Если задано число — столько раз."},
+   {"s":"Для анимации свойство <code>left</code> производительнее, чем <code>transform</code>.","a":false,"e":"left заставляет пересчитывать layout в каждом кадре, transform — нет."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 6"><script type="application/json">
-  [{"q":"<code>#2563EB</code> yozuvida <code>63</code> juftligi nimani bildiradi?","o":["Yashil kanal qiymatini (o‘n oltilikda)","Qizil kanal qiymatini","Shaffoflikni","Ko‘k kanal qiymatini"],"a":0,"e":"#RR GG BB: 25 — qizil, 63 — yashil, EB — ko‘k."},
-   {"q":"Ton (hue) saqlangan holda tugmaning hover rangini to‘q qilish uchun eng qulay model qaysi?","o":["HSL — faqat L (yorug‘lik)ni kamaytirish","HEX — raqamlarni taxminan o‘zgartirish","Rang nomlari","RGB — uchala kanalni teng kamaytirish"],"a":0,"e":"HSL’da ton va to‘yinganlik o‘zgarmaydi, faqat yorug‘lik."},
-   {"q":"WCAG AA bo‘yicha oddiy matn uchun minimal kontrast nisbati qancha?","o":["4.5:1","3:1","7:1","2:1"],"a":0,"e":"Katta matn uchun 3:1, AAA darajasi — 7:1."},
-   {"q":"<code>font-family: Montserrat, Arial, sans-serif</code> da Montserrat ham, Arial ham bo‘lmasa nima bo‘ladi?","o":["Tizimning standart sans-serif shrifti ishlatiladi","Matn ko‘rinmaydi","Times New Roman ishlatiladi","Xato chiqadi"],"a":0,"e":"Zanjir oxiridagi generic oila — kafolatlangan zaxira."},
-   {"q":"html font-size 16px, ota element 20px. <code>1.5em</code> va <code>1.5rem</code> necha piksel?","o":["30px va 24px","24px va 30px","24px va 24px","30px va 30px"],"a":0,"e":"em — otadan (20×1.5), rem — html’dan (16×1.5)."},
-   {"q":"<code>clamp(1rem, 4vw, 2rem)</code> nimani anglatadi?","o":["4vw, lekin kamida 1rem va ko‘pi bilan 2rem","Har doim 4vw","1rem va 2rem ning o‘rtachasi","Faqat mobil ekranda 4vw"],"a":0,"e":"clamp(min, afzal, max)."},
-   {"q":"Qaysi transform elementni ko‘zgudagidek gorizontal aks ettiradi?","o":["scaleX(-1)","rotate(180deg)","skewX(180deg)","translateX(-100%)"],"a":0,"e":"Manfiy masshtab — aks ettirish."},
-   {"q":"Transition hover’dan chiqishda ham silliq bo‘lishi uchun u qayerga yoziladi?","o":["Elementning asosiy (hover’siz) qoidasiga","Faqat :hover qoidasiga","@keyframes ichiga","body’ga"],"a":0,"e":"Asosiy holatdagi transition har ikki yo‘nalishda ishlaydi."},
-   {"q":"Animatsiya tugagach element oxirgi kadrda qolishi uchun qaysi xossa?","o":["animation-fill-mode: forwards","animation-direction: reverse","animation-play-state: paused","animation-delay: 0"],"a":0,"e":"forwards — oxirgi kadr uslubi saqlanadi."},
-   {"q":"Qaysi juftlikni animatsiya qilish eng unumli?","o":["transform va opacity","width va height","top va left","margin va padding"],"a":0,"e":"Ular layout’ni qayta hisoblatmaydi va alohida qatlamda bajariladi."}]
+  [{"q":"Что означает пара <code>63</code> в записи <code>#2563EB</code>?","o":["Значение зелёного канала (в шестнадцатеричной системе)","Значение красного канала","Прозрачность","Значение синего канала"],"a":0,"e":"#RR GG BB: 25 — красный, 63 — зелёный, EB — синий."},
+   {"q":"Какая модель удобнее всего, чтобы затемнить цвет кнопки при наведении, сохранив тон (hue)?","o":["HSL — уменьшить только L (светлоту)","HEX — примерно изменить цифры","Названия цветов","RGB — одинаково уменьшить все три канала"],"a":0,"e":"В HSL тон и насыщенность не меняются, меняется только светлота."},
+   {"q":"Каков минимальный коэффициент контраста для обычного текста по WCAG AA?","o":["4.5:1","3:1","7:1","2:1"],"a":0,"e":"Для крупного текста 3:1, уровень AAA — 7:1."},
+   {"q":"Что будет при <code>font-family: Montserrat, Arial, sans-serif</code>, если нет ни Montserrat, ни Arial?","o":["Используется стандартный sans-serif шрифт системы","Текст не виден","Используется Times New Roman","Возникнет ошибка"],"a":0,"e":"Семейство generic в конце цепочки — гарантированный запасной вариант."},
+   {"q":"font-size у html 16px, у родителя 20px. Сколько пикселей <code>1.5em</code> и <code>1.5rem</code>?","o":["30px и 24px","24px и 30px","24px и 24px","30px и 30px"],"a":0,"e":"em — от родителя (20×1.5), rem — от html (16×1.5)."},
+   {"q":"Что означает <code>clamp(1rem, 4vw, 2rem)</code>?","o":["4vw, но не меньше 1rem и не больше 2rem","Всегда 4vw","Среднее между 1rem и 2rem","4vw только на мобильном экране"],"a":0,"e":"clamp(min, afzal, max)."},
+   {"q":"Какой transform зеркально отражает элемент по горизонтали?","o":["scaleX(-1)","rotate(180deg)","skewX(180deg)","translateX(-100%)"],"a":0,"e":"Отрицательный масштаб — это отражение."},
+   {"q":"Куда писать transition, чтобы он был плавным и при уходе курсора?","o":["В основное правило элемента (без hover)","Только в правило :hover","В @keyframes","В body"],"a":0,"e":"transition в основном состоянии действует в обе стороны."},
+   {"q":"Какое свойство оставляет элемент на последнем кадре после окончания анимации?","o":["animation-fill-mode: forwards","animation-direction: reverse","animation-play-state: paused","animation-delay: 0"],"a":0,"e":"forwards — сохраняется стиль последнего кадра."},
+   {"q":"Анимировать какую пару производительнее всего?","o":["transform и opacity","width и height","top и left","margin и padding"],"a":0,"e":"Они не требуют пересчёта layout и выполняются на отдельном слое."}]
   </script></div>
 </section>
 
@@ -1261,7 +1261,7 @@ button { padding: 12px 18px; margin: 6px; border: 0; border-radius: 10px;
     <li>Подготовьте страницу «Руководство по стилю» (style guide) с образцами палитры, шрифтов, состояний кнопок и анимаций.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Andijondagi milliy taomlar restorani — iliq (qizg‘ish-jigarrang) palitra, serif sarlavha, «bug‘» animatsiyasi.","IT-kurs markazi — ko‘k-binafsha texnologik palitra, monospace aksentlar, yozuv mashinkasi (steps) effekti.","Sport-fitnes klubi — energik qizil-to‘q sariq palitra, qalin sans-serif, pulsatsiyalanuvchi CTA tugmasi.","Bolalar bog‘chasi sayti — yumshoq pastel palitra, yumaloq shrift, sakrovchi elementlar (alternate).","Ekologik do‘kon — yashil tonlar (HSL bitta ton), tabiiy shrift, barg tebranishi animatsiyasi.","Tibbiyot klinikasi — tinch ko‘k-firuza palitra, yuqori kontrast (AAA), minimal harakat.","Kitob do‘koni — qog‘oz rangidagi fon, Merriweather/serif, kitob ag‘darilishi (3D rotateY).","Musiqa festivali — qorong‘i fon, neon aksentlar, ritmik scale animatsiyasi.","Turistik agentlik — osmon va qum ranglari, katta clamp() sarlavhalar, parallaks-sifat kirish effektlari.","Universitet kafedrasi — rasmiy palitra (brend ko‘k), o‘qilishi qulay sans-serif, nozik hover effektlari.","Qahvaxona — jigarrang-krem palitra, qo‘lyozma aksent shrift (ehtiyotkorlik bilan), «bug‘» va tebranish animatsiyasi.","Kiberxavfsizlik startapi — qora-yashil «terminal» uslubi, monospace, miltillovchi kursor (steps) animatsiyasi."]
+  ["Ресторан национальной кухни в Андижане: тёплая (красно-коричневая) палитра, serif-заголовки, анимация «пара».","Центр IT-курсов: сине-фиолетовая технологичная палитра, акценты monospace, эффект печатной машинки (steps).","Спортивно-фитнес клуб: энергичная красно-оранжевая палитра, жирный sans-serif, пульсирующая CTA-кнопка.","Сайт детского сада: мягкая пастельная палитра, округлый шрифт, прыгающие элементы (alternate).","Эко-магазин: зелёные оттенки (один тон HSL), природный шрифт, анимация колышущегося листа.","Медицинская клиника: спокойная сине-бирюзовая палитра, высокий контраст (AAA), минимум движения.","Книжный магазин: фон цвета бумаги, Merriweather/serif, переворот книги (3D rotateY).","Музыкальный фестиваль: тёмный фон, неоновые акценты, ритмичная scale-анимация.","Туристическое агентство: цвета неба и песка, крупные заголовки с clamp(), эффекты появления в духе параллакса.","Кафедра университета: официальная палитра (фирменный синий), удобочитаемый sans-serif, деликатные hover-эффекты.","Кофейня: коричнево-кремовая палитра, рукописный акцентный шрифт (с осторожностью), анимация «пара» и покачивания.","Стартап по кибербезопасности: чёрно-зелёный стиль «терминала», monospace, анимация мигающего курсора (steps)."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1482,7 +1482,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1605,7 +1605,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

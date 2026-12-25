@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/13_Web_serverni_Apache_Nginx_mahalliy_kompyuterda_ornatish_va_so.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/2_Laboratoriya_ishlari/13_Web_serverni_Apache_Nginx_mahalliy_kompyuterda_ornatish_va_so.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/2_Laboratoriya_ishlari/13_Web_serverni_Apache_Nginx_mahalliy_kompyuterda_ornatish_va_so.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/2_Laboratoriya_ishlari/13_Web_serverni_Apache_Nginx_mahalliy_kompyuterda_ornatish_va_so.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/13_Web_serverni_Apache_Nginx_mahalliy_kompyuterda_ornatish_va_so.html">
 </head>
 <body data-prog="veb">
-<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "laboratoriya", "num": 13, "prog": "veb", "title": "在本地计算机上安装并配置 Web 服务器（Apache/Nginx）", "lead": "到目前为止，你的页面都是双击文件打开的（<code>file:///…</code>）。而PHP不是这样工作的——它需要<b>Web服务器</b>。今天我们在自己的电脑上搭建“个人互联网”：Windows上用XAMPP（Apache + MariaDB + PHP），Linux上用Nginx。你将在模拟器中练习端口、DocumentRoot、虚拟主机和日志的操作，然后在实时编辑器中制作服务器面向客户端的部分——首页、404页面、URL解析器、配置生成器和日志分析器。", "duration": "2 个学时（80 分钟）", "goals": ["解释 Web 服务器的作用、Apache 与 Nginx 的区别以及端口和 DocumentRoot 的概念", "安装 XAMPP、启动 Apache 和 MySQL 模块，并解决端口被占用的问题", "在 Linux 中使用安装、检查（nginx -t）和重新加载 Nginx 的命令", "判断 URL 对应哪个文件，以及何时返回 200/301/403/404/500 状态码", "为虚拟主机（adu.local）编写Apache和Nginx配置以及hosts记录", "阅读access.log日志，找出错误和访问最多的页面"], "plan": ["在本地计算机上安装并配置 Web 服务器（Apache/Nginx）"], "file": "13_Web_serverni_Apache_Nginx_mahalliy_kompyuterda_ornatish_va_so.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "A13", "kind": "laboratoriya", "num": 13, "prog": "veb", "title": "在本地计算机上安装并配置 Web 服务器（Apache/Nginx）", "lead": "到目前为止，你的页面都是双击文件打开的（<code>file:///…</code>）。而PHP不是这样工作的——它需要<b>Web服务器</b>。今天我们在自己的电脑上搭建“个人互联网”：Windows上用XAMPP（Apache + MariaDB + PHP），Linux上用Nginx。你将在模拟器中练习端口、DocumentRoot、虚拟主机和日志的操作，然后在实时编辑器中制作服务器面向客户端的部分——首页、404页面、URL解析器、配置生成器和日志分析器。", "duration": "2课时（80分钟）", "goals": ["解释 Web 服务器的作用、Apache 与 Nginx 的区别以及端口和 DocumentRoot 的概念", "安装 XAMPP、启动 Apache 和 MySQL 模块，并解决端口被占用的问题", "在 Linux 中使用安装、检查（nginx -t）和重新加载 Nginx 的命令", "判断 URL 对应哪个文件，以及何时返回 200/301/403/404/500 状态码", "为虚拟主机（adu.local）编写Apache和Nginx配置以及hosts记录", "阅读access.log日志，找出错误和访问最多的页面"], "plan": ["在本地计算机上安装并配置 Web 服务器（Apache/Nginx）"], "file": "13_Web_serverni_Apache_Nginx_mahalliy_kompyuterda_ornatish_va_so.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="目录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo"></></span><span>Web 编程入门</span></a>
@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>关键术语</h2>
   <div class="w-flip" data-title="8 个术语"><script type="application/json">
   [
-   {"t":"Veb-server","d":"接收HTTP请求并返回文件或程序 （PHP） 的结果作为响应的软件.最著名的是Apache HTTP Server和Nginx."},
-   {"t":"localhost (127.0.0.1)","d":"这是一个特殊的名称和IP地址 （循环回路）. 没有请求会进入网络."},
-   {"t":"Port","d":"Bitta kompyuterdagi xizmatlarni ajratuvchi raqam: HTTP — 80, HTTPS — 443, MySQL — 3306. Standartdan boshqa port URL’da yoziladi: <code>localhost:8080</code>."},
-   {"t":"DocumentRoot / root","d":"Sayt fayllari turadigan ildiz papka. XAMPP: <code>C:\\xampp\\htdocs</code>; Ubuntu’dagi Nginx: <code>/var/www/html</code>."},
-   {"t":"XAMPP","d":"这是一个为Windows/Linux/macOS准备的套件：Apache + MariaDB （MySQL） + PHP + Perl + phpMyAdmin和管理面板."},
-   {"t":"虚拟主机","d":"Bitta serverda bir nechta saytni domen nomi bo‘yicha ajratish: <code>adu.local</code> → bir papka, <code>blog.local</code> → boshqa papka."},
-   {"t":"Konfiguratsiya fayli","d":"Server sozlamalari: Apache — <code>httpd.conf</code>, <code>httpd-vhosts.conf</code>, <code>.htaccess</code>; Nginx — <code>nginx.conf</code>, <code>sites-available/*</code>."},
-   {"t":"Jurnal (log)","d":"Server yozuvlari: <code>access.log</code> — har bir so‘rov (kim, qachon, nima, holat kodi), <code>error.log</code> — xatolar. Muammo izlashda birinchi qaraladigan joy."}
+   {"t":"Web 服务器","d":"接收 HTTP 请求并把文件或程序（PHP）的结果作为响应返回的软件。最流行的是 Apache HTTP Server 和 Nginx。"},
+   {"t":"localhost (127.0.0.1)","d":"表示“本机自身”的特殊名称和 IP 地址（loopback）。发往它的请求不会进入网络。"},
+   {"t":"端口","d":"区分同一台电脑上各项服务的编号：HTTP 为 80，HTTPS 为 443，MySQL 为 3306。非标准端口要写在 URL 中：<code>localhost:8080</code>。"},
+   {"t":"DocumentRoot / root","d":"存放网站文件的根目录。XAMPP：<code>C:\\xampp\\htdocs</code>；Ubuntu 上的 Nginx：<code>/var/www/html</code>。"},
+   {"t":"XAMPP","d":"适用于 Windows/Linux/macOS 的现成套件：Apache + MariaDB (MySQL) + PHP + Perl + phpMyAdmin 及控制面板。"},
+   {"t":"虚拟主机","d":"在一台服务器上按域名区分多个网站：<code>adu.local</code> → 一个目录，<code>blog.local</code> → 另一个目录。"},
+   {"t":"配置文件","d":"服务器配置：Apache——<code>httpd.conf</code>、<code>httpd-vhosts.conf</code>、<code>.htaccess</code>；Nginx——<code>nginx.conf</code>、<code>sites-available/*</code>。"},
+   {"t":"日志（log）","d":"服务器日志：<code>access.log</code> 记录每个请求（谁、何时、什么、状态码），<code>error.log</code> 记录错误。排查问题首先查看这里。"}
   ]
   </script></div>
 </section>
@@ -782,25 +782,25 @@ code{color:var(--accent)}
       g('a13-m-ap').className='mod'+(ap?' on':''); g('a13-p-ap').textContent=ap?'7316':''; g('a13-o-ap').textContent=ap?port+', 443':''; g('a13-b-ap').textContent=ap?'Stop':'Start';
       g('a13-m-my').className='mod'+(my?' on':''); g('a13-p-my').textContent=my?'5120':''; g('a13-o-my').textContent=my?'3306':''; g('a13-b-my').textContent=my?'Stop':'Start';
       var url='http://localhost'+(port===80?'':':'+port)+'/'; g('a13-url').textContent=''+url;
-      g('a13-page').innerHTML=ap?'<b style="font-size:1.2em">欢迎访问 Windows 的 XAMPP</b><br>运行Apache： '+url+' → C:/xampp/htdocs/'+(my?'<br>✓ 在 MySQL 3306 端口上 '+url+'phpmyadmin/':''):'<span style="color:#888">无法访问此网站——localhost拒绝了连接请求（ERR_CONNECTION_REFUSED）</span>';
+      g('a13-page').innerHTML=ap?'<b style="font-size:1.2em">Welcome to XAMPP for Windows</b><br>Apache 正在运行： '+url+' → C:/xampp/htdocs/'+(my?'<br>✓ MySQL 在 3306 端口，phpMyAdmin： '+url+'phpmyadmin/':''):'<span style="color:#888">无法访问此网站——localhost拒绝了连接请求（ERR_CONNECTION_REFUSED）</span>';
     }
     g('a13-b-ap').addEventListener('click',function(){
-      if(ap){ ap=false; log('Apache','','试图阻止Apache （PID： 7316）'); log('Apache','','检测到状态更改：停止'); draw(); return; }
+      if(ap){ ap=false; log('Apache','','Attempting to stop Apache (PID: 7316)'); log('Apache','','Status change detected: stopped'); draw(); return; }
       if(port===80 && g('a13-busy').checked){
-        log('Apache','r','Problem detected!'); log('Apache','r','80 端口在使用中 "无法打开进程" with PID 4！'); log('Apache','r','在没有配置的端口免费的情况下，Apache 不会启动！'); log('Apache','y','您需要卸载/禁用/重新配置屏蔽应用程序'); log('Apache','y','或重新配置Apache和控制面板以在不同的端口上收听');
+        log('Apache','r','Problem detected!'); log('Apache','r','Port 80 in use by "Unable to open process" with PID 4!'); log('Apache','r','Apache WILL NOT start without the configured ports free!'); log('Apache','y','You need to uninstall/disable/reconfigure the blocking application'); log('Apache','y','or reconfigure Apache and the Control Panel to listen on a different port');
         g('a13-m-ap').className='mod err'; return; }
-      log('Apache','','试图启动Apache应用程序...'); ap=true; log('Apache','g','检测到状态更改： running'); draw();
+      log('Apache','','Attempting to start Apache app...'); ap=true; log('Apache','g','Status change detected: running'); draw();
     });
-    g('a13-b-my').addEventListener('click',function(){ my=!my; log('mysql','',my?'试图启动MySQL应用程序...':'试图停止MySQL应用程序...'); log('mysql','g','检测到状态更改： '+(my?'running':'stopped')); draw(); });
+    g('a13-b-my').addEventListener('click',function(){ my=!my; log('mysql','',my?'Attempting to start MySQL app...':'Attempting to stop MySQL app...'); log('mysql','g','Status change detected: '+(my?'running':'stopped')); draw(); });
     g('a13-save').addEventListener('click',function(){
       var m=/^\s*Listen\s+(\d{2,5})\s*$/i.exec(g('a13-listen').value);
-      if(!m){ g('a13-cfgmsg').innerHTML='<span style="color:var(--bad)">语法： 写成Listen 8080</span>'; return; }
-      var p=+m[1]; if(p<1||p>65535){ g('a13-cfgmsg').innerHTML='<span style="color:var(--bad)">✕ Port 1–65535 oralig‘ida</span>'; return; }
-      port=p; g('a13-cfgmsg').innerHTML='✓ Saqlandi. '+(ap?'<b>重新运行Apache</b> 设置只有在重启时才有效.':'现在运行Apache.');
-      if(ap){ ap=false; log('Apache','y','配置更改了 需要重新启动'); }
+      if(!m){ g('a13-cfgmsg').innerHTML='<span style="color:var(--bad)">✕ 语法错误：请写成“Listen 8080”</span>'; return; }
+      var p=+m[1]; if(p<1||p>65535){ g('a13-cfgmsg').innerHTML='<span style="color:var(--bad)">✕ 端口应在 1–65535 范围内</span>'; return; }
+      port=p; g('a13-cfgmsg').innerHTML='✓ 已保存。 '+(ap?'<b>请重启 Apache</b>——设置仅在重启后生效。':'现在启动 Apache。');
+      if(ap){ ap=false; log('Apache','y','Config changed — restart required'); }
       draw();
     });
-    log('main','','启动控制面板'); log('main','','XAMPP Installation Directory: "c:\\xampp\\"'); log('main','','控制面板已经准备好'); draw();
+    log('main','','Initializing Control Panel'); log('main','','XAMPP Installation Directory: "c:\\xampp\\"'); log('main','','Control Panel Ready'); draw();
   })();
   </script>
   <p>结论：端口改了，地址也随之改变——<code>http://localhost:8080/</code>。另一种（通常更合理的）办法是停掉占用端口的服务：命令<code>netstat -ano | findstr :80</code>会显示PID，在“服务”（services.msc）中可以关闭“World Wide Web Publishing Service”。</p>
@@ -825,36 +825,36 @@ code{color:var(--accent)}
     var W=document.getElementById('a13-term'); if(!W) return;
     function g(i){return document.getElementById(i);}
     var S=[
-      {re:/^sudo apt( -y)? update$/, n:'apt update', out:'Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease\nGet:2 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]\nReading package lists... Done\nBuilding dependency tree... Done\nAll packages are up to date.', next:'现在安装 nginx： sudo apt install nginx'},
-      {re:/^sudo apt( -y)? install( -y)? nginx$/, n:'install nginx', out:'Reading package lists... Done\nThe following NEW packages will be installed:\n  nginx nginx-common\n0 upgraded, 2 newly installed, 0 to remove.\nSetting up nginx (1.24.0-2ubuntu7) ...\nCreated symlink /etc/systemd/system/multi-user.target.wants/nginx.service', next:'检查服务状态： systemctl status nginx'},
-      {re:/^(sudo )?systemctl status nginx$/, n:'status', out:'● nginx.service - A high performance web server and a reverse proxy server\n     Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled)\n     Active: \u001bactive (running)\u001b since Sat 2026-11-28 10:15:32 +05; 12s ago\n   Main PID: 2741 (nginx)\n      Tasks: 3 (limit: 9374)', next:'检查答案： curl -I http：//localhost'},
-      {re:/^curl -I (http:\/\/)?(localhost|127\.0\.0\.1)\/?$/, n:'curl -I', out:'HTTP/1.1 200 OK\nServer: nginx/1.24.0 (Ubuntu)\nContent-Type: text/html\nContent-Length: 615\nConnection: keep-alive', next:'现在创建一个网站文件： sudo mkdir -p /var/www/adu'},
-      {re:/^sudo mkdir -p \/var\/www\/adu$/, n:'mkdir', out:'', next:'Sahifa yozing: echo "&lt;h1&gt;ADU&lt;/h1&gt;" | sudo tee /var/www/adu/index.html'},
-      {re:/^echo .+ \| sudo tee \/var\/www\/adu\/index\.html$/, n:'index.html', out:'<h1>ADU</h1>', next:'创建一个配置： sudo nano /etc/nginx/sites-available/adu'},
-      {re:/^sudo (nano|vim|vi) \/etc\/nginx\/sites-available\/adu$/, n:'sites-available', out:'[nano] Quyidagini yozdingiz va saqladingiz (Ctrl+O, Ctrl+X):\nserver {\n    listen 80;\n    server_name adu.local;\n    root /var/www/adu;\n    index index.html index.php;\n}', next:'喜欢： sudo ln -s /etc/nginx/sites-available/adu （已启用）'},
-      {re:/^sudo ln -s \/etc\/nginx\/sites-available\/adu \/etc\/nginx\/sites-enabled\/?(adu)?$/, n:'ln -s', out:'', next:'检查语法： sudo nginx -t'},
-      {re:/^sudo nginx -t$/, n:'nginx -t', out:'nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful', next:'重新加载： sudo systemctl reload nginx'},
-      {re:/^sudo systemctl reload nginx$/, n:'reload', out:'', next:'hosts fayliga yozing: echo "127.0.0.1 adu.local" | sudo tee -a /etc/hosts'},
-      {re:/^echo "?127\.0\.0\.1 adu\.local"? \| sudo tee -a \/etc\/hosts$/, n:'hosts', out:'127.0.0.1 adu.local', next:'Oxirgi tekshiruv: curl http://adu.local'},
-      {re:/^curl (http:\/\/)?adu\.local\/?$/, n:'curl adu.local', out:'<h1>ADU</h1>', next:'恭喜你！虚拟主机运行了.现在在现实计算机上重复这个过程.'}
+      {re:/^sudo apt( -y)? update$/, n:'apt update', out:'Hit:1 http://archive.ubuntu.com/ubuntu noble InRelease\nGet:2 http://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]\nReading package lists... Done\nBuilding dependency tree... Done\nAll packages are up to date.', next:'现在安装 nginx：sudo apt install nginx'},
+      {re:/^sudo apt( -y)? install( -y)? nginx$/, n:'install nginx', out:'Reading package lists... Done\nThe following NEW packages will be installed:\n  nginx nginx-common\n0 upgraded, 2 newly installed, 0 to remove.\nSetting up nginx (1.24.0-2ubuntu7) ...\nCreated symlink /etc/systemd/system/multi-user.target.wants/nginx.service', next:'检查服务状态：systemctl status nginx'},
+      {re:/^(sudo )?systemctl status nginx$/, n:'status', out:'● nginx.service - A high performance web server and a reverse proxy server\n     Loaded: loaded (/usr/lib/systemd/system/nginx.service; enabled)\n     Active: \u001bactive (running)\u001b since Sat 2026-11-28 10:15:32 +05; 12s ago\n   Main PID: 2741 (nginx)\n      Tasks: 3 (limit: 9374)', next:'检查响应：curl -I http://localhost'},
+      {re:/^curl -I (http:\/\/)?(localhost|127\.0\.0\.1)\/?$/, n:'curl -I', out:'HTTP/1.1 200 OK\nServer: nginx/1.24.0 (Ubuntu)\nContent-Type: text/html\nContent-Length: 615\nConnection: keep-alive', next:'现在创建网站目录：sudo mkdir -p /var/www/adu'},
+      {re:/^sudo mkdir -p \/var\/www\/adu$/, n:'mkdir', out:'', next:'编写页面：echo "&lt;h1&gt;ADU&lt;/h1&gt;" | sudo tee /var/www/adu/index.html'},
+      {re:/^echo .+ \| sudo tee \/var\/www\/adu\/index\.html$/, n:'index.html', out:'<h1>ADU</h1>', next:'创建配置：sudo nano /etc/nginx/sites-available/adu'},
+      {re:/^sudo (nano|vim|vi) \/etc\/nginx\/sites-available\/adu$/, n:'sites-available', out:'[nano] Quyidagini yozdingiz va saqladingiz (Ctrl+O, Ctrl+X):\nserver {\n    listen 80;\n    server_name adu.local;\n    root /var/www/adu;\n    index index.html index.php;\n}', next:'启用：sudo ln -s /etc/nginx/sites-available/adu /etc/nginx/sites-enabled/'},
+      {re:/^sudo ln -s \/etc\/nginx\/sites-available\/adu \/etc\/nginx\/sites-enabled\/?(adu)?$/, n:'ln -s', out:'', next:'检查语法：sudo nginx -t'},
+      {re:/^sudo nginx -t$/, n:'nginx -t', out:'nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful', next:'重新加载：sudo systemctl reload nginx'},
+      {re:/^sudo systemctl reload nginx$/, n:'reload', out:'', next:'写入 hosts 文件：echo "127.0.0.1 adu.local" | sudo tee -a /etc/hosts'},
+      {re:/^echo "?127\.0\.0\.1 adu\.local"? \| sudo tee -a \/etc\/hosts$/, n:'hosts', out:'127.0.0.1 adu.local', next:'最后检查：curl http://adu.local'},
+      {re:/^curl (http:\/\/)?adu\.local\/?$/, n:'curl adu.local', out:'<h1>ADU</h1>', next:'恭喜！虚拟主机运行正常。现在请在真实电脑上重做一遍。'}
     ];
     var i=0, scr=g('a13-scr'), inp=g('a13-cmd'), hist=[], hi=0;
     function todo(){ g('a13-todo').innerHTML=S.map(function(s,k){return '<span class="'+(k<i?'ok':'')+'">'+(k<i?'✓ ':'')+s.n+'</span>';}).join(''); }
     function esc(s){return s.replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c];});}
     function pr(h){ scr.innerHTML+=h+'\n'; scr.scrollTop=scr.scrollHeight; }
-    pr('<span style="color:#7C82A8">Ubuntu 24.04 LTS (trenajor). Boshlash: sudo apt update</span>'); todo();
+    pr('<span style="color:#7C82A8">Ubuntu 24.04 LTS（模拟环境）。第一步：sudo apt update</span>'); todo();
     inp.addEventListener('keydown',function(e){
       if(e.key==='ArrowUp'){ if(hi>0){hi--; inp.value=hist[hi];} e.preventDefault(); return; }
       if(e.key!=='Enter') return;
       var c=inp.value.trim().replace(/\s+/g,' '); inp.value=''; if(!c) return; hist.push(c); hi=hist.length;
       pr('<span style="color:#34D399">talaba@adu-pc:~$</span> '+esc(c));
       if(c==='clear'){ scr.innerHTML=''; return; }
-      if(c==='help'){ pr('<span style="color:#FBBF24">Maslahat: '+(i===0?'sudo apt update':i<S.length?S[i-1].next:'hammasi bajarildi ')+'</span>'); return; }
+      if(c==='help'){ pr('<span style="color:#FBBF24">提示： '+(i===0?'sudo apt update':i<S.length?S[i-1].next:'全部完成 ')+'</span>'); return; }
       if(i<S.length && S[i].re.test(c)){ var o=esc(S[i].out).replace(/\u001b(.*?)\u001b/g,'<span style="color:#34D399;font-weight:700">$1</span>'); if(o) pr(o); i++; todo(); pr('<span style="color:#60A5FA">→ '+S[i-1].next+'</span>'); return; }
-      if(/^nginx -t$|^systemctl reload nginx$|^apt install/.test(c)) { pr('<span style="color:#FB7185">拒绝授权  此命令需要管理员权限： 在此前面添加 sudo.</span>'); return; }
-      if(/^sudo apt install nginx/.test(c) && i===0){ pr('<span style="color:#FBBF24">E： 无法查找包 nginx  在此之前更新包列表： sudo apt update</span>'); return; }
+      if(/^nginx -t$|^systemctl reload nginx$|^apt install/.test(c)) { pr('<span style="color:#FB7185">Permission denied——该命令需要管理员权限：请在前面加 sudo。</span>'); return; }
+      if(/^sudo apt install nginx/.test(c) && i===0){ pr('<span style="color:#FBBF24">E: Unable to locate package nginx——请先更新软件包列表：sudo apt update</span>'); return; }
       var known=S.some(function(s){return s.re.test(c);});
-      pr(known?'<span style="color:#FBBF24">这项命令是正确的，但时间还没有到. 下一步： '+(S[i]?S[i].n:'—')+'</span>':'<span style="color:#FB7185">'+esc(c.split(' ')[0])+': command not found yoki noto‘g‘ri argument. «help» yozing.</span>');
+      pr(known?'<span style="color:#FBBF24">命令正确，但现在还不到时候。下一步： '+(S[i]?S[i].n:'—')+'</span>':'<span style="color:#FB7185">'+esc(c.split(' ')[0])+': command not found 或参数错误。请输入“help”。</span>');
     });
     W.addEventListener('click',function(){ inp.focus({preventScroll:true}); });
   })();
@@ -893,7 +893,7 @@ code{color:var(--accent)}
     <div class="tab" data-label="B yo‘l: Nginx (Ubuntu/WSL)">
       <ol class="steps">
         <li><div class="st-title">安装</div><p><code>sudo apt update</code>、<code>sudo apt install nginx php-fpm</code>。Ubuntu 24.04上会安装PHP 8.3 FPM。</p></li>
-        <li><div class="st-title">状态与检查</div><p><code>systemctl status nginx</code> → <b>活动 （运行）</b>; <code>curl -I http://localhost</code> → <code>HTTP/1.1 200 OK</code>.</p></li>
+        <li><div class="st-title">状态与检查</div><p><code>systemctl status nginx</code> → <b>active (running)</b>; <code>curl -I http://localhost</code> → <code>HTTP/1.1 200 OK</code>.</p></li>
         <li><div class="st-title">网站与server块</div><p><code>/var/www/adu</code>文件夹、<code>/etc/nginx/sites-available/adu</code>文件（见下方），以及指向<code>sites-enabled</code>的符号链接。</p></li>
         <li><div class="st-title">检查与重新加载</div><p>每次修改后，先执行<code>sudo nginx -t</code>，再执行<code>sudo systemctl reload nginx</code>。hosts：<code>127.0.0.1 adu.local</code>。</p></li>
       </ol>
@@ -920,11 +920,11 @@ code{color:var(--accent)}
 
   <h3>试运行：先预测，再在自己的服务器上验证</h3>
   <div class="w-trials" data-title="你的服务器会怎么回应？"><script type="application/json">
-  [{"t":"Port o‘zgardi","task":"<p>httpd.conf da <code>Listen 80</code> ni <code>Listen 8080</code> qildingiz va Apache’ni qayta ishga tushirdingiz. Brauzerda <code>http://localhost/</code> ni ochasiz.</p>","predict":{"q":"Nima bo‘ladi?","o":["Sayt ochiladi","无法连接 （ERR_CONNECTION_REFUSED）","404 Not Found","500 Internal Server Error"],"a":1},"result":"ERR_CONNECTION_REFUSED","why":"80-portda hech kim tinglamayapti. To‘g‘ri manzil: <code>http://localhost:8080/</code>.","more":"标准的端口 （80，443） 不能写在URL上，其他的都会写."},
-   {"t":"没有索引文件的文件","task":"<p><code>htdocs/rasmlar/</code> papkasida faqat <code>logo.png</code> bor, <code>Options -Indexes</code>. <code>http://localhost/rasmlar/</code> ochiladi.</p>","predict":{"q":"Javob?","o":["200 个文件的列表","403 Forbidden","404 Not Found","logo.png ochiladi"],"a":1},"result":"403 Forbidden","why":"index.html/index.php yo‘q, ro‘yxat ko‘rsatish (Indexes) o‘chirilgan — server papkani ko‘rsatishni rad etadi.","more":"<code>+Indexes</code> bo‘lsa fayllar ro‘yxati chiqardi — bu xavfsizlik nuqtai nazaridan yomon."},
-   {"t":"Nginx 和 PHP","task":"<p>Nginx server blokida <code>location ~ \\.php$</code> qismi yo‘q. <code>http://adu.local/info.php</code> ochiladi.</p>","predict":{"q":"Nima bo‘ladi?","o":["phpinfo sahifasi","下载文件或以文本形式输出 PHP 代码","403","502 Bad Gateway"],"a":1},"result":"文件加载 / 显示代码","why":"Nginx PHP’ni bajarmaydi — u faylni statik deb uzatadi. Bu xavfli: parollar yozilgan config.php ham ochilib qolishi mumkin!","more":"有 fastcgi_pass，但如果 php-fpm 没有运行 <b>502 糟糕的网关</b>."},
-   {"t":"Konfiguratsiyada ; yo‘q","task":"<pre class=\"code\">server {\n    listen 80\n    server_name adu.local;\n}</pre><p><code>sudo nginx -t</code> bajarildi.</p>","predict":{"q":"Natija?","o":["syntax is ok","emerg 错误：问题在列表行中，测试失败","引擎自行修复","在重新加载之后会知道"],"a":1},"result":"<code>nginx: [emerg] invalid parameter \"server_name\" … test failed</code>","why":"由于没有点子，下一行将被读作 list 的参数.","more":"因此，首先 <code>nginx -t</code>，然后 <code>reload</code> 一个运行的网站不会崩."},
-   {"t":"hosts文件","task":"<p>Virtual xost to‘g‘ri sozlangan, lekin hosts fayliga <code>127.0.0.1 adu.local</code> yozilmagan. <code>http://adu.local</code> ochiladi.</p>","predict":{"q":"Nima bo‘ladi?","o":["Sayt ochiladi","DNS 错误：没有找到网站 （DNS_PROBE / ERR_NAME_NOT_RESOLVED）","403","localhost sahifasi"],"a":1},"result":"ERR_NAME_NOT_RESOLVED","why":"Brauzer adu.local ni IP manzilga aylantira olmaydi — bunday domen internetda yo‘q. hosts fayli DNS’dan oldin tekshiriladi.","more":"这就是你从第1讲中学到的DNA知识."}]
+  [{"t":"端口变了","task":"<p>你把 httpd.conf 中的 <code>Listen 80</code> 改成了 <code>Listen 8080</code> 并重启了 Apache。然后在浏览器中打开 <code>http://localhost/</code>。</p>","predict":{"q":"会发生什么？","o":["网站会打开","无法连接（ERR_CONNECTION_REFUSED）","404 Not Found","500 Internal Server Error"],"a":1},"result":"ERR_CONNECTION_REFUSED","why":"80 端口无人监听。正确地址是 <code>http://localhost:8080/</code>。","more":"标准端口（80、443）在 URL 中省略，其他端口要写出。"},
+   {"t":"没有 index 文件的目录","task":"<p><code>htdocs/rasmlar/</code> 目录中只有 <code>logo.png</code>，并设置了 <code>Options -Indexes</code>。打开 <code>http://localhost/rasmlar/</code>。</p>","predict":{"q":"答案是？","o":["200 和文件列表","403 Forbidden","404 Not Found","打开 logo.png"],"a":1},"result":"403 Forbidden","why":"没有 index.html/index.php，且目录列表（Indexes）已关闭——服务器拒绝显示该目录。","more":"若为 <code>+Indexes</code> 则会列出文件——从安全角度看很糟糕。"},
+   {"t":"Nginx 与 PHP","task":"<p>Nginx 的 server 块中没有 <code>location ~ \\.php$</code> 部分。打开 <code>http://adu.local/info.php</code>。</p>","predict":{"q":"会发生什么？","o":["phpinfo 页面","文件被下载，或 PHP 代码以文本显示","403","502 Bad Gateway"],"a":1},"result":"文件被下载 / 看到源代码","why":"Nginx 不执行 PHP——它把文件当静态文件发送。这很危险：写有密码的 config.php 也可能被看到！","more":"如果有 fastcgi_pass 但 php-fpm 未运行——<b>502 Bad Gateway</b>。"},
+   {"t":"配置中缺少 ;","task":"<pre class=\"code\">server {\n    listen 80\n    server_name adu.local;\n}</pre><p><code>sudo nginx -t</code> bajarildi.</p>","predict":{"q":"结果是什么？","o":["syntax is ok","emerg 错误：“listen” 行有问题，test failed","Nginx 会自动修复","reload 之后才会发现"],"a":1},"result":"<code>nginx: [emerg] invalid parameter \"server_name\" … test failed</code>","why":"由于缺少分号，下一行被当作 listen 的参数。","more":"因此先执行 <code>nginx -t</code>，再 <code>reload</code>——正在运行的网站不会崩溃。"},
+   {"t":"hosts文件","task":"<p>虚拟主机配置正确，但 hosts 文件中没有写入 <code>127.0.0.1 adu.local</code>。打开 <code>http://adu.local</code>。</p>","predict":{"q":"会发生什么？","o":["网站会打开","DNS 错误：找不到网站（DNS_PROBE / ERR_NAME_NOT_RESOLVED）","403","localhost 页面"],"a":1},"result":"ERR_NAME_NOT_RESOLVED","why":"浏览器无法把 adu.local 解析为 IP 地址——互联网上没有这个域名。hosts 文件会在 DNS 之前被检查。","more":"这里要用到你在第1讲学到的 DNS 知识。"}]
   </script></div>
 
   <h3>URL → 文件：服务器是如何判断的？</h3>
@@ -970,12 +970,12 @@ code{color:var(--accent)}
     function g(i){return document.getElementById(i);}
     function serve(p){
       p=p.split('?')[0].split('#')[0]||'/'; if(p[0]!=='/') p='/'+p;
-      if(/\/\./.test(p)) return [403,'Forbidden','隐藏的文件以点开始 （<code>.env</code>, <code>.git</code>） 已关闭. 如果打开该文件，则会显示密码！'];
-      if(F[p]){ var t=F[p]; if(t==='bug') return [500,'Internal Server Error','Fayl topildi va PHP’ga berildi, lekin skriptda fatal xato. Sababini <code>error.log</code> da qidiring.'];
-        return [200,'OK','文件： <code>在C：/xampp/htdocs/adu'+p+'</code> — '+(t==='php'?'完成了PHP，结果 （HTML） 被发送':'静态文件已发送 （'+(t==='css'?'text/css':t==='img'?'image/png':'text/html')+')')+'.']; }
-      if(D[p]){ if(F[p+'index.php']) return [200,'OK','Papka so‘raldi → <code>'+p+'index.php</code> topildi va bajarildi (DirectoryIndex).']; return [403,'Forbidden','文件中没有索引文件 <code>Options -Indexes</code> 不能显示列表']; }
-      if(D[p+'/']) return [301,'Moved Permanently','在文件名称末尾 <code>/</code> 没有 服务器浏览器 <code>'+p+'/</code> ga yo‘naltiradi (Location sarlavhasi).'];
-      return [404,'Not Found','Bunday fayl yo‘q. <code>ErrorDocument 404 /404.html</code> sozlangani uchun foydalanuvchiga chiroyli 404 sahifa ko‘rsatiladi.'];
+      if(/\/\./.test(p)) return [403,'Forbidden','以点开头的隐藏文件（<code>.env</code>、<code>.git</code>）按规则被禁止访问。如果该文件能打开，密码就会泄露！'];
+      if(F[p]){ var t=F[p]; if(t==='bug') return [500,'Internal Server Error','文件已找到并交给 PHP，但脚本中有致命错误。请在 <code>error.log</code> 中查找原因。'];
+        return [200,'OK','文件：<code>C:/xampp/htdocs/adu'+p+'</code> — '+(t==='php'?'PHP 已执行，结果（HTML）已发送':'静态文件原样发送（'+(t==='css'?'text/css':t==='img'?'image/png':'text/html')+')')+'.']; }
+      if(D[p]){ if(F[p+'index.php']) return [200,'OK','请求的是目录 → <code>'+p+'已找到并执行 index.php</code>（DirectoryIndex）。']; return [403,'Forbidden','目录中没有 index 文件且设置了 <code>Options -Indexes</code>——不显示文件列表。']; }
+      if(D[p+'/']) return [301,'Moved Permanently','目录名末尾缺少 <code>/</code>——服务器把浏览器重定向到 <code>'+p+'/</code>（Location 响应头）。'];
+      return [404,'Not Found','没有这个文件。由于配置了 <code>ErrorDocument 404 /404.html</code>，用户看到一个美观的 404 页面。'];
     }
     var col={2:'var(--ok)',3:'var(--info)',4:'var(--warn)',5:'var(--bad)'};
     function go(){ var r=serve(g('a13-path').value.trim()); g('a13-res').innerHTML='<span class="a13-code" style="color:'+col[String(r[0])[0]]+'">'+r[0]+' '+r[1]+'</span><br>'+r[2]; }
@@ -1000,7 +1000,7 @@ nav a { padding: 6px 12px; border-radius: 8px; background: #eef2ff; color: #3730
 table { border-collapse: collapse; } td, th { border: 1px solid #e2e8f0; padding: 4px 10px; text-align: left; }
 footer { margin-top: 14px; color: #64748b; font-size: 13px; }
   </script>
-  <script type="application/json" class="talablar">[{"js":"var h=document.querySelector('h1'); return !!h && /localhost|adu\\.local/i.test(h.textContent);","nom":"h1 da «localhost» yoki «adu.local»"},{"js":"var a=[...document.querySelectorAll('nav a[href]')]; return a.length>=3 && a.every(function(x){ var h=x.getAttribute('href'); return h[0]==='/' && h[h.length-1]==='/'; });","nom":"类型： ≥3 链接， href /.../"},{"sel":"table tr","min":3,"nom":"jadvalda ≥3 qator"},{"js":"var t=(document.querySelector('table')||{}).textContent||''; return /server/i.test(t) && /php/i.test(t) && /port/i.test(t);","nom":"服务器，PHP 和 Port 在表中"},{"sel":"footer","nom":"footer"}]</script>
+  <script type="application/json" class="talablar">[{"js":"var h=document.querySelector('h1'); return !!h && /localhost|adu\\.local/i.test(h.textContent);","nom":"h1 中为 “localhost” 或 “adu.local”"},{"js":"var a=[...document.querySelectorAll('nav a[href]')]; return a.length>=3 && a.every(function(x){ var h=x.getAttribute('href'); return h[0]==='/' && h[h.length-1]==='/'; });","nom":"nav：≥3 个链接，href 为 /…/ 形式"},{"sel":"table tr","min":3,"nom":"表格中 ≥3 行"},{"js":"var t=(document.querySelector('table')||{}).textContent||''; return /server/i.test(t) && /php/i.test(t) && /port/i.test(t);","nom":"表格中包含 Server、PHP 和 Port"},{"sel":"footer","nom":"footer"}]</script>
   <script type="text/plain" class="yechim">
 <h1>adu.local — mening serverim ishlayapti!</h1>
 <nav>
@@ -1029,7 +1029,7 @@ h1 { font-size: 72px; margin: 0; background: linear-gradient(135deg, #2563eb, #d
 form { margin-top: 10px; display: flex; gap: 6px; justify-content: center; }
 input { padding: 6px 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
   </script>
-  <script type="application/json" class="talablar">[{"js":"var h=document.querySelector('h1'); return !!h && h.textContent.trim()==='404';","nom":"h1 = «404»"},{"js":"var p=document.querySelector('p'); return !!p && p.textContent.trim().length>=10;","nom":"tushuntiruvchi paragraf"},{"sel":"a[href='/']","nom":"bosh sahifaga havola href=\"/\""},{"sel":"form[action='/qidiruv'][method='get' i] input[type='search'][name='q']","nom":"搜索形式 （/search， get， q）"},{"sel":"[role='alert'], [aria-live]","nom":"role=\"alert\" yoki aria-live bloki"}]</script>
+  <script type="application/json" class="talablar">[{"js":"var h=document.querySelector('h1'); return !!h && h.textContent.trim()==='404';","nom":"h1 = «404»"},{"js":"var p=document.querySelector('p'); return !!p && p.textContent.trim().length>=10;","nom":"说明段落"},{"sel":"a[href='/']","nom":"指向首页的链接 href=\"/\""},{"sel":"form[action='/qidiruv'][method='get' i] input[type='search'][name='q']","nom":"搜索表单（/qidiruv、get、q）"},{"sel":"[role='alert'], [aria-live]","nom":"带 role=\"alert\" 或 aria-live 的区块"}]</script>
   <script type="text/plain" class="yechim">
 <main>
   <h1>404</h1>
@@ -1067,7 +1067,7 @@ document.querySelector('#tahlil').addEventListener('click', () => {
   // const u = new URL(...)
 });
   </script>
-  <script type="application/json" class="talablar">[{"js":"document.querySelector('#url').value='http://adu.local:8080/blog/post.php?id=7'; document.querySelector('#tahlil').click(); var t=function(i){return document.querySelector(i).textContent.trim();}; return t('#protokol')==='http' && t('#host')==='adu.local' && t('#port')==='8080' && t('#yol')==='/blog/post.php' && t('#sorov')==='id=7';","nom":"http://adu.local:8080/blog/post.php?id=7 to‘liq bo‘lindi"},{"js":"document.querySelector('#url').value='https://my.gov.uz/oz/services'; document.querySelector('#tahlil').click(); var t=function(i){return document.querySelector(i).textContent.trim();}; return t('#protokol')==='https' && t('#port')==='443' && t('#sorov')==='—';","nom":"https，没有写出端口 → 443，没有查询 →"},{"js":"document.querySelector('#url').value='http://localhost/'; document.querySelector('#tahlil').click(); return document.querySelector('#port').textContent.trim()==='80' && document.querySelector('#yol').textContent.trim()==='/';","nom":"http → 80, yo‘l «/»"},{"js":"document.querySelector('#url').value='bu url emas'; document.querySelector('#tahlil').click(); return /noto.g.ri url/i.test(document.querySelector('#xato').textContent);","nom":"错误的网址消息"},{"js":"document.querySelector('#url').value='http://adu.local/'; document.querySelector('#tahlil').click(); return document.querySelector('#xato').textContent.trim()==='';","nom":"在正确的URL之后清除错误信息"}]</script>
+  <script type="application/json" class="talablar">[{"js":"document.querySelector('#url').value='http://adu.local:8080/blog/post.php?id=7'; document.querySelector('#tahlil').click(); var t=function(i){return document.querySelector(i).textContent.trim();}; return t('#protokol')==='http' && t('#host')==='adu.local' && t('#port')==='8080' && t('#yol')==='/blog/post.php' && t('#sorov')==='id=7';","nom":"http://adu.local:8080/blog/post.php?id=7 to‘liq bo‘lindi"},{"js":"document.querySelector('#url').value='https://my.gov.uz/oz/services'; document.querySelector('#tahlil').click(); var t=function(i){return document.querySelector(i).textContent.trim();}; return t('#protokol')==='https' && t('#port')==='443' && t('#sorov')==='—';","nom":"https 未写端口 → 443，无查询串 → “—”"},{"js":"document.querySelector('#url').value='http://localhost/'; document.querySelector('#tahlil').click(); return document.querySelector('#port').textContent.trim()==='80' && document.querySelector('#yol').textContent.trim()==='/';","nom":"http → 80，路径 “/”"},{"js":"document.querySelector('#url').value='bu url emas'; document.querySelector('#tahlil').click(); return /noto.g.ri url/i.test(document.querySelector('#xato').textContent);","nom":"URL 无效时给出提示"},{"js":"document.querySelector('#url').value='http://adu.local/'; document.querySelector('#tahlil').click(); return document.querySelector('#xato').textContent.trim()==='';","nom":"输入正确 URL 后清除错误提示"}]</script>
   </div>
   <details class="qa yech"><summary>:ik-yechim: 参考答案（JS）</summary><pre class="code" data-l="js">const $ = s =&gt; document.querySelector(s);
 $('#tahlil').addEventListener('click', () =&gt; {
@@ -1100,7 +1100,7 @@ body { font-family: system-ui; }
   <script type="text/plain" class="js">
 const KODLAR = { 200: 'OK' /* … */ };
   </script>
-  <script type="application/json" class="talablar">[{"js":"var k=document.querySelector('#kod'),t=document.querySelector('#tavsif'); k.value='404'; document.querySelector('#qidir').click(); return t.textContent.trim()==='Not Found' && t.classList.contains('mijoz');","nom":"404 → 没有找到，类客户端"},{"js":"var k=document.querySelector('#kod'),t=document.querySelector('#tavsif'); k.value='200'; document.querySelector('#qidir').click(); return t.textContent.trim()==='OK' && t.classList.contains('ok') && !t.classList.contains('mijoz');","nom":"200 → OK，类箭头 （客户端已删除）"},{"js":"var k=document.querySelector('#kod'),t=document.querySelector('#tavsif'); k.value='502'; document.querySelector('#qidir').click(); return t.textContent.trim()==='Bad Gateway' && t.classList.contains('server');","nom":"502 → 坏网关，类服务器"},{"js":"var k=document.querySelector('#kod'),t=document.querySelector('#tavsif'); k.value='301'; document.querySelector('#qidir').click(); var a=t.textContent.trim()==='Moved Permanently' && t.classList.contains('yonalish'); k.value='403'; document.querySelector('#qidir').click(); return a && t.textContent.trim()==='Forbidden';","nom":"301 va 403"},{"js":"var k=document.querySelector('#kod'),t=document.querySelector('#tavsif'); k.value='418'; document.querySelector('#qidir').click(); var a=/noma.lum/i.test(t.textContent) && t.classList.contains('mijoz'); k.value='500'; document.querySelector('#qidir').click(); return a && t.textContent.trim()==='Internal Server Error';","nom":"418 → 代码未知 （但属于4xx组）， 500"}]</script>
+  <script type="application/json" class="talablar">[{"js":"var k=document.querySelector('#kod'),t=document.querySelector('#tavsif'); k.value='404'; document.querySelector('#qidir').click(); return t.textContent.trim()==='Not Found' && t.classList.contains('mijoz');","nom":"404 → Not Found，类 mijoz"},{"js":"var k=document.querySelector('#kod'),t=document.querySelector('#tavsif'); k.value='200'; document.querySelector('#qidir').click(); return t.textContent.trim()==='OK' && t.classList.contains('ok') && !t.classList.contains('mijoz');","nom":"200 → OK，类 ok（移除 mijoz）"},{"js":"var k=document.querySelector('#kod'),t=document.querySelector('#tavsif'); k.value='502'; document.querySelector('#qidir').click(); return t.textContent.trim()==='Bad Gateway' && t.classList.contains('server');","nom":"502 → Bad Gateway，类 server"},{"js":"var k=document.querySelector('#kod'),t=document.querySelector('#tavsif'); k.value='301'; document.querySelector('#qidir').click(); var a=t.textContent.trim()==='Moved Permanently' && t.classList.contains('yonalish'); k.value='403'; document.querySelector('#qidir').click(); return a && t.textContent.trim()==='Forbidden';","nom":"301 和 403"},{"js":"var k=document.querySelector('#kod'),t=document.querySelector('#tavsif'); k.value='418'; document.querySelector('#qidir').click(); var a=/noma.lum/i.test(t.textContent) && t.classList.contains('mijoz'); k.value='500'; document.querySelector('#qidir').click(); return a && t.textContent.trim()==='Internal Server Error';","nom":"418 → Noma’lum kod（但属于 4xx 组），500"}]</script>
   </div>
   <details class="qa yech"><summary>:ik-yechim: 参考答案（JS）</summary><pre class="code" data-l="js">const KODLAR = { 200: 'OK', 301: 'Moved Permanently', 403: 'Forbidden', 404: 'Not Found', 500: 'Internal Server Error', 502: 'Bad Gateway' };
 const GURUH = { 2: 'ok', 3: 'yonalish', 4: 'mijoz', 5: 'server' };
@@ -1137,7 +1137,7 @@ document.querySelector('#yarat').addEventListener('click', () => {
   // shablon satrlar (template literals) bilan matnlarni yasang
 });
   </script>
-  <script type="application/json" class="talablar">[{"js":"document.querySelector('#domen').value='adu.local'; document.querySelector('#papka').value='C:/xampp/htdocs/adu'; document.querySelector('#port').value='80'; document.querySelector('#yarat').click(); var a=document.querySelector('#apache').textContent; return a.indexOf('<VirtualHost *:80>')>=0 && /ServerName\\s+adu\\.local/.test(a) && /DocumentRoot\\s+\"C:\\/xampp\\/htdocs\\/adu\"/.test(a) && a.indexOf('</VirtualHost>')>=0;","nom":"Apache 的区块是正确的"},{"js":"var n=document.querySelector('#nginx').textContent; return /listen\\s+80;/.test(n) && /server_name\\s+adu\\.local;/.test(n) && /root\\s+C:\\/xampp\\/htdocs\\/adu;/.test(n);","nom":"nginx 块： listen，server_name，root （用点）"},{"js":"return /^127\\.0\\.0\\.1\\s+adu\\.local$/.test(document.querySelector('#hosts').textContent.trim());","nom":"hosts: 127.0.0.1 adu.local"},{"js":"document.querySelector('#domen').value='blog.local'; document.querySelector('#port').value='8080'; document.querySelector('#yarat').click(); var a=document.querySelector('#apache').textContent, n=document.querySelector('#nginx').textContent; return a.indexOf('<VirtualHost *:8080>')>=0 && /listen\\s+8080;/.test(n) && /blog\\.local/.test(document.querySelector('#hosts').textContent);","nom":"用其他域名和端口重建"},{"js":"document.querySelector('#domen').value='mening saytim'; document.querySelector('#yarat').click(); return document.querySelector('#xato').textContent.trim().length>0 && document.querySelector('#apache').textContent.trim()==='' && document.querySelector('#hosts').textContent.trim()==='';","nom":"空域 错误，结果将被清除"}]</script>
+  <script type="application/json" class="talablar">[{"js":"document.querySelector('#domen').value='adu.local'; document.querySelector('#papka').value='C:/xampp/htdocs/adu'; document.querySelector('#port').value='80'; document.querySelector('#yarat').click(); var a=document.querySelector('#apache').textContent; return a.indexOf('<VirtualHost *:80>')>=0 && /ServerName\\s+adu\\.local/.test(a) && /DocumentRoot\\s+\"C:\\/xampp\\/htdocs\\/adu\"/.test(a) && a.indexOf('</VirtualHost>')>=0;","nom":"Apache 配置块正确"},{"js":"var n=document.querySelector('#nginx').textContent; return /listen\\s+80;/.test(n) && /server_name\\s+adu\\.local;/.test(n) && /root\\s+C:\\/xampp\\/htdocs\\/adu;/.test(n);","nom":"Nginx 配置块：listen、server_name、root（带分号）"},{"js":"return /^127\\.0\\.0\\.1\\s+adu\\.local$/.test(document.querySelector('#hosts').textContent.trim());","nom":"hosts: 127.0.0.1 adu.local"},{"js":"document.querySelector('#domen').value='blog.local'; document.querySelector('#port').value='8080'; document.querySelector('#yarat').click(); var a=document.querySelector('#apache').textContent, n=document.querySelector('#nginx').textContent; return a.indexOf('<VirtualHost *:8080>')>=0 && /listen\\s+8080;/.test(n) && /blog\\.local/.test(document.querySelector('#hosts').textContent);","nom":"换域名和端口后重新生成"},{"js":"document.querySelector('#domen').value='mening saytim'; document.querySelector('#yarat').click(); return document.querySelector('#xato').textContent.trim().length>0 && document.querySelector('#apache').textContent.trim()==='' && document.querySelector('#hosts').textContent.trim()==='';","nom":"含空格的域名——报错并清空结果"}]</script>
   </div>
   <details class="qa yech"><summary>:ik-yechim: 参考答案（JS）</summary><pre class="code" data-l="js">const $ = s =&gt; document.querySelector(s);
 $('#yarat').addEventListener('click', () =&gt; {
@@ -1178,7 +1178,7 @@ document.querySelector('#tahlil').addEventListener('click', () => {
   // ...
 });
   </script>
-  <script type="application/json" class="talablar">[{"js":"document.querySelector('#tahlil').click(); var t=function(i){return document.querySelector(i).textContent.trim();}; return t('#jami')==='8';","nom":"jami: 8 qator"},{"js":"var t=function(i){return document.querySelector(i).textContent.trim();}; return t('#s2')==='5' && t('#s4')==='2' && t('#s5')==='1';","nom":"2xx： 5 ， 4xx： 2 ， 5xx： 1 没有"},{"js":"return document.querySelector('#top').textContent.trim()==='/blog/';","nom":"最常被查询的： /blog/"},{"js":"var l=document.querySelector('#log'); l.value='1.2.3.4 - - [x] \"GET /a HTTP/1.1\" 404 10\\n\\n1.2.3.4 - - [x] \"GET /b HTTP/1.1\" 404 10\\n1.2.3.4 - - [x] \"GET /b HTTP/1.1\" 502 0\\n'; document.querySelector('#tahlil').click(); var t=function(i){return document.querySelector(i).textContent.trim();}; return t('#jami')==='3' && t('#s4')==='2' && t('#s5')==='1' && t('#s2')==='0' && t('#top')==='/b';","nom":"其他期刊 （不计空行）"}]</script>
+  <script type="application/json" class="talablar">[{"js":"document.querySelector('#tahlil').click(); var t=function(i){return document.querySelector(i).textContent.trim();}; return t('#jami')==='8';","nom":"共 8 行"},{"js":"var t=function(i){return document.querySelector(i).textContent.trim();}; return t('#s2')==='5' && t('#s4')==='2' && t('#s5')==='1';","nom":"2xx: 5, 4xx: 2, 5xx: 1"},{"js":"return document.querySelector('#top').textContent.trim()==='/blog/';","nom":"请求最多：/blog/"},{"js":"var l=document.querySelector('#log'); l.value='1.2.3.4 - - [x] \"GET /a HTTP/1.1\" 404 10\\n\\n1.2.3.4 - - [x] \"GET /b HTTP/1.1\" 404 10\\n1.2.3.4 - - [x] \"GET /b HTTP/1.1\" 502 0\\n'; document.querySelector('#tahlil').click(); var t=function(i){return document.querySelector(i).textContent.trim();}; return t('#jami')==='3' && t('#s4')==='2' && t('#s5')==='1' && t('#s2')==='0' && t('#top')==='/b';","nom":"换另一份日志（空行不计）"}]</script>
   </div>
   <details class="qa yech"><summary>:ik-yechim: 参考答案（JS）</summary><pre class="code" data-l="js">document.querySelector('#tahlil').addEventListener('click', () =&gt; {
   const qatorlar = document.querySelector('#log').value.split('\n').filter(q =&gt; q.trim());
@@ -1203,7 +1203,7 @@ document.querySelector('#tahlil').addEventListener('click', () => {
   <h2>常见错误</h2>
   <div class="table-wrap"><table><thead><tr><th>标志</th><th>原因</th><th>解决办法</th></tr></thead><tbody>
     <tr><td>XAMPP：“Port 80 in use … Apache WILL NOT start”</td><td>IIS / World Wide Web Publishing Service / 其他服务器占用了80端口</td><td>停止该服务（services.msc），或使用<code>Listen 8080</code></td></tr>
-    <tr><td>PHP代码在浏览器中以文本显示</td><td>文件是通过<code>file:///</code>打开的，或Nginx中未配置PHP</td><td><code>http://localhost/…</code>; <code>location ~ \.php$</code> + php-fpm 没有</td></tr>
+    <tr><td>PHP代码在浏览器中以文本显示</td><td>文件是通过<code>file:///</code>打开的，或Nginx中未配置PHP</td><td><code>http://localhost/…</code>; <code>location ~ \.php$</code> + php-fpm</td></tr>
     <tr><td>页面没有变化</td><td>文件在别的文件夹（htdocs之外），或者是浏览器缓存</td><td>检查DocumentRoot；按Ctrl+F5</td></tr>
     <tr><td>配置没有生效</td><td>服务器没有重启</td><td>Apache：Stop → Start；Nginx：<code>nginx -t</code> → <code>reload</code></td></tr>
     <tr><td>adu.local打不开（DNS错误）</td><td>hosts文件没有写入，或未用管理员权限保存</td><td>用“Run as administrator”打开记事本</td></tr>
@@ -1239,7 +1239,7 @@ document.querySelector('#yangila').addEventListener('click', () => {
   document.querySelector('#son').textContent = `${ishlayotgan} / ${xizmatlar.lenght} ishlayapti`;
 });
   </script>
-  <script type="application/json" class="talablar">[{"js":"document.querySelector('#yangila').click(); return document.querySelectorAll('.xizmat').length===3;","nom":"3 ta kartochka"},{"js":"return document.querySelectorAll('.xizmat.on').length===2;","nom":"只有2个十 （没有大规模破坏）"},{"js":"return document.querySelector('#soni').textContent.trim()==='2 / 3 ishlayapti';","nom":"«2 / 3 ishlayapti»"},{"js":"document.querySelector('#yangila').click(); return document.querySelectorAll('.xizmat').length===3 && document.querySelector('#soni').textContent.trim()==='2 / 3 ishlayapti';","nom":"在重复打印时不会增加卡片"}]</script>
+  <script type="application/json" class="talablar">[{"js":"document.querySelector('#yangila').click(); return document.querySelectorAll('.xizmat').length===3;","nom":"3 张卡片"},{"js":"return document.querySelectorAll('.xizmat.on').length===2;","nom":"只有 2 张为 on（数组未被破坏）"},{"js":"return document.querySelector('#soni').textContent.trim()==='2 / 3 ishlayapti';","nom":"“2 / 3 正在运行”"},{"js":"document.querySelector('#yangila').click(); return document.querySelectorAll('.xizmat').length===3 && document.querySelector('#soni').textContent.trim()==='2 / 3 ishlayapti';","nom":"再次点击卡片不会重复增加"}]</script>
   </div>
   <details class="qa yech"><summary>:ik-yechim: 参考答案（JS）</summary><pre class="code" data-l="js">const xizmatlar = [
   { nom: 'Apache', port: 80, ishlayapti: true },
@@ -1288,7 +1288,7 @@ function serve(yol) {
   // [kod, matn, tana] qaytaring
 }
     </script>
-    <script type="application/json" class="talablar">[{"js":"var y=document.querySelector('#yol'),o=document.querySelector('#ochish'); y.value='/blog/post.html'; o.click(); return /^200\\s+OK$/.test(document.querySelector('#holat').textContent.trim()) && document.querySelector('#tana').textContent.indexOf('Birinchi post')>=0;","nom":"具体文件 → 200 OK"},{"js":"var y=document.querySelector('#yol'),o=document.querySelector('#ochish'); y.value='/blog/'; o.click(); var a=document.querySelector('#holat').textContent.trim().indexOf('200')===0 && document.querySelector('#tana').textContent.indexOf('Blog')>=0; y.value='/'; o.click(); return a && document.querySelector('#tana').textContent.indexOf('ADU bosh sahifa')>=0;","nom":"papka/ → index.html (blog va ildiz)"},{"js":"var y=document.querySelector('#yol'),o=document.querySelector('#ochish'); y.value='/rasmlar/'; o.click(); return /^403\\s+Forbidden$/.test(document.querySelector('#holat').textContent.trim());","nom":"index’siz papka → 403"},{"js":"var y=document.querySelector('#yol'),o=document.querySelector('#ochish'); y.value='/.env'; o.click(); return /^403/.test(document.querySelector('#holat').textContent.trim()) && document.querySelector('#tana').textContent.indexOf('sir')<0;","nom":"/.env → 403, parol oshkor bo‘lmaydi"},{"js":"var y=document.querySelector('#yol'),o=document.querySelector('#ochish'); y.value='/blog'; o.click(); return /^301\\s+Moved Permanently$/.test(document.querySelector('#holat').textContent.trim()) && /Location:\\s*\\/blog\\//.test(document.querySelector('#tana').textContent);","nom":"/blog → 301, Location: /blog/"},{"js":"var y=document.querySelector('#yol'),o=document.querySelector('#ochish'); y.value='/kontakt.html?til=uz'; o.click(); return /^404\\s+Not Found$/.test(document.querySelector('#holat').textContent.trim()) && document.querySelector('#tana').textContent.indexOf('sahifa topilmadi')>=0;","nom":"yo‘q fayl → 404 va 404.html"},{"js":"var y=document.querySelector('#yol'),o=document.querySelector('#ochish'); y.value='/blog/post.html?id=7#izoh'; o.click(); return document.querySelector('#holat').textContent.trim().indexOf('200')===0;","nom":"没有考虑 ？请求和 #"}]</script>
+    <script type="application/json" class="talablar">[{"js":"var y=document.querySelector('#yol'),o=document.querySelector('#ochish'); y.value='/blog/post.html'; o.click(); return /^200\\s+OK$/.test(document.querySelector('#holat').textContent.trim()) && document.querySelector('#tana').textContent.indexOf('Birinchi post')>=0;","nom":"指定文件 → 200 OK"},{"js":"var y=document.querySelector('#yol'),o=document.querySelector('#ochish'); y.value='/blog/'; o.click(); var a=document.querySelector('#holat').textContent.trim().indexOf('200')===0 && document.querySelector('#tana').textContent.indexOf('Blog')>=0; y.value='/'; o.click(); return a && document.querySelector('#tana').textContent.indexOf('ADU bosh sahifa')>=0;","nom":"目录/ → index.html（blog 和根目录）"},{"js":"var y=document.querySelector('#yol'),o=document.querySelector('#ochish'); y.value='/rasmlar/'; o.click(); return /^403\\s+Forbidden$/.test(document.querySelector('#holat').textContent.trim());","nom":"无 index 的目录 → 403"},{"js":"var y=document.querySelector('#yol'),o=document.querySelector('#ochish'); y.value='/.env'; o.click(); return /^403/.test(document.querySelector('#holat').textContent.trim()) && document.querySelector('#tana').textContent.indexOf('sir')<0;","nom":"/.env → 403，密码不会泄露"},{"js":"var y=document.querySelector('#yol'),o=document.querySelector('#ochish'); y.value='/blog'; o.click(); return /^301\\s+Moved Permanently$/.test(document.querySelector('#holat').textContent.trim()) && /Location:\\s*\\/blog\\//.test(document.querySelector('#tana').textContent);","nom":"/blog → 301, Location: /blog/"},{"js":"var y=document.querySelector('#yol'),o=document.querySelector('#ochish'); y.value='/kontakt.html?til=uz'; o.click(); return /^404\\s+Not Found$/.test(document.querySelector('#holat').textContent.trim()) && document.querySelector('#tana').textContent.indexOf('sahifa topilmadi')>=0;","nom":"文件不存在 → 404 和 404.html"},{"js":"var y=document.querySelector('#yol'),o=document.querySelector('#ochish'); y.value='/blog/post.html?id=7#izoh'; o.click(); return document.querySelector('#holat').textContent.trim().indexOf('200')===0;","nom":"忽略 ?查询串和 #锚点"}]</script>
     </div>
     <details class="qa yech"><summary>:ik-yechim: 参考答案（JS）</summary><pre class="code" data-l="js">const FAYLLAR = {
   '/index.html': '&lt;h1&gt;ADU bosh sahifa&lt;/h1&gt;',
@@ -1320,11 +1320,11 @@ document.querySelector('#ochish').addEventListener('click', () =&gt; {
 <section class="sec" data-toc="巩固" data-sub="练习">
   <h2>巩固</h2>
   <div class="w-quiz" data-title="5 个问题"><script type="application/json">
-  [{"q":"在 XAMPP 中，网站文件的默认位置在哪里？","o":["C:\\xampp\\htdocs","C:\\xampp\\apache\\bin","C:\\Windows\\System32","C:\\xampp\\mysql\\data"],"a":0,"e":"htdocs  是Apache的 DocumentRoot."},
-   {"q":"如果Apache在8080端口上运行，这是正确的地址吗？","o":["http://localhost:8080/","http://localhost/","http://8080.localhost/","https://localhost/"],"a":0,"e":"在非标准端口的URL中，将以两点为后面."},
-   {"q":"在更改了 nginx 配置后执行的第一个命令是？","o":["sudo nginx -t","sudo reboot","sudo apt 删除 nginx","curl google.com"],"a":0,"e":"首先检查语法，然后重新加载."},
-   {"q":"没有索引文件，并且要打开索引文件？","o":["403 Forbidden","200 OK","404 Not Found","301"],"a":0,"e":"服务器拒绝显示文件的内容."},
-   {"q":"adu.local virtual xosti brauzerda ochilishi uchun kompyuterda nima qilinadi?","o":["hosts fayliga 127.0.0.1 adu.local yoziladi","购买域名","router sozlanadi","将浏览器重置"],"a":0,"e":"将 hosts 文件名绑定到本地 IP."}]
+  [{"q":"XAMPP 中网站文件默认放在哪里？","o":["C:\\xampp\\htdocs","C:\\xampp\\apache\\bin","C:\\Windows\\System32","C:\\xampp\\mysql\\data"],"a":0,"e":"htdocs 是 Apache 的 DocumentRoot。"},
+   {"q":"Apache 运行在 8080 端口时，正确地址是什么？","o":["http://localhost:8080/","http://localhost/","http://8080.localhost/","https://localhost/"],"a":0,"e":"非标准端口在 URL 中写在冒号之后。"},
+   {"q":"修改 Nginx 配置后首先执行哪条命令？","o":["sudo nginx -t","sudo reboot","sudo apt remove nginx","curl google.com"],"a":0,"e":"先检查语法，再 reload。"},
+   {"q":"请求一个没有 index 文件且关闭了 Indexes 的目录时会怎样？","o":["403 Forbidden","200 OK","404 Not Found","301"],"a":0,"e":"服务器拒绝显示目录内容。"},
+   {"q":"要让虚拟主机 adu.local 在浏览器中打开，需在电脑上做什么？","o":["在 hosts 文件中写入 127.0.0.1 adu.local","购买域名","配置路由器","重装浏览器"],"a":0,"e":"hosts 文件把名称绑定到本地 IP。"}]
   </script></div>
 </section>
 
@@ -1358,7 +1358,7 @@ document.querySelector('#ochish').addEventListener('click', () =&gt; {
     <li>把结果以表格和2张截图的形式写入报告；说明哪种方法收益最大并给出依据。</li>
   </ol>
   <div class="w-variant" data-title="个人任务（实验）"><script type="application/json">
-  ["Apache’da mod_expires bilan CSS/JS uchun 7 kunlik kesh; 2-yuklashdagi farqni o‘lchang.","启动 gzip：比较200 KB CSS文件的扩展大小之前/之后.","Rasmlarni WebP’ga o‘tkazish va loading=\"lazy\": sahifa hajmi va yuklanish vaqtini taqqoslang.","ETag和304 Not Modified：通过请求同一文件两次，分析标题.","连接本地文件和jsDelivr CDN 的引导：比较加载时间.","启动/关闭PHP OPcache：通过请求一个简单脚本100次来测量平均时间 （ab或curl循环）.","Cache-Control: no-store va max-age=3600 ni bitta sahifada solishtiring; foydalanuvchi uchun oqibatlari.","布拉特和gzip压缩差异 （理论分析 + 如果有实验）.","字体切割 （woff2） 和font-display：swap 对文字显示时间的影响","静态HTML缓存：将PHP页面的结果保存到文件中，以便在下一次请求时提供现成文件 （简单的文件缓存）.","绘制 Cloudflare 等 CDN 的运行模式：边缘服务器，源代码，缓存期和清理.","在Lighthouse中，检查一下页面并做出3个更改以提高至少15分的性能得分."]
+  ["在 Apache 中用 mod_expires 给 CSS/JS 设 7 天缓存；测量第 2 次加载的差别。","在 Nginx 中开启 gzip：比较 200 KB 的 CSS 文件启用前后的传输体积。","把图片转为 WebP 并加 loading=\"lazy\"：比较页面体积和加载时间。","ETag 与 304 Not Modified：同一文件请求两次并分析响应头。","分别从本地文件和 jsDelivr CDN 引入 Bootstrap：比较加载时间。","开启/关闭 PHP OPcache：对简单脚本请求 100 次，测量平均时间（用 ab 或 curl 循环）。","在同一页面比较 Cache-Control: no-store 与 max-age=3600；对用户的影响。","Brotli 与 gzip 压缩的差异（理论分析 + 条件允许时做实验）。","字体（woff2）缓存与 font-display: swap——对文字显示时间的影响。","静态 HTML 缓存：把 PHP 页面结果存入文件，后续请求直接返回该文件（简单文件缓存）。","画出 Cloudflare 等 CDN 的工作示意图：边缘服务器、源站、缓存有效期、清除（purge）。","用 Lighthouse 检测页面，做 3 项改动使 Performance 得分至少提高 15 分。"]
   </script></div>
   <div class="table-wrap"><div class="cap">评分标准</div>
   <table><thead><tr><th>评分标准</th><th>分数</th></tr></thead><tbody>
@@ -1556,7 +1556,7 @@ $$('.w-match').forEach(function(w){
 
 /* ---- ORDER ---- */
 $$('.w-order').forEach(function(w){
-  var data=readJSON(w); if(!data) return; var id=shell(w,'排序','排成正确顺序');
+  var data=readJSON(w); if(!data) return; var id=shell(w,'序列','排成正确顺序');
   if(!w.dataset.desc) w.querySelector('.w-head').insertAdjacentElement('afterend',el('p','w-desc','拖动各项或使用 ↑ ↓ 按钮将其排成正确顺序，然后点击“检查”。'));
   var ul=el('ul','ord-list'); w.appendChild(ul);
   var row=el('div','row'); row.style.marginTop='14px'; var chk=el('button','btn primary sm','检查'), rs=el('button','btn sm','↻ 打乱'); chk.type=rs.type='button'; row.appendChild(chk); row.appendChild(rs); w.appendChild(row);
@@ -1570,7 +1570,7 @@ $$('.w-order').forEach(function(w){
   function clr(){ $$('li',ul).forEach(function(l){l.classList.remove('ok','no');}); fb.className='fb'; }
   chk.addEventListener('click',function(){ var got=0; $$('li',ul).forEach(function(l,i){ var ok=+l.dataset.i===i; if(ok)got++; l.classList.toggle('ok',ok); l.classList.toggle('no',!ok); });
     fb.className='fb show '+(got===data.length?'ok':'no'); fb.innerHTML=got===data.length?'<b>顺序正确！</b> 太棒了。':'<b>'+got+' / '+data.length+'</b> 项位置正确。请重新排列标红的项。';
-    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'排序'); });
+    $('.w-score',w).textContent=got+' / '+data.length; setScore(id,got,data.length,w.dataset.title||'序列'); });
   rs.addEventListener('click',build); build();
 });
 
@@ -1579,7 +1579,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'关键术语','点击卡片查看定义');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>点击查看定义</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' 已打开';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','全部展开'), b=el('button','btn sm','全部收起'), s=el('button','btn sm','↻ 打乱'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1702,7 +1702,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">实验</span><span class="w-title">'+esc(w.dataset.title||'动手试试并解释')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下你自己的结论。所有标记都保存在此浏览器中。';
+  desc.innerHTML=w.dataset.desc||'在程序中完成每个实验：先<b>预测</b>结果，再<b>观察</b>，然后打开<b>解释</b>并写下自己的结论。所有标记都保存在本浏览器中。';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">全部展开</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

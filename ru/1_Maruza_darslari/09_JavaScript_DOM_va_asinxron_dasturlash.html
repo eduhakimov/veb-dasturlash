@@ -621,7 +621,7 @@ code{color:var(--accent)}
 <link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/1_Maruza_darslari/09_JavaScript_DOM_va_asinxron_dasturlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/1_Maruza_darslari/09_JavaScript_DOM_va_asinxron_dasturlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/1_Maruza_darslari/09_JavaScript_DOM_va_asinxron_dasturlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/1_Maruza_darslari/09_JavaScript_DOM_va_asinxron_dasturlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/1_Maruza_darslari/09_JavaScript_DOM_va_asinxron_dasturlash.html">
 </head>
 <body data-prog="veb">
-<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "veb", "title": "JavaScript DOM и асинхронное программирование", "lead": "Когда в Telegram Web приходит новое сообщение, оно добавляется в список без обновления страницы; когда в Uzum нажимают «В корзину», счётчик наверху сразу увеличивается; сайт курсов валют тихо получает данные с сервера. На этом уроке вы изучите три части этого волшебства: <b>события</b> (что сделал пользователь?), <b>DOM</b> (как изменить страницу?) и <b>асинхронные запросы</b> — Promise, Fetch и AJAX (как получить данные с сервера?).", "duration": "2 академических часа (80 минут)", "goals": ["объяснять идею событийного программирования и перехватывать события click, input, submit, keydown через addEventListener", "использовать объект event (target, key, preventDefault), всплытие событий (bubbling) и делегирование", "объяснять дерево DOM, находить элемент с помощью querySelector и изменять его текст, классы, стили и атрибуты", "динамически добавлять и удалять элементы страницы с помощью createElement, append, remove", "применять различие синхронного и асинхронного кода, состояния Promise (pending, fulfilled, rejected) и записи then/catch, async/await", "получать JSON-данные с помощью fetch, выводить их на страницу и объяснять понятие AJAX"], "plan": ["Событийное программирование", "DOM manipulyatsiyasi", "Promises, Fetch и AJAX"], "file": "09_JavaScript_DOM_va_asinxron_dasturlash.html"}</script>
+<script type="application/json" id="lesson-meta">{"id": "M09", "kind": "maruza", "num": 9, "prog": "veb", "title": "JavaScript DOM и асинхронное программирование", "lead": "Когда в Telegram Web приходит новое сообщение, оно добавляется в список без обновления страницы; когда в Uzum нажимают «В корзину», счётчик наверху сразу увеличивается; сайт курсов валют тихо получает данные с сервера. На этом уроке вы изучите три части этого волшебства: <b>события</b> (что сделал пользователь?), <b>DOM</b> (как изменить страницу?) и <b>асинхронные запросы</b> — Promise, Fetch и AJAX (как получить данные с сервера?).", "duration": "2 академических часа (80 минут)", "goals": ["объяснять идею событийного программирования и перехватывать события click, input, submit, keydown через addEventListener", "использовать объект event (target, key, preventDefault), всплытие событий (bubbling) и делегирование", "объяснять дерево DOM, находить элемент с помощью querySelector и изменять его текст, классы, стили и атрибуты", "динамически добавлять и удалять элементы страницы с помощью createElement, append, remove", "применять различие синхронного и асинхронного кода, состояния Promise (pending, fulfilled, rejected) и записи then/catch, async/await", "получать JSON-данные с помощью fetch, выводить их на страницу и объяснять понятие AJAX"], "plan": ["Событийное программирование", "Манипуляция DOM", "Promises, Fetch и AJAX"], "file": "09_JavaScript_DOM_va_asinxron_dasturlash.html"}</script>
 <header class="topbar">
   <button class="icon-btn toc-toggle" id="tocBtn" type="button" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
   <a class="brand" href="../index.html"><span class="logo"></></span><span>Введение в веб-программирование</span></a>
@@ -660,16 +660,16 @@ code{color:var(--accent)}
   <p class="lead-p">Вспомните термин, затем нажмите на карточку.</p>
   <div class="w-flip" data-title="10 основных терминов"><script type="application/json">
   [
-   {"t":"Hodisa (event)","d":"Событие на странице: щелчок , ввод , отправка формы , кнопка , загрузка ."},
-   {"t":"Слушатель событий (event listener)","d":"Hodisa sodir bo‘lganda chaqiriladigan funksiya: <code>btn.addEventListener(\"click\", fn)</code>."},
-   {"t":"Event obyekti","d":"Tinglovchiga beriladigan hodisa haqidagi ma’lumot: <code>e.target</code> (qaysi element), <code>e.key</code> (qaysi tugma), <code>e.preventDefault()</code>."},
-   {"t":"Ko‘tarilish (bubbling)","d":"Hodisa ichki elementdan boshlanib, ota elementlarga qarab «ko‘tariladi»: button → li → ul → body → document."},
-   {"t":"DOM (модель объекта документа)","d":"Древо объектов, которое браузер создает из HTML. JS читает и изменяет страницу через это дерево."},
-   {"t":"Tugun (node)","d":"Каждый узел в дереве DOM: узлы элементов (&lt;p&gt;, &lt;li&gt;), узлы текста, сноски."},
-   {"t":"querySelector","d":"CSS selektor bo‘yicha birinchi mos elementni qaytaradi: <code>document.querySelector(\".karta h3\")</code>."},
-   {"t":"Asinxron (asynchronous)","d":"Продолжать выполнять следующий код, не дожидаясь результата длительной работы (сетевой запрос, таймер)."},
-   {"t":"Promise (va’da)","d":"Объект будущего результата , состояния которого: pending (ожидается), fulfilled (выполнено), rejected (отклонено)."},
-   {"t":"AJAX","d":"Asynchronous JavaScript and XML способ обмена информацией с сервером без перезагрузки страницы. Сегодня это в основном осуществляется с помощью fetch и JSON."}
+   {"t":"Событие (event)","d":"Происшествие на странице: щелчок (click), ввод (input), отправка формы (submit), нажатие клавиши (keydown), загрузка страницы (load)."},
+   {"t":"Обработчик событий (event listener)","d":"Функция, вызываемая при возникновении события: <code>btn.addEventListener(\"click\", fn)</code>."},
+   {"t":"Объект Event","d":"Сведения о событии, передаваемые обработчику: <code>e.target</code> (какой элемент), <code>e.key</code> (какая клавиша), <code>e.preventDefault()</code>."},
+   {"t":"Всплытие (bubbling)","d":"Событие начинается с внутреннего элемента и «всплывает» к родительским: button → li → ul → body → document."},
+   {"t":"DOM (Document Object Model)","d":"Дерево объектов, которое браузер строит из HTML. JS читает и изменяет страницу через это дерево."},
+   {"t":"Узел (node)","d":"Каждое звено дерева DOM: узлы-элементы (&lt;p&gt;, &lt;li&gt;), текстовые узлы, комментарии."},
+   {"t":"querySelector","d":"Возвращает первый элемент, подходящий под CSS-селектор: <code>document.querySelector(\".karta h3\")</code>."},
+   {"t":"Асинхронный (asynchronous)","d":"Продолжать выполнение следующего кода, не дожидаясь результата долгой операции (сетевой запрос, таймер)."},
+   {"t":"Promise (обещание)","d":"Объект, представляющий будущий результат. Состояния: pending (ожидание), fulfilled (выполнено), rejected (отклонено)."},
+   {"t":"AJAX","d":"Asynchronous JavaScript and XML — способ обмена данными с сервером без перезагрузки страницы. Сегодня в основном реализуется через fetch и JSON."}
   ]
   </script></div>
 </section>
@@ -748,14 +748,14 @@ code{color:var(--accent)}
     var z=w.querySelector('.m09-zona'), log=w.querySelector('.m09-log'), n=0, mm=w.querySelector('.m09-mm'), last=0;
     function nom(el){ return el.tagName.toLowerCase()+(el.id?'#'+el.id:''); }
     function yoz(e,extra){
-      n++; w.querySelector('.m09-cnt').textContent=n+' ta hodisa';
+      n++; w.querySelector('.m09-cnt').textContent=n+' соб.';
       var d=document.createElement('div'); d.className='ev-'+e.type;
       d.innerHTML='<b>'+e.type+'</b> target: '+nom(e.target)+(extra?' · '+extra:'');
       log.appendChild(d); while(log.children.length>80) log.removeChild(log.firstChild); log.scrollTop=log.scrollHeight;
     }
     ['click','dblclick'].forEach(function(t){ z.addEventListener(t,function(e){ yoz(e,'x='+Math.round(e.offsetX)+', y='+Math.round(e.offsetY)); }); });
     z.addEventListener('input',function(e){ yoz(e,'value="'+e.target.value.slice(-24)+'"'); });
-    z.addEventListener('keydown',function(e){ yoz(e,'key="'+e.key+'"'+(e.key==='Enter'?' ↵ (yuborish!)':'')); });
+    z.addEventListener('keydown',function(e){ yoz(e,'key="'+e.key+'"'+(e.key==='Enter'?' ↵ (отправка!)':'')); });
     z.addEventListener('focusin',function(e){ yoz({type:'focus',target:e.target}); });
     z.addEventListener('focusout',function(e){ yoz({type:'blur',target:e.target}); });
     var k=w.querySelector('#m09-kvadrat');
@@ -763,7 +763,7 @@ code{color:var(--accent)}
     k.addEventListener('mouseleave',function(e){ yoz(e); k.style.background=''; });
     k.addEventListener('dblclick',function(){ k.textContent='❤️ Yoqtirildi!'; });
     z.addEventListener('mousemove',function(e){ if(!mm.checked) return; var t=Date.now(); if(t-last<60) return; last=t; yoz(e,'x='+Math.round(e.offsetX)+', y='+Math.round(e.offsetY)); });
-    w.querySelector('.m09-clr').onclick=function(){ log.innerHTML=''; n=0; w.querySelector('.m09-cnt').textContent='0 ta hodisa'; };
+    w.querySelector('.m09-clr').onclick=function(){ log.innerHTML=''; n=0; w.querySelector('.m09-cnt').textContent='Событий: 0'; };
   })();
   </script>
 
@@ -814,10 +814,10 @@ ism.addEventListener("input", () => {
   </script></div>
 
   <div class="w-tf" data-title="Быстрая проверка: события"><script type="application/json">
-  [{"s":"<code>addEventListener</code> Вы можете подключить несколько слушателей к одной кнопке.","a":true,"e":"Они вызываются по порядку подключения. <code>onclick</code> А в шкафу остаётся только одна."},
-   {"s":"<code>btn.addEventListener(\"click\", salom())</code> to‘g‘ri yozuv.","a":false,"e":"Если функция встроена, она будет вызвана сразу и ее результат (обычно undefined) выведен. <code>salom</code> без скобки."},
-   {"s":"<code>input</code> событие происходит при записи каждого символа.","a":true,"e":"change - только при выходе из поля (или изменении выбора)."},
-   {"s":"<code>e.preventDefault()</code> hodisaning ota elementlarga ko‘tarilishini to‘xtatadi.","a":false,"e":"Bu — stopPropagation(). preventDefault brauzerning standart amalini (forma yuborish, havolaga o‘tish) bekor qiladi."}]
+  [{"s":"С помощью <code>addEventListener</code> к одной кнопке можно подключить несколько обработчиков click.","a":true,"e":"Они вызываются в порядке подключения. А свойство <code>onclick</code> хранит только один."},
+   {"s":"<code>btn.addEventListener(\"click\", salom())</code> — правильная запись.","a":false,"e":"Если поставить скобки, функция вызовется сразу, а подключится её результат (обычно undefined). Правильно: <code>salom</code> — без скобок."},
+   {"s":"Событие <code>input</code> происходит при вводе каждого символа.","a":true,"e":"А change — только при выходе из поля (или смене выбора)."},
+   {"s":"<code>e.preventDefault()</code> останавливает всплытие события к родительским элементам.","a":false,"e":"Это stopPropagation(). preventDefault отменяет стандартное действие браузера (отправку формы, переход по ссылке)."}]
   </script></div>
 </section>
 
@@ -923,10 +923,10 @@ ism.addEventListener("input", () => {
         case 'add': var nm=yangi[k++%yangi.length], li=document.createElement('li'); li.textContent=nm; li.className='m09-new'; ul.append(li); setTimeout(function(){ li.classList.remove('m09-new'); if(!li.className) li.removeAttribute('class'); yangila(); },1000);
           cmd.textContent='const li = document.createElement("li");\nli.textContent = "'+nm+'";\ndocument.querySelector("#royxat").append(li);'; break;
         case 'del': var l=ul.lastElementChild; if(l){ l.remove(); cmd.textContent='document.querySelector("#royxat").lastElementChild.remove();'; } else cmd.textContent='// Ro‘yxat bo‘sh — lastElementChild = null, null.remove() → TypeError!'; break;
-        case 'txt': h1.textContent=h1.textContent==='Do‘kon'?'Mahalla do‘koni 🛒':'Do‘kon'; cmd.textContent='document.querySelector("h1").textContent = "'+h1.textContent+'";'; break;
+        case 'txt': h1.textContent=h1.textContent==='Магазин'?'Магазин махалли 🛒':'Магазин'; cmd.textContent='document.querySelector("h1").textContent = "'+h1.textContent+'";'; break;
         case 'cls': var f=ul.firstElementChild; if(f){ f.classList.toggle('aksiya'); if(!f.className) f.removeAttribute('class'); cmd.textContent='document.querySelector("#royxat li").classList.toggle("aksiya");'; } break;
         case 'sty': r=(r+1)%ranglar.length; h1.style.color=ranglar[r]; cmd.textContent='document.querySelector("h1").style.color = "'+ranglar[r]+'";'; break;
-        case 'rst': pg.innerHTML=BOSH; k=0; cmd.textContent='// Sahifa boshlang‘ich holatga qaytdi'; break;
+        case 'rst': pg.innerHTML=BOSH; k=0; cmd.textContent='// Страница вернулась в исходное состояние'; break;
       }
       yangila();
     });
@@ -1001,9 +1001,9 @@ const btn = document.getElementById("rejim");
 
     </script>
     <script type="application/json" class="talablar">[
-      {"js":"var b=document.getElementById('rejim'); document.body.classList.remove('tun'); b.click(); return document.body.classList.contains('tun')","nom":"Шаг 1: к body добавляется класс tun"},
-      {"js":"var b=document.getElementById('rejim'); return b.textContent.trim()==='☀️ Kunduzgi'","nom":"текст кнопки в ночном режиме ☀️ Дневной режим"},
-      {"js":"var b=document.getElementById('rejim'); document.body.classList.remove('tun'); b.click(); var on=document.body.classList.contains('tun'); b.click(); return on && !document.body.classList.contains('tun') && b.textContent.trim()==='🌙 Tungi'","nom":"2-й этап: получение класса, текст Ночь"}
+      {"js":"var b=document.getElementById('rejim'); document.body.classList.remove('tun'); b.click(); return document.body.classList.contains('tun')","nom":"1-е нажатие: к body добавляется класс «tun»"},
+      {"js":"var b=document.getElementById('rejim'); return b.textContent.trim()==='☀️ Kunduzgi'","nom":"в ночном режиме текст кнопки «☀️ Kunduzgi»"},
+      {"js":"var b=document.getElementById('rejim'); document.body.classList.remove('tun'); b.click(); var on=document.body.classList.contains('tun'); b.click(); return on && !document.body.classList.contains('tun') && b.textContent.trim()==='🌙 Tungi'","nom":"2-е нажатие: класс убирается, текст «🌙 Tungi»"}
     ]</script>
     <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1019,7 +1019,7 @@ btn.addEventListener("click", () => {
   </div>
 
   <div class="w-match" data-title="Задача и метод DOM"><script type="application/json">
-  [["Создать новый элемент","<code>document.createElement(\"li\")</code>"],["Добавить элемент к заголовку","<code>ul.append(li)</code>"],["Все элементы по селектору CSS","<code>document.querySelectorAll(\".karta\")</code>"],["Добавить / удалить класс","<code>el.classList.toggle(\"faol\")</code>"],["Удалить элемент с страницы","<code>el.remove()</code>"],["Найти ближайший родитель","<code>el.closest(\"li\")</code>"]]
+  [["Создать новый элемент","<code>document.createElement(\"li\")</code>"],["Добавить элемент в конец родителя","<code>ul.append(li)</code>"],["Все элементы по CSS-селектору","<code>document.querySelectorAll(\".karta\")</code>"],["Добавить/убрать класс","<code>el.classList.toggle(\"faol\")</code>"],["Удалить элемент со страницы","<code>el.remove()</code>"],["Найти ближайший родительский li","<code>el.closest(\"li\")</code>"]]
   </script></div>
 </section>
 
@@ -1087,20 +1087,20 @@ osh.then(x =&gt; <span class="tb">console</span>.log(x)).catch(e =&gt; <span cla
     var A=[{n:'🌤 /api/obhavo',t:1200},{n:'💱 /api/kurslar',t:800},{n:'📰 /api/yangiliklar',t:1500}], MAX=3600, busy=false;
     var rows=w.querySelector('.m09-rows');
     A.forEach(function(a,i){ var r=document.createElement('div'); r.className='m09-r';
-      r.innerHTML='<span>'+a.n+' <label><input type="checkbox" data-i="'+i+'"> xato</label></span><div class="m09-tr"><div class="m09-b"></div></div><span class="m09-s">—</span>'; rows.appendChild(r); a.el=r; });
+      r.innerHTML='<span>'+a.n+' <label><input type="checkbox" data-i="'+i+'"> ош.</label></span><div class="m09-tr"><div class="m09-b"></div></div><span class="m09-s">—</span>'; rows.appendChild(r); a.el=r; });
     function sorov(i,t0){ var a=A[i], bar=a.el.querySelector('.m09-b'), s=a.el.querySelector('.m09-s'), fail=a.el.querySelector('input').checked;
       var start=performance.now()-t0; bar.className='m09-b'; bar.style.left=(start/MAX*100)+'%'; bar.style.width='0'; s.className='m09-s pending'; s.textContent='pending';
       return new Promise(function(res,rej){ var st=performance.now(), done=false;
         (function anim(){ if(done) return; var el=performance.now()-st; bar.style.width=(Math.min(el,a.t)/MAX*100)+'%'; requestAnimationFrame(anim); })();
         setTimeout(function(){ done=true; bar.style.width=(a.t/MAX*100)+'%';
-          if(fail){ bar.className='m09-b no'; s.className='m09-s no'; s.textContent='rejected'; rej(new Error(a.n+' — 500 Server xatosi')); } else { bar.className='m09-b ok'; s.className='m09-s ok'; s.textContent='fulfilled'; res(a.n); } },a.t); }); }
+          if(fail){ bar.className='m09-b no'; s.className='m09-s no'; s.textContent='rejected'; rej(new Error(a.n+' — 500 Ошибка сервера')); } else { bar.className='m09-b ok'; s.className='m09-s ok'; s.textContent='fulfilled'; res(a.n); } },a.t); }); }
     function fin(t0,txt){ w.querySelector('.m09-res').textContent=txt+'\nUmumiy vaqt: '+((performance.now()-t0)/1000).toFixed(1)+' s'; busy=false; }
     w.querySelector('.m09-seq').onclick=async function(){ if(busy) return; busy=true; var t0=performance.now(); w.querySelector('.m09-res').textContent='await sorov(1); await sorov(2); await sorov(3); …';
-      try{ for(var i=0;i<A.length;i++){ await sorov(i,t0); } fin(t0,'✓ Все пришли, но каждый ждал предыдущего.'); }
-      catch(e){ fin(t0,'✕ catch: '+e.message+'\nKeyingi so‘rovlar umuman yuborilmadi!'); } };
+      try{ for(var i=0;i<A.length;i++){ await sorov(i,t0); } fin(t0,'✓ Всё пришло — но каждый запрос ждал предыдущий.'); }
+      catch(e){ fin(t0,'✕ catch: '+e.message+'\nСледующие запросы вообще не отправлены!'); } };
     w.querySelector('.m09-par').onclick=async function(){ if(busy) return; busy=true; var t0=performance.now(); w.querySelector('.m09-res').textContent='await Promise.all([sorov(1), sorov(2), sorov(3)]) …';
-      try{ await Promise.all(A.map(function(a,i){ return sorov(i,t0); })); fin(t0,'✓ Все параллельно: общее время ≈ самое медленное время запроса.'); }
-      catch(e){ fin(t0,'✕ catch: '+e.message+'\nPromise.all birinchi xatodayoq rad etiladi (boshqalari baribir ishlayveradi).'); } };
+      try{ await Promise.all(A.map(function(a,i){ return sorov(i,t0); })); fin(t0,'✓ Всё ушло параллельно: общее время ≈ времени самого медленного запроса.'); }
+      catch(e){ fin(t0,'✕ catch: '+e.message+'\nPromise.all отклоняется при первой же ошибке (остальные всё равно продолжают работать).'); } };
   })();
   </script>
 
@@ -1189,8 +1189,8 @@ const URL = "data:application/json," + encodeURIComponent(JSON.stringify([
 
     </script>
     <script type="application/json" class="talablar">[
-      {"sel":"#royxat li","min":3,"nom":"#royxat ichida 3 ta li"},
-      {"js":"var l=document.querySelectorAll('#royxat li'); return l.length===3 && l[0].textContent.trim()==='Aziza (87)' && l[2].textContent.trim()==='Sardor (75)'","nom":"Формат: Азиза (87) ... Сардор (75)"},
+      {"sel":"#royxat li","min":3,"nom":"Внутри #royxat 3 li"},
+      {"js":"var l=document.querySelectorAll('#royxat li'); return l.length===3 && l[0].textContent.trim()==='Aziza (87)' && l[2].textContent.trim()==='Sardor (75)'","nom":"Формат: «Aziza (87)» … «Sardor (75)»"},
       {"js":"return document.getElementById('holat').textContent.trim()==='Yuklandi: 3 ta'","nom":"#holat: «Yuklandi: 3 ta»"}
     ]</script>
     <script type="text/plain" class="yechim">
@@ -1213,10 +1213,10 @@ yukla();
   </div>
 
   <div class="w-trials" data-title="Предскажите: асинхронный порядок"><script type="application/json">
-  [{"t":"setTimeout 0","task":"<pre class=\"code\">console.log(\"A\");\nsetTimeout(() =&gt; console.log(\"B\"), 0);\nconsole.log(\"C\");</pre>","predict":{"q":"Chiqish tartibi?","o":["A B C","A C B","B A C","C A B"],"a":1},"result":"<code>A C B</code>","why":"0 мс таймер также асинхронный: его обратный вызов выполняется через очередь (event loop) после окончания текущего кода.","more":"Это кратчайшая демонстрация цикла событий."},
-   {"t":"Промисс и синхронный код","task":"<pre class=\"code\">console.log(1);\nPromise.resolve().then(() =&gt; console.log(2));\nconsole.log(3);</pre>","predict":{"q":"Tartib?","o":["1 2 3","1 3 2","2 1 3","3 2 1"],"a":1},"result":"<code>1 3 2</code>","why":"then выполняется не сразу, а после окончания текущего синхронного кода (микрозадачная очередь).","more":"Возвратные вызовы Promise выполняются до возврата setTimeout."},
-   {"t":"fetch va 404","task":"<pre class=\"code\">fetch(\"/yoq-sahifa\")\n  .then(r =&gt; console.log(\"then\", r.status))\n  .catch(() =&gt; console.log(\"catch\"));</pre>","predict":{"q":"Что происходит, когда сервер возвращает 404-й?","o":["catch","then 404","Hech narsa","then 200"],"a":1},"result":"<code>then 404</code>","why":"fetch будет отклонен только в случае сетевой ошибки. коды HTTP-ошибок Успешный ответ.","more":"Shuning uchun doim <code>if (!res.ok) throw …</code> yozing."},
-   {"t":"await’siz async","task":"<pre class=\"code\">async function f() { return 5; }\nconsole.log(f());</pre>","predict":{"q":"Nima chiqadi?","o":["5","Promise {&lt;fulfilled&gt;: 5}","undefined","Ошибка"],"a":1},"result":"<code>Promise {&lt;fulfilled&gt;: 5}</code>","why":"async funksiya har doim Promise qaytaradi. Qiymatni olish uchun <code>await f()</code> yoki <code>f().then(…)</code>.","more":"await используется только внутри асинхронной функции (или на модульном уровне)."}]
+  [{"t":"setTimeout 0","task":"<pre class=\"code\">console.log(\"A\");\nsetTimeout(() =&gt; console.log(\"B\"), 0);\nconsole.log(\"C\");</pre>","predict":{"q":"Каков порядок вывода?","o":["A B C","A C B","B A C","C A B"],"a":1},"result":"<code>A C B</code>","why":"Таймер 0 мс тоже асинхронный: его callback выполняется после завершения текущего кода, через очередь (event loop).","more":"Это самая короткая демонстрация работы «цикла событий» (event loop)."},
+   {"t":"Promise и синхронный код","task":"<pre class=\"code\">console.log(1);\nPromise.resolve().then(() =&gt; console.log(2));\nconsole.log(3);</pre>","predict":{"q":"Порядок?","o":["1 2 3","1 3 2","2 1 3","3 2 1"],"a":1},"result":"<code>1 3 2</code>","why":"callback из then выполняется не сразу, а после завершения текущего синхронного кода (очередь микрозадач).","more":"Callback'и Promise выполняются раньше callback'ов setTimeout."},
+   {"t":"fetch и 404","task":"<pre class=\"code\">fetch(\"/yoq-sahifa\")\n  .then(r =&gt; console.log(\"then\", r.status))\n  .catch(() =&gt; console.log(\"catch\"));</pre>","predict":{"q":"Что выведется, если сервер вернёт 404?","o":["catch","then 404","Ничего","then 200"],"a":1},"result":"<code>then 404</code>","why":"fetch отклоняется только при сетевой ошибке. Коды ошибок HTTP — это успешно полученный ответ.","more":"Поэтому всегда пишите <code>if (!res.ok) throw …</code>."},
+   {"t":"async без await","task":"<pre class=\"code\">async function f() { return 5; }\nconsole.log(f());</pre>","predict":{"q":"Что выведет?","o":["5","Promise {&lt;fulfilled&gt;: 5}","undefined","Ошибка"],"a":1},"result":"<code>Promise {&lt;fulfilled&gt;: 5}</code>","why":"async-функция всегда возвращает Promise. Чтобы получить значение — <code>await f()</code> или <code>f().then(…)</code>.","more":"await используется только внутри async-функции (или на уровне модуля)."}]
   </script></div>
 </section>
 
@@ -1251,9 +1251,9 @@ function bos() {
 btn.addEventListener("onclick", bos());
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var b=document.getElementById('layk'); b.click(); b.click(); return document.getElementById('son').textContent==='2'","nom":"Ikki bosishdan keyin #son = 2"},
-    {"js":"return document.getElementById('layk').classList.contains('bosildi')","nom":"Флаг имеет класс заменен"},
-    {"js":"return ![].some.call(document.querySelectorAll('pre'),function(p){return p.textContent.indexOf('JS xato')===0;})","nom":"Нет ошибок JS"}
+    {"js":"var b=document.getElementById('layk'); b.click(); b.click(); return document.getElementById('son').textContent==='2'","nom":"После двух нажатий #son = 2"},
+    {"js":"return document.getElementById('layk').classList.contains('bosildi')","nom":"У кнопки есть класс «bosildi»"},
+    {"js":"return ![].some.call(document.querySelectorAll('pre'),function(p){return p.textContent.indexOf('JS xato')===0;})","nom":"Ошибок JS нет"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- To‘g‘ri JS:
@@ -1287,27 +1287,27 @@ btn.addEventListener("click", bos);
     <div><span class="e">🌤</span><b>Виджет погоды</b>При открытии страницы (DOMContentLoaded): fetch → JSON → отрисовка в DOM.</div>
   </div>
   <div class="w-tf" data-title="Верно или неверно?"><script type="application/json">
-  [{"s":"Изменение DOM также изменяет HTML-файл на сервере.","a":false,"e":"DOM - это модель в памяти браузера, которая возвращает всё к исходному состоянию при обновлении страницы."},
-   {"s":"<code>querySelector</code> mos keluvchi birinchi elementni qaytaradi.","a":true,"e":"Hammasini olish uchun — querySelectorAll."},
-   {"s":"Promise может быть выполнен после rejected.","a":false,"e":"Промисс изменяется один раз и остаётся неизменным."},
-   {"s":"<code>await</code> Он зашифрует всю страницу браузера.","a":false,"e":"Faqat shu async funksiya bajarilishi to‘xtaydi; hodisalar va boshqa kod ishlashda davom etadi."},
-   {"s":"fetch возвращает ошибку 500 <code>catch</code> И в этом случае, я не буду говорить об этом.","a":false,"e":"Yo‘q — fetch faqat tarmoq xatosida rad etiladi; res.ok ni tekshirish kerak."}]
+  [{"s":"При изменении DOM меняется и HTML-файл на сервере.","a":false,"e":"DOM — модель в памяти браузера. При обновлении страницы всё возвращается в исходное состояние."},
+   {"s":"<code>querySelector</code> возвращает первый подходящий элемент.","a":true,"e":"Чтобы получить все — querySelectorAll."},
+   {"s":"После состояния rejected Promise может снова стать fulfilled.","a":false,"e":"Состояние Promise меняется один раз и остаётся неизменным."},
+   {"s":"<code>await</code> замораживает всю страницу браузера.","a":false,"e":"Приостанавливается только эта async-функция; события и остальной код продолжают работать."},
+   {"s":"fetch при ошибке сервера 500 попадает в блок <code>catch</code>.","a":false,"e":"Нет — fetch отклоняется только при сетевой ошибке; нужно проверять res.ok."}]
   </script></div>
 </section>
 
 <section class="sec" data-toc="Итоговый тест" data-sub="Контроль">
   <h2>Итоговый тест</h2>
   <div class="w-quiz" data-title="Итоговый тест по лекции 9"><script type="application/json">
-  [{"q":"Правильное написание для подключения слушателя кнопки?","o":["<code>btn.addEventListener(\"click\", salom)</code>","<code>btn.addEventListener(\"onclick\", salom)</code>","<code>btn.addEventListener(\"click\", salom())</code>","<code>btn.click = salom</code>"],"a":0,"e":"Название события - без он, функция - без кавычек."},
-   {"q":"То, что происходит при написании каждого символа?","o":["input","change","submit","load"],"a":0,"e":"change только при выходе из поля."},
-   {"q":"Что нужно сделать, чтобы предотвратить перезагрузку страницы при отправке формы?","o":["e.preventDefault()","e.stopPropagation()","e.target.reset()","return true"],"a":0,"e":"preventDefault отменяет стандартные действия браузера."},
-   {"q":"На чем основана делегация события?","o":["Бублирование события в родительские элементы","CSS selektorlariga","Promise’larga","setTimeout’ga"],"a":0,"e":"Один из слушателей в отцовском элементе фиксирует события детей."},
-   {"q":"Какое свойство позволяет безопасно отображать введённый пользователем текст на странице?","o":["textContent","innerHTML","outerHTML","insertAdjacentHTML"],"a":0,"e":"textContent не интерпретирует текст как HTML."},
-   {"q":"Новое ... &lt;li&gt; метод создания элемента?","o":["document.createElement(\"li\")","document.newElement(\"li\")","new Element(\"li\")","document.append(\"li\")"],"a":0,"e":"CreateElement создает и добавляет приложение."},
-   {"q":"С чего начинается Promise?","o":["pending","fulfilled","rejected","resolved"],"a":0,"e":"Подождите, пока не получите результат."},
-   {"q":"<code>async</code> Что функция всегда возвращает?","o":["Promise","undefined","return qiymatini to‘g‘ridan-to‘g‘ri","JSON"],"a":0,"e":"Возвращенное значение будет завернуто в Promise."},
-   {"q":"получить JSON-данные из ответа fetch?","o":["<code>await res.json()</code>","<code>res.body.json</code>","<code>JSON(res)</code>","<code>res.data</code>"],"a":0,"e":"res.json() ham Promise qaytaradi, shuning uchun await."},
-   {"q":"Что означает AJAX?","o":["Асинхронный обмен данными с сервером без перезагрузки страницы","Новый язык программирования","CSS freymvorki","Операционная система сервера"],"a":0,"e":"Название метода Asynchronous JavaScript and XML ."}]
+  [{"q":"Как правильно подключить обработчик click к кнопке?","o":["<code>btn.addEventListener(\"click\", salom)</code>","<code>btn.addEventListener(\"onclick\", salom)</code>","<code>btn.addEventListener(\"click\", salom())</code>","<code>btn.click = salom</code>"],"a":0,"e":"Имя события без «on», функция — без скобок."},
+   {"q":"Какое событие происходит при вводе каждого символа?","o":["input","change","submit","load"],"a":0,"e":"change — только при выходе из поля."},
+   {"q":"Что вызывают, чтобы страница не перезагружалась при отправке формы?","o":["e.preventDefault()","e.stopPropagation()","e.target.reset()","return true"],"a":0,"e":"preventDefault отменяет стандартное действие браузера."},
+   {"q":"На чём основано делегирование событий?","o":["На всплытии событий к родителям (bubbling)","CSS selektorlariga","На Promise","На setTimeout"],"a":0,"e":"Один обработчик на родителе ловит события дочерних элементов."},
+   {"q":"Какое свойство позволяет безопасно вывести на страницу текст пользователя?","o":["textContent","innerHTML","outerHTML","insertAdjacentHTML"],"a":0,"e":"textContent не интерпретирует текст как HTML."},
+   {"q":"Какой метод создаёт новый элемент &lt;li&gt;?","o":["document.createElement(\"li\")","document.newElement(\"li\")","new Element(\"li\")","document.append(\"li\")"],"a":0,"e":"createElement создаёт, append добавляет."},
+   {"q":"С какого состояния начинается Promise?","o":["pending","fulfilled","rejected","resolved"],"a":0,"e":"Пока результата нет — pending."},
+   {"q":"Что всегда возвращает <code>async</code>-функция?","o":["Промис (Promise)","undefined","Напрямую значение return","JSON"],"a":0,"e":"Возвращаемое значение оборачивается в Promise."},
+   {"q":"Как получить JSON-данные из ответа fetch?","o":["<code>await res.json()</code>","<code>res.body.json</code>","<code>JSON(res)</code>","<code>res.data</code>"],"a":0,"e":"res.json() тоже возвращает Promise, поэтому await."},
+   {"q":"Что означает AJAX?","o":["Асинхронный обмен данными с сервером без перезагрузки страницы","Новый язык программирования","CSS-фреймворк","Серверная операционная система"],"a":0,"e":"Asynchronous JavaScript and XML — название приёма."}]
   </script></div>
 </section>
 
@@ -1336,7 +1336,7 @@ btn.addEventListener("click", bos);
     <li>Создайте страницу по своему варианту: данные берутся через fetch + async/await, показываются состояние загрузки («⏳») и состояние ошибки (try/catch, res.ok), результат отрисовывается в DOM, работает хотя бы одно событие (поиск, фильтр или кнопка). Если интернет-API не работает, используйте data: URL или локальный JSON-файл.</li>
   </ol>
   <div class="w-variant" data-title="Индивидуальное задание"><script type="application/json">
-  ["Postlar lentasi: /posts dan ro‘yxat olib, kartalar ko‘rinishida chiqaring; «Yana yuklash» tugmasi keyingi 5 tasini qo‘shsin.","Foydalanuvchilar katalogi: /users ro‘yxati; ism bo‘yicha jonli qidiruv (input hodisasi).","Задачи (полностью): фильтр выполненных / невыполненных, образец запроса PATCH при нажатии checkbox.","Комментарии: загрузка комментариев по выбранному ID сообщения (событие select change).","Альбомы и картинки: когда вы выбрали альбом, просто найдите фотографии из него и создайте небольшую галерею.","Курсы валют: курсы из файла JSON, конвертация при вводе суммы (вводный случай).","Викет погоды: получение информации от JSON и отображение с помощью знака при выборе города (Андижан, Ташкент, Самарканд).","Каталог книг: книги из JSON, фильтр с клавишами жанра (делегирование).","Новая форма сообщения: отправка JSON с запросом POST, указание id ответа на странице.","Викторина: вопросы загружаются из JSON, при нажатии на ответ цвет true/false, в конце балл.","Parallel yuklash: uch xil resursni Promise.all bilan bir vaqtda olib, umumiy yuklanish vaqtini ko‘rsating.","Страница, устойчивая к ошибкам: неправильный URL-адрес запроса, понятное сообщение об ошибке и Кнопка повторной попытки."]
+  ["Лента постов: получите список из /posts и выведите карточками; кнопка «Загрузить ещё» добавляет следующие 5.","Каталог пользователей: список /users; живой поиск по имени (событие input).","Задачи (todos): фильтр выполненных / невыполненных, пример PATCH-запроса при щелчке по чекбоксу.","Комментарии: загрузка комментариев по ID выбранного поста (событие change у select).","Альбомы и фото: при выборе альбома загрузите через fetch его фото и сделайте небольшую галерею.","Курсы валют: курсы из JSON-файла, конвертация при вводе суммы (событие input).","Виджет погоды: при выборе города (Андижан, Ташкент, Самарканд) получите данные из JSON и покажите со значком.","Каталог книг: книги из JSON, фильтр кнопками жанров (делегирование).","Форма нового сообщения: отправьте JSON POST-запросом и покажите на странице id из ответа.","Викторина: вопросы загружаются из JSON, при нажатии на ответ — цвет верно/неверно, в конце балл.","Параллельная загрузка: получите три разных ресурса одновременно через Promise.all и покажите общее время загрузки.","Устойчивая к ошибкам страница: запрос по неверному URL, понятное сообщение об ошибке и кнопка «Повторить»."]
   </script></div>
   <div class="table-wrap"><div class="cap">Критерии оценивания (индивидуальное задание)</div>
   <table><thead><tr><th>Критерий</th><th>Баллы</th></tr></thead><tbody>
@@ -1557,7 +1557,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Ключевые понятия','Нажмите на карточку, чтобы увидеть определение');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>нажмите — определение</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' открыто';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Развернуть все'), b=el('button','btn sm','Свернуть все'), s=el('button','btn sm','↻ Перемешать'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1680,7 +1680,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Опыты</span><span class="w-title">'+esc(w.dataset.title||'Попробуйте и объясните')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, потом откройте <b>пояснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
+  desc.innerHTML=w.dataset.desc||'Выполните каждый опыт в программе: сначала <b>предскажите</b> результат, затем <b>понаблюдайте</b>, после этого откройте <b>объяснение</b> и запишите свой вывод. Все отметки сохраняются в этом браузере.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Развернуть все</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

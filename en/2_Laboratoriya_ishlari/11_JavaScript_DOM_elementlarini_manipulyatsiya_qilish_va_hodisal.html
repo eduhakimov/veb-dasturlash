@@ -659,14 +659,14 @@ code{color:var(--accent)}
   <h2>Key terms</h2>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"Element havolasi","d":"<code>const btn = document.querySelector(\"#btn\")</code> — DOM elementiga ishora. Bir marta topib, o‘zgaruvchida saqlash yaxshi odat."},
+   {"t":"Element reference","d":"<code>const btn = document.querySelector(\"#btn\")</code> is a reference to a DOM element. It is good practice to find it once and store it in a variable."},
    {"t":"classList","d":"Working with element classes: <code>add</code>, <code>remove</code>, <code>toggle</code>, <code>contains</code>, <code>replace</code>."},
-   {"t":"data-* atributlari","d":"HTML elementga qo‘shimcha ma’lumot: <code>&lt;button data-id=\"7\" data-narx=\"12000\"&gt;</code> → JS’da <code>btn.dataset.id</code>, <code>btn.dataset.narx</code> (satr!)."},
-   {"t":"Event flow","d":"The event goes through three stages: capturing (document → target), target (the element itself), and bubbling (target → document)."},
-   {"t":"stopPropagation()","d":"Stops the event from spreading to subsequent elements (e.g., a modal click doesn't reach the background)."},
-   {"t":"Hodisa delegatsiyasi","d":"Ko‘p bola elementlar uchun ota elementga bitta tinglovchi qo‘yish va <code>e.target.closest(…)</code> bilan qaysi bola bosilganini aniqlash."},
-   {"t":"closest(selektor)","d":"Elementning o‘zidan boshlab yuqoriga qarab selektorga mos birinchi ajdodni topadi: <code>e.target.closest(\"li\")</code>."},
-   {"t":"Holat (state)","d":"The current interface data (the products in the tray, the selected tab). Good practice: state is in a JS variable and DOM is redrawn from state."}
+   {"t":"data-* attributes","d":"Extra data on an HTML element: <code>&lt;button data-id=\"7\" data-narx=\"12000\"&gt;</code> → in JS <code>btn.dataset.id</code>, <code>btn.dataset.narx</code> (strings!)."},
+   {"t":"Event flow","d":"An event goes through three phases: capturing (document → target), target (on the element itself), bubbling (target → document)."},
+   {"t":"stopPropagation()","d":"Stops the event from spreading further (for example, so a click inside a modal does not reach the background)."},
+   {"t":"Event delegation","d":"Putting one listener on a parent for many child elements and finding which child was clicked with <code>e.target.closest(…)</code>."},
+   {"t":"closest(selektor)","d":"Finds the first ancestor matching the selector, starting from the element itself and going up: <code>e.target.closest(\"li\")</code>."},
+   {"t":"State","d":"The interface’s current data (items in the cart, the selected tab). Good style: keep state in a JS variable and redraw the DOM from it."}
   ]
   </script></div>
 </section>
@@ -721,10 +721,10 @@ code{color:var(--accent)}
     <tr><td>A one-time listener</td><td><code>el.addEventListener("click", fn, { once: true })</code></td></tr>
   </tbody></table></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"<code>btn.dataset.narx</code> qiymati son turida bo‘ladi, agar HTML’da <code>data-narx=\"12000\"</code> yozilgan bo‘lsa.","a":false,"e":"Atribut qiymatlari har doim satr. Hisoblashdan oldin Number()."},
-   {"s":"The delegation listener is pre-installed for later elements added to the page.","a":true,"e":"The event is transferred from the child element to the parent It doesn't matter when a child was created."},
-   {"s":"By default, addEventListener captures the event in its capturing stage.","a":false,"e":"Sukut bo‘yicha — bubbling bosqichida. Capturing uchun {capture: true}."},
-   {"s":"<code>el.classList.toggle(\"ochiq\")</code> klass bo‘lsa olib tashlaydi, bo‘lmasa qo‘shadi.","a":true,"e":"Ikkinchi argument bilan majburlash mumkin: toggle(\"ochiq\", true)."}]
+  [{"s":"The value of <code>btn.dataset.narx</code> is a number if the HTML says <code>data-narx=\"12000\"</code>.","a":false,"e":"Attribute values are always strings. Use Number() before calculating."},
+   {"s":"A delegation listener placed on the parent beforehand also works for elements added to the page later.","a":true,"e":"The event bubbles from child to parent, so it does not matter when the child was created."},
+   {"s":"By default addEventListener catches the event in the capturing phase.","a":false,"e":"By default it is the bubbling phase. For capturing use {capture: true}."},
+   {"s":"<code>el.classList.toggle(\"ochiq\")</code> removes the class if present and adds it if not.","a":true,"e":"It can be forced with a second argument: toggle(\"ochiq\", true)."}]
   </script></div>
 </section>
 
@@ -772,15 +772,15 @@ code{color:var(--accent)}
       if(cap){ seq.push([T,'cap','capturing','c']); seq.push([O,'cap','capturing','c']); }
       seq.push([B,'tgt','target','g']);
       seq.push([O,'bub','bubbling','b']);
-      if(stop) seq.push([O,'stop','stopPropagation() — oqim to‘xtadi','s']);
+      if(stop) seq.push([O,'stop','stopPropagation(): the flow stopped','s']);
       else seq.push([T,'bub','bubbling','b']);
       log.innerHTML='';
       function step(){
         [T,O].forEach(function(x){ x.classList.remove('cap','bub','tgt'); });
-        if(n>=seq.length){ var d=document.createElement('div'); d.innerHTML=stop?'<span class="s">section.tashqi tinglovchisi chaqirilmadi.</span>':'<span class="g">✓ The event has reached the document.</span>'; log.appendChild(d); busy=false; B.style.outline=''; return; }
+        if(n>=seq.length){ var d=document.createElement('div'); d.innerHTML=stop?'<span class="s">The section.tashqi listener was not called.</span>':'<span class="g">✓ The event reached document.</span>'; log.appendChild(d); busy=false; B.style.outline=''; return; }
         var s=seq[n++], d2=document.createElement('div');
         if(s[1]==='stop'){ d2.innerHTML='<span class="s">⛔ '+s[2]+'</span>'; log.appendChild(d2); setTimeout(step,700); return; }
-        if(s[0]===B){ B.style.outline='4px solid #FBBF24 by @ info'; } else { B.style.outline=''; s[0].classList.add(s[1]); }
+        if(s[0]===B){ B.style.outline='4px solid #FBBF24'; } else { B.style.outline=''; s[0].classList.add(s[1]); }
         d2.innerHTML=n+'. <span class="'+s[3]+'">'+s[2]+'</span> → '+s[0].dataset.n; log.appendChild(d2);
         setTimeout(step,700);
       }
@@ -905,10 +905,10 @@ document.addEventListener("keydown", e => {
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="Say the result in advance"><script type="application/json">
-  [{"t":"querySelectorAll va classList","task":"<pre class=\"code\">document.querySelectorAll(\".tab\").classList.add(\"x\");</pre>","predict":{"q":"Nima bo‘ladi?","o":["Add x to all tabs","Faqat birinchisiga","TypeError","Nothing, no error"],"a":2},"result":"<b>TypeError is</b>: Cannot read properties of undefined (reading ' add')","why":"querySelectorAll NodeList qaytaradi — unda classList yo‘q.","more":"<code>.forEach(t =&gt; t.classList.add(\"x\"))</code>"},
-   {"t":"e.target va e.currentTarget","task":"<pre class=\"code\">ul.addEventListener(\"click\", e =&gt; {\n  console.log(e.target.tagName, e.currentTarget.tagName);\n});\n// li ichidagi &lt;b&gt; bosildi</pre>","predict":{"q":"What is printed to the console?","o":["LI UL","B UL","B LI","UL UL"],"a":1},"result":"<code>B UL</code>","why":"target the innermost element (b) that was clicked , currentTarget the element to which the listener is connected (ul).","more":"Shuning uchun delegatsiyada <code>e.target.closest(\"li\")</code> ishlatiladi."},
-   {"t":"innerHTML += va tinglovchilar","task":"<pre class=\"code\">btn.addEventListener(\"click\", salom);\ndocument.body.innerHTML += \"&lt;p&gt;Yangi&lt;/p&gt;\";\n// endi btn bosildi</pre>","predict":{"q":"salom() ishlaydimi?","o":["Ha","No body is recreated","It works twice","Xato chiqadi"],"a":1},"result":"Ishlamaydi","why":"innerHTML += butun ichki HTML’ni qayta tahlil qilib, YANGI elementlar yaratadi; eski tugma va uning tinglovchisi yo‘q bo‘ladi (btn o‘zgaruvchisi eski elementga ishora qiladi).","more":"To be added <code>append</code> or <code>insertAdjacentHTML</code>."},
-   {"t":"Form and preventDefault","task":"<pre class=\"code\">form.addEventListener(\"submit\", () =&gt; {\n  ul.append(yangiLi());\n});</pre>","predict":{"q":"Will the new li still be visible after sending it?","o":["Ha","No page is reloading","Faqat 1 soniya","Xato beradi"],"a":1},"result":"Not visible (page reloaded)","why":"Formaning standart amali — sahifani yuborib qayta yuklash; DOM o‘zgarishlari yo‘qoladi.","more":"<code>e.preventDefault()</code> — birinchi qator."}]
+  [{"t":"querySelectorAll and classList","task":"<pre class=\"code\">document.querySelectorAll(\".tab\").classList.add(\"x\");</pre>","predict":{"q":"What happens?","o":["x is added to all the tabs","Only to the first one","TypeError","Nothing, no error"],"a":2},"result":"<b>TypeError</b>: Cannot read properties of undefined (reading 'add')","why":"querySelectorAll returns a NodeList, which has no classList.","more":"<code>.forEach(t =&gt; t.classList.add(\"x\"))</code>"},
+   {"t":"e.target and e.currentTarget","task":"<pre class=\"code\">ul.addEventListener(\"click\", e =&gt; {\n  console.log(e.target.tagName, e.currentTarget.tagName);\n});\n// the &lt;b&gt; inside li is clicked</pre>","predict":{"q":"What is printed to the console?","o":["LI UL","B UL","B LI","UL UL"],"a":1},"result":"<code>B UL</code>","why":"target is the innermost element actually clicked (b); currentTarget is the element the listener is attached to (ul).","more":"That is why delegation uses <code>e.target.closest(\"li\")</code>."},
+   {"t":"innerHTML += and listeners","task":"<pre class=\"code\">btn.addEventListener(\"click\", salom);\ndocument.body.innerHTML += \"&lt;p&gt;Yangi&lt;/p&gt;\";\n// endi btn bosildi</pre>","predict":{"q":"Does salom() work?","o":["Ha","No: the inside of body was recreated","It works twice","An error occurs"],"a":1},"result":"Does not work","why":"innerHTML += re-parses all the inner HTML and creates NEW elements; the old button and its listener are gone (the btn variable points to the old element).","more":"To add content use <code>append</code> or <code>insertAdjacentHTML</code>."},
+   {"t":"A form and preventDefault","task":"<pre class=\"code\">form.addEventListener(\"submit\", () =&gt; {\n  ul.append(yangiLi());\n});</pre>","predict":{"q":"Will the new li stay visible after submitting?","o":["Ha","No: the page reloads","Only for 1 second","It raises an error"],"a":1},"result":"It is not visible (the page reloads)","why":"A form’s default action is to submit and reload the page; DOM changes are lost.","more":"<code>e.preventDefault()</code> — the first line."}]
   </script></div>
 </section>
 
@@ -931,10 +931,10 @@ let son = 0;
 
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var p=document.getElementById('plus'),s=document.getElementById('son'); p.click();p.click();p.click(); return s.textContent==='3'","nom":"3 marta + → 3"},
-    {"js":"var m=document.getElementById('minus'),s=document.getElementById('son'); for(var i=0;i<6;i++) m.click(); return s.textContent==='0'","nom":"stops at − → 0 many times"},
-    {"js":"var p=document.getElementById('plus'),s=document.getElementById('son'); for(var i=0;i<10;i++) p.click(); return s.textContent==='10' && s.classList.contains('max')","nom":"Class max at 10"},
-    {"js":"var m=document.getElementById('minus'),s=document.getElementById('son'); m.click(); return s.textContent==='9' && !s.classList.contains('max')","nom":"Removes max when it drops to 9"}
+    {"js":"var p=document.getElementById('plus'),s=document.getElementById('son'); p.click();p.click();p.click(); return s.textContent==='3'","nom":"+ 3 times → 3"},
+    {"js":"var m=document.getElementById('minus'),s=document.getElementById('son'); for(var i=0;i<6;i++) m.click(); return s.textContent==='0'","nom":"pressing − many times → stops at 0"},
+    {"js":"var p=document.getElementById('plus'),s=document.getElementById('son'); for(var i=0;i<10;i++) p.click(); return s.textContent==='10' && s.classList.contains('max')","nom":"the “max” class on reaching 10"},
+    {"js":"var m=document.getElementById('minus'),s=document.getElementById('son'); m.click(); return s.textContent==='9' && !s.classList.contains('max')","nom":"“max” is removed when it drops to 9"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -965,10 +965,10 @@ const matn = document.getElementById("matn");
 
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"return document.getElementById('qoldi').textContent.trim()==='140'","nom":"Boshida «140»"},
-    {"js":"var m=document.getElementById('matn'); m.value='Salom, ADU!'; m.dispatchEvent(new window.Event('input',{bubbles:true})); return document.getElementById('qoldi').textContent.trim()==='129'","nom":"Hello, ADU! (11 characters) → 129"},
-    {"js":"var m=document.getElementById('matn'),q=document.getElementById('qoldi'); m.value='x'.repeat(150); m.dispatchEvent(new window.Event('input',{bubbles:true})); return q.textContent.trim()==='-10' && q.classList.contains('xato')","nom":"150 characters → −10 and error class"},
-    {"js":"var m=document.getElementById('matn'),q=document.getElementById('qoldi'); m.value='ok'; m.dispatchEvent(new window.Event('input',{bubbles:true})); return q.textContent.trim()==='138' && !q.classList.contains('xato')","nom":"when shortened , error is removed"}
+    {"js":"return document.getElementById('qoldi').textContent.trim()==='140'","nom":"“140” at the start"},
+    {"js":"var m=document.getElementById('matn'); m.value='Salom, ADU!'; m.dispatchEvent(new window.Event('input',{bubbles:true})); return document.getElementById('qoldi').textContent.trim()==='129'","nom":"“Salom, ADU!” (11 characters) → 129"},
+    {"js":"var m=document.getElementById('matn'),q=document.getElementById('qoldi'); m.value='x'.repeat(150); m.dispatchEvent(new window.Event('input',{bubbles:true})); return q.textContent.trim()==='-10' && q.classList.contains('xato')","nom":"150 characters → −10 and the “xato” class"},
+    {"js":"var m=document.getElementById('matn'),q=document.getElementById('qoldi'); m.value='ok'; m.dispatchEvent(new window.Event('input',{bubbles:true})); return q.textContent.trim()==='138' && !q.classList.contains('xato')","nom":"“xato” is removed after shortening"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1007,9 +1007,9 @@ body{font-family:system-ui}
 
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var b=document.querySelectorAll('.rang'); b[1].click(); return window.getComputedStyle(document.getElementById('quti')).backgroundColor==='rgb(22, 163, 74)' && document.getElementById('nom').textContent==='Yashil'","nom":"When pressed green background #16A34A, name Green"},
-    {"js":"var b=document.querySelectorAll('.rang'); b[2].click(); return b[2].classList.contains('tanlangan') && !b[1].classList.contains('tanlangan') && !b[0].classList.contains('tanlangan')","nom":"selected only when the button is pressed"},
-    {"js":"var p=document.getElementById('palitra'); var n=document.createElement('button'); n.className='rang'; n.dataset.rang='#F59E0B'; n.dataset.nom='Sariq'; n.textContent='🟡'; p.appendChild(n); n.click(); return document.getElementById('nom').textContent==='Sariq'","nom":"then the added button will also work (delegation)"}
+    {"js":"var b=document.querySelectorAll('.rang'); b[1].click(); return window.getComputedStyle(document.getElementById('quti')).backgroundColor==='rgb(22, 163, 74)' && document.getElementById('nom').textContent==='Yashil'","nom":"Clicking green: background #16A34A, name “Yashil”"},
+    {"js":"var b=document.querySelectorAll('.rang'); b[2].click(); return b[2].classList.contains('tanlangan') && !b[1].classList.contains('tanlangan') && !b[0].classList.contains('tanlangan')","nom":"“tanlangan” is only on the clicked button"},
+    {"js":"var p=document.getElementById('palitra'); var n=document.createElement('button'); n.className='rang'; n.dataset.rang='#F59E0B'; n.dataset.nom='Sariq'; n.textContent='🟡'; p.appendChild(n); n.click(); return document.getElementById('nom').textContent==='Sariq'","nom":"a button added later also works (delegation)"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1045,11 +1045,11 @@ const forma = document.getElementById("f");
 
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var f=document.getElementById('f'),i=document.getElementById('yangi'); i.value='  Lab 11 ni topshirish '; var ev=new window.Event('submit',{bubbles:true,cancelable:true}); f.dispatchEvent(ev); var l=document.querySelectorAll('#royxat li'); return l.length===2 && l[1].textContent==='Lab 11 ni topshirish'","nom":"new li is added (with trim)"},
-    {"js":"var f=document.getElementById('f'),i=document.getElementById('yangi'); i.value='Test'; var ev=new window.Event('submit',{bubbles:true,cancelable:true}); f.dispatchEvent(ev); return ev.defaultPrevented===true","nom":"preventDefault chaqirilgan"},
-    {"js":"return document.getElementById('yangi').value===''","nom":"clears the field after joining"},
-    {"js":"var f=document.getElementById('f'),i=document.getElementById('yangi'); var n=document.querySelectorAll('#royxat li').length; i.value='   '; f.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true})); return document.querySelectorAll('#royxat li').length===n","nom":"empty text cannot be added"},
-    {"js":"var f=document.getElementById('f'),i=document.getElementById('yangi'); i.value='<b>qalin</b>'; f.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true})); var l=document.querySelectorAll('#royxat li'); return l[l.length-1].textContent==='<b>qalin</b>' && !l[l.length-1].querySelector('b')","nom":"text is not interpreted as HTML (textContent)"}
+    {"js":"var f=document.getElementById('f'),i=document.getElementById('yangi'); i.value='  Lab 11 ni topshirish '; var ev=new window.Event('submit',{bubbles:true,cancelable:true}); f.dispatchEvent(ev); var l=document.querySelectorAll('#royxat li'); return l.length===2 && l[1].textContent==='Lab 11 ni topshirish'","nom":"a new li is added (with trim)"},
+    {"js":"var f=document.getElementById('f'),i=document.getElementById('yangi'); i.value='Test'; var ev=new window.Event('submit',{bubbles:true,cancelable:true}); f.dispatchEvent(ev); return ev.defaultPrevented===true","nom":"preventDefault is called"},
+    {"js":"return document.getElementById('yangi').value===''","nom":"the field is cleared after adding"},
+    {"js":"var f=document.getElementById('f'),i=document.getElementById('yangi'); var n=document.querySelectorAll('#royxat li').length; i.value='   '; f.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true})); return document.querySelectorAll('#royxat li').length===n","nom":"empty text is not added"},
+    {"js":"var f=document.getElementById('f'),i=document.getElementById('yangi'); i.value='<b>qalin</b>'; f.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true})); var l=document.querySelectorAll('#royxat li'); return l[l.length-1].textContent==='<b>qalin</b>' && !l[l.length-1].querySelector('b')","nom":"the text is not interpreted as HTML (textContent)"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1090,11 +1090,11 @@ const royxat = document.getElementById("royxat");
 
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var b=document.querySelectorAll('#royxat .ochir'); b[1].click(); var l=document.querySelectorAll('#royxat li'); return l.length===2 && l[1].textContent.indexOf('Choy')>=0","nom":"It will turn off when of 2 is pressed"},
-    {"js":"return document.getElementById('soni').textContent.trim()==='2'","nom":"#soni yangilanadi (2)"},
-    {"js":"var s=document.querySelector('#royxat li span'); s.click(); return s.closest('li').classList.contains('bajarildi')","nom":"if text is clicked performed class"},
-    {"js":"var r=document.getElementById('royxat'); var li=document.createElement('li'); li.innerHTML='<span>Yangi</span> <button class=\"ochir\">✕</button>'; r.append(li); li.querySelector('.ochir').click(); return document.querySelectorAll('#royxat li').length===2","nom":"then added li will also be deleted (delegation)"},
-    {"js":"var li=document.querySelector('#royxat li'); li.querySelector('span').click(); return li.isConnected && document.getElementById('soni').textContent.trim()===String(document.querySelectorAll('#royxat li').length)","nom":"matn bosilsa li o‘chmaydi; #soni doim li lar soniga teng"}
+    {"js":"var b=document.querySelectorAll('#royxat .ochir'); b[1].click(); var l=document.querySelectorAll('#royxat li'); return l.length===2 && l[1].textContent.indexOf('Choy')>=0","nom":"clicking ✕ on the 2nd li deletes it"},
+    {"js":"return document.getElementById('soni').textContent.trim()==='2'","nom":"#soni is updated (2)"},
+    {"js":"var s=document.querySelector('#royxat li span'); s.click(); return s.closest('li').classList.contains('bajarildi')","nom":"clicking the text adds the “bajarildi” class"},
+    {"js":"var r=document.getElementById('royxat'); var li=document.createElement('li'); li.innerHTML='<span>Yangi</span> <button class=\"ochir\">✕</button>'; r.append(li); li.querySelector('.ochir').click(); return document.querySelectorAll('#royxat li').length===2","nom":"an li added later is deleted too (delegation)"},
+    {"js":"var li=document.querySelector('#royxat li'); li.querySelector('span').click(); return li.isConnected && document.getElementById('soni').textContent.trim()===String(document.querySelectorAll('#royxat li').length)","nom":"clicking the text does not delete the li; #soni always equals the number of li"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1136,10 +1136,10 @@ const qidir = document.getElementById("qidir");
 
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var q=document.getElementById('qidir'); q.value='an'; q.dispatchEvent(new window.Event('input',{bubbles:true})); var v=[].filter.call(document.querySelectorAll('#shaharlar li'),function(l){return !l.classList.contains('yashirin');}).map(function(l){return l.textContent;}); return v.join(',')==='Andijon,Namangan'","nom":"an → Andijan and Namangan"},
+    {"js":"var q=document.getElementById('qidir'); q.value='an'; q.dispatchEvent(new window.Event('input',{bubbles:true})); var v=[].filter.call(document.querySelectorAll('#shaharlar li'),function(l){return !l.classList.contains('yashirin');}).map(function(l){return l.textContent;}); return v.join(',')==='Andijon,Namangan'","nom":"“an” → Andijon, Namangan"},
     {"js":"return document.getElementById('topildi').textContent.trim()==='2'","nom":"#topildi = 2"},
-    {"js":"var q=document.getElementById('qidir'); q.value='AS'; q.dispatchEvent(new window.Event('input',{bubbles:true})); var v=[].filter.call(document.querySelectorAll('#shaharlar li'),function(l){return !l.classList.contains('yashirin');}).map(function(l){return l.textContent;}); return v.join(',')==='Asaka'","nom":"AS → Asaka (not sensitive to the letter)"},
-    {"js":"var q=document.getElementById('qidir'); q.value=''; q.dispatchEvent(new window.Event('input',{bubbles:true})); return document.querySelectorAll('#shaharlar li.yashirin').length===0 && document.getElementById('topildi').textContent.trim()==='6'","nom":"empty search → all appear, 6"}
+    {"js":"var q=document.getElementById('qidir'); q.value='AS'; q.dispatchEvent(new window.Event('input',{bubbles:true})); var v=[].filter.call(document.querySelectorAll('#shaharlar li'),function(l){return !l.classList.contains('yashirin');}).map(function(l){return l.textContent;}); return v.join(',')==='Asaka'","nom":"“AS” → Asaka (case-insensitive)"},
+    {"js":"var q=document.getElementById('qidir'); q.value=''; q.dispatchEvent(new window.Event('input',{bubbles:true})); return document.querySelectorAll('#shaharlar li.yashirin').length===0 && document.getElementById('topildi').textContent.trim()==='6'","nom":"empty search → all visible, 6"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1182,9 +1182,9 @@ body{font-family:system-ui}
 
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var s=document.querySelectorAll('.savol'),e=document.querySelectorAll('.element'); s[0].click(); return e[0].classList.contains('ochiq')","nom":"If you click on question 1 , it opens element 1"},
-    {"js":"var s=document.querySelectorAll('.savol'),e=document.querySelectorAll('.element'); s[2].click(); return e[2].classList.contains('ochiq') && !e[0].classList.contains('ochiq') && !e[1].classList.contains('ochiq')","nom":"3 opens, 1 closes (only one is open)"},
-    {"js":"var s=document.querySelectorAll('.savol'),e=document.querySelectorAll('.element'); s[2].click(); return document.querySelectorAll('.element.ochiq').length===0","nom":"Re-clicking the open element closes"}
+    {"js":"var s=document.querySelectorAll('.savol'),e=document.querySelectorAll('.element'); s[0].click(); return e[0].classList.contains('ochiq')","nom":"clicking question 1 opens item 1"},
+    {"js":"var s=document.querySelectorAll('.savol'),e=document.querySelectorAll('.element'); s[2].click(); return e[2].classList.contains('ochiq') && !e[0].classList.contains('ochiq') && !e[1].classList.contains('ochiq')","nom":"opening the 3rd closes the 1st (only one is open)"},
+    {"js":"var s=document.querySelectorAll('.savol'),e=document.querySelectorAll('.element'); s[2].click(); return document.querySelectorAll('.element.ochiq').length===0","nom":"clicking the open item again closes it"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1222,7 +1222,7 @@ let x = 0;
   <script type="application/json" class="talablar">[
     {"js":"function k(key){document.dispatchEvent(new window.KeyboardEvent('keydown',{key:key,bubbles:true}));} k('ArrowRight');k('ArrowRight');k('ArrowRight'); return document.getElementById('x').textContent.trim()==='60' && document.getElementById('kub').style.transform==='translateX(60px)'","nom":"3 × ArrowRight → 60, translateX(60px)"},
     {"js":"function k(key){document.dispatchEvent(new window.KeyboardEvent('keydown',{key:key,bubbles:true}));} k('ArrowLeft'); return document.getElementById('x').textContent.trim()==='40'","nom":"ArrowLeft → 40"},
-    {"js":"function k(key){document.dispatchEvent(new window.KeyboardEvent('keydown',{key:key,bubbles:true}));} for(var i=0;i<5;i++) k('ArrowLeft'); return document.getElementById('x').textContent.trim()==='0'","nom":"Does not go below 0"},
+    {"js":"function k(key){document.dispatchEvent(new window.KeyboardEvent('keydown',{key:key,bubbles:true}));} for(var i=0;i<5;i++) k('ArrowLeft'); return document.getElementById('x').textContent.trim()==='0'","nom":"does not go below 0"},
     {"js":"function k(key){document.dispatchEvent(new window.KeyboardEvent('keydown',{key:key,bubbles:true}));} k('ArrowRight');k('ArrowRight');k('Escape'); return document.getElementById('x').textContent.trim()==='0' && document.getElementById('kub').style.transform==='translateX(0px)'","nom":"Escape → 0"}
   ]</script>
   <script type="text/plain" class="yechim">
@@ -1278,8 +1278,8 @@ btn.addEventListener("click", () => {
 });
   </script>
   <script type="application/json" class="talablar">[
-    {"js":"var b=document.getElementById('obuna'); b.click(); return b.classList.contains('obuna') && b.textContent==='Obunasiz' && document.getElementById('obunachi').textContent==='1001'","nom":"1st grade: I have no school, I have a class, 1001"},
-    {"js":"var b=document.getElementById('obuna'); b.click(); return !b.classList.contains('obuna') && b.textContent==='Obuna bo‘lish' && document.getElementById('obunachi').textContent==='1000'","nom":"2nd place: Subscribe, no class, 1000"}
+    {"js":"var b=document.getElementById('obuna'); b.click(); return b.classList.contains('obuna') && b.textContent==='Obunasiz' && document.getElementById('obunachi').textContent==='1001'","nom":"1st click: “Obunasiz”, class present, 1001"},
+    {"js":"var b=document.getElementById('obuna'); b.click(); return !b.classList.contains('obuna') && b.textContent==='Obuna bo‘lish' && document.getElementById('obunachi').textContent==='1000'","nom":"2nd click: “Obuna bo‘lish”, no class, 1000"}
   ]</script>
   <script type="text/plain" class="yechim">
 <!-- To‘g‘ri JS:
@@ -1341,12 +1341,12 @@ function chiz() {
 chiz();
     </script>
     <script type="application/json" class="talablar">[
-      {"js":"return document.getElementById('bosh').hidden===false","nom":"Displays Empty tray at the beginning"},
-      {"js":"var q=document.querySelectorAll('.qosh'); q[0].click(); q[1].click(); q[0].click(); var l=document.querySelectorAll('#savat li'); return l.length===2 && l[0].textContent.indexOf('Non × 2')===0 && l[1].textContent.indexOf('Sut × 1')===0","nom":"Bread, Milk, Bread → Bread × 2, Sweat × 1"},
+      {"js":"return document.getElementById('bosh').hidden===false","nom":"At first “Savat bo‘sh” is shown"},
+      {"js":"var q=document.querySelectorAll('.qosh'); q[0].click(); q[1].click(); q[0].click(); var l=document.querySelectorAll('#savat li'); return l.length===2 && l[0].textContent.indexOf('Non × 2')===0 && l[1].textContent.indexOf('Sut × 1')===0","nom":"Non, Sut, Non → “Non × 2”, “Sut × 1”"},
       {"js":"return document.getElementById('jami').textContent.replace(/\\s/g,'')==='20000' && document.getElementById('belgi').textContent.trim()==='3'","nom":"#jami = 20000, #belgi = 3"},
-      {"js":"return document.getElementById('bosh').hidden===true","nom":"basket is not empty → # hide head"},
-      {"js":"var a=document.querySelectorAll('#savat .ayir'); a[1].click(); var l=document.querySelectorAll('#savat li'); return l.length===1 && document.getElementById('jami').textContent.replace(/\\s/g,'')==='8000'","nom":"If you subtract the milk, it's going to be 0 li."},
-      {"js":"var a=document.querySelector('#savat .ayir'); a.click(); a=document.querySelector('#savat .ayir'); if(a) a.click(); return document.querySelectorAll('#savat li').length===0 && document.getElementById('bosh').hidden===false && document.getElementById('belgi').textContent.trim()==='0'","nom":"all subtracted is empty, #head appears, #sign 0"}
+      {"js":"return document.getElementById('bosh').hidden===true","nom":"cart not empty → #bosh hidden"},
+      {"js":"var a=document.querySelectorAll('#savat .ayir'); a[1].click(); var l=document.querySelectorAll('#savat li'); return l.length===1 && document.getElementById('jami').textContent.replace(/\\s/g,'')==='8000'","nom":"remove Sut (0) → its li disappears, total 8000"},
+      {"js":"var a=document.querySelector('#savat .ayir'); a.click(); a=document.querySelector('#savat .ayir'); if(a) a.click(); return document.querySelectorAll('#savat li').length===0 && document.getElementById('bosh').hidden===false && document.getElementById('belgi').textContent.trim()==='0'","nom":"remove everything → empty, #bosh shown, #belgi 0"}
     ]</script>
     <script type="text/plain" class="yechim">
 <!-- JS yorlig‘iga:
@@ -1406,11 +1406,11 @@ chiz();
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"What's the best way to press on any li in the list, including those added later?","o":["ul ga bitta tinglovchi va e.target.closest(\".ochir\")","Listener with a cycle for each button","Attribute onclick for each","Check with setInterval"],"a":0,"e":"Delegation also works for dynamic elements based on bubbling."},
-   {"q":"What stage does addEventListener capture the event in byte?","o":["bubbling","capturing","before target","only in the document"],"a":0,"e":"capture: bubbling if true is not given."},
-   {"q":"<code>&lt;button data-narx=\"5000\"&gt;</code> uchun narxni son sifatida olish?","o":["Number(btn.dataset.narx)","btn.dataset.narx","btn.narx","btn.getAttribute(narx)"],"a":0,"e":"values of the dataset are row."},
-   {"q":"To close when clicking modal background, but not to close when clicking inside window?","o":["if (e.target === fon) yop()","fon.addEventListener(\"click\", yop) — boshqa hech narsa","oynaga display:none","e.preventDefault()"],"a":0,"e":"When you click inside, the target is an internal element, not the background itself."},
-   {"q":"Remove the element from DOM completely?","o":["el.remove()","el.hidden = true","el.style.display = \"none\"","el.textContent = \"\""],"a":0,"e":"The remaining options simply hide or free the element."}]
+  [{"q":"What is the best way to catch the ✕ button of any li in the list, including ones added later?","o":["One listener on ul and e.target.closest(\".ochir\")","A listener on every button in a loop","An onclick attribute on every li","Checking with setInterval"],"a":0,"e":"Delegation is based on bubbling and works for dynamic elements too."},
+   {"q":"In which phase does addEventListener catch an event by default?","o":["bubbling","capturing","before the target","only on document"],"a":0,"e":"Without capture: true it is bubbling."},
+   {"q":"How do you get the price as a number for <code>&lt;button data-narx=\"5000\"&gt;</code>?","o":["Number(btn.dataset.narx)","btn.dataset.narx","btn.narx","btn.getAttribute(narx)"],"a":0,"e":"dataset values are strings."},
+   {"q":"How do you close a modal on a background click but not on a click inside the window?","o":["if (e.target === fon) yop()","fon.addEventListener(\"click\", yop) — nothing else","display:none on the window","e.preventDefault()"],"a":0,"e":"With an inner click, target is an inner element, not the background itself."},
+   {"q":"How do you remove an element from the DOM completely?","o":["el.remove()","el.hidden = true","el.style.display = \"none\"","el.textContent = \"\""],"a":0,"e":"The other options only hide or empty the element."}]
   </script></div>
 </section>
 
@@ -1437,7 +1437,7 @@ chiz();
     <li>Find a React or Vue version of the same component based on examples in the official documentation, and compare the code size and readability (a ½-page conclusion).</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Asterisk rating (15): stars flash in the hover, selection is saved when clicked, text 4 / 5.","Image gallery: small images share the larger image when clicked, rotate with ← → buttons.","Password field: show/hide button and the password strength indicator (input event).","Dropdown menu: opens when clicked, closes when clicked outside or in Escape.","Toast bildirishnomalar: tugma bosilsa o‘ng burchakda xabar chiqadi va 3 soniyadan keyin o‘chadi; bir nechtasi ustma-ust.","Kanban (column 3): the task moves to the next column by pressing →, with a count in each column.","Victoria: 5 questions, right/wrong color when clicked, result at the end and Restart.","Chat window: Send a message with Enter, add messages to the bottom, rotate down automatically.","Table sorting: When you click on a column heading , the rows are sorted by that column (increase/decrease).","Stepper: 3 steps, Forward/Backward, with a field check at each step.","Night mode + language switch: the buttons do not exchange body class and text (data-long, data-en).","Pomodoro taymer: Start/Pauza/Reset, qolgan vaqt MM:SS, tugaganda sahifa sarlavhasi o‘zgaradi."]
+  ["Star rating (1–5): stars light up on hover, a click saves the choice, the text shows “4 / 5”.","Image gallery: clicking a thumbnail changes the large image; navigation with ← → buttons.","Password field: a “show/hide” button and a password strength indicator (input event).","Dropdown menu: opens on click, closes on an outside click or Escape.","Toast notifications: a button click shows a message in the right corner that disappears after 3 seconds; several stack up.","Kanban (3 columns): a task moves to the next column with the “→” button; each column has a counter.","Quiz: 5 questions, clicking an option shows a right/wrong colour, at the end a result and “Start over”.","Chat window: send a message with Enter, messages are added at the bottom, auto-scroll down.","Table sorting: clicking a column header sorts the rows by that column (ascending/descending).","Step form (stepper): 3 steps, “Next/Back”, field validation on each step.","Night mode + language switcher: buttons toggle the body class and the texts (data-uz, data-en).","Pomodoro timer: Start/Pause/Reset, remaining time MM:SS, the page title changes when it ends."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1657,7 +1657,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1780,7 +1780,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);

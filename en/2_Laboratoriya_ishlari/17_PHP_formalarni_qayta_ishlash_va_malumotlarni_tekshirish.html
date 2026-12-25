@@ -660,14 +660,14 @@ code{color:var(--accent)}
   <p class="lead-p">First try to recall the meaning of the term yourself, then click the card to check.</p>
   <div class="w-flip" data-title="8 terms"><script type="application/json">
   [
-   {"t":"$_POST / $_GET","d":"PHP’ning superglobal massivlari. <code>method=\"post\"</code> formaning maydonlari <code>$_POST</code> ga, URL’dagi <code>?q=…</code> parametrlari <code>$_GET</code> ga tushadi. Kalit — maydonning <code>name</code> atributi."},
-   {"t":"$_SERVER['REQUEST_METHOD']","d":"The query method: <code>'GET'</code> or <code>'POST'</code>. Form GET when first opened, POST when sent. The rework code should only work on the POST."},
-   {"t":"Validatsiya (validation)","d":"Data to policy <b>matched</b>? (email is correctly formatted, between 16 and 35 years old). will be rejected if it doesn't match and an error message will appear."},
-   {"t":"Sanitizatsiya (sanitization)","d":"The data <b>cleaning</b>Remove spaces at the beginning / end of: (<code>trim</code>), erasing the dashes on your phone, deactivating HTML characters."},
-   {"t":"filter_var()","d":"PHP ready to run: <code>FILTER_VALIDATE_EMAIL</code>, <code>FILTER_VALIDATE_INT</code> (with spacing), <code>FILTER_VALIDATE_URL</code>... Does not match <code>false</code> It's going to return."},
-   {"t":"htmlspecialchars()","d":"<code>&amp; &lt; &gt; \" '</code> belgilarini HTML-entitilarga aylantiradi. Foydalanuvchi matnini sahifaga chiqarishdan oldin <b>har doim</b> ishlatiladi — XSS’dan birinchi himoya."},
-   {"t":"Sticky form","d":"If there is an error, the form will reappear with user-entered values without forcing you to write everything from scratch."},
-   {"t":"PRG (Post/Redirect/Get) is used","d":"Server after successful POST <code>303</code> The browser will open a new page with GET."}
+   {"t":"$_POST / $_GET","d":"PHP superglobal arrays. The fields of a <code>method=\"post\"</code> form go into <code>$_POST</code>, and the <code>?q=…</code> parameters of the URL into <code>$_GET</code>. The key is the field’s <code>name</code> attribute."},
+   {"t":"$_SERVER['REQUEST_METHOD']","d":"The request method: <code>'GET'</code> or <code>'POST'</code>. When the form is first opened it is GET; on submit it is POST. The processing code should run only on POST."},
+   {"t":"Validation","d":"Does the data <b>fit</b> the rule? (is the email well formed, is the age between 16 and 35). If not, it is rejected and an error message appears."},
+   {"t":"Sanitization","d":"<b>Cleaning</b> data: removing leading/trailing spaces (<code>trim</code>), deleting dashes in a phone number, neutralising HTML characters."},
+   {"t":"filter_var()","d":"PHP’s ready-made validators: <code>FILTER_VALIDATE_EMAIL</code>, <code>FILTER_VALIDATE_INT</code> (with a range), <code>FILTER_VALIDATE_URL</code>… If the value does not match, it returns <code>false</code>."},
+   {"t":"htmlspecialchars()","d":"Converts the characters <code>&amp; &lt; &gt; \" '</code> into HTML entities. <b>Always</b> used before printing user text on a page: the first defence against XSS."},
+   {"t":"Sticky form","d":"If there is an error, the form is shown again with the values the user entered, so they need not retype everything."},
+   {"t":"PRG (Post/Redirect/Get)","d":"After a successful POST the server returns a <code>303</code> redirect and the browser opens the new page with GET. Now F5 does not resubmit the form."}
   ]
   </script></div>
 </section>
@@ -741,10 +741,10 @@ code{color:var(--accent)}
   </tbody></table></div>
   <div class="callout warn"><span class="ct">Attention</span><p><code>header()</code> works only <b>before anything has been output</b> to the page. A single empty line at the start of the file or a space before <code>&lt;?php</code> also counts as “output” and leads to the warning «Cannot modify header information — headers already sent».</p></div>
   <div class="w-tf" data-title="Warm-up: 4 ideas"><script type="application/json">
-  [{"s":"In the Browser <code>required</code> If you have an attribute, the server doesn't need to check this field.","a":false,"e":"<code>required</code> Delete the query in DevTools or <code>curl</code> The server always checks it."},
-   {"s":"Unchecked checkboxes will not be sent to the server at all.","a":true,"e":"Shuning uchun <code>isset($_POST['rozilik'])</code> bilan tekshiriladi. Belgilangan bo‘lsa, sukut bo‘yicha qiymati <code>on</code>."},
-   {"s":"<code>filter_var('0', FILTER_VALIDATE_INT)</code> natijasi <code>false</code>.","a":false,"e":"Natija — butun son <code>0</code>. Lekin <code>if (!$yosh)</code> deb tekshirsangiz, 0 ham «xato» bo‘lib qoladi. To‘g‘risi: <code>=== false</code>."},
-   {"s":"In the PRG default, after a successful POST, the server immediately returns an HTML page.","a":false,"e":"PRG’da server <code>303 See Other</code> va <code>Location</code> sarlavhasini qaytaradi; sahifani brauzer alohida GET so‘rovi bilan oladi."}]
+  [{"s":"If the browser has the <code>required</code> attribute, the server need not check that field.","a":false,"e":"<code>required</code> can be removed in DevTools, or a request sent directly with <code>curl</code>. The server always checks for itself."},
+   {"s":"An unchecked checkbox is not sent to the server at all.","a":true,"e":"So it is checked with <code>isset($_POST['rozilik'])</code>. When checked, its default value is <code>on</code>."},
+   {"s":"The result of <code>filter_var('0', FILTER_VALIDATE_INT)</code> is <code>false</code>.","a":false,"e":"The result is the integer <code>0</code>. But if you check <code>if (!$yosh)</code>, 0 also counts as an “error”. Right way: <code>=== false</code>."},
+   {"s":"In the PRG pattern the server returns the HTML page immediately after a successful POST.","a":false,"e":"In PRG the server returns <code>303 See Other</code> with a <code>Location</code> header; the browser gets the page with a separate GET request."}]
   </script></div>
 </section>
 
@@ -787,7 +787,7 @@ code{color:var(--accent)}
     </div>
     <div class="a17-g">
       <div class="a17-win">
-        <div class="a17-bar"><i></i><i></i><i></i><span class="a17-url">https://ttj.adu.uz/ariza.php</span><button class="btn sm a17-f5" type="button" title="Refresh the page">F5</button></div>
+        <div class="a17-bar"><i></i><i></i><i></i><span class="a17-url">https://ttj.adu.uz/ariza.php</span><button class="btn sm a17-f5" type="button" title="Refresh the page">⟳ F5</button></div>
         <div class="a17-page"></div>
       </div>
       <div class="a17-side">
@@ -802,12 +802,12 @@ code{color:var(--accent)}
     var w=document.getElementById('a17-srv'); if(!w) return;
     var page=w.querySelector('.a17-page'), out=w.querySelector('pre.a17-out'), log=w.querySelector('.a17-log'), url=w.querySelector('.a17-url');
     var prg=w.querySelector('.a17-prg'), nEl=w.querySelector('.a17-n');
-    var FAK=[['','— tanlang —'],['kif','Kompyuter injiniringi'],['mat','Matematika'],['fil','Filologiya'],['tar','Tarix']];
+    var FAK=[['','— choose —'],['kif','Computer engineering'],['mat','Math'],['fil','Filologiya'],['tar','History']];
     var st={vals:{ism:'',email:'',telefon:'',yosh:'',fakultet:'',rozilik:false},xato:{},last:'GET',view:'form',tab:'req',panel:{req:'',post:'',val:'',res:''},n:0,lastBody:null};
     function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c];});}
     function enc(v){return encodeURIComponent(v).replace(/[!'()~]/g,function(c){return '%'+c.charCodeAt(0).toString(16).toUpperCase();}).replace(/%20/g,'+');}
     function addLog(t,c){var d=document.createElement('div'); if(c) d.className=c; d.textContent=t; log.appendChild(d); log.scrollTop=log.scrollHeight;}
-    function show(t){st.tab=t; w.querySelectorAll('.a17-tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);}); out.textContent=st.panel[t]||'(hali bo‘sh)';}
+    function show(t){st.tab=t; w.querySelectorAll('.a17-tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.t===t);}); out.textContent=st.panel[t]||'(still empty)';}
     w.querySelectorAll('.a17-tabs button').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.t);});});
     function field(lbl,name,ph){
       var v=st.vals[name], e=st.xato[name];
@@ -816,11 +816,11 @@ code{color:var(--accent)}
     function renderForm(){
       st.view='form';
       var opts=FAK.map(function(f){return '<option value="'+f[0]+'"'+(st.vals.fakultet===f[0]?' selected':'')+'>'+f[1]+'</option>';}).join('');
-      page.innerHTML='<b style="font-size:1.05rem">Application for a place in an RCT</b>'+
-        '<form novalidate>'+field('Ism familiya','ism','Aziza Karimova')+field('Email','email','aziza@mail.uz')+field('Telefon','telefon','+998 90 123 45 67')+field('Yosh','yosh','19')+
+      page.innerHTML='<b style="font-size:1.05rem">🏠 Application for a place in the student residence</b>'+
+        '<form novalidate>'+field('Full name','ism','Aziza Karimova')+field('Email','email','aziza@mail.uz')+field('Phone','telefon','+998 90 123 45 67')+field('Age','yosh','19')+
         '<label>Fakultet</label><select name="fakultet"'+(st.xato.fakultet?' class="a17-bad"':'')+'>'+opts+'</select>'+(st.xato.fakultet?'<span class="a17-err">'+esc(st.xato.fakultet)+'</span>':'')+
-        '<label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" name="rozilik"'+(st.vals.rozilik?' checked':'')+'> TTJ qoidalari bilan tanishdim</label>'+(st.xato.rozilik?'<span class="a17-err">'+esc(st.xato.rozilik)+'</span>':'')+
-        '<div style="margin-top:12px"><button class="btn sm primary" type="submit">Yuborish</button></div></form>';
+        '<label style="display:flex;gap:6px;align-items:center;font-weight:400"><input type="checkbox" name="rozilik"'+(st.vals.rozilik?' checked':'')+'> I have read the student residence rules</label>'+(st.xato.rozilik?'<span class="a17-err">'+esc(st.xato.rozilik)+'</span>':'')+
+        '<div style="margin-top:12px"><button class="btn sm primary" type="submit">Send</button></div></form>';
       page.querySelector('form').addEventListener('submit',function(ev){ev.preventDefault(); read(); send(false);});
     }
     function read(){
@@ -831,41 +831,41 @@ code{color:var(--accent)}
     function rules(v){
       var r=[], ism=v.ism.trim(), em=v.email.trim(), tel=v.telefon.replace(/[\s\-()]/g,''), y=v.yosh.trim();
       var yi=/^[+-]?(0|[1-9]\d*)$/.test(y)?parseInt(y,10):false;
-      r.push(['ism',"mb_strlen(trim($_POST['ism'])) >= 3",Array.from(ism).length>=3,'Name must be at least 3 characters long']);
-      r.push(['email',"filter_var($email, FILTER_VALIDATE_EMAIL) !== false",/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(em)&&em.indexOf('..')<0,'The email address is not valid']);
-      r.push(['telefon',"preg_match('/^\\+998\\d{9}$/', $telefon) === 1",/^\+998\d{9}$/.test(tel),'The phone should be set to + 998XXXXXXX']);
-      r.push(['yosh',"filter_var($yosh, FILTER_VALIDATE_INT, [16..35]) !== false",yi!==false&&yi>=16&&yi<=35,'Age 16 to 35 whole number']);
-      r.push(['fakultet',"in_array($fakultet, ['kif','mat','fil','tar'], true)",['kif','mat','fil','tar'].indexOf(v.fakultet)>=0,'Fakultetni tanlang']);
-      r.push(['rozilik',"isset($_POST['rozilik'])",v.rozilik,'Mark that you are familiar with the rules']);
+      r.push(['ism',"mb_strlen(trim($_POST['ism'])) >= 3",Array.from(ism).length>=3,'The name must have at least 3 letters']);
+      r.push(['email',"filter_var($email, FILTER_VALIDATE_EMAIL) !== false",/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(em)&&em.indexOf('..')<0,'The email address is invalid']);
+      r.push(['telefon',"preg_match('/^\\+998\\d{9}$/', $telefon) === 1",/^\+998\d{9}$/.test(tel),'The phone must look like +998XXXXXXXXX']);
+      r.push(['yosh',"filter_var($yosh, FILTER_VALIDATE_INT, [16..35]) !== false",yi!==false&&yi>=16&&yi<=35,'Age must be a whole number from 16 to 35']);
+      r.push(['fakultet',"in_array($fakultet, ['kif','mat','fil','tar'], true)",['kif','mat','fil','tar'].indexOf(v.fakultet)>=0,'Choose a faculty']);
+      r.push(['rozilik',"isset($_POST['rozilik'])",v.rozilik,'Tick that you have read the rules']);
       return r;
     }
     function send(resend){
       var v=st.vals, pairs=[['ism',v.ism],['email',v.email],['telefon',v.telefon],['yosh',v.yosh],['fakultet',v.fakultet]];
       if(v.rozilik) pairs.push(['rozilik','on']);
       var body=pairs.map(function(p){return p[0]+'='+enc(p[1]);}).join('&');
-      st.panel.req='POST /ariza.php HTTP/1.1\nHost: ttj.adu.uz\nContent-Type: application/x-www-form-urlencoded\nContent-Length: '+body.length+'\nCookie: PHPSESSID=7f3a…\n\n'+body+'\n\n// E’tibor bering: bo‘sh joy → «+», o‘zbekcha ‘ belgisi → %E2%80%98\n// Belgilanmagan checkbox so‘rovda umuman yo‘q.';
-      st.panel.post='print_r($_POST);\n\nArray\n(\n'+pairs.map(function(p){return '    ['+p[0]+'] => '+p[1];}).join('\n')+'\n)'+(v.rozilik?'':'\n\n// [rozilik] yo‘q — isset($_POST[\'rozilik\']) === false');
+      st.panel.req='POST /ariza.php HTTP/1.1\nHost: ttj.adu.uz\nContent-Type: application/x-www-form-urlencoded\nContent-Length: '+body.length+'\nCookie: PHPSESSID=7f3a…\n\n'+body+'\n\n// Note: space → “+”, the Uzbek ‘ character → %E2%80%98\n// An unchecked checkbox is not in the request at all.';
+      st.panel.post='print_r($_POST);\n\nArray\n(\n'+pairs.map(function(p){return '    ['+p[0]+'] => '+p[1];}).join('\n')+'\n)'+(v.rozilik?'':'\n\n// [rozilik] is absent: isset($_POST[\'rozilik\']) === false');
       var r=rules(v), x={};
       st.panel.val=r.map(function(q){ if(!q[2]) x[q[0]]=q[3]; return (q[2]?'✓ ':'✕ ')+q[1]+(q[2]?'':'\n    → $xatolar[\''+q[0]+'\'] = \''+q[3]+'\';'); }).join('\n')+'\n\ncount($xatolar) = '+Object.keys(x).length;
       st.xato=x; st.last='POST';
-      addLog((resend?'⟳ QAYTA ':'')+'POST /ariza.php ('+body.length+' bayt)',resend?'w':'');
+      addLog((resend?'⟳ REPEATED ':'')+'POST /ariza.php ('+body.length+' bytes)',resend?'w':'');
       if(Object.keys(x).length){
         st.panel.res='HTTP/1.1 200 OK\nContent-Type: text/html; charset=UTF-8\n\n<!-- forma QAYTA chiqarildi: -->\n<!-- • xato xabarlari maydonlar ostida -->\n<!-- • kiritilgan qiymatlar saqlangan (sticky) -->\n<!-- • har bir qiymat htmlspecialchars() dan o‘tgan -->\n<input name="ism" value="'+esc(v.ism)+'">';
-        addLog('← 200 OK: '+Object.keys(x).length+' error, form reappeared','b');
+        addLog('← 200 OK: '+Object.keys(x).length+' error(s), the form is shown again','b');
         renderForm(); url.textContent='https://ttj.adu.uz/ariza.php';
       } else {
         st.n++; nEl.textContent=st.n;
-        if(resend) addLog('⚠ Bazaga '+st.n+'-added entry same application repeated!','b'); else addLog('INSERT INTO arizalar … → id = '+st.n,'g');
+        if(resend) addLog('⚠ To the database '+st.n+'— record added: the same application was duplicated!','b'); else addLog('INSERT INTO arizalar … → id = '+st.n,'g');
         if(prg.checked){
-          st.panel.res='HTTP/1.1 303 See Other\nLocation: /rahmat.php\n\n// brauzer o‘zi yangi so‘rov yuboradi:\nGET /rahmat.php HTTP/1.1\nHost: ttj.adu.uz\n\nHTTP/1.1 200 OK\n<h2>Arizangiz qabul qilindi</h2>';
+          st.panel.res='HTTP/1.1 303 See Other\nLocation: /rahmat.php\n\n// the browser sends a new request itself:\nGET /rahmat.php HTTP/1.1\nHost: ttj.adu.uz\n\nHTTP/1.1 200 OK\n<h2>Your application has been accepted</h2>';
           addLog('← 303 See Other → Location: /rahmat.php','g'); addLog('GET /rahmat.php → 200 OK','g');
           st.last='GET'; url.textContent='https://ttj.adu.uz/rahmat.php';
         } else {
-          st.panel.res='HTTP/1.1 200 OK\n\n<h2>Arizangiz qabul qilindi</h2>\n\n// ⚠ Sahifa POST javobi sifatida ko‘rsatildi.\n// Manzil satrida hali ham /ariza.php, brauzer tarixida — POST.\n// F5 bosilsa, brauzer formani QAYTA yuborishni taklif qiladi.';
+          st.panel.res='HTTP/1.1 200 OK\n\n<h2>Your application has been accepted</h2>\n\n// ⚠ The page was shown as the response to POST.\n// The address bar still says /ariza.php, the browser history holds a POST.\n// On F5 the browser offers to submit the form AGAIN.';
           addLog('← 200 OK (no PRG): the page is a POST response','w'); url.textContent='https://ttj.adu.uz/ariza.php';
         }
         st.view='ok';
-        page.innerHTML='<div class="a17-ok"><b>✅ Your application has been accepted</b><p style="margin:6px 0 0">Thank you. '+esc(v.ism.trim())+'The result will be sent via Telegram.</p></div><p style="margin-top:12px"><button class="btn sm a17-new" type="button">New application</button></p>';
+        page.innerHTML='<div class="a17-ok"><b>✅ Your application has been accepted</b><p style="margin:6px 0 0">Thank you, '+esc(v.ism.trim())+'! The result will be sent via Telegram.</p></div><p style="margin-top:12px"><button class="btn sm a17-new" type="button">📝 New application</button></p>';
         page.querySelector('.a17-new').addEventListener('click',function(){ st.vals={ism:'',email:'',telefon:'',yosh:'',fakultet:'',rozilik:false}; st.xato={}; st.last='GET'; url.textContent='https://ttj.adu.uz/ariza.php'; addLog('GET /ariza.php → 200 OK (empty form)'); renderForm(); });
       }
       show(st.tab);
@@ -874,16 +874,16 @@ code{color:var(--accent)}
       var old=page.querySelector('.a17-dlg'); if(old) return;
       if(st.last==='POST'){
         var d=document.createElement('div'); d.className='a17-dlg';
-        d.innerHTML='<b>Confirm resending the form</b><p style="margin:6px 0">The information you entered will be resent. This action (such as a payment or an application) may be repeated.</p><button class="btn sm a17-yes" type="button">Continued</button> <button class="btn sm a17-no" type="button">Cancelled</button>';
+        d.innerHTML='<b>Confirm form resubmission</b><p style="margin:6px 0">The information you entered will be sent again. This action (for example a payment or an application) may be repeated.</p><button class="btn sm a17-yes" type="button">Continue</button> <button class="btn sm a17-no" type="button">Cancel</button>';
         page.appendChild(d);
         d.querySelector('.a17-yes').addEventListener('click',function(){ d.remove(); send(true); });
-        d.querySelector('.a17-no').addEventListener('click',function(){ d.remove(); addLog('F5 bekor qilindi'); });
+        d.querySelector('.a17-no').addEventListener('click',function(){ d.remove(); addLog('F5 cancelled'); });
       } else {
-        addLog('⟳ GET '+url.textContent.replace('https://ttj.adu.uz','')+' → 200 OK (safe update, nothing was duplicated)','g');
+        addLog('⟳ GET '+url.textContent.replace('https://ttj.adu.uz','')+' → 200 OK (refreshed safely, nothing was repeated)','g');
       }
     });
-    w.querySelector('.a17-demo').addEventListener('click',function(){ st.vals={ism:' Al ',email:'aziza@mail',telefon:'90 123 45 67',yosh:'15',fakultet:'',rozilik:false}; st.xato={}; renderForm(); addLog('(namuna to‘ldirildi — endi «Yuborish» ni bosing)'); });
-    w.querySelector('.a17-demo2').addEventListener('click',function(){ st.vals={ism:'Aziza Karimova',email:'aziza.karimova@mail.uz',telefon:'+998 (90) 123-45-67',yosh:'19',fakultet:'kif',rozilik:true}; st.xato={}; renderForm(); addLog('(namuna to‘ldirildi — endi «Yuborish» ni bosing)'); });
+    w.querySelector('.a17-demo').addEventListener('click',function(){ st.vals={ism:' Al ',email:'aziza@mail',telefon:'90 123 45 67',yosh:'15',fakultet:'',rozilik:false}; st.xato={}; renderForm(); addLog('(sample filled in: now press “Submit”)'); });
+    w.querySelector('.a17-demo2').addEventListener('click',function(){ st.vals={ism:'Aziza Karimova',email:'aziza.karimova@mail.uz',telefon:'+998 (90) 123-45-67',yosh:'19',fakultet:'kif',rozilik:true}; st.xato={}; renderForm(); addLog('(sample filled in: now press “Submit”)'); });
     renderForm();
   })();
   </script>
@@ -990,34 +990,34 @@ $ism = $email = $telefon = $yosh = <span class="ts">''</span>;
   (function(){
     var w=document.getElementById('a17-flt'); if(!w) return;
     var sel=w.querySelector('.a17-f'), inp=w.querySelector('.a17-v'), code=w.querySelector('.a17-code'), why=w.querySelector('.a17-why'), chips=w.querySelector('.a17-chips');
-    var NAMUNA={int:['12','12abc',' 42 ','012','0','-7','+5','3.0'],intr:['16','35','36','15','20','0'],float:['3.5','3,5','1e3','.5','abc'],email:['aziza@mail.uz','aziza@@mail.uz',' aziza@mail.uz','ali.vali@adu.uz','ali@mail..uz is'],url:['https://my.gov.uz','my.gov.uz','http://localhost/lab17','javascript:alert(1)'],bool:['yes','on','1','true','no','0','','salom']};
+    var NAMUNA={int:['12','12abc',' 42 ','012','0','-7','+5','3.0'],intr:['16','35','36','15','20','0'],float:['3.5','3,5','1e3','.5','abc'],email:['aziza@mail.uz','aziza@@mail.uz',' aziza@mail.uz','ali.vali@adu.uz','ali@mail..uz'],url:['https://my.gov.uz','my.gov.uz','http://localhost/lab17','javascript:alert(1)'],bool:['yes','on','1','true','no','0','','salom']};
     function tr(s){return s.replace(/^[ \t\n\r\v\f]+|[ \t\n\r\v\f]+$/g,'');}
     function vd(v){ if(v===false) return 'bool(false)'; if(v===true) return 'bool(true)'; if(v&&typeof v==='object') return (v.isInt?'int(':'float(')+v.n+')'; return 'string('+new TextEncoder().encode(v).length+') "'+v+'"'; }
     function run(f,s){
       var t=tr(s);
       if(f==='int'||f==='intr'){
-        if(!/^[+-]?(0|[1-9][0-9]*)$/.test(t)) return [false, t===''?'The blank row is not an integer.':(/^[+-]?0[0-9]+$/.test(t)?'A number (012) with a 0 at the beginning is not considered an integer (eight requires a separate flag).':(/^[+-]?[0-9]*[.,eE]/.test(t)?'An integer is expected: a dot, comma or degree sign.':'There\'s an infinite number of characters PHP doesn\'t cut 12abc into 12, it just rejects them altogether.'))];
+        if(!/^[+-]?(0|[1-9][0-9]*)$/.test(t)) return [false, t===''?'An empty string is not an integer.':(/^[+-]?0[0-9]+$/.test(t)?'A number with a leading 0 (012) is not accepted as an integer (octal needs a separate flag).':(/^[+-]?[0-9]*[.,eE]/.test(t)?'An integer was expected: there is a dot, comma or exponent sign.':'There are non-numeric characters: PHP does not cut “12abc” down to 12, it rejects it entirely.'))];
         var n=parseInt(t,10);
-        if(f==='intr'&&(n<16||n>35)) return [false,'Son to‘g‘ri, lekin min_range=16 / max_range=35 oralig‘idan tashqarida.'];
-        return [{n:n,isInt:true}, n===0?'Diqqat: natija int(0). «if (!$y)» deb yozsangiz, bu to‘g‘ri qiymat xato deb topiladi! Har doim «=== false» bilan solishtiring.':(s!==t?'Spaces at the beginning/end are ignored.':'Butun son.')];
+        if(f==='intr'&&(n<16||n>35)) return [false,'The number is valid but outside the min_range=16 / max_range=35 range.'];
+        return [{n:n,isInt:true}, n===0?'Careful: the result is int(0). If you write “if (!$y)”, this valid value will be treated as an error! Always compare with “=== false”.':(s!==t?'Leading/trailing spaces were ignored.':'An integer.')];
       }
       if(f==='float'){
-        if(!/^[+-]?((\d+(\.\d*)?)|(\.\d+))([eE][+-]?\d+)?$/.test(t)) return [false, t.indexOf(',')>=0?'The fraction is waiting for the PHP dot with a comma (or FILTER_FLAG_ALLOW_THOUSAND and decimal option).':'Not a real number.'];
-        var x=parseFloat(t); return [{n:(Number.isInteger(x)?String(x):String(x)),isInt:false},'Haqiqiy son.'];
+        if(!/^[+-]?((\d+(\.\d*)?)|(\.\d+))([eE][+-]?\d+)?$/.test(t)) return [false, t.indexOf(',')>=0?'The fraction is written with a comma; PHP expects a dot (or FILTER_FLAG_ALLOW_THOUSAND and the decimal option).':'Not a real number.'];
+        var x=parseFloat(t); return [{n:(Number.isInteger(x)?String(x):String(x)),isInt:false},'A real number.'];
       }
       if(f==='email'){
         var ok=/^[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+(\.[A-Za-z0-9!#$%&'*+\/=?^_`{|}~-]+)*@[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$/.test(s);
-        return ok?[s,'The email format is correct the result is the original line itself.']:[false, s!==t?'Email filtri bo‘shliqlarni o‘zi olib tashlamaydi — avval trim() qiling.':'Email formati buzilgan (ikkita @, ketma-ket nuqtalar, domen yo‘q va h.k.).'];
+        return ok?[s,'The email format is valid: the result is the original string.']:[false, s!==t?'The email filter does not strip spaces itself: use trim() first.':'The email format is broken (two @, consecutive dots, no domain and so on).'];
       }
       if(f==='url'){
         var m=/^([a-z][a-z0-9+.-]*):\/\/([^\s\/?#]+)([^\s]*)$/i.exec(s);
-        return m?[s,'The URL structure is correct (schema + host). Note: the filter does not verify that it is https if necessary, check separately.']:[false, /^javascript:/i.test(s)?'javascript: has no host rejected. But check the schema yourself before referencing any URL that comes with a schema!':'No schema (https://) or host.'];
+        return m?[s,'The URL structure is valid (scheme + host). Note: the filter does not check for “https” — check separately if needed.']:[false, /^javascript:/i.test(s)?'“javascript:” has no host, so it was rejected. But before putting a URL with any scheme into a link, check the scheme yourself!':'No scheme (https://) or no host.'];
       }
       if(f==='bool'){
         var l=t.toLowerCase();
-        if(['1','true','on','yes'].indexOf(l)>=0) return [true,'1, true, on, yes → true.'];
-        if(['0','false','off','no',''].indexOf(l)>=0) return [false,'0, false, off, no and empty row → false.'];
-        return [false,'Logical value is not → false. The FILTER_NULL_ON_FAILURE flag returns NULL, and you can distinguish false from incorrect.'];
+        if(['1','true','on','yes'].indexOf(l)>=0) return [true,'“1, true, on, yes” → true.'];
+        if(['0','false','off','no',''].indexOf(l)>=0) return [false,'“0, false, off, no” and an empty string → false.'];
+        return [false,'Not a boolean → false. With the FILTER_NULL_ON_FAILURE flag it returns NULL, so you can tell “false” from “invalid value”.'];
       }
     }
     var NOM={int:'FILTER_VALIDATE_INT',intr:"FILTER_VALIDATE_INT, ['options' => ['min_range' => 16, 'max_range' => 35]]",float:'FILTER_VALIDATE_FLOAT',email:'FILTER_VALIDATE_EMAIL',url:'FILTER_VALIDATE_URL',bool:'FILTER_VALIDATE_BOOLEAN'};
@@ -1031,7 +1031,7 @@ $ism = $email = $telefon = $yosh = <span class="ts">''</span>;
     }
     function chipsUpd(){
       chips.innerHTML='';
-      NAMUNA[sel.value].forEach(function(v){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=v===''?'(bo‘sh)':'"'+v+'"'; b.addEventListener('click',function(){inp.value=v; upd();}); chips.appendChild(b); });
+      NAMUNA[sel.value].forEach(function(v){ var b=document.createElement('button'); b.type='button'; b.className='btn sm'; b.textContent=v===''?'(empty)':'"'+v+'"'; b.addEventListener('click',function(){inp.value=v; upd();}); chips.appendChild(b); });
     }
     sel.addEventListener('change',function(){chipsUpd(); inp.value=NAMUNA[sel.value][0]; upd();});
     inp.addEventListener('input',upd);
@@ -1041,11 +1041,11 @@ $ism = $email = $telefon = $yosh = <span class="ts">''</span>;
 
   <h3>Test cases: predict first, then check</h3>
   <div class="w-trials" data-title="What does PHP do?"><script type="application/json">
-  [{"t":"Yo‘q kalit","task":"<p>Formada <code>telefon</code> maydoni umuman yo‘q edi. Kod:</p><pre class=\"code\">$tel = $_POST['telefon'];\necho strlen($tel);</pre>","predict":{"q":"What will happen in PHP 8?","o":["It's 0 with no message","Warning: Undefined array key \"telefon\", keyin 0","Fatal error, script is stopped","null chiqadi"],"a":1},"result":"<b>Warning: Undefined array key \"telefon\"</b>, so‘ng <code>0</code>","why":"PHP 8 da mavjud bo‘lmagan kalitga murojaat — ogohlantirish (Warning). Qiymat <code>null</code> bo‘ladi, <code>strlen(null)</code> esa 0 (PHP 8.1+ da yana «Deprecated» ham chiqadi).","more":"Har doim <code>$_POST['telefon'] ?? ''</code> yozing."},
-   {"t":"empty() tuzog‘i","task":"<pre class=\"code\">$_POST['bolalar'] = '0';   // «nechta farzandingiz bor?»\nif (empty($_POST['bolalar'])) {\n    echo 'Maydon to‘ldirilmagan!';\n}</pre>","predict":{"q":"What is displayed on the screen?","o":["Hech narsa","Maydon to‘ldirilmagan!","0","Error"],"a":1},"result":"<code>Maydon to‘ldirilmagan!</code>","why":"<code>empty()</code> uchun <code>'0'</code> satri ham «bo‘sh» hisoblanadi. Foydalanuvchi to‘g‘ri javob (0) bergan bo‘lsa ham, xato chiqadi.","more":"To‘ldirilganlikni <code>trim($x) === ''</code> bilan tekshiring."},
-   {"t":"Chiqishni himoyalash","task":"<pre class=\"code\">$ism = '&lt;b&gt;Ali&lt;/b&gt; \"Vali\"';\necho htmlspecialchars($ism);</pre>","predict":{"q":"What will appear in the page view source?","o":["<code>&lt;b&gt;Ali&lt;/b&gt; \"Vali\"</code>","<code>&amp;lt;b&amp;gt;Ali&amp;lt;/b&amp;gt; &amp;quot;Vali&amp;quot;</code>","<code>Ali Vali</code>","Bo‘sh satr"],"a":1},"result":"<code>&amp;lt;b&amp;gt;Ali&amp;lt;/b&amp;gt; &amp;quot;Vali&amp;quot;</code> — brauzerda esa matn sifatida <code>&lt;b&gt;Ali&lt;/b&gt; \"Vali\"</code>","why":"Symbols become entities: the browser displays them as plain text instead of tags."},
-   {"t":"Belgilanmagan checkbox","task":"<pre class=\"code\">&lt;input type=\"checkbox\" name=\"obuna\" value=\"ha\"&gt;\n// foydalanuvchi belgilamadi va yubordi\nvar_dump(isset($_POST['obuna']));</pre>","predict":{"q":"Natija?","o":["bool(true)","bool(false)","string(0) \"\"","string(2) \"ha\""],"a":1},"result":"<code>bool(false)</code>","why":"There is no key in the unchecked checkbox query.","more":"Shuning uchun «roziman» kabi maydonlar <code>isset()</code> bilan tekshiriladi."},
-   {"t":"exit unutilsa","task":"<pre class=\"code\">if (!$xatolar) {\n    header('Location: rahmat.php', true, 303);\n}\necho 'Forma: …';\n// pastda yana 200 qator HTML</pre>","predict":{"q":"Nima bo‘ladi?","o":["Hech narsa — header() skriptni to‘xtatadi","The browser is redirected, but the server still executes the code below","Error: Location is incorrect","Page opens twice"],"a":1},"result":"Run the script to completion","why":"<code>header()</code> faqat sarlavhani qo‘shadi, skriptni to‘xtatmaydi. Pastda bazaga yozish yoki maxfiy ma’lumot chiqarish bo‘lsa, u ham bajariladi.","more":"<code>header('Location: …'); exit;</code> — doim juft."}]
+  [{"t":"A missing key","task":"<p>The form had no <code>telefon</code> field at all. The code:</p><pre class=\"code\">$tel = $_POST['telefon'];\necho strlen($tel);</pre>","predict":{"q":"What happens in PHP 8?","o":["0 is printed with no message","Warning: Undefined array key \"telefon\", then 0","Fatal error, the script stops","null is printed"],"a":1},"result":"<b>Warning: Undefined array key \"telefon\"</b>, then <code>0</code>","why":"In PHP 8, accessing a missing key raises a Warning. The value is <code>null</code> and <code>strlen(null)</code> is 0 (in PHP 8.1+ a “Deprecated” also appears).","more":"Always write <code>$_POST['telefon'] ?? ''</code>."},
+   {"t":"The empty() trap","task":"<pre class=\"code\">$_POST['bolalar'] = '0';   // «nechta farzandingiz bor?»\nif (empty($_POST['bolalar'])) {\n    echo 'Maydon to‘ldirilmagan!';\n}</pre>","predict":{"q":"What is displayed on the screen?","o":["Nothing","Maydon to‘ldirilmagan!","0","Error"],"a":1},"result":"<code>Maydon to‘ldirilmagan!</code>","why":"For <code>empty()</code> the string <code>'0'</code> also counts as “empty”. Even if the user gave the right answer (0), an error appears.","more":"Check whether it is filled in with <code>trim($x) === ''</code>."},
+   {"t":"Output escaping","task":"<pre class=\"code\">$ism = '&lt;b&gt;Ali&lt;/b&gt; \"Vali\"';\necho htmlspecialchars($ism);</pre>","predict":{"q":"What is seen in the page source (View Source)?","o":["<code>&lt;b&gt;Ali&lt;/b&gt; \"Vali\"</code>","<code>&amp;lt;b&amp;gt;Ali&amp;lt;/b&amp;gt; &amp;quot;Vali&amp;quot;</code>","<code>Ali Vali</code>","An empty string"],"a":1},"result":"<code>&amp;lt;b&amp;gt;Ali&amp;lt;/b&amp;gt; &amp;quot;Vali&amp;quot;</code> — and the browser shows it as the text <code>&lt;b&gt;Ali&lt;/b&gt; \"Vali\"</code>","why":"The characters became entities: the browser shows them as plain text, not tags. Neither the bold nor the script works."},
+   {"t":"Unchecked checkbox","task":"<pre class=\"code\">&lt;input type=\"checkbox\" name=\"obuna\" value=\"ha\"&gt;\n// the user did not tick it and submitted\nvar_dump(isset($_POST['obuna']));</pre>","predict":{"q":"Result?","o":["bool(true)","bool(false)","string(0) \"\"","string(2) \"ha\""],"a":1},"result":"<code>bool(false)</code>","why":"An unchecked checkbox is not in the request at all: the key does not exist.","more":"That is why fields like “I agree” are checked with <code>isset()</code>."},
+   {"t":"If exit is forgotten","task":"<pre class=\"code\">if (!$xatolar) {\n    header('Location: rahmat.php', true, 303);\n}\necho 'Forma: …';\n// pastda yana 200 qator HTML</pre>","predict":{"q":"What happens?","o":["Nothing: header() stops the script","The browser is redirected, but the server still runs the code below","Error: the Location is wrong","The page opens twice"],"a":1},"result":"The script runs to the end","why":"<code>header()</code> only adds a header; it does not stop the script. If there is database writing or output of secret data below, that runs too.","more":"<code>header('Location: …'); exit;</code> — always as a pair."}]
   </script></div>
 </section>
 
@@ -1078,10 +1078,10 @@ document.addEventListener('submit', function (e) {
   <script type="application/json" class="talablar">[
    {"sel":"form[method=post i]","nom":"method=\"post\""},
    {"sel":"form[action='ariza.php']","nom":"action=\"ariza.php\""},
-   {"js":"return ['ism','email','telefon','yosh'].every(function(n){return !!document.querySelector('form input[name='+n+']');});","nom":"Name in four fields: name, email, phone, age"},
-   {"js":"return !!document.querySelector('input[name=email][type=email]') && !!document.querySelector('input[name=telefon][type=tel]') && !!document.querySelector('input[name=yosh][type=number]');","nom":"Types of matches: email, wire, number"},
-   {"js":"var ins=document.querySelectorAll('form input'); if(ins.length<4) return false; for(var i=0;i<ins.length;i++){ if(!ins[i].id || !document.querySelector('label[for=\"'+ins[i].id+'\"]')) return false; } return true;","nom":"Each field has an id number and a label for associated with it"},
-   {"js":"var b=document.querySelector('form button'); return !!b && b.getAttribute('type')==='submit';","nom":"Tugmada aniq type=\"submit\""}
+   {"js":"return ['ism','email','telefon','yosh'].every(function(n){return !!document.querySelector('form input[name='+n+']');});","nom":"name on four fields: ism, email, telefon, yosh"},
+   {"js":"return !!document.querySelector('input[name=email][type=email]') && !!document.querySelector('input[name=telefon][type=tel]') && !!document.querySelector('input[name=yosh][type=number]');","nom":"Matching types: email, tel, number"},
+   {"js":"var ins=document.querySelectorAll('form input'); if(ins.length<4) return false; for(var i=0;i<ins.length;i++){ if(!ins[i].id || !document.querySelector('label[for=\"'+ins[i].id+'\"]')) return false; } return true;","nom":"Every field has an id and a linked label for"},
+   {"js":"var b=document.querySelector('form button'); return !!b && b.getAttribute('type')==='submit';","nom":"explicit type=\"submit\" on the button"}
   ]</script>
   <script type="text/plain" class="yechim">
 <h3>🏠 TTJ’ga ariza</h3>
@@ -1115,12 +1115,12 @@ document.addEventListener('submit', function (e) {
 });
   </script>
   <script type="application/json" class="talablar">[
-   {"sel":"input[name=ism][required][minlength='3']","nom":"ism: required va minlength=\"3\""},
-   {"sel":"input[name=email][type=email][required]","nom":"email: type=email va required"},
-   {"js":"var t=document.querySelector('input[name=telefon]'); if(!t||!t.getAttribute('pattern')) return false; var r=[]; ['901234567','+998901234567','+99890123456','+9989012345678','+998 90 123 45 67'].forEach(function(v){t.value=v; r.push(t.checkValidity());}); t.value=''; return !r[0]&&r[1]&&!r[2]&&!r[3]&&!r[4];","nom":"telephone pattern: only +998 and exactly 9 digits"},
-   {"js":"var t=document.querySelector('input[name=telefon]'); return !!t && (t.getAttribute('placeholder')||'').indexOf('+998')===0 && (t.getAttribute('title')||'').length>5;","nom":"phone: placeholder +998... and explanatory title"},
-   {"js":"var y=document.querySelector('input[name=yosh]'); if(!y) return false; var r=[]; ['15','16','35','36'].forEach(function(v){y.value=v; r.push(y.checkValidity());}); y.value=''; return !r[0]&&r[1]&&r[2]&&!r[3];","nom":"Age: 16 and 35 accepted, 15 and 36 rejected (min/max)"},
-   {"js":"var f=document.querySelector('form'); return !!f && !f.noValidate;","nom":"Form does not have novalidate (browser verification enabled)"}
+   {"sel":"input[name=ism][required][minlength='3']","nom":"ism: required and minlength=\"3\""},
+   {"sel":"input[name=email][type=email][required]","nom":"email: type=email and required"},
+   {"js":"var t=document.querySelector('input[name=telefon]'); if(!t||!t.getAttribute('pattern')) return false; var r=[]; ['901234567','+998901234567','+99890123456','+9989012345678','+998 90 123 45 67'].forEach(function(v){t.value=v; r.push(t.checkValidity());}); t.value=''; return !r[0]&&r[1]&&!r[2]&&!r[3]&&!r[4];","nom":"telefon pattern: only +998 and exactly 9 digits"},
+   {"js":"var t=document.querySelector('input[name=telefon]'); return !!t && (t.getAttribute('placeholder')||'').indexOf('+998')===0 && (t.getAttribute('title')||'').length>5;","nom":"telefon: placeholder “+998…” and an explanatory title"},
+   {"js":"var y=document.querySelector('input[name=yosh]'); if(!y) return false; var r=[]; ['15','16','35','36'].forEach(function(v){y.value=v; r.push(y.checkValidity());}); y.value=''; return !r[0]&&r[1]&&r[2]&&!r[3];","nom":"yosh: 16 and 35 accepted, 15 and 36 rejected (min/max)"},
+   {"js":"var f=document.querySelector('form'); return !!f && !f.noValidate;","nom":"The form has no novalidate (browser validation is on)"}
   ]</script>
   <script type="text/plain" class="yechim">
 <h3>🏠 TTJ’ga ariza</h3>
@@ -1156,13 +1156,13 @@ document.getElementById('kirit').addEventListener('input', yangila);
 yangila();
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"return typeof window.tozala==='function';","nom":"has a cleaning function"},
-   {"js":"return window.tozala('<b>Ali</b>')==='&lt;b&gt;Ali&lt;/b&gt;';","nom":"< va > → &lt; va &gt;"},
+   {"js":"return typeof window.tozala==='function';","nom":"The tozala function exists"},
+   {"js":"return window.tozala('<b>Ali</b>')==='&lt;b&gt;Ali&lt;/b&gt;';","nom":"< va > → &lt; and &gt;"},
    {"js":"return window.tozala('Tom & Jerry')==='Tom &amp; Jerry';","nom":"& → &amp;"},
-   {"js":"return window.tozala('\"salom\"')==='&quot;salom&quot;' && window.tozala(\"O'Brien\")==='O&#039;Brien';","nom":"Qo‘shtirnoqlar: \" → &quot;, ' → &#039;"},
-   {"js":"return window.tozala('&lt;')==='&amp;lt;';","nom":"& birinchi almashtiriladi (&lt; → &amp;lt;, PHP kabi)"},
-   {"js":"return window.tozala('Oydin ko‘li, 2026-yil')==='Oydin ko‘li, 2026-yil';","nom":"Plain text and English ' will not change"},
-   {"js":"var j=document.getElementById('jonli'); return !!j && j.querySelector('b')===null;","nom":"#jonli da <b> teg sifatida ishlamaydi"}
+   {"js":"return window.tozala('\"salom\"')==='&quot;salom&quot;' && window.tozala(\"O'Brien\")==='O&#039;Brien';","nom":"Quotes: \" → &quot;, ' → &#039;"},
+   {"js":"return window.tozala('&lt;')==='&amp;lt;';","nom":"& is replaced first (&lt; → &amp;lt;, as in PHP)"},
+   {"js":"return window.tozala('Oydin ko‘li, 2026-yil')==='Oydin ko‘li, 2026-yil';","nom":"Plain text and the Uzbek ‘ are unchanged"},
+   {"js":"var j=document.getElementById('jonli'); return !!j && j.querySelector('b')===null;","nom":"In #jonli, <b> does not work as a tag"}
   ]</script></div>
   <details class="qa"><summary>💡 Solution (JS): try it yourself first</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">tozala</span>(s) {
@@ -1198,11 +1198,11 @@ holat();
   </script>
   <script type="application/json" class="talablar">[
    {"js":"return typeof window.emailTogri==='function' && typeof window.telefonTogri==='function';","nom":"Both functions exist"},
-   {"js":"return window.emailTogri('aziza@mail.uz')===true && window.emailTogri('  ali.vali@adu.uz ')===true;","nom":"E-mails valid (including outer space) → true"},
-   {"js":"return ['aziza@mail','aziza.mail.uz','a b@mail.uz','a@@mail.uz','@mail.uz','aziza@mail.u'].every(function(x){return window.emailTogri(x)===false;});","nom":"Invalid emails → false (one, @ you, empty, two @, ...)"},
-   {"js":"return window.telefonTogri('+998901234567')===true && window.telefonTogri('+998 (90) 123-45-67')===true && window.telefonTogri(' +998 90 123 45 67 ')===true;","nom":"True numbers (hollow, bracketed, with dashes) → true"},
-   {"js":"return ['901234567','+99890123456','+9989012345678','+998 90 123 45 6a','998901234567'].every(function(x){return window.telefonTogri(x)===false;});","nom":"Wrong numbers → false"},
-   {"js":"return window.emailTogri('ALI@MAIL.UZ')===true;","nom":"Large letter email is also accepted"}
+   {"js":"return window.emailTogri('aziza@mail.uz')===true && window.emailTogri('  ali.vali@adu.uz ')===true;","nom":"Valid emails (even with surrounding spaces) → true"},
+   {"js":"return ['aziza@mail','aziza.mail.uz','a b@mail.uz','a@@mail.uz','@mail.uz','aziza@mail.u'].every(function(x){return window.emailTogri(x)===false;});","nom":"Invalid emails → false (no zone, no @, space, two @, ...)"},
+   {"js":"return window.telefonTogri('+998901234567')===true && window.telefonTogri('+998 (90) 123-45-67')===true && window.telefonTogri(' +998 90 123 45 67 ')===true;","nom":"Valid phone numbers (with spaces, brackets, dashes) → true"},
+   {"js":"return ['901234567','+99890123456','+9989012345678','+998 90 123 45 6a','998901234567'].every(function(x){return window.telefonTogri(x)===false;});","nom":"Invalid phone numbers → false"},
+   {"js":"return window.emailTogri('ALI@MAIL.UZ')===true;","nom":"An email in capital letters is accepted too"}
   ]</script></div>
   <details class="qa"><summary>💡 Solution (JS)</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">emailTogri</span>(s) {
@@ -1231,12 +1231,12 @@ document.getElementById('sinov').textContent = JSON.stringify(
   tekshirForma({ ism: ' Al ', email: 'x@y', telefon: '+998901234567', yosh: '15', fakultet: '' }), null, 2);
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var r=window.tekshirForma({ism:'Aziza',email:'aziza@mail.uz',telefon:'+998 90 123 45 67',yosh:'19',fakultet:'kif'}); return !!r && typeof r==='object' && Object.keys(r).length===0;","nom":"True data → empty object"},
-   {"js":"var r=window.tekshirForma({}); return Object.keys(r).length===5;","nom":"Empty object (no keys) → 5 errors, the program will not crash"},
-   {"js":"var r=window.tekshirForma({ism:'  Al  ',email:'aziza@mail.uz',telefon:'+998901234567',yosh:'20',fakultet:'mat'}); return r.ism==='Ism kamida 3 harf' && Object.keys(r).length===1;","nom":"name: checked after trim, message clear"},
-   {"js":"var r=window.tekshirForma({ism:'Aziza',email:'aziza@mail',telefon:'90 123',yosh:'20',fakultet:'mat'}); return r.email==='Email noto‘g‘ri' && r.telefon==='Telefon formati: +998XXXXXXXXX';","nom":"e-mail and phone messages clear"},
-   {"js":"var b={ism:'Aziza',email:'a@b.uz',telefon:'+998901234567',fakultet:'mat'}; function y(v){b.yosh=v; return !window.tekshirForma(b).yosh;} return y('16')&&y('35')&&y(' 20 ')&&!y('15')&&!y('36')&&!y('20a')&&!y('')&&!y('2.5');","nom":"yosh: 16 va 35 — to‘g‘ri; 15, 36, 20a, 2.5, bo‘sh — xato"},
-   {"js":"var r=window.tekshirForma({ism:'Aziza',email:'a@b.uz',telefon:'+998901234567',yosh:'20',fakultet:''}); return r.fakultet==='Fakultetni tanlang';","nom":"Faculty not selected Message"}
+   {"js":"var r=window.tekshirForma({ism:'Aziza',email:'aziza@mail.uz',telefon:'+998 90 123 45 67',yosh:'19',fakultet:'kif'}); return !!r && typeof r==='object' && Object.keys(r).length===0;","nom":"Valid data → an empty object"},
+   {"js":"var r=window.tekshirForma({}); return Object.keys(r).length===5;","nom":"An empty object (no keys) → 5 errors, the program does not crash"},
+   {"js":"var r=window.tekshirForma({ism:'  Al  ',email:'aziza@mail.uz',telefon:'+998901234567',yosh:'20',fakultet:'mat'}); return r.ism==='Ism kamida 3 harf' && Object.keys(r).length===1;","nom":"ism: checked after trim, clear message"},
+   {"js":"var r=window.tekshirForma({ism:'Aziza',email:'aziza@mail',telefon:'90 123',yosh:'20',fakultet:'mat'}); return r.email==='Email noto‘g‘ri' && r.telefon==='Telefon formati: +998XXXXXXXXX';","nom":"clear email and phone messages"},
+   {"js":"var b={ism:'Aziza',email:'a@b.uz',telefon:'+998901234567',fakultet:'mat'}; function y(v){b.yosh=v; return !window.tekshirForma(b).yosh;} return y('16')&&y('35')&&y(' 20 ')&&!y('15')&&!y('36')&&!y('20a')&&!y('')&&!y('2.5');","nom":"yosh: 16 and 35 are valid; 15, 36, 20a, 2.5, empty are errors"},
+   {"js":"var r=window.tekshirForma({ism:'Aziza',email:'a@b.uz',telefon:'+998901234567',yosh:'20',fakultet:''}); return r.fakultet==='Fakultetni tanlang';","nom":"If no faculty is chosen: a message"}
   ]</script></div>
   <details class="qa"><summary>💡 Solution (JS)</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">tekshirForma</span>(d) {
@@ -1293,12 +1293,12 @@ forma.addEventListener('submit', function (e) {
 });
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"var f=document.getElementById('ariza'); var ev=new window.Event('submit',{cancelable:true,bubbles:true}); f.dispatchEvent(ev); return ev.defaultPrevented;","nom":"The form page cannot be reloaded (preventDefault)"},
+   {"js":"var f=document.getElementById('ariza'); var ev=new window.Event('submit',{cancelable:true,bubbles:true}); f.dispatchEvent(ev); return ev.defaultPrevented;","nom":"The form does not reload the page (preventDefault)"},
    {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','Al'); s('email','x'); s('telefon','123'); s('yosh','40'); s('fakultet',''); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelector('.xato[data-for=email]').textContent==='Email noto‘g‘ri' && document.querySelector('.xato[data-for=fakultet]').textContent==='Fakultetni tanlang';","nom":"Error messages appear under their own field"},
-   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','Al'); s('email','x'); s('telefon','123'); s('yosh','40'); s('fakultet',''); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return f.elements.ism.classList.contains('notogri') && f.elements.yosh.classList.contains('notogri');","nom":"Wrong class on empty areas"},
-   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','Al'); s('email','x'); s('telefon','1'); s('yosh','1'); s('fakultet',''); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); s('ism','Aziza'); s('email','aziza@mail.uz'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelector('.xato[data-for=ism]').textContent==='' && !f.elements.ism.classList.contains('notogri') && !f.elements.email.classList.contains('notogri') && f.elements.telefon.classList.contains('notogri') && !f.hidden;","nom":"Deletes the message and class of the corrected field, while the shape is still visible"},
-   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','<b>Aziza</b>'); s('email','aziza@mail.uz'); s('telefon','+998 90 123 45 67'); s('yosh','19'); s('fakultet','kif'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var m=document.getElementById('muvaffaqiyat'); return m.querySelector('b')===null && m.textContent.indexOf('<b>Aziza</b>')>=0;","nom":"Success message with textContent (HTML not supported)"},
-   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','  Aziza '); s('email','aziza@mail.uz'); s('telefon','+998901234567'); s('yosh','19'); s('fakultet','kif'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var m=document.getElementById('muvaffaqiyat'); return f.hidden===true && m.hidden===false && m.textContent==='Rahmat, Aziza! Arizangiz qabul qilindi.';","nom":"In the correct data: The form is hidden, and Thank you, Santa! ... appears."}
+   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','Al'); s('email','x'); s('telefon','123'); s('yosh','40'); s('fakultet',''); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return f.elements.ism.classList.contains('notogri') && f.elements.yosh.classList.contains('notogri');","nom":"Fields with errors get the notogri class"},
+   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','Al'); s('email','x'); s('telefon','1'); s('yosh','1'); s('fakultet',''); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); s('ism','Aziza'); s('email','aziza@mail.uz'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelector('.xato[data-for=ism]').textContent==='' && !f.elements.ism.classList.contains('notogri') && !f.elements.email.classList.contains('notogri') && f.elements.telefon.classList.contains('notogri') && !f.hidden;","nom":"The message and class of a corrected field are removed; the form is still visible"},
+   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','<b>Aziza</b>'); s('email','aziza@mail.uz'); s('telefon','+998 90 123 45 67'); s('yosh','19'); s('fakultet','kif'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var m=document.getElementById('muvaffaqiyat'); return m.querySelector('b')===null && m.textContent.indexOf('<b>Aziza</b>')>=0;","nom":"The success message is set with textContent (HTML does not work)"},
+   {"js":"var f=document.getElementById('ariza'); function s(n,v){f.elements[n].value=v;} s('ism','  Aziza '); s('email','aziza@mail.uz'); s('telefon','+998901234567'); s('yosh','19'); s('fakultet','kif'); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var m=document.getElementById('muvaffaqiyat'); return f.hidden===true && m.hidden===false && m.textContent==='Rahmat, Aziza! Arizangiz qabul qilindi.';","nom":"With valid data: the form is hidden and “Rahmat, Aziza! …” appears"}
   ]</script></div>
   <details class="qa"><summary>💡 Solution (JS, inside submit)</summary>
 <pre class="code">forma.addEventListener(<span class="ts">'submit'</span>, <span class="tk">function</span> (e) {
@@ -1344,12 +1344,12 @@ document.getElementById('f').innerHTML = html;
 document.getElementById('kod').textContent = html;
   </script>
   <script type="application/json" class="talablar">[
-   {"js":"return typeof window.maydon==='function';","nom":"there is a square function"},
-   {"js":"return window.maydon('ism','Aziza','')==='<input name=\"ism\" value=\"Aziza\">';","nom":"Oddiy qiymat: <input name=\"ism\" value=\"Aziza\">"},
-   {"js":"return window.maydon('yosh',undefined,'')==='<input name=\"yosh\" value=\"\">' && window.maydon('yosh',null)==='<input name=\"yosh\" value=\"\">';","nom":"undefined/null qiymat → value=\"\""},
-   {"js":"return window.maydon('ism','\"><b>x</b>','')==='<input name=\"ism\" value=\"&quot;&gt;&lt;b&gt;x&lt;/b&gt;\">';","nom":"The value is cleared: cannot be removed from the attribute"},
-   {"js":"return window.maydon('email','a@b','Email noto‘g‘ri')==='<input name=\"email\" value=\"a@b\"><small class=\"xato\">Email noto‘g‘ri</small>';","nom":"Xato bo‘lsa — small.xato darhol qo‘shiladi"},
-   {"js":"var f=document.getElementById('f'); return !!f.querySelector('input[name=ism]') && f.querySelector('b')===null && f.querySelector('input[name=ism]').value==='Al\"><b>hack</b>';","nom":"On the page, attack text stands as a value rather than a tag"}
+   {"js":"return typeof window.maydon==='function';","nom":"The maydon function exists"},
+   {"js":"return window.maydon('ism','Aziza','')==='<input name=\"ism\" value=\"Aziza\">';","nom":"Plain value: <input name=\"ism\" value=\"Aziza\">"},
+   {"js":"return window.maydon('yosh',undefined,'')==='<input name=\"yosh\" value=\"\">' && window.maydon('yosh',null)==='<input name=\"yosh\" value=\"\">';","nom":"undefined/null value → value=\"\""},
+   {"js":"return window.maydon('ism','\"><b>x</b>','')==='<input name=\"ism\" value=\"&quot;&gt;&lt;b&gt;x&lt;/b&gt;\">';","nom":"The value is cleaned: you cannot “escape” from the attribute"},
+   {"js":"return window.maydon('email','a@b','Email noto‘g‘ri')==='<input name=\"email\" value=\"a@b\"><small class=\"xato\">Email noto‘g‘ri</small>';","nom":"If there is an error, small.xato is added right away"},
+   {"js":"var f=document.getElementById('f'); return !!f.querySelector('input[name=ism]') && f.querySelector('b')===null && f.querySelector('input[name=ism]').value==='Al\"><b>hack</b>';","nom":"The attack text sits on the page as a value, not as a tag"}
   ]</script></div>
   <details class="qa"><summary>💡 Solution (JS)</summary>
 <pre class="code"><span class="tk">function</span> <span class="tb">maydon</span>(nom, qiymat, xato) {
@@ -1377,11 +1377,11 @@ input { padding: 6px 10px; border-radius: 8px; }
   </script>
   <script type="application/json" class="talablar">[
    {"js":"return window.getComputedStyle(document.querySelector('label')).display==='block';","nom":"label — display:block"},
-   {"js":"var s=window.getComputedStyle(document.querySelector('input.notogri')); var m=s.borderTopColor.match(/\\d+/g).map(Number); return parseFloat(s.borderTopWidth)>=1.5 && m[0]>180 && m[1]<100 && m[2]<100 && s.borderTopStyle!=='none';","nom":"input.notogri — ≥2px qizil chegara"},
-   {"js":"var s=window.getComputedStyle(document.querySelector('input.togri')); var m=s.borderTopColor.match(/\\d+/g).map(Number); return m[1]>120 && m[0]<100 && s.borderTopStyle!=='none';","nom":"input.togri — yashil chegara"},
-   {"js":"var s=window.getComputedStyle(document.querySelector('.xato')); var m=s.color.match(/\\d+/g).map(Number); return m[0]>180 && m[1]<100 && m[2]<100;","nom":".xato — qizil matn"},
-   {"js":"var s=window.getComputedStyle(document.querySelector('.xato')); return s.display==='block' && parseFloat(s.fontSize)<14;","nom":".xato — display:block va shrift 14px dan kichik"},
-   {"js":"var s=window.getComputedStyle(document.querySelector('button')); return s.cursor==='pointer' && s.backgroundColor!=='rgba(0, 0, 0, 0)';","nom":"Tugma: fon rangi va cursor:pointer"}
+   {"js":"var s=window.getComputedStyle(document.querySelector('input.notogri')); var m=s.borderTopColor.match(/\\d+/g).map(Number); return parseFloat(s.borderTopWidth)>=1.5 && m[0]>180 && m[1]<100 && m[2]<100 && s.borderTopStyle!=='none';","nom":"input.notogri — a red border of ≥2px"},
+   {"js":"var s=window.getComputedStyle(document.querySelector('input.togri')); var m=s.borderTopColor.match(/\\d+/g).map(Number); return m[1]>120 && m[0]<100 && s.borderTopStyle!=='none';","nom":"input.togri — a green border"},
+   {"js":"var s=window.getComputedStyle(document.querySelector('.xato')); var m=s.color.match(/\\d+/g).map(Number); return m[0]>180 && m[1]<100 && m[2]<100;","nom":".xato — red text"},
+   {"js":"var s=window.getComputedStyle(document.querySelector('.xato')); return s.display==='block' && parseFloat(s.fontSize)<14;","nom":".xato — display:block and font smaller than 14px"},
+   {"js":"var s=window.getComputedStyle(document.querySelector('button')); return s.cursor==='pointer' && s.backgroundColor!=='rgba(0, 0, 0, 0)';","nom":"Button: background colour and cursor:pointer"}
   ]</script>
   <script type="text/plain" class="yechim">
 <style>
@@ -1413,11 +1413,11 @@ button { margin-top: 12px; padding: 8px 16px; border: 0; border-radius: 8px; bac
     <tr><td><code>value="&lt;?= $ism ?&gt;"</code></td><td>If <code>"&gt;&lt;script&gt;</code> is entered: XSS, the page breaks</td><td><code>value="&lt;?= htmlspecialchars($ism) ?&gt;"</code></td></tr>
     <tr><td><code>preg_match('/\+998\d{9}/', $t)</code></td><td>No <code>^</code> and <code>$</code>: it passes even with extra text around it</td><td><code>'/^\+998\d{9}$/'</code></td></tr>
     <tr><td>No <code>exit</code> after <code>header('Location: …')</code></td><td>The script keeps going and the code below is executed</td><td><code>header(…); exit;</code></td></tr>
-    <tr><td>Showing the success page in the POST response</td><td>F5 resubmits the form, creating a duplicate record</td><td>The PRG: <code>303</code> + <code>Location</code></td></tr>
+    <tr><td>Showing the success page in the POST response</td><td>F5 resubmits the form, creating a duplicate record</td><td>PRG: <code>303</code> + <code>Location</code></td></tr>
     <tr><td><code>return</code>/<code>die</code> at the first error</td><td>The user discovers the errors one by one</td><td>Collect all errors in <code>$xatolar</code></td></tr>
   </tbody></table></div>
   <div class="w-match" data-title="The rule and the problem it prevents"><script type="application/json">
-  [["<code>?? ''</code>","Undefined array key warning"],["<code>trim()</code>","Random spaces such as Dear"],["<code>htmlspecialchars()</code>","Whether a script or tag is embedded in the page (SSL)"],["<code>=== false</code>","Calculating 0 as an error"],["PRG (303)","Resend the form in F5"],["<code>isset($_POST['rozilik'])</code>","Determining unchecked checkboxes"]]
+  [["<code>?? ''</code>","The “Undefined array key” warning"],["<code>trim()</code>","Accidental spaces such as “  Aziza  ”"],["<code>htmlspecialchars()</code>","A script or tag “getting into” the page (XSS)"],["<code>=== false</code>","Treating the value 0 as an error"],["PRG (303)","Resubmitting the form on F5"],["<code>isset($_POST['rozilik'])</code>","Detecting an unchecked checkbox"]]
   </script></div>
 </section>
 
@@ -1467,15 +1467,15 @@ forma.addEventListener('submit', function (e) {
 });
     </script>
     <script type="application/json" class="talablar">[
-     {"sel":"form#forma[method=post i][action='ttj.php']","nom":"Forma: method=\"post\", action=\"ttj.php\""},
-     {"js":"var o=document.querySelectorAll('select[name=fakultet] option'); return o.length>=4 && o[0].value==='';","nom":"Faculty: free first option + at least 3 faculties"},
-     {"js":"var f=document.getElementById('forma'); f.reset(); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===5 && document.getElementById('natija').textContent==='';","nom":"Empty form → # errors are exactly 5"},
-     {"js":"var f=document.getElementById('forma'); f.reset(); for(var i=0;i<3;i++) f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===5;","nom":"Do not increase the list when resending (it will be created)"},
-     {"js":"var f=document.getElementById('forma'); f.reset(); f.elements.ism.value='  Al '; f.elements.telefon.value='+998 (90) 123-45-67'; f.elements.fakultet.selectedIndex=1; f.querySelector('input[name=xona]').checked=true; f.elements.rozilik.checked=true; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===1;","nom":"Only name is short → 1 error (telephone format will be cleaned correctly)"},
-     {"js":"var f=document.getElementById('forma'); f.reset(); f.elements.ism.value='Oydin'; f.elements.telefon.value='901234567'; f.elements.fakultet.selectedIndex=1; f.querySelector('input[name=xona]').checked=true; f.elements.rozilik.checked=true; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===1 && document.getElementById('natija').textContent==='';","nom":"+998 siz telefon → xato, natija bo‘sh"},
-     {"js":"var f=document.getElementById('forma'); f.reset(); f.elements.ism.value='<i>Oydin</i>'; f.elements.telefon.value='+998901234567'; f.elements.fakultet.selectedIndex=1; f.querySelector('input[name=xona]').checked=true; f.elements.rozilik.checked=true; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var n=document.getElementById('natija'); return document.querySelectorAll('#xatolar li').length===0 && n.querySelector('i')===null && n.textContent==='Ariza qabul qilindi: <i>Oydin</i>';","nom":"Correct application → Application accepted: ... with textContent"},
-     {"js":"var b=document.querySelector('#forma button'); return b.disabled===true;","nom":"Button disabled after success"},
-     {"js":"var s=document.getElementById('sorov').textContent; return s.indexOf('ism=')>=0 && s.indexOf('rozilik=on')>=0 && s.indexOf('xona=')>=0 && s.indexOf('telefon=%2B998')>=0;","nom":"#sorov: urlencoded tana (telefon=%2B998…, rozilik=on)"}
+     {"sel":"form#forma[method=post i][action='ttj.php']","nom":"Form: method=\"post\", action=\"ttj.php\""},
+     {"js":"var o=document.querySelectorAll('select[name=fakultet] option'); return o.length>=4 && o[0].value==='';","nom":"Faculty: an empty first option + at least 3 faculties"},
+     {"js":"var f=document.getElementById('forma'); f.reset(); f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===5 && document.getElementById('natija').textContent==='';","nom":"Empty form → exactly 5 li in #xatolar"},
+     {"js":"var f=document.getElementById('forma'); f.reset(); for(var i=0;i<3;i++) f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===5;","nom":"On resubmitting, the list does not grow (it is rebuilt)"},
+     {"js":"var f=document.getElementById('forma'); f.reset(); f.elements.ism.value='  Al '; f.elements.telefon.value='+998 (90) 123-45-67'; f.elements.fakultet.selectedIndex=1; f.querySelector('input[name=xona]').checked=true; f.elements.rozilik.checked=true; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===1;","nom":"Only the name is too short → 1 error (the phone format is cleaned correctly)"},
+     {"js":"var f=document.getElementById('forma'); f.reset(); f.elements.ism.value='Oydin'; f.elements.telefon.value='901234567'; f.elements.fakultet.selectedIndex=1; f.querySelector('input[name=xona]').checked=true; f.elements.rozilik.checked=true; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); return document.querySelectorAll('#xatolar li').length===1 && document.getElementById('natija').textContent==='';","nom":"A phone without +998 → error, the result is empty"},
+     {"js":"var f=document.getElementById('forma'); f.reset(); f.elements.ism.value='<i>Oydin</i>'; f.elements.telefon.value='+998901234567'; f.elements.fakultet.selectedIndex=1; f.querySelector('input[name=xona]').checked=true; f.elements.rozilik.checked=true; f.dispatchEvent(new window.Event('submit',{cancelable:true,bubbles:true})); var n=document.getElementById('natija'); return document.querySelectorAll('#xatolar li').length===0 && n.querySelector('i')===null && n.textContent==='Ariza qabul qilindi: <i>Oydin</i>';","nom":"A valid application → “Ariza qabul qilindi: …” via textContent"},
+     {"js":"var b=document.querySelector('#forma button'); return b.disabled===true;","nom":"The button is disabled after success"},
+     {"js":"var s=document.getElementById('sorov').textContent; return s.indexOf('ism=')>=0 && s.indexOf('rozilik=on')>=0 && s.indexOf('xona=')>=0 && s.indexOf('telefon=%2B998')>=0;","nom":"#sorov: urlencoded body (telefon=%2B998…, rozilik=on)"}
     ]</script></div>
     <details class="qa"><summary>💡 Boss solution (JS): only after solving it yourself</summary>
 <pre class="code"><span class="tk">var</span> forma = document.getElementById(<span class="ts">'forma'</span>);
@@ -1508,11 +1508,11 @@ forma.addEventListener(<span class="ts">'submit'</span>, <span class="tk">functi
 <section class="sec" data-toc="Reinforcement" data-sub="Exercises">
   <h2>Reinforcement</h2>
   <div class="w-quiz" data-title="5 questions"><script type="application/json">
-  [{"q":"In what condition should the form data processing code be?","o":["<code>if ($_SERVER['REQUEST_METHOD'] === 'POST')</code>","<code>if (isset($_GET))</code>","<code>if ($_POST == true)</code>","No strings attached, at the beginning of the file"],"a":0,"e":"The first time the page opens with GET you don't have to check and make mistakes."},
-   {"q":"<code>filter_var('012', FILTER_VALIDATE_INT)</code> natijasi?","o":["<code>false</code>","<code>12</code>","<code>10</code> (sakkizlik)","<code>'012'</code>"],"a":0,"e":"A row with a zero at the beginning is not treated as an integer (an eight requires a separate flag)."},
-   {"q":"If it's an error, what do you call the output of the form with the values entered?","o":["Sticky form","PRG","Sanitizatsiya","Sessiya"],"a":0,"e":"<code>value=\"&lt;?= e($ism) ?&gt;\"</code> — foydalanuvchi hammasini qayta yozmaydi."},
-   {"q":"In the PRG default, what does the server return after a successful POST?","o":["<code>303 See Other</code> and <code>Location</code> title","<code>200 OK</code> and thank you page","<code>404 Not Found</code>","<code>500</code> xato"],"a":0,"e":"Browser opens the Location page with GET F5 is now secure."},
-   {"q":"Why do I have to re-check in PHP even though it's a JS check?","o":["You can delete the JS or send the query directly","PHP is faster","JS cannot check email","Browser rules are different from PHP"],"a":0,"e":"Client-side is user controlled. Trusted authentication only on the server."}]
+  [{"q":"Inside which condition should the form processing code be?","o":["<code>if ($_SERVER['REQUEST_METHOD'] === 'POST')</code>","<code>if (isset($_GET))</code>","<code>if ($_POST == true)</code>","With no condition, at the start of the file"],"a":0,"e":"The page is first opened with GET: no checking or errors should happen then."},
+   {"q":"What is the result of <code>filter_var('012', FILTER_VALIDATE_INT)</code>?","o":["<code>false</code>","<code>12</code>","<code>10</code> (octal)","<code>'012'</code>"],"a":0,"e":"A string with a leading zero is not accepted as an integer (octal needs a separate flag)."},
+   {"q":"What is it called when a form is shown again with the entered values after an error?","o":["A sticky form","PRG","Sanitisation","Session"],"a":0,"e":"<code>value=\"&lt;?= e($ism) ?&gt;\"</code> — the user does not have to retype everything."},
+   {"q":"What does the server return after a successful POST in the PRG pattern?","o":["<code>303 See Other</code> and a <code>Location</code> header","<code>200 OK</code> and a thank-you page","<code>404 Not Found</code>","<code>500</code> error"],"a":0,"e":"The browser opens the page in Location with GET: F5 is now safe."},
+   {"q":"Why must PHP check again even if there is JS validation?","o":["JS can be disabled or a request sent directly","PHP runs faster","JS cannot validate an email","Browser rules differ from PHP’s"],"a":0,"e":"The client side is under the user’s control. Reliable checking happens only on the server."}]
   </script></div>
 </section>
 
@@ -1555,18 +1555,18 @@ $t-&gt;qoida(<span class="ts">'email'</span>, <span class="tk">new</span> EmailQ
     <li>Test table: for each rule at least one correct and one incorrect value, the expected and the actual result.</li>
   </ol>
   <div class="w-variant" data-title="Individual assignment"><script type="application/json">
-  ["Grape order form: name, telephone (+998), address (≥ 10 characters), number of products (120), delivery method (radio).",
-   "Kutubxonaga a’zolik: F.I.Sh., talaba ID (AA1234567 ko‘rinishi), email, guruh (masalan, 721-23), rozilik checkbox.",
-   "Sports category: name, age (1430), type of sport (select), height in cm (120230), weight in kg (30150).",
-   "Olimpiadaga ro‘yxat: F.I.Sh., fan (select), kurs (1–4), email, telefon, «qoidalarga roziman».",
-   "The IT-hacking team: the name of the team (320 characters, only letters/numbers/-), the leader's email, the number of members (25), GitHub URL.",
-   "School: name, date of birth (over 18 years old), category (A, B, C), telephone number and passport series (AA1234567).",
-   "Kafe stol bron qilish: ism, telefon, sana (bugundan oldin emas), vaqt (10:00–22:00), mehmonlar soni (1–12).",
-   "Volontyorlar ro‘yxati: F.I.Sh., yosh (16–60), shahar (select), qiziqishlar (kamida 1 ta checkbox), izoh (≤ 300 belgi).",
-   "Stipendiya arizasi: F.I.Sh., guruh, GPA (0–5, kasr), ijtimoiy holat (select), ma’lumotnoma raqami (6 raqam).",
-   "Registration: name, email, course (select), class time (radio: morning/evening), promo code (blank or 8 capital letters/digits)",
-   "Complaint and proposal: name (optional), email, subject (select), text (201000 characters), anonymous (checkbox).",
-   "Advertisement of the house for rent: title (1080 characters), price (100 000 50 000 000 soums), rooms (16), district (select), telephone."]
+  ["Uzum order form: name, phone (+998), address (≥ 10 characters), product quantity (1–20), delivery method (radio).",
+   "Library membership: full name, student ID (like AA1234567), email, group (for example 721-23), consent checkbox.",
+   "Sports club: name, age (14–30), sport (select), height in cm (120–230), weight in kg (30–150).",
+   "Olympiad registration: full name, subject (select), year of study (1–4), email, phone, “I agree to the rules”.",
+   "IT hackathon team: team name (3–20 characters, only letters/digits/-), captain’s email, number of members (2–5), GitHub URL.",
+   "Driving school: name, date of birth (over 18), category (A, B, C), phone, passport series (AA1234567).",
+   "Café table booking: name, phone, date (not before today), time (10:00–22:00), number of guests (1–12).",
+   "Volunteer list: full name, age (16–60), city (select), interests (at least 1 checkbox), comment (≤ 300 characters).",
+   "Scholarship application: full name, group, GPA (0–5, fractional), social status (select), certificate number (6 digits).",
+   "Course enrolment: name, email, course (select), lesson time (radio: morning/evening), promo code (empty or 8 capitals/digits).",
+   "Complaint and suggestion: name (optional), email, subject (select), text (20–1000 characters), anonymous (checkbox).",
+   "Rental listing: title (10–80 characters), price (100 000 – 50 000 000 soum), rooms (1–6), district (select), phone."]
   </script></div>
   <div class="table-wrap"><div class="cap">Assessment criteria (individual assignment)</div>
   <table><thead><tr><th>Criterion</th><th>Points</th></tr></thead><tbody>
@@ -1787,7 +1787,7 @@ $$('.w-flip').forEach(function(w){
   var data=readJSON(w); if(!data) return; shell(w,'Key terms','Click a card to see its definition');
   var g=el('div','flip-grid'); w.appendChild(g); var opened=0;
   data.forEach(function(d){ var f=el('div','flip','<div class="fi"><div class="ff"><b>'+d.t+'</b><small>click — definition</small></div><div class="fbk">'+d.d+'</div></div>'); f.tabIndex=0; f.setAttribute('role','button');
-    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' ochildi';} }
+    function tog(){ f.classList.toggle('on'); if(!f.dataset.o){f.dataset.o=1;opened++; $('.w-score',w).textContent=opened+' / '+data.length+' opened';} }
     f.addEventListener('click',tog); f.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); g.appendChild(f); });
   var row=el('div','row'); row.style.marginTop='14px'; var a=el('button','btn sm','Expand all'), b=el('button','btn sm','Collapse all'), s=el('button','btn sm','↻ Shuffle'); a.type=b.type=s.type='button';
   a.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.add('on');});}; b.onclick=function(){$$('.flip',g).forEach(function(f){f.classList.remove('on');});}; s.onclick=function(){shuffle($$('.flip',g)).forEach(function(f){g.appendChild(f);});};
@@ -1799,7 +1799,7 @@ $$('.w-kbd').forEach(function(w){
   var data=readJSON(w); if(!data||data.length<2) return; var id=shell(w,'Trenajyor','Memorize the keyboard shortcuts');
   var box=el('div'); w.appendChild(box); var right=0, total=0, streak=0, best=0, pool=[];
   var stats=el('div','kt-stats'); w.appendChild(stats);
-  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' yoki ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
+  var tbl=el('details','acc','<summary>All keyboard shortcuts</summary><div class="acc-body"><div class="table-wrap" style="margin:6px 0"><table><thead><tr><th>Action</th><th>Key</th></tr></thead><tbody>'+data.map(function(d){return '<tr><td>'+d.d+'</td><td>'+d.k.split(' / ').map(function(k){return k.split('+').map(function(x){return '<kbd>'+esc(x)+'</kbd>';}).join('+');}).join(' or ')+'</td></tr>';}).join('')+'</tbody></table></div></div>');
   w.appendChild(tbl);
   function next(){ if(!pool.length) pool=shuffle(data.map(function(d,i){return i;})); var i=pool.pop(); var d=data[i];
     var others=shuffle(data.filter(function(x,j){return j!==i && x.k!==d.k;})).slice(0,3).map(function(x){return x.k;}); var opts=shuffle([d.k].concat(others));
@@ -1910,7 +1910,7 @@ Array.prototype.forEach.call(blocks,function(w,wi){
   head.innerHTML='<span class="w-badge">Experiments</span><span class="w-title">'+esc(w.dataset.title||'Try it and explain')+'</span><span class="w-score"></span>';
   w.insertBefore(head,w.firstChild);
   var desc=document.createElement('p'); desc.className='w-desc';
-  desc.innerHTML=w.dataset.desc||'Run each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All your marks are saved in this browser.';
+  desc.innerHTML=w.dataset.desc||'Carry out each experiment in the program: first <b>predict</b> the result, then <b>observe</b>, then open the <b>explanation</b> and write your own conclusion. All marks are saved in this browser.';
   head.insertAdjacentElement('afterend',desc);
   var sum=document.createElement('div'); sum.className='tr-sum'; sum.innerHTML='<span class="v"></span><div class="bar"><i></i></div><button class="btn sm" type="button">Expand all</button>'; w.appendChild(sum);
   var list=document.createElement('div'); list.className='trials'; w.appendChild(list);
