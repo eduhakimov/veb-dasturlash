@@ -2,7 +2,7 @@
 
 Veb dasturlashga kirish – interaktiv darslik
 
-**Ochish:** https://eduhakimov.github.io/veb-dasturlash/
+**Ochish:** https://eduhakimov.uz/veb-dasturlash/
 
 O'rnatish talab qilinmaydi: brauzerda ishlaydi.
 

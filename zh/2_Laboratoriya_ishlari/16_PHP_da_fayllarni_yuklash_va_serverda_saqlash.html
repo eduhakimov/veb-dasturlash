@@ -6,7 +6,7 @@
 <title>实验课 16. 在 PHP 中上传文件并保存到服务器 — Web 编程入门</title>
 <meta name="description" content="HEMIS的证明文件、my.gov.uz申请的附件、Uzum店铺的商品图片、求职网站的PDF简历——这些都是同一套机制：表单 → multipart请求 → $_FILES → 检查 → move_uploaded_file()。">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
-<link rel="canonical" href="https://eduhakimov.github.io/veb-dasturlash/zh/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html">
+<link rel="canonical" href="https://eduhakimov.uz/veb-dasturlash/zh/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html">
 <meta name="theme-color" content="#FAFAFF">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=DM+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
 <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('vb26:theme')||'light')}catch(e){}</script>
@@ -618,7 +618,7 @@ code{color:var(--accent)}
 .hook,.hook .q{overflow-wrap:anywhere}.sec .card [class$="-fn"]{overflow-wrap:anywhere}
 
 </style>
-<link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html">
+<link rel="alternate" hreflang="uz" href="https://eduhakimov.uz/veb-dasturlash/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.uz/veb-dasturlash/en/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.uz/veb-dasturlash/ru/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.uz/veb-dasturlash/zh/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.uz/veb-dasturlash/2_Laboratoriya_ishlari/16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html">
 </head>
 <body data-prog="veb">
 <script type="application/json" id="lesson-meta">{"id": "A16", "kind": "laboratoriya", "num": 16, "prog": "veb", "title": "在 PHP 中上传文件并保存到服务器", "lead": "HEMIS的证明文件、my.gov.uz申请的附件、Uzum店铺的商品图片、求职网站的PDF简历——这些都是同一套机制：<b>表单 → multipart请求 → $_FILES → 检查 → move_uploaded_file()</b>。今天你将从头到尾搭建这条链路：在实时编辑器中编写客户端部分并通过自动检查，在“文件上传工作室”模拟器中一步步观察服务器端部分。", "duration": "2课时（80分钟）", "goals": ["正确编写上传文件的 HTML 表单（method=\"post\"、enctype=\"multipart/form-data\"、input type=\"file\"）", "解释$_FILES数组的结构（name、full_path、type、tmp_name、error、size）和UPLOAD_ERR_*错误代码", "编写upload.php脚本，按大小、扩展名和真实MIME类型检查文件，并用move_uploaded_file()安全保存到uploads/文件夹", "预判php.ini中file_uploads、upload_max_filesize、post_max_size、max_file_uploads设置的影响", "在浏览器端用 JavaScript 实现预校验、文件名清理、大小格式化、预览（preview）和拖放（drag&drop）区域", "论证为什么客户端校验不够，服务器端必须始终重新校验"], "plan": ["在 PHP 中上传文件并保存到服务器"], "file": "16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"}</script>
@@ -1441,7 +1441,7 @@ btn.addEventListener(<span class="ts">'click'</span>, <span class="tk">function<
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
 <nav class="pager"><a class="prev" href="15_PHP_funksiyalar_massivlar_va_satrlar_bilan_ishlash.html"><small>← 上一课</small><b>实验课 15. 使用 PHP 函数、数组和字符串</b></a><a class="next" href="17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"><small>下一课 →</small><b>实验课 17. PHP 表单处理与数据验证</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《Web 编程入门》课程大纲（VT2606） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《Web 编程入门》课程大纲（VT2606） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.uz/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.uz</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

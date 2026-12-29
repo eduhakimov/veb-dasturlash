@@ -6,7 +6,7 @@
 <title>实验课 18. PHP 会话管理与简单的用户身份认证 — Web 编程入门</title>
 <meta name="description" content="你登录HEMIS一次，之后成绩、课表、缴费页面都不再要求输入密码。你在Telegram里见过“活动会话”列表。这一切都归功于会话。今天你将用PHP编写开启会话、用密码识别用户（身份认证）、保护页面和安全退出；并在“会话实验室”中亲眼看到会话劫持和会话固定攻击。">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
-<link rel="canonical" href="https://eduhakimov.github.io/veb-dasturlash/zh/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html">
+<link rel="canonical" href="https://eduhakimov.uz/veb-dasturlash/zh/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html">
 <meta name="theme-color" content="#FAFAFF">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=DM+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
 <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('vb26:theme')||'light')}catch(e){}</script>
@@ -618,7 +618,7 @@ code{color:var(--accent)}
 .hook,.hook .q{overflow-wrap:anywhere}.sec .card [class$="-fn"]{overflow-wrap:anywhere}
 
 </style>
-<link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html">
+<link rel="alternate" hreflang="uz" href="https://eduhakimov.uz/veb-dasturlash/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.uz/veb-dasturlash/en/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.uz/veb-dasturlash/ru/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.uz/veb-dasturlash/zh/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.uz/veb-dasturlash/2_Laboratoriya_ishlari/18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html">
 </head>
 <body data-prog="veb">
 <script type="application/json" id="lesson-meta">{"id": "A18", "kind": "laboratoriya", "num": 18, "prog": "veb", "title": "PHP 会话管理与简单的用户身份认证", "lead": "你登录HEMIS一次，之后成绩、课表、缴费页面都不再要求输入密码。你在Telegram里见过“活动会话”列表。这一切都归功于<b>会话</b>。今天你将用PHP编写开启会话、用密码识别用户（身份认证）、保护页面和安全退出；并在“会话实验室”中亲眼看到会话劫持和会话固定攻击。", "duration": "2课时（80分钟）", "goals": ["解释session_start()、$_SESSION与PHPSESSID Cookie如何协同工作", "用password_hash() / password_verify()编写安全的登录页，并用session_regenerate_id(true)防范会话固定", "通过auth.php“守卫”文件，让页面只对已登录且具有所需角色的用户开放", "完整编写退出（logout）流程：清空$_SESSION、删除Cookie、session_destroy()", "论证为什么需要 HttpOnly、Secure、SameSite 这些 cookie 参数以及闲置超时（timeout）", "用 JavaScript 在客户端编写登录表单、密码强度计、尝试次数限制和基于角色的权限逻辑，并通过自动检查"], "plan": ["PHP 会话管理与简单的用户身份认证"], "file": "18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"}</script>
@@ -1601,7 +1601,7 @@ $(<span class="ts">'chiqish'</span>).addEventListener(<span class="ts">'click'</
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
 <nav class="pager"><a class="prev" href="17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"><small>← 上一课</small><b>实验课 17. PHP 表单处理与数据验证</b></a><a class="next" href="19_PHP_bilan_MySQL_malumotlar_bazasiga_ulanish_va_CRUD_sorovlari.html"><small>下一课 →</small><b>实验课 19. 用 PHP 连接 MySQL 数据库并执行 CRUD 查询</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《Web 编程入门》课程大纲（VT2606） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《Web 编程入门》课程大纲（VT2606） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.uz/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.uz</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>

@@ -6,7 +6,7 @@
 <title>实验课 17. PHP 表单处理与数据验证 — Web 编程入门</title>
 <meta name="description" content="my.gov.uz上的申请、HEMIS里的个人资料、Uzum上的订单——全都是表单。用户一点“发送”，数据就到达服务器，PHP 接收 → 清理 → 校验 → 响应。今天你将完整搭建这条链路：在“服务器响应”模拟器中观察服务器端部分，在实时编辑器中编写客户端部分并通过自动检查。">
 <meta name="author" content="Hakimov Bahtiyorjon Muzaffar o‘g‘li">
-<link rel="canonical" href="https://eduhakimov.github.io/veb-dasturlash/zh/2_Laboratoriya_ishlari/17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html">
+<link rel="canonical" href="https://eduhakimov.uz/veb-dasturlash/zh/2_Laboratoriya_ishlari/17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html">
 <meta name="theme-color" content="#FAFAFF">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=DM+Sans:wght@400;600;700&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
 <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('vb26:theme')||'light')}catch(e){}</script>
@@ -618,7 +618,7 @@ code{color:var(--accent)}
 .hook,.hook .q{overflow-wrap:anywhere}.sec .card [class$="-fn"]{overflow-wrap:anywhere}
 
 </style>
-<link rel="alternate" hreflang="uz" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.github.io/veb-dasturlash/en/2_Laboratoriya_ishlari/17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.github.io/veb-dasturlash/ru/2_Laboratoriya_ishlari/17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.github.io/veb-dasturlash/zh/2_Laboratoriya_ishlari/17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.github.io/veb-dasturlash/2_Laboratoriya_ishlari/17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html">
+<link rel="alternate" hreflang="uz" href="https://eduhakimov.uz/veb-dasturlash/2_Laboratoriya_ishlari/17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"><link rel="alternate" hreflang="en" href="https://eduhakimov.uz/veb-dasturlash/en/2_Laboratoriya_ishlari/17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"><link rel="alternate" hreflang="ru" href="https://eduhakimov.uz/veb-dasturlash/ru/2_Laboratoriya_ishlari/17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"><link rel="alternate" hreflang="zh" href="https://eduhakimov.uz/veb-dasturlash/zh/2_Laboratoriya_ishlari/17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"><link rel="alternate" hreflang="x-default" href="https://eduhakimov.uz/veb-dasturlash/2_Laboratoriya_ishlari/17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html">
 </head>
 <body data-prog="veb">
 <script type="application/json" id="lesson-meta">{"id": "A17", "kind": "laboratoriya", "num": 17, "prog": "veb", "title": "PHP 表单处理与数据验证", "lead": "my.gov.uz上的申请、HEMIS里的个人资料、Uzum上的订单——全都是表单。用户一点“发送”，数据就到达服务器，PHP <b>接收 → 清理 → 校验 → 响应</b>。今天你将完整搭建这条链路：在“服务器响应”模拟器中观察服务器端部分，在实时编辑器中编写客户端部分并通过自动检查。", "duration": "2课时（80分钟）", "goals": ["借助$_POST、$_GET和$_SERVER['REQUEST_METHOD']在PHP中无误地接收表单数据", "解释校验（validation）与净化（sanitization）的区别，并用trim()、filter_var()、preg_match()编写规则", "制作基于错误数组（$xatolar）在字段下方显示提示、并保留已输入值的“粘性”（sticky）表单", "用htmlspecialchars()保护输出，堵住最简单的XSS途径", "使用 Post/Redirect/Get（PRG）模式防止表单重复提交", "用 HTML5 属性和 JavaScript 编写客户端校验，并使其与服务器规则保持一致"], "plan": ["PHP 表单处理与数据验证"], "file": "17_PHP_formalarni_qayta_ishlash_va_malumotlarni_tekshirish.html"}</script>
@@ -1600,7 +1600,7 @@ $t-&gt;qoida(<span class="ts">'email'</span>, <span class="tk">new</span> EmailQ
   <div class="row" style="margin-top:16px"><button class="btn sm" id="resetBtn" type="button">↻ 清除成绩</button></div>
 </section>
 <nav class="pager"><a class="prev" href="16_PHP_da_fayllarni_yuklash_va_serverda_saqlash.html"><small>← 上一课</small><b>实验课 16. 在 PHP 中上传文件并保存到服务器</b></a><a class="next" href="18_PHP_sessiyalarni_boshqarish_va_oddiy_foydalanuvchi_autentifik.html"><small>下一课 →</small><b>实验课 18. PHP 会话管理与简单的用户身份认证</b></a></nav>
-<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《Web 编程入门》课程大纲（VT2606） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.github.io/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.github.io</a></footer>
+<footer class="foot">© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · 依据《Web 编程入门》课程大纲（VT2606） · 安集延国立大学 · <a href="../index.html">课程主页</a> · <a href="https://eduhakimov.uz/?lang=zh" rel="author">:ik-uy: 首页 · eduhakimov.uz</a></footer>
 </main>
 </div>
 <button class="icon-btn to-top" type="button" aria-label="返回顶部">↑</button>
